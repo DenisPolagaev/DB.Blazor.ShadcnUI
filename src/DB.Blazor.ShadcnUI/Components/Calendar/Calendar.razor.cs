@@ -57,6 +57,9 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// </remarks>
 public partial class Calendar : ShadcnComponent
 {
+    private static readonly IReadOnlyDictionary<string, object> EmptyAttributes =
+        new Dictionary<string, object>(0, StringComparer.Ordinal);
+
     private readonly List<DateOnly> _dates = [];
     private DateOnly? _selected;
     private CalendarRange _range;
@@ -154,6 +157,75 @@ public partial class Calendar : ShadcnComponent
     /// <summary>DayPicker's <c>disabled</c> matcher: a day for which this returns <c>true</c> cannot be selected or focused.</summary>
     [Parameter]
     public Func<DateOnly, bool>? DisabledDays { get; set; }
+
+    /// <summary>
+    /// DayPicker's <c>modifiers</c> (with <c>modifiersClassNames</c>/<c>modifiersStyles</c> folded
+    /// in): named matchers whose active days get extra classes, an inline style and any
+    /// <see cref="CalendarModifier.DataAttributes"/> on the day cell. The names are also reported
+    /// in <see cref="CalendarDay.Modifiers"/> for custom day templates.
+    /// </summary>
+    [Parameter]
+    public IReadOnlyList<CalendarModifier>? Modifiers { get; set; }
+
+    /// <summary>DayPicker's <c>formatters.formatDay</c>: the text of a day button; the day number by default.</summary>
+    [Parameter]
+    public Func<DateOnly, string>? FormatDay { get; set; }
+
+    /// <summary>DayPicker's <c>formatters.formatCaption</c>: the month caption; <c>MMMM yyyy</c> by default.</summary>
+    [Parameter]
+    public Func<DateOnly, string>? FormatCaption { get; set; }
+
+    /// <summary>DayPicker's <c>formatters.formatMonthDropdown</c>: the short month name by default.</summary>
+    [Parameter]
+    public Func<DateOnly, string>? FormatMonthDropdown { get; set; }
+
+    /// <summary>DayPicker's <c>formatters.formatWeekdayName</c>: the culture's abbreviated day name by default.</summary>
+    [Parameter]
+    public Func<DayOfWeek, string>? FormatWeekdayName { get; set; }
+
+    /// <summary>DayPicker's <c>formatters.formatYearDropdown</c>: the invariant year number by default.</summary>
+    [Parameter]
+    public Func<int, string>? FormatYearDropdown { get; set; }
+
+    /// <summary>DayPicker's <c>formatters.formatWeekNumber</c>: the invariant week number by default.</summary>
+    [Parameter]
+    public Func<int, string>? FormatWeekNumber { get; set; }
+
+    /// <summary>
+    /// DayPicker's <c>components.DayButton</c>: replaces the whole shadcn <c>Button</c> of a day.
+    /// The context carries the class list, the click callback and the attributes the built-in
+    /// button would render.
+    /// </summary>
+    [Parameter]
+    public RenderFragment<CalendarDayButtonContext>? DayButton { get; set; }
+
+    /// <summary>
+    /// DayPicker's <c>DayButton</c> children: replaces the day button content while the port keeps
+    /// the shadcn <c>Button</c>, its classes and its interaction wiring.
+    /// </summary>
+    [Parameter]
+    public RenderFragment<CalendarDay>? DayContent { get; set; }
+
+    /// <summary>
+    /// DayPicker's <c>components.MonthCaption</c>: replaces the caption row content (the label or
+    /// the month/year dropdowns) for every rendered month.
+    /// </summary>
+    [Parameter]
+    public RenderFragment<CalendarMonth>? MonthCaption { get; set; }
+
+    /// <summary>
+    /// DayPicker's <c>components.Chevron</c>: replaces the previous/next/dropdown icons. The
+    /// fragment receives which chevron is being drawn.
+    /// </summary>
+    [Parameter]
+    public RenderFragment<CalendarChevronOrientation>? Chevron { get; set; }
+
+    /// <summary>
+    /// DayPicker's <c>components.WeekNumber</c>: replaces the content of the week-number cell (the
+    /// cell itself keeps the <c>rdp-week_number</c> class and the row-header semantics).
+    /// </summary>
+    [Parameter]
+    public RenderFragment<CalendarWeekNumber>? WeekNumber { get; set; }
 
     /// <summary>Earliest selectable day; also the lower bound of the previous arrow and the year dropdown.</summary>
     [Parameter]
@@ -392,7 +464,8 @@ public partial class Calendar : ShadcnComponent
             var labels = new string[7];
             for (var index = 0; index < 7; index++)
             {
-                labels[index] = names[((int)EffectiveWeekStartsOn + index) % 7];
+                var weekday = (DayOfWeek)(((int)EffectiveWeekStartsOn + index) % 7);
+                labels[index] = FormatWeekdayName?.Invoke(weekday) ?? names[(int)weekday];
             }
 
             return labels;
@@ -411,12 +484,15 @@ public partial class Calendar : ShadcnComponent
         for (var week = 0; week < weeks; week++)
         {
             var weekStart = start.AddDays(week * 7);
+            var number = ISOWeek.GetWeekOfYear(weekStart.ToDateTime(TimeOnly.MinValue));
             var days = new DayCell[7];
             for (var index = 0; index < 7; index++)
             {
                 var date = weekStart.AddDays(index);
                 var (selected, rangeStart, rangeMiddle, rangeEnd) = SelectionOf(date);
                 var outside = date.Year != first.Year || date.Month != first.Month;
+                var disabled = IsDisabled(date);
+                var hidden = outside && !ShowOutsideDays;
                 days[index] = new DayCell(
                     date,
                     outside,
@@ -425,13 +501,14 @@ public partial class Calendar : ShadcnComponent
                     rangeStart,
                     rangeMiddle,
                     rangeEnd,
-                    IsDisabled(date),
-                    outside && !ShowOutsideDays,
-                    date == focused);
+                    disabled,
+                    hidden,
+                    date == focused,
+                    number,
+                    ActiveModifiers(date));
             }
 
-            var number = ISOWeek.GetWeekOfYear(weekStart.ToDateTime(TimeOnly.MinValue));
-            rows.Add(new WeekRow(number, days));
+            rows.Add(new WeekRow(number, weekStart, days));
         }
 
         return rows;
@@ -771,6 +848,159 @@ public partial class Calendar : ShadcnComponent
         return attributes;
     }
 
+    /// <summary>The active custom modifiers of <paramref name="date"/>, in declaration order.</summary>
+    private IReadOnlyList<CalendarModifier> ActiveModifiers(DateOnly date)
+    {
+        if (Modifiers is not { Count: > 0 } modifiers)
+        {
+            return Array.Empty<CalendarModifier>();
+        }
+
+        List<CalendarModifier>? active = null;
+        foreach (var modifier in modifiers)
+        {
+            if (!modifier.Matches(date))
+            {
+                continue;
+            }
+
+            active ??= new List<CalendarModifier>();
+            active.Add(modifier);
+        }
+
+        return active ?? (IReadOnlyList<CalendarModifier>)Array.Empty<CalendarModifier>();
+    }
+
+    /// <summary>The DayPicker modifier map of one rendered cell.</summary>
+    private CalendarDay DayModel(DayCell day)
+    {
+        var modifiers = new List<string>(9 + day.ActiveModifiers.Count);
+        if (day.Outside)
+        {
+            modifiers.Add("outside");
+        }
+
+        if (day.Today)
+        {
+            modifiers.Add("today");
+        }
+
+        if (day.Selected)
+        {
+            modifiers.Add("selected");
+        }
+
+        if (day.RangeStart)
+        {
+            modifiers.Add("range_start");
+        }
+
+        if (day.RangeMiddle)
+        {
+            modifiers.Add("range_middle");
+        }
+
+        if (day.RangeEnd)
+        {
+            modifiers.Add("range_end");
+        }
+
+        if (day.Disabled)
+        {
+            modifiers.Add("disabled");
+        }
+
+        if (day.Hidden)
+        {
+            modifiers.Add("hidden");
+        }
+
+        if (day.Focused)
+        {
+            modifiers.Add("focused");
+        }
+
+        foreach (var modifier in day.ActiveModifiers)
+        {
+            if (!modifiers.Contains(modifier.Name))
+            {
+                modifiers.Add(modifier.Name);
+            }
+        }
+
+        return new CalendarDay(
+            day.Date,
+            day.WeekNumber,
+            day.Outside,
+            day.Today,
+            day.Selected,
+            day.RangeStart,
+            day.RangeMiddle,
+            day.RangeEnd,
+            day.Disabled,
+            day.Hidden,
+            day.Focused,
+            !day.Disabled && !day.Hidden,
+            modifiers);
+    }
+
+    private CalendarDayButtonContext DayButtonContext(DayCell day)
+    {
+        var model = DayModel(day);
+        return new CalendarDayButtonContext(
+            model,
+            CalendarVariants.DayButton,
+            DayText(day.Date),
+            day.Disabled || day.Hidden,
+            EventCallback.Factory.Create<MouseEventArgs>(this, _ => SelectAsync(day.Date)),
+            DayAttributes(day));
+    }
+
+    /// <summary>The custom <c>data-*</c>/<c>aria-*</c> attributes of the active modifiers.</summary>
+    private IReadOnlyDictionary<string, object> DayCellAttributes(DayCell day)
+    {
+        if (day.ActiveModifiers.Count == 0)
+        {
+            return EmptyAttributes;
+        }
+
+        Dictionary<string, object>? attributes = null;
+        foreach (var modifier in day.ActiveModifiers)
+        {
+            if (modifier.DataAttributes is not { Count: > 0 } dataAttributes)
+            {
+                continue;
+            }
+
+            attributes ??= new Dictionary<string, object>(StringComparer.Ordinal);
+            foreach (var (name, value) in dataAttributes)
+            {
+                attributes[name] = value;
+            }
+        }
+
+        return attributes ?? EmptyAttributes;
+    }
+
+    private static string? DayStyle(DayCell day)
+    {
+        if (day.ActiveModifiers.Count == 0)
+        {
+            return null;
+        }
+
+        var styles = new List<string>(day.ActiveModifiers.Count);
+        foreach (var modifier in day.ActiveModifiers)
+        {
+            if (modifier.Style is { Length: > 0 } style && !string.IsNullOrWhiteSpace(style))
+            {
+                styles.Add(style.Trim().TrimEnd(';'));
+            }
+        }
+
+        return styles.Count == 0 ? null : string.Join("; ", styles);
+    }
+
     private string? Classes => MergeClass(CalendarVariants.Root);
 
     private static string MonthsClasses => CalendarVariants.Months;
@@ -811,29 +1041,61 @@ public partial class Calendar : ShadcnComponent
         ? CalendarVariants.CaptionLabelDropdown
         : CalendarVariants.CaptionLabel;
 
-    private string DayClasses(DayCell day) => Cn.Join(
-        CalendarVariants.Day(ShowWeekNumber),
-        day.Outside ? CalendarVariants.Outside : null,
-        day.Today ? CalendarVariants.Today : null,
-        day.Disabled ? CalendarVariants.Disabled : null,
-        day.Hidden ? CalendarVariants.Hidden : null,
-        day.Selected ? CalendarVariants.SelectedDay : null,
-        day.RangeStart ? CalendarVariants.RangeStart : null,
-        day.RangeMiddle ? CalendarVariants.RangeMiddle : null,
-        day.RangeEnd ? CalendarVariants.RangeEnd : null,
-        day.Focused ? CalendarVariants.FocusedDay : null)!;
+    private string DayClasses(DayCell day)
+    {
+        var classes = new List<string?>(17 + day.ActiveModifiers.Count)
+        {
+            CalendarVariants.Day(ShowWeekNumber),
+            day.Outside ? CalendarVariants.Outside : null,
+            day.Today ? CalendarVariants.Today : null,
+            day.Disabled ? CalendarVariants.Disabled : null,
+            day.Hidden ? CalendarVariants.Hidden : null,
+            day.Selected ? CalendarVariants.SelectedDay : null,
+            day.RangeStart ? CalendarVariants.RangeStart : null,
+            day.RangeMiddle ? CalendarVariants.RangeMiddle : null,
+            day.RangeEnd ? CalendarVariants.RangeEnd : null,
+            day.Focused ? CalendarVariants.FocusedDay : null,
+        };
+
+        foreach (var modifier in day.ActiveModifiers)
+        {
+            classes.Add(modifier.Class);
+        }
+
+        return Cn.Join(classes.ToArray())!;
+    }
 
     private string CaptionId(DateOnly month) =>
         ElementId + "-caption-" + month.ToString("yyyy-MM", CultureInfo.InvariantCulture);
 
-    private string MonthLabel(DateOnly month) => month.ToString("MMMM yyyy", EffectiveCulture);
+    private string CaptionText(DateOnly month) =>
+        FormatCaption?.Invoke(month) ?? month.ToString("MMMM yyyy", EffectiveCulture);
 
-    private string MonthShortName(DateOnly month) => MonthShortName(month.Year, month.Month);
+    private string MonthShortName(DateOnly month) =>
+        FormatMonthDropdown?.Invoke(month) ?? month.ToString("MMM", EffectiveCulture);
 
-    private string MonthShortName(int year, int month) =>
-        new DateOnly(year, month, 1).ToString("MMM", EffectiveCulture);
+    private string YearText(DateOnly month) => YearText(month.Year);
 
-    private string YearText(DateOnly month) => month.Year.ToString(CultureInfo.InvariantCulture);
+    private string YearText(int year) =>
+        FormatYearDropdown?.Invoke(year) ?? year.ToString(CultureInfo.InvariantCulture);
+
+    private string DayText(DateOnly date) =>
+        FormatDay?.Invoke(date) ?? date.Day.ToString(EffectiveCulture);
+
+    private string WeekNumberText(int number) =>
+        FormatWeekNumber?.Invoke(number) ?? number.ToString(CultureInfo.InvariantCulture);
+
+    private CalendarMonth MonthContext(DateOnly month, int displayIndex) => new(
+        month,
+        displayIndex,
+        CaptionId(month),
+        CaptionLayout == CalendarCaptionLayout.Dropdown,
+        CaptionText(month),
+        MonthShortName(month),
+        YearText(month));
+
+    private CalendarWeekNumber WeekNumberContext(WeekRow week) =>
+        new(week.Number, week.Start, WeekNumberText(week.Number));
 
     private static string BoolText(bool value) => value ? "true" : "false";
 
@@ -868,8 +1130,10 @@ public partial class Calendar : ShadcnComponent
         bool RangeEnd,
         bool Disabled,
         bool Hidden,
-        bool Focused);
+        bool Focused,
+        int WeekNumber,
+        IReadOnlyList<CalendarModifier> ActiveModifiers);
 
-    /// <summary>One rendered week: its ISO week number and its seven cells.</summary>
-    private readonly record struct WeekRow(int Number, IReadOnlyList<DayCell> Days);
+    /// <summary>One rendered week: its ISO week number, its first day and its seven cells.</summary>
+    private readonly record struct WeekRow(int Number, DateOnly Start, IReadOnlyList<DayCell> Days);
 }

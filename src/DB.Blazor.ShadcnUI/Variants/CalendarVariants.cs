@@ -193,3 +193,16 @@ public static class CalendarVariants
         "dark:hover:text-foreground [&>span]:text-xs [&>span]:opacity-70 " +
         "rdp-day rdp-day_button";
 }
+
+/// <summary>The lowercase <c>data-mode</c> values DayPicker writes on its root element.</summary>
+public static class CalendarModeExtensions
+{
+    /// <summary>Returns DayPicker's <c>mode</c> value: <c>single</c>, <c>multiple</c> or <c>range</c>.</summary>
+    /// <param name="mode">The selection model.</param>
+    public static string ToDataValue(this CalendarMode mode) => mode switch
+    {
+        CalendarMode.Multiple => "multiple",
+        CalendarMode.Range => "range",
+        _ => "single",
+    };
+}

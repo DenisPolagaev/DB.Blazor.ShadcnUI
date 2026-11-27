@@ -7,24 +7,60 @@
              class="h-full w-full">
             @foreach (var slice in Slices)
             {
-                <path data-slot="chart-pie-sector" d="@slice.Path" fill="@slice.Color"
-                      class="cursor-pointer outline-none" tabindex="0"
+                var active = ActiveSlice?.Index == slice.Index;
+                <path data-slot="chart-pie-sector" data-active="@(active ? "true" : null)"
+                      d="@slice.Path" fill="@slice.Color" stroke="@Stroke" stroke-width="@N(StrokeWidth)"
+                      stroke-linejoin="round" class="cursor-pointer outline-none"
+                      tabindex="0"
                       @onmouseover="() => Activate(slice.Index)" @onmouseout="Deactivate"
                       @onfocus="() => Activate(slice.Index)" @onblur="Deactivate" />
             }
         </svg>
 
+        @if (CenterContent is { } center)
+        {
+            <div data-slot="chart-pie-center"
+                 class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+                @center
+            </div>
+        }
+
         @if (ShowTooltip && ActivePayload is { } payload)
         {
             <div data-slot="chart-tooltip" class="pointer-events-none absolute z-10"
                  style="@TooltipStyle">
-                <ChartTooltipContent Active="true" Payload="@payload" Label="@payload.Label" />
+                @if (TooltipSlot is { Content: { } content })
+                {
+                    @content(payload)
+                }
+                else
+                {
+                    var tooltip = TooltipSlot;
+                    <ChartTooltipContent Active="true" Payload="@payload" Label="@payload.Label"
+                                         Indicator="@(tooltip?.Indicator ?? ChartTooltipIndicator.Dot)"
+                                         HideLabel="@(tooltip?.HideLabel ?? false)"
+                                         HideIndicator="@(tooltip?.HideIndicator ?? false)"
+                                         LabelFormatter="@(tooltip?.LabelFormatter)"
+                                         NameKey="@(tooltip?.NameKey)"
+                                         LabelKey="@(tooltip?.LabelKey)"
+                                         LabelClassName="@(tooltip?.LabelClassName)"
+                                         Color="@(tooltip?.Color)"
+                                         Formatter="@(tooltip?.Formatter)" />
+                }
             </div>
         }
     </div>
 
-    @if (ShowLegend)
+    <CascadingValue Value="this" IsFixed="true">
+        @ChildContent
+    </CascadingValue>
+
+    @if (ShowLegend && !HasLegendSlot)
     {
-        <ChartLegend Payload="@LegendItems" VerticalAlign="@ChartLegendVerticalAlign.Bottom" />
+        <ChartLegend Payload="@LegendItems" VerticalAlign="@LegendVerticalAlign" />
     }
 </div>
+
+@code {
+    private static string N(double value) => ChartGeometry.Number(value);
+}

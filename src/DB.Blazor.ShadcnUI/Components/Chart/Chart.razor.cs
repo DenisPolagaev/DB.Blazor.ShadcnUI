@@ -8,13 +8,13 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// stacked bars, lines, areas, a hover band per category, and a tooltip/legend host.
 /// </summary>
 /// <remarks>
-/// Recharts measures its container with JavaScript and re-lays out on resize. The port cannot do
-/// that without JavaScript, so the SVG is drawn in a fixed coordinate system
-/// (<see cref="Width"/> × <see cref="Height"/>) and scales to the container through its
-/// <c>viewBox</c> with the default <c>xMidYMid meet</c> aspect ratio. The container sizes the SVG
-/// (<c>w-full h-full</c>); when the container is wider than the coordinate system the drawing is
-/// letterboxed instead of stretched. Set <see cref="Width"/> to match the container's aspect ratio
-/// for an exact fit.
+/// Recharts wraps its chart in a <c>ResponsiveContainer</c> that measures the parent and re-lays
+/// out on resize. The port does the same: <see cref="ChartContainer"/> reports its measured box
+/// through <c>dp-chart.js</c> (a <c>ResizeObserver</c>) and the chart redraws in that box. Before
+/// the first measurement — and whenever the container is not <see cref="ChartContainer.Responsive"/>
+/// — the SVG falls back to the static coordinate system (<see cref="Width"/> ×
+/// <see cref="Height"/>). The drawing always scales through its <c>viewBox</c>, so it never
+/// stretches.
 /// </remarks>
 /// <remarks>
 /// The SVG carries port-only <c>data-slot</c> markers — <c>chart-bar</c>, <c>chart-line</c>,
@@ -23,7 +23,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// port adds them so tests and consumers can target the engine's output without matching on tags
 /// or presentation attributes.
 /// </remarks>
-public partial class Chart
+public partial class Chart : IChartSlotOwner
 {
     private const double MarginLeft = 36;
     private const double MarginRight = 8;
@@ -35,6 +35,8 @@ public partial class Chart
     private double _niceMax = 1;
     private int? _activeIndex;
     private ChartTooltip? _tooltipSlot;
+    private ChartLegend? _legendSlot;
+    private bool _tooltipDefaultsApplied;
 
     /// <summary>
     /// The categories, in band order. A datum's <see cref="ChartDatum.Label"/> becomes an X axis
@@ -50,13 +52,18 @@ public partial class Chart
     [Parameter, EditorRequired]
     public IReadOnlyList<ChartSeries> Series { get; set; } = Array.Empty<ChartSeries>();
 
-    /// <summary>The height of the internal coordinate system, <c>200</c> by default.</summary>
+    /// <summary>
+    /// The height of the fallback coordinate system, <c>200</c> by default. A responsive
+    /// <see cref="ChartContainer"/> replaces it with its measured (or aspect-derived) height.
+    /// </summary>
     [Parameter]
     public double Height { get; set; } = 200;
 
     /// <summary>
-    /// The width of the internal coordinate system, <c>600</c> by default. The SVG scales to the
-    /// container, so this only controls the drawing's aspect ratio and resolution.
+    /// The width of the fallback coordinate system, <c>600</c> by default. A responsive
+    /// <see cref="ChartContainer"/> replaces it with its measured width; outside a container this
+    /// only controls the drawing's aspect ratio and resolution because the SVG scales through its
+    /// <c>viewBox</c>.
     /// </summary>
     [Parameter]
     public double Width { get; set; } = 600;
@@ -101,15 +108,25 @@ public partial class Chart
 
     private string? RootClasses => MergeClass("relative flex h-full w-full flex-col");
 
-    private string ViewBox => $"0 0 {N(Width)} {N(Height)}";
+    /// <summary>
+    /// The drawing width: the container's measured box when it has one, otherwise the static
+    /// coordinate system. Recharts measures its parent the same way through
+    /// <c>ResponsiveContainer</c>.
+    /// </summary>
+    private double LayoutWidth => Context?.Size is { Width: > 0 } size ? size.Width : Width;
+
+    /// <summary>The drawing height: measured, aspect-derived, or <see cref="Height"/>.</summary>
+    private double LayoutHeight => Context?.Size is { Height: > 0 } size ? size.Height : Height;
+
+    private string ViewBox => $"0 0 {N(LayoutWidth)} {N(LayoutHeight)}";
 
     private double PlotLeft => MarginLeft;
 
     private double PlotTop => MarginTop;
 
-    private double PlotRight => Math.Max(MarginLeft, Width - MarginRight);
+    private double PlotRight => Math.Max(MarginLeft, LayoutWidth - MarginRight);
 
-    private double PlotBottom => Math.Max(MarginTop, Height - MarginBottom);
+    private double PlotBottom => Math.Max(MarginTop, LayoutHeight - MarginBottom);
 
     private double PlotWidth => PlotRight - PlotLeft;
 
@@ -162,11 +179,24 @@ public partial class Chart
         }
     }
 
-    /// <summary>The horizontal position of the tooltip cursor as a percentage of the SVG width.</summary>
-    internal double ActiveTooltipPercent =>
-        _activeIndex is int index && Data.Count > 0 && Width > 0
-            ? BandCenter(index) / Width * 100
-            : 0;
+    /// <summary>
+    /// The horizontal position of the tooltip cursor as a percentage of the SVG width. Like
+    /// Recharts' overlay it stays inside the box: the first/last band would otherwise push half of
+    /// the tooltip past the container edge.
+    /// </summary>
+    internal double ActiveTooltipPercent
+    {
+        get
+        {
+            if (_activeIndex is not int index || Data.Count == 0 || LayoutWidth <= 0)
+            {
+                return 0;
+            }
+
+            var percent = BandCenter(index) / LayoutWidth * 100;
+            return Math.Clamp(percent, 8, 92);
+        }
+    }
 
     /// <summary>The legend rows built from the series and the config labels.</summary>
     internal IReadOnlyList<ChartLegendItem> LegendItems
@@ -361,7 +391,47 @@ public partial class Chart
         }
 
         _tooltipSlot = tooltip;
+        ApplyTooltipDefault(tooltip);
         StateHasChanged();
+    }
+
+    /// <summary>Registers a <see cref="ChartLegend"/> supplied as a child of the chart.</summary>
+    /// <param name="legend">The legend slot.</param>
+    internal void RegisterLegend(ChartLegend legend)
+    {
+        if (ReferenceEquals(_legendSlot, legend))
+        {
+            return;
+        }
+
+        _legendSlot = legend;
+        StateHasChanged();
+    }
+
+    /// <summary>True when Recharts would draw its tooltip cursor line for the active category.</summary>
+    internal bool ShowCursor => _tooltipSlot?.Cursor ?? true;
+
+    /// <summary>True when a <see cref="ChartLegend"/> child already renders the legend.</summary>
+    internal bool HasLegendSlot => _legendSlot is not null;
+
+    IReadOnlyList<ChartLegendItem> IChartSlotOwner.LegendItems => LegendItems;
+
+    void IChartSlotOwner.RegisterTooltip(ChartTooltip tooltip) => RegisterTooltip(tooltip);
+
+    void IChartSlotOwner.RegisterLegend(ChartLegend legend) => RegisterLegend(legend);
+
+    private void ApplyTooltipDefault(ChartTooltip tooltip)
+    {
+        if (_tooltipDefaultsApplied || tooltip.DefaultIndex is not int index)
+        {
+            return;
+        }
+
+        _tooltipDefaultsApplied = true;
+        if (index >= 0 && index < Data.Count)
+        {
+            _activeIndex = index;
+        }
     }
 
     private void Activate(int index)

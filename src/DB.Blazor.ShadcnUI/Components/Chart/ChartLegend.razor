@@ -1,9 +1,16 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @inherits ShadcnComponent
 
-@if (Payload is { Count: > 0 })
+@if (Content is { } content)
 {
-    <ChartLegendContent Payload="@Payload" HideIcon="@HideIcon" VerticalAlign="@VerticalAlign"
+    @if (EffectivePayload is { Count: > 0 } custom)
+    {
+        @content(custom)
+    }
+}
+else if (EffectivePayload is { Count: > 0 } payload)
+{
+    <ChartLegendContent Payload="@payload" HideIcon="@HideIcon" VerticalAlign="@VerticalAlign"
                         NameKey="@NameKey" Class="@Class" />
 }
 
@@ -13,9 +20,24 @@
     /// plot. The TypeScript component is Recharts' <c>Legend</c>; the port renders
     /// <see cref="ChartLegendContent"/> directly, with the rows supplied by the chart.
     /// </summary>
-    /// <remarks>The legend rows are already resolved against the chart config.</remarks>
+    /// <remarks>
+    /// As a child of <see cref="Chart"/> or <see cref="ChartPie"/> the legend registers with its
+    /// chart and uses the chart's own payload, exactly like Recharts feeding <c>payload</c> into
+    /// the <c>content</c> render prop. A <see cref="Payload"/> supplied explicitly wins.
+    /// </remarks>
+    [CascadingParameter]
+    private IChartSlotOwner? Owner { get; set; }
+
+    /// <summary>The legend rows. When omitted inside a chart, the chart's series/slices are used.</summary>
     [Parameter]
     public IReadOnlyList<ChartLegendItem>? Payload { get; set; }
+
+    /// <summary>
+    /// Replaces <see cref="ChartLegendContent"/> with the consumer's markup, like Recharts'
+    /// <c>content</c> render prop.
+    /// </summary>
+    [Parameter]
+    public RenderFragment<IReadOnlyList<ChartLegendItem>>? Content { get; set; }
 
     /// <summary>Renders the config icon instead of the color swatch.</summary>
     [Parameter]
@@ -28,4 +50,9 @@
     /// <summary>Uses a config key other than the row's own key for its label.</summary>
     [Parameter]
     public string? NameKey { get; set; }
+
+    private IReadOnlyList<ChartLegendItem>? EffectivePayload => Payload ?? Owner?.LegendItems;
+
+    /// <inheritdoc />
+    protected override void OnParametersSet() => Owner?.RegisterLegend(this);
 }

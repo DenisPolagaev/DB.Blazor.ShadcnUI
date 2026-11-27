@@ -4,51 +4,87 @@
 
 @* The DayPicker DOM the tsx styles, rendered without react-day-picker: one nav for every month, a
    caption row (label or dropdowns) per month and a role="grid" table per month. *@
-<div data-slot="calendar" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+<div data-slot="calendar" data-mode="@Mode.ToDataValue()"
+     data-multiple-months="@(MonthsCount > 1 ? "true" : null)"
+     data-week-numbers="@(ShowWeekNumber ? "true" : null)"
+     lang="@EffectiveCulture.Name" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
     <div class="@MonthsClasses">
         <nav class="@NavClasses">
             <Button Variant="@ButtonVariant" Size="ButtonSize.Default" Class="@PreviousButtonClasses"
                     aria-label="Go to the Previous Month" aria-disabled="@(CanGoPrevious ? null : "true")"
                     OnClick="@(_ => PreviousMonthAsync())">
-                <ChevronLeftIcon Class="cn-rtl-flip size-4" />
+                @if (Chevron is { } chevronLeft)
+                {
+                    @chevronLeft(CalendarChevronOrientation.Left)
+                }
+                else
+                {
+                    <ChevronLeftIcon Class="cn-rtl-flip size-4" />
+                }
             </Button>
             <Button Variant="@ButtonVariant" Size="ButtonSize.Default" Class="@NextButtonClasses"
                     aria-label="Go to the Next Month" aria-disabled="@(CanGoNext ? null : "true")"
                     OnClick="@(_ => NextMonthAsync())">
-                <ChevronRightIcon Class="cn-rtl-flip size-4" />
+                @if (Chevron is { } chevronRight)
+                {
+                    @chevronRight(CalendarChevronOrientation.Right)
+                }
+                else
+                {
+                    <ChevronRightIcon Class="cn-rtl-flip size-4" />
+                }
             </Button>
         </nav>
 
-        @foreach (var month in VisibleMonths)
+        @for (var monthIndex = 0; monthIndex < VisibleMonths.Count; monthIndex++)
         {
+            var month = VisibleMonths[monthIndex];
             <div class="@MonthClasses">
                 <div class="@MonthCaptionClasses">
-                    @if (CaptionLayout == CalendarCaptionLayout.Dropdown)
+                    @if (MonthCaption is { } caption)
+                    {
+                        @caption(MonthContext(month, monthIndex))
+                    }
+                    else if (CaptionLayout == CalendarCaptionLayout.Dropdown)
                     {
                         <div class="@DropdownsClasses">
                             <span class="@DropdownRootClasses">
                                 <span class="@CaptionLabelClasses" aria-hidden="true">
                                     @MonthShortName(month)
-                                    <ChevronDownIcon />
+                                    @if (Chevron is { } chevronMonth)
+                                    {
+                                        @chevronMonth(CalendarChevronOrientation.Down)
+                                    }
+                                    else
+                                    {
+                                        <ChevronDownIcon Class="size-4" />
+                                    }
                                 </span>
                                 <select class="@DropdownClasses" aria-label="Choose the Month"
                                         @onchange="@(args => ChangeMonthAsync(month, args))">
                                     @for (var index = 1; index <= 12; index++)
                                     {
-                                        <option value="@(index - 1)" selected="@(index == month.Month)">@MonthShortName(month.Year, index)</option>
+                                        <option value="@(index - 1)" selected="@(index == month.Month)">@MonthShortName(new DateOnly(month.Year, index, 1))</option>
                                     }
                                 </select>
                             </span>
                             <span class="@DropdownRootClasses">
                                 <span class="@CaptionLabelClasses" aria-hidden="true">
                                     @YearText(month)
-                                    <ChevronDownIcon />
+                                    @if (Chevron is { } chevronYear)
+                                    {
+                                        @chevronYear(CalendarChevronOrientation.Down)
+                                    }
+                                    else
+                                    {
+                                        <ChevronDownIcon Class="size-4" />
+                                    }
                                 </span>
                                 <select class="@DropdownClasses" aria-label="Choose the Year"
                                         @onchange="@(args => ChangeYearAsync(month, args))">
                                     @foreach (var year in YearOptions(month))
                                     {
-                                        <option value="@year" selected="@(year == month.Year)">@year</option>
+                                        <option value="@year" selected="@(year == month.Year)">@YearText(year)</option>
                                     }
                                 </select>
                             </span>
@@ -56,7 +92,7 @@
                     }
                     else
                     {
-                        <span id="@CaptionId(month)" class="@CaptionLabelClasses">@MonthLabel(month)</span>
+                        <span id="@CaptionId(month)" class="@CaptionLabelClasses" role="status" aria-live="polite">@CaptionText(month)</span>
                     }
                 </div>
 
@@ -83,21 +119,46 @@
                                 @if (ShowWeekNumber)
                                 {
                                     <td class="@WeekNumberClasses">
-                                        <div class="flex size-(--cell-size) items-center justify-center text-center">@week.Number</div>
+                                        <div class="flex size-(--cell-size) items-center justify-center text-center">
+                                            @if (WeekNumber is { } weekNumber)
+                                            {
+                                                @weekNumber(WeekNumberContext(week))
+                                            }
+                                            else
+                                            {
+                                                @WeekNumberText(week.Number)
+                                            }
+                                        </div>
                                     </td>
                                 }
                                 @foreach (var day in week.Days)
                                 {
-                                    <td class="@DayClasses(day)" role="gridcell" aria-selected="@BoolText(day.Selected)"
+                                    <td class="@DayClasses(day)" style="@DayStyle(day)"
+                                        @attributes="DayCellAttributes(day)"
+                                        role="gridcell" aria-selected="@BoolText(day.Selected)"
                                         data-selected="@BoolText(day.Selected)"
                                         aria-disabled="@((day.Disabled || day.Hidden) ? "true" : null)"
                                         aria-current="@(day.Today ? "date" : null)">
-                                        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Icon" Class="@DayButtonClasses"
-                                                Disabled="@(day.Disabled || day.Hidden)"
-                                                OnClick="@(_ => SelectAsync(day.Date))"
-                                                @attributes="DayAttributes(day)">
-                                            @day.Date.Day
-                                        </Button>
+                                        @if (DayButton is { } dayButton)
+                                        {
+                                            @dayButton(DayButtonContext(day))
+                                        }
+                                        else
+                                        {
+                                            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Icon" Class="@DayButtonClasses"
+                                                    Disabled="@(day.Disabled || day.Hidden)"
+                                                    OnClick="@(_ => SelectAsync(day.Date))"
+                                                    @attributes="DayAttributes(day)">
+                                                @if (DayContent is { } dayContent)
+                                                {
+                                                    @dayContent(DayModel(day))
+                                                }
+                                                else
+                                                {
+                                                    @DayText(day.Date)
+                                                }
+                                            </Button>
+                                        }
                                     </td>
                                 }
                             </tr>
