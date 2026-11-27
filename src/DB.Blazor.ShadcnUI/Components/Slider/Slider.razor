@@ -1,26 +1,56 @@
 @namespace DB.Blazor.ShadcnUI.Components
-@inherits ShadcnComponent
 
-@* Radix drives the slider with pointer events; the port overlays a native range input on the same
-   markup, so dragging, touch and keyboard work without custom JS and the visuals stay identical. *@
-<div data-slot="slider" data-orientation="@Orientation.ToDataValue()" data-disabled="@(Disabled ? "true" : null)"
+@inherits ShadcnComponent
+@implements IAsyncDisposable
+
+@* Radix drives the slider with pointer events. A single value keeps the native range input the
+   port has always overlaid on the markup (dragging, touch and keyboard with no custom JS). Several
+   values render one thumb each, exactly like Radix's array form: the thumbs expose
+   `role="slider"`/`aria-valuenow`, `dp-shadcn.js` maps a drag to the closest thumb, and the
+   keyboard is handled here. *@
+<div @ref="_root" data-slot="slider" data-orientation="@Orientation.ToDataValue()" data-disabled="@(Disabled ? "true" : null)"
      class="@Classes" style="@Style" @attributes="AdditionalAttributes">
     <div data-slot="slider-track" data-orientation="@Orientation.ToDataValue()" class="@TrackClasses">
         <div data-slot="slider-range" data-orientation="@Orientation.ToDataValue()" class="@RangeClasses" style="@RangeStyle"></div>
     </div>
-    <div data-slot="slider-thumb" data-orientation="@Orientation.ToDataValue()" class="@ThumbClasses" style="@ThumbStyle"></div>
-    <input type="range" min="@MinText" max="@MaxText" step="@StepText" value="@ValueText"
-           disabled="@Disabled" aria-label="@AriaLabel"
-           class="absolute inset-0 h-full w-full cursor-pointer opacity-0" style="@InputStyle"
-           @oninput="HandleInputAsync" />
+    @foreach (var (value, index) in CurrentValues.Select((value, index) => (value, index)))
+    {
+        <div data-slot="slider-thumb" data-orientation="@Orientation.ToDataValue()" class="@ThumbClasses"
+             style="@ThumbStyleFor(value)"
+             role="@(IsMultiple ? "slider" : null)" tabindex="@(IsMultiple && !Disabled ? "0" : null)"
+             aria-valuemin="@(IsMultiple ? MinText : null)" aria-valuenow="@(IsMultiple ? ValueText(value) : null)"
+             aria-valuemax="@(IsMultiple ? MaxText : null)" aria-orientation="@(IsMultiple ? Orientation.ToDataValue() : null)"
+             aria-disabled="@(IsMultiple && Disabled ? "true" : null)" aria-label="@(IsMultiple ? (AriaLabel ?? DefaultThumbLabel(index)) : null)"
+             @onkeydown="args => HandleThumbKeyDownAsync(index, args)"></div>
+    }
+    @if (!IsMultiple)
+    {
+        <input type="range" min="@MinText" max="@MaxText" step="@StepText" value="@ValueText(Value)"
+               disabled="@Disabled" aria-label="@AriaLabel"
+               class="absolute inset-0 h-full w-full cursor-pointer opacity-0" style="@InputStyle"
+               @oninput="HandleInputAsync" />
+    }
 </div>
 
 @code {
-    /// <summary>Current value.</summary>
+    [Inject] private IJSRuntime Js { get; set; } = default!;
+
+    private ElementReference _root;
+    private DotNetObjectReference<Slider>? _self;
+    private IJSObjectReference? _module;
+    private List<double>? _internalValues;
+
+    /// <summary>Current value of the single-value slider.</summary>
     [Parameter] public double Value { get; set; }
 
-    /// <summary>Value change callback.</summary>
+    /// <summary>Value change callback of the single-value slider.</summary>
     [Parameter] public EventCallback<double> ValueChanged { get; set; }
+
+    /// <summary>The values of the multi-thumb slider (Radix's array form), one thumb per value.</summary>
+    [Parameter] public IReadOnlyList<double>? Values { get; set; }
+
+    /// <summary>Multi-thumb value change callback.</summary>
+    [Parameter] public EventCallback<IReadOnlyList<double>> ValuesChanged { get; set; }
 
     /// <summary>Lower bound, 0 by default.</summary>
     [Parameter] public double Min { get; set; }
@@ -37,10 +67,27 @@
     /// <summary>Disables the slider.</summary>
     [Parameter] public bool Disabled { get; set; }
 
-    /// <summary>Accessible label for the range input.</summary>
+    /// <summary>Accessible label for the range input (single value) or for every thumb (multiple values).</summary>
     [Parameter] public string? AriaLabel { get; set; }
 
-    private double Percent => Max <= Min ? 0 : Math.Clamp((Value - Min) / (Max - Min) * 100d, 0d, 100d);
+    [CascadingParameter] private ShadcnDirection? Direction { get; set; }
+
+    /// <summary>True when the slider renders one thumb per value (Radix's array form).</summary>
+    public bool IsMultiple => Values is not null || ValuesChanged.HasDelegate;
+
+    /// <summary>The values rendered as thumbs.</summary>
+    public IReadOnlyList<double> CurrentValues => IsMultiple
+        ? ValuesChanged.HasDelegate && Values is not null
+            ? Values
+            : _internalValues ?? Values ?? []
+        : [Value];
+
+    /// <inheritdoc />
+    protected override void OnInitialized() => _internalValues = Values?.ToList();
+
+    private double Percent(double value) => Max <= Min
+        ? 0
+        : Math.Clamp((value - Min) / (Max - Min) * 100d, 0d, 100d);
 
     private string MinText => Min.ToString(CultureInfo.InvariantCulture);
 
@@ -48,34 +95,195 @@
 
     private string StepText => Step.ToString(CultureInfo.InvariantCulture);
 
-    private string ValueText => Value.ToString(CultureInfo.InvariantCulture);
+    private static string ValueText(double value) => value.ToString(CultureInfo.InvariantCulture);
 
     private string? InputStyle => Orientation == ShadcnOrientation.Vertical
         ? "writing-mode: vertical-lr; direction: rtl"
         : null;
 
-    private string? RangeStyle => StyleWith(Orientation == ShadcnOrientation.Vertical
-        ? $"height: {Percent.ToString("0.###", CultureInfo.InvariantCulture)}%"
-        : $"width: {Percent.ToString("0.###", CultureInfo.InvariantCulture)}%");
-
-    private string ThumbStyle
+    private string? RangeStyle
     {
         get
         {
-            var percent = Percent.ToString("0.###", CultureInfo.InvariantCulture);
-            return Orientation == ShadcnOrientation.Vertical
-                ? $"position: absolute; bottom: calc({percent}% - 0.375rem); left: 50%; transform: translateX(-50%)"
-                : $"position: absolute; left: calc({percent}% - 0.375rem); top: 50%; transform: translateY(-50%)";
+            if (!IsMultiple)
+            {
+                var percent = Percent(Value).ToString("0.###", CultureInfo.InvariantCulture);
+                return StyleWith(Orientation == ShadcnOrientation.Vertical
+                    ? $"height: {percent}%"
+                    : $"width: {percent}%");
+            }
+
+            var percentages = CurrentValues.Select(Percent).ToArray();
+            var start = percentages.Length == 0 ? 0 : percentages.Min();
+            var end = percentages.Length == 0 ? 100 : 100 - percentages.Max();
+            var startText = start.ToString("0.###", CultureInfo.InvariantCulture);
+            var endText = end.ToString("0.###", CultureInfo.InvariantCulture);
+            // Radix's SliderRange: the bar spans from the lowest to the highest thumb.
+            return StyleWith(Orientation == ShadcnOrientation.Vertical
+                ? $"bottom: {startText}%; top: {endText}%"
+                : $"left: {startText}%; right: {endText}%");
         }
     }
 
+    private string ThumbStyleFor(double value)
+    {
+        var percent = Percent(value).ToString("0.###", CultureInfo.InvariantCulture);
+        return Orientation == ShadcnOrientation.Vertical
+            ? $"position: absolute; bottom: calc({percent}% - 0.375rem); left: 50%; transform: translateX(-50%)"
+            : $"position: absolute; left: calc({percent}% - 0.375rem); top: 50%; transform: translateY(-50%)";
+    }
+
+    /// <summary>Radix's thumb label: Minimum/Maximum for two thumbs, "Value n of m" above two.</summary>
+    private string? DefaultThumbLabel(int index) => CurrentValues.Count switch
+    {
+        > 2 => $"Value {index + 1} of {CurrentValues.Count}",
+        2 => index == 0 ? "Minimum" : "Maximum",
+        _ => null,
+    };
+
     private async Task HandleInputAsync(ChangeEventArgs args)
     {
+        if (IsMultiple)
+        {
+            return;
+        }
+
         if (double.TryParse(args.Value?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var next))
         {
             Value = next;
             await ValueChanged.InvokeAsync(next);
         }
+    }
+
+    private async Task HandleThumbKeyDownAsync(int index, KeyboardEventArgs args)
+    {
+        if (Disabled || !IsMultiple)
+        {
+            return;
+        }
+
+        var values = CurrentValues.ToList();
+        if (index < 0 || index >= values.Count)
+        {
+            return;
+        }
+
+        if (args.Key == "Home")
+        {
+            await SetThumbValueAsync(index, Min);
+            return;
+        }
+
+        if (args.Key == "End")
+        {
+            await SetThumbValueAsync(index, Max);
+            return;
+        }
+
+        var step = args.Key is "PageUp" or "PageDown" || args.ShiftKey ? 10 : 1;
+        var direction = args.Key switch
+        {
+            "ArrowRight" or "ArrowUp" or "PageUp" => 1,
+            "ArrowLeft" or "ArrowDown" or "PageDown" => -1,
+            _ => 0,
+        };
+        if (direction == 0)
+        {
+            return;
+        }
+
+        if (Direction == ShadcnDirection.Rtl && Orientation == ShadcnOrientation.Horizontal)
+        {
+            direction = -direction;
+        }
+
+        await SetThumbValueAsync(index, values[index] + (Step * step * direction));
+    }
+
+    /// <summary>Sets one thumb (pointer drag or keyboard) and keeps the values sorted like Radix.</summary>
+    public async Task SetThumbValueAsync(int index, double value)
+    {
+        var current = CurrentValues.ToList();
+        if (index < 0 || index >= current.Count)
+        {
+            return;
+        }
+
+        var next = current.ToList();
+        next[index] = Snap(value);
+        next.Sort();
+        _internalValues = next;
+        if (ValuesChanged.HasDelegate)
+        {
+            Values = next;
+        }
+
+        await ValuesChanged.InvokeAsync(next);
+        await InvokeAsync(StateHasChanged);
+    }
+
+    /// <summary>The JS drag entry point (<c>SetThumbValueFromJs</c>).</summary>
+    [JSInvokable]
+    public Task SetThumbValueFromJs(int index, double value) => SetThumbValueAsync(index, value);
+
+    /// <summary>Rounds to the step grid and clamps into [<see cref="Min"/>, <see cref="Max"/>], like Radix.</summary>
+    private double Snap(double value)
+    {
+        var clamped = Math.Clamp(value, Min, Max);
+        if (Step <= 0)
+        {
+            return clamped;
+        }
+
+        var stepText = Step.ToString(CultureInfo.InvariantCulture);
+        var dot = stepText.IndexOf('.');
+        var decimals = dot < 0 ? 0 : stepText.Length - dot - 1;
+        return Math.Round(Math.Round((clamped - Min) / Step) * Step + Min, decimals);
+    }
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!IsMultiple)
+        {
+            return;
+        }
+
+        try
+        {
+            _module ??= await ShadcnJs.ImportAsync(Js);
+            _self ??= DotNetObjectReference.Create(this);
+            await _module.InvokeVoidAsync("bindSlider", _root, _self, new
+            {
+                min = Min,
+                max = Max,
+                step = Step,
+                orientation = Orientation.ToDataValue(),
+                disabled = Disabled,
+                values = CurrentValues.ToArray(),
+            });
+        }
+        catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException)
+        {
+        }
+    }
+
+    /// <inheritdoc />
+    public async ValueTask DisposeAsync()
+    {
+        _self?.Dispose();
+        if (_module is not null)
+        {
+            try
+            {
+                await _module.DisposeAsync();
+            }
+            catch (Exception exception) when (exception is JSException or JSDisconnectedException or ObjectDisposedException)
+            {
+            }
+        }
+
+        GC.SuppressFinalize(this);
     }
 
     private string? Classes => MergeClass("cn-slider relative flex w-full touch-none items-center select-none data-disabled:opacity-50 data-vertical:h-full data-vertical:w-auto data-vertical:flex-col");
@@ -86,7 +294,3 @@
 
     private static string ThumbClasses => "cn-slider-thumb block shrink-0 select-none disabled:pointer-events-none disabled:opacity-50";
 }
-
-
-
-

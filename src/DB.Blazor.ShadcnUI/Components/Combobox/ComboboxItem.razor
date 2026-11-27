@@ -22,8 +22,11 @@
 
 @code {
     private Combobox? _root;
+    private ComboboxGroup? _group;
 
     [CascadingParameter] private Combobox? Root { get; set; }
+
+    [CascadingParameter] private ComboboxGroup? Group { get; set; }
 
     /// <summary>The value this option represents.</summary>
     [Parameter, EditorRequired] public string? Value { get; set; }
@@ -40,7 +43,8 @@
 
     private bool Selected => Root?.IsSelected(Value) ?? false;
 
-    private bool Visible => Root is null || Root.Matches(this);
+    /// <summary>True when the item matches the current query; the owning group reads it too.</summary>
+    internal bool Visible => Root is null || Root.Matches(this);
 
     private bool IsHighlighted => Root?.IsHighlighted(this) ?? false;
 
@@ -53,6 +57,9 @@
             _root.Changed += OnRootChanged;
             _root.Register(this);
         }
+
+        _group = Group;
+        _group?.Register(this);
     }
 
     private void OnRootChanged() => _ = InvokeAsync(StateHasChanged);
@@ -84,6 +91,7 @@
             _root.Unregister(this);
         }
 
+        _group?.Unregister(this);
         GC.SuppressFinalize(this);
     }
 

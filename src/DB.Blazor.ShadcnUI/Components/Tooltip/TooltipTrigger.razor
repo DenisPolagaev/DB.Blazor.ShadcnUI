@@ -3,8 +3,10 @@
 @implements IDisposable
 @inherits ShadcnComponent
 
-<span @ref="_trigger" id="@Root?.TriggerId" data-slot="tooltip-trigger" style="display: contents"
-      @attributes="AdditionalAttributes">@ChildContent</span>
+@* Radix opens on the first pointer move over the trigger, closes on blur/click, and keeps the
+   content hoverable: dp-shadcn.js owns the grace area between the trigger and the panel. *@
+<span @ref="_trigger" id="@Root?.TriggerId" data-slot="tooltip-trigger" data-state="@(Root?.IsOpen == true ? "open" : "closed")"
+      style="display: contents" @attributes="AdditionalAttributes">@ChildContent</span>
 
 @code {
     [CascadingParameter] private Tooltip? Root { get; set; }
@@ -16,6 +18,7 @@
     private ElementReference _trigger;
     private DotNetObjectReference<TooltipTrigger>? _self;
     private IJSObjectReference? _module;
+    private bool? _lastVisible;
 
     /// <summary>The control the tooltip describes.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
@@ -25,29 +28,56 @@
     /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!firstRender)
+        var visible = Root?.IsVisible == true;
+        if (!firstRender && visible == _lastVisible)
         {
             return;
         }
+
+        _lastVisible = visible;
 
         try
         {
             _module ??= await ShadcnJs.ImportAsync(Js);
             _self ??= DotNetObjectReference.Create(this);
-            await _module.InvokeVoidAsync("bindHoverTrigger", _trigger, _self);
+            if (firstRender)
+            {
+                await _module.InvokeVoidAsync("bindHoverTrigger", _trigger, _self, new { contentId = Root?.ContentId });
+            }
+
+            // Radix attaches the content listeners when the panel mounts; the trigger renders in the
+            // same batch, so this render is the moment the panel element exists (or disappears).
+            await _module.InvokeVoidAsync("syncHoverContent", Root?.TriggerId);
         }
         catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException)
         {
         }
     }
 
-    /// <summary>The browser entered or focused the trigger (the wrapper has no box of its own).</summary>
+    /// <summary>The pointer entered the trigger (a move, like Radix's <c>onPointerMove</c>), or focus arrived.</summary>
     [JSInvokable]
     public void RequestOpen() => OpenDelayed();
 
-    /// <summary>The browser left or blurred the trigger.</summary>
+    /// <summary>The pointer left the trigger and cannot reach the content: close unless it is hovered.</summary>
     [JSInvokable]
-    public void RequestClose() => CloseNow();
+    public void RequestClose()
+    {
+        // A pending delayed open must not fire after the pointer already left the trigger.
+        _pending?.Cancel();
+        _ = Root?.HandleTriggerLeaveAsync();
+    }
+
+    /// <summary>An immediate close: blur, click, pointer down (Radix's <c>onBlur</c>/<c>onClick</c>).</summary>
+    [JSInvokable]
+    public void RequestDismiss()
+    {
+        _pending?.Cancel();
+        _ = Root?.CloseAsync();
+    }
+
+    /// <summary>The hover bridge reports whether the pointer is over the content.</summary>
+    [JSInvokable]
+    public void SetContentHovered(bool hovered) => Root?.SetContentHovered(hovered);
 
     private void OpenDelayed()
     {
@@ -79,15 +109,6 @@
         }
         catch (OperationCanceledException)
         {
-        }
-    }
-
-    private void CloseNow()
-    {
-        _pending?.Cancel();
-        if (Root is not null)
-        {
-            _ = Root.CloseAsync();
         }
     }
 
