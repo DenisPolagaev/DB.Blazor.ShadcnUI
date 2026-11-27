@@ -1022,9 +1022,16 @@ function scheduleLoopSync(binding) {
 }
 
 /** Disconnects everything `bindCarousel` attached. Safe when the viewport was never bound. */
-export function unbindCarousel(viewport) {
+export function unbindCarousel(viewport, dotnet) {
   const binding = carouselBindings.get(viewport);
   if (!binding) {
+    return;
+  }
+
+  // A disposed component must not tear down a binding a newer instance already owns on the same
+  // DOM element (Blazor reuses nodes across the InteractiveServer -> InteractiveWebAssembly switch
+  // and across tab switches, and dispose/attach order is not guaranteed).
+  if (dotnet && binding.dotnet && binding.dotnet !== dotnet) {
     return;
   }
 

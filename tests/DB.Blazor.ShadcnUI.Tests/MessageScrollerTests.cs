@@ -588,6 +588,25 @@ public class MessageScrollerTests : BunitContext
             module.Invocations["setMessageScrollerPrependPreservation"][1].Arguments[1]);
     }
 
+    [Fact]
+    public async Task MessageScroller_UnbindsWithTheInstanceReference()
+    {
+        var module = JSInterop.SetupModule(MessageScrollerModule);
+        module.SetupVoid("bindMessageScroller");
+        module.SetupVoid("unbindMessageScroller");
+
+        var cut = RenderScroller();
+        cut.WaitForAssertion(() => Assert.Single(module.Invocations["bindMessageScroller"]));
+
+        await cut.Instance.DisposeAsync();
+
+        // A stale unbind must not tear down a newer instance's binding on the same reused DOM node,
+        // so the instance reference travels with the call.
+        var unbind = Assert.Single(module.Invocations["unbindMessageScroller"]);
+        Assert.Equal(2, unbind.Arguments.Count);
+        Assert.IsType<DotNetObjectReference<MessageScroller>>(unbind.Arguments[1]);
+    }
+
     /// <summary>Renders the frame with a two-row transcript and the default end button.</summary>
     private IRenderedComponent<MessageScroller> RenderScroller(
         MessageScrollerDefaultScrollPosition? defaultScrollPosition = null) =>
