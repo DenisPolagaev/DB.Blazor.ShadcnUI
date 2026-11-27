@@ -84,10 +84,10 @@ To re-theme, override the tokens — no rebuild of the library is needed:
 | Forms | `Input`, `Textarea`, `Label`, `Checkbox` (incl. `Indeterminate`), `Switch`, `RadioGroup`/`RadioGroupItem`, `NativeSelect`/`NativeSelectOption`/`NativeSelectOptGroup`, `Select` (+8), `InputOTP` (+3), `Combobox` (+16), `Field` (+9), `InputGroup` (+5), `ButtonGroup` (+2), `Calendar`, `Questionnaire` (+16) |
 | Data & navigation | `Table` + 8 slots, `DataTable<TItem>`, `Tabs`/`TabsList`/`TabsTrigger`/`TabsContent`, `Accordion`, `Breadcrumb` + 6 slots, `Pagination` + 5 slots, `Menubar` (+15), `NavigationMenu` (+7), `Sidebar` (+22), `Chart` (+7) / `ChartPie`, `Typography` |
 | Overlays | `Dialog` (+7), `AlertDialog` (+8), `Sheet` (+6), `Drawer` (+7), `DropdownMenu` (+13), `Popover` (+6), `Tooltip`/`TooltipProvider`/`TooltipTrigger`/`TooltipContent`, `Command` (+8, including `CommandDialog`), `ContextMenu` (+14), `HoverCard` |
-| Composition | `Item` (+9), `Empty` (+5), `Toggle`/`ToggleGroup`, `Collapsible`, `ScrollArea`, `Slider`, `Sonner` toaster, `Carousel` (+4), `Resizable` (+2) |
+| Composition | `Item` (+9), `Empty` (+5), `Toggle`/`ToggleGroup`, `Collapsible`, `ScrollArea`, `Slider`, `Sonner` toaster, `Carousel` (+4), `Resizable` (+2), `CodeBlock` (+7) |
 | AI elements | `Attachment` (+8), `Bubble` (+3), `Marker` (+2), `Message` (+5), `MessageScroller` (+5), `Trace` (+7) |
 
-62 families: the whole v4 registry except `CodeBlock`, which needs a syntax highlighter of its own.
+63 families: the whole v4 registry, including `CodeBlock` with an optional shiki bridge.
 Components that upstream builds on third-party libraries (`react-day-picker`, `embla-carousel`,
 `react-resizable-panels`, `recharts`, `@tanstack/react-table`, `@shadcn/react/*`) are ported without
 them — see `docs/PARITY.md` for the replacement of each.

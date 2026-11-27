@@ -67,13 +67,15 @@ test.describe("data table gaps", () => {
   test("view options toggle the hideable columns", async ({ page }) => {
     const table = firstPreviewBody(page).locator("[data-slot='data-table']").first();
     const checkboxItems = page.locator("[data-slot='dropdown-menu-checkbox-item']");
+    const firstRowCells = table.locator("[data-slot='table-body'] [data-slot='table-row']").first()
+      .locator("[data-slot='table-cell']");
+    const before = await firstRowCells.count();
 
     await table.locator("[data-slot='dropdown-menu-trigger']").first().click();
     await expect(checkboxItems).toHaveCount(3);
 
     await checkboxItems.filter({ hasText: "email" }).click();
     await expect(table.locator("[data-slot='table-head']").filter({ hasText: "Email" })).toHaveCount(0);
-    await expect(table.locator("[data-slot='table-body'] [data-slot='table-row']").first()
-      .locator("[data-slot='table-cell']")).toHaveCount(3);
+    await expect(firstRowCells).toHaveCount(before - 1);
   });
 });

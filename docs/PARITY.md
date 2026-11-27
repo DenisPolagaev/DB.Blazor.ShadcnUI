@@ -224,7 +224,7 @@ their own components; `dp-shadcn.js` remains the single overlay/keyboard module 
 
 ## Known gaps (next iterations)
 
-* Not ported: `CodeBlock` (needs a syntax highlighter of its own).
+* `CodeBlock` is ported as the upstream presentational family. Highlighting is an optional bridge: `CodeBlockContent Language="ts"` asks `window.DPShadcnCodeBlockHighlighter` (or the optional `wwwroot/dp-shiki-highlighter.js`, which imports the same **shiki** the React docs use). Without a connected highlighter the block renders the original plain text.
 * `Carousel` `Loop` wraps across the ends with one scroll instead of embla's cloned, seamless wrap;
   embla options without a native equivalent (`dragFree`, `duration`, `skipSnaps`, `containScroll`)
   and its plugin system (autoplay, wheel gestures) are not ported. The viewport keeps the upstream

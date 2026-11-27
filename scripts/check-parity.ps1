@@ -76,6 +76,7 @@ $map = [ordered]@{
     'calendar'        = 'Calendar'
     'carousel'        = 'Carousel'
     'chart'           = 'Chart'
+    'code-block'      = 'CodeBlock'
     'data-table'      = 'DataTable'
     'message-scroller' = 'MessageScroller'
     'questionnaire'   = 'Questionnaire'

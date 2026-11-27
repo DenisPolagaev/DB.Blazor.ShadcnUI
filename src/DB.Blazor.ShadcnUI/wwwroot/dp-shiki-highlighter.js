@@ -36,7 +36,7 @@ async function getHighlighter() {
     const core = await shiki.createHighlighter({
       themes: ["github-light", "github-dark"],
       langs: [],
-      engine: shiki.createJavaScriptRegexEngine({ forgiving: true }),
+      engine: (await import("shiki/engine/javascript")).createJavaScriptRegexEngine({ forgiving: true }),
     });
     return { core, languages, aliases };
   });
@@ -85,3 +85,4 @@ export async function highlight(code, language) {
 }
 
 window.DPShadcnCodeBlockHighlighter = highlight;
+window.dispatchEvent(new Event("dp-shadcn-highlighter-ready"));

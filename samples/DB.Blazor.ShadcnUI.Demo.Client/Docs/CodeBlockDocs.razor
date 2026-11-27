@@ -13,6 +13,13 @@
         </CodeBlock>
     </Preview>
     <Examples>
+        <h3 class="docs-example-title">Plain</h3>
+        <div class="docs-preview"><div class="docs-preview-body">
+            <CodeBlock>
+                <CodeBlockContent Code="@Build" />
+            </CodeBlock>
+        </div></div>
+
         <h3 class="docs-example-title">Wrap</h3>
         <div class="docs-preview"><div class="docs-preview-body">
             <CodeBlock>
@@ -109,6 +116,58 @@
             </CodeBlock>
         </div></div>
 
+        <h3 class="docs-example-title">Trace</h3>
+        <div class="docs-preview"><div class="docs-preview-body">
+            <Trace>
+                <TraceCollapsible DefaultOpen="true">
+                    <TraceCollapsibleTrigger>
+                        <TraceLine>
+                            <TraceIcon><LucideIcon Name="Terminal" /></TraceIcon>
+                            <TraceTitle>Ran pnpm add ai @@ai-sdk/react zod</TraceTitle>
+                        </TraceLine>
+                    </TraceCollapsibleTrigger>
+                    <TraceCollapsibleContent>
+                        <CodeBlock Size="CodeBlockSize.Sm">
+                            <CodeBlockContent Code="@Install" Wrap Class="max-h-64" />
+                        </CodeBlock>
+                    </TraceCollapsibleContent>
+                </TraceCollapsible>
+                <TraceCollapsible DefaultOpen="true">
+                    <TraceCollapsibleTrigger>
+                        <TraceLine Status="TraceStatus.Error">
+                            <TraceIcon><LucideIcon Name="Terminal" /></TraceIcon>
+                            <TraceTitle>Failed to run pnpm dev</TraceTitle>
+                        </TraceLine>
+                    </TraceCollapsibleTrigger>
+                    <TraceCollapsibleContent>
+                        <CodeBlock Size="CodeBlockSize.Sm" Variant="CodeBlockVariant.Destructive">
+                            <CodeBlockContent Code="@Error" Wrap Class="max-h-64" />
+                        </CodeBlock>
+                    </TraceCollapsibleContent>
+                </TraceCollapsible>
+            </Trace>
+        </div></div>
+
+        <h3 class="docs-example-title">Typeset</h3>
+        <div class="docs-preview"><div class="docs-preview-body">
+            <div class="typeset max-w-2xl">
+                <h3>Stream a response</h3>
+                <p>Create a route handler that calls <code>streamText</code> and returns the stream to the client. The <code>useChat</code> hook reads it on the other side.</p>
+                <CodeBlock>
+                    <CodeBlockHeader>
+                        <CodeBlockTitle><LucideIcon Name="FileCode" />app/api/chat/route.ts</CodeBlockTitle>
+                        <CodeBlockActions><CodeBlockCopyButton Value="@Source" /></CodeBlockActions>
+                    </CodeBlockHeader>
+                    <CodeBlockContent Code="@Source" Language="ts" LineNumbers />
+                </CodeBlock>
+                <p>Then install the packages the route uses.</p>
+                <CodeBlock>
+                    <CodeBlockContent Code="pnpm add ai @@ai-sdk/react zod" Language="bash" />
+                </CodeBlock>
+                <p>The model streams text parts as they arrive, so the answer renders while it is written.</p>
+            </div>
+        </div></div>
+
         <h3 class="docs-example-title">Actions</h3>
         <div class="docs-preview"><div class="docs-preview-body">
             <CodeBlock>
@@ -142,6 +201,27 @@
                             OnClick="@(() => _expanded = !_expanded)">
                         <LucideIcon Name="ChevronDown" Class="@ChevronClass" />
                         @(_expanded ? "Show less" : "Show more")
+                    </Button>
+                </CodeBlockFooter>
+            </CodeBlock>
+        </div></div>
+
+        <h3 class="docs-example-title">Show More with Max Height</h3>
+        <div class="docs-preview"><div class="docs-preview-body">
+            <CodeBlock>
+                <CodeBlockHeader>
+                    <CodeBlockTitle>components/chat.tsx</CodeBlockTitle>
+                    <CodeBlockActions><CodeBlockCopyButton Value="@Chat" /></CodeBlockActions>
+                </CodeBlockHeader>
+                <CodeBlockContent Id="code-show-more-max" Code="@Chat" Language="tsx" LineNumbers
+                                  Class="@(_expandedMax ? "max-h-96 scroll-fade-y" : "max-h-64 scroll-fade-y overflow-y-hidden")" />
+                <CodeBlockFooter Class="justify-center">
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs"
+                            aria-expanded="@(_expandedMax ? "true" : "false")" aria-controls="code-show-more-max"
+                            OnClick="@(() => _expandedMax = !_expandedMax)">
+                        <LucideIcon Name="ChevronDown"
+                                    Class="@(_expandedMax ? "transition-transform rotate-180" : "transition-transform")" />
+                        @(_expandedMax ? "Show less" : "Show more")
                     </Button>
                 </CodeBlockFooter>
             </CodeBlock>
@@ -249,6 +329,20 @@
                 </CodeBlock>
                 <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="self-start"
                         Disabled="@_streaming" OnClick="ReplayAsync">Replay</Button>
+            </div>
+        </div></div>
+
+        <h3 class="docs-example-title">Markdown</h3>
+        <div class="docs-preview"><div class="docs-preview-body">
+            <div class="flex flex-col gap-4 text-sm">
+                <p>Wrap the input in a <code>useDebounce</code> hook:</p>
+                <CodeBlock>
+                    <CodeBlockContent Code="@MarkdownTsx" Language="tsx" />
+                </CodeBlock>
+                <p>Then install it:</p>
+                <CodeBlock>
+                    <CodeBlockContent Code="pnpm dlx shadcn@@latest add use-debounce" Language="bash" />
+                </CodeBlock>
             </div>
         </div></div>
 
@@ -486,8 +580,22 @@ export async function GET(request: Request) {
 
     private bool _wrap;
     private bool _expanded;
+    private bool _expandedMax;
     private int _streamPosition = Source.Length;
     private bool _streaming;
+
+    private const string MarkdownTsx = """
+export function useDebounce<T>(value: T, delay = 300) {
+  const [debounced, setDebounced] = React.useState(value)
+
+  React.useEffect(() => {
+    const timeout = setTimeout(() => setDebounced(value), delay)
+    return () => clearTimeout(timeout)
+  }, [value, delay])
+
+  return debounced
+}
+""";
 
     private string ChevronClass => _expanded ? "transition-transform rotate-180" : "transition-transform";
 

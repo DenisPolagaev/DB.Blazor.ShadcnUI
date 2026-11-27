@@ -9,6 +9,7 @@
 // If neither is present, nothing changes: the code block stays plain text.
 
 const bound = new WeakMap();
+const pending = new Set();
 
 async function provider() {
   if (typeof window.DPShadcnCodeBlockHighlighter === "function") {
@@ -31,14 +32,14 @@ export async function bindCodeBlockContent(pre, code, language) {
   }
 
   const nextKey = key(code, language);
-  const previous = bound.get(pre);
-  if (previous === nextKey) {
+  if (bound.get(pre) === nextKey) {
     return;
   }
-  bound.set(pre, nextKey);
 
   const highlight = await provider();
   if (!highlight) {
+    // A host may load shiki after the first render; keep the node and retry on the ready event.
+    pending.add({ pre, code, language });
     return;
   }
 
@@ -56,8 +57,18 @@ export async function bindCodeBlockContent(pre, code, language) {
         targets[index].innerHTML = html;
       }
     }
+    bound.set(pre, nextKey);
     pre.dataset.highlighted = "true";
   } catch {
     // A missing grammar / failed import is not an error for the component.
   }
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("dp-shadcn-highlighter-ready", () => {
+    for (const item of Array.from(pending)) {
+      pending.delete(item);
+      bindCodeBlockContent(item.pre, item.code, item.language);
+    }
+  });
 }

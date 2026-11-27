@@ -37,6 +37,22 @@ test.describe("code block", () => {
     await expect(pre.locator("[data-slot='code-block-line']")).not.toHaveCount(0);
   });
 
+  test("picks up a highlighter connected after the first render", async ({ page }) => {
+    await openDocs(page, "code-block", "code-block");
+    const pre = exampleBody(page, "Line Numbers").locator("pre");
+    await expect(pre).not.toHaveAttribute("data-highlighted", "true");
+
+    await page.evaluate(() => {
+      (window as unknown as { DPShadcnCodeBlockHighlighter: unknown }).DPShadcnCodeBlockHighlighter =
+        async (code: string) => ({
+          lines: code.split("\n").map((line) => `<span class="cn-code-block-token">${line}</span>`),
+        });
+      window.dispatchEvent(new Event("dp-shadcn-highlighter-ready"));
+    });
+
+    await expect(pre).toHaveAttribute("data-highlighted", "true");
+  });
+
   test("header, copy button and copied state", async ({ page }) => {
     await page.addInitScript(() => {
       Object.defineProperty(navigator, "clipboard", {
