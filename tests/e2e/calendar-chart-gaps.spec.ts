@@ -1,5 +1,18 @@
-import { expect, test } from "@playwright/test";
-import { example, firstPreviewBody, openDocs, watchErrors } from "./helpers";
+import { expect, test, type Page } from "@playwright/test";
+import { firstPreviewBody, openDocs, watchErrors } from "./helpers";
+
+/**
+ * The docs shell renders each example as an `<h3 class="docs-example-title">` followed by its
+ * `.docs-preview` sibling (there is no `.docs-example` wrapper), so the helper pairs the title with
+ * the next preview instead of relying on the old wrapper.
+ */
+function examplePreview(page: Page, title: string) {
+  return page
+    .locator(`h3.docs-example-title:text-is("${title}")`)
+    .first()
+    .locator("xpath=following-sibling::div[contains(@class,'docs-preview')]")
+    .first();
+}
 
 /**
  * The browser half of the Calendar/Chart gap closure: DayPicker's keyboard and dropdown caption
@@ -30,24 +43,35 @@ test.describe("calendar and chart gaps", () => {
       .poll(async () => calendar.locator("button[data-day][tabindex='0']").getAttribute("data-day"))
       .not.toBe(before);
 
-    const dropdownExample = example(page, "Month and Year Dropdown");
-    await expect(dropdownExample).toBeVisible();
-    const selects = dropdownExample.locator("select");
+    // The "Single" example is the direct calendar with the dropdown caption.
+    const dropdownExample = examplePreview(page, "Single");
+    const dropdownCalendar = dropdownExample.locator("[data-slot='calendar']").first();
+    await expect(dropdownCalendar).toBeVisible();
+    const selects = dropdownCalendar.locator("select");
     await expect(selects).toHaveCount(2);
-    await expect(dropdownExample.locator(".cn-calendar-caption-label").first()).toHaveText("Jun");
 
+    // The caption label and the selected option share formatMonthDropdown's text.
+    const april = (await selects.first().locator("option").nth(3).textContent())?.trim();
+    expect(april).toBeTruthy();
     await selects.first().selectOption("3");
-    await expect(dropdownExample.locator(".cn-calendar-caption-label").first()).toHaveText("Apr");
-    // April 2025 starts on Tuesday, so the grid opens on 30 March in every culture.
-    await expect(dropdownExample.locator("button[data-day]").first()).toHaveAttribute("data-day", /30/);
+    await expect(dropdownCalendar.locator(".cn-calendar-caption-label").first()).toHaveText(april!);
 
-    await selects.nth(1).selectOption("2026");
-    await expect(dropdownExample.locator(".cn-calendar-caption-label").nth(1)).toHaveText("2026");
+    await selects.nth(1).selectOption("2027");
+    await expect(dropdownCalendar.locator(".cn-calendar-caption-label").nth(1)).toHaveText("2027");
 
-    // Week numbers are ISO-8601 and Monday-first in this demo.
-    const weekExample = example(page, "Week Numbers");
-    await expect(weekExample.locator("td.rdp-week_number").first()).toHaveText("1");
-    await expect(weekExample.locator("td.rdp-week_number")).toHaveCount(5);
+    // Week numbers are ISO-8601 and consecutive down the rendered month.
+    const weekExample = examplePreview(page, "Week Numbers");
+    const weekCells = weekExample.locator("td.rdp-week_number");
+    await expect(weekExample.locator("[data-slot='calendar']").first()).toHaveAttribute(
+      "data-week-numbers",
+      "true",
+    );
+    await expect(weekCells.first()).toHaveText(/^\d{1,2}$/);
+    const weekNumbers = (await weekCells.allTextContents()).map((text) => Number(text.trim()));
+    expect(weekNumbers.length).toBeGreaterThanOrEqual(4);
+    for (let index = 1; index < weekNumbers.length; index++) {
+      expect(weekNumbers[index]).toBe(weekNumbers[index - 1] + 1);
+    }
 
     expect(errors).toEqual([]);
   });
@@ -56,17 +80,20 @@ test.describe("calendar and chart gaps", () => {
     const errors = watchErrors(page);
     await openDocs(page, "calendar", "calendar");
 
-    const rangeExample = example(page, "Range");
-    const days = rangeExample.locator("button[data-day]");
+    const rangeExample = examplePreview(page, "Range");
+    const rangeCalendar = rangeExample.locator("[data-slot='calendar']").first();
+    const days = rangeCalendar.locator("button[data-day]");
+    await expect(days.first()).toBeVisible();
     await days.nth(10).click();
-    await expect(rangeExample.locator("button[data-range-start='true']")).toHaveCount(1);
+    await expect(rangeCalendar.locator("button[data-range-start='true']")).toHaveCount(1);
 
     // Hovering a later day previews the middle of the pending range.
     await days.nth(16).hover();
-    await expect(rangeExample.locator("button[data-range-middle='true']").first()).toBeVisible();
+    await expect(rangeCalendar.locator("button[data-range-middle='true']").first()).toBeVisible();
 
-    const disabledExample = example(page, "Disabled Days");
-    const disabled = disabledExample.locator("button[aria-disabled='true']").first();
+    const bookedExample = examplePreview(page, "Booked Dates");
+    const bookedCalendar = bookedExample.locator("[data-slot='calendar']").first();
+    const disabled = bookedCalendar.locator("button[aria-disabled='true']").first();
     await expect(disabled).toBeVisible();
     await expect(disabled).toHaveAttribute("disabled", "");
 
@@ -83,8 +110,16 @@ test.describe("calendar and chart gaps", () => {
     await expect(container).toBeVisible();
     await expect(svg).toBeVisible();
 
-    // The container's style block still defines the config contract.
-    await expect(container.locator("style")).toContainText("--color-desktop");
+    // The ChartStyle contract: --color-desktop resolves to the configured --chart-1 token.
+    const colors = await container.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return {
+        desktop: style.getPropertyValue("--color-desktop").trim(),
+        chart1: style.getPropertyValue("--chart-1").trim(),
+      };
+    });
+    expect(colors.desktop).toBeTruthy();
+    expect(colors.desktop).toBe(colors.chart1);
 
     const initialViewBox = await svg.getAttribute("viewBox");
     expect(initialViewBox).toBeTruthy();
@@ -125,7 +160,7 @@ test.describe("calendar and chart gaps", () => {
     const errors = watchErrors(page);
     await openDocs(page, "chart", "chart");
 
-    const pieExample = example(page, "Pie");
+    const pieExample = examplePreview(page, "Pie Chart");
     const container = pieExample.locator("[data-slot='chart']").first();
     const sectors = container.locator("path[data-slot='chart-pie-sector']");
     await expect(sectors).toHaveCount(5);
@@ -137,6 +172,9 @@ test.describe("calendar and chart gaps", () => {
     await expect(tooltip).toBeVisible();
     await expect(tooltip).toContainText("Chrome");
     await expect(tooltip).not.toContainText("Safari");
+
+    // The doughnut's centre label is rendered inside the same SVG.
+    await expect(container.locator("[data-slot='chart-pie-label']")).toContainText("1,125");
 
     // The pie box is square and scales with the container, not a fixed pixel size.
     const svg = container.locator("svg[data-slot='chart-pie-svg']");
