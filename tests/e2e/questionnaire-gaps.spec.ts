@@ -52,11 +52,13 @@ test.describe("questionnaire gaps", () => {
     await press(page, "ArrowRight");
     await expect(next).toBeFocused();
 
+    // The docs shell can leave the invisible overlay input under the sticky header after focus
+    // moved to Next; a DOM click selects the choice regardless of hit-testing.
     await questionnaire
       .locator("[data-slot='questionnaire-choice']")
       .first()
       .locator("input")
-      .check({ force: true });
+      .evaluate((input: HTMLInputElement) => input.click());
     await next.click();
 
     // Second item is optional: Previous, Skip and Next are visible. The last focused action keeps

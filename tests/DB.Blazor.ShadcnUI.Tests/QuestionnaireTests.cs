@@ -480,6 +480,8 @@ public class QuestionnaireTests : BunitContext
 
         var skip = cut.Find("button[data-slot='questionnaire-skip']");
         Assert.True(skip.HasAttribute("hidden"));
+        // The native attribute is not enough: the button's own display utility would win.
+        Assert.Contains("hidden", skip.ClassList);
         Assert.Equal("true", skip.GetAttribute("aria-hidden"));
         Assert.Equal("-1", skip.GetAttribute("tabindex"));
     }

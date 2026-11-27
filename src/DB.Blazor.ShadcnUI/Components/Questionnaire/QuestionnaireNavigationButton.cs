@@ -73,7 +73,13 @@ public abstract class QuestionnaireNavigationButton : ShadcnComponent, IDisposab
     protected virtual string? KeyboardShortcut => null;
 
     /// <summary>The merged class list of the button.</summary>
-    protected string? Classes => MergeClass(Cx(ButtonVariants.Get(EffectiveVariant, Size), LayoutClasses));
+    /// <remarks>
+    /// A hidden action keeps its element (the roving-focus group registers it) but must not paint:
+    /// the native <c>hidden</c> attribute loses to the button's own <c>display:flex</c>, so the
+    /// primitive's hidden state is also written as the <c>hidden</c> class.
+    /// </remarks>
+    protected string? Classes => MergeClass(
+        Cx(ButtonVariants.Get(EffectiveVariant, Size), LayoutClasses, Visible ? null : "hidden"));
 
     /// <summary>The rendered label.</summary>
     protected RenderFragment Content => ChildContent ?? (RenderFragment)(builder => builder.AddContent(0, DefaultLabel));

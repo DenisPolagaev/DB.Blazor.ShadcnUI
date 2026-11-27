@@ -86,8 +86,10 @@ test.describe("forms", () => {
 
     await openDocs(page, "toggle-group", "toggle-group");
     const groupItems = firstPreviewBody(page).locator("[data-slot='toggle-group-item']");
-    await groupItems.nth(1).click();
-    await expect(groupItems.nth(1)).toHaveAttribute("data-state", "on");
+    // Single-select group opening on "center": pressing "left" moves the selection.
+    await groupItems.nth(0).click();
+    await expect(groupItems.nth(0)).toHaveAttribute("data-state", "on");
+    await expect(groupItems.nth(1)).toHaveAttribute("data-state", "off");
   });
 
   test("input OTP mirrors typed characters into the slots", async ({ page }) => {
