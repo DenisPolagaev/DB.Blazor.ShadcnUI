@@ -25,6 +25,61 @@ public enum QuestionnaireItemStatus
     Skipped,
 }
 
+/// <summary>
+/// shadcn/ui <c>Questionnaire.ChoiceDefinition</c>: one fixed answer of a declarative
+/// <see cref="QuestionnaireItemDefinition"/>. It mirrors the primitive's
+/// <c>QuestionnaireChoiceDefinition</c> (<c>value</c> plus <c>disabled</c>); the visible label and
+/// description stay in the rendered <see cref="QuestionnaireChoice"/> children, exactly like the
+/// upstream docs example maps its own objects into the parts.
+/// </summary>
+public sealed class QuestionnaireChoiceDefinition
+{
+    /// <summary>The submitted value of the choice (<c>value</c>).</summary>
+    public required string Value { get; init; }
+
+    /// <summary>
+    /// Excludes the choice from the logical collection. Unlike the rendered choice's
+    /// <see cref="QuestionnaireChoice.Disabled"/> it also takes the choice out of shortcut
+    /// assignment, which is how the primitive derives its shortcut map from <c>Root.items</c>.
+    /// </summary>
+    public bool Disabled { get; init; }
+}
+
+/// <summary>
+/// shadcn/ui <c>Questionnaire.ItemDefinition</c>: one question of the declarative <c>items</c>
+/// collection. When <see cref="Questionnaire.Items"/> is set, these definitions own the item order,
+/// the enabled set, <c>required</c>/<c>disabled</c>, validation order and shortcut assignment; the
+/// rendered <see cref="QuestionnaireItem"/> children only contribute their answers.
+/// </summary>
+/// <remarks>
+/// This is the primitive's <c>QuestionnaireItemDefinition</c>, not the richer object the docs
+/// example declares around it. Prompt, description, choice labels and the freeform input label are
+/// page data that upstream also keeps outside <c>items</c> and maps into the parts:
+/// <code>
+/// @foreach (var question in Items)
+/// {
+///     &lt;QuestionnaireItem Name="@question.Name" Required="@question.Required"&gt;
+///         &lt;QuestionnaireTitle&gt;@question.Prompt&lt;/QuestionnaireTitle&gt;
+///         ...
+///     &lt;/QuestionnaireItem&gt;
+/// }
+/// </code>
+/// </remarks>
+public sealed class QuestionnaireItemDefinition
+{
+    /// <summary>The answer-store key of the item; unique within the collection.</summary>
+    public required string Name { get; init; }
+
+    /// <summary>Marks the question as required, like <see cref="QuestionnaireItem.Required"/>.</summary>
+    public bool Required { get; init; }
+
+    /// <summary>Removes the item from progress, navigation and validation, like a disabled item.</summary>
+    public bool Disabled { get; init; }
+
+    /// <summary>The fixed answers of the question, in the order shortcuts are assigned.</summary>
+    public IReadOnlyList<QuestionnaireChoiceDefinition>? Choices { get; init; }
+}
+
 /// <summary>Maps the Questionnaire enums onto the exact strings shadcn/ui renders into <c>data-*</c> attributes.</summary>
 public static class QuestionnaireNames
 {

@@ -99,6 +99,51 @@ public partial class QuestionnaireItem : ShadcnComponent, IDisposable
         }
     }
 
+    /// <summary>
+    /// The primitive's <c>aria-keyshortcuts</c> list. The active item advertises Ctrl/Cmd+Enter,
+    /// the answer arrows, and the item arrows the root handles; a consumer-supplied
+    /// <c>aria-keyshortcuts</c> stays in front, like the primitive's prop merge.
+    /// </summary>
+    internal string? KeyShortcuts
+    {
+        get
+        {
+            var values = new List<string>();
+
+            if (AdditionalAttributes is not null &&
+                AdditionalAttributes.TryGetValue("aria-keyshortcuts", out var supplied) &&
+                supplied?.ToString() is { Length: > 0 } custom)
+            {
+                values.Add(custom);
+            }
+
+            if (!IsActive)
+            {
+                return values.Count == 0 ? null : string.Join(' ', values);
+            }
+
+            values.Add("Meta+Enter Control+Enter");
+
+            var answerCount = _inputCount + _choices.Count(choice => !choice.EffectiveDisabled);
+            if (answerCount > 0)
+            {
+                values.Add("ArrowUp ArrowDown");
+            }
+
+            if (Root is { First: false })
+            {
+                values.Add("ArrowLeft");
+            }
+
+            if (Root is { Last: false } && Status != QuestionnaireItemStatus.Unanswered)
+            {
+                values.Add("ArrowRight");
+            }
+
+            return string.Join(' ', values);
+        }
+    }
+
     /// <summary>The values submitted for this item: selected choices in order, then freeform text.</summary>
     internal IReadOnlyList<string> AnswerValues()
     {
@@ -174,13 +219,49 @@ public partial class QuestionnaireItem : ShadcnComponent, IDisposable
     /// <summary>The shortcut assigned to a choice: enabled choices take the keys in document order.</summary>
     internal string? ShortcutFor(QuestionnaireChoice choice)
     {
-        var mode = Root?.ShortcutMode;
-        if (mode is null || choice.EffectiveDisabled)
+        var root = Root;
+        var mode = root?.ShortcutMode;
+        if (root is null || mode is null)
         {
             return null;
         }
 
         var keys = QuestionnaireShortcutKeys.Keys(mode.Value);
+
+        if (root.HasCollection)
+        {
+            // With `items`, the primitive derives the shortcut map from the definition's choices,
+            // in definition order. A rendered choice missing from the definition gets no shortcut.
+            var definition = root.DefinitionFor(Name);
+            if (definition is null)
+            {
+                return null;
+            }
+
+            var shortcutIndex = 0;
+            foreach (var defined in definition.Choices ?? Array.Empty<QuestionnaireChoiceDefinition>())
+            {
+                if (defined.Disabled)
+                {
+                    continue;
+                }
+
+                if (string.Equals(defined.Value, choice.Value, StringComparison.Ordinal))
+                {
+                    return shortcutIndex < keys.Count ? keys[shortcutIndex] : null;
+                }
+
+                shortcutIndex++;
+            }
+
+            return null;
+        }
+
+        if (choice.EffectiveDisabled)
+        {
+            return null;
+        }
+
         var index = 0;
 
         foreach (var candidate in _choices)

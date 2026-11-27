@@ -14,6 +14,11 @@ public class QuestionnaireTests : BunitContext
 {
     private static readonly RenderFragment Empty = _ => { };
 
+    public QuestionnaireTests()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+    }
+
     [Fact]
     public void Questionnaire_RendersEverySlotAndStateAttribute()
     {
@@ -340,6 +345,269 @@ public class QuestionnaireTests : BunitContext
             Assert.Equal("answered", cut.Find("[data-slot='questionnaire-item']").GetAttribute("data-status"));
         });
     }
+    [Fact]
+    public void Items_DriveProgressDefaultItemAndRootState()
+    {
+        var items = new[]
+        {
+            Definition("direction", required: true, choices: ["delegation", "questions", "both"]),
+            Definition("signals", choices: ["progress", "decisions", "risks"]),
+            Definition("timing", required: true, choices: ["week", "cycle", "later"]),
+        };
+
+        var cut = RenderQuestionnaire(
+            Group(
+                Progress(),
+                DataDrivenItems(items),
+                Actions(Previous(), Skip(), NextButton(), Submit())),
+            parameters => parameters
+                .Add(p => p.Items, items)
+                .Add(p => p.DefaultItem, "signals"));
+
+        Assert.Equal("Question 2 of 3", cut.Find("[data-slot='questionnaire-progress']").TextContent.Trim());
+        Assert.Equal("signals", ActiveTitle(cut));
+
+        var form = cut.Find("form");
+        Assert.Equal("2", form.GetAttribute("data-current"));
+        Assert.Equal("3", form.GetAttribute("data-total"));
+        Assert.False(form.HasAttribute("data-first"));
+        Assert.False(form.HasAttribute("data-last"));
+
+        var progress = cut.Find("[data-slot='questionnaire-progress']");
+        Assert.Equal("2", progress.GetAttribute("data-current"));
+        Assert.Equal("3", progress.GetAttribute("data-total"));
+    }
+
+    [Fact]
+    public void Items_DefaultItemFallsBackToTheFirstEnabledDefinition()
+    {
+        var items = new[]
+        {
+            Definition("off", disabled: true, choices: ["a"]),
+            Definition("on", required: true, choices: ["b"]),
+            Definition("later", choices: ["c"]),
+        };
+
+        var cut = RenderQuestionnaire(
+            Group(Progress(), DataDrivenItems(items), Actions(Previous(), Skip(), NextButton(), Submit())),
+            parameters => parameters
+                .Add(p => p.Items, items)
+                .Add(p => p.DefaultItem, "off"));
+
+        Assert.Equal("on", ActiveTitle(cut));
+        Assert.Equal("2", cut.Find("form").GetAttribute("data-total"));
+        Assert.True(cut.Find("form").HasAttribute("data-first"));
+        Assert.Equal("1", cut.Find("form").GetAttribute("data-current"));
+    }
+
+    [Fact]
+    public void Items_OrderDrivesNavigationInsteadOfDomOrder()
+    {
+        var items = new[]
+        {
+            Definition("beta", required: true, choices: ["b"]),
+            Definition("alpha", required: true, choices: ["a"]),
+        };
+
+        // The rendered children are in the opposite order to the collection.
+        var cut = RenderQuestionnaire(
+            Group(
+                DataDrivenItem(Definition("alpha", required: true, choices: ["a"])),
+                DataDrivenItem(Definition("beta", required: true, choices: ["b"])),
+                Actions(Previous(), Skip(), NextButton(), Submit())),
+            parameters => parameters.Add(p => p.Items, items));
+
+        Assert.Equal("beta", ActiveTitle(cut));
+
+        cut.Find("input[data-slot='questionnaire-choice-input'][value='b']").Change(true);
+        cut.Find("button[data-slot='questionnaire-next']").Click();
+
+        Assert.Equal("alpha", ActiveTitle(cut));
+
+        cut.Find("button[data-slot='questionnaire-previous']").Click();
+
+        Assert.Equal("beta", ActiveTitle(cut));
+    }
+
+    [Fact]
+    public void Items_ShortcutsFollowDefinitionOrder()
+    {
+        var items = new[]
+        {
+            new QuestionnaireItemDefinition
+            {
+                Name = "pick",
+                Required = true,
+                Choices =
+                [
+                    new QuestionnaireChoiceDefinition { Value = "b" },
+                    new QuestionnaireChoiceDefinition { Value = "a" },
+                ],
+            },
+        };
+
+        QuestionnaireAnswers? answers = null;
+        var cut = RenderQuestionnaire(
+            Group(
+                DataDrivenItem(Definition("pick", required: true, choices: ["a", "b"])),
+                Actions(Submit())),
+            parameters => parameters
+                .Add(p => p.Items, items)
+                .Add(p => p.Shortcuts, (QuestionnaireShortcutMode?)QuestionnaireShortcutMode.Letters)
+                .Add(p => p.AnswersChanged, snapshot => answers = snapshot));
+
+        Assert.Equal("B", cut.FindAll("[data-slot='questionnaire-choice']")[0].GetAttribute("data-shortcut"));
+        Assert.Equal("A", cut.FindAll("[data-slot='questionnaire-choice']")[1].GetAttribute("data-shortcut"));
+
+        cut.Find("form").TriggerEventAsync("onkeydown", new KeyboardEventArgs { Key = "a" });
+
+        Assert.True(cut.Find("input[data-slot='questionnaire-choice-input'][value='b']").HasAttribute("checked"));
+        Assert.NotNull(answers);
+        Assert.Equal(new[] { "b" }, answers!.Selected("pick"));
+    }
+
+    [Fact]
+    public void Items_DefinitionRequiredHidesSkipForAnOptionalChild()
+    {
+        var items = new[] { Definition("one", required: true), Definition("two") };
+
+        var cut = RenderQuestionnaire(
+            Group(
+                Item("one", "One"),
+                Item("two", "Two"),
+                Actions(Previous(), Skip(), NextButton(), Submit())),
+            parameters => parameters.Add(p => p.Items, items));
+
+        var skip = cut.Find("button[data-slot='questionnaire-skip']");
+        Assert.True(skip.HasAttribute("hidden"));
+        Assert.Equal("true", skip.GetAttribute("aria-hidden"));
+        Assert.Equal("-1", skip.GetAttribute("tabindex"));
+    }
+
+    [Fact]
+    public void Items_SubmitValidatesRenderedItemsInCollectionOrder()
+    {
+        var items = new[]
+        {
+            Definition("two", required: true, choices: ["b"]),
+            Definition("one", required: true, choices: ["a"]),
+        };
+
+        var cut = RenderQuestionnaire(
+            Group(
+                Item("one", "One", Choices(Choice("a", "A")), required: true),
+                Item("two", "Two", Choices(Choice("b", "B")), required: true),
+                Actions(Previous(), Skip(), NextButton(), Submit())),
+            parameters => parameters
+                .Add(p => p.Items, items)
+                .Add(p => p.DefaultItem, "one"));
+
+        cut.Find("button[data-slot='questionnaire-submit']").Click();
+
+        Assert.Equal("Two", ActiveTitle(cut));
+        Assert.Equal("1", cut.Find("form").GetAttribute("data-current"));
+        Assert.True(cut.FindAll("[data-slot='questionnaire-item']")[1].HasAttribute("data-invalid"));
+    }
+
+    [Fact]
+    public void RovingFocus_MovesBetweenVisibleActionsAndWraps()
+    {
+        var cut = RenderQuestionnaire(
+            Group(
+                Item("one", "One", Choices(Choice("a", "A")), required: true),
+                Item("two", "Two", Choices(Choice("b", "B"))),
+                Item("three", "Three", Choices(Choice("c", "C"))),
+                Actions(Previous(), Skip(), NextButton(), Submit())),
+            parameters => parameters.Add(p => p.DefaultItem, "two"));
+
+        // Exactly one visible action carries the roving tab stop: the first focusable one.
+        Assert.Equal("0", cut.Find("button[data-slot='questionnaire-previous']").GetAttribute("tabindex"));
+        Assert.Equal("-1", cut.Find("button[data-slot='questionnaire-skip']").GetAttribute("tabindex"));
+        Assert.Equal("-1", cut.Find("button[data-slot='questionnaire-next']").GetAttribute("tabindex"));
+
+        cut.Find("button[data-slot='questionnaire-previous']")
+            .KeyDown(new KeyboardEventArgs { Key = "ArrowRight" });
+        Assert.Equal("0", cut.Find("button[data-slot='questionnaire-skip']").GetAttribute("tabindex"));
+
+        cut.Find("button[data-slot='questionnaire-skip']")
+            .KeyDown(new KeyboardEventArgs { Key = "ArrowRight" });
+        Assert.Equal("0", cut.Find("button[data-slot='questionnaire-next']").GetAttribute("tabindex"));
+
+        // ArrowRight from the last action wraps to the first one.
+        cut.Find("button[data-slot='questionnaire-next']")
+            .KeyDown(new KeyboardEventArgs { Key = "ArrowRight" });
+        Assert.Equal("0", cut.Find("button[data-slot='questionnaire-previous']").GetAttribute("tabindex"));
+
+        // ArrowLeft from the first action wraps to the last one.
+        cut.Find("button[data-slot='questionnaire-previous']")
+            .KeyDown(new KeyboardEventArgs { Key = "ArrowLeft" });
+        Assert.Equal("0", cut.Find("button[data-slot='questionnaire-next']").GetAttribute("tabindex"));
+
+        JSInterop.VerifyFocusAsyncInvoke(4, "every arrow press moves focus exactly once");
+    }
+
+    [Fact]
+    public void RovingFocus_SkipsDisabledActions()
+    {
+        var cut = RenderQuestionnaire(
+            Group(
+                Item("one", "One", Choices(Choice("a", "A")), required: true),
+                Item("two", "Two", Choices(Choice("b", "B"))),
+                Actions(Previous(), Skip(disabled: true), NextButton(), Submit())),
+            parameters => parameters.Add(p => p.DefaultItem, "two"));
+
+        Assert.Equal("0", cut.Find("button[data-slot='questionnaire-previous']").GetAttribute("tabindex"));
+        Assert.Equal("-1", cut.Find("button[data-slot='questionnaire-skip']").GetAttribute("tabindex"));
+
+        cut.Find("button[data-slot='questionnaire-previous']")
+            .KeyDown(new KeyboardEventArgs { Key = "ArrowRight" });
+        Assert.Equal("0", cut.Find("button[data-slot='questionnaire-submit']").GetAttribute("tabindex"));
+
+        cut.Find("button[data-slot='questionnaire-submit']")
+            .KeyDown(new KeyboardEventArgs { Key = "ArrowLeft" });
+        Assert.Equal("0", cut.Find("button[data-slot='questionnaire-previous']").GetAttribute("tabindex"));
+    }
+
+    [Fact]
+    public void RovingFocus_StaysPutWhenOnlyOneActionIsVisible()
+    {
+        var cut = RenderQuestionnaire(
+            Group(
+                Item("one", "One", Choices(Choice("a", "A")), required: true),
+                Item("two", "Two", Choices(Choice("b", "B"))),
+                Actions(Previous(), Skip(), NextButton(), Submit())));
+
+        var next = cut.Find("button[data-slot='questionnaire-next']");
+        Assert.Equal("0", next.GetAttribute("tabindex"));
+
+        next.KeyDown(new KeyboardEventArgs { Key = "ArrowRight" });
+
+        Assert.Equal("0", cut.Find("button[data-slot='questionnaire-next']").GetAttribute("tabindex"));
+    }
+
+    [Fact]
+    public void Item_RendersThePrimitiveAriaKeyShortcuts()
+    {
+        var cut = RenderQuestionnaire(
+            Group(
+                Item("one", "One", Choices(Choice("a", "A")), required: true),
+                Item("two", "Two", Choices(Choice("b", "B"))),
+                Item("three", "Three", Choices(Choice("c", "C"))),
+                Actions(Previous(), Skip(), NextButton(), Submit())),
+            parameters => parameters.Add(p => p.DefaultItem, "two"));
+
+        var item = cut.Find("[data-slot='questionnaire-item'][data-active]");
+        Assert.Equal(
+            "Meta+Enter Control+Enter ArrowUp ArrowDown ArrowLeft",
+            item.GetAttribute("aria-keyshortcuts"));
+
+        cut.Find("input[data-slot='questionnaire-choice-input'][value='b']").Change(true);
+
+        Assert.Equal(
+            "Meta+Enter Control+Enter ArrowUp ArrowDown ArrowLeft ArrowRight",
+            cut.Find("[data-slot='questionnaire-item'][data-active]").GetAttribute("aria-keyshortcuts"));
+    }
+
     private IRenderedComponent<Questionnaire> RenderQuestionnaire(
         RenderFragment content,
         Action<ComponentParameterCollectionBuilder<Questionnaire>>? configure = null) =>
@@ -359,6 +627,36 @@ public class QuestionnaireTests : BunitContext
         {
             builder.AddContent(sequence++, fragment);
         }
+    };
+
+    private static QuestionnaireItemDefinition Definition(
+        string name,
+        bool required = false,
+        bool disabled = false,
+        params string[] choices) => new()
+    {
+        Name = name,
+        Required = required,
+        Disabled = disabled,
+        Choices = choices.Select(value => new QuestionnaireChoiceDefinition { Value = value }).ToList(),
+    };
+
+    private static RenderFragment DataDrivenItems(params QuestionnaireItemDefinition[] items) =>
+        Group(items.Select(DataDrivenItem).ToArray());
+
+    /// <summary>Maps a definition into the parts, like the upstream docs example maps its items.</summary>
+    private static RenderFragment DataDrivenItem(QuestionnaireItemDefinition definition) => builder =>
+    {
+        builder.OpenComponent<QuestionnaireItem>(0);
+        builder.AddAttribute(1, "Name", definition.Name);
+        builder.AddAttribute(2, "Required", definition.Required);
+        builder.AddAttribute(3, "ChildContent", Group(
+            Title(definition.Name),
+            Choices(definition.Choices
+                ?.Select(choice => Choice(choice.Value, choice.Value))
+                .ToArray() ?? Array.Empty<RenderFragment>()),
+            Error()));
+        builder.CloseComponent();
     };
 
     private static RenderFragment Text(string? text) => builder => builder.AddContent(0, text);
@@ -454,15 +752,19 @@ public class QuestionnaireTests : BunitContext
         builder.CloseComponent();
     };
 
-    private static RenderFragment Previous(string? @class = null) => Navigation<QuestionnairePrevious>(@class);
+    private static RenderFragment Previous(string? @class = null, bool disabled = false) =>
+        Navigation<QuestionnairePrevious>(@class, disabled);
 
-    private static RenderFragment Skip(string? @class = null) => Navigation<QuestionnaireSkip>(@class);
+    private static RenderFragment Skip(string? @class = null, bool disabled = false) =>
+        Navigation<QuestionnaireSkip>(@class, disabled);
 
-    private static RenderFragment NextButton(string? @class = null) => Navigation<QuestionnaireNext>(@class);
+    private static RenderFragment NextButton(string? @class = null, bool disabled = false) =>
+        Navigation<QuestionnaireNext>(@class, disabled);
 
-    private static RenderFragment Submit(string? @class = null) => Navigation<QuestionnaireSubmit>(@class);
+    private static RenderFragment Submit(string? @class = null, bool disabled = false) =>
+        Navigation<QuestionnaireSubmit>(@class, disabled);
 
-    private static RenderFragment Navigation<TComponent>(string? @class)
+    private static RenderFragment Navigation<TComponent>(string? @class, bool disabled = false)
         where TComponent : IComponent => builder =>
     {
         builder.OpenComponent<TComponent>(0);
@@ -471,6 +773,7 @@ public class QuestionnaireTests : BunitContext
             builder.AddAttribute(1, "Class", @class);
         }
 
+        builder.AddAttribute(2, "Disabled", disabled);
         builder.CloseComponent();
     };
 }
