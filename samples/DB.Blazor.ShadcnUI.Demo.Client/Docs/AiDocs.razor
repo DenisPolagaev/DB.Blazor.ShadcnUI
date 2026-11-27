@@ -23,7 +23,7 @@
                     </Attachment>
                     <Attachment Class="w-full">
                         <AttachmentMedia>
-                            <LucideIcon Name="File" />
+                            <LucideIcon Name="Table" />
                         </AttachmentMedia>
                         <AttachmentContent>
                             <AttachmentTitle>customer-import.csv</AttachmentTitle>
@@ -39,85 +39,655 @@
             </div>
         </Preview>
         <Examples>
-            <h3 class="docs-example-title">Vertical</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
-                <AttachmentGroup Class="w-full" Style="max-width: 420px">
-                    <Attachment Orientation="ShadcnOrientation.Vertical">
-                        <AttachmentMedia>
-                            <LucideIcon Name="FileText" />
-                        </AttachmentMedia>
-                        <AttachmentContent>
-                            <AttachmentTitle>sales-dashboard.pdf</AttachmentTitle>
-                            <AttachmentDescription>PDF · 2.4 MB</AttachmentDescription>
-                        </AttachmentContent>
-                        <AttachmentActions>
-                            <AttachmentAction aria-label="Remove sales-dashboard.pdf">
-                                <LucideIcon Name="X" />
-                            </AttachmentAction>
-                        </AttachmentActions>
-                    </Attachment>
-                    <Attachment Orientation="ShadcnOrientation.Vertical">
-                        <AttachmentMedia Variant="AttachmentMediaVariant.Image">
-                            <img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=400&auto=format&fit=crop&q=60" alt="Workspace" />
-                        </AttachmentMedia>
-                        <AttachmentContent>
-                            <AttachmentTitle>workspace.png</AttachmentTitle>
-                            <AttachmentDescription>PNG · 820 KB</AttachmentDescription>
-                        </AttachmentContent>
-                        <AttachmentTrigger Href="https://images.unsplash.com/photo-1497366754035-f200968a6e72" aria-label="Open workspace.png" />
-                    </Attachment>
-                </AttachmentGroup>
+            <h3 class="docs-example-title">Files</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <div class="flex w-full flex-col gap-8">
+                    <div class="flex w-full flex-col gap-2">
+                        <div class="px-1 text-xs font-medium text-muted-foreground">Horizontal</div>
+                        <div class="flex flex-col gap-3">
+                            <Attachment Class="w-full">
+                                <AttachmentMedia>
+                                    <LucideIcon Name="FileText" />
+                                </AttachmentMedia>
+                                <AttachmentContent>
+                                    <AttachmentTitle>sales-dashboard.pdf</AttachmentTitle>
+                                    <AttachmentDescription>PDF · 2.4 MB</AttachmentDescription>
+                                </AttachmentContent>
+                                <AttachmentActions>
+                                    <AttachmentAction aria-label="Remove sales-dashboard.pdf">
+                                        <LucideIcon Name="X" />
+                                    </AttachmentAction>
+                                </AttachmentActions>
+                            </Attachment>
+                            <Attachment Class="w-full">
+                                <AttachmentMedia>
+                                    <LucideIcon Name="Table" />
+                                </AttachmentMedia>
+                                <AttachmentContent>
+                                    <AttachmentTitle>customer-import.csv</AttachmentTitle>
+                                    <AttachmentDescription>CSV · 18 KB</AttachmentDescription>
+                                </AttachmentContent>
+                                <AttachmentActions>
+                                    <AttachmentAction aria-label="Remove customer-import.csv">
+                                        <LucideIcon Name="X" />
+                                    </AttachmentAction>
+                                </AttachmentActions>
+                            </Attachment>
+                            <Attachment Class="w-full">
+                                <AttachmentMedia>
+                                    <LucideIcon Name="FileCode" />
+                                </AttachmentMedia>
+                                <AttachmentContent>
+                                    <AttachmentTitle>message-renderer.tsx</AttachmentTitle>
+                                    <AttachmentDescription>TypeScript · 12 KB</AttachmentDescription>
+                                </AttachmentContent>
+                                <AttachmentActions>
+                                    <AttachmentAction aria-label="Remove message-renderer.tsx">
+                                        <LucideIcon Name="X" />
+                                    </AttachmentAction>
+                                </AttachmentActions>
+                            </Attachment>
+                        </div>
+                    </div>
+                    <div class="flex w-full flex-col gap-2">
+                        <div class="px-1 text-xs font-medium text-muted-foreground">Vertical</div>
+                        <AttachmentGroup Class="w-full">
+                            <Attachment Orientation="ShadcnOrientation.Vertical">
+                                <AttachmentMedia>
+                                    <LucideIcon Name="FileText" />
+                                </AttachmentMedia>
+                                <AttachmentContent>
+                                    <AttachmentTitle>sales-dashboard.pdf</AttachmentTitle>
+                                    <AttachmentDescription>PDF · 2.4 MB</AttachmentDescription>
+                                </AttachmentContent>
+                                <AttachmentActions>
+                                    <AttachmentAction aria-label="Remove sales-dashboard.pdf">
+                                        <LucideIcon Name="X" />
+                                    </AttachmentAction>
+                                </AttachmentActions>
+                            </Attachment>
+                            <Attachment Orientation="ShadcnOrientation.Vertical">
+                                <AttachmentMedia>
+                                    <LucideIcon Name="Table" />
+                                </AttachmentMedia>
+                                <AttachmentContent>
+                                    <AttachmentTitle>customer-import.csv</AttachmentTitle>
+                                    <AttachmentDescription>CSV · 18 KB</AttachmentDescription>
+                                </AttachmentContent>
+                                <AttachmentActions>
+                                    <AttachmentAction aria-label="Remove customer-import.csv">
+                                        <LucideIcon Name="X" />
+                                    </AttachmentAction>
+                                </AttachmentActions>
+                            </Attachment>
+                            <Attachment Orientation="ShadcnOrientation.Vertical">
+                                <AttachmentMedia>
+                                    <LucideIcon Name="FileCode" />
+                                </AttachmentMedia>
+                                <AttachmentContent>
+                                    <AttachmentTitle>message-renderer.tsx</AttachmentTitle>
+                                    <AttachmentDescription>TypeScript · 12 KB</AttachmentDescription>
+                                </AttachmentContent>
+                                <AttachmentActions>
+                                    <AttachmentAction aria-label="Remove message-renderer.tsx">
+                                        <LucideIcon Name="X" />
+                                    </AttachmentAction>
+                                </AttachmentActions>
+                            </Attachment>
+                            <Attachment Orientation="ShadcnOrientation.Vertical">
+                                <AttachmentMedia>
+                                    <LucideIcon Name="Archive" />
+                                </AttachmentMedia>
+                                <AttachmentContent>
+                                    <AttachmentTitle>source-assets.zip</AttachmentTitle>
+                                    <AttachmentDescription>ZIP · 4.2 MB</AttachmentDescription>
+                                </AttachmentContent>
+                                <AttachmentActions>
+                                    <AttachmentAction aria-label="Remove source-assets.zip">
+                                        <LucideIcon Name="X" />
+                                    </AttachmentAction>
+                                </AttachmentActions>
+                            </Attachment>
+                            <Attachment Orientation="ShadcnOrientation.Vertical">
+                                <AttachmentMedia>
+                                    <LucideIcon Name="Presentation" />
+                                </AttachmentMedia>
+                                <AttachmentContent>
+                                    <AttachmentTitle>quarterly-review.key</AttachmentTitle>
+                                    <AttachmentDescription>Keynote · 9 MB</AttachmentDescription>
+                                </AttachmentContent>
+                                <AttachmentActions>
+                                    <AttachmentAction aria-label="Remove quarterly-review.key">
+                                        <LucideIcon Name="X" />
+                                    </AttachmentAction>
+                                </AttachmentActions>
+                            </Attachment>
+                        </AttachmentGroup>
+                    </div>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">Content Only</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <div class="flex w-full flex-col gap-8">
+                    <div class="flex w-full flex-col gap-2">
+                        <div class="px-1 text-xs font-medium text-muted-foreground">Title</div>
+                        <div class="flex flex-col gap-3">
+                            <Attachment Class="w-full">
+                                <AttachmentContent>
+                                    <AttachmentTitle>React Documentation</AttachmentTitle>
+                                </AttachmentContent>
+                                <AttachmentActions>
+                                    <AttachmentAction aria-label="Remove React Documentation">
+                                        <LucideIcon Name="X" />
+                                    </AttachmentAction>
+                                </AttachmentActions>
+                            </Attachment>
+                            <Attachment Class="w-full">
+                                <AttachmentContent>
+                                    <AttachmentTitle>Tailwind CSS</AttachmentTitle>
+                                </AttachmentContent>
+                                <AttachmentActions>
+                                    <AttachmentAction aria-label="Remove Tailwind CSS">
+                                        <LucideIcon Name="X" />
+                                    </AttachmentAction>
+                                </AttachmentActions>
+                            </Attachment>
+                            <Attachment Size="AttachmentSize.Sm" Class="w-48">
+                                <AttachmentContent>
+                                    <AttachmentTitle>shadcn/ui</AttachmentTitle>
+                                </AttachmentContent>
+                                <AttachmentTrigger Href="https://ui.shadcn.com" Target="_blank" Rel="noopener noreferrer"
+                                                   aria-label="Open shadcn/ui" />
+                            </Attachment>
+                        </div>
+                    </div>
+                    <div class="flex w-full flex-col gap-2">
+                        <div class="px-1 text-xs font-medium text-muted-foreground">Title and Description</div>
+                        <div class="flex flex-col gap-3">
+                            <Attachment Class="w-full">
+                                <AttachmentContent>
+                                    <AttachmentTitle>Building accessible components</AttachmentTitle>
+                                    <AttachmentDescription>react.dev · 8 min read</AttachmentDescription>
+                                </AttachmentContent>
+                                <AttachmentActions>
+                                    <AttachmentAction aria-label="Remove Building accessible components">
+                                        <LucideIcon Name="X" />
+                                    </AttachmentAction>
+                                </AttachmentActions>
+                            </Attachment>
+                            <Attachment Class="w-full">
+                                <AttachmentContent>
+                                    <AttachmentTitle>Utility-first CSS framework</AttachmentTitle>
+                                    <AttachmentDescription>tailwindcss.com</AttachmentDescription>
+                                </AttachmentContent>
+                                <AttachmentActions>
+                                    <AttachmentAction aria-label="Remove Utility-first CSS framework">
+                                        <LucideIcon Name="X" />
+                                    </AttachmentAction>
+                                </AttachmentActions>
+                            </Attachment>
+                            <Attachment Size="AttachmentSize.Sm" Class="w-full max-w-80">
+                                <AttachmentContent>
+                                    <AttachmentTitle>Compound components in React</AttachmentTitle>
+                                    <AttachmentDescription>ui.shadcn.com/docs</AttachmentDescription>
+                                </AttachmentContent>
+                                <AttachmentTrigger Href="https://ui.shadcn.com/docs" Target="_blank" Rel="noopener noreferrer"
+                                                   aria-label="Open Compound components in React" />
+                            </Attachment>
+                        </div>
+                    </div>
+                </div>
             </div></div>
 
             <h3 class="docs-example-title">States</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
-                <div style="display: flex; width: 100%; max-width: 420px; flex-direction: column; gap: 0.75rem">
-                    <Attachment State="AttachmentState.Idle" Class="w-full">
-                        <AttachmentMedia><LucideIcon Name="Clock" /></AttachmentMedia>
-                        <AttachmentContent>
-                            <AttachmentTitle>selected-file.pdf</AttachmentTitle>
-                            <AttachmentDescription>Ready to upload</AttachmentDescription>
-                        </AttachmentContent>
-                    </Attachment>
-                    <Attachment State="AttachmentState.Uploading" Class="w-full">
-                        <AttachmentMedia><Spinner /></AttachmentMedia>
-                        <AttachmentContent>
-                            <AttachmentTitle>design-system.zip</AttachmentTitle>
-                            <AttachmentDescription>Uploading · 64%</AttachmentDescription>
-                        </AttachmentContent>
-                    </Attachment>
-                    <Attachment State="AttachmentState.Processing" Class="w-full">
-                        <AttachmentMedia><LucideIcon Name="FileText" /></AttachmentMedia>
-                        <AttachmentContent>
-                            <AttachmentTitle>market-research.pdf</AttachmentTitle>
-                            <AttachmentDescription>Processing document</AttachmentDescription>
-                        </AttachmentContent>
-                    </Attachment>
-                    <Attachment State="AttachmentState.Error" Class="w-full">
-                        <AttachmentMedia><LucideIcon Name="AlertTriangle" /></AttachmentMedia>
-                        <AttachmentContent>
-                            <AttachmentTitle>financial-model.xlsx</AttachmentTitle>
-                            <AttachmentDescription>Upload failed. Try again.</AttachmentDescription>
-                        </AttachmentContent>
-                        <AttachmentActions>
-                            <AttachmentAction aria-label="Retry upload"><LucideIcon Name="RefreshCw" /></AttachmentAction>
-                            <AttachmentAction aria-label="Remove attachment"><LucideIcon Name="X" /></AttachmentAction>
-                        </AttachmentActions>
-                    </Attachment>
-                    <Attachment State="AttachmentState.Done" Class="w-full">
-                        <AttachmentMedia><LucideIcon Name="Check" /></AttachmentMedia>
-                        <AttachmentContent>
-                            <AttachmentTitle>uploaded-report.pdf</AttachmentTitle>
-                            <AttachmentDescription>Uploaded · 1.8 MB</AttachmentDescription>
-                        </AttachmentContent>
-                    </Attachment>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <div class="flex w-full flex-col gap-8">
+                    <div class="flex w-full flex-col gap-3">
+                        <div class="px-1 text-xs font-medium text-muted-foreground">Horizontal</div>
+                        <div class="flex flex-col gap-2">
+                            <Attachment State="AttachmentState.Idle" Class="w-full">
+                                <AttachmentMedia><LucideIcon Name="Clock" /></AttachmentMedia>
+                                <AttachmentContent>
+                                    <AttachmentTitle>selected-file.pdf</AttachmentTitle>
+                                    <AttachmentDescription>Ready to upload</AttachmentDescription>
+                                </AttachmentContent>
+                                <AttachmentActions>
+                                    <AttachmentAction aria-label="Remove selected-file.pdf">
+                                        <LucideIcon Name="X" />
+                                    </AttachmentAction>
+                                </AttachmentActions>
+                            </Attachment>
+                            <Attachment State="AttachmentState.Uploading" Class="w-full">
+                                <AttachmentMedia><Spinner /></AttachmentMedia>
+                                <AttachmentContent>
+                                    <AttachmentTitle>design-system.zip</AttachmentTitle>
+                                    <AttachmentDescription>Uploading · 64%</AttachmentDescription>
+                                </AttachmentContent>
+                                <AttachmentActions>
+                                    <AttachmentAction aria-label="Remove design-system.zip">
+                                        <LucideIcon Name="X" />
+                                    </AttachmentAction>
+                                </AttachmentActions>
+                            </Attachment>
+                            <Attachment State="AttachmentState.Processing" Class="w-full">
+                                <AttachmentMedia><LucideIcon Name="FileText" /></AttachmentMedia>
+                                <AttachmentContent>
+                                    <AttachmentTitle>market-research.pdf</AttachmentTitle>
+                                    <AttachmentDescription>Processing document</AttachmentDescription>
+                                </AttachmentContent>
+                                <AttachmentActions>
+                                    <AttachmentAction aria-label="Remove market-research.pdf">
+                                        <LucideIcon Name="X" />
+                                    </AttachmentAction>
+                                </AttachmentActions>
+                            </Attachment>
+                            <Attachment State="AttachmentState.Error" Class="w-full">
+                                <AttachmentMedia><LucideIcon Name="AlertTriangle" /></AttachmentMedia>
+                                <AttachmentContent>
+                                    <AttachmentTitle>financial-model.xlsx</AttachmentTitle>
+                                    <AttachmentDescription>Upload failed. Try again.</AttachmentDescription>
+                                </AttachmentContent>
+                                <AttachmentActions>
+                                    <AttachmentAction aria-label="Retry upload"><LucideIcon Name="RefreshCw" /></AttachmentAction>
+                                    <AttachmentAction aria-label="Remove attachment"><LucideIcon Name="X" /></AttachmentAction>
+                                </AttachmentActions>
+                            </Attachment>
+                            <Attachment State="AttachmentState.Done" Class="w-full">
+                                <AttachmentMedia><LucideIcon Name="Check" /></AttachmentMedia>
+                                <AttachmentContent>
+                                    <AttachmentTitle>uploaded-report.pdf</AttachmentTitle>
+                                    <AttachmentDescription>Uploaded · 1.8 MB</AttachmentDescription>
+                                </AttachmentContent>
+                                <AttachmentActions>
+                                    <AttachmentAction aria-label="Remove uploaded-report.pdf">
+                                        <LucideIcon Name="X" />
+                                    </AttachmentAction>
+                                </AttachmentActions>
+                            </Attachment>
+                        </div>
+                    </div>
+                    <div class="flex w-full flex-col gap-3">
+                        <div class="px-1 text-xs font-medium text-muted-foreground">Vertical</div>
+                        <AttachmentGroup Class="w-full">
+                            <Attachment State="AttachmentState.Idle" Orientation="ShadcnOrientation.Vertical">
+                                <AttachmentMedia><LucideIcon Name="Clock" /></AttachmentMedia>
+                                <AttachmentContent>
+                                    <AttachmentTitle>selected-file.pdf</AttachmentTitle>
+                                    <AttachmentDescription>Ready</AttachmentDescription>
+                                </AttachmentContent>
+                                <AttachmentActions>
+                                    <AttachmentAction aria-label="Remove selected-file.pdf">
+                                        <LucideIcon Name="X" />
+                                    </AttachmentAction>
+                                </AttachmentActions>
+                            </Attachment>
+                            <Attachment State="AttachmentState.Uploading" Orientation="ShadcnOrientation.Vertical">
+                                <AttachmentMedia><Spinner /></AttachmentMedia>
+                                <AttachmentContent>
+                                    <AttachmentTitle>design-system.zip</AttachmentTitle>
+                                    <AttachmentDescription>Uploading</AttachmentDescription>
+                                </AttachmentContent>
+                                <AttachmentActions>
+                                    <AttachmentAction aria-label="Remove design-system.zip">
+                                        <LucideIcon Name="X" />
+                                    </AttachmentAction>
+                                </AttachmentActions>
+                            </Attachment>
+                            <Attachment State="AttachmentState.Processing" Orientation="ShadcnOrientation.Vertical">
+                                <AttachmentMedia><LucideIcon Name="FileText" /></AttachmentMedia>
+                                <AttachmentContent>
+                                    <AttachmentTitle>market-research.pdf</AttachmentTitle>
+                                    <AttachmentDescription>Processing</AttachmentDescription>
+                                </AttachmentContent>
+                                <AttachmentActions>
+                                    <AttachmentAction aria-label="Remove market-research.pdf">
+                                        <LucideIcon Name="X" />
+                                    </AttachmentAction>
+                                </AttachmentActions>
+                            </Attachment>
+                            <Attachment State="AttachmentState.Error" Orientation="ShadcnOrientation.Vertical">
+                                <AttachmentMedia><LucideIcon Name="AlertTriangle" /></AttachmentMedia>
+                                <AttachmentContent>
+                                    <AttachmentTitle>financial-model.xlsx</AttachmentTitle>
+                                    <AttachmentDescription>Failed</AttachmentDescription>
+                                </AttachmentContent>
+                                <AttachmentActions>
+                                    <AttachmentAction aria-label="Retry financial-model.xlsx">
+                                        <LucideIcon Name="RefreshCw" />
+                                    </AttachmentAction>
+                                    <AttachmentAction aria-label="Remove financial-model.xlsx">
+                                        <LucideIcon Name="X" />
+                                    </AttachmentAction>
+                                </AttachmentActions>
+                            </Attachment>
+                            <Attachment State="AttachmentState.Done" Orientation="ShadcnOrientation.Vertical">
+                                <AttachmentMedia><LucideIcon Name="Check" /></AttachmentMedia>
+                                <AttachmentContent>
+                                    <AttachmentTitle>uploaded-report.pdf</AttachmentTitle>
+                                    <AttachmentDescription>Done</AttachmentDescription>
+                                </AttachmentContent>
+                                <AttachmentActions>
+                                    <AttachmentAction aria-label="Remove uploaded-report.pdf">
+                                        <LucideIcon Name="X" />
+                                    </AttachmentAction>
+                                </AttachmentActions>
+                            </Attachment>
+                        </AttachmentGroup>
+                    </div>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">Images</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <div class="flex w-full flex-col gap-8">
+                    <div class="flex w-full flex-col gap-3">
+                        <div class="px-1 text-xs font-medium text-muted-foreground">Horizontal</div>
+                        <div class="flex flex-col gap-2">
+                            <Attachment Class="w-full">
+                                <AttachmentMedia Variant="AttachmentMediaVariant.Image">
+                                    <img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=900&auto=format&fit=crop&q=80" alt="Workspace" />
+                                </AttachmentMedia>
+                                <AttachmentContent>
+                                    <AttachmentTitle>workspace.png</AttachmentTitle>
+                                    <AttachmentDescription>PNG · 820 KB</AttachmentDescription>
+                                </AttachmentContent>
+                                <AttachmentActions>
+                                    <AttachmentAction aria-label="Remove workspace.png">
+                                        <LucideIcon Name="X" />
+                                    </AttachmentAction>
+                                </AttachmentActions>
+                                <AttachmentTrigger Href="https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=900&auto=format&fit=crop&q=80"
+                                                   Target="_blank" Rel="noreferrer" aria-label="Open workspace.png" />
+                            </Attachment>
+                            <Attachment Class="w-full">
+                                <AttachmentMedia Variant="AttachmentMediaVariant.Image">
+                                    <img src="https://images.unsplash.com/photo-1497215728101-856f4ea42174?w=900&auto=format&fit=crop&q=80" alt="Desk" />
+                                </AttachmentMedia>
+                                <AttachmentContent>
+                                    <AttachmentTitle>desk-reference.jpg</AttachmentTitle>
+                                    <AttachmentDescription>JPG · 1.1 MB</AttachmentDescription>
+                                </AttachmentContent>
+                                <AttachmentActions>
+                                    <AttachmentAction aria-label="Remove desk-reference.jpg">
+                                        <LucideIcon Name="X" />
+                                    </AttachmentAction>
+                                </AttachmentActions>
+                                <AttachmentTrigger Href="https://images.unsplash.com/photo-1497215728101-856f4ea42174?w=900&auto=format&fit=crop&q=80"
+                                                   Target="_blank" Rel="noreferrer" aria-label="Open desk-reference.jpg" />
+                            </Attachment>
+                            <Attachment Class="w-full">
+                                <AttachmentMedia Variant="AttachmentMediaVariant.Image">
+                                    <img src="https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=900&auto=format&fit=crop&q=80" alt="Office" />
+                                </AttachmentMedia>
+                                <AttachmentContent>
+                                    <AttachmentTitle>office-reference.jpg</AttachmentTitle>
+                                    <AttachmentDescription>JPG · 940 KB</AttachmentDescription>
+                                </AttachmentContent>
+                                <AttachmentActions>
+                                    <AttachmentAction aria-label="Remove office-reference.jpg">
+                                        <LucideIcon Name="X" />
+                                    </AttachmentAction>
+                                </AttachmentActions>
+                                <AttachmentTrigger Href="https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=900&auto=format&fit=crop&q=80"
+                                                   Target="_blank" Rel="noreferrer" aria-label="Open office-reference.jpg" />
+                            </Attachment>
+                        </div>
+                    </div>
+                    <div class="flex w-full flex-col gap-2">
+                        <div class="px-1 text-xs font-medium text-muted-foreground">Vertical</div>
+                        <AttachmentGroup Class="w-full">
+                            <Attachment Orientation="ShadcnOrientation.Vertical">
+                                <AttachmentMedia Variant="AttachmentMediaVariant.Image">
+                                    <img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=900&auto=format&fit=crop&q=80" alt="Workspace" />
+                                </AttachmentMedia>
+                                <AttachmentContent>
+                                    <AttachmentTitle>workspace.png</AttachmentTitle>
+                                    <AttachmentDescription>PNG · 820 KB</AttachmentDescription>
+                                </AttachmentContent>
+                                <AttachmentActions>
+                                    <AttachmentAction aria-label="Remove workspace.png">
+                                        <LucideIcon Name="X" />
+                                    </AttachmentAction>
+                                </AttachmentActions>
+                                <AttachmentTrigger Href="https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=900&auto=format&fit=crop&q=80"
+                                                   Target="_blank" Rel="noreferrer" aria-label="Open workspace.png" />
+                            </Attachment>
+                            <Attachment Orientation="ShadcnOrientation.Vertical">
+                                <AttachmentMedia Variant="AttachmentMediaVariant.Image">
+                                    <img src="https://images.unsplash.com/photo-1497215728101-856f4ea42174?w=900&auto=format&fit=crop&q=80" alt="Desk" />
+                                </AttachmentMedia>
+                                <AttachmentContent>
+                                    <AttachmentTitle>desk-reference.jpg</AttachmentTitle>
+                                    <AttachmentDescription>JPG · 1.1 MB</AttachmentDescription>
+                                </AttachmentContent>
+                                <AttachmentActions>
+                                    <AttachmentAction aria-label="Remove desk-reference.jpg">
+                                        <LucideIcon Name="X" />
+                                    </AttachmentAction>
+                                </AttachmentActions>
+                                <AttachmentTrigger Href="https://images.unsplash.com/photo-1497215728101-856f4ea42174?w=900&auto=format&fit=crop&q=80"
+                                                   Target="_blank" Rel="noreferrer" aria-label="Open desk-reference.jpg" />
+                            </Attachment>
+                            <Attachment Orientation="ShadcnOrientation.Vertical">
+                                <AttachmentMedia Variant="AttachmentMediaVariant.Image">
+                                    <img src="https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=900&auto=format&fit=crop&q=80" alt="Office" />
+                                </AttachmentMedia>
+                                <AttachmentContent>
+                                    <AttachmentTitle>office-reference.jpg</AttachmentTitle>
+                                    <AttachmentDescription>JPG · 940 KB</AttachmentDescription>
+                                </AttachmentContent>
+                                <AttachmentActions>
+                                    <AttachmentAction aria-label="Remove office-reference.jpg">
+                                        <LucideIcon Name="X" />
+                                    </AttachmentAction>
+                                </AttachmentActions>
+                                <AttachmentTrigger Href="https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=900&auto=format&fit=crop&q=80"
+                                                   Target="_blank" Rel="noreferrer" aria-label="Open office-reference.jpg" />
+                            </Attachment>
+                            <Attachment Orientation="ShadcnOrientation.Vertical">
+                                <AttachmentMedia Variant="AttachmentMediaVariant.Image">
+                                    <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=900&auto=format&fit=crop&q=80" alt="Outdoor patio" />
+                                </AttachmentMedia>
+                                <AttachmentContent>
+                                    <AttachmentTitle>patio-reference.jpg</AttachmentTitle>
+                                    <AttachmentDescription>JPG · 1.6 MB</AttachmentDescription>
+                                </AttachmentContent>
+                                <AttachmentActions>
+                                    <AttachmentAction aria-label="Remove patio-reference.jpg">
+                                        <LucideIcon Name="X" />
+                                    </AttachmentAction>
+                                </AttachmentActions>
+                                <AttachmentTrigger Href="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=900&auto=format&fit=crop&q=80"
+                                                   Target="_blank" Rel="noreferrer" aria-label="Open patio-reference.jpg" />
+                            </Attachment>
+                            <Attachment Orientation="ShadcnOrientation.Vertical">
+                                <AttachmentMedia Variant="AttachmentMediaVariant.Image">
+                                    <img src="https://images.unsplash.com/photo-1494526585095-c41746248156?w=900&auto=format&fit=crop&q=80" alt="House exterior" />
+                                </AttachmentMedia>
+                                <AttachmentContent>
+                                    <AttachmentTitle>house-exterior.jpg</AttachmentTitle>
+                                    <AttachmentDescription>JPG · 1.4 MB</AttachmentDescription>
+                                </AttachmentContent>
+                                <AttachmentActions>
+                                    <AttachmentAction aria-label="Remove house-exterior.jpg">
+                                        <LucideIcon Name="X" />
+                                    </AttachmentAction>
+                                </AttachmentActions>
+                                <AttachmentTrigger Href="https://images.unsplash.com/photo-1494526585095-c41746248156?w=900&auto=format&fit=crop&q=80"
+                                                   Target="_blank" Rel="noreferrer" aria-label="Open house-exterior.jpg" />
+                            </Attachment>
+                        </AttachmentGroup>
+                    </div>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">Image States</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <div class="flex w-full flex-col gap-8">
+                    <div class="flex w-full flex-col gap-3">
+                        <div class="px-1 text-xs font-medium text-muted-foreground">Horizontal</div>
+                        <div class="flex flex-col gap-2">
+                            <Attachment State="AttachmentState.Idle" Class="w-full">
+                                <AttachmentMedia Variant="AttachmentMediaVariant.Image">
+                                    <img src="https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=900&auto=format&fit=crop&q=80" alt="Office" />
+                                </AttachmentMedia>
+                                <AttachmentContent>
+                                    <AttachmentTitle>office-reference.jpg</AttachmentTitle>
+                                    <AttachmentDescription>Ready to upload</AttachmentDescription>
+                                </AttachmentContent>
+                                <AttachmentActions>
+                                    <AttachmentAction aria-label="Remove office-reference.jpg">
+                                        <LucideIcon Name="X" />
+                                    </AttachmentAction>
+                                </AttachmentActions>
+                            </Attachment>
+                            <Attachment State="AttachmentState.Uploading" Class="w-full">
+                                <AttachmentMedia Variant="AttachmentMediaVariant.Image">
+                                    <img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=900&auto=format&fit=crop&q=80" alt="Workspace" />
+                                </AttachmentMedia>
+                                <AttachmentContent>
+                                    <AttachmentTitle>workspace.png</AttachmentTitle>
+                                    <AttachmentDescription>Uploading · 72%</AttachmentDescription>
+                                </AttachmentContent>
+                                <AttachmentActions>
+                                    <AttachmentAction aria-label="Remove workspace.png">
+                                        <LucideIcon Name="X" />
+                                    </AttachmentAction>
+                                </AttachmentActions>
+                            </Attachment>
+                            <Attachment State="AttachmentState.Processing" Class="w-full">
+                                <AttachmentMedia Variant="AttachmentMediaVariant.Image">
+                                    <img src="https://images.unsplash.com/photo-1497215728101-856f4ea42174?w=900&auto=format&fit=crop&q=80" alt="Desk" />
+                                </AttachmentMedia>
+                                <AttachmentContent>
+                                    <AttachmentTitle>desk-reference.jpg</AttachmentTitle>
+                                    <AttachmentDescription>Processing image</AttachmentDescription>
+                                </AttachmentContent>
+                                <AttachmentActions>
+                                    <AttachmentAction aria-label="Remove desk-reference.jpg">
+                                        <LucideIcon Name="X" />
+                                    </AttachmentAction>
+                                </AttachmentActions>
+                            </Attachment>
+                            <Attachment State="AttachmentState.Error" Class="w-full">
+                                <AttachmentMedia Variant="AttachmentMediaVariant.Image">
+                                    <img src="https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=900&auto=format&fit=crop&q=80" alt="Office" />
+                                </AttachmentMedia>
+                                <AttachmentContent>
+                                    <AttachmentTitle>office-reference.jpg</AttachmentTitle>
+                                    <AttachmentDescription>Upload failed</AttachmentDescription>
+                                </AttachmentContent>
+                                <AttachmentActions>
+                                    <AttachmentAction aria-label="Retry image upload">
+                                        <LucideIcon Name="RefreshCw" />
+                                    </AttachmentAction>
+                                    <AttachmentAction aria-label="Remove attachment">
+                                        <LucideIcon Name="X" />
+                                    </AttachmentAction>
+                                </AttachmentActions>
+                            </Attachment>
+                            <Attachment State="AttachmentState.Done" Class="w-full">
+                                <AttachmentMedia Variant="AttachmentMediaVariant.Image">
+                                    <img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=900&auto=format&fit=crop&q=80" alt="Workspace" />
+                                </AttachmentMedia>
+                                <AttachmentContent>
+                                    <AttachmentTitle>workspace.png</AttachmentTitle>
+                                    <AttachmentDescription>Uploaded · 1.2 MB</AttachmentDescription>
+                                </AttachmentContent>
+                                <AttachmentActions>
+                                    <AttachmentAction aria-label="Remove workspace.png">
+                                        <LucideIcon Name="X" />
+                                    </AttachmentAction>
+                                </AttachmentActions>
+                            </Attachment>
+                        </div>
+                    </div>
+                    <div class="flex w-full flex-col gap-2">
+                        <div class="px-1 text-xs font-medium text-muted-foreground">Vertical</div>
+                        <AttachmentGroup Class="w-full">
+                            <Attachment State="AttachmentState.Idle" Orientation="ShadcnOrientation.Vertical">
+                                <AttachmentMedia Variant="AttachmentMediaVariant.Image">
+                                    <img src="https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=900&auto=format&fit=crop&q=80" alt="Office" />
+                                </AttachmentMedia>
+                                <AttachmentContent>
+                                    <AttachmentTitle>office-reference.jpg</AttachmentTitle>
+                                    <AttachmentDescription>Ready</AttachmentDescription>
+                                </AttachmentContent>
+                                <AttachmentActions>
+                                    <AttachmentAction aria-label="Remove office-reference.jpg">
+                                        <LucideIcon Name="X" />
+                                    </AttachmentAction>
+                                </AttachmentActions>
+                            </Attachment>
+                            <Attachment State="AttachmentState.Uploading" Orientation="ShadcnOrientation.Vertical">
+                                <AttachmentMedia Variant="AttachmentMediaVariant.Image">
+                                    <img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=900&auto=format&fit=crop&q=80" alt="Workspace" />
+                                </AttachmentMedia>
+                                <AttachmentContent>
+                                    <AttachmentTitle>workspace.png</AttachmentTitle>
+                                    <AttachmentDescription>Uploading</AttachmentDescription>
+                                </AttachmentContent>
+                                <AttachmentActions>
+                                    <AttachmentAction aria-label="Remove workspace.png">
+                                        <LucideIcon Name="X" />
+                                    </AttachmentAction>
+                                </AttachmentActions>
+                            </Attachment>
+                            <Attachment State="AttachmentState.Processing" Orientation="ShadcnOrientation.Vertical">
+                                <AttachmentMedia Variant="AttachmentMediaVariant.Image">
+                                    <img src="https://images.unsplash.com/photo-1497215728101-856f4ea42174?w=900&auto=format&fit=crop&q=80" alt="Desk" />
+                                </AttachmentMedia>
+                                <AttachmentContent>
+                                    <AttachmentTitle>desk-reference.jpg</AttachmentTitle>
+                                    <AttachmentDescription>Processing</AttachmentDescription>
+                                </AttachmentContent>
+                                <AttachmentActions>
+                                    <AttachmentAction aria-label="Remove desk-reference.jpg">
+                                        <LucideIcon Name="X" />
+                                    </AttachmentAction>
+                                </AttachmentActions>
+                            </Attachment>
+                            <Attachment State="AttachmentState.Error" Orientation="ShadcnOrientation.Vertical">
+                                <AttachmentMedia Variant="AttachmentMediaVariant.Image">
+                                    <img src="https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=900&auto=format&fit=crop&q=80" alt="Office" />
+                                </AttachmentMedia>
+                                <AttachmentContent>
+                                    <AttachmentTitle>office-reference.jpg</AttachmentTitle>
+                                    <AttachmentDescription>Failed</AttachmentDescription>
+                                </AttachmentContent>
+                                <AttachmentActions>
+                                    <AttachmentAction aria-label="Retry office-reference.jpg">
+                                        <LucideIcon Name="RefreshCw" />
+                                    </AttachmentAction>
+                                    <AttachmentAction aria-label="Remove office-reference.jpg">
+                                        <LucideIcon Name="X" />
+                                    </AttachmentAction>
+                                </AttachmentActions>
+                            </Attachment>
+                            <Attachment State="AttachmentState.Done" Orientation="ShadcnOrientation.Vertical">
+                                <AttachmentMedia Variant="AttachmentMediaVariant.Image">
+                                    <img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=900&auto=format&fit=crop&q=80" alt="Workspace" />
+                                </AttachmentMedia>
+                                <AttachmentContent>
+                                    <AttachmentTitle>workspace.png</AttachmentTitle>
+                                    <AttachmentDescription>Done</AttachmentDescription>
+                                </AttachmentContent>
+                                <AttachmentActions>
+                                    <AttachmentAction aria-label="Remove workspace.png">
+                                        <LucideIcon Name="X" />
+                                    </AttachmentAction>
+                                </AttachmentActions>
+                            </Attachment>
+                        </AttachmentGroup>
+                    </div>
                 </div>
             </div></div>
 
             <h3 class="docs-example-title">Sizes</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
-                <div style="display: flex; width: 100%; max-width: 420px; flex-direction: column; gap: 0.75rem">
-                    <Attachment Class="w-full">
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <div class="flex w-full flex-col gap-3">
+                    <Attachment Size="AttachmentSize.Default" Class="w-full">
                         <AttachmentMedia><LucideIcon Name="FileText" /></AttachmentMedia>
                         <AttachmentContent>
                             <AttachmentTitle>Default attachment</AttachmentTitle>
@@ -140,16 +710,180 @@
                 </div>
             </div></div>
 
-            <h3 class="docs-example-title">Link Trigger</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
-                <Attachment Size="AttachmentSize.Sm" Class="w-full" Style="max-width: 320px">
-                    <AttachmentContent>
-                        <AttachmentTitle>shadcn/ui</AttachmentTitle>
-                        <AttachmentDescription>ui.shadcn.com</AttachmentDescription>
-                    </AttachmentContent>
-                    <AttachmentTrigger Href="https://ui.shadcn.com" Target="_blank" Rel="noopener noreferrer"
-                                       aria-label="Open shadcn/ui" />
-                </Attachment>
+            <h3 class="docs-example-title">Scrollable Group</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <div class="flex w-full flex-col gap-4">
+                    <AttachmentGroup Class="w-full">
+                        <Attachment Class="w-64">
+                            <AttachmentMedia><LucideIcon Name="FileText" /></AttachmentMedia>
+                            <AttachmentContent>
+                                <AttachmentTitle>briefing-notes.pdf</AttachmentTitle>
+                                <AttachmentDescription>PDF · 1.4 MB</AttachmentDescription>
+                            </AttachmentContent>
+                            <AttachmentActions>
+                                <AttachmentAction aria-label="Remove briefing-notes.pdf">
+                                    <LucideIcon Name="X" />
+                                </AttachmentAction>
+                            </AttachmentActions>
+                        </Attachment>
+                        <Attachment Class="w-64">
+                            <AttachmentMedia Variant="AttachmentMediaVariant.Image">
+                                <img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=900&auto=format&fit=crop&q=80" alt="Workspace" />
+                            </AttachmentMedia>
+                            <AttachmentContent>
+                                <AttachmentTitle>workspace.png</AttachmentTitle>
+                                <AttachmentDescription>PNG · 820 KB</AttachmentDescription>
+                            </AttachmentContent>
+                            <AttachmentActions>
+                                <AttachmentAction aria-label="Remove workspace.png">
+                                    <LucideIcon Name="X" />
+                                </AttachmentAction>
+                            </AttachmentActions>
+                        </Attachment>
+                        <Attachment Class="w-64">
+                            <AttachmentMedia><LucideIcon Name="Table" /></AttachmentMedia>
+                            <AttachmentContent>
+                                <AttachmentTitle>customers.csv</AttachmentTitle>
+                                <AttachmentDescription>CSV · 18 KB</AttachmentDescription>
+                            </AttachmentContent>
+                            <AttachmentActions>
+                                <AttachmentAction aria-label="Remove customers.csv">
+                                    <LucideIcon Name="X" />
+                                </AttachmentAction>
+                            </AttachmentActions>
+                        </Attachment>
+                        <Attachment Class="w-64">
+                            <AttachmentMedia><LucideIcon Name="FileCode" /></AttachmentMedia>
+                            <AttachmentContent>
+                                <AttachmentTitle>renderer.tsx</AttachmentTitle>
+                                <AttachmentDescription>TSX · 12 KB</AttachmentDescription>
+                            </AttachmentContent>
+                            <AttachmentActions>
+                                <AttachmentAction aria-label="Remove renderer.tsx">
+                                    <LucideIcon Name="X" />
+                                </AttachmentAction>
+                            </AttachmentActions>
+                        </Attachment>
+                    </AttachmentGroup>
+                    <AttachmentGroup Class="w-full">
+                        <Attachment Orientation="ShadcnOrientation.Vertical">
+                            <AttachmentMedia><LucideIcon Name="FileText" /></AttachmentMedia>
+                            <AttachmentContent>
+                                <AttachmentTitle>invoice.pdf</AttachmentTitle>
+                                <AttachmentDescription>PDF</AttachmentDescription>
+                            </AttachmentContent>
+                            <AttachmentActions>
+                                <AttachmentAction aria-label="Remove invoice.pdf">
+                                    <LucideIcon Name="X" />
+                                </AttachmentAction>
+                            </AttachmentActions>
+                        </Attachment>
+                        <Attachment Orientation="ShadcnOrientation.Vertical">
+                            <AttachmentMedia Variant="AttachmentMediaVariant.Image" Class="aspect-square w-full">
+                                <img src="https://images.unsplash.com/photo-1497215728101-856f4ea42174?w=900&auto=format&fit=crop&q=80" alt="Desk" />
+                            </AttachmentMedia>
+                            <AttachmentContent>
+                                <AttachmentTitle>desk.jpg</AttachmentTitle>
+                                <AttachmentDescription>JPG</AttachmentDescription>
+                            </AttachmentContent>
+                            <AttachmentActions>
+                                <AttachmentAction aria-label="Remove desk.jpg">
+                                    <LucideIcon Name="X" />
+                                </AttachmentAction>
+                            </AttachmentActions>
+                        </Attachment>
+                        <Attachment Orientation="ShadcnOrientation.Vertical">
+                            <AttachmentMedia><LucideIcon Name="Archive" /></AttachmentMedia>
+                            <AttachmentContent>
+                                <AttachmentTitle>assets.zip</AttachmentTitle>
+                                <AttachmentDescription>ZIP</AttachmentDescription>
+                            </AttachmentContent>
+                            <AttachmentActions>
+                                <AttachmentAction aria-label="Remove assets.zip">
+                                    <LucideIcon Name="X" />
+                                </AttachmentAction>
+                            </AttachmentActions>
+                        </Attachment>
+                        <Attachment Orientation="ShadcnOrientation.Vertical">
+                            <AttachmentMedia Variant="AttachmentMediaVariant.Image" Class="aspect-square w-full">
+                                <img src="https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=900&auto=format&fit=crop&q=80" alt="Office" />
+                            </AttachmentMedia>
+                            <AttachmentContent>
+                                <AttachmentTitle>office.jpg</AttachmentTitle>
+                                <AttachmentDescription>JPG</AttachmentDescription>
+                            </AttachmentContent>
+                            <AttachmentActions>
+                                <AttachmentAction aria-label="Remove office.jpg">
+                                    <LucideIcon Name="X" />
+                                </AttachmentAction>
+                            </AttachmentActions>
+                        </Attachment>
+                        <Attachment Orientation="ShadcnOrientation.Vertical">
+                            <AttachmentMedia><LucideIcon Name="FileText" /></AttachmentMedia>
+                            <AttachmentContent>
+                                <AttachmentTitle>notes.pdf</AttachmentTitle>
+                                <AttachmentDescription>PDF</AttachmentDescription>
+                            </AttachmentContent>
+                            <AttachmentActions>
+                                <AttachmentAction aria-label="Remove notes.pdf">
+                                    <LucideIcon Name="X" />
+                                </AttachmentAction>
+                            </AttachmentActions>
+                        </Attachment>
+                    </AttachmentGroup>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">Triggers</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <div class="flex w-full flex-col gap-3">
+                    <Attachment Class="w-full">
+                        <AttachmentMedia><LucideIcon Name="FileText" /></AttachmentMedia>
+                        <AttachmentContent>
+                            <AttachmentTitle>contract-review.pdf</AttachmentTitle>
+                            <AttachmentDescription>PDF · 820 KB</AttachmentDescription>
+                        </AttachmentContent>
+                        <AttachmentActions>
+                            <AttachmentAction aria-label="Download attachment">
+                                <LucideIcon Name="Download" />
+                            </AttachmentAction>
+                            <AttachmentAction aria-label="Remove attachment">
+                                <LucideIcon Name="X" />
+                            </AttachmentAction>
+                        </AttachmentActions>
+                        <AttachmentTrigger Href="#" Target="_blank" Rel="noreferrer"
+                                           aria-label="Open contract-review.pdf" />
+                    </Attachment>
+                    <Dialog>
+                        <Attachment Class="w-full">
+                            <AttachmentMedia><LucideIcon Name="FileSearch" /></AttachmentMedia>
+                            <AttachmentContent>
+                                <AttachmentTitle>research-summary.pdf</AttachmentTitle>
+                                <AttachmentDescription>Open preview dialog</AttachmentDescription>
+                            </AttachmentContent>
+                            <AttachmentActions>
+                                <AttachmentAction aria-label="Copy link">
+                                    <LucideIcon Name="Copy" />
+                                </AttachmentAction>
+                                <AttachmentAction aria-label="Remove research-summary.pdf">
+                                    <LucideIcon Name="X" />
+                                </AttachmentAction>
+                            </AttachmentActions>
+                            <DialogTrigger>
+                                <AttachmentTrigger aria-label="Preview research-summary.pdf" />
+                            </DialogTrigger>
+                        </Attachment>
+                        <DialogContent Class="sm:max-w-md">
+                            <DialogHeader>
+                                <DialogTitle>research-summary.pdf</DialogTitle>
+                                <DialogDescription>
+                                    Attachment triggers can open dialogs while actions remain
+                                    independently reachable.
+                                </DialogDescription>
+                            </DialogHeader>
+                        </DialogContent>
+                    </Dialog>
+                </div>
             </div></div>
         </Examples>
     </DocPage>
@@ -174,69 +908,336 @@ else if (Slug == "bubble")
             </div>
         </Preview>
         <Examples>
+            <h3 class="docs-example-title">Sizes</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <div class="flex w-full max-w-md flex-col gap-8">
+                    <Bubble>
+                        <BubbleContent>This is a one line bubble.</BubbleContent>
+                    </Bubble>
+                    <Bubble>
+                        <BubbleContent>
+                            This bubble has multiple lines. It should wrap to the next line and
+                            you should see a different radius on the corners.
+                        </BubbleContent>
+                    </Bubble>
+                    <Bubble>
+                        <BubbleContent>
+                            <p>This bubble has multiple lines.</p>
+                            <p>
+                                It should wrap to the next line and you should see a different
+                                radius on the corners.
+                            </p>
+                            <p>Here is some more text to see how it wraps.</p>
+                        </BubbleContent>
+                    </Bubble>
+                </div>
+            </div></div>
+
             <h3 class="docs-example-title">Variants</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
-                <div style="display: flex; width: 100%; max-width: 420px; flex-direction: column; gap: 1rem">
-                    <Bubble><BubbleContent>Default bubbles use the primary color.</BubbleContent></Bubble>
-                    <Bubble Variant="BubbleVariant.Secondary"><BubbleContent>Secondary is the neutral surface.</BubbleContent></Bubble>
-                    <Bubble Variant="BubbleVariant.Muted"><BubbleContent>Muted lowers the emphasis.</BubbleContent></Bubble>
-                    <Bubble Variant="BubbleVariant.Tinted" Align="BubbleAlign.End"><BubbleContent>Tinted uses a softer primary.</BubbleContent></Bubble>
-                    <Bubble Variant="BubbleVariant.Outline"><BubbleContent>Outline frames the content.</BubbleContent></Bubble>
-                    <Bubble Variant="BubbleVariant.Destructive"><BubbleContent>Destructive flags an error.</BubbleContent></Bubble>
-                    <Bubble Variant="BubbleVariant.Ghost"><BubbleContent>Ghost takes the full width and has no frame.</BubbleContent></Bubble>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <div class="flex w-full max-w-md flex-col gap-8">
+                    <Bubble>
+                        <BubbleContent>
+                            Default bubbles use the primary color for the active user side of a
+                            chat.
+                        </BubbleContent>
+                    </Bubble>
+                    <Bubble Variant="BubbleVariant.Secondary">
+                        <BubbleContent>
+                            Secondary bubbles are the standard neutral surface for assistant and
+                            conversation content.
+                        </BubbleContent>
+                    </Bubble>
+                    <Bubble Variant="BubbleVariant.Muted">
+                        <BubbleContent>
+                            Muted bubbles lower the emphasis for quiet system notes or for
+                            displaying supporting content.
+                        </BubbleContent>
+                    </Bubble>
+                    <Bubble Variant="BubbleVariant.Tinted" Align="BubbleAlign.End">
+                        <BubbleContent>
+                            Tinted bubbles use a softer primary tint when primary fill is too
+                            strong.
+                        </BubbleContent>
+                    </Bubble>
+                    <Bubble Variant="BubbleVariant.Outline">
+                        <BubbleContent>
+                            Outline bubbles can be used to frame message content and give it a
+                            border.
+                        </BubbleContent>
+                    </Bubble>
+                    <Bubble Variant="BubbleVariant.Destructive">
+                        <BubbleContent>
+                            Destructive bubbles flag errors or failed actions in a conversation.
+                        </BubbleContent>
+                    </Bubble>
+                    <Bubble Variant="BubbleVariant.Ghost">
+                        <BubbleContent>
+                            <span class="whitespace-pre-wrap">Ghost bubbles work for assistant text and other content that should not be framed.
+
+This is perfect for assistant messages that should not have a frame and can take the full width of the container.
+
+Ghost bubbles are full width and can take the full width of the container.
+</span>
+                        </BubbleContent>
+                    </Bubble>
                 </div>
             </div></div>
 
             <h3 class="docs-example-title">Alignment</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
-                <div style="display: flex; width: 100%; max-width: 420px; flex-direction: column; gap: 1rem">
-                    <Bubble Variant="BubbleVariant.Muted"><BubbleContent>This bubble is aligned to the start.</BubbleContent></Bubble>
-                    <Bubble Align="BubbleAlign.End"><BubbleContent>This bubble is aligned to the end.</BubbleContent></Bubble>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <div class="flex w-full max-w-md flex-col gap-8">
+                    <Bubble Variant="BubbleVariant.Muted">
+                        <BubbleContent>This bubble is aligned to the start.</BubbleContent>
+                    </Bubble>
+                    <Bubble Align="BubbleAlign.End">
+                        <BubbleContent>This bubble is aligned to the end.</BubbleContent>
+                    </Bubble>
+                    <Bubble Variant="BubbleVariant.Muted">
+                        <BubbleContent>
+                            This multiline bubble is aligned to the start. The corners should
+                            adjust when the text wraps to show the grouped side of the
+                            conversation.
+                        </BubbleContent>
+                    </Bubble>
+                    <Bubble Align="BubbleAlign.End">
+                        <BubbleContent>
+                            This multiline bubble is aligned to the end. It should sit on the
+                            opposite side with the matching corner radius for wrapped text.
+                        </BubbleContent>
+                    </Bubble>
                 </div>
             </div></div>
 
             <h3 class="docs-example-title">Grouped</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
-                <div style="display: flex; width: 100%; max-width: 420px; flex-direction: column; gap: 2rem">
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <div class="flex w-full max-w-md flex-col gap-8">
                     <BubbleGroup>
-                        <Bubble Variant="BubbleVariant.Secondary"><BubbleContent>I finished the audit pass.</BubbleContent></Bubble>
-                        <Bubble Variant="BubbleVariant.Secondary"><BubbleContent>The registry output looks clean.</BubbleContent></Bubble>
+                        <Bubble Variant="BubbleVariant.Secondary">
+                            <BubbleContent>I finished the audit pass.</BubbleContent>
+                        </Bubble>
+                        <Bubble Variant="BubbleVariant.Secondary">
+                            <BubbleContent>
+                                The registry output looks clean, but I found one stale route.
+                            </BubbleContent>
+                        </Bubble>
+                        <Bubble Variant="BubbleVariant.Secondary">
+                            <BubbleContent>Want me to remove it now?</BubbleContent>
+                        </Bubble>
                     </BubbleGroup>
                     <BubbleGroup>
-                        <Bubble Variant="BubbleVariant.Tinted" Align="BubbleAlign.End"><BubbleContent>Yes, clean that up.</BubbleContent></Bubble>
-                        <Bubble Variant="BubbleVariant.Tinted" Align="BubbleAlign.End"><BubbleContent>Then rerun the build.</BubbleContent></Bubble>
+                        <Bubble Variant="BubbleVariant.Tinted" Align="BubbleAlign.End">
+                            <BubbleContent>Yes, clean that up.</BubbleContent>
+                        </Bubble>
+                        <Bubble Variant="BubbleVariant.Tinted" Align="BubbleAlign.End">
+                            <BubbleContent>Then rerun the registry build.</BubbleContent>
+                        </Bubble>
                     </BubbleGroup>
                 </div>
             </div></div>
 
-            <h3 class="docs-example-title">Reactions</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
-                <div style="display: flex; width: 100%; max-width: 420px; flex-direction: column; gap: 3rem">
+            <h3 class="docs-example-title">Collapsible</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <div class="flex w-full max-w-md flex-col gap-8">
+                    <Collapsible @bind-Open="_bubbleCollapsibleOpen">
+                        <Bubble Variant="BubbleVariant.Muted" Align="BubbleAlign.End">
+                            <BubbleContent Class="whitespace-pre-line">
+                                <div>@(_bubbleCollapsibleOpen ? BubbleCollapsibleText : BubbleCollapsiblePreview)</div>
+                                <CollapsibleTrigger>
+                                    <Button Variant="ButtonVariant.Link" Class="gap-1 p-0 text-muted-foreground">
+                                        @(_bubbleCollapsibleOpen ? "Show less" : "Show more")
+                                        <LucideIcon Name="ChevronDown" data-icon="inline-end" Class="group-data-open/button:rotate-180" />
+                                    </Button>
+                                </CollapsibleTrigger>
+                            </BubbleContent>
+                        </Bubble>
+                    </Collapsible>
+                    <Bubble Variant="BubbleVariant.Ghost">
+                        <BubbleContent>
+                            <span class="whitespace-pre-wrap">Ghost bubbles work for assistant text and other content that should not be framed.
+
+This is perfect for assistant messages that should not have a frame and can take the full width of the container.
+
+Use this for content that needs the whole row.</span>
+                        </BubbleContent>
+                    </Bubble>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">Button &amp; Links</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <div class="flex w-full max-w-md flex-col gap-8">
+                    <Bubble>
+                        <BubbleContent Href="#">This bubble is a link.</BubbleContent>
+                    </Bubble>
+                    <Bubble Variant="BubbleVariant.Secondary">
+                        <BubbleContent Button="true">This one is a button you can click.</BubbleContent>
+                    </Bubble>
+                    <Bubble Variant="BubbleVariant.Muted">
+                        <BubbleContent Button="true">
+                            You can also do tinted buttons. Even ones that are multilines.
+                        </BubbleContent>
+                    </Bubble>
+                    <Marker Variant="MarkerVariant.Separator">
+                        <MarkerContent>Chat Suggestions</MarkerContent>
+                    </Marker>
+                    <Bubble>
+                        <BubbleContent>How can I help you today?</BubbleContent>
+                    </Bubble>
+                    <BubbleGroup>
+                        <Bubble Variant="BubbleVariant.Outline" Align="BubbleAlign.End">
+                            <BubbleContent Button="true" Class="border-dashed border-primary">
+                                I need help with my account.
+                            </BubbleContent>
+                        </Bubble>
+                        <Bubble Variant="BubbleVariant.Outline" Align="BubbleAlign.End">
+                            <BubbleContent Button="true" Class="border-dashed border-primary">
+                                I forgot my password.
+                            </BubbleContent>
+                        </Bubble>
+                        <Bubble Variant="BubbleVariant.Outline" Align="BubbleAlign.End">
+                            <BubbleContent Button="true" Class="border-dashed border-primary">
+                                I have another question. I'd like to talk to a human. Can you help me?
+                            </BubbleContent>
+                        </Bubble>
+                    </BubbleGroup>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">Reaction Placement</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <div class="flex w-full max-w-md flex-col gap-12">
+                    <Marker Variant="MarkerVariant.Separator">
+                        <MarkerContent>side=bottom align=end</MarkerContent>
+                    </Marker>
                     <Bubble>
                         <BubbleContent>This is a one line message.</BubbleContent>
-                        <BubbleReactions Role="img" aria-label="Reaction: thumbs up"><span>👍</span></BubbleReactions>
+                        <BubbleReactions Role="img" aria-label="Reaction: thumbs up">
+                            <span>👍</span>
+                        </BubbleReactions>
                     </Bubble>
                     <Bubble Variant="BubbleVariant.Secondary" Align="BubbleAlign.End">
-                        <BubbleContent>A longer message so the reaction offset is easier to inspect.</BubbleContent>
-                        <BubbleReactions Side="BubbleSide.Top" Align="BubbleAlign.Start" Role="img" aria-label="Reactions">
-                            <span>👍</span><span>🔥</span><span>👀</span>
+                        <BubbleContent>
+                            A longer message that wraps across lines so the reaction offset is
+                            easier to inspect.
+                        </BubbleContent>
+                        <BubbleReactions Align="BubbleAlign.Start" Role="img"
+                                         aria-label="Reactions: thumbs up, surprised">
+                            <span>👍</span>
+                            <span>😮</span>
                         </BubbleReactions>
                     </Bubble>
                     <Bubble Variant="BubbleVariant.Tinted">
-                        <BubbleContent>Reactions can be buttons too.</BubbleContent>
-                        <BubbleReactions Align="BubbleAlign.Start">
-                            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Xs">Thanks</Button>
+                        <BubbleContent>
+                            A longer message that wraps across lines so the reaction offset is
+                            easier to inspect.
+                        </BubbleContent>
+                        <BubbleReactions Role="img"
+                                         aria-label="Reactions: thumbs up, surprised, fire, eyes, and 8 more">
+                            <span>👍</span>
+                            <span>😮</span>
+                            <span>🔥</span>
+                            <span>👀</span>
+                            <span>+8</span>
+                        </BubbleReactions>
+                    </Bubble>
+                    <Marker Variant="MarkerVariant.Separator">
+                        <MarkerContent>side=bottom align=start</MarkerContent>
+                    </Marker>
+                    <Bubble Variant="BubbleVariant.Secondary">
+                        <BubbleContent>This is a one line message.</BubbleContent>
+                        <BubbleReactions Align="BubbleAlign.Start" Role="img" aria-label="Reaction: fire">
+                            <span>🔥</span>
+                        </BubbleReactions>
+                    </Bubble>
+                    <Bubble Variant="BubbleVariant.Secondary">
+                        <BubbleContent>
+                            A longer message that wraps across lines so the reaction offset is
+                            easier to inspect.
+                        </BubbleContent>
+                        <BubbleReactions Align="BubbleAlign.Start" Role="img"
+                                         aria-label="Reactions: thumbs up, surprised, fire, eyes">
+                            <span>👍</span>
+                            <span>😮</span>
+                            <span>🔥</span>
+                            <span>👀</span>
+                        </BubbleReactions>
+                    </Bubble>
+                    <Marker Variant="MarkerVariant.Separator">
+                        <MarkerContent>side=top align=start</MarkerContent>
+                    </Marker>
+                    <Bubble Variant="BubbleVariant.Secondary">
+                        <BubbleContent>This is a one line message.</BubbleContent>
+                        <BubbleReactions Side="BubbleSide.Top" Align="BubbleAlign.Start" Role="img"
+                                         aria-label="Reaction: fire">
+                            <span>🔥</span>
+                        </BubbleReactions>
+                    </Bubble>
+                    <Bubble Variant="BubbleVariant.Secondary">
+                        <BubbleContent>
+                            A longer message that wraps across lines so the reaction offset is
+                            easier to inspect.
+                        </BubbleContent>
+                        <BubbleReactions Side="BubbleSide.Top" Align="BubbleAlign.Start" Role="img"
+                                         aria-label="Reactions: thumbs up, surprised, fire, eyes">
+                            <span>👍</span>
+                            <span>😮</span>
+                            <span>🔥</span>
+                            <span>👀</span>
+                        </BubbleReactions>
+                    </Bubble>
+                    <Marker Variant="MarkerVariant.Separator">
+                        <MarkerContent>side=bottom align=end</MarkerContent>
+                    </Marker>
+                    <Bubble Variant="BubbleVariant.Muted">
+                        <BubbleContent>This is a one line message.</BubbleContent>
+                        <BubbleReactions Side="BubbleSide.Top" Role="img" aria-label="Reaction: thumbs up">
+                            <span>👍</span>
+                        </BubbleReactions>
+                    </Bubble>
+                    <Bubble Variant="BubbleVariant.Muted">
+                        <BubbleContent>
+                            A longer message that wraps across lines so the reaction offset.
+                        </BubbleContent>
+                        <BubbleReactions Side="BubbleSide.Top" Role="img"
+                                         aria-label="Reactions: thumbs up, surprised, fire, eyes"
+                                         Class="px-1.5 py-0.5">
+                            <span>👍</span>
+                            <span>😮</span>
+                            <span>🔥</span>
+                            <span>👀</span>
                         </BubbleReactions>
                     </Bubble>
                 </div>
             </div></div>
 
-            <h3 class="docs-example-title">Link</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
-                <div style="display: flex; width: 100%; max-width: 420px; flex-direction: column; gap: 1rem">
-                    <Bubble><BubbleContent Href="#">This bubble is a link.</BubbleContent></Bubble>
-                    <Bubble Variant="BubbleVariant.Outline" Align="BubbleAlign.End">
-                        <BubbleContent Href="#" Class="border-dashed border-primary">I need help with my account.</BubbleContent>
+            <h3 class="docs-example-title">Reactions Buttons</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <div class="flex w-full max-w-md flex-col gap-8">
+                    <Bubble>
+                        <BubbleContent>This is a one line message.</BubbleContent>
+                        <BubbleReactions>
+                            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Xs">Button</Button>
+                        </BubbleReactions>
+                    </Bubble>
+                    <Bubble Align="BubbleAlign.End">
+                        <BubbleContent>This is a one line message.</BubbleContent>
+                        <BubbleReactions Align="BubbleAlign.Start">
+                            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs">🎉</Button>
+                        </BubbleReactions>
+                    </Bubble>
+                    <Bubble Variant="BubbleVariant.Tinted">
+                        <BubbleContent>
+                            We are going to the movies first then dinner. Are you in?
+                        </BubbleContent>
+                        <BubbleReactions Class="gap-1 bg-background">
+                            <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.IconXs" aria-label="Thumbs up">
+                                <LucideIcon Name="ThumbsUp" />
+                            </Button>
+                            <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.IconXs" aria-label="Thumbs down">
+                                <LucideIcon Name="ThumbsDown" />
+                            </Button>
+                        </BubbleReactions>
                     </Bubble>
                 </div>
             </div></div>
@@ -263,24 +1264,57 @@ else if (Slug == "marker")
             </div>
         </Preview>
         <Examples>
-            <h3 class="docs-example-title">Separator</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
-                <div style="display: flex; width: 100%; max-width: 420px; flex-direction: column; gap: 1.5rem">
-                    <Marker Variant="MarkerVariant.Separator"><MarkerContent>Worked for 42s</MarkerContent></Marker>
-                    <Marker Variant="MarkerVariant.Separator" Role="status">
-                        <MarkerIcon><Spinner /></MarkerIcon>
-                        <MarkerContent>Compacting conversation</MarkerContent>
+            <h3 class="docs-example-title">Markers</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <div class="flex flex-col gap-8">
+                    <Marker>
+                        <MarkerContent>A default marker</MarkerContent>
                     </Marker>
-                    <Marker Variant="MarkerVariant.Separator">
-                        <MarkerIcon><LucideIcon Name="Check" /></MarkerIcon>
-                        <MarkerContent>Conversation compacted</MarkerContent>
+                    <Marker>
+                        <MarkerIcon><LucideIcon Name="FileText" /></MarkerIcon>
+                        <MarkerContent>Marker with icon</MarkerContent>
+                    </Marker>
+                    <Marker Role="status">
+                        <MarkerIcon><Spinner /></MarkerIcon>
+                        <MarkerContent>Marker with a spinner</MarkerContent>
+                    </Marker>
+                    <Marker Role="status">
+                        <MarkerIcon><Spinner /></MarkerIcon>
+                        <MarkerContent Class="shimmer">Marker with shimmer effect</MarkerContent>
+                    </Marker>
+                    <Marker Role="status">
+                        <MarkerContent Class="shimmer">Thinking...</MarkerContent>
+                    </Marker>
+                    <Marker Href="#">
+                        <MarkerIcon><LucideIcon Name="GitBranch" /></MarkerIcon>
+                        <MarkerContent>Marker as a link</MarkerContent>
+                    </Marker>
+                    <Marker Button="true" Class="transition-colors hover:text-foreground">
+                        <MarkerIcon><LucideIcon Name="Clock" /></MarkerIcon>
+                        <MarkerContent Class="flex-1">
+                            <div>Marker as a button</div>
+                        </MarkerContent>
+                        <MarkerIcon><LucideIcon Name="ChevronRight" /></MarkerIcon>
+                    </Marker>
+                    <Marker>
+                        <MarkerIcon><LucideIcon Name="User" /></MarkerIcon>
+                        <MarkerContent>Rhea joined the chat</MarkerContent>
+                    </Marker>
+                    <Marker Class="justify-center">
+                        <MarkerContent>
+                            <strong class="font-medium">Olivia Rose</strong> left the chat
+                        </MarkerContent>
+                    </Marker>
+                    <Marker Class="flex-col">
+                        <MarkerIcon><LucideIcon Name="FileText" /></MarkerIcon>
+                        <MarkerContent>Marker with icon at the top</MarkerContent>
                     </Marker>
                 </div>
             </div></div>
 
             <h3 class="docs-example-title">Border</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
-                <div style="display: flex; width: 100%; max-width: 420px; flex-direction: column; gap: 0.75rem">
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <div class="flex flex-col gap-3">
                     <Marker Variant="MarkerVariant.Border">
                         <MarkerIcon><LucideIcon Name="GitBranch" /></MarkerIcon>
                         <MarkerContent>Switched to release-candidate</MarkerContent>
@@ -289,15 +1323,110 @@ else if (Slug == "marker")
                         <MarkerIcon><LucideIcon Name="Search" /></MarkerIcon>
                         <MarkerContent>Reviewed 8 related files</MarkerContent>
                     </Marker>
+                    <Marker Variant="MarkerVariant.Border">
+                        <MarkerIcon><LucideIcon Name="FileText" /></MarkerIcon>
+                        <MarkerContent>Opened implementation notes</MarkerContent>
+                    </Marker>
                 </div>
             </div></div>
 
-            <h3 class="docs-example-title">Link</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
-                <Marker Href="#">
-                    <MarkerIcon><LucideIcon Name="GitBranch" /></MarkerIcon>
-                    <MarkerContent>Marker as a link</MarkerContent>
-                </Marker>
+            <h3 class="docs-example-title">Separator</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <div class="flex flex-col gap-8">
+                    <Marker Variant="MarkerVariant.Separator">
+                        <MarkerContent>Worked for 42s</MarkerContent>
+                    </Marker>
+                    <Marker Variant="MarkerVariant.Separator" Role="status">
+                        <MarkerIcon><Spinner /></MarkerIcon>
+                        <MarkerContent>Compacting conversation</MarkerContent>
+                    </Marker>
+                    <Marker Variant="MarkerVariant.Separator" Role="status">
+                        <MarkerContent Class="shimmer">Reading 4 files</MarkerContent>
+                    </Marker>
+                    <Marker Variant="MarkerVariant.Separator">
+                        <MarkerIcon><LucideIcon Name="Check" /></MarkerIcon>
+                        <MarkerContent>Conversation compacted</MarkerContent>
+                    </Marker>
+                    <Marker Variant="MarkerVariant.Separator">
+                        <MarkerContent>
+                            With a <a href="#">link to learn more</a>
+                        </MarkerContent>
+                    </Marker>
+                    <Marker Variant="MarkerVariant.Separator">
+                        <MarkerContent>
+                            <Button Variant="ButtonVariant.Outline">
+                                <LucideIcon Name="GitBranch" />
+                                Button
+                            </Button>
+                        </MarkerContent>
+                    </Marker>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">Accordion</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <div class="flex min-h-72 w-full flex-col gap-4">
+                    <Accordion Type="AccordionType.Single" Collapsible="true">
+                        <AccordionItem Value="1">
+                            <AccordionTrigger>
+                                <Marker>
+                                    <MarkerIcon><LucideIcon Name="Clock" /></MarkerIcon>
+                                    <MarkerContent>Worked for 42s</MarkerContent>
+                                </Marker>
+                            </AccordionTrigger>
+                            <AccordionContent>
+                                <p class="text-sm text-muted-foreground">
+                                    The user asked for a list of all the files in the current
+                                    directory. The assistant responded with a list of all the files in
+                                    the current directory.
+                                </p>
+                            </AccordionContent>
+                        </AccordionItem>
+                    </Accordion>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">Drawer</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <div class="flex w-full flex-col gap-3">
+                    <Drawer Direction="DrawerDirection.Right">
+                        <Marker Variant="MarkerVariant.Separator">
+                            <DrawerTrigger>
+                                <Button Variant="ButtonVariant.Outline">
+                                    <LucideIcon Name="Search" data-icon="inline-start" />
+                                    Explored 4 files
+                                </Button>
+                            </DrawerTrigger>
+                        </Marker>
+                        <DrawerContent>
+                            <DrawerHeader>
+                                <DrawerTitle>File Activity</DrawerTitle>
+                                <DrawerDescription>
+                                    Files read while preparing the response.
+                                </DrawerDescription>
+                            </DrawerHeader>
+                            <div class="grid gap-3 px-4 text-sm">
+                                <div class="flex items-center justify-between gap-4 rounded-md border px-3 py-2">
+                                    <span class="truncate">app/chat/page.tsx</span>
+                                    <span class="text-muted-foreground">read</span>
+                                </div>
+                                <div class="flex items-center justify-between gap-4 rounded-md border px-3 py-2">
+                                    <span class="truncate">components/message.tsx</span>
+                                    <span class="text-muted-foreground">read</span>
+                                </div>
+                                <div class="flex items-center justify-between gap-4 rounded-md border px-3 py-2">
+                                    <span class="truncate">lib/ai.ts</span>
+                                    <span class="text-muted-foreground">read</span>
+                                </div>
+                            </div>
+                            <DrawerFooter>
+                                <DrawerClose>
+                                    <Button Variant="ButtonVariant.Outline">Close</Button>
+                                </DrawerClose>
+                            </DrawerFooter>
+                        </DrawerContent>
+                    </Drawer>
+                </div>
             </div></div>
         </Examples>
     </DocPage>
@@ -328,59 +1457,299 @@ else if (Slug == "message")
             </div>
         </Preview>
         <Examples>
-            <h3 class="docs-example-title">Avatar</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
-                <div style="display: flex; width: 100%; max-width: 420px; flex-direction: column; gap: 2rem">
-                    <Message>
-                        <MessageAvatar>
-                            <Avatar>
-                                <AvatarImage Src="https://github.com/shadcn.png" Alt="shadcn" />
-                                <AvatarFallback>CN</AvatarFallback>
-                            </Avatar>
-                        </MessageAvatar>
+            <h3 class="docs-example-title">Message</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <div class="flex w-full max-w-md min-w-0 flex-col gap-10">
+                    <Message Align="MessageAlign.End">
                         <MessageContent>
-                            <Bubble Variant="BubbleVariant.Muted"><BubbleContent>Something went wrong. Any idea?</BubbleContent></Bubble>
+                            <Bubble>
+                                <BubbleContent>Deploying to prod real quick.</BubbleContent>
+                            </Bubble>
+                        </MessageContent>
+                    </Message>
+                    <Message>
+                        <MessageContent>
+                            <Bubble Variant="BubbleVariant.Muted">
+                                <BubbleContent>It's 4:55 PM. On a Friday.</BubbleContent>
+                            </Bubble>
                         </MessageContent>
                     </Message>
                     <Message Align="MessageAlign.End">
-                        <MessageAvatar>
-                            <Avatar><AvatarFallback>ER</AvatarFallback></Avatar>
-                        </MessageAvatar>
                         <MessageContent>
-                            <Bubble Variant="BubbleVariant.Muted"><BubbleContent>Looking into it now.</BubbleContent></Bubble>
+                            <Bubble>
+                                <BubbleContent>It's a one-line change.</BubbleContent>
+                            </Bubble>
+                        </MessageContent>
+                    </Message>
+                    <Message>
+                        <MessageContent>
+                            <BubbleGroup>
+                                <Bubble Variant="BubbleVariant.Muted">
+                                    <BubbleContent>
+                                        It's always a one-line change 😭. Make sure to run the
+                                        tests this time.
+                                    </BubbleContent>
+                                </Bubble>
+                                <Bubble Variant="BubbleVariant.Muted">
+                                    <BubbleContent>Alright, go for it.</BubbleContent>
+                                </Bubble>
+                            </BubbleGroup>
                         </MessageContent>
                     </Message>
                 </div>
             </div></div>
 
-            <h3 class="docs-example-title">Grouped</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
-                <div style="display: flex; width: 100%; max-width: 420px; flex-direction: column; gap: 2rem">
+            <h3 class="docs-example-title">Avatar</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <div class="flex w-full max-w-md flex-col gap-10">
+                    <Message>
+                        <MessageAvatar>
+                            <Avatar>
+                                <AvatarImage Src="https://github.com/shadcn.png" Alt="@@shadcn" Class="grayscale" />
+                                <AvatarFallback>CN</AvatarFallback>
+                            </Avatar>
+                        </MessageAvatar>
+                        <MessageContent>
+                            <Bubble Variant="BubbleVariant.Muted">
+                                <BubbleContent>Something went wrong. Any idea?</BubbleContent>
+                            </Bubble>
+                        </MessageContent>
+                    </Message>
+                    <Message>
+                        <MessageAvatar>
+                            <Avatar>
+                                <AvatarImage Src="https://github.com/evilrabbit.png" Alt="@@evilrabbit" />
+                                <AvatarFallback>ER</AvatarFallback>
+                            </Avatar>
+                        </MessageAvatar>
+                        <MessageContent>
+                            <Bubble Variant="BubbleVariant.Muted">
+                                <BubbleContent>
+                                    I checked the latest deployment and found the build failed
+                                    during dependency installation.
+                                </BubbleContent>
+                            </Bubble>
+                        </MessageContent>
+                    </Message>
+                    <Message Align="MessageAlign.End">
+                        <MessageAvatar>
+                            <Avatar>
+                                <AvatarImage Src="https://github.com/evilrabbit.png" Alt="@@evilrabbit" />
+                                <AvatarFallback>ER</AvatarFallback>
+                            </Avatar>
+                        </MessageAvatar>
+                        <MessageContent>
+                            <Bubble Variant="BubbleVariant.Muted">
+                                <BubbleContent>Something went wrong. Any idea?</BubbleContent>
+                            </Bubble>
+                        </MessageContent>
+                    </Message>
+                    <Message>
+                        <MessageAvatar>
+                            <Avatar>
+                                <AvatarImage Src="https://avatar.vercel.sh/shadcn" Alt="@@shadcn" />
+                                <AvatarFallback>CN</AvatarFallback>
+                            </Avatar>
+                        </MessageAvatar>
+                        <MessageContent>
+                            <Bubble Variant="BubbleVariant.Muted">
+                                <BubbleContent Class="space-y-2">
+                                    <div>
+                                        I checked the latest deployment and found the build failed
+                                        during dependency installation.
+                                    </div>
+                                    <div>Can you share the exact error message from the logs?</div>
+                                </BubbleContent>
+                            </Bubble>
+                        </MessageContent>
+                    </Message>
+                    <Message>
+                        <MessageAvatar>
+                            <Avatar>
+                                <AvatarFallback>CN</AvatarFallback>
+                            </Avatar>
+                        </MessageAvatar>
+                        <MessageContent>
+                            <Bubble Variant="BubbleVariant.Destructive">
+                                <BubbleContent>Something went wrong. Any idea?</BubbleContent>
+                            </Bubble>
+                        </MessageContent>
+                    </Message>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">Group</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <div class="flex w-full max-w-md flex-col gap-10">
                     <MessageGroup>
                         <Message>
-                            <MessageAvatar><Avatar><AvatarFallback>CN</AvatarFallback></Avatar></MessageAvatar>
                             <MessageContent>
-                                <Bubble Variant="BubbleVariant.Muted"><BubbleContent>I checked the registry addresses.</BubbleContent></Bubble>
+                                <Bubble Variant="BubbleVariant.Muted">
+                                    <BubbleContent>I checked the registry addresses.</BubbleContent>
+                                </Bubble>
                             </MessageContent>
                         </Message>
                         <Message>
-                            <MessageAvatar><Avatar><AvatarFallback>CN</AvatarFallback></Avatar></MessageAvatar>
                             <MessageContent>
-                                <Bubble Variant="BubbleVariant.Muted"><BubbleContent>The JSON now lives under the UI registry.</BubbleContent></Bubble>
+                                <Bubble Variant="BubbleVariant.Muted">
+                                    <BubbleContent>
+                                        The component and example JSON now live under the UI registry.
+                                    </BubbleContent>
+                                </Bubble>
+                            </MessageContent>
+                        </Message>
+                    </MessageGroup>
+                    <MessageGroup>
+                        <Message Align="MessageAlign.End">
+                            <MessageContent>
+                                <Bubble Variant="BubbleVariant.Muted">
+                                    <BubbleContent>I checked the registry addresses.</BubbleContent>
+                                </Bubble>
+                            </MessageContent>
+                        </Message>
+                        <Message Align="MessageAlign.End">
+                            <MessageContent>
+                                <Bubble Variant="BubbleVariant.Muted">
+                                    <BubbleContent>
+                                        The component and example JSON now live under the UI registry.
+                                    </BubbleContent>
+                                </Bubble>
+                            </MessageContent>
+                        </Message>
+                    </MessageGroup>
+                    <MessageGroup>
+                        <Message Align="MessageAlign.End">
+                            <MessageAvatar />
+                            <MessageContent>
+                                <Bubble Variant="BubbleVariant.Muted">
+                                    <BubbleContent>I checked the registry addresses.</BubbleContent>
+                                </Bubble>
+                            </MessageContent>
+                        </Message>
+                        <Message Align="MessageAlign.End">
+                            <MessageAvatar>
+                                <Avatar>
+                                    <AvatarImage Src="https://avatar.vercel.sh/shadcn" Alt="@@shadcn" />
+                                    <AvatarFallback>CN</AvatarFallback>
+                                </Avatar>
+                            </MessageAvatar>
+                            <MessageContent>
+                                <Bubble Variant="BubbleVariant.Muted">
+                                    <BubbleContent>
+                                        The component and example JSON now live under the UI registry.
+                                    </BubbleContent>
+                                </Bubble>
+                            </MessageContent>
+                        </Message>
+                    </MessageGroup>
+                    <MessageGroup>
+                        <Message>
+                            <MessageAvatar />
+                            <MessageContent>
+                                <Bubble Variant="BubbleVariant.Muted">
+                                    <BubbleContent>I checked the registry addresses.</BubbleContent>
+                                </Bubble>
+                            </MessageContent>
+                        </Message>
+                        <Message>
+                            <MessageAvatar>
+                                <Avatar>
+                                    <AvatarImage Src="https://avatar.vercel.sh/shadcn" Alt="@@shadcn" />
+                                    <AvatarFallback>CN</AvatarFallback>
+                                </Avatar>
+                            </MessageAvatar>
+                            <MessageContent>
+                                <Bubble Variant="BubbleVariant.Muted">
+                                    <BubbleContent>
+                                        The component and example JSON now live under the UI registry.
+                                    </BubbleContent>
+                                </Bubble>
                             </MessageContent>
                         </Message>
                     </MessageGroup>
                 </div>
             </div></div>
 
+            <h3 class="docs-example-title">Group Chat</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <div class="flex w-full max-w-md flex-col gap-10">
+                    <Message Align="MessageAlign.End">
+                        <MessageContent>
+                            <Bubble Variant="BubbleVariant.Tinted">
+                                <BubbleContent>
+                                    Why is the dashboard showing zero users
+                                </BubbleContent>
+                            </Bubble>
+                        </MessageContent>
+                    </Message>
+                    <MessageGroup>
+                        <Message>
+                            <MessageAvatar />
+                            <MessageContent>
+                                <Bubble Variant="BubbleVariant.Muted">
+                                    <BubbleContent>Define "zero."</BubbleContent>
+                                </Bubble>
+                            </MessageContent>
+                        </Message>
+                        <Message>
+                            <MessageAvatar>
+                                <Avatar>
+                                    <AvatarImage Src="https://github.com/evilrabbit.png" Alt="@@evilrabbit" />
+                                    <AvatarFallback>ER</AvatarFallback>
+                                </Avatar>
+                            </MessageAvatar>
+                            <MessageContent>
+                                <Bubble Variant="BubbleVariant.Muted">
+                                    <BubbleContent>What do you mean?</BubbleContent>
+                                </Bubble>
+                            </MessageContent>
+                        </Message>
+                    </MessageGroup>
+                    <Message Align="MessageAlign.End">
+                        <MessageContent>
+                            <Bubble Variant="BubbleVariant.Tinted">
+                                <BubbleContent>
+                                    <span class="font-medium">@@eve</span> can you check?
+                                </BubbleContent>
+                            </Bubble>
+                        </MessageContent>
+                    </Message>
+                    <Message>
+                        <Marker Role="status">
+                            <MarkerIcon><Spinner /></MarkerIcon>
+                            <MarkerContent>Checking the logs...</MarkerContent>
+                        </Marker>
+                    </Message>
+                    <Message>
+                        <MessageContent>
+                            <MessageHeader>Eve</MessageHeader>
+                            <Bubble Variant="BubbleVariant.Ghost">
+                                <BubbleContent>
+                                    <span class="whitespace-pre-wrap">I found the following error in the logs:
+
+- Error: No users found
+- Stack trace:
+  - at src/users/services/user-service.ts:123
+  - at src/users/services/get-user.ts:230
+
+Can you check if the users are being created?</span>
+                                </BubbleContent>
+                            </Bubble>
+                        </MessageContent>
+                    </Message>
+                </div>
+            </div></div>
+
             <h3 class="docs-example-title">Header and Footer</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
-                <div style="display: flex; width: 100%; max-width: 420px; flex-direction: column; gap: 2rem">
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <div class="flex w-full max-w-md flex-col gap-12">
                     <Message Align="MessageAlign.End">
                         <MessageContent>
                             <MessageHeader Class="justify-end">You</MessageHeader>
-                            <Bubble><BubbleContent>Can we keep this style quiet and send the update today?</BubbleContent>
-                                <BubbleReactions><Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs">Thanks</Button></BubbleReactions>
+                            <Bubble>
+                                <BubbleContent>
+                                    Can we keep this style quiet and send the update today?
+                                </BubbleContent>
                             </Bubble>
                             <MessageFooter Class="gap-2">
                                 <span>Delivered</span>
@@ -388,16 +1757,135 @@ else if (Slug == "message")
                             </MessageFooter>
                         </MessageContent>
                     </Message>
-                    <Message>
+                    <Message Align="MessageAlign.Start">
                         <MessageContent>
                             <MessageHeader>
                                 <span>Olivia</span>
                                 <span class="ml-auto font-normal">1m ago</span>
                             </MessageHeader>
-                            <Bubble Variant="BubbleVariant.Muted"><BubbleContent>The retry finished and the missing invoices are included now.</BubbleContent></Bubble>
+                            <Bubble Variant="BubbleVariant.Muted">
+                                <BubbleContent>
+                                    I checked the logs. The retry finished and the missing invoices
+                                    are included now.
+                                </BubbleContent>
+                                <BubbleReactions>
+                                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs">Thanks</Button>
+                                </BubbleReactions>
+                            </Bubble>
                             <MessageFooter Class="gap-2">
                                 <span>From Support queue</span>
                                 <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs">Copy</Button>
+                            </MessageFooter>
+                        </MessageContent>
+                    </Message>
+                    <Message Align="MessageAlign.End">
+                        <MessageContent>
+                            <MessageHeader>Marina</MessageHeader>
+                            <Bubble Variant="BubbleVariant.Outline">
+                                <BubbleContent>
+                                    I drafted the reply with the exact filter path and a link to the
+                                    export history.
+                                </BubbleContent>
+                            </Bubble>
+                            <MessageFooter Class="gap-2">
+                                <span>Draft ready</span>
+                                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Xs">Review</Button>
+                                <Button Size="ButtonSize.Xs">Send</Button>
+                            </MessageFooter>
+                        </MessageContent>
+                    </Message>
+                    <Message Align="MessageAlign.Start">
+                        <MessageContent>
+                            <MessageHeader>Assistant note</MessageHeader>
+                            <Bubble Variant="BubbleVariant.Ghost">
+                                <BubbleContent>
+                                    Ghost messages keep long-form assistant notes aligned with the
+                                    surrounding text instead of adding a frame.
+                                </BubbleContent>
+                            </Bubble>
+                            <MessageFooter Class="gap-2">
+                                <span>Internal only</span>
+                                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs">Pin</Button>
+                            </MessageFooter>
+                        </MessageContent>
+                    </Message>
+                    <Message Align="MessageAlign.End">
+                        <MessageContent>
+                            <MessageHeader Class="justify-end">Automation warning</MessageHeader>
+                            <Bubble Variant="BubbleVariant.Destructive">
+                                <BubbleContent>
+                                    The old export link expires in 10 minutes. Regenerate before
+                                    sending this transcript externally.
+                                </BubbleContent>
+                            </Bubble>
+                            <MessageFooter Class="gap-2">
+                                <span>Needs action</span>
+                                <Button Variant="ButtonVariant.Destructive" Size="ButtonSize.Xs">Regenerate</Button>
+                            </MessageFooter>
+                        </MessageContent>
+                    </Message>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">Actions</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <div class="flex w-full max-w-md flex-col gap-10">
+                    <Message Align="MessageAlign.End">
+                        <MessageContent>
+                            <Bubble>
+                                <BubbleContent>
+                                    What is the status of the deployment?
+                                </BubbleContent>
+                            </Bubble>
+                            <MessageFooter>
+                                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Icon" aria-label="Copy" title="Copy">
+                                    <LucideIcon Name="Copy" />
+                                </Button>
+                                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Icon" aria-label="Retry" title="Retry">
+                                    <LucideIcon Name="RefreshCw" />
+                                </Button>
+                            </MessageFooter>
+                        </MessageContent>
+                    </Message>
+                    <Message>
+                        <MessageAvatar>
+                            <Avatar>
+                                <AvatarImage Src="https://github.com/evilrabbit.png" Alt="@@evilrabbit" />
+                                <AvatarFallback>ER</AvatarFallback>
+                            </Avatar>
+                        </MessageAvatar>
+                        <MessageContent>
+                            <Bubble Variant="BubbleVariant.Muted">
+                                <BubbleContent>
+                                    The install failure is coming from the workspace package. I can
+                                    open the exact log line or retry the deployment.
+                                </BubbleContent>
+                            </Bubble>
+                            <MessageFooter>
+                                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Icon" aria-label="Copy" title="Copy">
+                                    <LucideIcon Name="Copy" />
+                                </Button>
+                                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Icon"
+                                        aria-label="Like: thumbs up" title="Like: thumbs up">
+                                    <LucideIcon Name="ThumbsUp" />
+                                </Button>
+                                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Icon"
+                                        aria-label="Like: thumbs down" title="Like: thumbs down">
+                                    <LucideIcon Name="ThumbsDown" />
+                                </Button>
+                            </MessageFooter>
+                        </MessageContent>
+                    </Message>
+                    <Message Align="MessageAlign.End">
+                        <MessageContent>
+                            <Bubble>
+                                <BubbleContent>
+                                    Okay drop me a link. I'll check it out.
+                                </BubbleContent>
+                            </Bubble>
+                            <MessageFooter Class="gap-2">
+                                <span class="font-normal text-destructive">Failed to send</span>
+                                <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Xs">Retry</Button>
                             </MessageFooter>
                         </MessageContent>
                     </Message>
@@ -405,21 +1893,31 @@ else if (Slug == "message")
             </div></div>
 
             <h3 class="docs-example-title">Attachment</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
-                <div style="display: flex; width: 100%; max-width: 420px; flex-direction: column; gap: 2rem">
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <div class="flex w-full max-w-sm flex-col gap-8">
                     <Message Align="MessageAlign.End">
                         <MessageContent>
-                            <Attachment Orientation="ShadcnOrientation.Vertical" Style="width: 160px">
+                            <Attachment Orientation="ShadcnOrientation.Vertical">
                                 <AttachmentMedia Variant="AttachmentMediaVariant.Image">
-                                    <img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=400&auto=format&fit=crop&q=60" alt="Workspace" />
+                                    <img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=900&auto=format&fit=crop&q=80" alt="Workspace" />
                                 </AttachmentMedia>
                             </Attachment>
-                            <Bubble><BubbleContent>Here's the image. Can you add it to the PDF?</BubbleContent></Bubble>
+                            <Bubble>
+                                <BubbleContent>
+                                    Here's the image. Can you add it to the PDF? Use it for the
+                                    cover page.
+                                </BubbleContent>
+                            </Bubble>
                         </MessageContent>
                     </Message>
                     <Message>
                         <MessageContent>
-                            <Bubble Variant="BubbleVariant.Muted"><BubbleContent>Done. Here's the PDF.</BubbleContent></Bubble>
+                            <Bubble Variant="BubbleVariant.Muted">
+                                <BubbleContent>
+                                    Done. Here's the PDF with the image added as the cover
+                                    page.
+                                </BubbleContent>
+                            </Bubble>
                             <Attachment>
                                 <AttachmentMedia><LucideIcon Name="FileText" /></AttachmentMedia>
                                 <AttachmentContent>
@@ -427,141 +1925,107 @@ else if (Slug == "message")
                                     <AttachmentDescription>PDF · 2.4 MB</AttachmentDescription>
                                 </AttachmentContent>
                                 <AttachmentActions>
-                                    <AttachmentAction Variant="ButtonVariant.Secondary" Size="ButtonSize.IconSm" aria-label="Download">
-                                        <LucideIcon Name="ArrowDown" />
+                                    <AttachmentAction Type="button" title="Download" aria-label="Download"
+                                                      Size="ButtonSize.IconSm" Variant="ButtonVariant.Secondary">
+                                        <LucideIcon Name="Download" />
                                     </AttachmentAction>
                                 </AttachmentActions>
                             </Attachment>
                         </MessageContent>
                     </Message>
+                    <Message Align="MessageAlign.End">
+                        <MessageContent>
+                            <Bubble>
+                                <BubbleContent>Thanks. Looks good.</BubbleContent>
+                            </Bubble>
+                        </MessageContent>
+                    </Message>
                 </div>
             </div></div>
-        </Examples>
-    </DocPage>
-}
-else if (Slug == "trace")
-{
-    <DocPage Title="Trace" Description="The building block for reasoning, tool calls, sources and more."
-             Code="@TraceCode" Usage="@TraceUsage">
-        <Preview>
-            <div class="docs-preview-block">
-                <Trace Style="max-width: 420px">
-                    <TraceLine Status="TraceStatus.Running">
-                        <TraceIcon><LucideIcon Name="FileSearch" /></TraceIcon>
-                        <TraceTitle>Scanning 52 files</TraceTitle>
-                    </TraceLine>
-                    <TraceCollapsible>
-                        <TraceCollapsibleTrigger>
-                            <TraceLine>
-                                <TraceIcon><LucideIcon Name="File" /></TraceIcon>
-                                <TraceTitle>Ran node --version</TraceTitle>
-                            </TraceLine>
-                        </TraceCollapsibleTrigger>
-                        <TraceCollapsibleContent>
-                            <div class="font-mono text-xs">v24.18.0</div>
-                        </TraceCollapsibleContent>
-                    </TraceCollapsible>
-                    <TraceLine Status="TraceStatus.Error">
-                        <TraceIcon><LucideIcon Name="AlertTriangle" /></TraceIcon>
-                        <TraceTitle>Failed to run pnpm --version</TraceTitle>
-                    </TraceLine>
-                </Trace>
-            </div>
-        </Preview>
-        <Examples>
-            <h3 class="docs-example-title">Reasoning</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
-                <TraceCollapsible Style="max-width: 420px">
-                    <TraceCollapsibleTrigger>
-                        <TraceLine><TraceTitle>Thought for 12 seconds</TraceTitle></TraceLine>
-                    </TraceCollapsibleTrigger>
-                    <TraceCollapsibleContent Class="whitespace-pre-wrap">
-                        The deploy is slow because image optimization reruns on every build. Key the cache on the lockfile instead of the commit hash.
-                    </TraceCollapsibleContent>
-                </TraceCollapsible>
-            </div></div>
 
-            <h3 class="docs-example-title">Tool Calls</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
-                <Trace Style="max-width: 420px">
-                    <TraceCollapsible DefaultOpen="true">
-                        <TraceCollapsibleTrigger>
-                            <TraceLine>
-                                <TraceIcon><LucideIcon Name="Globe" /></TraceIcon>
-                                <TraceTitle>Searched the web for cache keys</TraceTitle>
-                            </TraceLine>
-                        </TraceCollapsibleTrigger>
-                        <TraceCollapsibleContent Class="flex flex-wrap gap-1.5">
-                            <Badge Variant="BadgeVariant.Secondary">example.com/docs/caching</Badge>
-                            <Badge Variant="BadgeVariant.Secondary">example.com/docs/images</Badge>
-                        </TraceCollapsibleContent>
-                    </TraceCollapsible>
-                    <TraceCollapsible>
-                        <TraceCollapsibleTrigger>
-                            <TraceLine Status="TraceStatus.Error">
-                                <TraceIcon><LucideIcon Name="Search" /></TraceIcon>
-                                <TraceTitle>Failed to run pnpm --version</TraceTitle>
-                            </TraceLine>
-                        </TraceCollapsibleTrigger>
-                        <TraceCollapsibleContent Class="font-mono text-xs">command not found: pnpm</TraceCollapsibleContent>
-                    </TraceCollapsible>
-                </Trace>
-            </div></div>
-
-            <h3 class="docs-example-title">Chain of Thought</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
-                <TraceCollapsible DefaultOpen="true" Style="max-width: 420px">
-                    <TraceCollapsibleTrigger>
-                        <TraceLine Status="TraceStatus.Running"><TraceTitle>Looking into the slow deploy</TraceTitle></TraceLine>
-                    </TraceCollapsibleTrigger>
-                    <TraceCollapsibleContent>
-                        <Trace>
-                            <TraceCollapsible>
-                                <TraceCollapsibleTrigger>
-                                    <TraceLine>
-                                        <TraceIcon><LucideIcon Name="Search" /></TraceIcon>
-                                        <TraceTitle>Searched for the checkout build log</TraceTitle>
-                                    </TraceLine>
-                                </TraceCollapsibleTrigger>
-                                <TraceCollapsibleContent Class="flex flex-wrap gap-1.5">
-                                    <Badge Variant="BadgeVariant.Secondary">vercel.com</Badge>
-                                    <Badge Variant="BadgeVariant.Secondary">github.com</Badge>
-                                </TraceCollapsibleContent>
-                            </TraceCollapsible>
-                            <TraceLine>
-                                <TraceIcon><LucideIcon Name="File" /></TraceIcon>
-                                <TraceTitle>Read the last twelve deploys</TraceTitle>
-                            </TraceLine>
-                        </Trace>
-                    </TraceCollapsibleContent>
-                </TraceCollapsible>
-            </div></div>
-
-            <h3 class="docs-example-title">Sources</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
-                <TraceCollapsible DefaultOpen="true" Style="max-width: 420px">
-                    <TraceCollapsibleTrigger>
-                        <TraceLine><TraceTitle>Used 3 sources</TraceTitle></TraceLine>
-                    </TraceCollapsibleTrigger>
-                    <TraceCollapsibleContent>
-                        <Trace>
-                            <a href="#" target="_blank" rel="noreferrer">
-                                <TraceLine>
-                                    <TraceIcon><LucideIcon Name="Globe" /></TraceIcon>
-                                    <TraceTitle>Caching build outputs<span class="sr-only"> (opens in a new tab)</span></TraceTitle>
-                                    <TraceIcon><LucideIcon Name="ArrowUpRight" /></TraceIcon>
-                                </TraceLine>
-                            </a>
-                            <a href="#" target="_blank" rel="noreferrer">
-                                <TraceLine>
-                                    <TraceIcon><LucideIcon Name="Globe" /></TraceIcon>
-                                    <TraceTitle>Image optimization reference<span class="sr-only"> (opens in a new tab)</span></TraceTitle>
-                                    <TraceIcon><LucideIcon Name="ArrowUpRight" /></TraceIcon>
-                                </TraceLine>
-                            </a>
-                        </Trace>
-                    </TraceCollapsibleContent>
-                </TraceCollapsible>
+            <h3 class="docs-example-title">Attachment Group</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <div class="flex w-full max-w-sm flex-col gap-8">
+                    <Message Align="MessageAlign.End">
+                        <MessageContent>
+                            <AttachmentGroup Class="w-[80%]">
+                                <Attachment Orientation="ShadcnOrientation.Vertical">
+                                    <AttachmentMedia Variant="AttachmentMediaVariant.Image">
+                                        <img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=900&auto=format&fit=crop&q=80" alt="Workspace" />
+                                    </AttachmentMedia>
+                                </Attachment>
+                                <Attachment Orientation="ShadcnOrientation.Vertical">
+                                    <AttachmentMedia Variant="AttachmentMediaVariant.Image">
+                                        <img src="https://images.unsplash.com/photo-1497215728101-856f4ea42174?w=900&auto=format&fit=crop&q=80" alt="Desk" />
+                                    </AttachmentMedia>
+                                </Attachment>
+                                <Attachment Orientation="ShadcnOrientation.Vertical">
+                                    <AttachmentMedia Variant="AttachmentMediaVariant.Image">
+                                        <img src="https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=900&auto=format&fit=crop&q=80" alt="Office" />
+                                    </AttachmentMedia>
+                                </Attachment>
+                            </AttachmentGroup>
+                            <Bubble>
+                                <BubbleContent>
+                                    Here are the brand photos. Can you add them to the deck?
+                                </BubbleContent>
+                            </Bubble>
+                        </MessageContent>
+                    </Message>
+                    <Message>
+                        <MessageContent>
+                            <Bubble Variant="BubbleVariant.Muted">
+                                <BubbleContent>
+                                    Done. Here's the draft deck and the exported assets.
+                                </BubbleContent>
+                            </Bubble>
+                            <AttachmentGroup Class="w-full">
+                                <Attachment Class="w-64">
+                                    <AttachmentMedia><LucideIcon Name="FileText" /></AttachmentMedia>
+                                    <AttachmentContent>
+                                        <AttachmentTitle>brand-deck.pdf</AttachmentTitle>
+                                        <AttachmentDescription>PDF · 3.1 MB</AttachmentDescription>
+                                    </AttachmentContent>
+                                    <AttachmentActions>
+                                        <AttachmentAction Type="button" title="Download"
+                                                          aria-label="Download brand-deck.pdf"
+                                                          Size="ButtonSize.IconSm" Variant="ButtonVariant.Secondary">
+                                            <LucideIcon Name="Download" />
+                                        </AttachmentAction>
+                                    </AttachmentActions>
+                                </Attachment>
+                                <Attachment Class="w-64">
+                                    <AttachmentMedia><LucideIcon Name="Presentation" /></AttachmentMedia>
+                                    <AttachmentContent>
+                                        <AttachmentTitle>brand-deck.key</AttachmentTitle>
+                                        <AttachmentDescription>Keynote · 9 MB</AttachmentDescription>
+                                    </AttachmentContent>
+                                    <AttachmentActions>
+                                        <AttachmentAction Type="button" title="Download"
+                                                          aria-label="Download brand-deck.key"
+                                                          Size="ButtonSize.IconSm" Variant="ButtonVariant.Secondary">
+                                            <LucideIcon Name="Download" />
+                                        </AttachmentAction>
+                                    </AttachmentActions>
+                                </Attachment>
+                                <Attachment Class="w-64">
+                                    <AttachmentMedia><LucideIcon Name="Archive" /></AttachmentMedia>
+                                    <AttachmentContent>
+                                        <AttachmentTitle>brand-assets.zip</AttachmentTitle>
+                                        <AttachmentDescription>ZIP · 4.2 MB</AttachmentDescription>
+                                    </AttachmentContent>
+                                    <AttachmentActions>
+                                        <AttachmentAction Type="button" title="Download"
+                                                          aria-label="Download brand-assets.zip"
+                                                          Size="ButtonSize.IconSm" Variant="ButtonVariant.Secondary">
+                                            <LucideIcon Name="Download" />
+                                        </AttachmentAction>
+                                    </AttachmentActions>
+                                </Attachment>
+                            </AttachmentGroup>
+                        </MessageContent>
+                    </Message>
+                </div>
             </div></div>
         </Examples>
     </DocPage>
@@ -640,43 +2104,57 @@ else if (Slug == "message-scroller")
             </div>
         </Preview>
         <Examples>
-            <h3 class="docs-example-title">Provider</h3>
+            <h3 class="docs-example-title">Chat</h3>
             <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
-                <MessageScrollerProvider AutoScroll="false">
-                    <div style="display: flex; height: 14rem; width: 100%; max-width: 360px; flex-direction: column">
-                        <MessageScroller>
-                            <MessageScrollerViewport Class="p-4">
-                                <MessageScrollerContent>
-                                    <MessageScrollerItem>
-                                        <Marker Variant="MarkerVariant.Separator"><MarkerContent>AutoScroll is off</MarkerContent></Marker>
-                                    </MessageScrollerItem>
-                                    <MessageScrollerItem>
-                                        <Bubble Variant="BubbleVariant.Muted"><BubbleContent>The provider cascades the scroll settings to every scroller below it.</BubbleContent></Bubble>
-                                    </MessageScrollerItem>
-                                </MessageScrollerContent>
-                            </MessageScrollerViewport>
-                        </MessageScroller>
-                    </div>
-                </MessageScrollerProvider>
-            </div></div>
-
-            <h3 class="docs-example-title">Scroll Anchor</h3>
-            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
-                <div style="display: flex; height: 12rem; width: 100%; max-width: 360px; flex-direction: column">
-                    <MessageScroller>
-                        <MessageScrollerViewport Class="p-4">
-                            <MessageScrollerContent>
-                                <MessageScrollerItem MessageId="old">
-                                    <Bubble Variant="BubbleVariant.Muted"><BubbleContent>An older turn stays scrollable above the anchor.</BubbleContent></Bubble>
-                                </MessageScrollerItem>
-                                <MessageScrollerItem MessageId="anchor" ScrollAnchor="true">
-                                    <Marker Variant="MarkerVariant.Separator"><MarkerContent>scrollAnchor</MarkerContent></Marker>
-                                    <Bubble><BubbleContent>This turn settles in view when the transcript opens.</BubbleContent></Bubble>
-                                </MessageScrollerItem>
-                            </MessageScrollerContent>
-                        </MessageScrollerViewport>
-                        <MessageScrollerButton />
-                    </MessageScroller>
+                <div class="flex w-full flex-col items-start">
+                    <Card Class="h-140 w-full max-w-xl">
+                        <CardHeader>
+                            <CardTitle>How can I help you today?</CardTitle>
+                            <CardDescription>Status: ready</CardDescription>
+                        </CardHeader>
+                        <CardContent Class="min-h-0 flex-1 overflow-hidden p-0">
+                            <MessageScrollerProvider>
+                                <MessageScroller>
+                                    <MessageScrollerViewport>
+                                        <MessageScrollerContent Class="p-(--card-spacing)">
+                                            <MessageScrollerItem MessageId="1" ScrollAnchor="true">
+                                                <Message Align="MessageAlign.End">
+                                                    <MessageContent>
+                                                        <Bubble Variant="BubbleVariant.Default">
+                                                            <BubbleContent Class="whitespace-pre-wrap">Hello there!</BubbleContent>
+                                                        </Bubble>
+                                                    </MessageContent>
+                                                </Message>
+                                            </MessageScrollerItem>
+                                        </MessageScrollerContent>
+                                    </MessageScrollerViewport>
+                                    <MessageScrollerButton />
+                                </MessageScroller>
+                            </MessageScrollerProvider>
+                        </CardContent>
+                        <CardFooter>
+                            <form class="w-full" id="chat-form">
+                                <InputGroup>
+                                    <InputGroupTextarea Placeholder="Ask me anything..."
+                                                        Class="h-10 min-h-10 overflow-y-auto"
+                                                        Value="Hey, how's it going?" readonly />
+                                    <InputGroupAddon Align="InputGroupAlign.BlockEnd" Class="p-2">
+                                        <InputGroupButton Variant="ButtonVariant.Default" Size="InputGroupButtonSize.IconSm"
+                                                          Type="submit" Class="ml-auto data-[hidden=true]:hidden"
+                                                          data-hidden="false">
+                                            <LucideIcon Name="ArrowUp" />
+                                            <span class="sr-only">Send</span>
+                                        </InputGroupButton>
+                                        <InputGroupButton Size="InputGroupButtonSize.IconSm" Type="button"
+                                                          data-hidden="true" Class="ml-auto data-[hidden=true]:hidden">
+                                            <LucideIcon Name="StopCircle" />
+                                            <span class="sr-only">Stop</span>
+                                        </InputGroupButton>
+                                    </InputGroupAddon>
+                                </InputGroup>
+                            </form>
+                        </CardFooter>
+                    </Card>
                 </div>
             </div></div>
         </Examples>
@@ -748,38 +2226,296 @@ else if (Slug == "questionnaire")
             </div>
         </Preview>
         <Examples>
-            <h3 class="docs-example-title">Multiple</h3>
+            <h3 class="docs-example-title">Standalone</h3>
             <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
-                <Questionnaire DefaultItem="signals" Class="mx-auto max-w-lg">
+                <Questionnaire DefaultItem="direction" Shortcuts="QuestionnaireShortcutMode.Letters"
+                               Class="mx-auto max-w-lg">
                     <QuestionnaireProgress />
-                    <QuestionnaireItem Name="signals" Multiple="true">
-                        <QuestionnaireTitle>What should the update cover?</QuestionnaireTitle>
-                        <QuestionnaireDescription>Pick as many as you need.</QuestionnaireDescription>
+                    <QuestionnaireItem Name="direction" Required="true">
+                        <QuestionnaireTitle>What should we prototype next?</QuestionnaireTitle>
+                        <QuestionnaireDescription>
+                            Choose one direction or write another answer.
+                        </QuestionnaireDescription>
                         <QuestionnaireChoices>
-                            <QuestionnaireChoice Value="progress"><span class="font-medium">Progress</span></QuestionnaireChoice>
-                            <QuestionnaireChoice Value="decisions"><span class="font-medium">Decisions</span></QuestionnaireChoice>
-                            <QuestionnaireChoice Value="risks"><span class="font-medium">Risks</span></QuestionnaireChoice>
+                            <QuestionnaireChoice Value="delegation">
+                                <span class="font-medium">Sub-agent delegation</span>
+                                <QuestionnaireChoiceDescription>
+                                    Show when work is delegated and what comes back.
+                                </QuestionnaireChoiceDescription>
+                            </QuestionnaireChoice>
+                            <QuestionnaireChoice Value="questions">
+                                <span class="font-medium">Question prompts</span>
+                                <QuestionnaireChoiceDescription>
+                                    Show choices while the agent waits for input.
+                                </QuestionnaireChoiceDescription>
+                            </QuestionnaireChoice>
+                            <QuestionnaireChoice Value="both">
+                                <span class="font-medium">Both together</span>
+                                <QuestionnaireChoiceDescription>
+                                    Explore one unified interaction pattern.
+                                </QuestionnaireChoiceDescription>
+                            </QuestionnaireChoice>
+                            <QuestionnaireInput aria-label="Another direction" Placeholder="Type another direction…" />
                         </QuestionnaireChoices>
                         <QuestionnaireError />
                     </QuestionnaireItem>
-                    <QuestionnaireActions>
+                    <QuestionnaireItem Name="signals" Multiple="true">
+                        <QuestionnaireTitle>What should every progress update include?</QuestionnaireTitle>
+                        <QuestionnaireDescription>
+                            Select all that apply, or skip this question.
+                        </QuestionnaireDescription>
+                        <QuestionnaireChoices>
+                            <QuestionnaireChoice Value="progress">Progress</QuestionnaireChoice>
+                            <QuestionnaireChoice Value="decisions">Decisions</QuestionnaireChoice>
+                            <QuestionnaireChoice Value="risks">Risks</QuestionnaireChoice>
+                        </QuestionnaireChoices>
+                        <QuestionnaireError />
+                    </QuestionnaireItem>
+                    <QuestionnaireItem Name="timing" Required="true">
+                        <QuestionnaireTitle>When should this be revisited?</QuestionnaireTitle>
+                        <QuestionnaireDescription>
+                            Choose when this should be revisited.
+                        </QuestionnaireDescription>
+                        <QuestionnaireChoices>
+                            <QuestionnaireChoice Value="week">This week</QuestionnaireChoice>
+                            <QuestionnaireChoice Value="cycle">Next cycle</QuestionnaireChoice>
+                            <QuestionnaireChoice Value="later">Revisit later</QuestionnaireChoice>
+                        </QuestionnaireChoices>
+                        <QuestionnaireError />
+                    </QuestionnaireItem>
+                    <QuestionnaireActions Class="w-full">
                         <QuestionnairePrevious />
                         <QuestionnaireSkip />
-                        <QuestionnaireSubmit />
+                        <QuestionnaireNext>Next</QuestionnaireNext>
+                        <QuestionnaireSubmit>Save answers</QuestionnaireSubmit>
                     </QuestionnaireActions>
                 </Questionnaire>
             </div></div>
 
-            <h3 class="docs-example-title">Disabled Choice</h3>
+            <h3 class="docs-example-title">Card</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <Questionnaire DefaultItem="direction" Shortcuts="QuestionnaireShortcutMode.Numbers">
+                    <QuestionnaireItem Name="direction" Required="true">
+                        <Card Class="mx-auto w-full max-w-lg">
+                            <CardHeader>
+                                <CardTitle>What should we prototype next?</CardTitle>
+                                <CardDescription>Choose one direction or write another answer.</CardDescription>
+                                <CardAction>
+                                    <QuestionnaireProgress />
+                                </CardAction>
+                            </CardHeader>
+                            <CardContent>
+                                <QuestionnaireChoices>
+                                    <QuestionnaireChoice Value="delegation">
+                                        <span class="font-medium">Sub-agent delegation</span>
+                                        <QuestionnaireChoiceDescription>
+                                            Show when work is delegated and what comes back.
+                                        </QuestionnaireChoiceDescription>
+                                    </QuestionnaireChoice>
+                                    <QuestionnaireChoice Value="questions">
+                                        <span class="font-medium">Question prompts</span>
+                                        <QuestionnaireChoiceDescription>
+                                            Show choices while the agent waits for input.
+                                        </QuestionnaireChoiceDescription>
+                                    </QuestionnaireChoice>
+                                    <QuestionnaireChoice Value="both">
+                                        <span class="font-medium">Both together</span>
+                                        <QuestionnaireChoiceDescription>
+                                            Explore one unified interaction pattern.
+                                        </QuestionnaireChoiceDescription>
+                                    </QuestionnaireChoice>
+                                    <QuestionnaireInput aria-label="Another direction" Placeholder="Type another direction…" />
+                                </QuestionnaireChoices>
+                                <QuestionnaireError />
+                            </CardContent>
+                            <CardFooter>
+                                <QuestionnaireActions Class="w-full">
+                                    <QuestionnairePrevious />
+                                    <QuestionnaireSkip />
+                                    <QuestionnaireNext>Next</QuestionnaireNext>
+                                    <QuestionnaireSubmit>Save answers</QuestionnaireSubmit>
+                                </QuestionnaireActions>
+                            </CardFooter>
+                        </Card>
+                    </QuestionnaireItem>
+                    <QuestionnaireItem Name="signals" Multiple="true">
+                        <Card Class="mx-auto w-full max-w-lg">
+                            <CardHeader>
+                                <CardTitle>What should every progress update include?</CardTitle>
+                                <CardDescription>Select all that apply, or skip this question.</CardDescription>
+                                <CardAction>
+                                    <QuestionnaireProgress />
+                                </CardAction>
+                            </CardHeader>
+                            <CardContent>
+                                <QuestionnaireChoices>
+                                    <QuestionnaireChoice Value="progress">Progress</QuestionnaireChoice>
+                                    <QuestionnaireChoice Value="decisions">Decisions</QuestionnaireChoice>
+                                    <QuestionnaireChoice Value="risks">Risks</QuestionnaireChoice>
+                                </QuestionnaireChoices>
+                                <QuestionnaireError />
+                            </CardContent>
+                            <CardFooter>
+                                <QuestionnaireActions Class="w-full">
+                                    <QuestionnairePrevious />
+                                    <QuestionnaireSkip />
+                                    <QuestionnaireNext>Next</QuestionnaireNext>
+                                    <QuestionnaireSubmit>Save answers</QuestionnaireSubmit>
+                                </QuestionnaireActions>
+                            </CardFooter>
+                        </Card>
+                    </QuestionnaireItem>
+                    <QuestionnaireItem Name="timing" Required="true">
+                        <Card Class="mx-auto w-full max-w-lg">
+                            <CardHeader>
+                                <CardTitle>When should this be revisited?</CardTitle>
+                                <CardDescription>Choose when this should be revisited.</CardDescription>
+                                <CardAction>
+                                    <QuestionnaireProgress />
+                                </CardAction>
+                            </CardHeader>
+                            <CardContent>
+                                <QuestionnaireChoices>
+                                    <QuestionnaireChoice Value="week">This week</QuestionnaireChoice>
+                                    <QuestionnaireChoice Value="cycle">Next cycle</QuestionnaireChoice>
+                                    <QuestionnaireChoice Value="later">Revisit later</QuestionnaireChoice>
+                                </QuestionnaireChoices>
+                                <QuestionnaireError />
+                            </CardContent>
+                            <CardFooter>
+                                <QuestionnaireActions Class="w-full">
+                                    <QuestionnairePrevious />
+                                    <QuestionnaireSkip />
+                                    <QuestionnaireNext>Next</QuestionnaireNext>
+                                    <QuestionnaireSubmit>Save answers</QuestionnaireSubmit>
+                                </QuestionnaireActions>
+                            </CardFooter>
+                        </Card>
+                    </QuestionnaireItem>
+                </Questionnaire>
+            </div></div>
+
+            <h3 class="docs-example-title">Dialog</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <div class="flex items-center justify-center">
+                    <Dialog>
+                        <DialogTrigger>
+                            <Button Variant="ButtonVariant.Outline">Open questionnaire</Button>
+                        </DialogTrigger>
+                        <DialogContent>
+                            <Questionnaire DefaultItem="direction">
+                                <DialogHeader>
+                                    <DialogTitle Class="sr-only">Plan an agent interface</DialogTitle>
+                                    <DialogDescription Class="sr-only">
+                                        Answer three questions to shape the next prototype.
+                                    </DialogDescription>
+                                    <QuestionnaireProgress Class="font-semibold tracking-widest text-foreground uppercase">
+                                        <span>Question 1 of 3</span>
+                                    </QuestionnaireProgress>
+                                </DialogHeader>
+                                <QuestionnaireItem Name="direction" Required="true">
+                                    <QuestionnaireTitle>What should we prototype next?</QuestionnaireTitle>
+                                    <QuestionnaireDescription>
+                                        Choose one direction or write another answer.
+                                    </QuestionnaireDescription>
+                                    <QuestionnaireChoices>
+                                        <QuestionnaireChoice Value="delegation">
+                                            <span class="font-medium">Sub-agent delegation</span>
+                                            <QuestionnaireChoiceDescription>
+                                                Show when work is delegated and what comes back.
+                                            </QuestionnaireChoiceDescription>
+                                        </QuestionnaireChoice>
+                                        <QuestionnaireChoice Value="questions">
+                                            <span class="font-medium">Question prompts</span>
+                                            <QuestionnaireChoiceDescription>
+                                                Show choices while the agent waits for input.
+                                            </QuestionnaireChoiceDescription>
+                                        </QuestionnaireChoice>
+                                        <QuestionnaireChoice Value="both">
+                                            <span class="font-medium">Both together</span>
+                                            <QuestionnaireChoiceDescription>
+                                                Explore one unified interaction pattern.
+                                            </QuestionnaireChoiceDescription>
+                                        </QuestionnaireChoice>
+                                        <QuestionnaireInput aria-label="Another direction" Placeholder="Type another direction…" />
+                                    </QuestionnaireChoices>
+                                    <QuestionnaireError />
+                                </QuestionnaireItem>
+                                <QuestionnaireItem Name="signals" Multiple="true">
+                                    <QuestionnaireTitle>What should every progress update include?</QuestionnaireTitle>
+                                    <QuestionnaireDescription>
+                                        Select all that apply, or skip this question.
+                                    </QuestionnaireDescription>
+                                    <QuestionnaireChoices>
+                                        <QuestionnaireChoice Value="progress">Progress</QuestionnaireChoice>
+                                        <QuestionnaireChoice Value="decisions">Decisions</QuestionnaireChoice>
+                                        <QuestionnaireChoice Value="risks">Risks</QuestionnaireChoice>
+                                    </QuestionnaireChoices>
+                                    <QuestionnaireError />
+                                </QuestionnaireItem>
+                                <QuestionnaireItem Name="timing" Required="true">
+                                    <QuestionnaireTitle>When should this be revisited?</QuestionnaireTitle>
+                                    <QuestionnaireDescription>
+                                        Choose when this should be revisited.
+                                    </QuestionnaireDescription>
+                                    <QuestionnaireChoices>
+                                        <QuestionnaireChoice Value="week">This week</QuestionnaireChoice>
+                                        <QuestionnaireChoice Value="cycle">Next cycle</QuestionnaireChoice>
+                                        <QuestionnaireChoice Value="later">Revisit later</QuestionnaireChoice>
+                                    </QuestionnaireChoices>
+                                    <QuestionnaireError />
+                                </QuestionnaireItem>
+                                <DialogFooter>
+                                    <QuestionnaireActions Class="w-full">
+                                        <QuestionnairePrevious />
+                                        <QuestionnaireSkip />
+                                        <QuestionnaireNext>Next</QuestionnaireNext>
+                                        <QuestionnaireSubmit>Save answers</QuestionnaireSubmit>
+                                    </QuestionnaireActions>
+                                </DialogFooter>
+                            </Questionnaire>
+                        </DialogContent>
+                    </Dialog>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">No description</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <Questionnaire DefaultItem="task" Shortcuts="QuestionnaireShortcutMode.Letters"
+                               Class="mx-auto max-w-lg">
+                    <QuestionnaireProgress />
+                    <QuestionnaireItem Name="task" Required="true">
+                        <QuestionnaireTitle>What should the agent do next?</QuestionnaireTitle>
+                        <QuestionnaireChoices>
+                            <QuestionnaireChoice Value="inspect">Inspect the codebase</QuestionnaireChoice>
+                            <QuestionnaireChoice Value="implement">Implement the change</QuestionnaireChoice>
+                            <QuestionnaireChoice Value="review">Review the result</QuestionnaireChoice>
+                        </QuestionnaireChoices>
+                        <QuestionnaireError />
+                    </QuestionnaireItem>
+                    <QuestionnaireActions Class="w-full">
+                        <QuestionnairePrevious />
+                        <QuestionnaireSkip />
+                        <QuestionnaireNext>Next</QuestionnaireNext>
+                        <QuestionnaireSubmit>Save answers</QuestionnaireSubmit>
+                    </QuestionnaireActions>
+                </Questionnaire>
+            </div></div>
+
+            <h3 class="docs-example-title">Disabled</h3>
             <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
                 <Questionnaire DefaultItem="plan" Class="mx-auto max-w-lg">
                     <QuestionnaireItem Name="plan" Required="true">
                         <QuestionnaireTitle>Choose a plan</QuestionnaireTitle>
-                        <QuestionnaireDescription>Enterprise is not available on your account.</QuestionnaireDescription>
+                        <QuestionnaireDescription>
+                            Enterprise is not available on your account.
+                        </QuestionnaireDescription>
                         <QuestionnaireChoices>
                             <QuestionnaireChoice Value="plus">
                                 <span class="font-medium">Plus</span>
-                                <QuestionnaireChoiceDescription>For individuals and small teams</QuestionnaireChoiceDescription>
+                                <QuestionnaireChoiceDescription>
+                                    For individuals and small teams
+                                </QuestionnaireChoiceDescription>
                             </QuestionnaireChoice>
                             <QuestionnaireChoice Value="pro">
                                 <span class="font-medium">Pro</span>
@@ -787,15 +2523,441 @@ else if (Slug == "questionnaire")
                             </QuestionnaireChoice>
                             <QuestionnaireChoice Value="enterprise" Disabled="true">
                                 <span class="font-medium">Enterprise</span>
-                                <QuestionnaireChoiceDescription>For large teams and enterprises</QuestionnaireChoiceDescription>
+                                <QuestionnaireChoiceDescription>
+                                    For large teams and enterprises
+                                </QuestionnaireChoiceDescription>
                             </QuestionnaireChoice>
                         </QuestionnaireChoices>
                         <QuestionnaireError />
                     </QuestionnaireItem>
-                    <QuestionnaireActions>
-                        <QuestionnaireSubmit />
+                    <QuestionnaireActions Class="w-full">
+                        <QuestionnairePrevious />
+                        <QuestionnaireSkip />
+                        <QuestionnaireNext>Next</QuestionnaireNext>
+                        <QuestionnaireSubmit>Save answers</QuestionnaireSubmit>
                     </QuestionnaireActions>
                 </Questionnaire>
+            </div></div>
+        </Examples>
+    </DocPage>
+}
+else if (Slug == "trace")
+{
+    <DocPage Title="Trace" Description="The building block for reasoning, tool calls, sources and more."
+             Code="@TraceCode" Usage="@TraceUsage">
+        <Preview>
+            <div class="docs-preview-block">
+                <Trace Style="max-width: 420px">
+                    <TraceLine Status="TraceStatus.Running">
+                        <TraceIcon><LucideIcon Name="FileSearch" /></TraceIcon>
+                        <TraceTitle>Scanning 52 files</TraceTitle>
+                    </TraceLine>
+                    <TraceCollapsible>
+                        <TraceCollapsibleTrigger>
+                            <TraceLine>
+                                <TraceIcon><LucideIcon Name="File" /></TraceIcon>
+                                <TraceTitle>Ran node --version</TraceTitle>
+                            </TraceLine>
+                        </TraceCollapsibleTrigger>
+                        <TraceCollapsibleContent>
+                            <div class="font-mono text-xs">v24.18.0</div>
+                        </TraceCollapsibleContent>
+                    </TraceCollapsible>
+                    <TraceLine Status="TraceStatus.Error">
+                        <TraceIcon><LucideIcon Name="AlertTriangle" /></TraceIcon>
+                        <TraceTitle>Failed to run pnpm --version</TraceTitle>
+                    </TraceLine>
+                </Trace>
+            </div>
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Chat</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <div class="flex min-h-96 w-full max-w-xl flex-col gap-6 text-sm">
+                    <Message Align="MessageAlign.End">
+                        <MessageContent>
+                            <Bubble Align="BubbleAlign.End" Variant="BubbleVariant.Muted">
+                                <BubbleContent>What's the weather in Lisbon and Tokyo?</BubbleContent>
+                            </Bubble>
+                        </MessageContent>
+                    </Message>
+                    <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="mt-auto self-start">
+                        Send message
+                    </Button>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">Rows</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <Trace Class="max-w-md">
+                    <TraceLine Status="TraceStatus.Running">
+                        <TraceIcon><LucideIcon Name="FileSearch" /></TraceIcon>
+                        <TraceTitle>Scanning 52 files</TraceTitle>
+                    </TraceLine>
+                    <TraceCollapsible>
+                        <TraceCollapsibleTrigger>
+                            <TraceLine>
+                                <TraceIcon><LucideIcon Name="Terminal" /></TraceIcon>
+                                <TraceTitle>Ran node --version</TraceTitle>
+                            </TraceLine>
+                        </TraceCollapsibleTrigger>
+                        <TraceCollapsibleContent>
+                            <CodeBlock Size="CodeBlockSize.Sm">
+                                <CodeBlockContent Code="v24.18.0" Wrap="true" Class="max-h-64" />
+                            </CodeBlock>
+                        </TraceCollapsibleContent>
+                    </TraceCollapsible>
+                    <a href="#rows">
+                        <TraceLine>
+                            <TraceIcon><LucideIcon Name="FileText" /></TraceIcon>
+                            <TraceTitle>Read apps/v4/lib/docs.ts</TraceTitle>
+                            <TraceIcon><LucideIcon Name="ChevronRight" /></TraceIcon>
+                        </TraceLine>
+                    </a>
+                    <Sheet>
+                        <SheetTrigger>
+                            <TraceLine>
+                                <TraceIcon><LucideIcon Name="FileSearch" /></TraceIcon>
+                                <TraceTitle>Explored 4 files</TraceTitle>
+                                <TraceIcon><LucideIcon Name="ChevronRight" /></TraceIcon>
+                            </TraceLine>
+                        </SheetTrigger>
+                        <SheetContent>
+                            <SheetHeader>
+                                <SheetTitle>Explored 4 files</SheetTitle>
+                                <SheetDescription>
+                                    Files read while preparing the response.
+                                </SheetDescription>
+                            </SheetHeader>
+                            <ul class="flex flex-col gap-2 px-4 font-mono text-xs">
+                                <li>apps/v4/lib/docs.ts</li>
+                                <li>apps/v4/lib/components.ts</li>
+                                <li>apps/v4/next.config.mjs</li>
+                                <li>apps/v4/package.json</li>
+                            </ul>
+                        </SheetContent>
+                    </Sheet>
+                    <Dialog>
+                        <DialogTrigger>
+                            <TraceLine>
+                                <TraceIcon><LucideIcon Name="Globe" /></TraceIcon>
+                                <TraceTitle>Searched the web for cache keys</TraceTitle>
+                                <TraceIcon><LucideIcon Name="ChevronRight" /></TraceIcon>
+                            </TraceLine>
+                        </DialogTrigger>
+                        <DialogContent>
+                            <DialogHeader>
+                                <DialogTitle>Searched the web for cache keys</DialogTitle>
+                                <DialogDescription>
+                                    Three results were used in the response.
+                                </DialogDescription>
+                            </DialogHeader>
+                            <ul class="flex flex-col gap-2 text-sm">
+                                <li>Caching build outputs</li>
+                                <li>Image optimization reference</li>
+                                <li>Deploy hooks and cache keys</li>
+                            </ul>
+                        </DialogContent>
+                    </Dialog>
+                </Trace>
+            </div></div>
+
+            <h3 class="docs-example-title">Tool Calls</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <Trace Class="max-w-md">
+                    <TraceCollapsible>
+                        <TraceCollapsibleTrigger>
+                            <TraceLine Status="TraceStatus.Running">
+                                <TraceIcon><LucideIcon Name="Terminal" /></TraceIcon>
+                                <TraceTitle>Running npm --version</TraceTitle>
+                            </TraceLine>
+                        </TraceCollapsibleTrigger>
+                        <TraceCollapsibleContent>
+                            <CodeBlock Size="CodeBlockSize.Sm">
+                                <CodeBlockContent Code="$ npm --version" Wrap="true" Class="max-h-64" />
+                            </CodeBlock>
+                        </TraceCollapsibleContent>
+                    </TraceCollapsible>
+                    <TraceCollapsible>
+                        <TraceCollapsibleTrigger>
+                            <TraceLine>
+                                <TraceIcon><LucideIcon Name="Globe" /></TraceIcon>
+                                <TraceTitle>
+                                    Searched the web for app getting started installation
+                                </TraceTitle>
+                            </TraceLine>
+                        </TraceCollapsibleTrigger>
+                        <TraceCollapsibleContent Class="flex flex-wrap gap-1.5">
+                            <Badge Variant="BadgeVariant.Secondary">example.com/docs/install</Badge>
+                            <Badge Variant="BadgeVariant.Secondary">example.com/blog/getting-started</Badge>
+                        </TraceCollapsibleContent>
+                    </TraceCollapsible>
+                    <TraceLine>
+                        <TraceIcon><LucideIcon Name="Search" /></TraceIcon>
+                        <TraceTitle>Searched for minimumReleaseAge</TraceTitle>
+                    </TraceLine>
+                    <TraceCollapsible DefaultOpen="true">
+                        <TraceCollapsibleTrigger>
+                            <TraceLine>
+                                <TraceIcon><LucideIcon Name="Terminal" /></TraceIcon>
+                                <TraceTitle>Ran node --version</TraceTitle>
+                            </TraceLine>
+                        </TraceCollapsibleTrigger>
+                        <TraceCollapsibleContent>
+                            <CodeBlock Size="CodeBlockSize.Sm">
+                                <CodeBlockContent Code="@("$ node --version\nv24.18.0")" Wrap="true" />
+                            </CodeBlock>
+                        </TraceCollapsibleContent>
+                    </TraceCollapsible>
+                    <TraceCollapsible>
+                        <TraceCollapsibleTrigger>
+                            <TraceLine Status="TraceStatus.Error">
+                                <TraceIcon><LucideIcon Name="Terminal" /></TraceIcon>
+                                <TraceTitle>Failed to run pnpm --version</TraceTitle>
+                            </TraceLine>
+                        </TraceCollapsibleTrigger>
+                        <TraceCollapsibleContent>
+                            <CodeBlock Size="CodeBlockSize.Sm" Variant="CodeBlockVariant.Destructive">
+                                <CodeBlockContent Code="command not found: pnpm" Wrap="true" Class="max-h-64" />
+                            </CodeBlock>
+                        </TraceCollapsibleContent>
+                    </TraceCollapsible>
+                </Trace>
+            </div></div>
+
+            <h3 class="docs-example-title">Reasoning</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <div class="flex w-full max-w-md flex-col gap-8">
+                    <TraceCollapsible>
+                        <TraceCollapsibleTrigger>
+                            <TraceLine>
+                                <TraceTitle>Thought for 12 seconds</TraceTitle>
+                            </TraceLine>
+                        </TraceCollapsibleTrigger>
+                        <TraceCollapsibleContent Class="whitespace-pre-wrap">
+                            @TraceReasoningText
+                        </TraceCollapsibleContent>
+                    </TraceCollapsible>
+                    <div class="flex min-h-80 flex-col gap-4 border-t pt-8">
+                        <p class="text-sm font-medium">Why is the checkout deploy so slow?</p>
+                        <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="mt-auto self-start">
+                            Send message
+                        </Button>
+                    </div>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">Chain of Thought</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <TraceCollapsible Class="max-w-md" DefaultOpen="true">
+                    <TraceCollapsibleTrigger>
+                        <TraceLine Status="TraceStatus.Running">
+                            <TraceTitle>Looking into the slow deploy</TraceTitle>
+                        </TraceLine>
+                    </TraceCollapsibleTrigger>
+                    <TraceCollapsibleContent>
+                        <Trace>
+                            <TraceCollapsible>
+                                <TraceCollapsibleTrigger>
+                                    <TraceLine>
+                                        <TraceIcon><LucideIcon Name="Search" /></TraceIcon>
+                                        <TraceTitle>Searched for the checkout build log</TraceTitle>
+                                    </TraceLine>
+                                </TraceCollapsibleTrigger>
+                                <TraceCollapsibleContent Class="flex flex-wrap gap-1.5">
+                                    <Badge Variant="BadgeVariant.Secondary">vercel.com</Badge>
+                                    <Badge Variant="BadgeVariant.Secondary">github.com</Badge>
+                                    <Badge Variant="BadgeVariant.Secondary">nextjs.org</Badge>
+                                </TraceCollapsibleContent>
+                            </TraceCollapsible>
+                            <TraceCollapsible DefaultOpen="true">
+                                <TraceCollapsibleTrigger>
+                                    <TraceLine>
+                                        <TraceIcon><LucideIcon Name="FileText" /></TraceIcon>
+                                        <TraceTitle>Read the last twelve deploys</TraceTitle>
+                                    </TraceLine>
+                                </TraceCollapsibleTrigger>
+                                <TraceCollapsibleContent>
+                                    Image optimization takes almost four minutes on every deploy.
+                                    The other steps finish in under a minute.
+                                </TraceCollapsibleContent>
+                            </TraceCollapsible>
+                            <TraceCollapsible>
+                                <TraceCollapsibleTrigger>
+                                    <TraceLine Status="TraceStatus.Running">
+                                        <TraceIcon><LucideIcon Name="Search" /></TraceIcon>
+                                        <TraceTitle>Searching for the cache key</TraceTitle>
+                                    </TraceLine>
+                                </TraceCollapsibleTrigger>
+                                <TraceCollapsibleContent>
+                                    <CodeBlock Size="CodeBlockSize.Sm">
+                                        <CodeBlockContent Code="cache key image optimization" Wrap="true" Class="max-h-64" />
+                                    </CodeBlock>
+                                </TraceCollapsibleContent>
+                            </TraceCollapsible>
+                        </Trace>
+                    </TraceCollapsibleContent>
+                </TraceCollapsible>
+            </div></div>
+
+            <h3 class="docs-example-title">Task</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <TraceCollapsible Class="max-w-md" DefaultOpen="true">
+                    <TraceCollapsibleTrigger>
+                        <TraceLine>
+                            <TraceTitle>Found the project files</TraceTitle>
+                        </TraceLine>
+                    </TraceCollapsibleTrigger>
+                    <TraceCollapsibleContent>
+                        <Trace>
+                            <TraceLine>
+                                <TraceIcon><LucideIcon Name="Search" /></TraceIcon>
+                                <TraceTitle>Searched for app/page.tsx</TraceTitle>
+                            </TraceLine>
+                            <a href="#task">
+                                <TraceLine>
+                                    <TraceIcon><LucideIcon Name="FileText" /></TraceIcon>
+                                    <TraceTitle>Read app/page.tsx</TraceTitle>
+                                    <TraceIcon><LucideIcon Name="ChevronRight" /></TraceIcon>
+                                </TraceLine>
+                            </a>
+                            <TraceLine>
+                                <TraceIcon><LucideIcon Name="FileSearch" /></TraceIcon>
+                                <TraceTitle>Scanned 52 files</TraceTitle>
+                            </TraceLine>
+                            <a href="#task">
+                                <TraceLine>
+                                    <TraceIcon><LucideIcon Name="FileText" /></TraceIcon>
+                                    <TraceTitle>Read app/layout.tsx</TraceTitle>
+                                    <TraceIcon><LucideIcon Name="ChevronRight" /></TraceIcon>
+                                </TraceLine>
+                            </a>
+                        </Trace>
+                    </TraceCollapsibleContent>
+                </TraceCollapsible>
+            </div></div>
+
+            <h3 class="docs-example-title">Sources</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <TraceCollapsible Class="max-w-md" DefaultOpen="true">
+                    <TraceCollapsibleTrigger>
+                        <TraceLine>
+                            <TraceTitle>Used 3 sources</TraceTitle>
+                        </TraceLine>
+                    </TraceCollapsibleTrigger>
+                    <TraceCollapsibleContent>
+                        <Trace>
+                            <a href="https://example.com/docs/caching" target="_blank" rel="noreferrer">
+                                <TraceLine>
+                                    <TraceIcon><LucideIcon Name="Globe" /></TraceIcon>
+                                    <TraceTitle>
+                                        Caching build outputs | example.com
+                                        <span class="sr-only"> (opens in a new tab)</span>
+                                    </TraceTitle>
+                                    <TraceIcon><LucideIcon Name="ArrowUpRight" /></TraceIcon>
+                                </TraceLine>
+                            </a>
+                            <a href="https://example.com/docs/images" target="_blank" rel="noreferrer">
+                                <TraceLine>
+                                    <TraceIcon><LucideIcon Name="Globe" /></TraceIcon>
+                                    <TraceTitle>
+                                        Image optimization reference | example.com
+                                        <span class="sr-only"> (opens in a new tab)</span>
+                                    </TraceTitle>
+                                    <TraceIcon><LucideIcon Name="ArrowUpRight" /></TraceIcon>
+                                </TraceLine>
+                            </a>
+                            <a href="https://example.com/docs/deploy-hooks" target="_blank" rel="noreferrer">
+                                <TraceLine>
+                                    <TraceIcon><LucideIcon Name="Globe" /></TraceIcon>
+                                    <TraceTitle>
+                                        Deploy hooks and cache keys | example.com
+                                        <span class="sr-only"> (opens in a new tab)</span>
+                                    </TraceTitle>
+                                    <TraceIcon><LucideIcon Name="ArrowUpRight" /></TraceIcon>
+                                </TraceLine>
+                            </a>
+                        </Trace>
+                    </TraceCollapsibleContent>
+                </TraceCollapsible>
+            </div></div>
+
+            <h3 class="docs-example-title">Whole Turn</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <TraceCollapsible Class="max-w-md" DefaultOpen="true">
+                    <TraceCollapsibleTrigger>
+                        <TraceLine Status="TraceStatus.Error">
+                            <TraceTitle>Worked for 2m 4s, 1 command failed</TraceTitle>
+                        </TraceLine>
+                    </TraceCollapsibleTrigger>
+                    <TraceCollapsibleContent Class="flex flex-col gap-2">
+                        <Trace>
+                            <TraceCollapsible>
+                                <TraceCollapsibleTrigger>
+                                    <TraceLine>
+                                        <TraceIcon><LucideIcon Name="Brain" /></TraceIcon>
+                                        <TraceTitle>Thought for 12 seconds</TraceTitle>
+                                    </TraceLine>
+                                </TraceCollapsibleTrigger>
+                                <TraceCollapsibleContent Class="whitespace-pre-wrap">
+                                    @TraceReasoningText
+                                </TraceCollapsibleContent>
+                            </TraceCollapsible>
+                            <TraceCollapsible DefaultOpen="true">
+                                <TraceCollapsibleTrigger>
+                                    <TraceLine Status="TraceStatus.Error">
+                                        <TraceIcon><LucideIcon Name="Terminal" /></TraceIcon>
+                                        <TraceTitle>Ran 3 commands, 1 failed</TraceTitle>
+                                    </TraceLine>
+                                </TraceCollapsibleTrigger>
+                                <TraceCollapsibleContent>
+                                    <Trace>
+                                        <TraceCollapsible>
+                                            <TraceCollapsibleTrigger>
+                                                <TraceLine>
+                                                    <TraceIcon><LucideIcon Name="Terminal" /></TraceIcon>
+                                                    <TraceTitle>Ran node --version</TraceTitle>
+                                                </TraceLine>
+                                            </TraceCollapsibleTrigger>
+                                            <TraceCollapsibleContent>
+                                                <CodeBlock Size="CodeBlockSize.Sm">
+                                                    <CodeBlockContent Code="v24.18.0" Wrap="true" Class="max-h-64" />
+                                                </CodeBlock>
+                                            </TraceCollapsibleContent>
+                                        </TraceCollapsible>
+                                        <TraceLine>
+                                            <TraceIcon><LucideIcon Name="Terminal" /></TraceIcon>
+                                            <TraceTitle>Ran mkdir -p dist</TraceTitle>
+                                        </TraceLine>
+                                        <TraceCollapsible>
+                                            <TraceCollapsibleTrigger>
+                                                <TraceLine Status="TraceStatus.Error">
+                                                    <TraceIcon><LucideIcon Name="Terminal" /></TraceIcon>
+                                                    <TraceTitle>Failed to run pnpm --version</TraceTitle>
+                                                </TraceLine>
+                                            </TraceCollapsibleTrigger>
+                                            <TraceCollapsibleContent>
+                                                <CodeBlock Size="CodeBlockSize.Sm" Variant="CodeBlockVariant.Destructive">
+                                                    <CodeBlockContent Code="command not found: pnpm" Wrap="true" Class="max-h-64" />
+                                                </CodeBlock>
+                                            </TraceCollapsibleContent>
+                                        </TraceCollapsible>
+                                    </Trace>
+                                </TraceCollapsibleContent>
+                            </TraceCollapsible>
+                        </Trace>
+                        <p>Node is installed and pnpm is not. Reading the docs config.</p>
+                        <Trace>
+                            <a href="#whole-turn">
+                                <TraceLine>
+                                    <TraceIcon><LucideIcon Name="FileText" /></TraceIcon>
+                                    <TraceTitle>Read apps/v4/lib/docs.ts</TraceTitle>
+                                    <TraceIcon><LucideIcon Name="ChevronRight" /></TraceIcon>
+                                </TraceLine>
+                            </a>
+                        </Trace>
+                    </TraceCollapsibleContent>
+                </TraceCollapsible>
             </div></div>
         </Examples>
     </DocPage>
@@ -806,6 +2968,30 @@ else if (Slug == "questionnaire")
     [Parameter] public string? Slug { get; set; }
 
     private string _questionnaireSummary = "No answers submitted yet.";
+
+    private bool _bubbleCollapsibleOpen;
+
+    private const string BubbleCollapsibleText =
+        """
+        The accessibility review found two focus states that were visually too subtle in dark mode.
+
+        I checked the dialog, menu, and drawer paths because each one renders focusable controls inside a layered surface.
+
+        The dialog and drawer are fine. The menu needs the hover and focus tokens split so keyboard focus stays visible when the pointer is not involved.
+
+        I also recommend keeping the change in the style file instead of the primitive so the other themes can choose their own focus treatment later.
+        """;
+
+    private static string BubbleCollapsiblePreview => BubbleCollapsibleText[..180] + "...";
+
+    private const string TraceReasoningText =
+        """
+        The user wants to know why the checkout deploy is slow, so I should start from the build log instead of guessing.
+
+        The install and compile steps finish in under a minute. Image optimization takes almost four, and it runs on every deploy because the cache key includes the commit hash.
+
+        Keying the cache on the lockfile and the image directory should let most deploys skip that step entirely.
+        """;
 
     private void OnQuestionnaireSubmitted(QuestionnaireAnswers answers)
     {
@@ -1061,3 +3247,4 @@ else if (Slug == "questionnaire")
         </MessageScrollerProvider>
         """;
 }
+

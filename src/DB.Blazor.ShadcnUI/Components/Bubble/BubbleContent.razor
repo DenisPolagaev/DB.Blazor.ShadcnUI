@@ -7,6 +7,12 @@
         @ChildContent
     </a>
 }
+else if (Button)
+{
+    <button type="button" data-slot="bubble-content" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+        @ChildContent
+    </button>
+}
 else
 {
     <div data-slot="bubble-content" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
@@ -17,6 +23,9 @@ else
 @code {
     /// <summary>When set the content renders as a link (shadcn's <c>asChild</c>).</summary>
     [Parameter] public string? Href { get; set; }
+
+    /// <summary>When set the content renders as a <c>&lt;button type="button"&gt;</c> (shadcn's <c>asChild</c>).</summary>
+    [Parameter] public bool Button { get; set; }
 
     /// <summary>The bubble text.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
