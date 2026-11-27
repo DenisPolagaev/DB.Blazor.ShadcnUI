@@ -129,6 +129,21 @@ public class BubbleMarkerTests : BunitContext
     }
 
     [Fact]
+    public void BubbleContent_ButtonRendersAButton()
+    {
+        var cut = Render<BubbleContent>(parameters => parameters
+            .Add(p => p.Button, true)
+            .AddChildContent("Hi"));
+
+        var content = cut.Find("[data-slot='bubble-content']");
+        Assert.Equal("button", content.TagName.ToLowerInvariant());
+        Assert.Equal("button", content.GetAttribute("type"));
+        Assert.Null(content.GetAttribute("href"));
+        Assert.Empty(cut.FindAll("div[data-slot='bubble-content']"));
+        Assert.Contains("cn-bubble-content", Tokens(content.ClassName));
+    }
+
+    [Fact]
     public void Bubble_ConsumerClassOverridesTheDefaultWidth()
     {
         var cut = Render<Bubble>(parameters => parameters
@@ -186,6 +201,23 @@ public class BubbleMarkerTests : BunitContext
         Assert.Equal("a", marker.TagName.ToLowerInvariant());
         Assert.Equal("#marker", marker.GetAttribute("href"));
         Assert.Empty(cut.FindAll("div[data-slot='marker']"));
+    }
+
+    [Fact]
+    public void Marker_ButtonRendersAButton()
+    {
+        var cut = Render<Marker>(parameters => parameters
+            .Add(p => p.Button, true)
+            .Add(p => p.Variant, MarkerVariant.Separator)
+            .AddChildContent("Today"));
+
+        var marker = cut.Find("[data-slot='marker']");
+        Assert.Equal("button", marker.TagName.ToLowerInvariant());
+        Assert.Equal("button", marker.GetAttribute("type"));
+        Assert.Equal("separator", marker.GetAttribute("data-variant"));
+        Assert.Null(marker.GetAttribute("href"));
+        Assert.Empty(cut.FindAll("div[data-slot='marker']"));
+        Assert.Contains("cn-marker", Tokens(marker.ClassName));
     }
 
     [Fact]

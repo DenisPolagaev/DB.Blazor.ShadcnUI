@@ -8,6 +8,13 @@
         @ChildContent
     </a>
 }
+else if (Button)
+{
+    <button type="button" data-slot="marker" data-variant="@Variant.ToDataValue()" class="@Classes" style="@Style"
+            @attributes="AdditionalAttributes">
+        @ChildContent
+    </button>
+}
 else
 {
     <div data-slot="marker" data-variant="@Variant.ToDataValue()" class="@Classes" style="@Style"
@@ -22,6 +29,9 @@ else
 
     /// <summary>When set the marker renders as a link (shadcn's <c>asChild</c>).</summary>
     [Parameter] public string? Href { get; set; }
+
+    /// <summary>When set the marker renders as a <c>&lt;button type="button"&gt;</c> (shadcn's <c>asChild</c>).</summary>
+    [Parameter] public bool Button { get; set; }
 
     /// <summary>The marker icon and content.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
