@@ -219,12 +219,13 @@ test.describe("carousel parity gaps", () => {
 
     await page.waitForTimeout(100);
 
-    await page.evaluate(() => {
+    // Read the offset in the same task that starts the animation: a separate evaluate may land on
+    // the first animation frame and no longer see the starting position.
+    const start = await page.evaluate(() => {
       const fixture = (window as any).__carousel;
       fixture.module.scrollCarouselTo(fixture.viewport, 2, fixture.options);
+      return fixture.viewport.scrollLeft as number;
     });
-
-    const start = await page.evaluate(() => (window as any).__carousel.viewport.scrollLeft as number);
     await page.waitForTimeout(120);
     const middle = await page.evaluate(() => (window as any).__carousel.viewport.scrollLeft as number);
     await page.waitForTimeout(400);
@@ -256,32 +257,46 @@ test.describe("carousel parity gaps", () => {
       },
     });
 
-    await page.waitForTimeout(400);
-    const advanced = (await lastCarouselCall(page, "OnScrollState"))[1];
-    expect(advanced).not.toBe(0);
+    await page.waitForTimeout(500);
 
-    // Hover pauses without stopping: the plugin's stopOnMouseEnter wiring.
+    // The carousel loops, so the *index* returns to 0 every few ticks; count the state pushes and
+    // require a non-zero index to have been published at least once.
+    const readIndices = () =>
+      page.evaluate(() =>
+        ((window as any).__carousel.calls as any[][])
+          .filter((call) => call[0] === "OnScrollState")
+          .map((call) => call[1] as number),
+      );
+
+    const advanced = await readIndices();
+    expect(advanced.length).toBeGreaterThan(1);
+    expect(advanced.some((index) => index !== 0)).toBe(true);
+
+    // Hover pauses without stopping: no state push at all while paused (stopOnMouseEnter).
     await page.evaluate(() => {
       (window as any).__carousel.root.dispatchEvent(new PointerEvent("pointerenter"));
     });
-    const paused = (await lastCarouselCall(page, "OnScrollState"))[1];
-    await page.waitForTimeout(400);
-    expect((await lastCarouselCall(page, "OnScrollState"))[1]).toBe(paused);
+    // Let a scroll that was already animating settle before sampling.
+    await page.waitForTimeout(120);
+    const pausedCount = (await readIndices()).length;
+    await page.waitForTimeout(500);
+    expect((await readIndices()).length).toBe(pausedCount);
 
     // Leaving resumes.
     await page.evaluate(() => {
       (window as any).__carousel.root.dispatchEvent(new PointerEvent("pointerleave"));
     });
-    await page.waitForTimeout(350);
-    expect((await lastCarouselCall(page, "OnScrollState"))[1]).not.toBe(paused);
+    await page.waitForTimeout(500);
+    expect((await readIndices()).length).toBeGreaterThan(pausedCount);
 
     // A deliberate gesture stops autoplay for good (stopOnInteraction).
     await page.evaluate(() => {
       (window as any).__carousel.root.dispatchEvent(new PointerEvent("pointerdown"));
     });
-    const stopped = (await lastCarouselCall(page, "OnScrollState"))[1];
-    await page.waitForTimeout(400);
-    expect((await lastCarouselCall(page, "OnScrollState"))[1]).toBe(stopped);
+    await page.waitForTimeout(120);
+    const stoppedCount = (await readIndices()).length;
+    await page.waitForTimeout(600);
+    expect((await readIndices()).length).toBe(stoppedCount);
   });
 
   test("containScroll trims or keeps clamped snap points", async ({ page }) => {
@@ -564,15 +579,21 @@ test.describe("message scroller parity gaps", () => {
     await expect(button).toHaveAttribute("data-active", "false");
     await expect(button).toHaveAttribute("data-direction", "end");
 
-    // Scrolling away from the live edge activates the scroll-to-end affordance.
-    const scrollable = await root.getAttribute("data-scrollable");
-    if (scrollable) {
-      await viewport.evaluate((element) => {
-        (element as HTMLElement).scrollTop = 0;
-        element.dispatchEvent(new Event("scroll"));
-      });
-      await expect(button).toHaveAttribute("data-active", "true");
-    }
+    // Wait for the module to bind (it is what writes `data-scrollable`): the demo loads with
+    // InteractiveAuto, so the interactive instance can attach after the markup is painted.
+    await expect(root).toHaveAttribute("data-scrollable", /start/);
+
+    // Scrolling away from the live edge activates the scroll-to-end affordance. A real gesture
+    // (wheel) releases follow immediately, exactly like the primitive's `userScrollIntent`.
+    await viewport.evaluate((element) => {
+      element.dispatchEvent(new WheelEvent("wheel", { deltaY: -120, bubbles: true }));
+      (element as HTMLElement).scrollTop = 0;
+      element.dispatchEvent(new Event("scroll"));
+    });
+
+    // The module mirrors the new snapshot synchronously; the button follows through Blazor.
+    await expect(root).toHaveAttribute("data-scrollable", "end");
+    await expect(button).toHaveAttribute("data-active", "true");
 
     expect(errors).toEqual([]);
   });

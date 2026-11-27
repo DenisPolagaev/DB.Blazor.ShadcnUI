@@ -319,6 +319,25 @@ public class CarouselTests : BunitContext
     }
 
     [Fact]
+    public async Task Carousel_UnbindsWithTheInstanceReference()
+    {
+        var module = JSInterop.SetupModule(CarouselModulePath);
+        module.SetupVoid("bindCarousel");
+        module.SetupVoid("unbindCarousel");
+
+        var cut = RenderCarousel();
+        cut.WaitForAssertion(() => Assert.Single(module.Invocations["bindCarousel"]));
+
+        await cut.Instance.DisposeAsync();
+
+        // The module ignores a stale unbind from an older instance on the same reused DOM node, so
+        // the reference must travel with the unbind call.
+        var unbind = Assert.Single(module.Invocations["unbindCarousel"]);
+        Assert.Equal(2, unbind.Arguments.Count);
+        Assert.IsType<DotNetObjectReference<Carousel>>(unbind.Arguments[1]);
+    }
+
+    [Fact]
     public async Task CarouselNext_ClickInvokesTheModule()
     {
         var module = JSInterop.SetupModule(CarouselModulePath);

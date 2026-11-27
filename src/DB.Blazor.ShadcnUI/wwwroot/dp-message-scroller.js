@@ -1101,17 +1101,16 @@ export function bindMessageScroller(root, viewport, dotnet, options = {}) {
   attachListeners(state);
   attachObservers(state);
 
-  // Applied synchronously: the viewport is hidden by data-pending-scroll until this point.
+  // Applied synchronously: the viewport is hidden by data-pending-scroll until this point. The
+  // opening position is a real command, exactly like the primitive's `applyDefaultScrollPosition`:
+  // "start" also moves the module out of follow-bottom, so a later content/resize pass cannot drag
+  // a transcript the host explicitly opened at the start down to the end.
   const items = getItems(state);
   state.itemCount = items.length;
   state.firstItem = items[0] ?? null;
 
-  if (state.options.defaultScrollPosition === "start") {
-    markDefaultApplied(state);
-  } else if (!applyDefaultScrollPosition(state)) {
-    if (items.length === 0) {
-      clearPendingScroll(state);
-    }
+  if (!applyDefaultScrollPosition(state) && items.length === 0) {
+    clearPendingScroll(state);
   }
 
   commitScrollState(state);
@@ -1204,10 +1203,18 @@ export function setMessageScrollerPrependPreservation(root, preserve) {
 }
 
 /** Tears the binding down: observers, listeners, timers, frames and the mirrored data attributes. */
-export function unbindMessageScroller(root) {
+export function unbindMessageScroller(root, dotnet) {
   const state = root ? instances.get(root) : null;
 
   if (!state) {
+    return;
+  }
+
+  // A disposed component must not tear down a binding a newer instance already owns on the same
+  // DOM element: Blazor reuses nodes across the InteractiveServer -> InteractiveWebAssembly switch
+  // and across tab switches, and dispose/attach order is not guaranteed. The `dotnet` reference is
+  // per component instance, so it identifies the owner.
+  if (dotnet && state.dotnet && state.dotnet !== dotnet) {
     return;
   }
 

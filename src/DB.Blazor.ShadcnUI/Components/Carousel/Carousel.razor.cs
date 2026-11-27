@@ -365,14 +365,16 @@ public partial class Carousel : ShadcnComponent, IAsyncDisposable
         _hasViewport = false;
         _needsBind = false;
 
-        if (_module is null)
+        if (_module is null || _self is null)
         {
             return;
         }
 
         try
         {
-            await _module.InvokeVoidAsync("unbindCarousel", viewport);
+            // The reference identifies this instance: a stale unbind must not tear down a binding a
+            // newer component instance owns on the same reused DOM element.
+            await _module.InvokeVoidAsync("unbindCarousel", viewport, _self);
         }
         catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException)
         {
@@ -391,11 +393,11 @@ public partial class Carousel : ShadcnComponent, IAsyncDisposable
 
         if (_module is not null)
         {
-            if (_hasViewport)
+            if (_hasViewport && _self is not null)
             {
                 try
                 {
-                    await _module.InvokeVoidAsync("unbindCarousel", _viewport);
+                    await _module.InvokeVoidAsync("unbindCarousel", _viewport, _self);
                 }
                 catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException)
                 {

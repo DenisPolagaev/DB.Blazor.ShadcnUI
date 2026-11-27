@@ -280,14 +280,17 @@ public partial class MessageScroller : ShadcnComponent, IAsyncDisposable
         _hasViewport = false;
         _bound = false;
 
-        if (_module is null)
+        if (_module is null || _self is null)
         {
             return;
         }
 
         try
         {
-            await _module.InvokeVoidAsync("unbindMessageScroller", _root);
+            // The reference identifies this instance: a stale unbind must not tear down a binding a
+            // newer component instance owns on the same reused DOM element (the InteractiveAuto
+            // server -> WASM switch and tab switches reuse nodes).
+            await _module.InvokeVoidAsync("unbindMessageScroller", _root, _self);
         }
         catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException)
         {
@@ -422,11 +425,11 @@ public partial class MessageScroller : ShadcnComponent, IAsyncDisposable
         }
 
         _disposed = true;
-        if (_bound && _module is not null)
+        if (_bound && _module is not null && _self is not null)
         {
             try
             {
-                await _module.InvokeVoidAsync("unbindMessageScroller", _root);
+                await _module.InvokeVoidAsync("unbindMessageScroller", _root, _self);
             }
             catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException)
             {
