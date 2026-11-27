@@ -3856,7 +3856,8 @@ else if (Slug == "slider")
             <h3 class="docs-example-title">Multiple Thumbs</h3>
             <div class="docs-preview"><div class="docs-preview-body">
                 <div style="width: 100%; max-width: 360px">
-                    <Slider Value="10" Max="100" Step="10" AriaLabel="Multiple Thumbs" />
+                    <Slider Values="@_sliderValues" ValuesChanged="@(values => _sliderValues = values)"
+                            Max="100" Step="10" AriaLabel="Multiple Thumbs" />
                 </div>
             </div></div>
 
@@ -4175,4 +4176,5 @@ builder.Services.AddScoped<ToastService>();
     private string _toggleGroupFontWeight = "normal";
     private double _fieldBrightness = 75;
     private double _sliderTemperature = 0.3;
+    private IReadOnlyList<double> _sliderValues = [10, 20, 70];
 }

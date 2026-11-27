@@ -102,12 +102,10 @@ test.describe("interaction gaps", () => {
     const slider = panel.locator("[data-slot='slider']").first();
     const thumbs = slider.locator("[data-slot='slider-thumb']");
     const count = await thumbs.count();
-
-    // The docs example still passes a single `Value`; the multi-thumb demo needs the `Values`
-    // array parameter, which is a docs-page change outside this work item's scope.
-    test.skip(count < 3, "docs 'Multiple Thumbs' example does not use the Values API yet");
+    expect(count).toBe(3);
 
     const range = slider.locator("[data-slot='slider-range']");
+    await slider.scrollIntoViewIfNeeded();
     const before = await thumbs.nth(2).getAttribute("aria-valuenow");
     const firstBefore = await thumbs.nth(0).getAttribute("aria-valuenow");
     const secondBefore = await thumbs.nth(1).getAttribute("aria-valuenow");
@@ -148,8 +146,23 @@ test.describe("interaction gaps", () => {
     await expect(slots.nth(0)).toHaveText("1");
     await expect(slots.nth(5)).toHaveText("6");
 
-    // Clicking a slot selects its character (the input overlays the slots, so force the point).
-    await slots.nth(0).click({ force: true });
+    // Click the first slot's character through the overlaid input (the real hit target).
+    await page.evaluate(() => {
+      const otp = document.querySelector("[data-slot='input-otp']")!;
+      const input = otp.querySelector("input") as HTMLInputElement;
+      const slot = otp.querySelectorAll("[data-slot='input-otp-slot']")[0] as HTMLElement;
+      const rect = slot.getBoundingClientRect();
+      const options = {
+        clientX: rect.left + rect.width / 2,
+        clientY: rect.top + rect.height / 2,
+        pointerType: "mouse",
+        button: 0,
+        bubbles: true,
+      };
+      input.focus();
+      input.dispatchEvent(new PointerEvent("pointerdown", options));
+      input.dispatchEvent(new PointerEvent("pointerup", options));
+    });
     await page.keyboard.press("9");
 
     await expect(slots.nth(0)).toHaveText("9");
