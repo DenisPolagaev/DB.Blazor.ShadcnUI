@@ -1,0 +1,93 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+@implements IDisposable
+
+@if (Visible)
+{
+    <div role="option" data-slot="combobox-item" data-highlighted="@(IsHighlighted ? "true" : null)"
+         data-disabled="@(Disabled ? "true" : null)" aria-selected="@(Selected ? "true" : "false")"
+         aria-disabled="@(Disabled ? "true" : null)" tabindex="-1"
+         class="@Classes" style="@Style" @onclick="SelectAsync" @keydown="HandleKeyDownAsync"
+         @attributes="AdditionalAttributes">
+        @ChildContent
+        <span data-slot="combobox-item-indicator" class="cn-combobox-item-indicator">
+            @if (Selected)
+            {
+                <CheckIcon Class="cn-combobox-item-indicator-icon pointer-events-none" />
+            }
+        </span>
+    </div>
+}
+
+@code {
+    private Combobox? _root;
+
+    [CascadingParameter] private Combobox? Root { get; set; }
+
+    /// <summary>The value this option represents.</summary>
+    [Parameter, EditorRequired] public string? Value { get; set; }
+
+    /// <summary>The text used for filtering and for the input display; defaults to <see cref="Value"/>.</summary>
+    [Parameter] public string? Text { get; set; }
+
+    /// <summary>Disables the option.</summary>
+    [Parameter] public bool Disabled { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    internal string? TextValue => Text ?? Value;
+
+    private bool Selected => Root?.IsSelected(Value) ?? false;
+
+    private bool Visible => Root is null || Root.Matches(this);
+
+    private bool IsHighlighted => Root?.IsHighlighted(this) ?? false;
+
+    /// <inheritdoc />
+    protected override void OnInitialized()
+    {
+        _root = Root;
+        if (_root is not null)
+        {
+            _root.Changed += OnRootChanged;
+            _root.Register(this);
+        }
+    }
+
+    private void OnRootChanged() => _ = InvokeAsync(StateHasChanged);
+
+    private async Task SelectAsync()
+    {
+        if (Disabled || Root is null)
+        {
+            return;
+        }
+
+        await Root.SelectItemAsync(this);
+    }
+
+    private async Task HandleKeyDownAsync(KeyboardEventArgs args)
+    {
+        if (args.Key is "Enter" or " ")
+        {
+            await SelectAsync();
+        }
+    }
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        if (_root is not null)
+        {
+            _root.Changed -= OnRootChanged;
+            _root.Unregister(this);
+        }
+
+        GC.SuppressFinalize(this);
+    }
+
+    private string? Classes => MergeClass(
+        "cn-combobox-item relative flex w-full cursor-default items-center outline-hidden select-none " +
+        "data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0");
+}

@@ -1,0 +1,27 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+@implements IDisposable
+
+<fieldset data-slot="questionnaire-item"
+          data-active="@(IsActive ? "" : null)"
+          data-status="@Status.ToDataValue()"
+          data-multiple="@(Multiple ? "" : null)"
+          data-required="@(Required ? "" : null)"
+          data-invalid="@(IsInvalid ? "" : null)"
+          data-disabled="@(EffectiveDisabled ? "" : null)"
+          disabled="@EffectiveDisabled"
+          hidden="@(!IsActive)"
+          inert="@(!IsActive)"
+          tabindex="-1"
+          aria-invalid="@(IsInvalid ? "true" : null)"
+          aria-describedby="@DescribedBy"
+          class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    <CascadingValue Value="this" IsFixed="true">
+        @ChildContent
+    </CascadingValue>
+</fieldset>
+
+@code {
+    private string? Classes => MergeClass("cn-questionnaire-item min-w-0 border-0 p-0 outline-none");
+}

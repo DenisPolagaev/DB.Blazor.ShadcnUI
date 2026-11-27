@@ -1,6 +1,11 @@
-# Roadmap: остаток реестра shadcn/ui v4
+# Roadmap: реестр shadcn/ui v4
 
-Статус на момент последнего коммита: **47 семейств из 61** портировано и проверено.
+Статус на момент последнего цикла: **портировано всё, кроме `code-block`** — 62 файла реестра из 63,
+включая компоненты, которые в апстриме стоят на сторонних библиотеках (`react-day-picker`,
+`embla-carousel`, `react-resizable-panels`, `recharts`, `@tanstack/react-table`,
+`@shadcn/react/message-scroller`, `@shadcn/react/questionnaire`). Ни одна из них в порт не
+перенесена: вместо библиотеки — C# и (где без этого нельзя) один собственный ES-модуль.
+
 Каждое семейство проходит один и тот же цикл, ничего не пропускается:
 
 1. исходник: `https://github.com/shadcn-ui/ui` → `apps/v4/registry/bases/radix/ui/<name>.tsx`
@@ -10,7 +15,9 @@
 3. страница в демо-доке (`Docs/*Docs.razor` + запись в `DocCatalog`);
 4. `scripts/check-parity.ps1 -ReferenceDir <tsx>` — ни одного пропущенного `cn-*`;
 5. `dotnet build DB.Blazor.ShadcnUI.slnx` (net10 + net11) и `dotnet test`;
-6. коммит в `main` + обновление сабмодуля в `DP.Geoportal`.
+6. `npm run build` + `npm run build:demo` — Tailwind сканирует `.razor`/`.cs`, поэтому новые
+   утилиты из портированных классов попадают в закоммиченные CSS-бандлы;
+7. коммит в `main` + обновление сабмодуля в `DP.Geoportal`.
 
 ## Стили
 
@@ -21,32 +28,42 @@
 компонентов. `new-york-v4` остаётся в реестре для legacy-проектов, но этот порт его больше не
 использует. Хост обязан пометить корень: `<html class="style-nova">`.
 
-## Готово (47)
+## Готово (62 файла реестра + `data-table` и `typography`)
 
-accordion, alert, alert-dialog, aspect-ratio, avatar, badge, breadcrumb, button, button-group, card,
-checkbox, collapsible, command, context-menu, dialog, drawer, dropdown-menu, empty, field, hover-card, input,
-input-group, input-otp, item, kbd, label, menubar, native-select, pagination, popover, progress,
-radio-group, scroll-area, select, separator, sheet, skeleton, slider, sonner (toaster), spinner,
-switch, table, tabs, textarea, toggle, toggle-group, tooltip.
+accordion, alert, alert-dialog, aspect-ratio, attachment, avatar, badge, breadcrumb, bubble, button,
+button-group, calendar, card, carousel, chart, checkbox, collapsible, combobox, command, context-menu,
+data-table, dialog, direction, drawer, dropdown-menu, empty, field, hover-card, input, input-group,
+input-otp, item, kbd, label, marker, menubar, message, message-scroller, native-select,
+navigation-menu, pagination, popover, progress, questionnaire, radio-group, resizable, scroll-area,
+select, separator, sheet, sidebar, skeleton, slider, sonner (toaster), spinner, switch, table, tabs,
+textarea, toggle, toggle-group, tooltip, trace, typography.
 
-## Осталось (14)
+### Замены сторонних библиотек
 
-| Семейство | Что нового относительно готового | Оценка |
+| Семейство | Было в апстриме | В порте |
 |---|---|---|
-| `combobox` | композиция `Popover` + `Command` (примитивы уже есть) | 1 цикл |
-| `calendar` / `date-picker` | сетка месяцев и дат без внешних библиотек, локаль | 3–4 цикла |
-| `carousel` | scroll-snap + кнопки/точки вместо embla | 2 цикла |
-| `resizable` | pointer-drag панелей, новый JS-модуль | 2 цикла |
-| `navigation-menu` | раскрывающиеся панели с задержками | 2–3 цикла |
-| `sidebar` | раскладка + провайдер состояния + мобильный `Sheet` | 3 цикла |
-| `data-table` | сортировка/фильтр/пагинация на базе `Table` | 3 цикла |
-| `chart` | замена recharts: SVG area/bar/line/pie в C# | 4+ цикла |
-| `typography` | только классы (`h1..h4`, `p`, `blockquote`, `list`, `inline-code`) — компонентов в реестре нет | 1 цикл |
-| `attachment`, `bubble`, `message`, `message-scroller`, `marker`, `trace`, `questionnaire` | AI-элементы: у части в реестре только разметка, CSS проектируется | 1 цикл каждый |
+| `calendar` / `date-picker` | `react-day-picker` | сетка месяцев на `DateOnly` + `CultureInfo`: single/multiple/range, swap и restart диапазона, hover-превью, caption `label`/`dropdown`, номера недель ISO, `DisabledDays`, `FromDate`/`ToDate`, клавиатура (стрелки/Home/End/PageUp/PageDown, Shift+стрелка для диапазона). `date-picker` собирается в доке из `Popover` + `Calendar`, как в апстрим-примерах |
+| `carousel` | `embla-carousel` | CSS scroll-snap + `wwwroot/dp-carousel.js`: prev/next/scrollTo, `Align`, `SlidesToScroll`, активный снап, `canScroll*`, RTL. `Loop` — переход через край без клонирования слайдов (задокументировано); плагины embla (autoplay, wheel) не портированы |
+| `resizable` | `react-resizable-panels` | `flex-grow`-панели + `wwwroot/dp-resizable.js`: pointer-drag с `setPointerCapture`, min/max, collapsible, double-click сброса, клавиатура ±1 %/±10 %, `aria-valuenow` |
+| `chart` | `recharts` | собственный SVG-движок: band scale, nice-ticks, grouped/stacked bars, line/area, pie/donut, hover-полосы, курсор, tooltip/legend по разметке `chart.tsx`; `ChartConfig` → `--color-*` (light/dark) |
+| `data-table` | `@tanstack/react-table` | generic `DataTable<TItem>` на компонентах `Table`: сортировка (asc→desc→none), глобальный фильтр, пагинация, выбор строк с tri-state чекбоксом, видимость колонок |
+| `message-scroller` | `@shadcn/react/message-scroller` | C# + `wwwroot/dp-message-scroller.js`: открытие на конце/anchor, автопрокрутка только пока читатель внизу, release-on-scroll-up, `data-active` кнопки, `data-autoscrolling`/`data-pending-scroll` |
+| `questionnaire` | `@shadcn/react/questionnaire` | форма-машина состояний в C#: реестр пунктов, current/first/last, answered/skipped/invalid, выбор radio/checkbox, freeform, shortcuts, validation, progress «Question N of M», `Submitted` с ответами |
+| `typography` | только классы | `TypographyVariants` с дословными строками из `typography-*.tsx` (компонентов в реестре нет) |
+| `direction` | `radix-ui` | `DirectionProvider`: cascading `ShadcnDirection` + `dir` на renderless-обёртке |
+
+## Осталось (1)
+
+| Семейство | Почему отложено |
+|---|---|
+| `code-block` | нужна подсветка синтаксиса: своя реализация лексера/токенизатора — отдельный цикл, а не побочный эффект порта |
 
 ## Анимации
 
 Общие: `animate-in`/`animate-out`, `fade-in-0`/`fade-out-0`, `zoom-in-95`/`zoom-out-95`,
 `slide-in-from-*`/`slide-out-to-*`, `animate-accordion-down/up`, `animate-caret-blink`,
-`animate-spin`, `animate-pulse`, guard `prefers-reduced-motion`. Новые компоненты подключаются к
-двухфазному закрытию (`IsVisible` → `data-state="closed"` → удаление через 150–300 мс) автоматически.
+`animate-spin`, `animate-pulse`, guard `prefers-reduced-motion`. Новые компоненты подключены к
+двухфазному закрытию (`IsVisible` → `data-state="closed"` → удаление через 150–300 мс):
+`Collapsible` (200 мс, высота через `syncAccordion`), `NavigationMenu` (100 мс + `data-motion`
+`from-*`/`to-*`), `Carousel`/`Resizable`/`MessageScroller` — через свои JS-модули, `Chart` — без
+анимаций (статический SVG).

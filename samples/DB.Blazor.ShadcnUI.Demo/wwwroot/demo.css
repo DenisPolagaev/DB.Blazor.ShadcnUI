@@ -23,8 +23,15 @@ body {
   color: var(--foreground);
 }
 
-a {
-  color: inherit;
+/* Documentation links follow preflight: inherit the surrounding colour and carry no underline
+   unless a class asks for one. This lives in `base` so component and utility colours (a Button
+   applied to an <a>, a Badge link) still win by cascade instead of needing colour utilities on
+   every anchor. */
+@layer base {
+  a {
+    color: inherit;
+    text-decoration: inherit;
+  }
 }
 
 .site-header {
@@ -314,27 +321,44 @@ a {
   font-weight: 600;
 }
 
-/* Landing page hero Р Р†Р вЂљРІР‚Сњ the copy and the two calls to action of ui.shadcn.com. */
+/* Landing page: the hero and the card collage of ui.shadcn.com. */
+.site-body-home {
+  max-width: none;
+}
+
+.docs-main-home {
+  width: 100%;
+  padding: 0;
+}
+
 .home-hero {
-  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 900px;
   margin: 0 auto;
-  padding: 88px 20px 40px;
+  padding: 64px 24px 32px;
   text-align: center;
 }
 
 .home-hero h1 {
-  margin: 0 0 16px;
-  font-size: clamp(32px, 5vw, 52px);
-  font-weight: 700;
+  max-width: 896px;
+  margin: 0;
+  font-size: clamp(30px, 4.5vw, 48px);
+  font-weight: 600;
   letter-spacing: -0.035em;
-  line-height: 1.1;
+  line-height: 1.08;
+  text-wrap: balance;
+  color: var(--primary);
 }
 
 .home-hero p {
-  margin: 0 auto;
-  max-width: 620px;
-  font-size: 18px;
-  color: var(--muted-foreground);
+  max-width: 896px;
+  margin: 0;
+  font-size: 16px;
+  text-wrap: balance;
+  color: var(--foreground);
 }
 
 .home-hero-actions {
@@ -342,20 +366,183 @@ a {
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  margin-top: 32px;
+  gap: 8px;
+  padding-top: 8px;
 }
 
-.home-showcase {
-  max-width: 1080px;
-  margin: 0 auto 96px;
-  padding: 0 20px;
+@media (min-width: 640px) {
+  .home-hero p {
+    font-size: 18px;
+  }
 }
 
-.home-showcase-grid {
+@media (min-width: 768px) {
+  .home-hero {
+    padding: 64px 24px 48px;
+  }
+}
+
+.home-demo {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  padding: 24px 24px 0;
+  background: var(--muted);
+  --home-gap: 32px;
+}
+
+.dark .home-demo {
+  background: var(--background);
+}
+
+.home-demo::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 480px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--background), var(--muted) 60%, transparent);
+}
+
+.dark .home-demo::before {
+  display: none;
+}
+
+.home-demo::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 5;
+  height: 160px;
+  pointer-events: none;
+  background: linear-gradient(to top, var(--background), color-mix(in oklch, var(--muted) 80%, transparent), transparent);
+}
+
+.dark .home-demo::after {
+  background: linear-gradient(to top, var(--background), color-mix(in oklch, var(--background) 80%, transparent), transparent);
+}
+
+.home-demo-grid {
+  position: relative;
+  z-index: 2;
   display: grid;
-  gap: 16px;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--home-gap);
+  max-width: 1900px;
+  margin: 0 auto;
+}
+
+.home-demo-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--home-gap);
+  min-width: 0;
+}
+
+.home-demo-col > * {
+  width: 100%;
+}
+
+.home-col-2,
+.home-col-3,
+.home-col-4,
+.home-col-5 {
+  display: none;
+}
+
+.home-nav-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 1024px) {
+  .home-demo {
+    padding: 24px 24px 0;
+    --home-gap: 24px;
+  }
+}
+
+@media (min-width: 768px) {
+  .home-demo {
+    padding: 48px 48px 0;
+  }
+
+  .home-demo-grid {
+    max-width: 48rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home-col-4 {
+    display: flex;
+  }
+}
+
+@media (min-width: 1024px) {
+  .home-demo {
+    padding: 24px 24px 0;
+  }
+
+  .home-demo-grid {
+    max-width: none;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .home-col-2 {
+    display: flex;
+  }
+
+  .home-demo::after {
+    height: 220px;
+  }
+}
+
+@media (min-width: 1400px) {
+  .home-demo-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .home-col-3 {
+    display: flex;
+  }
+}
+
+@media (min-width: 1900px) {
+  .home-demo {
+    padding: 48px 48px 0;
+    --home-gap: 40px;
+  }
+
+  .home-demo-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .home-col-5 {
+    display: flex;
+  }
+}
+
+.home-footer {
+  padding: 32px 24px;
+  border-top: 1px solid var(--border);
+  background: var(--background);
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted-foreground);
+}
+
+.home-footer p {
+  margin: 0;
+}
+
+.home-footer a {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.home-footer a:hover {
+  color: var(--primary);
 }
 
 .docs-index-grid {
@@ -426,21 +613,8 @@ a {
   gap: 12px;
 }
 
-.demo-grid-2 {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-
 .demo-form {
   display: grid;
-  gap: 8px;
-}
-
-.demo-form-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   gap: 8px;
 }
 

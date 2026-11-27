@@ -1,0 +1,875 @@
+using System.Globalization;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
+
+namespace DB.Blazor.ShadcnUI.Components;
+
+/// <summary>
+/// shadcn/ui <c>Calendar</c> for the <c>nova</c> style, ported without React DayPicker and without
+/// JavaScript: the month grid, the selection models and the keyboard handling are plain
+/// <see cref="DateOnly"/> arithmetic over <see cref="System.Globalization.CultureInfo"/> names.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The markup reproduces the tsx <c>classNames</c> map one to one: the root carries
+/// <c>data-slot="calendar"</c>, the day cells are the shadcn <c>Button</c>
+/// (<c>ghost</c>/<c>icon</c>, so <c>data-slot="button"</c> stays <c>button</c>) with DayPicker's
+/// <c>data-day</c>/<c>data-selected-single</c>/<c>data-range-start</c>/<c>data-range-end</c>/
+/// <c>data-range-middle</c> attributes, and the nav buttons are <c>Button</c>s with
+/// <c>buttonVariants</c> plus the <c>size-(--cell-size) p-0</c> overrides.
+/// </para>
+/// <para>
+/// DayPicker props that are <b>not</b> ported, and why:
+/// </para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// <c>modifiers</c>/<c>modifiersClassNames</c>: arbitrary modifier maps need DayPicker's matcher
+/// pipeline. The booked-dates demo is expressed with <see cref="DisabledDays"/> instead (and any
+/// extra decoration with consumer CSS).
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// <c>components</c>: swapping <c>DayButton</c>/<c>WeekNumber</c>/<c>Chevron</c> at runtime has no
+/// equivalent in a compiled component tree, so the port fixes the shadcn Button/icons and exposes
+/// <see cref="DisabledDays"/> for the behaviour the demos needed.
+/// </description>
+/// </item>
+/// <item>
+/// <description><c>formatters</c>: only month names come from <see cref="Culture"/> / <c>MMMM</c>/<c>MMM</c> patterns.</description>
+/// </item>
+/// <item>
+/// <description>
+/// <c>timeZone</c>, <c>weekStartsOn</c> from a DayPicker locale object, <c>dir</c>, <c>hideWeekdays</c>,
+/// <c>reverseMonths</c>, <c>ISO week</c> locale options, Persian/Hijri calendars: the port models
+/// days as <see cref="DateOnly"/> in the Gregorian calendar and uses ISO-8601 week numbers.
+/// </description>
+/// </item>
+/// </list>
+/// <para>
+/// Because the library ships no JS, focus is handled as a <em>roving tabindex</em> plus the
+/// <c>data-focused="true"</c> attribute DayPicker's own CSS already keys off
+/// (<c>group-data-[focused=true]/day:*</c>): exactly one day is tabbable, the arrow keys move that
+/// tab stop, and the ring follows it. The browser's native button activation keeps Enter/Space
+/// working, and <c>Tab</c> re-enters the grid on the focused day.
+/// </para>
+/// </remarks>
+public partial class Calendar : ShadcnComponent
+{
+    private readonly List<DateOnly> _dates = [];
+    private DateOnly? _selected;
+    private CalendarRange _range;
+    private DateOnly? _displayedMonth;
+    private DateOnly? _focusedDate;
+    private DateOnly? _hoverDate;
+    private DateOnly? _lastMonthParameter;
+    private DateOnly? _lastSelectedParameter;
+    private IReadOnlyList<DateOnly>? _lastDatesParameter;
+    private CalendarRange _lastRangeParameter;
+
+    /// <summary>The selection model: <c>single</c> (default), <c>multiple</c> or <c>range</c>.</summary>
+    [Parameter]
+    public CalendarMode Mode { get; set; } = CalendarMode.Single;
+
+    /// <summary>The selected date for <see cref="CalendarMode.Single"/> (DayPicker's <c>selected</c>).</summary>
+    [Parameter]
+    public DateOnly? Selected { get; set; }
+
+    /// <summary>Raised when the single selection changes; the callback value is <c>null</c> when cleared.</summary>
+    [Parameter]
+    public EventCallback<DateOnly?> SelectedChanged { get; set; }
+
+    /// <summary>Initial selection of an uncontrolled <see cref="CalendarMode.Single"/> calendar.</summary>
+    [Parameter]
+    public DateOnly? DefaultSelected { get; set; }
+
+    /// <summary>The selected dates for <see cref="CalendarMode.Multiple"/>.</summary>
+    [Parameter]
+    public IReadOnlyList<DateOnly>? SelectedDates { get; set; }
+
+    /// <summary>Raised with the new set whenever a date is added to or removed from the selection.</summary>
+    [Parameter]
+    public EventCallback<IReadOnlyList<DateOnly>> SelectedDatesChanged { get; set; }
+
+    /// <summary>Initial selection of an uncontrolled <see cref="CalendarMode.Multiple"/> calendar.</summary>
+    [Parameter]
+    public IReadOnlyList<DateOnly>? DefaultSelectedDates { get; set; }
+
+    /// <summary>The selected range for <see cref="CalendarMode.Range"/>.</summary>
+    [Parameter]
+    public CalendarRange SelectedRange { get; set; }
+
+    /// <summary>Raised when the range changes — after the first click (<c>To</c> is <c>null</c>) and after the second.</summary>
+    [Parameter]
+    public EventCallback<CalendarRange> SelectedRangeChanged { get; set; }
+
+    /// <summary>Initial range of an uncontrolled <see cref="CalendarMode.Range"/> calendar.</summary>
+    [Parameter]
+    public CalendarRange DefaultSelectedRange { get; set; }
+
+    /// <summary>The first visible month; only the year/month of the value is used.</summary>
+    [Parameter]
+    public DateOnly? Month { get; set; }
+
+    /// <summary>Raised when the arrows, the keyboard or a dropdown moves the visible month.</summary>
+    [Parameter]
+    public EventCallback<DateOnly?> MonthChanged { get; set; }
+
+    /// <summary>The month shown by an uncontrolled calendar; the selected date's month by default.</summary>
+    [Parameter]
+    public DateOnly? DefaultMonth { get; set; }
+
+    /// <summary>How many month grids sit side by side (<c>md:flex-row</c>); clamped to 1–2 like the tsx layout.</summary>
+    [Parameter]
+    public int NumberOfMonths { get; set; } = 1;
+
+    /// <summary>Renders six week rows instead of the minimum the month needs (DayPicker's <c>fixedWeeks</c>).</summary>
+    [Parameter]
+    public bool FixedWeeks { get; set; }
+
+    /// <summary>Renders the leading/trailing days of the adjacent months; <c>true</c> by default.</summary>
+    [Parameter]
+    public bool ShowOutsideDays { get; set; } = true;
+
+    /// <summary><c>label</c> (default) or <c>dropdown</c> (month and year selects).</summary>
+    [Parameter]
+    public CalendarCaptionLayout CaptionLayout { get; set; } = CalendarCaptionLayout.Label;
+
+    /// <summary>
+    /// First day of the week; when omitted the culture's <c>DateTimeFormat.FirstDayOfWeek</c> is used,
+    /// so <c>en-US</c> starts on Sunday and <c>ru-RU</c> on Monday.
+    /// </summary>
+    [Parameter]
+    public DayOfWeek? WeekStartsOn { get; set; }
+
+    /// <summary>Renders an ISO-8601 week-number column (DayPicker's <c>showWeekNumber</c>).</summary>
+    [Parameter]
+    public bool ShowWeekNumber { get; set; }
+
+    /// <summary>The culture used for month, weekday and day formatting; the current culture by default.</summary>
+    [Parameter]
+    public CultureInfo Culture { get; set; } = CultureInfo.CurrentCulture;
+
+    /// <summary>DayPicker's <c>disabled</c> matcher: a day for which this returns <c>true</c> cannot be selected or focused.</summary>
+    [Parameter]
+    public Func<DateOnly, bool>? DisabledDays { get; set; }
+
+    /// <summary>Earliest selectable day; also the lower bound of the previous arrow and the year dropdown.</summary>
+    [Parameter]
+    public DateOnly? FromDate { get; set; }
+
+    /// <summary>Latest selectable day; also the upper bound of the next arrow and the year dropdown.</summary>
+    [Parameter]
+    public DateOnly? ToDate { get; set; }
+
+    /// <summary>Variant of the previous/next buttons (DayPicker's <c>buttonVariant</c>); <c>ghost</c> by default.</summary>
+    [Parameter]
+    public ButtonVariant ButtonVariant { get; set; } = ButtonVariant.Ghost;
+
+    /// <inheritdoc />
+    protected override void OnInitialized()
+    {
+        _selected = Selected ?? DefaultSelected;
+
+        var initialDates = SelectedDates ?? DefaultSelectedDates;
+        if (initialDates is not null)
+        {
+            foreach (var date in initialDates)
+            {
+                _dates.Add(date);
+            }
+        }
+
+        _range = SelectedRange.IsEmpty ? DefaultSelectedRange : SelectedRange;
+        _displayedMonth = FirstDayOf(Month ?? DefaultMonth);
+        _lastMonthParameter = Month;
+        _lastSelectedParameter = Selected;
+        _lastDatesParameter = SelectedDates;
+        _lastRangeParameter = SelectedRange;
+    }
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        // Each controlled value is adopted only when the consumer actually changed it, so the calendar
+        // keeps rendering its optimistic state while a parent ignores (or echoes later) the callback.
+        if (Month != _lastMonthParameter)
+        {
+            _lastMonthParameter = Month;
+            _displayedMonth = FirstDayOf(Month);
+        }
+
+        if (Selected != _lastSelectedParameter)
+        {
+            _lastSelectedParameter = Selected;
+            _selected = Selected;
+        }
+
+        if (!ReferenceEquals(SelectedDates, _lastDatesParameter))
+        {
+            _lastDatesParameter = SelectedDates;
+            if (SelectedDates is not null)
+            {
+                _dates.Clear();
+                _dates.AddRange(SelectedDates);
+            }
+        }
+
+        if (SelectedRange != _lastRangeParameter)
+        {
+            _lastRangeParameter = SelectedRange;
+            _range = SelectedRange;
+        }
+    }
+
+    private static DateOnly Today => DateOnly.FromDateTime(DateTime.Today);
+
+    private CultureInfo EffectiveCulture => Culture;
+
+    private DayOfWeek EffectiveWeekStartsOn =>
+        WeekStartsOn ?? EffectiveCulture.DateTimeFormat.FirstDayOfWeek;
+
+    private int MonthsCount => Math.Clamp(NumberOfMonths, 1, 2);
+
+    /// <summary>The anchor DayPicker would show: the displayed month, else the selection, else this month.</summary>
+    private DateOnly InitialMonth
+    {
+        get
+        {
+            if (Month is { } month)
+            {
+                return FirstDayOf(month);
+            }
+
+            var anchor = _selected
+                ?? _range.From
+                ?? (_dates.Count > 0 ? _dates[0] : (DateOnly?)null)
+                ?? Today;
+            return FirstDayOf(anchor);
+        }
+    }
+
+    private DateOnly CurrentMonth => FirstDayOf(_displayedMonth ?? InitialMonth);
+
+    private IReadOnlyList<DateOnly> VisibleMonths
+    {
+        get
+        {
+            var months = new List<DateOnly>(MonthsCount);
+            for (var offset = 0; offset < MonthsCount; offset++)
+            {
+                months.Add(CurrentMonth.AddMonths(offset));
+            }
+
+            return months;
+        }
+    }
+
+    private DateOnly VisibleStart => GridStart(CurrentMonth);
+
+    private DateOnly VisibleEnd
+    {
+        get
+        {
+            var last = CurrentMonth.AddMonths(MonthsCount - 1);
+            return GridStart(last).AddDays(WeeksIn(last) * 7);
+        }
+    }
+
+    /// <summary>The roving tab stop: the last focused (or selected, or today's) selectable day that is on screen.</summary>
+    private DateOnly FocusedDate
+    {
+        get
+        {
+            if (_focusedDate is { } focused && IsSelectable(focused) && IsOnScreen(focused))
+            {
+                return focused;
+            }
+
+            if (_selected is { } selected && IsSelectable(selected) && IsOnScreen(selected))
+            {
+                return selected;
+            }
+
+            if (_range.From is { } from && IsSelectable(from) && IsOnScreen(from))
+            {
+                return from;
+            }
+
+            if (IsSelectable(Today) && IsOnScreen(Today))
+            {
+                return Today;
+            }
+
+            var day = FirstDayOf(CurrentMonth);
+            for (var guard = 0; guard < 42 && day < VisibleEnd; guard++, day = day.AddDays(1))
+            {
+                if (IsSelectable(day))
+                {
+                    return day;
+                }
+            }
+
+            return FirstDayOf(CurrentMonth);
+        }
+    }
+
+    /// <summary>The range that is drawn: the committed one, or the preview that a hover extends.</summary>
+    private CalendarRange EffectiveRange
+    {
+        get
+        {
+            if (Mode != CalendarMode.Range)
+            {
+                return default;
+            }
+
+            if (_hoverDate is not { } hover || _range.From is not { } from || _range.To is not null)
+            {
+                return _range;
+            }
+
+            return hover < from ? new CalendarRange(hover, from) : new CalendarRange(from, hover);
+        }
+    }
+
+    private bool IsOnScreen(DateOnly date) => date >= VisibleStart && date < VisibleEnd;
+
+    private bool IsVisibleMonth(DateOnly date)
+    {
+        for (var offset = 0; offset < MonthsCount; offset++)
+        {
+            var month = CurrentMonth.AddMonths(offset);
+            if (month.Year == date.Year && month.Month == date.Month)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private bool IsDisabled(DateOnly date) =>
+        (DisabledDays?.Invoke(date) ?? false)
+        || (FromDate is { } from && date < from)
+        || (ToDate is { } to && date > to);
+
+    private bool IsSelectable(DateOnly date) =>
+        !IsDisabled(date) && (ShowOutsideDays || IsVisibleMonth(date));
+
+    private bool CanGoPrevious
+    {
+        get
+        {
+            if (FromDate is not { } from)
+            {
+                return true;
+            }
+
+            return CurrentMonth > FirstDayOf(from);
+        }
+    }
+
+    private bool CanGoNext
+    {
+        get
+        {
+            if (ToDate is not { } to)
+            {
+                return true;
+            }
+
+            return CurrentMonth.AddMonths(1) <= FirstDayOf(to);
+        }
+    }
+
+    private IReadOnlyList<string> WeekdayLabels
+    {
+        get
+        {
+            var names = EffectiveCulture.DateTimeFormat.AbbreviatedDayNames;
+            var labels = new string[7];
+            for (var index = 0; index < 7; index++)
+            {
+                labels[index] = names[((int)EffectiveWeekStartsOn + index) % 7];
+            }
+
+            return labels;
+        }
+    }
+
+    private IReadOnlyList<WeekRow> BuildWeeks(DateOnly month)
+    {
+        var first = FirstDayOf(month);
+        var weeks = WeeksIn(first);
+        var start = GridStart(first);
+        var focused = FocusedDate;
+        var today = Today;
+        var rows = new List<WeekRow>(weeks);
+
+        for (var week = 0; week < weeks; week++)
+        {
+            var weekStart = start.AddDays(week * 7);
+            var days = new DayCell[7];
+            for (var index = 0; index < 7; index++)
+            {
+                var date = weekStart.AddDays(index);
+                var (selected, rangeStart, rangeMiddle, rangeEnd) = SelectionOf(date);
+                var outside = date.Year != first.Year || date.Month != first.Month;
+                days[index] = new DayCell(
+                    date,
+                    outside,
+                    date == today,
+                    selected,
+                    rangeStart,
+                    rangeMiddle,
+                    rangeEnd,
+                    IsDisabled(date),
+                    outside && !ShowOutsideDays,
+                    date == focused);
+            }
+
+            var number = ISOWeek.GetWeekOfYear(weekStart.ToDateTime(TimeOnly.MinValue));
+            rows.Add(new WeekRow(number, days));
+        }
+
+        return rows;
+    }
+
+    private (bool Selected, bool RangeStart, bool RangeMiddle, bool RangeEnd) SelectionOf(DateOnly date)
+    {
+        if (Mode == CalendarMode.Range)
+        {
+            var range = EffectiveRange;
+            if (range.From is not { } from)
+            {
+                return (false, false, false, false);
+            }
+
+            if (range.To is not { } to)
+            {
+                return (date == from, date == from, false, false);
+            }
+
+            var start = from <= to ? from : to;
+            var end = from <= to ? to : from;
+            if (date < start || date > end)
+            {
+                return (false, false, false, false);
+            }
+
+            return (true, date == start, date > start && date < end, date == end);
+        }
+
+        if (Mode == CalendarMode.Multiple)
+        {
+            return (_dates.Contains(date), false, false, false);
+        }
+
+        return (_selected == date, false, false, false);
+    }
+
+    private async Task SelectAsync(DateOnly date)
+    {
+        if (!IsSelectable(date))
+        {
+            return;
+        }
+
+        _focusedDate = date;
+        _hoverDate = null;
+
+        switch (Mode)
+        {
+            case CalendarMode.Multiple:
+                await ToggleDateAsync(date);
+                break;
+            case CalendarMode.Range:
+                await SelectRangeAsync(date);
+                break;
+            default:
+                await SelectSingleAsync(date);
+                break;
+        }
+    }
+
+    private async Task SelectSingleAsync(DateOnly date)
+    {
+        // DayPicker's `required: false` default: clicking the selected day clears the selection.
+        _selected = _selected == date ? null : date;
+        await SelectedChanged.InvokeAsync(_selected);
+        StateHasChanged();
+    }
+
+    private async Task ToggleDateAsync(DateOnly date)
+    {
+        if (!_dates.Remove(date))
+        {
+            _dates.Add(date);
+        }
+
+        await SelectedDatesChanged.InvokeAsync(_dates.ToArray());
+        StateHasChanged();
+    }
+
+    private async Task SelectRangeAsync(DateOnly date)
+    {
+        var from = _range.From;
+        CalendarRange next;
+        if (from is null || _range.To is not null)
+        {
+            // No range yet, or a completed one: this click starts the next range.
+            next = new CalendarRange(date, null);
+        }
+        else if (date < from.Value)
+        {
+            next = new CalendarRange(date, from);
+        }
+        else
+        {
+            next = new CalendarRange(from, date);
+        }
+
+        _range = next;
+        await SelectedRangeChanged.InvokeAsync(next);
+        StateHasChanged();
+    }
+
+    private async Task ExtendRangeAsync(DateOnly target)
+    {
+        if (_range.From is not { } from)
+        {
+            _range = new CalendarRange(target, null);
+        }
+        else if (target < from)
+        {
+            _range = new CalendarRange(target, from);
+        }
+        else
+        {
+            _range = new CalendarRange(from, target);
+        }
+
+        await SelectedRangeChanged.InvokeAsync(_range);
+        StateHasChanged();
+    }
+
+    private async Task HandleKeyDownAsync(KeyboardEventArgs args, DateOnly date)
+    {
+        // The last focused day is authoritative: without JS the DOM focus stays on the button that
+        // was tabbed into, while the roving tab stop (and the ring) moves through the grid.
+        var origin = _focusedDate ?? date;
+
+        switch (args.Key)
+        {
+            case "ArrowLeft":
+                await MoveFocusAsync(origin.AddDays(-1), -1, args.ShiftKey);
+                break;
+            case "ArrowRight":
+                await MoveFocusAsync(origin.AddDays(1), 1, args.ShiftKey);
+                break;
+            case "ArrowUp":
+                await MoveFocusAsync(origin.AddDays(-7), -7, args.ShiftKey);
+                break;
+            case "ArrowDown":
+                await MoveFocusAsync(origin.AddDays(7), 7, args.ShiftKey);
+                break;
+            case "Home":
+                await MoveFocusAsync(origin.AddDays(-WeekOffset(origin)), -WeekOffset(origin), args.ShiftKey);
+                break;
+            case "End":
+                await MoveFocusAsync(origin.AddDays(6 - WeekOffset(origin)), 6 - WeekOffset(origin), args.ShiftKey);
+                break;
+            case "PageUp":
+                await MoveFocusAsync(origin.AddMonths(-1), -1, extend: false);
+                break;
+            case "PageDown":
+                await MoveFocusAsync(origin.AddMonths(1), 1, extend: false);
+                break;
+        }
+    }
+
+    private async Task MoveFocusAsync(DateOnly target, int step, bool extend)
+    {
+        target = SkipDisabled(target, step);
+        _focusedDate = target;
+
+        if (!IsOnScreen(target))
+        {
+            await SetMonthAsync(FirstDayOf(target));
+        }
+
+        await InvokeAsync(StateHasChanged);
+
+        if (extend && Mode == CalendarMode.Range)
+        {
+            await ExtendRangeAsync(target);
+        }
+    }
+
+    private DateOnly SkipDisabled(DateOnly date, int step)
+    {
+        if (step == 0 || IsSelectable(date))
+        {
+            return date;
+        }
+
+        var candidate = date;
+        for (var guard = 0; guard < 366; guard++)
+        {
+            if ((step < 0 && candidate == DateOnly.MinValue) || (step > 0 && candidate == DateOnly.MaxValue))
+            {
+                break;
+            }
+
+            candidate = candidate.AddDays(step);
+            if (IsSelectable(candidate))
+            {
+                return candidate;
+            }
+        }
+
+        return candidate;
+    }
+
+    private void HandleFocus(DateOnly date)
+    {
+        if (_focusedDate == date)
+        {
+            return;
+        }
+
+        _focusedDate = date;
+        StateHasChanged();
+    }
+
+    private void HandleMouseEnter(DateOnly date)
+    {
+        if (Mode != CalendarMode.Range
+            || _range.From is null
+            || _range.To is not null
+            || _hoverDate == date)
+        {
+            return;
+        }
+
+        _hoverDate = date;
+        StateHasChanged();
+    }
+
+    private Task ClearHoverPreview()
+    {
+        if (_hoverDate is null)
+        {
+            return Task.CompletedTask;
+        }
+
+        _hoverDate = null;
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    private Task PreviousMonthAsync() =>
+        CanGoPrevious ? SetMonthAsync(CurrentMonth.AddMonths(-1)) : Task.CompletedTask;
+
+    private Task NextMonthAsync() =>
+        CanGoNext ? SetMonthAsync(CurrentMonth.AddMonths(1)) : Task.CompletedTask;
+
+    private async Task SetMonthAsync(DateOnly month)
+    {
+        var first = FirstDayOf(month);
+        if (FromDate is { } from && first < FirstDayOf(from))
+        {
+            return;
+        }
+
+        if (ToDate is { } to && first > FirstDayOf(to))
+        {
+            return;
+        }
+
+        if (_displayedMonth == first)
+        {
+            return;
+        }
+
+        _displayedMonth = first;
+        _hoverDate = null;
+        if (_focusedDate is { } focused && !IsOnScreen(focused))
+        {
+            _focusedDate = null;
+        }
+
+        await MonthChanged.InvokeAsync(first);
+        StateHasChanged();
+    }
+
+    private async Task ChangeMonthAsync(DateOnly month, ChangeEventArgs args)
+    {
+        if (!int.TryParse(args.Value?.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var index)
+            || index is < 0 or > 11)
+        {
+            return;
+        }
+
+        await SetMonthAsync(new DateOnly(month.Year, index + 1, 1));
+    }
+
+    private async Task ChangeYearAsync(DateOnly month, ChangeEventArgs args)
+    {
+        if (!int.TryParse(args.Value?.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var year)
+            || year is < 1 or > 9999)
+        {
+            return;
+        }
+
+        await SetMonthAsync(new DateOnly(year, month.Month, 1));
+    }
+
+    private IEnumerable<int> YearOptions(DateOnly month)
+    {
+        var first = FromDate?.Year ?? month.Year - 100;
+        var last = ToDate?.Year ?? month.Year + 100;
+        first = Math.Clamp(Math.Min(first, month.Year), 1, 9999);
+        last = Math.Clamp(Math.Max(last, month.Year), 1, 9999);
+
+        for (var year = first; year <= last; year++)
+        {
+            yield return year;
+        }
+    }
+
+    private Dictionary<string, object> DayAttributes(DayCell day)
+    {
+        var disabled = day.Disabled || day.Hidden;
+        var attributes = new Dictionary<string, object>(11, StringComparer.Ordinal)
+        {
+            ["tabindex"] = day.Focused ? 0 : -1,
+            ["data-day"] = day.Date.ToString("d", EffectiveCulture),
+            ["data-selected-single"] = BoolText(day.Selected && !day.RangeStart && !day.RangeEnd && !day.RangeMiddle),
+            ["data-range-start"] = BoolText(day.RangeStart),
+            ["data-range-end"] = BoolText(day.RangeEnd),
+            ["data-range-middle"] = BoolText(day.RangeMiddle),
+            ["onkeydown"] = EventCallback.Factory.Create<KeyboardEventArgs>(
+                this, args => HandleKeyDownAsync(args, day.Date)),
+            ["onfocus"] = EventCallback.Factory.Create<FocusEventArgs>(this, _ => HandleFocus(day.Date)),
+            ["onmouseenter"] = EventCallback.Factory.Create<MouseEventArgs>(
+                this, _ => HandleMouseEnter(day.Date)),
+        };
+
+        if (disabled)
+        {
+            attributes["aria-disabled"] = "true";
+        }
+
+        if (day.Today)
+        {
+            attributes["aria-current"] = "date";
+        }
+
+        return attributes;
+    }
+
+    private string? Classes => MergeClass(CalendarVariants.Root);
+
+    private static string MonthsClasses => CalendarVariants.Months;
+
+    private static string MonthClasses => CalendarVariants.Month;
+
+    private static string NavClasses => CalendarVariants.Nav;
+
+    private static string MonthCaptionClasses => CalendarVariants.MonthCaption;
+
+    private static string DropdownsClasses => CalendarVariants.Dropdowns;
+
+    private static string DropdownRootClasses => CalendarVariants.DropdownRoot;
+
+    private static string DropdownClasses => CalendarVariants.Dropdown;
+
+    private static string MonthGridClasses => CalendarVariants.MonthGrid;
+
+    private static string WeekdaysClasses => CalendarVariants.Weekdays;
+
+    private static string WeekdayClasses => CalendarVariants.Weekday;
+
+    private static string WeekClasses => CalendarVariants.Week;
+
+    private static string WeekNumberHeaderClasses => CalendarVariants.WeekNumberHeader;
+
+    private static string WeekNumberClasses => CalendarVariants.WeekNumber;
+
+    private static string DayButtonClasses => CalendarVariants.DayButton;
+
+    private string? PreviousButtonClasses =>
+        Cn.Merge(ButtonVariants.Get(ButtonVariant), CalendarVariants.PreviousButton);
+
+    private string? NextButtonClasses =>
+        Cn.Merge(ButtonVariants.Get(ButtonVariant), CalendarVariants.NextButton);
+
+    private string CaptionLabelClasses => CaptionLayout == CalendarCaptionLayout.Dropdown
+        ? CalendarVariants.CaptionLabelDropdown
+        : CalendarVariants.CaptionLabel;
+
+    private string DayClasses(DayCell day) => Cn.Join(
+        CalendarVariants.Day(ShowWeekNumber),
+        day.Outside ? CalendarVariants.Outside : null,
+        day.Today ? CalendarVariants.Today : null,
+        day.Disabled ? CalendarVariants.Disabled : null,
+        day.Hidden ? CalendarVariants.Hidden : null,
+        day.Selected ? CalendarVariants.SelectedDay : null,
+        day.RangeStart ? CalendarVariants.RangeStart : null,
+        day.RangeMiddle ? CalendarVariants.RangeMiddle : null,
+        day.RangeEnd ? CalendarVariants.RangeEnd : null,
+        day.Focused ? CalendarVariants.FocusedDay : null)!;
+
+    private string CaptionId(DateOnly month) =>
+        ElementId + "-caption-" + month.ToString("yyyy-MM", CultureInfo.InvariantCulture);
+
+    private string MonthLabel(DateOnly month) => month.ToString("MMMM yyyy", EffectiveCulture);
+
+    private string MonthShortName(DateOnly month) => MonthShortName(month.Year, month.Month);
+
+    private string MonthShortName(int year, int month) =>
+        new DateOnly(year, month, 1).ToString("MMM", EffectiveCulture);
+
+    private string YearText(DateOnly month) => month.Year.ToString(CultureInfo.InvariantCulture);
+
+    private static string BoolText(bool value) => value ? "true" : "false";
+
+    private static DateOnly FirstDayOf(DateOnly date) => new(date.Year, date.Month, 1);
+
+    private static DateOnly? FirstDayOf(DateOnly? date) => date is { } value ? FirstDayOf(value) : null;
+
+    private int WeekOffset(DateOnly date) =>
+        ((int)date.DayOfWeek - (int)EffectiveWeekStartsOn + 7) % 7;
+
+    private int WeeksIn(DateOnly month)
+    {
+        if (FixedWeeks)
+        {
+            return 6;
+        }
+
+        var days = DateTime.DaysInMonth(month.Year, month.Month);
+        return (WeekOffset(FirstDayOf(month)) + days + 6) / 7;
+    }
+
+    private DateOnly GridStart(DateOnly month) => FirstDayOf(month).AddDays(-WeekOffset(FirstDayOf(month)));
+
+    /// <summary>One rendered day cell — the modifiers DayPicker would pass to <c>DayButton</c>.</summary>
+    private readonly record struct DayCell(
+        DateOnly Date,
+        bool Outside,
+        bool Today,
+        bool Selected,
+        bool RangeStart,
+        bool RangeMiddle,
+        bool RangeEnd,
+        bool Disabled,
+        bool Hidden,
+        bool Focused);
+
+    /// <summary>One rendered week: its ISO week number and its seven cells.</summary>
+    private readonly record struct WeekRow(int Number, IReadOnlyList<DayCell> Days);
+}

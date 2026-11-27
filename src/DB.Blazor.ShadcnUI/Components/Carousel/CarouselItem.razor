@@ -1,0 +1,24 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+@implements IDisposable
+
+<div role="group" aria-roledescription="slide" data-slot="carousel-item" class="@Classes" style="@Style"
+     @attributes="AdditionalAttributes">@ChildContent</div>
+
+@code {
+    [CascadingParameter] private Carousel? Owner { get; set; }
+
+    /// <summary>The slide content.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <inheritdoc />
+    protected override void OnInitialized() => Owner?.Register(this);
+
+    /// <inheritdoc />
+    public void Dispose() => Owner?.Unregister(this);
+
+    private string? Classes => MergeClass(CarouselVariants.Item(
+        Owner?.Orientation ?? ShadcnOrientation.Horizontal,
+        Owner?.Align ?? CarouselAlign.Start));
+}

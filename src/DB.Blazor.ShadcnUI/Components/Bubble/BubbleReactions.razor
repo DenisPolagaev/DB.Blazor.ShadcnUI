@@ -1,0 +1,20 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnComponent
+
+<div data-slot="bubble-reactions" data-side="@Side.ToDataValue()" data-align="@Align.ToDataValue()" class="@Classes"
+     style="@Style" @attributes="AdditionalAttributes">
+    @ChildContent
+</div>
+
+@code {
+    /// <summary><c>top</c> or <c>bottom</c>.</summary>
+    [Parameter] public BubbleSide Side { get; set; } = BubbleSide.Bottom;
+
+    /// <summary><c>start</c> or <c>end</c>.</summary>
+    [Parameter] public BubbleAlign Align { get; set; } = BubbleAlign.End;
+
+    /// <summary>The reaction buttons.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private string? Classes => MergeClass(BubbleReactionsVariants.Get(Side, Align));
+}

@@ -1,0 +1,13 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnComponent
+
+<span data-slot="attachment-description" class="@Classes" style="@Style"
+      @attributes="AdditionalAttributes">@ChildContent</span>
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private string? Classes => MergeClass(
+        "cn-attachment-description block min-w-0 truncate text-muted-foreground " +
+        "group-data-[state=error]/attachment:text-destructive/80 max-w-full");
+}

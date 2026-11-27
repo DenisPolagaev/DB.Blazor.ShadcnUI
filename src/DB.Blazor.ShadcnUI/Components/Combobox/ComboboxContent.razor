@@ -1,0 +1,19 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnDismissableBase
+
+@if (Root is { IsVisible: true })
+{
+    <div @ref="_panel" data-slot="combobox-content" data-state="@(Root.IsOpen ? "open" : "closed")"
+         data-chips="@(Root.Multiple ? "true" : null)" data-empty="@(Root.IsEmpty ? "true" : null)"
+         id="@Root.ContentId" class="@Classes" style="@StyleWith("visibility: hidden")" @attributes="AdditionalAttributes">
+        @ChildContent
+    </div>
+}
+
+@code {
+    private string? Classes => MergeClass(
+        "cn-combobox-content cn-combobox-content-logical cn-menu-target cn-menu-translucent group/combobox-content relative " +
+        "max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) " +
+        "min-w-[calc(var(--anchor-width)+--spacing(7))] origin-(--transform-origin) data-[chips=true]:min-w-(--anchor-width)");
+}

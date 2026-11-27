@@ -64,12 +64,13 @@ public partial class ToggleGroup : ShadcnComponent
 
     /// <summary>True when <paramref name="value"/> is pressed.</summary>
     public bool IsPressed(string? value) => Type == ToggleGroupType.Multiple
-        ? (Values ?? _uncontrolledValues).Contains(value ?? string.Empty, StringComparer.Ordinal)
-        : string.Equals(Value ?? _uncontrolledValue ?? DefaultValue, value, StringComparison.Ordinal);
+        ? (ValuesChanged.HasDelegate ? Values : _uncontrolledValues)?.Contains(value ?? string.Empty, StringComparer.Ordinal) == true
+        : string.Equals(ValueChanged.HasDelegate ? Value : _uncontrolledValue, value, StringComparison.Ordinal);
 
     /// <inheritdoc />
     protected override void OnInitialized()
     {
+        _uncontrolledValue = DefaultValue;
         if (DefaultValues is not null)
         {
             _uncontrolledValues.AddRange(DefaultValues);
@@ -85,20 +86,29 @@ public partial class ToggleGroup : ShadcnComponent
 
         if (Type == ToggleGroupType.Multiple)
         {
-            var current = (Values ?? _uncontrolledValues).ToArray();
+            var current = (ValuesChanged.HasDelegate ? Values : _uncontrolledValues)?.ToArray() ?? [];
             var next = current.Contains(value, StringComparer.Ordinal)
                 ? current.Where(item => !string.Equals(item, value, StringComparison.Ordinal)).ToArray()
                 : current.Append(value).ToArray();
 
-            _uncontrolledValues.Clear();
-            _uncontrolledValues.AddRange(next);
+            if (!ValuesChanged.HasDelegate)
+            {
+                _uncontrolledValues.Clear();
+                _uncontrolledValues.AddRange(next);
+            }
+
             await ValuesChanged.InvokeAsync(next);
             StateHasChanged();
             return;
         }
 
-        var nextValue = string.Equals(Value ?? _uncontrolledValue ?? DefaultValue, value, StringComparison.Ordinal) ? null : value;
-        _uncontrolledValue = nextValue;
+        var currentValue = ValueChanged.HasDelegate ? Value : _uncontrolledValue;
+        var nextValue = string.Equals(currentValue, value, StringComparison.Ordinal) ? null : value;
+        if (!ValueChanged.HasDelegate)
+        {
+            _uncontrolledValue = nextValue;
+        }
+
         await ValueChanged.InvokeAsync(nextValue);
         StateHasChanged();
     }

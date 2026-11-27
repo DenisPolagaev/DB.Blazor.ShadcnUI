@@ -1,0 +1,193 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@if (Slug == "chart")
+{
+    <DocPage Title="Chart" Description="Beautiful charts built with SVG, without a charting library."
+             Code="@ChartCode" Usage="@ChartUsage">
+        <Preview>
+            <div class="docs-preview-block">
+                <ChartContainer Config="_config" Class="min-h-[200px] w-full">
+                    <Chart Data="_months" Series="_barSeries" Height="200" ShowLegend="true"
+                           AriaLabel="Desktop and mobile visitors per month" />
+                </ChartContainer>
+            </div>
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Bar</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <ChartContainer Config="_config" Class="min-h-[200px] w-full">
+                    <Chart Data="_months" Series="_barSeries" Height="200" />
+                </ChartContainer>
+            </div></div>
+
+            <h3 class="docs-example-title">Stacked Bar</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <ChartContainer Config="_config" Class="min-h-[200px] w-full">
+                    <Chart Data="_months" Series="_stackedSeries" Height="200" />
+                </ChartContainer>
+            </div></div>
+
+            <h3 class="docs-example-title">Line</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <ChartContainer Config="_config" Class="min-h-[200px] w-full">
+                    <Chart Data="_months" Series="_lineSeries" Height="200" ShowGrid="false" />
+                </ChartContainer>
+            </div></div>
+
+            <h3 class="docs-example-title">Area</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <ChartContainer Config="_config" Class="min-h-[200px] w-full">
+                    <Chart Data="_months" Series="_areaSeries" Height="200" ShowLegend="true" />
+                </ChartContainer>
+            </div></div>
+
+            <h3 class="docs-example-title">Pie</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <ChartContainer Config="_config" Class="mx-auto aspect-square max-h-[250px]">
+                    <ChartPie Data="_browsers" ShowLegend="true" />
+                </ChartContainer>
+            </div></div>
+
+            <h3 class="docs-example-title">Donut</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <ChartContainer Config="_config" Class="mx-auto aspect-square max-h-[250px]">
+                    <ChartPie Data="_browsers" InnerRadius="70" />
+                </ChartContainer>
+            </div></div>
+
+            <h3 class="docs-example-title">Tooltip Indicator</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <ChartContainer Config="_config" Class="min-h-[200px] w-full">
+                    <Chart Data="_months" Series="_lineSeries" Height="200">
+                        <ChartTooltip Indicator="ChartTooltipIndicator.Line" HideLabel="true" />
+                    </Chart>
+                </ChartContainer>
+            </div></div>
+
+            <h3 class="docs-example-title">Theme Colors</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <ChartContainer Config="_themeConfig" Class="min-h-[200px] w-full">
+                    <Chart Data="_months" Series="_themeSeries" Height="200" ShowLegend="true" />
+                </ChartContainer>
+            </div></div>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    /// <summary>The component slug from the route.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private readonly ChartConfig _config = new()
+    {
+        ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+        ["mobile"] = new ChartConfigItem { Label = "Mobile", Color = "var(--chart-2)" },
+        ["chrome"] = new ChartConfigItem { Label = "Chrome", Color = "var(--chart-1)" },
+        ["safari"] = new ChartConfigItem { Label = "Safari", Color = "var(--chart-2)" },
+        ["firefox"] = new ChartConfigItem { Label = "Firefox", Color = "var(--chart-3)" },
+        ["edge"] = new ChartConfigItem { Label = "Edge", Color = "var(--chart-4)" },
+        ["other"] = new ChartConfigItem { Label = "Other", Color = "var(--chart-5)" },
+    };
+
+    private readonly ChartConfig _themeConfig = new()
+    {
+        ["desktop"] = new ChartConfigItem
+        {
+            Label = "Desktop",
+            Theme = new ChartTheme { Light = "oklch(0.6 0.18 255)", Dark = "oklch(0.7 0.16 255)" },
+        },
+        ["mobile"] = new ChartConfigItem
+        {
+            Label = "Mobile",
+            Theme = new ChartTheme { Light = "oklch(0.65 0.15 160)", Dark = "oklch(0.75 0.14 160)" },
+        },
+    };
+
+    private readonly List<ChartDatum> _months =
+    [
+        new("January", ("desktop", 186), ("mobile", 80)),
+        new("February", ("desktop", 305), ("mobile", 200)),
+        new("March", ("desktop", 237), ("mobile", 120)),
+        new("April", ("desktop", 73), ("mobile", 190)),
+        new("May", ("desktop", 209), ("mobile", 130)),
+        new("June", ("desktop", 214), ("mobile", 140)),
+    ];
+
+    private readonly List<ChartPieDatum> _browsers =
+    [
+        new("Chrome", 275, "chrome"),
+        new("Safari", 200, "safari"),
+        new("Firefox", 187, "firefox"),
+        new("Edge", 173, "edge"),
+        new("Other", 90, "other"),
+    ];
+
+    private readonly ChartSeries[] _barSeries =
+    [
+        new() { DataKey = "desktop", Type = ChartSeriesType.Bar },
+        new() { DataKey = "mobile", Type = ChartSeriesType.Bar },
+    ];
+
+    private readonly ChartSeries[] _stackedSeries =
+    [
+        new() { DataKey = "desktop", Type = ChartSeriesType.Bar, StackId = "visitors" },
+        new() { DataKey = "mobile", Type = ChartSeriesType.Bar, StackId = "visitors" },
+    ];
+
+    private readonly ChartSeries[] _lineSeries =
+    [
+        new() { DataKey = "desktop", Type = ChartSeriesType.Line, Label = "Desktop" },
+        new() { DataKey = "mobile", Type = ChartSeriesType.Line, Label = "Mobile" },
+    ];
+
+    private readonly ChartSeries[] _areaSeries =
+    [
+        new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+    ];
+
+    private readonly ChartSeries[] _themeSeries =
+    [
+        new() { DataKey = "desktop", Type = ChartSeriesType.Bar },
+        new() { DataKey = "mobile", Type = ChartSeriesType.Bar },
+    ];
+
+    private const string ChartUsage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <ChartContainer Config="config" Class="min-h-[200px] w-full">
+            <Chart Data="months" Series="series" Height="200" ShowLegend="true" />
+        </ChartContainer>
+        """;
+
+    private const string ChartCode =
+        """
+        private readonly ChartConfig config = new()
+        {
+            ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+            ["mobile"] = new ChartConfigItem { Label = "Mobile", Color = "var(--chart-2)" },
+        };
+
+        private readonly List<ChartDatum> months =
+        [
+            new("January", ("desktop", 186), ("mobile", 80)),
+            new("February", ("desktop", 305), ("mobile", 200)),
+            new("March", ("desktop", 237), ("mobile", 120)),
+        ];
+
+        private readonly ChartSeries[] series =
+        [
+            new() { DataKey = "desktop", Type = ChartSeriesType.Bar },
+            new() { DataKey = "mobile", Type = ChartSeriesType.Bar },
+        ];
+
+        <ChartContainer Config="config" Class="min-h-[200px] w-full">
+            <Chart Data="months" Series="series" Height="200" ShowLegend="true" />
+        </ChartContainer>
+
+        <!-- Pie: one slice per data key -->
+        <ChartContainer Config="config" Class="mx-auto aspect-square max-h-[250px]">
+            <ChartPie Data="browsers" InnerRadius="70" ShowLegend="true" />
+        </ChartContainer>
+        """;
+}

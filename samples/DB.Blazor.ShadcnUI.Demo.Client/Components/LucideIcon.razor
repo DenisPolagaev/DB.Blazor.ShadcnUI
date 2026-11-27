@@ -1,0 +1,40 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Components
+
+@*
+    A lucide icon for the documentation examples. The upstream demos reference lucide through
+    <IconPlaceholder lucide="XIcon" />; the port keeps the same icon and the same class list, so
+    every demo renders exactly what the original renders.
+*@
+
+@if (Markup is null)
+{
+    <span class="@Class" style="@Style" @attributes="AdditionalAttributes"></span>
+}
+else
+{
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+         class="@Class" style="@Style" aria-hidden="true" @attributes="AdditionalAttributes">
+        @((MarkupString)Markup)
+    </svg>
+}
+
+@code {
+    /// <summary>Icon name, with or without the trailing <c>Icon</c> (for example <c>ArrowRight</c>).</summary>
+    [Parameter, EditorRequired]
+    public string Name { get; set; } = string.Empty;
+
+    /// <summary>Class list, merged the same way a component's own icon receives it.</summary>
+    [Parameter]
+    public string? Class { get; set; }
+
+    /// <summary>Inline style.</summary>
+    [Parameter]
+    public string? Style { get; set; }
+
+    /// <summary>Extra attributes.</summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string? Markup => LucideIcons.Get(Name);
+}

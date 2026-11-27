@@ -3,7 +3,7 @@
 @implements IDisposable
 @inherits ShadcnComponent
 
-<button type="button" role="tab" data-slot="tabs-trigger" data-state="@(Active ? "active" : "inactive")"
+<button @ref="_element" type="button" role="tab" data-slot="tabs-trigger" data-state="@(Active ? "active" : "inactive")"
         aria-selected="@(Active ? "true" : "false")" aria-controls="@Owner?.ContentId(Value)"
         id="@Owner?.TriggerId(Value)" tabindex="@(Active ? 0 : -1)" disabled="@Disabled"
         class="@Classes" style="@Style" @onclick="HandleClickAsync" @onkeydown="HandleKeyDownAsync"
@@ -24,9 +24,18 @@
 
     private bool Active => Owner?.IsActive(Value) ?? false;
 
+    private ElementReference _element;
+
     protected override void OnInitialized() => Owner?.Register(this);
 
     public void Dispose() => Owner?.Unregister(this);
+
+    /// <summary>Selects this tab and moves keyboard focus to it (Radix's roving focus).</summary>
+    internal async Task ActivateAsync()
+    {
+        await Owner!.SelectAsync(Value);
+        await _element.FocusAsync();
+    }
 
     private async Task HandleClickAsync()
     {

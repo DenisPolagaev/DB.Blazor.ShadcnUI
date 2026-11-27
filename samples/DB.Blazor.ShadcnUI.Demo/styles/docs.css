@@ -9,5 +9,12 @@
 
 @import "../../../styles/dp-shadcn.css";
 
+/* The upstream demo's custom breakpoints: the UI-elements card keeps its Outline badge, second
+   checkbox and second switch for ≥2000px and hides them below, exactly like ui.shadcn.com. */
+@theme {
+  --breakpoint-3xl: 1600px;
+  --breakpoint-4xl: 2000px;
+}
+
 @source "../../DB.Blazor.ShadcnUI.Demo/**/*.razor";
 @source "../../DB.Blazor.ShadcnUI.Demo.Client/**/*.razor";

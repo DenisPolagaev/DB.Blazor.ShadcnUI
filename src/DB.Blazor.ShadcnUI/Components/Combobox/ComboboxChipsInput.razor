@@ -1,0 +1,85 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+@implements IDisposable
+
+<input data-slot="combobox-chip-input" value="@Root?.SearchValue" placeholder="@Placeholder"
+       disabled="@Disabled" class="@Cn.Merge("cn-combobox-chip-input min-w-16 flex-1 outline-none", Class)"
+       style="@Style" @oninput="HandleInputAsync" @onfocus="HandleFocusAsync" @onclick="HandleClickAsync"
+       @onkeydown="HandleKeyDownAsync"
+       aria-expanded="@(Root?.IsOpen == true ? "true" : "false")" aria-controls="@Root?.ContentId"
+       aria-autocomplete="list" role="combobox" @attributes="AdditionalAttributes" />
+
+@code {
+    private Combobox? _root;
+
+    [CascadingParameter] private Combobox? Root { get; set; }
+
+    protected override void OnInitialized()
+    {
+        _root = Root;
+        if (_root is not null)
+        {
+            _root.Changed += OnRootChanged;
+        }
+    }
+
+    private void OnRootChanged() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        if (_root is not null)
+        {
+            _root.Changed -= OnRootChanged;
+        }
+
+        GC.SuppressFinalize(this);
+    }
+
+    [Parameter] public string? Placeholder { get; set; }
+
+    [Parameter] public bool Disabled { get; set; }
+
+    private Task HandleInputAsync(ChangeEventArgs args) =>
+        Root?.SetInputValueAsync(args.Value?.ToString()) ?? Task.CompletedTask;
+
+    private Task HandleFocusAsync(Microsoft.AspNetCore.Components.Web.FocusEventArgs _) =>
+        Root?.OpenFromFocusAsync() ?? Task.CompletedTask;
+
+    private Task HandleClickAsync(Microsoft.AspNetCore.Components.Web.MouseEventArgs _) =>
+        Root?.OpenFromInputAsync() ?? Task.CompletedTask;
+
+    private async Task HandleKeyDownAsync(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs args)
+    {
+        if (Root is null)
+        {
+            return;
+        }
+
+        switch (args.Key)
+        {
+            case "ArrowDown" when !Root.IsOpen:
+            case "ArrowUp" when !Root.IsOpen:
+                await Root.OpenFromInputAsync(highlightFirst: true);
+                break;
+            case "ArrowDown":
+                await Root.MoveHighlightAsync(1);
+                break;
+            case "ArrowUp":
+                await Root.MoveHighlightAsync(-1);
+                break;
+            case "Enter":
+                await Root.SelectHighlightedAsync();
+                break;
+            case "Home":
+                await Root.MoveHighlightToEdgeAsync(last: false);
+                break;
+            case "End":
+                await Root.MoveHighlightToEdgeAsync(last: true);
+                break;
+            case "Escape" or "Tab":
+                await Root.DismissAsync();
+                break;
+        }
+    }
+}

@@ -1,0 +1,13 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnComponent
+
+<span data-slot="marker-icon" aria-hidden="true" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    @ChildContent
+</span>
+
+@code {
+    /// <summary>The icon (an SVG or an icon component).</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private string? Classes => MergeClass("cn-marker-icon shrink-0");
+}

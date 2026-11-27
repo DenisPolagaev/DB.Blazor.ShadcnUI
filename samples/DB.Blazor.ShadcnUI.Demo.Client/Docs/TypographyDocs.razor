@@ -1,0 +1,198 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+@using DB.Blazor.ShadcnUI
+
+@if (Slug == "typography")
+{
+    <DocPage Title="Typography" Description="Styles for headings, paragraphs, lists, etc."
+             Code="@TypographyCode" Usage="@TypographyUsage">
+        <Preview>
+            <div class="docs-preview-block docs-typography">
+                <h1 class="@TypographyVariants.H1">Taxing Laughter: The Joke Tax Chronicles</h1>
+                <p class="@TypographyVariants.Muted">Body copy uses <code class="@TypographyVariants.InlineCode">TypographyVariants.P</code>; the intro above is the Lead style.</p>
+                <h2 class="@Cn.Merge(TypographyVariants.H2, "mt-10 transition-colors")">The King's Plan</h2>
+                <p class="@TypographyVariants.P">
+                    The king thought long and hard, and finally came up with
+                    <a href="#" class="font-medium text-primary underline underline-offset-4">a brilliant plan</a>:
+                    he would tax the jokes in the kingdom.
+                </p>
+                <blockquote class="@TypographyVariants.Blockquote">
+                    "After all," he said, "everyone enjoys a good joke, so it's only fair that they should pay for the privilege."
+                </blockquote>
+                <h3 class="@Cn.Merge(TypographyVariants.H3, "mt-8")">The Joke Tax</h3>
+                <p class="@TypographyVariants.P">The king's subjects were not amused. They grumbled and complained, but the king was firm:</p>
+                <ul class="@TypographyVariants.List">
+                    <li>1st level of puns: 5 gold coins</li>
+                    <li>2nd level of jokes: 10 gold coins</li>
+                    <li>3rd level of one-liners: 20 gold coins</li>
+                </ul>
+                <div class="@TypographyVariants.TableWrapper">
+                    <table class="@TypographyVariants.Table">
+                        <thead>
+                            <tr class="@TypographyVariants.TableHeadRow">
+                                <th class="@TypographyVariants.TableHead">King's Treasury</th>
+                                <th class="@TypographyVariants.TableHead">People's happiness</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="@TypographyVariants.TableRow">
+                                <td class="@TypographyVariants.TableCell">Empty</td>
+                                <td class="@TypographyVariants.TableCell">Overflowing</td>
+                            </tr>
+                            <tr class="@TypographyVariants.TableRow">
+                                <td class="@TypographyVariants.TableCell">Modest</td>
+                                <td class="@TypographyVariants.TableCell">Satisfied</td>
+                            </tr>
+                            <tr class="@TypographyVariants.TableRow">
+                                <td class="@TypographyVariants.TableCell">Full</td>
+                                <td class="@TypographyVariants.TableCell">Ecstatic</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="@TypographyVariants.P">
+                    The moral of the story is: never underestimate the power of a good laugh and always be careful of bad ideas.
+                </p>
+            </div>
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">h1</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <h1 class="@TypographyVariants.H1">Taxing Laughter: The Joke Tax Chronicles</h1>
+            </div></div>
+
+            <h3 class="docs-example-title">h2</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <h2 class="@TypographyVariants.H2">The People's Rebellion</h2>
+            </div></div>
+
+            <h3 class="docs-example-title">h3</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <h3 class="@TypographyVariants.H3">The Joke Tax</h3>
+            </div></div>
+
+            <h3 class="docs-example-title">h4</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <h4 class="@TypographyVariants.H4">People stopped telling jokes</h4>
+            </div></div>
+
+            <h3 class="docs-example-title">p</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <p class="@TypographyVariants.P">
+                    The king, seeing how much happier his subjects were, realized the error of his ways and repealed the joke tax.
+                </p>
+            </div></div>
+
+            <h3 class="docs-example-title">blockquote</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <blockquote class="@TypographyVariants.Blockquote">
+                    "After all," he said, "everyone enjoys a good joke, so it's only fair that they should pay for the privilege."
+                </blockquote>
+            </div></div>
+
+            <h3 class="docs-example-title">table</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <div class="@TypographyVariants.TableWrapper">
+                    <table class="@TypographyVariants.Table">
+                        <thead>
+                            <tr class="@TypographyVariants.TableHeadRow">
+                                <th class="@TypographyVariants.TableHead">King's Treasury</th>
+                                <th class="@TypographyVariants.TableHead">People's happiness</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="@TypographyVariants.TableRow">
+                                <td class="@TypographyVariants.TableCell">Empty</td>
+                                <td class="@TypographyVariants.TableCell">Overflowing</td>
+                            </tr>
+                            <tr class="@TypographyVariants.TableRow">
+                                <td class="@TypographyVariants.TableCell">Modest</td>
+                                <td class="@TypographyVariants.TableCell">Satisfied</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">list</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <ul class="@TypographyVariants.List">
+                    <li>1st level of puns: 5 gold coins</li>
+                    <li>2nd level of jokes: 10 gold coins</li>
+                    <li>3rd level of one-liners: 20 gold coins</li>
+                </ul>
+            </div></div>
+
+            <h3 class="docs-example-title">Inline code</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <p class="@TypographyVariants.P">
+                    Use <code class="@TypographyVariants.InlineCode">TypographyVariants.InlineCode</code> for inline code in prose.
+                </p>
+            </div></div>
+
+            <h3 class="docs-example-title">Lead</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <p class="@TypographyVariants.Lead">
+                    A modal dialog that interrupts the user with important content and expects a response.
+                </p>
+            </div></div>
+
+            <h3 class="docs-example-title">Large</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <div class="@TypographyVariants.Large">Are you absolutely sure?</div>
+            </div></div>
+
+            <h3 class="docs-example-title">Small</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <small class="@TypographyVariants.Small">Email address</small>
+            </div></div>
+
+            <h3 class="docs-example-title">Muted</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <p class="@TypographyVariants.Muted">Enter your email address to receive updates.</p>
+            </div></div>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    /// <summary>The component slug from the route.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private const string TypographyUsage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <h1 class="@TypographyVariants.H1">Taxing Laughter</h1>
+        <p class="@TypographyVariants.P">Body copy.</p>
+        """;
+
+    private const string TypographyCode =
+        """
+        <div class="docs-typography">
+            <h1 class="@TypographyVariants.H1">Taxing Laughter: The Joke Tax Chronicles</h1>
+            <h2 class="@TypographyVariants.H2">The King's Plan</h2>
+            <p class="@TypographyVariants.P">
+                The king thought long and hard, and finally came up with
+                <a href="#">a brilliant plan</a>.
+            </p>
+            <blockquote class="@TypographyVariants.Blockquote">"After all," he said.</blockquote>
+            <ul class="@TypographyVariants.List">
+                <li>1st level of puns: 5 gold coins</li>
+            </ul>
+            <div class="@TypographyVariants.TableWrapper">
+                <table class="@TypographyVariants.Table">
+                    <thead>
+                        <tr class="@TypographyVariants.TableHeadRow">
+                            <th class="@TypographyVariants.TableHead">King's Treasury</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="@TypographyVariants.TableRow">
+                            <td class="@TypographyVariants.TableCell">Empty</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        """;
+}

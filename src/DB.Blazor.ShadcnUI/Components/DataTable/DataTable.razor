@@ -1,0 +1,151 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@typeparam TItem
+@inherits ShadcnComponent
+
+@*
+    Port-only markers: upstream has no data-table registry component (the Data Table guide
+    composes one on top of the Table primitives), so `data-table`, `data-table-toolbar` and
+    `data-table-pagination` are documented as port-specific on the wrapper elements. The table
+    itself goes through the Table components and keeps their `data-slot` contract intact.
+*@
+<div data-slot="data-table" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    @if (ShowToolbar)
+    {
+        <div data-slot="data-table-toolbar" class="flex items-center py-4">
+            <Input Value="@_filter" ValueChanged="OnFilterChanged" Placeholder="@FilterPlaceholder"
+                   Class="max-w-sm" aria-label="Filter table" />
+            @if (HasHideableColumns)
+            {
+                <DropdownMenu>
+                    <DropdownMenuTrigger>
+                        <Button Variant="ButtonVariant.Outline" Class="ml-auto">
+                            View
+                            <ChevronDownIcon Class="ml-2 size-4" />
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent Align="end">
+                        <DropdownMenuGroup>
+                            @foreach (var column in HideableColumns)
+                            {
+                                <DropdownMenuCheckboxItem @key="column.Id" Checked="@IsColumnVisible(column)"
+                                                          CheckedChanged="@(visible => SetColumnVisible(column, visible))"
+                                                          Class="capitalize">@column.Id</DropdownMenuCheckboxItem>
+                            }
+                        </DropdownMenuGroup>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            }
+        </div>
+    }
+
+    <div class="overflow-hidden rounded-md border">
+        <Table>
+            @if (!string.IsNullOrWhiteSpace(Caption))
+            {
+                <TableCaption>@Caption</TableCaption>
+            }
+            <TableHeader>
+                <TableRow>
+                    @if (CanSelect)
+                    {
+                        <TableHead scope="col" Class="w-8">
+                            <Checkbox Checked="@View.AllPageSelected" Indeterminate="@(View.SomePageSelected && !View.AllPageSelected)"
+                                      CheckedChanged="@(_ => TogglePageSelectionAsync())"
+                                      aria-label="Select all" />
+                        </TableHead>
+                    }
+                    @foreach (var column in VisibleColumns)
+                    {
+                        <TableHead @key="column.Id" scope="col" Class="@column.HeaderClass"
+                                   aria-sort="@AriaSortFor(column)">
+                            @if (IsSortable(column))
+                            {
+                                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="-ml-2"
+                                        aria-label="@SortLabel(column)" OnClick="@(_ => ToggleSort(column))">
+                                    @HeaderContent(column)
+                                    <ArrowUpDownIcon Class="ml-2 size-4" />
+                                    <ChevronDownIcon Class="@SortIndicatorClass(column)" />
+                                </Button>
+                            }
+                            else
+                            {
+                                @HeaderContent(column)
+                            }
+                        </TableHead>
+                    }
+                </TableRow>
+            </TableHeader>
+            <TableBody>
+                @if (View.PageItems.Count == 0)
+                {
+                    <TableRow>
+                        <TableCell Class="h-24 text-center" colspan="@ColumnCount">@EmptyText</TableCell>
+                    </TableRow>
+                }
+                @for (var index = 0; index < View.PageItems.Count; index++)
+                {
+                    var item = View.PageItems[index];
+                    var rowId = GetRowId(item);
+                    var isSelected = rowId is not null && _selected.Contains(rowId);
+                    <TableRow @key="RowKey(rowId, index)" data-state="@(isSelected ? "selected" : null)">
+                        @if (CanSelect)
+                        {
+                            <TableCell>
+                                <Checkbox Checked="@isSelected"
+                                          CheckedChanged="@(next => SetRowSelectedAsync(item, next))"
+                                          aria-label="Select row" />
+                            </TableCell>
+                        }
+                        @foreach (var column in VisibleColumns)
+                        {
+                            <TableCell @key="column.Id" Class="@column.Class">@CellContent(column, item)</TableCell>
+                        }
+                    </TableRow>
+                }
+            </TableBody>
+        </Table>
+    </div>
+
+    @if (ShowPagination)
+    {
+        <div data-slot="data-table-pagination" class="flex items-center justify-end space-x-2 py-4">
+            <div class="flex-1 text-sm text-muted-foreground" aria-live="polite">
+                @if (CanSelect)
+                {
+                    <span>@View.FilteredSelectedCount of @View.FilteredCount row(s) selected.</span>
+                }
+            </div>
+            <div class="flex items-center space-x-2">
+                <span class="text-sm">Rows per page</span>
+                <NativeSelect Value="@PageSizeValue" ValueChanged="OnPageSizeChanged" Class="w-20"
+                              aria-label="Rows per page">
+                    @foreach (var size in PageSizeOptions)
+                    {
+                        <NativeSelectOption Value="@SizeValue(size)">@size</NativeSelectOption>
+                    }
+                </NativeSelect>
+            </div>
+            <div class="min-w-24 text-sm" aria-live="polite">@PageInfo</div>
+            <div class="flex items-center space-x-2">
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.IconSm" Disabled="@(View.Page <= 1)"
+                        aria-label="Go to first page" OnClick="@(_ => GoToPage(1))">
+                    <ChevronLeftIcon Class="-mr-1 size-4" />
+                    <ChevronLeftIcon Class="size-4" />
+                </Button>
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.IconSm" Disabled="@(View.Page <= 1)"
+                        aria-label="Go to previous page" OnClick="@(_ => GoToPage(View.Page - 1))">
+                    <ChevronLeftIcon Class="size-4" />
+                </Button>
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.IconSm" Disabled="@(View.Page >= View.PageCount)"
+                        aria-label="Go to next page" OnClick="@(_ => GoToPage(View.Page + 1))">
+                    <ChevronRightIcon Class="size-4" />
+                </Button>
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.IconSm" Disabled="@(View.Page >= View.PageCount)"
+                        aria-label="Go to last page" OnClick="@(_ => GoToPage(View.PageCount))">
+                    <ChevronRightIcon Class="-ml-1 size-4" />
+                    <ChevronRightIcon Class="size-4" />
+                </Button>
+            </div>
+        </div>
+    }
+</div>

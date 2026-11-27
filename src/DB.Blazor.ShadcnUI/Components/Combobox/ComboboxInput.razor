@@ -1,0 +1,136 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+@implements IDisposable
+
+<InputGroup id="@Root?.TriggerId" Class="@Cn.Merge("cn-combobox-input w-auto", Class)" style="@Style">
+    <InputGroupInput Value="@Root?.InputText" ValueChanged="HandleInputAsync"
+                     Placeholder="@Placeholder" Disabled="@(Disabled || Root?.Disabled == true)"
+                     OnFocus="HandleFocusAsync" OnClick="HandleClickAsync" OnKeyDown="HandleKeyDownAsync"
+                     aria-expanded="@(Root?.IsOpen == true ? "true" : "false")"
+                     aria-controls="@Root?.ContentId" aria-autocomplete="list" role="combobox"
+                     @attributes="AdditionalAttributes" />
+    <InputGroupAddon Align="InputGroupAlign.InlineEnd">
+        @if (ShowTrigger)
+        {
+            <InputGroupButton Size="InputGroupButtonSize.IconXs" Variant="ButtonVariant.Ghost"
+                              DataSlot="input-group-button"
+                              aria-label="Open list"
+                              Class="group-has-data-[slot=combobox-clear]/input-group:hidden"
+                              OnClick="ToggleAsync">
+                <ChevronDownIcon Class="cn-combobox-trigger-icon pointer-events-none" />
+            </InputGroupButton>
+        }
+        @if (ShowClear && Root is not null && (Root.HasSelection || !string.IsNullOrEmpty(Root.SearchValue)))
+        {
+            <InputGroupButton Size="InputGroupButtonSize.IconXs" Variant="ButtonVariant.Ghost"
+                              DataSlot="combobox-clear" aria-label="Clear" Class="cn-combobox-clear"
+                              OnClick="ClearAsync">
+                <XIcon Class="cn-combobox-clear-icon pointer-events-none" />
+            </InputGroupButton>
+        }
+    </InputGroupAddon>
+    @ChildContent
+</InputGroup>
+
+@code {
+    private Combobox? _root;
+
+    [CascadingParameter] private Combobox? Root { get; set; }
+
+    protected override void OnInitialized()
+    {
+        _root = Root;
+        if (_root is not null)
+        {
+            _root.Changed += OnRootChanged;
+        }
+    }
+
+    private void OnRootChanged() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        if (_root is not null)
+        {
+            _root.Changed -= OnRootChanged;
+        }
+
+        GC.SuppressFinalize(this);
+    }
+
+    /// <summary>Shows the chevron trigger inside the field.</summary>
+    [Parameter] public bool ShowTrigger { get; set; } = true;
+
+    /// <summary>Shows the clear button when there is a query or a selection.</summary>
+    [Parameter] public bool ShowClear { get; set; }
+
+    /// <summary>Placeholder of the search input.</summary>
+    [Parameter] public string? Placeholder { get; set; }
+
+    /// <summary>Disables the input independently of the root.</summary>
+    [Parameter] public bool Disabled { get; set; }
+
+    /// <summary>Extra addons rendered inside the group (source's `children`).</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private Task HandleInputAsync(string? value) => Root?.SetInputValueAsync(value) ?? Task.CompletedTask;
+
+    private Task HandleFocusAsync(Microsoft.AspNetCore.Components.Web.FocusEventArgs _) =>
+        Root?.OpenFromFocusAsync() ?? Task.CompletedTask;
+
+    private Task HandleClickAsync(Microsoft.AspNetCore.Components.Web.MouseEventArgs _) =>
+        Root?.OpenFromInputAsync() ?? Task.CompletedTask;
+
+    private async Task ToggleAsync(Microsoft.AspNetCore.Components.Web.MouseEventArgs _)
+    {
+        if (Root is null)
+        {
+            return;
+        }
+
+        await Root.ToggleAsync();
+    }
+
+    private async Task ClearAsync(Microsoft.AspNetCore.Components.Web.MouseEventArgs _)
+    {
+        if (Root is not null)
+        {
+            await Root.ClearAsync();
+        }
+    }
+
+    private async Task HandleKeyDownAsync(KeyboardEventArgs args)
+    {
+        if (Root is null)
+        {
+            return;
+        }
+
+        switch (args.Key)
+        {
+            case "ArrowDown" when !Root.IsOpen:
+            case "ArrowUp" when !Root.IsOpen:
+                await Root.OpenFromInputAsync(highlightFirst: true);
+                break;
+            case "ArrowDown":
+                await Root.MoveHighlightAsync(1);
+                break;
+            case "ArrowUp":
+                await Root.MoveHighlightAsync(-1);
+                break;
+            case "Enter":
+                await Root.SelectHighlightedAsync();
+                break;
+            case "Home":
+                await Root.MoveHighlightToEdgeAsync(last: false);
+                break;
+            case "End":
+                await Root.MoveHighlightToEdgeAsync(last: true);
+                break;
+            case "Escape" or "Tab":
+                await Root.DismissAsync();
+                break;
+        }
+    }
+}

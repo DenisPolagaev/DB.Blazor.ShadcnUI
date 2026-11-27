@@ -1,0 +1,17 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+
+@* The frame owns the scroll state. It imports dp-message-scroller.js once, hands the module the
+   viewport element, and mirrors the browser's scroll state back into IsScrollable/IsAtStart/
+   IsAtEnd so the buttons can follow it. The data-* hooks (data-autoscroll, data-pending-scroll,
+   data-scrollable, data-autoscrolling) are the same ones the primitive writes. *@
+
+<div data-slot="message-scroller" class="@Classes" style="@Style" @ref="_root"
+     data-autoscroll="@(EffectiveAutoScroll ? "true" : "false")"
+     data-pending-scroll="@(_pendingScroll ? "true" : null)"
+     @attributes="AdditionalAttributes">
+    <CascadingValue Value="this" IsFixed="true">
+        @ChildContent
+    </CascadingValue>
+</div>

@@ -657,5 +657,288 @@ public class ComponentMarkupTests : BunitContext
         }));
         builder.CloseComponent();
     };
+
+    [Fact]
+    public void InputGroupInput_RendersTheBaseInputContract()
+    {
+        var cut = Render<InputGroup>(parameters => parameters
+            .AddChildContent(builder =>
+            {
+                builder.OpenComponent<InputGroupInput>(0);
+                builder.AddAttribute(1, "Placeholder", "Name");
+                builder.CloseComponent();
+            }));
+
+        var input = cut.Find("input[data-slot='input-group-control']");
+        Assert.Contains("cn-input", input.ClassName);
+        Assert.Contains("cn-input-group-input", input.ClassName);
+        Assert.Contains("placeholder:text-muted-foreground", input.ClassName);
+    }
+
+    [Fact]
+    public void InputGroupTextarea_RendersTheBaseTextareaContract()
+    {
+        var cut = Render<InputGroup>(parameters => parameters
+            .AddChildContent(builder =>
+            {
+                builder.OpenComponent<InputGroupTextarea>(0);
+                builder.AddAttribute(1, "Placeholder", "Message");
+                builder.CloseComponent();
+            }));
+
+        var textarea = cut.Find("textarea[data-slot='input-group-control']");
+        Assert.Contains("cn-textarea", textarea.ClassName);
+        Assert.Contains("cn-input-group-textarea", textarea.ClassName);
+        Assert.Contains("min-h-16", textarea.ClassName);
+    }
+
+    [Fact]
+    public void NativeSelect_PutsConsumerClassOnTheWrapper()
+    {
+        var cut = Render<NativeSelect>(parameters => parameters
+            .Add(p => p.Class, "w-full"));
+
+        var wrapper = cut.Find("[data-slot='native-select-wrapper']");
+        Assert.Contains("w-full", wrapper.ClassName);
+        Assert.DoesNotContain("w-fit", wrapper.ClassName);
+        Assert.DoesNotContain("w-full", cut.Find("select").ClassName);
+    }
+
+    [Fact]
+    public void NativeSelect_SelectsTheBoundValue()
+    {
+        var cut = Render<NativeSelect>(parameters => parameters
+            .Add(p => p.Value, "banana")
+            .AddChildContent(builder =>
+            {
+                builder.OpenComponent<NativeSelectOption>(0);
+                builder.AddAttribute(1, "Value", "apple");
+                builder.AddAttribute(2, "ChildContent", (RenderFragment)(option => option.AddContent(0, "Apple")));
+                builder.CloseComponent();
+
+                builder.OpenComponent<NativeSelectOption>(3);
+                builder.AddAttribute(4, "Value", "banana");
+                builder.AddAttribute(5, "ChildContent", (RenderFragment)(option => option.AddContent(0, "Banana")));
+                builder.CloseComponent();
+            }));
+
+        var options = cut.FindAll("option");
+        Assert.False(options[0].HasAttribute("selected"));
+        Assert.True(options[1].HasAttribute("selected"));
+    }
+
+    [Fact]
+    public void ToggleGroup_SingleSelectionIsExclusiveAndCanBeCleared()
+    {
+        var cut = Render<ToggleGroup>(parameters => parameters
+            .Add(p => p.Type, ToggleGroupType.Single)
+            .Add(p => p.DefaultValue, "center")
+            .AddChildContent(builder =>
+            {
+                builder.OpenComponent<ToggleGroupItem>(0);
+                builder.AddAttribute(1, "Value", "left");
+                builder.AddAttribute(2, "ChildContent", (RenderFragment)(item => item.AddContent(0, "Left")));
+                builder.CloseComponent();
+
+                builder.OpenComponent<ToggleGroupItem>(3);
+                builder.AddAttribute(4, "Value", "center");
+                builder.AddAttribute(5, "ChildContent", (RenderFragment)(item => item.AddContent(0, "Center")));
+                builder.CloseComponent();
+            }));
+
+        var before = cut.FindAll("[data-slot='toggle-group-item']");
+        Assert.Equal("on", before[1].GetAttribute("data-state"));
+
+        before[0].Click();
+        var after = cut.FindAll("[data-slot='toggle-group-item']");
+        Assert.Equal("on", after[0].GetAttribute("data-state"));
+        Assert.Equal("off", after[1].GetAttribute("data-state"));
+
+        after[0].Click();
+        var cleared = cut.FindAll("[data-slot='toggle-group-item']");
+        Assert.Equal("off", cleared[0].GetAttribute("data-state"));
+        Assert.Equal("off", cleared[1].GetAttribute("data-state"));
+    }
+
+    [Fact]
+    public async Task Dialog_CloseNotifiesTheConsumerOnce()
+    {
+        var changes = 0;
+        var open = true;
+
+        var cut = Render<Dialog>(parameters => parameters
+            .Add(p => p.Open, true)
+            .Add(p => p.OpenChanged, value =>
+            {
+                changes++;
+                open = value;
+            }));
+
+        await cut.InvokeAsync(() => cut.Instance.CloseAsync());
+
+        Assert.Equal(1, changes);
+        Assert.False(open);
+    }
+
+    [Fact]
+    public void Sidebar_RendersTheSourceDataSlots()
+    {
+        var provider = Render<SidebarProvider>(parameters => parameters
+            .Add(p => p.DefaultOpen, true)
+            .AddChildContent("<div>content</div>"));
+        Assert.NotNull(provider.Find("[data-slot='sidebar-wrapper']"));
+
+        var trigger = Render<SidebarTrigger>();
+        Assert.NotNull(trigger.Find("[data-slot='sidebar-trigger']"));
+
+        var input = Render<SidebarInput>(parameters => parameters
+            .Add(p => p.Placeholder, "Search"));
+        Assert.NotNull(input.Find("input[data-slot='sidebar-input']"));
+
+        var separator = Render<SidebarSeparator>();
+        Assert.NotNull(separator.Find("[data-slot='sidebar-separator']"));
+    }
+
+    [Fact]
+    public void SidebarMenuButton_RendersAnAnchorWithActiveState()
+    {
+        var cut = Render<SidebarMenuButton>(parameters => parameters
+            .Add(p => p.Href, "#")
+            .Add(p => p.IsActive, true)
+            .AddChildContent("Dashboard"));
+
+        var link = cut.Find("[data-slot='sidebar-menu-button']");
+        Assert.Equal("a", link.TagName.ToLowerInvariant());
+        Assert.Equal("#", link.GetAttribute("href"));
+        Assert.Equal("true", link.GetAttribute("data-active"));
+        Assert.Contains("cn-sidebar-menu-button-variant-default", link.ClassName);
+    }
+
+    [Fact]
+    public async Task Avatar_FallbackRendersUntilTheImageLoads()
+    {
+        var cut = Render<Avatar>(parameters => parameters
+            .AddChildContent(builder =>
+            {
+                builder.OpenComponent<AvatarImage>(0);
+                builder.AddAttribute(1, "Src", "https://example.test/avatar.png");
+                builder.AddAttribute(2, "Alt", "Avatar");
+                builder.CloseComponent();
+
+                builder.OpenComponent<AvatarFallback>(3);
+                builder.AddAttribute(4, "ChildContent", (RenderFragment)(fallback => fallback.AddContent(0, "AB")));
+                builder.CloseComponent();
+            }));
+
+        Assert.Single(cut.FindAll("[data-slot='avatar-fallback']"));
+        Assert.Empty(cut.FindAll("[data-slot='avatar-image']"));
+
+        await cut.Find("img").TriggerEventAsync("onload", EventArgs.Empty);
+
+        Assert.Single(cut.FindAll("[data-slot='avatar-image']"));
+        Assert.Empty(cut.FindAll("[data-slot='avatar-fallback']"));
+    }
+
+    [Fact]
+    public void ComboboxInput_RendersTheInputGroupContract()
+    {
+        var cut = Render<Combobox>(parameters => parameters
+            .AddChildContent(builder =>
+            {
+                builder.OpenComponent<ComboboxInput>(0);
+                builder.AddAttribute(1, "Placeholder", "Select a framework");
+                builder.CloseComponent();
+            }));
+
+        var input = cut.Find("input[role='combobox']");
+        Assert.Contains("cn-input", input.ClassName);
+        Assert.Contains("cn-input-group-input", input.ClassName);
+        Assert.Equal("list", input.GetAttribute("aria-autocomplete"));
+    }
+
+    [Fact]
+    public void Combobox_SelectionShowsTheLabelAndKeepsTheFilteredListWhileClosing()
+    {
+        var cut = Render<Combobox>(parameters => parameters
+            .AddChildContent(builder =>
+            {
+                builder.OpenComponent<ComboboxInput>(0);
+                builder.AddAttribute(1, "Placeholder", "Select a framework");
+                builder.CloseComponent();
+
+                builder.OpenComponent<ComboboxContent>(2);
+                builder.AddAttribute(3, "ChildContent", (RenderFragment)(content =>
+                {
+                    content.OpenComponent<ComboboxList>(0);
+                    content.AddAttribute(1, "ChildContent", (RenderFragment)(list =>
+                    {
+                        var sequence = 0;
+                        foreach (var framework in new[] { "Next.js", "SvelteKit", "Nuxt.js" })
+                        {
+                            list.OpenComponent<ComboboxItem>(sequence);
+                            list.AddAttribute(sequence + 1, "Value", framework);
+                            list.AddAttribute(sequence + 2, "ChildContent", (RenderFragment)(item => item.AddContent(0, framework)));
+                            list.CloseComponent();
+                            sequence += 3;
+                        }
+                    }));
+                    content.CloseComponent();
+                }));
+                builder.CloseComponent();
+            }));
+
+        var root = cut.Instance;
+        cut.InvokeAsync(() => root.OpenFromInputAsync());
+        Assert.Equal(3, cut.FindAll("[data-slot='combobox-item']").Count);
+
+        cut.InvokeAsync(() => root.SetInputValueAsync("nu"));
+        Assert.Single(cut.FindAll("[data-slot='combobox-item']"));
+
+        cut.Find("[data-slot='combobox-item']").Click();
+        cut.WaitForAssertion(() => Assert.Equal("Nuxt.js", cut.Find("input[role='combobox']").GetAttribute("value")));
+
+        // The popup is closing: the list must not re-expand under the pointer while it animates out.
+        Assert.Equal("closed", cut.Find("[data-slot='combobox-content']").GetAttribute("data-state"));
+        Assert.Single(cut.FindAll("[data-slot='combobox-item']"));
+
+        // The focus the popup returns to the input on close must not reopen the list.
+        cut.InvokeAsync(() => root.OpenFromFocusAsync());
+        Assert.DoesNotContain(
+            cut.FindAll("[data-slot='combobox-content']"),
+            element => element.GetAttribute("data-state") == "open");
+
+        // Opening again clears the query, so the full list is back.
+        cut.InvokeAsync(() => root.OpenFromInputAsync());
+        cut.WaitForAssertion(() => Assert.Equal(3, cut.FindAll("[data-slot='combobox-item']").Count));
+    }
+
+    [Fact]
+    public void RadioGroup_SelectionStaysExclusive()
+    {
+        var cut = Render<RadioGroup>(parameters => parameters
+            .Add(p => p.DefaultValue, "a")
+            .AddChildContent(builder =>
+            {
+                builder.OpenComponent<RadioGroupItem>(0);
+                builder.AddAttribute(1, "Value", "a");
+                builder.CloseComponent();
+
+                builder.OpenComponent<RadioGroupItem>(2);
+                builder.AddAttribute(3, "Value", "b");
+                builder.CloseComponent();
+            }));
+
+        var before = cut.FindAll("[data-slot='radio-group-item']");
+        Assert.Equal("checked", before[0].GetAttribute("data-state"));
+        Assert.Equal("unchecked", before[1].GetAttribute("data-state"));
+
+        before[1].Click();
+
+        var after = cut.FindAll("[data-slot='radio-group-item']");
+        Assert.Equal("unchecked", after[0].GetAttribute("data-state"));
+        Assert.Equal("checked", after[1].GetAttribute("data-state"));
+        Assert.Empty(after[0].QuerySelectorAll("[data-slot='radio-group-indicator']"));
+        Assert.Single(after[1].QuerySelectorAll("[data-slot='radio-group-indicator']"));
+    }
 }
 

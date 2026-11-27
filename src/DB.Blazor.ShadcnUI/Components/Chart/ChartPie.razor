@@ -1,0 +1,30 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnComponent
+
+<div data-slot="chart-pie" class="@RootClasses" style="@Style" @attributes="AdditionalAttributes">
+    <div class="relative mx-auto aspect-square max-h-full min-h-0 max-w-full flex-1 self-center">
+        <svg data-slot="chart-pie-svg" role="img" aria-label="@AriaLabel" viewBox="0 0 200 200"
+             class="h-full w-full">
+            @foreach (var slice in Slices)
+            {
+                <path data-slot="chart-pie-sector" d="@slice.Path" fill="@slice.Color"
+                      class="cursor-pointer outline-none" tabindex="0"
+                      @onmouseover="() => Activate(slice.Index)" @onmouseout="Deactivate"
+                      @onfocus="() => Activate(slice.Index)" @onblur="Deactivate" />
+            }
+        </svg>
+
+        @if (ShowTooltip && ActivePayload is { } payload)
+        {
+            <div data-slot="chart-tooltip" class="pointer-events-none absolute z-10"
+                 style="@TooltipStyle">
+                <ChartTooltipContent Active="true" Payload="@payload" Label="@payload.Label" />
+            </div>
+        }
+    </div>
+
+    @if (ShowLegend)
+    {
+        <ChartLegend Payload="@LegendItems" VerticalAlign="@ChartLegendVerticalAlign.Bottom" />
+    }
+</div>

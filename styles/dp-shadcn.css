@@ -24,6 +24,7 @@
 @import "tailwindcss/theme.css";
 @import "tailwindcss/utilities.css";
 @import "./tw-animate.css";
+@import "./shadcn-utilities.css";
 @import "./style-nova.css" layer(base);
 
 @source "../src/DB.Blazor.ShadcnUI/**/*.razor";
@@ -265,6 +266,23 @@
     cursor: pointer;
   }
 
+  /* Block text carries no UA margins inside components. Several component parts are real
+     paragraphs (`ItemDescription`, `FieldDescription`, `DialogDescription`, …) and upstream
+     preflight zeroes every margin; without this the browser's `1em 0` silently adds 14–16px to
+     each description, which is exactly the kind of drift the semantic class list cannot see. */
+  :where(blockquote, dl, dd, h1, h2, h3, h4, h5, h6, figure, p, pre, hr)[data-slot],
+  :where([data-slot]) :where(blockquote, dl, dd, h1, h2, h3, h4, h5, h6, figure, p, pre, hr) {
+    margin: 0;
+  }
+
+  /* Headings inherit the slot's type scale, as they do under preflight. Component titles are
+     divs, so this only affects consumer markup placed inside a component. */
+  :where(h1, h2, h3, h4, h5, h6)[data-slot],
+  :where([data-slot]) :where(h1, h2, h3, h4, h5, h6) {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+
   /* Anchors keep the inherited colour and no UA underline, like preflight: pagination and
      breadcrumb links are anchors rendered by the component (or a Button applied to an <a>). */
   :where(a)[data-slot],
@@ -340,7 +358,7 @@
   :where([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"],
     [data-slot="context-menu-content"], [data-slot="context-menu-sub-content"],
     [data-slot="menubar-content"], [data-slot="menubar-sub-content"],
-    [data-slot="select-content"], [data-slot="popover-content"],
+    [data-slot="select-content"], [data-slot="combobox-content"], [data-slot="popover-content"],
     [data-slot="hover-card-content"], [data-slot="tooltip-content"]):not([data-positioned]) {
     animation: none !important;
   }
@@ -352,10 +370,38 @@
     [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"],
     [data-slot="context-menu-content"], [data-slot="context-menu-sub-content"],
     [data-slot="menubar-content"], [data-slot="menubar-sub-content"],
-    [data-slot="select-content"], [data-slot="popover-content"],
+    [data-slot="select-content"], [data-slot="combobox-content"], [data-slot="popover-content"],
     [data-slot="hover-card-content"], [data-slot="tooltip-content"],
     [data-slot="sheet-content"], [data-slot="drawer-content"]) {
     transition-property: none;
+  }
+  /* A floating panel is rendered in place (the port has no portal), so between the render and the
+     `dp-shadcn.js` measurement it is a normal-flow block: its height grows the container, the
+     container re-centres its content, the trigger visibly jumps and the panel is then measured
+     against the moved trigger. Radix/Base UI render every popup in a Portal, outside the app
+     layout, so the trigger never moves. Take the panel out of flow from the first render; the JS
+     only writes its coordinates. The preset class list may carry `relative`, hence `!important`. */
+  :where([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"],
+    [data-slot="context-menu-content"], [data-slot="context-menu-sub-content"],
+    [data-slot="menubar-content"], [data-slot="menubar-sub-content"],
+    [data-slot="select-content"], [data-slot="combobox-content"], [data-slot="popover-content"],
+    [data-slot="hover-card-content"], [data-slot="tooltip-content"]) {
+    position: fixed !important;
+  }
+  /* React removes a closed panel in the same frame its `animate-out` ends, so `fill-mode: none`
+     is never visible. The port unmounts it after a JS → .NET round-trip, one frame later: with the
+     default fill mode the panel snaps back to opacity 1 for that frame and visibly blinks before
+     it disappears. Hold the exit end-state until the render drops the element. */
+  :is([data-slot="dialog-content"], [data-slot="dialog-overlay"],
+    [data-slot="alert-dialog-content"], [data-slot="alert-dialog-overlay"],
+    [data-slot="sheet-content"], [data-slot="sheet-overlay"],
+    [data-slot="drawer-content"], [data-slot="drawer-overlay"],
+    [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"],
+    [data-slot="context-menu-content"], [data-slot="context-menu-sub-content"],
+    [data-slot="menubar-content"], [data-slot="menubar-sub-content"],
+    [data-slot="select-content"], [data-slot="combobox-content"], [data-slot="popover-content"],
+    [data-slot="hover-card-content"], [data-slot="tooltip-content"])[data-state="closed"] {
+    animation-fill-mode: forwards !important;
   }
   /* ScrollArea: Radix drives its own scrollbar from JavaScript; the port keeps the markup and
      lets the browser scroll the viewport (the scrollbar element stays hidden). */

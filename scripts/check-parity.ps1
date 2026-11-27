@@ -35,6 +35,7 @@ $map = [ordered]@{
     'button'        = 'Button'
     'card'          = 'Card'
     'checkbox'      = 'Checkbox'
+    'combobox'      = 'Combobox'
     'command'       = 'Command'
     'context-menu'  = 'ContextMenu'
     'dialog'        = 'Dialog'
@@ -56,22 +57,43 @@ $map = [ordered]@{
     'select'        = 'Select'
     'separator'     = 'Separator'
     'sheet'         = 'Sheet'
+    'sidebar'       = 'Sidebar'
     'skeleton'      = 'Skeleton'
     'slider'        = 'Slider'
+    'sonner'        = 'Sonner'
     'spinner'       = 'Spinner'
     'switch'        = 'Switch'
     'table'         = 'Table'
     'tabs'          = 'Tabs'
     'textarea'      = 'Textarea'
     'tooltip'       = 'Tooltip'
+    'attachment'      = 'Attachment'
+    'bubble'          = 'Bubble'
+    'marker'          = 'Marker'
+    'message'         = 'Message'
+    'trace'           = 'Trace'
+    'navigation-menu' = 'NavigationMenu'
+    'calendar'        = 'Calendar'
+    'carousel'        = 'Carousel'
+    'chart'           = 'Chart'
+    'data-table'      = 'DataTable'
+    'message-scroller' = 'MessageScroller'
+    'questionnaire'   = 'Questionnaire'
+    'resizable'       = 'Resizable'
+    'typography'      = 'Typography'
+    'direction'       = 'Direction'
 }
 
 # Tokens the preset stylesheet provides for a component the registry source does not name
 # (the style's separator.tsx writes utilities, while style-nova.css also carries cn-separator).
+# InputGroupInput/InputGroupTextarea render the Input/Textarea base contract, so the base tokens
+# come from those components rather than input-group.tsx itself.
 $knownExtras = @(
     'cn-separator',
     'cn-separator-horizontal',
-    'cn-separator-vertical'
+    'cn-separator-vertical',
+    'cn-input',
+    'cn-textarea'
 )
 
 function Get-CnTokens([string]$path) {

@@ -1,0 +1,192 @@
+using Microsoft.AspNetCore.Components;
+
+namespace DB.Blazor.ShadcnUI.Components;
+
+/// <summary>
+/// The port's replacement for a Recharts <c>PieChart</c> with a <c>Pie</c>: real SVG sectors drawn
+/// with <c>A</c> commands, an optional doughnut hole, per-slice hover and a tooltip that shows only
+/// the hovered slice.
+/// </summary>
+/// <remarks>
+/// The pie is drawn in a fixed <c>200 × 200</c> square that scales to the container; the tooltip is
+/// HTML outside the SVG, positioned over the hovered slice. Negative and non-finite values are
+/// ignored, and an all-zero or empty data set renders no sectors (never a NaN path).
+/// </remarks>
+/// <remarks>
+/// The sectors carry the port-only <c>data-slot="chart-pie-sector"</c> marker; Recharts uses its
+/// own <c>recharts-sector</c> class instead. Every sector is a single <c>path</c> with real
+/// <c>A</c> commands, so a doughnut hole and a single 100 % slice both render.
+/// </remarks>
+public partial class ChartPie
+{
+    private const double CenterX = 100;
+    private const double CenterY = 100;
+    private const double OuterRadius = 96;
+
+    private int? _activeIndex;
+
+    /// <summary>The slices, in drawing order.</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<ChartPieDatum> Data { get; set; } = Array.Empty<ChartPieDatum>();
+
+    /// <summary>
+    /// The doughnut hole radius in the <c>200 × 200</c> coordinate system; <c>0</c> (the default)
+    /// renders a full pie, a positive value a doughnut.
+    /// </summary>
+    [Parameter]
+    public double InnerRadius { get; set; }
+
+    /// <summary>Shows the tooltip of the hovered slice; <see langword="true"/> by default.</summary>
+    [Parameter]
+    public bool ShowTooltip { get; set; } = true;
+
+    /// <summary>Renders the legend below the pie; <see langword="false"/> by default.</summary>
+    [Parameter]
+    public bool ShowLegend { get; set; }
+
+    /// <summary>The <c>aria-label</c> of the pie's <c>svg</c> (it always has <c>role="img"</c>).</summary>
+    [Parameter]
+    public string? AriaLabel { get; set; }
+
+    /// <summary>The config-plus-id context of the surrounding <see cref="ChartContainer"/>.</summary>
+    [CascadingParameter]
+    private ChartContext? Context { get; set; }
+
+    private string? RootClasses => MergeClass("relative flex h-full w-full flex-col");
+
+    /// <summary>The sectors, each with its resolved color, label and SVG path.</summary>
+    internal IReadOnlyList<PieSlice> Slices => BuildSlices();
+
+    /// <summary>The slice under the pointer or focus, if any.</summary>
+    internal PieSlice? ActiveSlice =>
+        _activeIndex is int index ? Slices.FirstOrDefault(slice => slice.Index == index) : null;
+
+    /// <summary>The tooltip payload of the active slice: that slice only.</summary>
+    internal ChartTooltipPayload? ActivePayload => ActiveSlice is { } slice
+        ? new ChartTooltipPayload(slice.Label, new[] { new ChartTooltipItem(slice.Key, slice.Label, slice.Value, slice.Color) })
+        : null;
+
+    /// <summary>The legend rows built from the slices and the config labels.</summary>
+    internal IReadOnlyList<ChartLegendItem> LegendItems
+    {
+        get
+        {
+            var items = new ChartLegendItem[Data.Count];
+            for (var i = 0; i < Data.Count; i++)
+            {
+                var datum = Data[i];
+                items[i] = new ChartLegendItem(datum.Key, LabelFor(datum), ColorFor(datum, i), IconFor(datum));
+            }
+
+            return items;
+        }
+    }
+
+    /// <summary>
+    /// The tooltip position over the active slice, in percentages of the square pie box (the tooltip
+    /// lives in that box, so the percentages are exact).
+    /// </summary>
+    internal string? TooltipStyle
+    {
+        get
+        {
+            if (ActiveSlice is not { } slice)
+            {
+                return null;
+            }
+
+            var mid = (slice.Start + slice.Sweep / 2 - 90) * Math.PI / 180;
+            var left = (CenterX + OuterRadius * 0.6 * Math.Cos(mid)) / (CenterX * 2) * 100;
+            var top = (CenterY + OuterRadius * 0.6 * Math.Sin(mid)) / (CenterY * 2) * 100;
+            return $"--chart-tooltip-left: {ChartGeometry.Number(left)}%; " +
+                   $"left: {ChartGeometry.Number(left)}%; top: {ChartGeometry.Number(top)}%; " +
+                   "transform: translate(-50%, -50%)";
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        if (_activeIndex is int index && (index < 0 || index >= Data.Count))
+        {
+            _activeIndex = null;
+        }
+    }
+
+    private void Activate(int index)
+    {
+        if (_activeIndex == index)
+        {
+            return;
+        }
+
+        _activeIndex = index;
+    }
+
+    private void Deactivate() => _activeIndex = null;
+
+    private IReadOnlyList<PieSlice> BuildSlices()
+    {
+        var total = 0d;
+        foreach (var datum in Data)
+        {
+            if (double.IsFinite(datum.Value) && datum.Value > 0)
+            {
+                total += datum.Value;
+            }
+        }
+
+        if (total <= 0)
+        {
+            return Array.Empty<PieSlice>();
+        }
+
+        var slices = new List<PieSlice>(Data.Count);
+        var angle = 0d;
+        for (var i = 0; i < Data.Count; i++)
+        {
+            var datum = Data[i];
+            if (!double.IsFinite(datum.Value) || datum.Value <= 0)
+            {
+                continue;
+            }
+
+            var sweep = datum.Value / total * 360;
+            var path = ChartGeometry.Sector(CenterX, CenterY, OuterRadius, InnerRadius, angle, sweep);
+            if (path.Length > 0)
+            {
+                slices.Add(new PieSlice(
+                    i,
+                    datum.Key,
+                    LabelFor(datum),
+                    datum.Value,
+                    ColorFor(datum, i),
+                    angle,
+                    sweep,
+                    path));
+            }
+
+            angle += sweep;
+        }
+
+        return slices;
+    }
+
+    private string LabelFor(ChartPieDatum datum) => Context?.LabelFor(datum.Key, datum.Label) ?? datum.Label;
+
+    private string ColorFor(ChartPieDatum datum, int index) =>
+        Context?.ResolveColor(null, datum.Key, index) ?? $"var(--chart-{index % 5 + 1})";
+
+    private RenderFragment? IconFor(ChartPieDatum datum) => Context?.IconFor(datum.Key);
+
+    /// <summary>One drawn sector: its path, resolved colors/labels and the angle it covers.</summary>
+    internal sealed record PieSlice(
+        int Index,
+        string Key,
+        string Label,
+        double Value,
+        string Color,
+        double Start,
+        double Sweep,
+        string Path);
+}

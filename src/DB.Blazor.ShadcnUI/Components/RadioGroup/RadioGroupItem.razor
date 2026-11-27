@@ -1,11 +1,13 @@
 @namespace DB.Blazor.ShadcnUI.Components
 
 @inherits ShadcnComponent
+@implements IDisposable
 
-<button type="button" role="radio" data-slot="radio-group-item"
+<button @ref="_element" type="button" role="radio" data-slot="radio-group-item"
         data-state="@(IsChecked ? "checked" : "unchecked")" aria-checked="@(IsChecked ? "true" : "false")"
-        disabled="@(Disabled || (Group?.Disabled ?? false))" class="@Classes" style="@Style"
-        @onclick="SelectAsync" @attributes="AdditionalAttributes">
+        tabindex="@(Group?.TabIndexFor(this))"
+        disabled="@(!IsEnabled)" class="@Classes" style="@Style"
+        @onclick="SelectAsync" @onkeydown="HandleKeyDownAsync" @attributes="AdditionalAttributes">
     @if (IsChecked)
     {
         <span data-slot="radio-group-indicator" class="cn-radio-group-indicator">
@@ -15,6 +17,9 @@
 </button>
 
 @code {
+    private RadioGroup? _group;
+    private ElementReference _element;
+
     [CascadingParameter] private RadioGroup? Group { get; set; }
 
     /// <summary>The value this item represents.</summary>
@@ -23,11 +28,36 @@
     /// <summary>Disables this item.</summary>
     [Parameter] public bool Disabled { get; set; }
 
-    private bool IsChecked => Group is not null && string.Equals(Group.Value, Value, StringComparison.Ordinal);
+    /// <summary>True when this item can be selected.</summary>
+    internal bool IsEnabled => !Disabled && Group is not { Disabled: true };
+
+    /// <summary>True when this item is the selected one.</summary>
+    internal bool IsSelected => Group is not null && Group.IsSelected(Value);
+
+    private bool IsChecked => IsSelected;
+
+    protected override void OnInitialized()
+    {
+        _group = Group;
+        if (_group is not null)
+        {
+            _group.Changed += OnGroupChanged;
+            _group.Register(this);
+        }
+    }
+
+    private void OnGroupChanged() => _ = InvokeAsync(StateHasChanged);
+
+    /// <summary>Selects this item and moves focus to it (arrow-key navigation).</summary>
+    internal async Task ActivateAsync()
+    {
+        await SelectAsync();
+        await _element.FocusAsync();
+    }
 
     private async Task SelectAsync()
     {
-        if (Disabled || Group is null)
+        if (!IsEnabled || Group is null)
         {
             return;
         }
@@ -35,7 +65,40 @@
         await Group.SelectAsync(Value);
     }
 
+    private async Task HandleKeyDownAsync(KeyboardEventArgs args)
+    {
+        if (Group is null || !IsEnabled)
+        {
+            return;
+        }
+
+        switch (args.Key)
+        {
+            case "ArrowRight" or "ArrowDown":
+                await Group.MoveAsync(this, 1);
+                break;
+            case "ArrowLeft" or "ArrowUp":
+                await Group.MoveAsync(this, -1);
+                break;
+            case "Home":
+                await Group.MoveToEdgeAsync(last: false);
+                break;
+            case "End":
+                await Group.MoveToEdgeAsync(last: true);
+                break;
+        }
+    }
+
+    public void Dispose()
+    {
+        if (_group is not null)
+        {
+            _group.Changed -= OnGroupChanged;
+            _group.Unregister(this);
+        }
+
+        GC.SuppressFinalize(this);
+    }
+
     private string? Classes => MergeClass("cn-radio-group-item group/radio-group-item peer relative aspect-square shrink-0 border outline-none after:absolute after:-inset-x-3 after:-inset-y-2 disabled:cursor-not-allowed disabled:opacity-50");
 }
-
-

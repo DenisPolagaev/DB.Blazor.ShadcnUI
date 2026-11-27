@@ -1,0 +1,30 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnComponent
+
+@if (Href is not null)
+{
+    <a href="@Href" data-slot="marker" data-variant="@Variant.ToDataValue()" class="@Classes" style="@Style"
+       @attributes="AdditionalAttributes">
+        @ChildContent
+    </a>
+}
+else
+{
+    <div data-slot="marker" data-variant="@Variant.ToDataValue()" class="@Classes" style="@Style"
+         @attributes="AdditionalAttributes">
+        @ChildContent
+    </div>
+}
+
+@code {
+    /// <summary><c>default</c>, <c>separator</c> or <c>border</c>.</summary>
+    [Parameter] public MarkerVariant Variant { get; set; } = MarkerVariant.Default;
+
+    /// <summary>When set the marker renders as a link (shadcn's <c>asChild</c>).</summary>
+    [Parameter] public string? Href { get; set; }
+
+    /// <summary>The marker icon and content.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private string? Classes => MergeClass(MarkerVariants.Get(Variant));
+}

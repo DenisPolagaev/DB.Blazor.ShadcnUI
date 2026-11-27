@@ -20,6 +20,20 @@ markup and semantic `cn-*` class names are copied from the preset's Registry sou
   but this port ships `nova` only.
 * Behaviour, parameters and `data-slot`/`data-state`/`data-variant` markup are unchanged from the
   earlier `new-york-v4` port; the migration is a class-name and stylesheet change.
+* The scoped preflight (`styles/dp-shadcn.css`) also zeroes UA margins on block text that components
+  render as real paragraphs (`ItemDescription`, `FieldDescription`, `DialogDescription`,
+  `SheetDescription`, …). Upstream depends on Tailwind preflight for this; without it every
+  description silently gained `1em` above and below and the form spacing drifted.
+* Token order matters where one component renders two tokens. `FieldLabel` renders `cn-label` plus
+  `cn-field-label`; upstream's class merge drops `leading-none` in favour of `leading-snug`, so
+  `.cn-label` is emitted before `.cn-field-label` in `styles/style-nova.css`. Source order is the
+  CSS-selector equivalent of that merge; do not move the Label block below Field.
+* The style preset is not the only stylesheet the class lists need. `shadcn/ui` also ships the
+  shared `scroll-fade-*` and `shimmer-*` utilities (`packages/shadcn/src/tailwind.css`); the AI
+  elements (`Attachment`, `Marker`, `Trace`, `MessageScroller`) and their `@apply` rules use them.
+  The port vendors that slice verbatim as `styles/shadcn-utilities.css` (imported by
+  `styles/dp-shadcn.css`), so the shimmer and the scroll fades behave exactly like upstream.
+  `tailwindcss` 4.3 provides `scrollbar-thin`/`scrollbar-none`/`scrollbar-gutter-stable` itself.
 
 
 ## Animations
@@ -30,7 +44,7 @@ caret blink. `animate-spin` and `animate-pulse` come from Tailwind. There are no
 animation utilities in the port, so `duration-*`, `ease-*`, `delay-*` and the fill-mode utilities
 behave exactly as in the shadcn/ui source.
 
-Two behaviours are added on top of the preset so its animation classes actually run:
+Three behaviours are added on top of the preset so its animation classes actually run:
 
 * **Two-phase closing.** A panel stays mounted with `data-state="closed"` for one animation
   window, then is removed - Radix's Presence. Without it `data-closed:animate-out` never applied:
@@ -40,7 +54,24 @@ Two behaviours are added on top of the preset so its animation classes actually 
   final), and the popup slots opt out of CSS transitions. Without that, the `duration-*` class
   (which is the tw-animate duration source) also enables the browser's default `transition-property:
   all`, so the one-shot `left/top` change glided the panel across the screen (the "menu appears on
-  the left and flies" bug in the table actions example).* **Menus animate.** `.cn-menu-translucent` carries `animate-none!` in the preset, which cancelled
+  the left and flies" bug in the table actions example). Only the *first* placement hides and
+  zeroes the panel: a later reposition (the observer's first report, scroll, resize) moves the
+  visible panel in one step instead of hiding and re-showing it, which read as the popup being
+  created twice on the first open.
+* **The exit end-state is held until the element is removed.** `tw-animate-css` defaults to
+  `animation-fill-mode: none`; React drops a closed panel in the same frame its `animate-out`
+  ends, the port one frame later (the JS -> .NET render round-trip). Without
+  `animation-fill-mode: forwards` on `[data-state="closed"]` panels the popup snapped back to
+  `opacity: 1` for that frame - a visible blink right before it disappeared.
+* **Panels are out of flow from the first render.** The port has no portal, so a popup is a child
+  of its preview/container. Some preset class lists carry `relative`, so between the render and
+  the `dp-shadcn.js` measurement the panel was a normal-flow block: it grew the container,
+  the container re-centred its content, the trigger jumped (55 px in the docs preview, plus a
+  horizontal scrollbar) and the panel was then measured against the moved trigger. Radix and
+  Base UI render every popup in a Portal, outside the app layout. The floating slots are
+  `position: fixed` from the first render now, so the app never reflows and the trigger never
+  moves.
+* **Menus animate.** `.cn-menu-translucent` carries `animate-none!` in the preset, which cancelled
   the `data-open:animate-in` / `data-closed:animate-out` classes of the dropdown, context, menubar
   and select panels. The port drops that declaration; item-aligned Select still opts out with
   `data-[align-trigger=true]:animate-none`, exactly like Radix (no animation in aligned mode).
@@ -48,7 +79,10 @@ Two behaviours are added on top of the preset so its animation classes actually 
 Animated components: Accordion (height), AlertDialog, Dialog, Sheet, Drawer (overlay plus a
 slide-in/out content the vaul port has to animate itself), Popover, Tooltip, HoverCard,
 DropdownMenu, ContextMenu, Menubar (fields), Select (popper mode), CommandDialog, Sonner toasts
-(enter and exit), InputOTP caret, Spinner and Skeleton.
+(enter and exit), InputOTP caret, Spinner and Skeleton, NavigationMenu (viewport zoom + the
+`data-motion` slide between items), Collapsible/Trace (height, `syncAccordion`), Carousel
+(programmatic snap scrolls), MessageScroller (button translate/scale/opacity and the scroll fade),
+Attachment/Marker/Trace shimmer.
 
 ## Markup
 
@@ -148,30 +182,76 @@ chevrons, pagination arrows).
 | Menubar | one menu open at a time; moving across triggers switches it | yes, plus ArrowLeft/ArrowRight between triggers |
 | Hover triggers | tooltip/hover card open from the real control | yes, JS binds pointer/focus on the child because the trigger wrapper is `display: contents` |
 | Select listbox | Arrow/Home/End, typeahead, selected item focused on open, Escape/Tab handling | yes (the same keys plus closed-trigger typeahead; Tab is kept inside the open list like Radix) |
+| InputGroup addon click | focuses the group's input/textarea unless a nested button was clicked | yes (`dp-shadcn.js` `bindInputGroupAddon`) |
 | Select placement | `item-aligned` (default) or `popper` | both; item-aligned overlays the list on the trigger so the checked item lines up with it |
 | Command filtering | cmdk filters items by value/keywords as you type, hides empty groups and shows `CommandEmpty` | same, client-side in `dp-shadcn.js` (`data-value`/`data-keywords`, falling back to the item text) |
 | Command keyboard | Arrow/Home/End/PageUp/PageDown, Enter chooses | same; `Loop` wraps the selection |
 | CommandDialog hotkey | not part of cmdk: the docs example binds a key itself | open it from your own key handler with `@bind-Open`; the component registers no global listener |
 | Tabs keyboard navigation | Arrow/Home/End, roving tabindex | yes, including skipping disabled tabs, wrap-around |
+| RadioGroup keyboard | Arrow/Home/End selects and moves focus; roving tabindex | yes, skipping disabled items, wrap-around |
+| Combobox filtering | type-to-filter, Arrow/Home/End, Enter selects, Escape closes | yes; case-insensitive substring filter. ArrowDown/ArrowUp open the popup and highlight the first item |
+| Combobox input text | cleared when the popup opens (the list is never pre-filtered by a selection); the selected label is shown while closed | same; the filter snapshot is kept while the popup plays its exit animation so the list does not re-expand under the pointer |
+| Combobox focus after close | the popup returns focus to the input without reopening the list | same: `OpenFromFocusAsync` ignores the focus the close itself produces (otherwise the panel remounted in the frame it was unmounted, a visible flicker) |
 | Accordion | single/multiple + `collapsible` | `AccordionType.Single`/`.Multiple` + `Collapsible` |
 | Accordion animation | measures the content, animates `height` | same: `syncAccordion` measures `scrollHeight` into `--radix-accordion-content-height`, the CSS transitions `height` |
 | Tooltip delay | provider `delayDuration` | `TooltipProvider DelayDuration` (0 by default, as in shadcn v4) |
 | Tooltip stays open while hovered | yes | no — it closes when the pointer leaves the trigger (non-interactive tooltips only) |
 | Submenu opens on hover | yes | yes with a 150 ms grace period, plus click |
 | `aria-expanded` on the trigger | on the trigger element | on the renderless wrapper (see README) |
-| Exit animations | yes | yes — closing is two-phase: the panel stays mounted with `data-state="closed"` for 150–300 ms so `animate-out` plays, then is removed |
+| Exit animations | yes | yes — closing is two-phase: the panel stays mounted with `data-state="closed"` for the class list's duration (100 ms), then is removed |
+
+## Components that upstream builds on third-party libraries
+
+These families are ported without the library; the markup/classes still come from the registry
+source, the behaviour is reimplemented in C# (and, where the browser must be driven imperatively,
+in a dedicated ES module next to `dp-shadcn.js`).
+
+| Family | Upstream dependency | Port |
+| --- | --- | --- |
+| `Calendar`, `DatePicker` | `react-day-picker` | `DateOnly` grid: single/multiple/range, range swap/restart, hover preview, caption label/dropdown, ISO week numbers, `DisabledDays`, `FromDate`/`ToDate`, keyboard grid (arrows, Home/End, PageUp/PageDown, Shift+arrow). `DatePicker` is composed in the docs from `Popover` + `Calendar`, as upstream documents it |
+| `Carousel` | `embla-carousel` | CSS scroll-snap + `dp-carousel.js` (prev/next/scrollTo, `Align`, `SlidesToScroll`, active snap, `canScroll*`, RTL) |
+| `Resizable` | `react-resizable-panels` | `flex-grow` panels + `dp-resizable.js` (pointer capture, min/max, collapsible, double-click reset, keyboard ±1 %/±10 %) |
+| `Chart` | `recharts` | own SVG engine: band scale, nice ticks, grouped/stacked bars, line/area, pie/donut, hover bands, cursor, tooltip/legend with the `chart.tsx` markup; `ChartConfig` → `--color-*` for light and `.dark` |
+| `DataTable` | `@tanstack/react-table` | generic `DataTable<TItem>` over the `Table` primitives: sorting, global filter, pagination, row selection (tri-state), column visibility |
+| `MessageScroller` | `@shadcn/react/message-scroller` | C# + `dp-message-scroller.js` (open at end/anchor, autoscroll only while at the bottom, release on scroll-up, `data-active` button, `data-autoscrolling`/`data-pending-scroll`) |
+| `Questionnaire` | `@shadcn/react/questionnaire` | C# form state machine: item registry, current/first/last, answered/skipped/invalid, radio/checkbox choices, freeform input, shortcuts, validation, progress, `Submitted` answers |
+| `Typography` | — (classes only) | `TypographyVariants` with the verbatim class strings; no components, exactly like upstream |
+| `Direction` | `radix-ui` | `DirectionProvider`: cascading `ShadcnDirection` + `dir` on a `display: contents` wrapper |
+
+`dp-carousel.js`, `dp-resizable.js` and `dp-message-scroller.js` are separate modules imported by
+their own components; `dp-shadcn.js` remains the single overlay/keyboard module and also carries
+`syncNavigationMenu` (viewport sizing + indicator placement).
 
 ## Known gaps (next iterations)
 
-* Not ported: `Combobox`, `Calendar`, `DatePicker`, `Carousel`, `Resizable`, `NavigationMenu`,
-  `Sidebar`, `DataTable`, `Charts`, `Typography` and the AI elements (`Attachment`, `Bubble`,
-  `Message`, `MessageScroller`, `Marker`, `Trace`, `Questionnaire`), plus `use-mobile`.
+* Not ported: `CodeBlock` (needs a syntax highlighter of its own).
+* `Carousel` `Loop` wraps across the ends with one scroll instead of embla's cloned, seamless wrap;
+  embla options without a native equivalent (`dragFree`, `duration`, `skipSnaps`, `containScroll`)
+  and its plugin system (autoplay, wheel gestures) are not ported. The viewport keeps the upstream
+  `overflow-hidden`, so arrows/keys are the interaction surface.
+* `Calendar` does not port DayPicker's `modifiers`/`components` pipeline: `DisabledDays` covers the
+  booked-dates example, but runtime `DayButton`/`Chevron` swaps and custom `formatters` have no
+  compiled-tree equivalent. Exotic calendars (Persian/Hijri) are out of scope; non-Gregorian
+  cultures only change the displayed names.
+* `Chart` replaces Recharts: `ResponsiveContainer` becomes a fixed viewBox that the container sizes
+  (`Width` tunes the ratio), tooltips are HTML inside the container instead of an SVG overlay, and
+  the `.recharts-*` selector utilities are kept inert for class-list fidelity. The `Sector`/legend
+  internals are the port's own (`data-slot="chart-*"` markers).
+* `Questionnaire` replaces the SSR-only `items` prop with declarative children; answers are exposed
+  through `QuestionnaireAnswers` instead of `FormData`, and arrow-key roving focus between the
+  actions is not ported (no element focus API without JS).
+* `MessageScroller` does not port the primitive's tail spacer, prepend preservation, queued
+  `scrollToMessage` and visibility store; the observable autoscroll/anchor/button contract is
+  covered.
+* `DataTable` has no column filters, faceted filters, multi-column sort, grouping/expansion,
+  pinning, drag reorder or server-side paging.
 * `DropdownMenuItem` is a `<div role="menuitem" tabindex="-1">` with Enter/Space handled in C#;
   Radix also implements typeahead (typing to jump to an item).
-* `RadioGroup` does not implement roving focus with arrow keys yet (all items are tabbable).
 * `Slider` is single-value: the original supports an array of values (multiple thumbs).
 * `InputOTP` filters with the per-character `Pattern` regex; the original `input-otp` package also
   implements selection/replace behaviour inside a slot.
+* `Combobox` filters items with a case-insensitive substring; a group label/separator stays visible
+  when every item in that group is filtered out (Base UI hides the whole group).
 * Tooltips do not follow the pointer and do not stay open when the content is hovered.
 
 ## Automated parity check
@@ -188,7 +268,12 @@ chevrons, pagination arrows).
 The utility classes themselves are no longer compared: they moved into `styles/style-nova.css`, so
 the port's C# only carries the semantic class and the layout utilities the preset source names.
 
-Last run: 46 components, 0 missing tokens, 0 unknown tokens.
+`scripts/check-examples.mjs <dir with the upstream *-example.tsx>` compares the documentation
+examples: for every component it lists the upstream `<Example title="…">` entries and the page's
+`.docs-example-title` headings, so a missing demo (or a renamed one) shows up as
+`missing N -> Title | Title`. The current state is 352 upstream examples, 0 missing.
+
+Last run: 64 components, 0 missing tokens, 0 unknown tokens.
 
 
 

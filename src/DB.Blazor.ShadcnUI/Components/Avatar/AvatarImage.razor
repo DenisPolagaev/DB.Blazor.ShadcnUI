@@ -2,8 +2,22 @@
 
 @inherits ShadcnComponent
 
-<img data-slot="avatar-image" src="@Src" alt="@Alt" class="@Classes" style="@Style"
-     @onload="HandleLoad" @onerror="HandleError" @attributes="AdditionalAttributes" />
+@if (Src is not null && !_failed)
+{
+    @if (_loaded)
+    {
+        <img data-slot="avatar-image" src="@Src" alt="@Alt" class="@Classes" style="@Style"
+             @onload="HandleLoad" @onerror="HandleError" @attributes="AdditionalAttributes" />
+    }
+    else
+    {
+        @* The loader stays outside the layout so the fallback is the only visible child while the
+           image is in flight; Radix mounts Image and Fallback mutually exclusively. *@
+        <img src="@Src" alt="" aria-hidden="true"
+             style="position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none"
+             @onload="HandleLoad" @onerror="HandleError" />
+    }
+}
 
 @code {
     [CascadingParameter] private Avatar? Owner { get; set; }
@@ -12,11 +26,35 @@
 
     [Parameter] public string? Alt { get; set; }
 
+    private bool _loaded;
     private bool _failed;
+    private string? _src;
 
-    private string? Classes => Cx("cn-avatar-image aspect-square size-full object-cover", _failed ? "hidden" : null, Class);
+    private string? Classes => MergeClass("cn-avatar-image aspect-square size-full object-cover");
 
-    private void HandleLoad() => Owner?.NotifyImageLoaded();
+    protected override void OnParametersSet()
+    {
+        if (string.Equals(_src, Src, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        _src = Src;
+        _loaded = false;
+        _failed = false;
+        Owner?.NotifyImageReset();
+    }
+
+    private void HandleLoad()
+    {
+        if (_loaded)
+        {
+            return;
+        }
+
+        _loaded = true;
+        Owner?.NotifyImageLoaded();
+    }
 
     private void HandleError()
     {
@@ -24,5 +62,3 @@
         Owner?.NotifyImageFailed();
     }
 }
-
-

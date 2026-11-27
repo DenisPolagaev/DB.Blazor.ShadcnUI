@@ -620,6 +620,19 @@
     @apply gap-2.5 text-sm;
   }
 
+  /* MARK: Label
+     Emitted before Field on purpose: FieldLabel renders both `cn-label` and `cn-field-label`,
+     and upstream's class merge lets the later `leading-snug` win over `leading-none`. With
+     selectors instead of merged utilities, source order is the only equivalent, so Label must
+     come first. */
+  .cn-label {
+    @apply gap-2 text-sm leading-none font-medium group-data-[disabled=true]:opacity-50 peer-disabled:opacity-50;
+  }
+
+  .cn-label-aria {
+    @apply peer-data-disabled:opacity-50;
+  }
+
   /* MARK: Field */
   .cn-field-set {
     @apply gap-4 has-[>[data-slot=checkbox-group]]:gap-3 has-[>[data-slot=radio-group]]:gap-3;
@@ -788,15 +801,6 @@
 
   .cn-kbd-group {
     @apply gap-1;
-  }
-
-  /* MARK: Label */
-  .cn-label {
-    @apply gap-2 text-sm leading-none font-medium group-data-[disabled=true]:opacity-50 peer-disabled:opacity-50;
-  }
-
-  .cn-label-aria {
-    @apply peer-data-disabled:opacity-50;
   }
 
   /* MARK: Menubar */

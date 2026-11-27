@@ -2,10 +2,17 @@
 
 @inherits ShadcnComponent
 
-<button type="button" role="checkbox" data-slot="checkbox" data-state="@(Checked ? "checked" : "unchecked")"
-        aria-checked="@(Checked ? "true" : "false")" disabled="@Disabled" class="@Classes" style="@Style"
+<button type="button" role="checkbox" data-slot="checkbox"
+        data-state="@(Indeterminate ? "indeterminate" : Checked ? "checked" : "unchecked")"
+        aria-checked="@(Indeterminate ? "mixed" : Checked ? "true" : "false")" disabled="@Disabled" class="@Classes" style="@Style"
         @onclick="ToggleAsync" @attributes="AdditionalAttributes">
-    @if (Checked)
+    @if (Indeterminate)
+    {
+        <span data-slot="checkbox-indicator" class="cn-checkbox-indicator grid place-content-center text-current transition-none">
+            <MinusIcon />
+        </span>
+    }
+    else if (Checked)
     {
         <span data-slot="checkbox-indicator" class="cn-checkbox-indicator grid place-content-center text-current transition-none">
             <CheckIcon />
@@ -23,6 +30,15 @@
     /// <summary>Expression for validation messages inside an <c>EditForm</c>.</summary>
     [Parameter] public System.Linq.Expressions.Expression<Func<bool>>? CheckedExpression { get; set; }
 
+    /// <summary>
+    /// The mixed state (Radix <c>checked="indeterminate"</c>): renders the dash indicator and
+    /// <c>aria-checked="mixed"</c>. Clicking clears it and checks the box, like Radix.
+    /// </summary>
+    [Parameter] public bool Indeterminate { get; set; }
+
+    /// <summary>Raised when a click clears <see cref="Indeterminate"/>.</summary>
+    [Parameter] public EventCallback<bool> IndeterminateChanged { get; set; }
+
     /// <summary>Disables the checkbox.</summary>
     [Parameter] public bool Disabled { get; set; }
 
@@ -31,6 +47,12 @@
         if (Disabled)
         {
             return;
+        }
+
+        if (Indeterminate)
+        {
+            Indeterminate = false;
+            await IndeterminateChanged.InvokeAsync(false);
         }
 
         Checked = !Checked;

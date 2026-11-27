@@ -3,9 +3,10 @@ using Microsoft.JSInterop;
 namespace DB.Blazor.ShadcnUI;
 
 /// <summary>
-/// The library's single JS entry point. Overlays, floating panels and focus management are the
-/// only behaviours a Blazor component cannot express, and they all live in
-/// <c>wwwroot/dp-shadcn.js</c> (one ES module, no global namespace, no third-party runtime).
+/// The overlay/keyboard JS entry point. Modal behaviour, floating placement and menu keys live in
+/// <c>wwwroot/dp-shadcn.js</c> (one ES module, no global namespace, no third-party runtime); the
+/// pointer/scroll engines of the carousel, resizable panels and message scroller are their own
+/// modules (<c>dp-carousel.js</c>, <c>dp-resizable.js</c>, <c>dp-message-scroller.js</c>).
 /// </summary>
 internal static class ShadcnJs
 {

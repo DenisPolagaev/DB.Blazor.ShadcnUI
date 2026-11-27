@@ -25,62 +25,277 @@
             </DB.Blazor.ShadcnUI.Components.Command>
         </Preview>
         <Examples>
-            <h3 class="docs-example-title">Dialog</h3>
+            <h3 class="docs-example-title">Inline</h3>
             <div class="docs-preview"><div class="docs-preview-body">
-                <Button Variant="ButtonVariant.Outline" @onclick="() => _commandOpen = true">Open Menu</Button>
-                <CommandDialog @bind-Open="_commandOpen">
-                    <CommandInput Placeholder="Type a command or search..." />
-                    <CommandList>
-                        <CommandEmpty>No results found.</CommandEmpty>
-                        <CommandGroup Heading="Suggestions">
-                            <CommandItem Value="calendar">Calendar</CommandItem>
-                            <CommandItem Value="emoji">Search Emoji</CommandItem>
-                            <CommandItem Value="calculator">Calculator</CommandItem>
-                        </CommandGroup>
-                        <CommandSeparator />
-                        <CommandGroup Heading="Settings">
-                            <CommandItem Value="profile">Profile</CommandItem>
-                            <CommandItem Value="billing">Billing</CommandItem>
-                            <CommandItem Value="settings">Settings</CommandItem>
-                        </CommandGroup>
-                    </CommandList>
-                </CommandDialog>
+                <Card Class="w-full p-0">
+                    <CardContent Class="p-0">
+                        <DB.Blazor.ShadcnUI.Components.Command>
+                            <CommandInput Placeholder="Type a command or search..." />
+                            <CommandList>
+                                <CommandEmpty>No results found.</CommandEmpty>
+                                <CommandGroup Heading="Suggestions">
+                                    <CommandItem>
+                                        <LucideIcon Name="Calendar" Class="size-4" />
+                                        <span>Calendar</span>
+                                    </CommandItem>
+                                    <CommandItem>
+                                        <LucideIcon Name="Smile" Class="size-4" />
+                                        <span>Search Emoji</span>
+                                    </CommandItem>
+                                    <CommandItem>
+                                        <LucideIcon Name="Calculator" Class="size-4" />
+                                        <span>Calculator</span>
+                                    </CommandItem>
+                                </CommandGroup>
+                                <CommandSeparator />
+                                <CommandGroup Heading="Settings">
+                                    <CommandItem>
+                                        <LucideIcon Name="User" Class="size-4" />
+                                        <span>Profile</span>
+                                        <CommandShortcut>⌘P</CommandShortcut>
+                                    </CommandItem>
+                                    <CommandItem>
+                                        <LucideIcon Name="CreditCard" Class="size-4" />
+                                        <span>Billing</span>
+                                        <CommandShortcut>⌘B</CommandShortcut>
+                                    </CommandItem>
+                                    <CommandItem>
+                                        <LucideIcon Name="Settings" Class="size-4" />
+                                        <span>Settings</span>
+                                        <CommandShortcut>⌘S</CommandShortcut>
+                                    </CommandItem>
+                                </CommandGroup>
+                            </CommandList>
+                        </DB.Blazor.ShadcnUI.Components.Command>
+                    </CardContent>
+                </Card>
             </div></div>
 
-            <h3 class="docs-example-title">Shortcuts</h3>
+            <h3 class="docs-example-title">Basic</h3>
             <div class="docs-preview"><div class="docs-preview-body">
-                <DB.Blazor.ShadcnUI.Components.Command Class="max-w-sm rounded-lg border shadow-md">
-                    <CommandInput Placeholder="Type a command or search..." />
-                    <CommandList>
-                        <CommandEmpty>No results found.</CommandEmpty>
-                        <CommandGroup Heading="Suggestions">
-                            <CommandItem Value="calendar">Calendar<CommandShortcut>⌘C</CommandShortcut></CommandItem>
-                            <CommandItem Value="emoji">Search Emoji<CommandShortcut>⌘E</CommandShortcut></CommandItem>
-                            <CommandItem Value="calculator">Calculator<CommandShortcut>⌘K</CommandShortcut></CommandItem>
-                        </CommandGroup>
-                        <CommandSeparator />
-                        <CommandGroup Heading="Settings">
-                            <CommandItem Value="profile">Profile<CommandShortcut>⌘P</CommandShortcut></CommandItem>
-                            <CommandItem Value="billing">Billing<CommandShortcut>⌘B</CommandShortcut></CommandItem>
-                        </CommandGroup>
-                    </CommandList>
-                </DB.Blazor.ShadcnUI.Components.Command>
+                <div class="flex flex-col gap-4">
+                    <Button Variant="ButtonVariant.Outline" Class="w-fit" @onclick="() => _commandOpen = true">Open Menu</Button>
+                    <CommandDialog @bind-Open="_commandOpen">
+                        <CommandInput Placeholder="Type a command or search..." />
+                        <CommandList>
+                            <CommandEmpty>No results found.</CommandEmpty>
+                            <CommandGroup Heading="Suggestions">
+                                <CommandItem>Calendar</CommandItem>
+                                <CommandItem>Search Emoji</CommandItem>
+                                <CommandItem>Calculator</CommandItem>
+                            </CommandGroup>
+                        </CommandList>
+                    </CommandDialog>
+                </div>
             </div></div>
 
-            <h3 class="docs-example-title">Scrollable</h3>
+            <h3 class="docs-example-title">With Shortcuts</h3>
             <div class="docs-preview"><div class="docs-preview-body">
-                <DB.Blazor.ShadcnUI.Components.Command Class="max-w-sm rounded-lg border shadow-md">
-                    <CommandInput Placeholder="Type a command or search..." />
-                    <CommandList>
-                        <CommandEmpty>No results found.</CommandEmpty>
-                        <CommandGroup Heading="Timezones">
-                            @foreach (var zone in new[] { "EST", "CST", "MST", "PST", "AKST", "HST", "GMT", "CET", "EET", "IST", "JST", "AEST" })
-                            {
-                                <CommandItem Value="@zone">@zone</CommandItem>
-                            }
-                        </CommandGroup>
-                    </CommandList>
-                </DB.Blazor.ShadcnUI.Components.Command>
+                <div class="flex flex-col gap-4">
+                    <Button Variant="ButtonVariant.Outline" Class="w-fit" @onclick="() => _commandShortcutsOpen = true">Open Menu</Button>
+                    <CommandDialog @bind-Open="_commandShortcutsOpen">
+                        <CommandInput Placeholder="Type a command or search..." />
+                        <CommandList>
+                            <CommandEmpty>No results found.</CommandEmpty>
+                            <CommandGroup Heading="Settings">
+                                <CommandItem>
+                                    <LucideIcon Name="User" Class="size-4" />
+                                    <span>Profile</span>
+                                    <CommandShortcut>⌘P</CommandShortcut>
+                                </CommandItem>
+                                <CommandItem>
+                                    <LucideIcon Name="CreditCard" Class="size-4" />
+                                    <span>Billing</span>
+                                    <CommandShortcut>⌘B</CommandShortcut>
+                                </CommandItem>
+                                <CommandItem>
+                                    <LucideIcon Name="Settings" Class="size-4" />
+                                    <span>Settings</span>
+                                    <CommandShortcut>⌘S</CommandShortcut>
+                                </CommandItem>
+                            </CommandGroup>
+                        </CommandList>
+                    </CommandDialog>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">With Groups</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div class="flex flex-col gap-4">
+                    <Button Variant="ButtonVariant.Outline" Class="w-fit" @onclick="() => _commandGroupsOpen = true">Open Menu</Button>
+                    <CommandDialog @bind-Open="_commandGroupsOpen">
+                        <CommandInput Placeholder="Type a command or search..." />
+                        <CommandList>
+                            <CommandEmpty>No results found.</CommandEmpty>
+                            <CommandGroup Heading="Suggestions">
+                                <CommandItem>
+                                    <LucideIcon Name="Calendar" Class="size-4" />
+                                    <span>Calendar</span>
+                                </CommandItem>
+                                <CommandItem>
+                                    <LucideIcon Name="Smile" Class="size-4" />
+                                    <span>Search Emoji</span>
+                                </CommandItem>
+                                <CommandItem>
+                                    <LucideIcon Name="Calculator" Class="size-4" />
+                                    <span>Calculator</span>
+                                </CommandItem>
+                            </CommandGroup>
+                            <CommandSeparator />
+                            <CommandGroup Heading="Settings">
+                                <CommandItem>
+                                    <LucideIcon Name="User" Class="size-4" />
+                                    <span>Profile</span>
+                                    <CommandShortcut>⌘P</CommandShortcut>
+                                </CommandItem>
+                                <CommandItem>
+                                    <LucideIcon Name="CreditCard" Class="size-4" />
+                                    <span>Billing</span>
+                                    <CommandShortcut>⌘B</CommandShortcut>
+                                </CommandItem>
+                                <CommandItem>
+                                    <LucideIcon Name="Settings" Class="size-4" />
+                                    <span>Settings</span>
+                                    <CommandShortcut>⌘S</CommandShortcut>
+                                </CommandItem>
+                            </CommandGroup>
+                        </CommandList>
+                    </CommandDialog>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">Many Groups & Items</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div class="flex flex-col gap-4">
+                    <Button Variant="ButtonVariant.Outline" Class="w-fit" @onclick="() => _commandManyOpen = true">Open Menu</Button>
+                    <CommandDialog @bind-Open="_commandManyOpen">
+                        <CommandInput Placeholder="Type a command or search..." />
+                        <CommandList>
+                            <CommandEmpty>No results found.</CommandEmpty>
+                            <CommandGroup Heading="Navigation">
+                                <CommandItem>
+                                    <LucideIcon Name="Home" Class="size-4" />
+                                    <span>Home</span>
+                                    <CommandShortcut>⌘H</CommandShortcut>
+                                </CommandItem>
+                                <CommandItem>
+                                    <LucideIcon Name="Inbox" Class="size-4" />
+                                    <span>Inbox</span>
+                                    <CommandShortcut>⌘I</CommandShortcut>
+                                </CommandItem>
+                                <CommandItem>
+                                    <LucideIcon Name="FileText" Class="size-4" />
+                                    <span>Documents</span>
+                                    <CommandShortcut>⌘D</CommandShortcut>
+                                </CommandItem>
+                                <CommandItem>
+                                    <LucideIcon Name="Folder" Class="size-4" />
+                                    <span>Folders</span>
+                                    <CommandShortcut>⌘F</CommandShortcut>
+                                </CommandItem>
+                            </CommandGroup>
+                            <CommandSeparator />
+                            <CommandGroup Heading="Actions">
+                                <CommandItem>
+                                    <LucideIcon Name="Plus" Class="size-4" />
+                                    <span>New File</span>
+                                    <CommandShortcut>⌘N</CommandShortcut>
+                                </CommandItem>
+                                <CommandItem>
+                                    <LucideIcon Name="FolderPlus" Class="size-4" />
+                                    <span>New Folder</span>
+                                    <CommandShortcut>⇧⌘N</CommandShortcut>
+                                </CommandItem>
+                                <CommandItem>
+                                    <LucideIcon Name="Copy" Class="size-4" />
+                                    <span>Copy</span>
+                                    <CommandShortcut>⌘C</CommandShortcut>
+                                </CommandItem>
+                                <CommandItem>
+                                    <LucideIcon Name="Scissors" Class="size-4" />
+                                    <span>Cut</span>
+                                    <CommandShortcut>⌘X</CommandShortcut>
+                                </CommandItem>
+                                <CommandItem>
+                                    <LucideIcon Name="ClipboardPaste" Class="size-4" />
+                                    <span>Paste</span>
+                                    <CommandShortcut>⌘V</CommandShortcut>
+                                </CommandItem>
+                                <CommandItem>
+                                    <LucideIcon Name="Trash" Class="size-4" />
+                                    <span>Delete</span>
+                                    <CommandShortcut>⌫</CommandShortcut>
+                                </CommandItem>
+                            </CommandGroup>
+                            <CommandSeparator />
+                            <CommandGroup Heading="View">
+                                <CommandItem>
+                                    <LucideIcon Name="LayoutGrid" Class="size-4" />
+                                    <span>Grid View</span>
+                                </CommandItem>
+                                <CommandItem>
+                                    <LucideIcon Name="List" Class="size-4" />
+                                    <span>List View</span>
+                                </CommandItem>
+                                <CommandItem>
+                                    <LucideIcon Name="ZoomIn" Class="size-4" />
+                                    <span>Zoom In</span>
+                                    <CommandShortcut>⌘+</CommandShortcut>
+                                </CommandItem>
+                                <CommandItem>
+                                    <LucideIcon Name="ZoomOut" Class="size-4" />
+                                    <span>Zoom Out</span>
+                                    <CommandShortcut>⌘-</CommandShortcut>
+                                </CommandItem>
+                            </CommandGroup>
+                            <CommandSeparator />
+                            <CommandGroup Heading="Account">
+                                <CommandItem>
+                                    <LucideIcon Name="User" Class="size-4" />
+                                    <span>Profile</span>
+                                    <CommandShortcut>⌘P</CommandShortcut>
+                                </CommandItem>
+                                <CommandItem>
+                                    <LucideIcon Name="CreditCard" Class="size-4" />
+                                    <span>Billing</span>
+                                    <CommandShortcut>⌘B</CommandShortcut>
+                                </CommandItem>
+                                <CommandItem>
+                                    <LucideIcon Name="Settings" Class="size-4" />
+                                    <span>Settings</span>
+                                    <CommandShortcut>⌘S</CommandShortcut>
+                                </CommandItem>
+                                <CommandItem>
+                                    <LucideIcon Name="Bell" Class="size-4" />
+                                    <span>Notifications</span>
+                                </CommandItem>
+                                <CommandItem>
+                                    <LucideIcon Name="HelpCircle" Class="size-4" />
+                                    <span>Help & Support</span>
+                                </CommandItem>
+                            </CommandGroup>
+                            <CommandSeparator />
+                            <CommandGroup Heading="Tools">
+                                <CommandItem>
+                                    <LucideIcon Name="Calculator" Class="size-4" />
+                                    <span>Calculator</span>
+                                </CommandItem>
+                                <CommandItem>
+                                    <LucideIcon Name="Calendar" Class="size-4" />
+                                    <span>Calendar</span>
+                                </CommandItem>
+                                <CommandItem>
+                                    <LucideIcon Name="Image" Class="size-4" />
+                                    <span>Image Editor</span>
+                                </CommandItem>
+                                <CommandItem>
+                                    <LucideIcon Name="Code" Class="size-4" />
+                                    <span>Code Editor</span>
+                                </CommandItem>
+                            </CommandGroup>
+                        </CommandList>
+                    </CommandDialog>
+                </div>
             </div></div>
         </Examples>
     </DocPage>
@@ -114,81 +329,488 @@ else if (Slug == "context-menu")
             </ContextMenu>
         </Preview>
         <Examples>
-            <h3 class="docs-example-title">Checkboxes</h3>
+            <h3 class="docs-example-title">Basic</h3>
             <div class="docs-preview"><div class="docs-preview-body">
-                <ContextMenu>
-                    <ContextMenuTrigger>
-                        <div class="flex h-[150px] w-[300px] items-center justify-center rounded-md border border-dashed text-sm">
-                            Right click here
-                        </div>
-                    </ContextMenuTrigger>
-                    <ContextMenuContent Class="w-52">
-                        <ContextMenuGroup>
-                            <ContextMenuLabel>Appearance</ContextMenuLabel>
-                            <ContextMenuCheckboxItem @bind-Checked="_contextShowBookmarks">
-                                Show Bookmarks
-                            </ContextMenuCheckboxItem>
-                            <ContextMenuCheckboxItem @bind-Checked="_contextShowFullUrls">
-                                Show Full URLs
-                            </ContextMenuCheckboxItem>
-                        </ContextMenuGroup>
-                    </ContextMenuContent>
-                </ContextMenu>
+                <div class="w-full">
+                    <ContextMenu>
+                        <ContextMenuTrigger>
+                            <div class="flex aspect-[2/0.5] w-full items-center justify-center rounded-lg border text-sm">
+                                Right click here
+                            </div>
+                        </ContextMenuTrigger>
+                        <ContextMenuContent>
+                            <ContextMenuGroup>
+                                <ContextMenuItem>Back</ContextMenuItem>
+                                <ContextMenuItem Disabled="true">Forward</ContextMenuItem>
+                                <ContextMenuItem>Reload</ContextMenuItem>
+                            </ContextMenuGroup>
+                        </ContextMenuContent>
+                    </ContextMenu>
+                </div>
             </div></div>
 
-            <h3 class="docs-example-title">Radio group</h3>
+            <h3 class="docs-example-title">With Sides</h3>
             <div class="docs-preview"><div class="docs-preview-body">
-                <ContextMenu>
-                    <ContextMenuTrigger>
-                        <div class="flex h-[150px] w-[300px] items-center justify-center rounded-md border border-dashed text-sm">
-                            Right click here
-                        </div>
-                    </ContextMenuTrigger>
-                    <ContextMenuContent Class="w-52">
-                        <ContextMenuGroup>
-                            <ContextMenuLabel>People</ContextMenuLabel>
-                            <ContextMenuRadioGroup @bind-Value="_contextPerson">
-                                <ContextMenuRadioItem Value="pedro">Pedro Duarte</ContextMenuRadioItem>
-                                <ContextMenuRadioItem Value="colm">Colm Tuite</ContextMenuRadioItem>
-                            </ContextMenuRadioGroup>
-                        </ContextMenuGroup>
-                        <ContextMenuSeparator />
-                        <ContextMenuItem Variant="DropdownMenuItemVariant.Destructive">Delete</ContextMenuItem>
-                    </ContextMenuContent>
-                </ContextMenu>
+                <div class="grid w-full grid-cols-2 gap-6">
+                    <ContextMenu>
+                        <ContextMenuTrigger>
+                            <div class="flex aspect-[2/0.5] w-full items-center justify-center rounded-lg border text-sm">
+                                Right click (top)
+                            </div>
+                        </ContextMenuTrigger>
+                        <ContextMenuContent side="top">
+                            <ContextMenuGroup>
+                                <ContextMenuItem>Back</ContextMenuItem>
+                                <ContextMenuItem>Forward</ContextMenuItem>
+                                <ContextMenuItem>Reload</ContextMenuItem>
+                            </ContextMenuGroup>
+                        </ContextMenuContent>
+                    </ContextMenu>
+                    <ContextMenu>
+                        <ContextMenuTrigger>
+                            <div class="flex aspect-[2/0.5] w-full items-center justify-center rounded-lg border text-sm">
+                                Right click (right)
+                            </div>
+                        </ContextMenuTrigger>
+                        <ContextMenuContent side="right">
+                            <ContextMenuGroup>
+                                <ContextMenuItem>Back</ContextMenuItem>
+                                <ContextMenuItem>Forward</ContextMenuItem>
+                                <ContextMenuItem>Reload</ContextMenuItem>
+                            </ContextMenuGroup>
+                        </ContextMenuContent>
+                    </ContextMenu>
+                    <ContextMenu>
+                        <ContextMenuTrigger>
+                            <div class="flex aspect-[2/0.5] w-full items-center justify-center rounded-lg border text-sm">
+                                Right click (bottom)
+                            </div>
+                        </ContextMenuTrigger>
+                        <ContextMenuContent side="bottom">
+                            <ContextMenuGroup>
+                                <ContextMenuItem>Back</ContextMenuItem>
+                                <ContextMenuItem>Forward</ContextMenuItem>
+                                <ContextMenuItem>Reload</ContextMenuItem>
+                            </ContextMenuGroup>
+                        </ContextMenuContent>
+                    </ContextMenu>
+                    <ContextMenu>
+                        <ContextMenuTrigger>
+                            <div class="flex aspect-[2/0.5] w-full items-center justify-center rounded-lg border text-sm">
+                                Right click (left)
+                            </div>
+                        </ContextMenuTrigger>
+                        <ContextMenuContent side="left">
+                            <ContextMenuGroup>
+                                <ContextMenuItem>Back</ContextMenuItem>
+                                <ContextMenuItem>Forward</ContextMenuItem>
+                                <ContextMenuItem>Reload</ContextMenuItem>
+                            </ContextMenuGroup>
+                        </ContextMenuContent>
+                    </ContextMenu>
+                </div>
             </div></div>
 
-            <h3 class="docs-example-title">Shortcuts</h3>
+            <h3 class="docs-example-title">With Icons</h3>
             <div class="docs-preview"><div class="docs-preview-body">
-                <ContextMenu>
-                    <ContextMenuTrigger>
-                        <div class="flex h-[150px] w-[300px] items-center justify-center rounded-md border border-dashed text-sm">
-                            Right click here
-                        </div>
-                    </ContextMenuTrigger>
-                    <ContextMenuContent Class="w-52">
-                        <ContextMenuItem>Back<ContextMenuShortcut>⌘[</ContextMenuShortcut></ContextMenuItem>
-                        <ContextMenuItem>Forward<ContextMenuShortcut>⌘]</ContextMenuShortcut></ContextMenuItem>
-                        <ContextMenuItem>Reload<ContextMenuShortcut>⌘R</ContextMenuShortcut></ContextMenuItem>
-                    </ContextMenuContent>
-                </ContextMenu>
+                <div class="w-full">
+                    <ContextMenu>
+                        <ContextMenuTrigger>
+                            <div class="flex aspect-[2/0.5] w-full items-center justify-center rounded-lg border text-sm">
+                                Right click here
+                            </div>
+                        </ContextMenuTrigger>
+                        <ContextMenuContent>
+                            <ContextMenuGroup>
+                                <ContextMenuItem>
+                                    <LucideIcon Name="Copy" Class="size-4" />
+                                    Copy
+                                </ContextMenuItem>
+                                <ContextMenuItem>
+                                    <LucideIcon Name="Scissors" Class="size-4" />
+                                    Cut
+                                </ContextMenuItem>
+                                <ContextMenuItem>
+                                    <LucideIcon Name="ClipboardPaste" Class="size-4" />
+                                    Paste
+                                </ContextMenuItem>
+                            </ContextMenuGroup>
+                            <ContextMenuSeparator />
+                            <ContextMenuGroup>
+                                <ContextMenuItem Variant="DropdownMenuItemVariant.Destructive">
+                                    <LucideIcon Name="Trash" Class="size-4" />
+                                    Delete
+                                </ContextMenuItem>
+                            </ContextMenuGroup>
+                        </ContextMenuContent>
+                    </ContextMenu>
+                </div>
             </div></div>
 
-            <h3 class="docs-example-title">Icons</h3>
+            <h3 class="docs-example-title">With Shortcuts</h3>
             <div class="docs-preview"><div class="docs-preview-body">
-                <ContextMenu>
-                    <ContextMenuTrigger>
-                        <div class="flex h-[150px] w-[300px] items-center justify-center rounded-md border border-dashed text-sm">
-                            Right click here
-                        </div>
-                    </ContextMenuTrigger>
-                    <ContextMenuContent Class="w-52">
-                        <ContextMenuItem><CheckIcon /> Accept</ContextMenuItem>
-                        <ContextMenuItem><XIcon /> Decline</ContextMenuItem>
-                        <ContextMenuSeparator />
-                        <ContextMenuItem Variant="DropdownMenuItemVariant.Destructive"><XIcon /> Delete</ContextMenuItem>
-                    </ContextMenuContent>
-                </ContextMenu>
+                <div class="w-full">
+                    <ContextMenu>
+                        <ContextMenuTrigger>
+                            <div class="flex aspect-[2/0.5] w-full items-center justify-center rounded-lg border text-sm">
+                                Right click here
+                            </div>
+                        </ContextMenuTrigger>
+                        <ContextMenuContent>
+                            <ContextMenuGroup>
+                                <ContextMenuItem>
+                                    Back
+                                    <ContextMenuShortcut>⌘[</ContextMenuShortcut>
+                                </ContextMenuItem>
+                                <ContextMenuItem Disabled="true">
+                                    Forward
+                                    <ContextMenuShortcut>⌘]</ContextMenuShortcut>
+                                </ContextMenuItem>
+                                <ContextMenuItem>
+                                    Reload
+                                    <ContextMenuShortcut>⌘R</ContextMenuShortcut>
+                                </ContextMenuItem>
+                            </ContextMenuGroup>
+                            <ContextMenuSeparator />
+                            <ContextMenuGroup>
+                                <ContextMenuItem>
+                                    Save
+                                    <ContextMenuShortcut>⌘S</ContextMenuShortcut>
+                                </ContextMenuItem>
+                                <ContextMenuItem>
+                                    Save As...
+                                    <ContextMenuShortcut>⇧⌘S</ContextMenuShortcut>
+                                </ContextMenuItem>
+                            </ContextMenuGroup>
+                        </ContextMenuContent>
+                    </ContextMenu>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">With Submenu</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div class="w-full">
+                    <ContextMenu>
+                        <ContextMenuTrigger>
+                            <div class="flex aspect-[2/0.5] w-full items-center justify-center rounded-lg border text-sm">
+                                Right click here
+                            </div>
+                        </ContextMenuTrigger>
+                        <ContextMenuContent>
+                            <ContextMenuGroup>
+                                <ContextMenuItem>
+                                    Copy
+                                    <ContextMenuShortcut>⌘C</ContextMenuShortcut>
+                                </ContextMenuItem>
+                                <ContextMenuItem>
+                                    Cut
+                                    <ContextMenuShortcut>⌘X</ContextMenuShortcut>
+                                </ContextMenuItem>
+                            </ContextMenuGroup>
+                            <ContextMenuSub>
+                                <ContextMenuSubTrigger>More Tools</ContextMenuSubTrigger>
+                                <ContextMenuSubContent>
+                                    <ContextMenuGroup>
+                                        <ContextMenuItem>Save Page...</ContextMenuItem>
+                                        <ContextMenuItem>Create Shortcut...</ContextMenuItem>
+                                        <ContextMenuItem>Name Window...</ContextMenuItem>
+                                    </ContextMenuGroup>
+                                    <ContextMenuSeparator />
+                                    <ContextMenuGroup>
+                                        <ContextMenuItem>Developer Tools</ContextMenuItem>
+                                    </ContextMenuGroup>
+                                    <ContextMenuSeparator />
+                                    <ContextMenuGroup>
+                                        <ContextMenuItem Variant="DropdownMenuItemVariant.Destructive">Delete</ContextMenuItem>
+                                    </ContextMenuGroup>
+                                </ContextMenuSubContent>
+                            </ContextMenuSub>
+                        </ContextMenuContent>
+                    </ContextMenu>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">With Groups, Labels & Separators</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div class="w-full">
+                    <ContextMenu>
+                        <ContextMenuTrigger>
+                            <div class="flex aspect-[2/0.5] w-full items-center justify-center rounded-lg border text-sm">
+                                Right click here
+                            </div>
+                        </ContextMenuTrigger>
+                        <ContextMenuContent>
+                            <ContextMenuGroup>
+                                <ContextMenuLabel>File</ContextMenuLabel>
+                                <ContextMenuItem>
+                                    New File
+                                    <ContextMenuShortcut>⌘N</ContextMenuShortcut>
+                                </ContextMenuItem>
+                                <ContextMenuItem>
+                                    Open File
+                                    <ContextMenuShortcut>⌘O</ContextMenuShortcut>
+                                </ContextMenuItem>
+                                <ContextMenuItem>
+                                    Save
+                                    <ContextMenuShortcut>⌘S</ContextMenuShortcut>
+                                </ContextMenuItem>
+                            </ContextMenuGroup>
+                            <ContextMenuSeparator />
+                            <ContextMenuGroup>
+                                <ContextMenuLabel>Edit</ContextMenuLabel>
+                                <ContextMenuItem>
+                                    Undo
+                                    <ContextMenuShortcut>⌘Z</ContextMenuShortcut>
+                                </ContextMenuItem>
+                                <ContextMenuItem>
+                                    Redo
+                                    <ContextMenuShortcut>⇧⌘Z</ContextMenuShortcut>
+                                </ContextMenuItem>
+                                <ContextMenuSeparator />
+                                <ContextMenuItem>
+                                    Cut
+                                    <ContextMenuShortcut>⌘X</ContextMenuShortcut>
+                                </ContextMenuItem>
+                                <ContextMenuItem>
+                                    Copy
+                                    <ContextMenuShortcut>⌘C</ContextMenuShortcut>
+                                </ContextMenuItem>
+                                <ContextMenuItem>
+                                    Paste
+                                    <ContextMenuShortcut>⌘V</ContextMenuShortcut>
+                                </ContextMenuItem>
+                            </ContextMenuGroup>
+                            <ContextMenuSeparator />
+                            <ContextMenuGroup>
+                                <ContextMenuItem Variant="DropdownMenuItemVariant.Destructive">
+                                    Delete
+                                    <ContextMenuShortcut>⌫</ContextMenuShortcut>
+                                </ContextMenuItem>
+                            </ContextMenuGroup>
+                        </ContextMenuContent>
+                    </ContextMenu>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">With Checkboxes</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div class="w-full">
+                    <ContextMenu>
+                        <ContextMenuTrigger>
+                            <div class="flex aspect-[2/0.5] w-full items-center justify-center rounded-lg border text-sm">
+                                Right click here
+                            </div>
+                        </ContextMenuTrigger>
+                        <ContextMenuContent>
+                            <ContextMenuGroup>
+                                <ContextMenuCheckboxItem Checked="true">
+                                    Show Bookmarks Bar
+                                </ContextMenuCheckboxItem>
+                                <ContextMenuCheckboxItem Checked="false">
+                                    Show Full URLs
+                                </ContextMenuCheckboxItem>
+                                <ContextMenuCheckboxItem Checked="false">
+                                    Show Developer Tools
+                                </ContextMenuCheckboxItem>
+                            </ContextMenuGroup>
+                        </ContextMenuContent>
+                    </ContextMenu>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">With Radio Group</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div class="w-full">
+                    <ContextMenu>
+                        <ContextMenuTrigger>
+                            <div class="flex aspect-[2/0.5] w-full items-center justify-center rounded-lg border text-sm">
+                                Right click here
+                            </div>
+                        </ContextMenuTrigger>
+                        <ContextMenuContent>
+                            <ContextMenuGroup>
+                                <ContextMenuLabel>People</ContextMenuLabel>
+                                <ContextMenuRadioGroup Value="pedro">
+                                    <ContextMenuRadioItem Value="pedro">
+                                        Pedro Duarte
+                                    </ContextMenuRadioItem>
+                                    <ContextMenuRadioItem Value="colm">
+                                        Colm Tuite
+                                    </ContextMenuRadioItem>
+                                </ContextMenuRadioGroup>
+                            </ContextMenuGroup>
+                            <ContextMenuSeparator />
+                            <ContextMenuGroup>
+                                <ContextMenuLabel>Theme</ContextMenuLabel>
+                                <ContextMenuRadioGroup Value="light">
+                                    <ContextMenuRadioItem Value="light">Light</ContextMenuRadioItem>
+                                    <ContextMenuRadioItem Value="dark">Dark</ContextMenuRadioItem>
+                                    <ContextMenuRadioItem Value="system">System</ContextMenuRadioItem>
+                                </ContextMenuRadioGroup>
+                            </ContextMenuGroup>
+                        </ContextMenuContent>
+                    </ContextMenu>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">With Destructive Items</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div class="w-full">
+                    <ContextMenu>
+                        <ContextMenuTrigger>
+                            <div class="flex aspect-[2/0.5] w-full items-center justify-center rounded-lg border text-sm">
+                                Right click here
+                            </div>
+                        </ContextMenuTrigger>
+                        <ContextMenuContent>
+                            <ContextMenuGroup>
+                                <ContextMenuItem>
+                                    <LucideIcon Name="Pencil" Class="size-4" />
+                                    Edit
+                                </ContextMenuItem>
+                                <ContextMenuItem>
+                                    <LucideIcon Name="Share" Class="size-4" />
+                                    Share
+                                </ContextMenuItem>
+                            </ContextMenuGroup>
+                            <ContextMenuSeparator />
+                            <ContextMenuGroup>
+                                <ContextMenuItem>
+                                    <LucideIcon Name="Archive" Class="size-4" />
+                                    Archive
+                                </ContextMenuItem>
+                                <ContextMenuItem Variant="DropdownMenuItemVariant.Destructive">
+                                    <LucideIcon Name="Trash" Class="size-4" />
+                                    Delete
+                                </ContextMenuItem>
+                            </ContextMenuGroup>
+                        </ContextMenuContent>
+                    </ContextMenu>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">In Dialog</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Dialog>
+                    <DialogTrigger>
+                        <Button Variant="ButtonVariant.Outline">Open Dialog</Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                        <DialogHeader>
+                            <DialogTitle>Context Menu Example</DialogTitle>
+                            <DialogDescription>
+                                Right click on the area below to see the context menu.
+                            </DialogDescription>
+                        </DialogHeader>
+                        <ContextMenu>
+                            <ContextMenuTrigger>
+                                <div class="flex aspect-[2/0.5] w-full items-center justify-center rounded-lg border text-sm">
+                                    Right click here
+                                </div>
+                            </ContextMenuTrigger>
+                            <ContextMenuContent>
+                                <ContextMenuGroup>
+                                    <ContextMenuItem>
+                                        <LucideIcon Name="Copy" Class="size-4" />
+                                        Copy
+                                    </ContextMenuItem>
+                                    <ContextMenuItem>
+                                        <LucideIcon Name="Scissors" Class="size-4" />
+                                        Cut
+                                    </ContextMenuItem>
+                                    <ContextMenuItem>
+                                        <LucideIcon Name="ClipboardPaste" Class="size-4" />
+                                        Paste
+                                    </ContextMenuItem>
+                                </ContextMenuGroup>
+                                <ContextMenuSeparator />
+                                <ContextMenuSub>
+                                    <ContextMenuSubTrigger>More Options</ContextMenuSubTrigger>
+                                    <ContextMenuSubContent>
+                                        <ContextMenuGroup>
+                                            <ContextMenuItem>Save Page...</ContextMenuItem>
+                                            <ContextMenuItem>Create Shortcut...</ContextMenuItem>
+                                            <ContextMenuItem>Name Window...</ContextMenuItem>
+                                        </ContextMenuGroup>
+                                        <ContextMenuSeparator />
+                                        <ContextMenuGroup>
+                                            <ContextMenuItem>Developer Tools</ContextMenuItem>
+                                        </ContextMenuGroup>
+                                    </ContextMenuSubContent>
+                                </ContextMenuSub>
+                                <ContextMenuSeparator />
+                                <ContextMenuGroup>
+                                    <ContextMenuItem Variant="DropdownMenuItemVariant.Destructive">
+                                        <LucideIcon Name="Trash" Class="size-4" />
+                                        Delete
+                                    </ContextMenuItem>
+                                </ContextMenuGroup>
+                            </ContextMenuContent>
+                        </ContextMenu>
+                    </DialogContent>
+                </Dialog>
+            </div></div>
+
+            <h3 class="docs-example-title">With Inset</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div class="w-full">
+                    <ContextMenu>
+                        <ContextMenuTrigger>
+                            <div class="flex aspect-[2/0.5] w-full items-center justify-center rounded-lg border text-sm">
+                                Right click here
+                            </div>
+                        </ContextMenuTrigger>
+                        <ContextMenuContent Class="w-44">
+                            <ContextMenuGroup>
+                                <ContextMenuLabel>Actions</ContextMenuLabel>
+                                <ContextMenuItem>
+                                    <LucideIcon Name="Copy" Class="size-4" />
+                                    Copy
+                                </ContextMenuItem>
+                                <ContextMenuItem>
+                                    <LucideIcon Name="Scissors" Class="size-4" />
+                                    Cut
+                                </ContextMenuItem>
+                                <ContextMenuItem Inset="true">Paste</ContextMenuItem>
+                            </ContextMenuGroup>
+                            <ContextMenuSeparator />
+                            <ContextMenuGroup>
+                                <ContextMenuLabel Inset="true">Appearance</ContextMenuLabel>
+                                <ContextMenuCheckboxItem data-inset="true" Checked="true">
+                                    Bookmarks
+                                </ContextMenuCheckboxItem>
+                                <ContextMenuCheckboxItem data-inset="true" Checked="false">
+                                    Full URLs
+                                </ContextMenuCheckboxItem>
+                            </ContextMenuGroup>
+                            <ContextMenuSeparator />
+                            <ContextMenuGroup>
+                                <ContextMenuLabel Inset="true">Theme</ContextMenuLabel>
+                                <ContextMenuRadioGroup Value="system">
+                                    <ContextMenuRadioItem data-inset="true" Value="light">
+                                        Light
+                                    </ContextMenuRadioItem>
+                                    <ContextMenuRadioItem data-inset="true" Value="dark">
+                                        Dark
+                                    </ContextMenuRadioItem>
+                                    <ContextMenuRadioItem data-inset="true" Value="system">
+                                        System
+                                    </ContextMenuRadioItem>
+                                </ContextMenuRadioGroup>
+                            </ContextMenuGroup>
+                            <ContextMenuSeparator />
+                            <ContextMenuSub>
+                                <ContextMenuSubTrigger Inset="true">More Options</ContextMenuSubTrigger>
+                                <ContextMenuSubContent>
+                                    <ContextMenuGroup>
+                                        <ContextMenuItem>Save Page...</ContextMenuItem>
+                                        <ContextMenuItem>Create Shortcut...</ContextMenuItem>
+                                    </ContextMenuGroup>
+                                </ContextMenuSubContent>
+                            </ContextMenuSub>
+                        </ContextMenuContent>
+                    </ContextMenu>
+                </div>
             </div></div>
         </Examples>
     </DocPage>
@@ -247,49 +869,154 @@ else if (Slug == "menubar")
             </Menubar>
         </Preview>
         <Examples>
-            <h3 class="docs-example-title">Checkbox</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
-                <Menubar>
-                    <MenubarMenu>
-                        <MenubarTrigger>View</MenubarTrigger>
-                        <MenubarContent Class="w-56">
-                            <MenubarCheckboxItem @bind-Checked="_menubarBookmarks">Show Bookmarks</MenubarCheckboxItem>
-                            <MenubarCheckboxItem @bind-Checked="_menubarFullUrls">Show Full URLs</MenubarCheckboxItem>
-                        </MenubarContent>
-                    </MenubarMenu>
-                </Menubar>
-            </div></div>
-
-            <h3 class="docs-example-title">Radio</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
-                <Menubar>
-                    <MenubarMenu>
-                        <MenubarTrigger>Profiles</MenubarTrigger>
-                        <MenubarContent Class="w-56">
-                            <MenubarRadioGroup @bind-Value="_menubarPerson">
-                                <MenubarRadioItem Value="pedro">Pedro Duarte</MenubarRadioItem>
-                                <MenubarRadioItem Value="colm">Colm Tuite</MenubarRadioItem>
-                            </MenubarRadioGroup>
-                        </MenubarContent>
-                    </MenubarMenu>
-                </Menubar>
-            </div></div>
-
-            <h3 class="docs-example-title">Submenu</h3>
+            <h3 class="docs-example-title">Basic</h3>
             <div class="docs-preview"><div class="docs-preview-body">
                 <Menubar>
                     <MenubarMenu>
                         <MenubarTrigger>File</MenubarTrigger>
                         <MenubarContent>
-                            <MenubarItem>New Tab</MenubarItem>
+                            <MenubarGroup>
+                                <MenubarItem>New Tab<MenubarShortcut>⌘T</MenubarShortcut></MenubarItem>
+                                <MenubarItem>New Window<MenubarShortcut>⌘N</MenubarShortcut></MenubarItem>
+                                <MenubarItem Disabled="true">New Incognito Window</MenubarItem>
+                            </MenubarGroup>
                             <MenubarSeparator />
+                            <MenubarGroup>
+                                <MenubarItem>Print...<MenubarShortcut>⌘P</MenubarShortcut></MenubarItem>
+                            </MenubarGroup>
+                        </MenubarContent>
+                    </MenubarMenu>
+                    <MenubarMenu>
+                        <MenubarTrigger>Edit</MenubarTrigger>
+                        <MenubarContent>
+                            <MenubarGroup>
+                                <MenubarItem>Undo<MenubarShortcut>⌘Z</MenubarShortcut></MenubarItem>
+                                <MenubarItem>Redo<MenubarShortcut>⇧⌘Z</MenubarShortcut></MenubarItem>
+                            </MenubarGroup>
+                            <MenubarSeparator />
+                            <MenubarGroup>
+                                <MenubarItem>Cut</MenubarItem>
+                                <MenubarItem>Copy</MenubarItem>
+                                <MenubarItem>Paste</MenubarItem>
+                            </MenubarGroup>
+                        </MenubarContent>
+                    </MenubarMenu>
+                </Menubar>
+            </div></div>
+
+            <h3 class="docs-example-title">With Submenu</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Menubar>
+                    <MenubarMenu>
+                        <MenubarTrigger>File</MenubarTrigger>
+                        <MenubarContent>
                             <MenubarSub>
                                 <MenubarSubTrigger>Share</MenubarSubTrigger>
                                 <MenubarSubContent>
-                                    <MenubarItem>Email link</MenubarItem>
-                                    <MenubarItem>Messages</MenubarItem>
+                                    <MenubarGroup>
+                                        <MenubarItem>Email link</MenubarItem>
+                                        <MenubarItem>Messages</MenubarItem>
+                                        <MenubarItem>Notes</MenubarItem>
+                                    </MenubarGroup>
                                 </MenubarSubContent>
                             </MenubarSub>
+                            <MenubarSeparator />
+                            <MenubarGroup>
+                                <MenubarItem>Print...<MenubarShortcut>⌘P</MenubarShortcut></MenubarItem>
+                            </MenubarGroup>
+                        </MenubarContent>
+                    </MenubarMenu>
+                    <MenubarMenu>
+                        <MenubarTrigger>Edit</MenubarTrigger>
+                        <MenubarContent>
+                            <MenubarGroup>
+                                <MenubarItem>Undo<MenubarShortcut>⌘Z</MenubarShortcut></MenubarItem>
+                                <MenubarItem>Redo<MenubarShortcut>⇧⌘Z</MenubarShortcut></MenubarItem>
+                            </MenubarGroup>
+                            <MenubarSeparator />
+                            <MenubarSub>
+                                <MenubarSubTrigger>Find</MenubarSubTrigger>
+                                <MenubarSubContent>
+                                    <MenubarGroup>
+                                        <MenubarItem>Find...</MenubarItem>
+                                        <MenubarItem>Find Next</MenubarItem>
+                                        <MenubarItem>Find Previous</MenubarItem>
+                                    </MenubarGroup>
+                                </MenubarSubContent>
+                            </MenubarSub>
+                            <MenubarSeparator />
+                            <MenubarGroup>
+                                <MenubarItem>Cut</MenubarItem>
+                                <MenubarItem>Copy</MenubarItem>
+                                <MenubarItem>Paste</MenubarItem>
+                            </MenubarGroup>
+                        </MenubarContent>
+                    </MenubarMenu>
+                </Menubar>
+            </div></div>
+
+            <h3 class="docs-example-title">With Checkboxes</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Menubar>
+                    <MenubarMenu>
+                        <MenubarTrigger>View</MenubarTrigger>
+                        <MenubarContent Class="w-64">
+                            <MenubarGroup>
+                                <MenubarCheckboxItem Checked="false">
+                                    Always Show Bookmarks Bar
+                                </MenubarCheckboxItem>
+                                <MenubarCheckboxItem Checked="true">
+                                    Always Show Full URLs
+                                </MenubarCheckboxItem>
+                            </MenubarGroup>
+                            <MenubarSeparator />
+                            <MenubarGroup>
+                                <MenubarItem Inset="true">
+                                    Reload<MenubarShortcut>⌘R</MenubarShortcut>
+                                </MenubarItem>
+                                <MenubarItem Disabled="true" Inset="true">
+                                    Force Reload<MenubarShortcut>⇧⌘R</MenubarShortcut>
+                                </MenubarItem>
+                            </MenubarGroup>
+                        </MenubarContent>
+                    </MenubarMenu>
+                    <MenubarMenu>
+                        <MenubarTrigger>Format</MenubarTrigger>
+                        <MenubarContent>
+                            <MenubarCheckboxItem Checked="true">Strikethrough</MenubarCheckboxItem>
+                            <MenubarCheckboxItem Checked="false">Code</MenubarCheckboxItem>
+                            <MenubarCheckboxItem Checked="false">Superscript</MenubarCheckboxItem>
+                        </MenubarContent>
+                    </MenubarMenu>
+                </Menubar>
+            </div></div>
+
+            <h3 class="docs-example-title">With Radio</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Menubar>
+                    <MenubarMenu>
+                        <MenubarTrigger>Profiles</MenubarTrigger>
+                        <MenubarContent>
+                            <MenubarRadioGroup Value="benoit">
+                                <MenubarRadioItem Value="andy">Andy</MenubarRadioItem>
+                                <MenubarRadioItem Value="benoit">Benoit</MenubarRadioItem>
+                                <MenubarRadioItem Value="luis">Luis</MenubarRadioItem>
+                            </MenubarRadioGroup>
+                            <MenubarSeparator />
+                            <MenubarGroup>
+                                <MenubarItem Inset="true">Edit...</MenubarItem>
+                                <MenubarItem Inset="true">Add Profile...</MenubarItem>
+                            </MenubarGroup>
+                        </MenubarContent>
+                    </MenubarMenu>
+                    <MenubarMenu>
+                        <MenubarTrigger>Theme</MenubarTrigger>
+                        <MenubarContent>
+                            <MenubarRadioGroup Value="system">
+                                <MenubarRadioItem Value="light">Light</MenubarRadioItem>
+                                <MenubarRadioItem Value="dark">Dark</MenubarRadioItem>
+                                <MenubarRadioItem Value="system">System</MenubarRadioItem>
+                            </MenubarRadioGroup>
                         </MenubarContent>
                     </MenubarMenu>
                 </Menubar>
@@ -301,10 +1028,344 @@ else if (Slug == "menubar")
                     <MenubarMenu>
                         <MenubarTrigger>File</MenubarTrigger>
                         <MenubarContent>
-                            <MenubarItem><CheckIcon /> New Tab</MenubarItem>
-                            <MenubarItem><XIcon /> Close Tab</MenubarItem>
+                            <MenubarGroup>
+                                <MenubarItem>
+                                    <LucideIcon Name="File" Class="size-4" />
+                                    New File<MenubarShortcut>⌘N</MenubarShortcut>
+                                </MenubarItem>
+                                <MenubarItem>
+                                    <LucideIcon Name="Folder" Class="size-4" />
+                                    Open Folder
+                                </MenubarItem>
+                            </MenubarGroup>
                             <MenubarSeparator />
-                            <MenubarItem><LoaderIcon /> Reload</MenubarItem>
+                            <MenubarGroup>
+                                <MenubarItem>
+                                    <LucideIcon Name="Save" Class="size-4" />
+                                    Save<MenubarShortcut>⌘S</MenubarShortcut>
+                                </MenubarItem>
+                            </MenubarGroup>
+                        </MenubarContent>
+                    </MenubarMenu>
+                    <MenubarMenu>
+                        <MenubarTrigger>More</MenubarTrigger>
+                        <MenubarContent>
+                            <MenubarGroup>
+                                <MenubarItem>
+                                    <LucideIcon Name="CircleDashed" Class="size-4" />
+                                    Settings
+                                </MenubarItem>
+                                <MenubarItem>
+                                    <LucideIcon Name="CircleDashed" Class="size-4" />
+                                    Help
+                                </MenubarItem>
+                                <MenubarSeparator />
+                                <MenubarItem Variant="DropdownMenuItemVariant.Destructive">
+                                    <LucideIcon Name="CircleDashed" Class="size-4" />
+                                    Delete
+                                </MenubarItem>
+                            </MenubarGroup>
+                        </MenubarContent>
+                    </MenubarMenu>
+                </Menubar>
+            </div></div>
+
+            <h3 class="docs-example-title">With Shortcuts</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Menubar>
+                    <MenubarMenu>
+                        <MenubarTrigger>File</MenubarTrigger>
+                        <MenubarContent>
+                            <MenubarGroup>
+                                <MenubarItem>New Tab<MenubarShortcut>⌘T</MenubarShortcut></MenubarItem>
+                                <MenubarItem>New Window<MenubarShortcut>⌘N</MenubarShortcut></MenubarItem>
+                                <MenubarItem>Print...<MenubarShortcut>⌘P</MenubarShortcut></MenubarItem>
+                            </MenubarGroup>
+                        </MenubarContent>
+                    </MenubarMenu>
+                    <MenubarMenu>
+                        <MenubarTrigger>Edit</MenubarTrigger>
+                        <MenubarContent>
+                            <MenubarGroup>
+                                <MenubarItem>Undo<MenubarShortcut>⌘Z</MenubarShortcut></MenubarItem>
+                                <MenubarItem>Redo<MenubarShortcut>⇧⌘Z</MenubarShortcut></MenubarItem>
+                            </MenubarGroup>
+                            <MenubarSeparator />
+                            <MenubarGroup>
+                                <MenubarItem>Cut<MenubarShortcut>⌘X</MenubarShortcut></MenubarItem>
+                                <MenubarItem>Copy<MenubarShortcut>⌘C</MenubarShortcut></MenubarItem>
+                                <MenubarItem>Paste<MenubarShortcut>⌘V</MenubarShortcut></MenubarItem>
+                            </MenubarGroup>
+                        </MenubarContent>
+                    </MenubarMenu>
+                </Menubar>
+            </div></div>
+
+            <h3 class="docs-example-title">Format</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Menubar>
+                    <MenubarMenu>
+                        <MenubarTrigger>Format</MenubarTrigger>
+                        <MenubarContent>
+                            <MenubarGroup>
+                                <MenubarItem>
+                                    <LucideIcon Name="Bold" Class="size-4" />
+                                    Bold<MenubarShortcut>⌘B</MenubarShortcut>
+                                </MenubarItem>
+                                <MenubarItem>
+                                    <LucideIcon Name="Italic" Class="size-4" />
+                                    Italic<MenubarShortcut>⌘I</MenubarShortcut>
+                                </MenubarItem>
+                                <MenubarItem>
+                                    <LucideIcon Name="Underline" Class="size-4" />
+                                    Underline<MenubarShortcut>⌘U</MenubarShortcut>
+                                </MenubarItem>
+                            </MenubarGroup>
+                            <MenubarSeparator />
+                            <MenubarGroup>
+                                <MenubarCheckboxItem Checked="true">Strikethrough</MenubarCheckboxItem>
+                                <MenubarCheckboxItem Checked="false">Code</MenubarCheckboxItem>
+                            </MenubarGroup>
+                        </MenubarContent>
+                    </MenubarMenu>
+                    <MenubarMenu>
+                        <MenubarTrigger>View</MenubarTrigger>
+                        <MenubarContent>
+                            <MenubarCheckboxItem Checked="false">Show Ruler</MenubarCheckboxItem>
+                            <MenubarCheckboxItem Checked="true">Show Grid</MenubarCheckboxItem>
+                            <MenubarSeparator />
+                            <MenubarGroup>
+                                <MenubarItem Inset="true">Zoom In</MenubarItem>
+                                <MenubarItem Inset="true">Zoom Out</MenubarItem>
+                            </MenubarGroup>
+                        </MenubarContent>
+                    </MenubarMenu>
+                </Menubar>
+            </div></div>
+
+            <h3 class="docs-example-title">Insert</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Menubar>
+                    <MenubarMenu>
+                        <MenubarTrigger>Insert</MenubarTrigger>
+                        <MenubarContent>
+                            <MenubarSub>
+                                <MenubarSubTrigger>
+                                    <LucideIcon Name="Image" Class="size-4" />
+                                    Media
+                                </MenubarSubTrigger>
+                                <MenubarSubContent>
+                                    <MenubarGroup>
+                                        <MenubarItem>Image</MenubarItem>
+                                        <MenubarItem>Video</MenubarItem>
+                                        <MenubarItem>Audio</MenubarItem>
+                                    </MenubarGroup>
+                                </MenubarSubContent>
+                            </MenubarSub>
+                            <MenubarSeparator />
+                            <MenubarGroup>
+                                <MenubarItem>
+                                    <LucideIcon Name="Link" Class="size-4" />
+                                    Link<MenubarShortcut>⌘K</MenubarShortcut>
+                                </MenubarItem>
+                                <MenubarItem>
+                                    <LucideIcon Name="Table" Class="size-4" />
+                                    Table
+                                </MenubarItem>
+                            </MenubarGroup>
+                        </MenubarContent>
+                    </MenubarMenu>
+                    <MenubarMenu>
+                        <MenubarTrigger>Tools</MenubarTrigger>
+                        <MenubarContent Class="w-44">
+                            <MenubarGroup>
+                                <MenubarItem>
+                                    <LucideIcon Name="Search" Class="size-4" />
+                                    Find & Replace<MenubarShortcut>⌘F</MenubarShortcut>
+                                </MenubarItem>
+                                <MenubarItem>
+                                    <LucideIcon Name="Check" Class="size-4" />
+                                    Spell Check
+                                </MenubarItem>
+                            </MenubarGroup>
+                        </MenubarContent>
+                    </MenubarMenu>
+                </Menubar>
+            </div></div>
+
+            <h3 class="docs-example-title">Destructive</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Menubar>
+                    <MenubarMenu>
+                        <MenubarTrigger>File</MenubarTrigger>
+                        <MenubarContent Class="w-40">
+                            <MenubarGroup>
+                                <MenubarItem>
+                                    <LucideIcon Name="File" Class="size-4" />
+                                    New File<MenubarShortcut>⌘N</MenubarShortcut>
+                                </MenubarItem>
+                                <MenubarItem>
+                                    <LucideIcon Name="Folder" Class="size-4" />
+                                    Open Folder
+                                </MenubarItem>
+                            </MenubarGroup>
+                            <MenubarSeparator />
+                            <MenubarGroup>
+                                <MenubarItem Variant="DropdownMenuItemVariant.Destructive">
+                                    <LucideIcon Name="Trash" Class="size-4" />
+                                    Delete File<MenubarShortcut>⌘⌫</MenubarShortcut>
+                                </MenubarItem>
+                            </MenubarGroup>
+                        </MenubarContent>
+                    </MenubarMenu>
+                    <MenubarMenu>
+                        <MenubarTrigger>Account</MenubarTrigger>
+                        <MenubarContent>
+                            <MenubarGroup>
+                                <MenubarItem>
+                                    <LucideIcon Name="User" Class="size-4" />
+                                    Profile
+                                </MenubarItem>
+                                <MenubarItem>
+                                    <LucideIcon Name="Settings" Class="size-4" />
+                                    Settings
+                                </MenubarItem>
+                            </MenubarGroup>
+                            <MenubarSeparator />
+                            <MenubarGroup>
+                                <MenubarItem Variant="DropdownMenuItemVariant.Destructive">
+                                    <LucideIcon Name="LogOut" Class="size-4" />
+                                    Sign out
+                                </MenubarItem>
+                            </MenubarGroup>
+                            <MenubarSeparator />
+                            <MenubarGroup>
+                                <MenubarItem Variant="DropdownMenuItemVariant.Destructive">
+                                    <LucideIcon Name="Trash" Class="size-4" />
+                                    Delete
+                                </MenubarItem>
+                            </MenubarGroup>
+                        </MenubarContent>
+                    </MenubarMenu>
+                </Menubar>
+            </div></div>
+
+            <h3 class="docs-example-title">In Dialog</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Dialog>
+                    <DialogTrigger>
+                        <Button Variant="ButtonVariant.Outline">Open Dialog</Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                        <DialogHeader>
+                            <DialogTitle>Menubar Example</DialogTitle>
+                            <DialogDescription>
+                                Use the menubar below to see the menu options.
+                            </DialogDescription>
+                        </DialogHeader>
+                        <Menubar>
+                            <MenubarMenu>
+                                <MenubarTrigger>File</MenubarTrigger>
+                                <MenubarContent>
+                                    <MenubarGroup>
+                                        <MenubarItem>
+                                            <LucideIcon Name="Copy" Class="size-4" />
+                                            Copy
+                                        </MenubarItem>
+                                        <MenubarItem>
+                                            <LucideIcon Name="Scissors" Class="size-4" />
+                                            Cut
+                                        </MenubarItem>
+                                        <MenubarItem>
+                                            <LucideIcon Name="ClipboardPaste" Class="size-4" />
+                                            Paste
+                                        </MenubarItem>
+                                    </MenubarGroup>
+                                    <MenubarSeparator />
+                                    <MenubarSub>
+                                        <MenubarSubTrigger>More Options</MenubarSubTrigger>
+                                        <MenubarSubContent>
+                                            <MenubarGroup>
+                                                <MenubarItem>Save Page...</MenubarItem>
+                                                <MenubarItem>Create Shortcut...</MenubarItem>
+                                                <MenubarItem>Name Window...</MenubarItem>
+                                            </MenubarGroup>
+                                            <MenubarSeparator />
+                                            <MenubarGroup>
+                                                <MenubarItem>Developer Tools</MenubarItem>
+                                            </MenubarGroup>
+                                        </MenubarSubContent>
+                                    </MenubarSub>
+                                    <MenubarSeparator />
+                                    <MenubarGroup>
+                                        <MenubarItem Variant="DropdownMenuItemVariant.Destructive">
+                                            <LucideIcon Name="Trash" Class="size-4" />
+                                            Delete
+                                        </MenubarItem>
+                                    </MenubarGroup>
+                                </MenubarContent>
+                            </MenubarMenu>
+                            <MenubarMenu>
+                                <MenubarTrigger>Edit</MenubarTrigger>
+                                <MenubarContent>
+                                    <MenubarGroup>
+                                        <MenubarItem>Undo<MenubarShortcut>⌘Z</MenubarShortcut></MenubarItem>
+                                        <MenubarItem>Redo<MenubarShortcut>⇧⌘Z</MenubarShortcut></MenubarItem>
+                                    </MenubarGroup>
+                                </MenubarContent>
+                            </MenubarMenu>
+                        </Menubar>
+                    </DialogContent>
+                </Dialog>
+            </div></div>
+
+            <h3 class="docs-example-title">With Inset</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Menubar>
+                    <MenubarMenu>
+                        <MenubarTrigger>View</MenubarTrigger>
+                        <MenubarContent Class="w-44">
+                            <MenubarGroup>
+                                <MenubarLabel>Actions</MenubarLabel>
+                                <MenubarItem>
+                                    <LucideIcon Name="Copy" Class="size-4" />
+                                    Copy
+                                </MenubarItem>
+                                <MenubarItem>
+                                    <LucideIcon Name="Scissors" Class="size-4" />
+                                    Cut
+                                </MenubarItem>
+                                <MenubarItem Inset="true">Paste</MenubarItem>
+                            </MenubarGroup>
+                            <MenubarSeparator />
+                            <MenubarGroup>
+                                <MenubarLabel Inset="true">Appearance</MenubarLabel>
+                                <MenubarCheckboxItem data-inset="true" Checked="true">
+                                    Bookmarks
+                                </MenubarCheckboxItem>
+                                <MenubarCheckboxItem data-inset="true" Checked="false">
+                                    Full URLs
+                                </MenubarCheckboxItem>
+                            </MenubarGroup>
+                            <MenubarSeparator />
+                            <MenubarGroup>
+                                <MenubarLabel Inset="true">Theme</MenubarLabel>
+                                <MenubarRadioGroup Value="system">
+                                    <MenubarRadioItem data-inset="true" Value="light">Light</MenubarRadioItem>
+                                    <MenubarRadioItem data-inset="true" Value="dark">Dark</MenubarRadioItem>
+                                    <MenubarRadioItem data-inset="true" Value="system">System</MenubarRadioItem>
+                                </MenubarRadioGroup>
+                            </MenubarGroup>
+                            <MenubarSeparator />
+                            <MenubarSub>
+                                <MenubarSubTrigger Inset="true">More Options</MenubarSubTrigger>
+                                <MenubarSubContent>
+                                    <MenubarGroup>
+                                        <MenubarItem>Save Page...</MenubarItem>
+                                        <MenubarItem>Create Shortcut...</MenubarItem>
+                                    </MenubarGroup>
+                                </MenubarSubContent>
+                            </MenubarSub>
                         </MenubarContent>
                     </MenubarMenu>
                 </Menubar>
@@ -328,12 +1389,16 @@ else if (Slug == "dialog")
                             Make changes to your profile here. Click save when you're done.
                         </DialogDescription>
                     </DialogHeader>
-                    <div class="demo-form">
-                        <Label For="dialog-name">Name</Label>
-                        <Input id="dialog-name" Value="Pedro Duarte" />
-                        <Label For="dialog-username">Username</Label>
-                        <Input id="dialog-username" Value="@peduarte" />
-                    </div>
+                    <FieldGroup>
+                        <Field>
+                            <FieldLabel For="dialog-name">Name</FieldLabel>
+                            <Input id="dialog-name" Value="Pedro Duarte" />
+                        </Field>
+                        <Field>
+                            <FieldLabel For="dialog-username">Username</FieldLabel>
+                            <Input id="dialog-username" Value="@peduarte" />
+                        </Field>
+                    </FieldGroup>
                     <DialogFooter>
                         <Button Type="submit">Save changes</Button>
                     </DialogFooter>
@@ -341,90 +1406,400 @@ else if (Slug == "dialog")
             </Dialog>
         </Preview>
         <Examples>
-            <h3 class="docs-example-title">No close button</h3>
+            <h3 class="docs-example-title">With Form</h3>
             <div class="docs-preview"><div class="docs-preview-body">
                 <Dialog>
-                    <DialogTrigger>
-                        <Button Variant="ButtonVariant.Outline">Share</Button>
-                    </DialogTrigger>
-                    <DialogContent ShowCloseButton="false">
-                        <DialogHeader>
-                            <DialogTitle>Share link</DialogTitle>
-                            <DialogDescription>Anyone who has this link will be able to view this.</DialogDescription>
-                        </DialogHeader>
-                        <DialogFooter ShowCloseButton="true">
-                            <Button Variant="ButtonVariant.Secondary">Copy link</Button>
-                        </DialogFooter>
-                    </DialogContent>
-                </Dialog>
-            </div></div>
-
-            <h3 class="docs-example-title">Custom Close Button</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
-                <Dialog>
-                    <DialogTrigger><Button Variant="ButtonVariant.Outline">Share</Button></DialogTrigger>
-                    <DialogContent ShowCloseButton="false">
-                        <DialogHeader>
-                            <DialogTitle>Share link</DialogTitle>
-                            <DialogDescription>Anyone who has this link will be able to view this.</DialogDescription>
-                        </DialogHeader>
-                        <DialogFooter Class="sm:justify-between">
-                            <DialogClose><Button Variant="ButtonVariant.Secondary">Close</Button></DialogClose>
-                            <Button>Copy link</Button>
-                        </DialogFooter>
-                    </DialogContent>
-                </Dialog>
-            </div></div>
-
-            <h3 class="docs-example-title">Sticky Footer</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
-                <Dialog>
-                    <DialogTrigger><Button Variant="ButtonVariant.Outline">Sticky Footer</Button></DialogTrigger>
-                    <DialogContent>
-                        <DialogHeader>
-                            <DialogTitle>Sticky Footer</DialogTitle>
-                            <DialogDescription>
-                                This dialog has a sticky footer that stays visible while the content scrolls.
-                            </DialogDescription>
-                        </DialogHeader>
-                        <div class="-mx-4 max-h-[50vh] overflow-y-auto px-4">
-                            <p class="mb-4 leading-normal">
-                                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor
-                                incididunt ut labore et dolore magna aliqua.
-                            </p>
-                            @for (var i = 0; i < 8; i++)
-                            {
-                                <p class="mb-4 leading-normal">
-                                    Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut
-                                    aliquip ex ea commodo consequat.
-                                </p>
-                            }
-                        </div>
-                        <DialogFooter>
-                            <DialogClose><Button Variant="ButtonVariant.Outline">Close</Button></DialogClose>
-                            <Button>Save changes</Button>
-                        </DialogFooter>
-                    </DialogContent>
+                    <form>
+                        <DialogTrigger>
+                            <Button Variant="ButtonVariant.Outline">Edit Profile</Button>
+                        </DialogTrigger>
+                        <DialogContent>
+                            <DialogHeader>
+                                <DialogTitle>Edit profile</DialogTitle>
+                                <DialogDescription>
+                                    Make changes to your profile here. Click save when you're done. Your profile
+                                    will be updated immediately.
+                                </DialogDescription>
+                            </DialogHeader>
+                            <FieldGroup>
+                                <Field>
+                                    <FieldLabel For="name-1">Name</FieldLabel>
+                                    <Input id="name-1" Name="name" Value="Pedro Duarte" />
+                                </Field>
+                                <Field>
+                                    <FieldLabel For="username-1">Username</FieldLabel>
+                                    <Input id="username-1" Name="username" Value="@peduarte" />
+                                </Field>
+                            </FieldGroup>
+                            <DialogFooter>
+                                <DialogClose><Button Variant="ButtonVariant.Outline">Cancel</Button></DialogClose>
+                                <Button Type="submit">Save changes</Button>
+                            </DialogFooter>
+                        </DialogContent>
+                    </form>
                 </Dialog>
             </div></div>
 
             <h3 class="docs-example-title">Scrollable Content</h3>
             <div class="docs-preview"><div class="docs-preview-body">
                 <Dialog>
-                    <DialogTrigger><Button Variant="ButtonVariant.Outline">Scrollable Content</Button></DialogTrigger>
-                    <DialogContent Class="sm:max-w-sm">
+                    <DialogTrigger>
+                        <Button Variant="ButtonVariant.Outline">Scrollable Content</Button>
+                    </DialogTrigger>
+                    <DialogContent>
                         <DialogHeader>
                             <DialogTitle>Scrollable Content</DialogTitle>
                             <DialogDescription>This is a dialog with scrollable content.</DialogDescription>
                         </DialogHeader>
-                        <div class="-mx-4 max-h-[50vh] overflow-y-auto px-4">
-                            @for (var i = 0; i < 12; i++)
+                        <div class="no-scrollbar max-h-[70vh] overflow-y-auto -mx-4 px-4">
+                            @for (var index = 0; index < 10; index++)
                             {
                                 <p class="mb-4 leading-normal">
-                                    This is some additional paragraph placeholder content. It has been written
-                                    to fill the available space and show scrolling behavior.
+                                    Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor
+                                    incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud
+                                    exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute
+                                    irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla
+                                    pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia
+                                    deserunt mollit anim id est laborum.
                                 </p>
                             }
+                        </div>
+                    </DialogContent>
+                </Dialog>
+            </div></div>
+
+            <h3 class="docs-example-title">With Sticky Footer</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Dialog>
+                    <DialogTrigger>
+                        <Button Variant="ButtonVariant.Outline">Sticky Footer</Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                        <DialogHeader>
+                            <DialogTitle>Scrollable Content</DialogTitle>
+                            <DialogDescription>This is a dialog with scrollable content.</DialogDescription>
+                        </DialogHeader>
+                        <div class="no-scrollbar max-h-[70vh] overflow-y-auto -mx-4 px-4">
+                            @for (var index = 0; index < 10; index++)
+                            {
+                                <p class="mb-4 leading-normal">
+                                    Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor
+                                    incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud
+                                    exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute
+                                    irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla
+                                    pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia
+                                    deserunt mollit anim id est laborum.
+                                </p>
+                            }
+                        </div>
+                        <DialogFooter>
+                            <DialogClose><Button Variant="ButtonVariant.Outline">Close</Button></DialogClose>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
+            </div></div>
+
+            <h3 class="docs-example-title">No Close Button</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Dialog>
+                    <DialogTrigger>
+                        <Button Variant="ButtonVariant.Outline">No Close Button</Button>
+                    </DialogTrigger>
+                    <DialogContent ShowCloseButton="false">
+                        <DialogHeader>
+                            <DialogTitle>No Close Button</DialogTitle>
+                            <DialogDescription>
+                                This dialog doesn't have a close button in the top-right corner.
+                            </DialogDescription>
+                        </DialogHeader>
+                        <DialogFooter>
+                            <DialogClose><Button Variant="ButtonVariant.Outline">Close</Button></DialogClose>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
+            </div></div>
+
+            <h3 class="docs-example-title">Chat Settings</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Dialog>
+                    <DialogTrigger>
+                        <Button Variant="ButtonVariant.Outline">Chat Settings</Button>
+                    </DialogTrigger>
+                    <DialogContent Class="min-w-md">
+                        <DialogHeader>
+                            <DialogTitle>Chat Settings</DialogTitle>
+                            <DialogDescription>
+                                Customize your chat settings: theme, accent color, spoken language, voice,
+                                personality, and custom instructions.
+                            </DialogDescription>
+                        </DialogHeader>
+                        <div class="flex flex-col gap-4">
+                            <NativeSelect Value="general" Class="w-full md:hidden">
+                                <NativeSelectOption Value="general">General</NativeSelectOption>
+                                <NativeSelectOption Value="notifications">Notifications</NativeSelectOption>
+                                <NativeSelectOption Value="personalization">Personalization</NativeSelectOption>
+                                <NativeSelectOption Value="security">Security</NativeSelectOption>
+                            </NativeSelect>
+                            <Tabs DefaultValue="general">
+                                <TabsList Class="hidden w-full md:flex">
+                                    <TabsTrigger Value="general">General</TabsTrigger>
+                                    <TabsTrigger Value="notifications">Notifications</TabsTrigger>
+                                    <TabsTrigger Value="personalization">Personalization</TabsTrigger>
+                                    <TabsTrigger Value="security">Security</TabsTrigger>
+                                </TabsList>
+                                <div class="border **:data-[slot=select-trigger]:min-w-[125px] min-h-[450px] rounded-md p-4">
+                                    <TabsContent Value="general">
+                                        <FieldSet>
+                                            <FieldGroup>
+                                                <Field Orientation="FieldOrientation.Horizontal">
+                                                    <FieldLabel>Theme</FieldLabel>
+                                                    <Select DefaultValue="system">
+                                                        <SelectTrigger>
+                                                            <SelectValue Placeholder="Select" />
+                                                        </SelectTrigger>
+                                                        <SelectContent Align="end">
+                                                            <SelectGroup>
+                                                                <SelectItem Value="light">Light</SelectItem>
+                                                                <SelectItem Value="dark">Dark</SelectItem>
+                                                                <SelectItem Value="system">System</SelectItem>
+                                                            </SelectGroup>
+                                                        </SelectContent>
+                                                    </Select>
+                                                </Field>
+                                                <FieldSeparator />
+                                                <Field Orientation="FieldOrientation.Horizontal">
+                                                    <FieldLabel>Accent Color</FieldLabel>
+                                                    <Select DefaultValue="default">
+                                                        <SelectTrigger>
+                                                            <SelectValue Placeholder="Select" />
+                                                        </SelectTrigger>
+                                                        <SelectContent Align="end">
+                                                            <SelectGroup>
+                                                                <SelectItem Value="default">
+                                                                    <div class="size-3 rounded-full bg-neutral-500 dark:bg-neutral-400" />
+                                                                    Default
+                                                                </SelectItem>
+                                                                <SelectItem Value="red">
+                                                                    <div class="size-3 rounded-full bg-red-500 dark:bg-red-400" />
+                                                                    Red
+                                                                </SelectItem>
+                                                                <SelectItem Value="blue">
+                                                                    <div class="size-3 rounded-full bg-blue-500 dark:bg-blue-400" />
+                                                                    Blue
+                                                                </SelectItem>
+                                                                <SelectItem Value="green">
+                                                                    <div class="size-3 rounded-full bg-green-500 dark:bg-green-400" />
+                                                                    Green
+                                                                </SelectItem>
+                                                                <SelectItem Value="purple">
+                                                                    <div class="size-3 rounded-full bg-purple-500 dark:bg-purple-400" />
+                                                                    Purple
+                                                                </SelectItem>
+                                                                <SelectItem Value="pink">
+                                                                    <div class="size-3 rounded-full bg-pink-500 dark:bg-pink-400" />
+                                                                    Pink
+                                                                </SelectItem>
+                                                            </SelectGroup>
+                                                        </SelectContent>
+                                                    </Select>
+                                                </Field>
+                                                <FieldSeparator />
+                                                <Field Orientation="FieldOrientation.Responsive">
+                                                    <FieldContent>
+                                                        <FieldLabel>Spoken Language</FieldLabel>
+                                                        <FieldDescription>
+                                                            For best results, select the language you mainly speak. If
+                                                            it's not listed, it may still be supported via
+                                                            auto-detection.
+                                                        </FieldDescription>
+                                                    </FieldContent>
+                                                    <Select DefaultValue="en">
+                                                        <SelectTrigger>
+                                                            <SelectValue Placeholder="Select" />
+                                                        </SelectTrigger>
+                                                        <SelectContent Align="end" Position="SelectPosition.ItemAligned">
+                                                            <SelectGroup>
+                                                                <SelectItem Value="auto">Auto</SelectItem>
+                                                            </SelectGroup>
+                                                            <SelectSeparator />
+                                                            <SelectGroup>
+                                                                <SelectItem Value="en">English</SelectItem>
+                                                                <SelectItem Value="es">Spanish</SelectItem>
+                                                                <SelectItem Value="fr">French</SelectItem>
+                                                                <SelectItem Value="de">German</SelectItem>
+                                                                <SelectItem Value="it">Italian</SelectItem>
+                                                                <SelectItem Value="pt">Portuguese</SelectItem>
+                                                                <SelectItem Value="ru">Russian</SelectItem>
+                                                                <SelectItem Value="zh">Chinese</SelectItem>
+                                                                <SelectItem Value="ja">Japanese</SelectItem>
+                                                                <SelectItem Value="ko">Korean</SelectItem>
+                                                                <SelectItem Value="ar">Arabic</SelectItem>
+                                                                <SelectItem Value="hi">Hindi</SelectItem>
+                                                                <SelectItem Value="bn">Bengali</SelectItem>
+                                                                <SelectItem Value="te">Telugu</SelectItem>
+                                                                <SelectItem Value="mr">Marathi</SelectItem>
+                                                                <SelectItem Value="kn">Kannada</SelectItem>
+                                                                <SelectItem Value="ml">Malayalam</SelectItem>
+                                                            </SelectGroup>
+                                                        </SelectContent>
+                                                    </Select>
+                                                </Field>
+                                                <FieldSeparator />
+                                                <Field Orientation="FieldOrientation.Horizontal">
+                                                    <FieldLabel>Voice</FieldLabel>
+                                                    <Select DefaultValue="samantha">
+                                                        <SelectTrigger>
+                                                            <SelectValue Placeholder="Select" />
+                                                        </SelectTrigger>
+                                                        <SelectContent Align="end" Position="SelectPosition.ItemAligned">
+                                                            <SelectGroup>
+                                                                <SelectItem Value="samantha">Samantha</SelectItem>
+                                                                <SelectItem Value="alex">Alex</SelectItem>
+                                                                <SelectItem Value="fred">Fred</SelectItem>
+                                                                <SelectItem Value="victoria">Victoria</SelectItem>
+                                                                <SelectItem Value="tom">Tom</SelectItem>
+                                                                <SelectItem Value="karen">Karen</SelectItem>
+                                                                <SelectItem Value="sam">Sam</SelectItem>
+                                                                <SelectItem Value="daniel">Daniel</SelectItem>
+                                                            </SelectGroup>
+                                                        </SelectContent>
+                                                    </Select>
+                                                </Field>
+                                            </FieldGroup>
+                                        </FieldSet>
+                                    </TabsContent>
+                                    <TabsContent Value="notifications">
+                                        <FieldGroup>
+                                            <FieldSet>
+                                                <FieldLabel>Responses</FieldLabel>
+                                                <FieldDescription>
+                                                    Get notified when ChatGPT responds to requests that take time,
+                                                    like research or image generation.
+                                                </FieldDescription>
+                                                <FieldGroup data-slot="checkbox-group">
+                                                    <Field Orientation="FieldOrientation.Horizontal">
+                                                        <Checkbox id="push" Checked="true" Disabled="true" />
+                                                        <FieldLabel For="push" Class="font-normal">
+                                                            Push notifications
+                                                        </FieldLabel>
+                                                    </Field>
+                                                </FieldGroup>
+                                            </FieldSet>
+                                            <FieldSeparator />
+                                            <FieldSet>
+                                                <FieldLabel>Tasks</FieldLabel>
+                                                <FieldDescription>
+                                                    Get notified when tasks you've created have updates.
+                                                    <a href="#">Manage tasks</a>
+                                                </FieldDescription>
+                                                <FieldGroup data-slot="checkbox-group">
+                                                    <Field Orientation="FieldOrientation.Horizontal">
+                                                        <Checkbox id="push-tasks" />
+                                                        <FieldLabel For="push-tasks" Class="font-normal">
+                                                            Push notifications
+                                                        </FieldLabel>
+                                                    </Field>
+                                                    <Field Orientation="FieldOrientation.Horizontal">
+                                                        <Checkbox id="email-tasks" />
+                                                        <FieldLabel For="email-tasks" Class="font-normal">
+                                                            Email notifications
+                                                        </FieldLabel>
+                                                    </Field>
+                                                </FieldGroup>
+                                            </FieldSet>
+                                        </FieldGroup>
+                                    </TabsContent>
+                                    <TabsContent Value="personalization">
+                                        <FieldGroup>
+                                            <Field Orientation="FieldOrientation.Responsive">
+                                                <FieldLabel For="nickname">Nickname</FieldLabel>
+                                                <InputGroup>
+                                                    <InputGroupInput id="nickname" Placeholder="Broski"
+                                                                     Class="@("@md/field-group:max-w-[200px]")" />
+                                                    <InputGroupAddon Align="InputGroupAlign.InlineEnd">
+                                                        <Tooltip>
+                                                            <TooltipTrigger>
+                                                                <InputGroupButton Size="InputGroupButtonSize.IconXs">
+                                                                    <LucideIcon Name="Info" Class="size-4" />
+                                                                </InputGroupButton>
+                                                            </TooltipTrigger>
+                                                            <TooltipContent Class="flex items-center gap-2">
+                                                                Used to identify you in the chat. <Kbd>N</Kbd>
+                                                            </TooltipContent>
+                                                        </Tooltip>
+                                                    </InputGroupAddon>
+                                                </InputGroup>
+                                            </Field>
+                                            <FieldSeparator />
+                                            <Field Orientation="FieldOrientation.Responsive"
+                                                   Class="@("@md/field-group:flex-col @2xl/field-group:flex-row")">
+                                                <FieldContent>
+                                                    <FieldLabel For="about">More about you</FieldLabel>
+                                                    <FieldDescription>
+                                                        Tell us more about yourself. This will be used to help us
+                                                        personalize your experience.
+                                                    </FieldDescription>
+                                                </FieldContent>
+                                                <Textarea id="about" Placeholder="I'm a software engineer..."
+                                                          Class="@("min-h-[120px] @md/field-group:min-w-full @2xl/field-group:min-w-[300px]")" />
+                                            </Field>
+                                            <FieldSeparator />
+                                            <FieldLabel>
+                                                <Field Orientation="FieldOrientation.Horizontal">
+                                                    <FieldContent>
+                                                        <FieldLabel For="customization">Enable customizations</FieldLabel>
+                                                        <FieldDescription>
+                                                            Enable customizations to make ChatGPT more personalized.
+                                                        </FieldDescription>
+                                                    </FieldContent>
+                                                    <Switch id="customization" Checked="true" />
+                                                </Field>
+                                            </FieldLabel>
+                                        </FieldGroup>
+                                    </TabsContent>
+                                    <TabsContent Value="security">
+                                        <FieldGroup>
+                                            <Field Orientation="FieldOrientation.Horizontal">
+                                                <FieldContent>
+                                                    <FieldLabel For="2fa">Multi-factor authentication</FieldLabel>
+                                                    <FieldDescription>
+                                                        Enable multi-factor authentication to secure your account. If
+                                                        you do not have a two-factor authentication device, you can
+                                                        use a one-time code sent to your email.
+                                                    </FieldDescription>
+                                                </FieldContent>
+                                                <Switch id="2fa" />
+                                            </Field>
+                                            <FieldSeparator />
+                                            <Field Orientation="FieldOrientation.Horizontal">
+                                                <FieldContent>
+                                                    <FieldTitle>Log out</FieldTitle>
+                                                    <FieldDescription>
+                                                        Log out of your account on this device.
+                                                    </FieldDescription>
+                                                </FieldContent>
+                                                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm">
+                                                    Log Out
+                                                </Button>
+                                            </Field>
+                                            <FieldSeparator />
+                                            <Field Orientation="FieldOrientation.Horizontal">
+                                                <FieldContent>
+                                                    <FieldTitle>Log out of all devices</FieldTitle>
+                                                    <FieldDescription>
+                                                        This will log you out of all devices, including the current
+                                                        session. It may take up to 30 minutes for the changes to
+                                                        take effect.
+                                                    </FieldDescription>
+                                                </FieldContent>
+                                                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm">
+                                                    Log Out All
+                                                </Button>
+                                            </Field>
+                                        </FieldGroup>
+                                    </TabsContent>
+                                </div>
+                            </Tabs>
                         </div>
                     </DialogContent>
                 </Dialog>
@@ -458,44 +1833,19 @@ else if (Slug == "alert-dialog")
             </AlertDialog>
         </Preview>
         <Examples>
-            <h3 class="docs-example-title">With media</h3>
+            <h3 class="docs-example-title">Basic</h3>
             <div class="docs-preview"><div class="docs-preview-body">
                 <AlertDialog>
                     <AlertDialogTrigger>
-                        <Button Variant="ButtonVariant.Destructive">Delete chat</Button>
+                        <Button Variant="ButtonVariant.Outline">Default</Button>
                     </AlertDialogTrigger>
-                    <AlertDialogContent Size="AlertDialogContentSize.Small">
-                        <AlertDialogHeader>
-                            <AlertDialogMedia>
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                    <path d="M3 6h18" />
-                                    <path d="M8 6V4h8v2" />
-                                    <path d="M19 6v14H5V6" />
-                                </svg>
-                            </AlertDialogMedia>
-                            <AlertDialogTitle>Delete chat?</AlertDialogTitle>
-                            <AlertDialogDescription>
-                                This will permanently delete this chat conversation.
-                            </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction Variant="ButtonVariant.Destructive">Delete</AlertDialogAction>
-                        </AlertDialogFooter>
-                    </AlertDialogContent>
-                </AlertDialog>
-            </div></div>
-
-            <h3 class="docs-example-title">Small</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
-                <AlertDialog>
-                    <AlertDialogTrigger>
-                        <Button Variant="ButtonVariant.Outline">Show Dialog</Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent Size="AlertDialogContentSize.Small">
+                    <AlertDialogContent>
                         <AlertDialogHeader>
                             <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-                            <AlertDialogDescription>This action cannot be undone.</AlertDialogDescription>
+                            <AlertDialogDescription>
+                                This action cannot be undone. This will permanently delete your account and remove
+                                your data from our servers.
+                            </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
                             <AlertDialogCancel>Cancel</AlertDialogCancel>
@@ -505,25 +1855,135 @@ else if (Slug == "alert-dialog")
                 </AlertDialog>
             </div></div>
 
-            <h3 class="docs-example-title">Destructive</h3>
+            <h3 class="docs-example-title">Small</h3>
             <div class="docs-preview"><div class="docs-preview-body">
                 <AlertDialog>
                     <AlertDialogTrigger>
-                        <Button Variant="ButtonVariant.Destructive">Delete account</Button>
+                        <Button Variant="ButtonVariant.Outline">Small</Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent Size="AlertDialogContentSize.Small">
+                        <AlertDialogHeader>
+                            <AlertDialogTitle>Allow accessory to connect?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                Do you want to allow the USB accessory to connect to this device?
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                            <AlertDialogCancel>Don't allow</AlertDialogCancel>
+                            <AlertDialogAction>Allow</AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
+            </div></div>
+
+            <h3 class="docs-example-title">With Media</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <AlertDialog>
+                    <AlertDialogTrigger>
+                        <Button Variant="ButtonVariant.Outline">Default (Media)</Button>
                     </AlertDialogTrigger>
                     <AlertDialogContent>
                         <AlertDialogHeader>
-                            <AlertDialogTitle>Delete account?</AlertDialogTitle>
+                            <AlertDialogMedia>
+                                <LucideIcon Name="Bluetooth" Class="size-4" />
+                            </AlertDialogMedia>
+                            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
                             <AlertDialogDescription>
-                                This permanently removes your account and all of its data.
+                                This will permanently delete your account and remove your data from our servers.
                             </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
                             <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction>Continue</AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
+            </div></div>
+
+            <h3 class="docs-example-title">Small With Media</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <AlertDialog>
+                    <AlertDialogTrigger>
+                        <Button Variant="ButtonVariant.Outline">Small (Media)</Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent Size="AlertDialogContentSize.Small">
+                        <AlertDialogHeader>
+                            <AlertDialogMedia>
+                                <LucideIcon Name="Bluetooth" Class="size-4" />
+                            </AlertDialogMedia>
+                            <AlertDialogTitle>Allow accessory to connect?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                Do you want to allow the USB accessory to connect to this device?
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                            <AlertDialogCancel>Don't allow</AlertDialogCancel>
+                            <AlertDialogAction>Allow</AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
+            </div></div>
+
+            <h3 class="docs-example-title">Destructive</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <AlertDialog>
+                    <AlertDialogTrigger>
+                        <Button Variant="ButtonVariant.Destructive">Delete Chat</Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent Size="AlertDialogContentSize.Small">
+                        <AlertDialogHeader>
+                            <AlertDialogMedia Class="bg-destructive/10 text-destructive dark:bg-destructive/20 dark:text-destructive">
+                                <LucideIcon Name="Trash2" Class="size-4" />
+                            </AlertDialogMedia>
+                            <AlertDialogTitle>Delete chat?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                This will permanently delete this chat conversation. View <a href="#">Settings</a>
+                                delete any memories saved during this chat.
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                            <AlertDialogCancel Variant="ButtonVariant.Ghost">Cancel</AlertDialogCancel>
                             <AlertDialogAction Variant="ButtonVariant.Destructive">Delete</AlertDialogAction>
                         </AlertDialogFooter>
                     </AlertDialogContent>
                 </AlertDialog>
+            </div></div>
+
+            <h3 class="docs-example-title">In Dialog</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Dialog>
+                    <DialogTrigger>
+                        <Button Variant="ButtonVariant.Outline">Open Dialog</Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                        <DialogHeader>
+                            <DialogTitle>Alert Dialog Example</DialogTitle>
+                            <DialogDescription>
+                                Click the button below to open an alert dialog.
+                            </DialogDescription>
+                        </DialogHeader>
+                        <DialogFooter>
+                            <AlertDialog>
+                                <AlertDialogTrigger>
+                                    <Button>Open Alert Dialog</Button>
+                                </AlertDialogTrigger>
+                                <AlertDialogContent Size="AlertDialogContentSize.Small">
+                                    <AlertDialogHeader>
+                                        <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                                        <AlertDialogDescription>
+                                            This action cannot be undone. This will permanently delete your account
+                                            and remove your data from our servers.
+                                        </AlertDialogDescription>
+                                    </AlertDialogHeader>
+                                    <AlertDialogFooter>
+                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                        <AlertDialogAction>Continue</AlertDialogAction>
+                                    </AlertDialogFooter>
+                                </AlertDialogContent>
+                            </AlertDialog>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
             </div></div>
         </Examples>
     </DocPage>
@@ -545,12 +2005,16 @@ else if (Slug == "sheet")
                             Make changes to your profile here. Click save when you're done.
                         </SheetDescription>
                     </SheetHeader>
-                    <div class="demo-form" style="padding: 0 16px">
-                        <Label For="sheet-name">Name</Label>
-                        <Input id="sheet-name" Value="Pedro Duarte" />
-                        <Label For="sheet-username">Username</Label>
-                        <Input id="sheet-username" Value="@peduarte" />
-                    </div>
+                    <FieldGroup>
+                        <Field>
+                            <FieldLabel For="sheet-name">Name</FieldLabel>
+                            <Input id="sheet-name" Value="Pedro Duarte" />
+                        </Field>
+                        <Field>
+                            <FieldLabel For="sheet-username">Username</FieldLabel>
+                            <Input id="sheet-username" Value="@peduarte" />
+                        </Field>
+                    </FieldGroup>
                     <SheetFooter>
                         <Button Type="submit">Save changes</Button>
                     </SheetFooter>
@@ -558,34 +2022,95 @@ else if (Slug == "sheet")
             </Sheet>
         </Preview>
         <Examples>
-            <h3 class="docs-example-title">Side</h3>
+            <h3 class="docs-example-title">With Form</h3>
             <div class="docs-preview"><div class="docs-preview-body">
-                @foreach (var side in new[] { SheetSide.Top, SheetSide.Right, SheetSide.Bottom, SheetSide.Left })
-                {
-                    <Sheet>
-                        <SheetTrigger>
-                            <Button Variant="ButtonVariant.Outline">@side</Button>
-                        </SheetTrigger>
-                        <SheetContent Side="@side">
-                            <SheetHeader>
-                                <SheetTitle>@side sheet</SheetTitle>
-                            </SheetHeader>
-                        </SheetContent>
-                    </Sheet>
-                }
+                <Sheet>
+                    <SheetTrigger>
+                        <Button Variant="ButtonVariant.Outline">Open</Button>
+                    </SheetTrigger>
+                    <SheetContent>
+                        <SheetHeader>
+                            <SheetTitle>Edit profile</SheetTitle>
+                            <SheetDescription>
+                                Make changes to your profile here. Click save when you're done.
+                            </SheetDescription>
+                        </SheetHeader>
+                        <div class="px-4">
+                            <FieldGroup>
+                                <Field>
+                                    <FieldLabel For="sheet-demo-name">Name</FieldLabel>
+                                    <Input id="sheet-demo-name" Value="Pedro Duarte" />
+                                </Field>
+                                <Field>
+                                    <FieldLabel For="sheet-demo-username">Username</FieldLabel>
+                                    <Input id="sheet-demo-username" Value="@peduarte" />
+                                </Field>
+                            </FieldGroup>
+                        </div>
+                        <SheetFooter>
+                            <Button Type="submit">Save changes</Button>
+                            <SheetClose><Button Variant="ButtonVariant.Outline">Close</Button></SheetClose>
+                        </SheetFooter>
+                    </SheetContent>
+                </Sheet>
             </div></div>
 
             <h3 class="docs-example-title">No Close Button</h3>
             <div class="docs-preview"><div class="docs-preview-body">
                 <Sheet>
-                    <SheetTrigger><Button Variant="ButtonVariant.Outline">Open</Button></SheetTrigger>
+                    <SheetTrigger>
+                        <Button Variant="ButtonVariant.Outline">No Close Button</Button>
+                    </SheetTrigger>
                     <SheetContent ShowCloseButton="false">
                         <SheetHeader>
-                            <SheetTitle>No close button</SheetTitle>
-                            <SheetDescription>This sheet has no close button in the corner.</SheetDescription>
+                            <SheetTitle>No Close Button</SheetTitle>
+                            <SheetDescription>
+                                This sheet doesn't have a close button in the top-right corner. You can only close
+                                it using the button below.
+                            </SheetDescription>
                         </SheetHeader>
                     </SheetContent>
                 </Sheet>
+            </div></div>
+
+            <h3 class="docs-example-title">Sides</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                @foreach (var side in new[] { SheetSide.Top, SheetSide.Right, SheetSide.Bottom, SheetSide.Left })
+                {
+                    <Sheet>
+                        <SheetTrigger>
+                            <Button Variant="ButtonVariant.Outline" Class="capitalize">
+                                @side.ToString().ToLowerInvariant()
+                            </Button>
+                        </SheetTrigger>
+                        <SheetContent Side="@side"
+                                      Class="data-[side=bottom]:max-h-[50vh] data-[side=top]:max-h-[50vh]">
+                            <SheetHeader>
+                                <SheetTitle>Edit profile</SheetTitle>
+                                <SheetDescription>
+                                    Make changes to your profile here. Click save when you're done.
+                                </SheetDescription>
+                            </SheetHeader>
+                            <div class="no-scrollbar overflow-y-auto px-4">
+                                @for (var index = 0; index < 10; index++)
+                                {
+                                    <p class="mb-4 leading-normal">
+                                        Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod
+                                        tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
+                                        quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
+                                        consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse
+                                        cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non
+                                        proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
+                                    </p>
+                                }
+                            </div>
+                            <SheetFooter>
+                                <Button Type="submit">Save changes</Button>
+                                <SheetClose><Button Variant="ButtonVariant.Outline">Cancel</Button></SheetClose>
+                            </SheetFooter>
+                        </SheetContent>
+                    </Sheet>
+                }
             </div></div>
         </Examples>
     </DocPage>
@@ -635,94 +2160,25 @@ else if (Slug == "dropdown-menu")
             </DropdownMenu>
         </Preview>
         <Examples>
-            <h3 class="docs-example-title">Checkbox and radio items</h3>
+            <h3 class="docs-example-title">Basic</h3>
             <div class="docs-preview"><div class="docs-preview-body">
                 <DropdownMenu>
                     <DropdownMenuTrigger>
-                        <Button Variant="ButtonVariant.Outline">Open</Button>
+                        <Button Variant="ButtonVariant.Outline" Class="w-fit">Open</Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent Class="w-56">
-                        <DropdownMenuLabel>Appearance</DropdownMenuLabel>
+                    <DropdownMenuContent>
+                        <DropdownMenuGroup>
+                            <DropdownMenuLabel>My Account</DropdownMenuLabel>
+                            <DropdownMenuItem>Profile</DropdownMenuItem>
+                            <DropdownMenuItem>Billing</DropdownMenuItem>
+                            <DropdownMenuItem>Settings</DropdownMenuItem>
+                        </DropdownMenuGroup>
                         <DropdownMenuSeparator />
-                        <DropdownMenuCheckboxItem Checked="true">Status Bar</DropdownMenuCheckboxItem>
-                        <DropdownMenuCheckboxItem Checked="false">Activity Bar</DropdownMenuCheckboxItem>
-                        <DropdownMenuCheckboxItem Checked="true">Panel</DropdownMenuCheckboxItem>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuRadioGroup Value="bottom">
-                            <DropdownMenuRadioItem Value="top">Top</DropdownMenuRadioItem>
-                            <DropdownMenuRadioItem Value="bottom">Bottom</DropdownMenuRadioItem>
-                            <DropdownMenuRadioItem Value="right">Right</DropdownMenuRadioItem>
-                        </DropdownMenuRadioGroup>
-                    </DropdownMenuContent>
-                </DropdownMenu>
-            </div></div>
-
-            <h3 class="docs-example-title">Submenu</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
-                <DropdownMenu>
-                    <DropdownMenuTrigger>
-                        <Button Variant="ButtonVariant.Outline">Open</Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent Class="w-56">
-                        <DropdownMenuItem>New Tab</DropdownMenuItem>
-                        <DropdownMenuItem>New Window</DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuSub>
-                            <DropdownMenuSubTrigger>Share</DropdownMenuSubTrigger>
-                            <DropdownMenuSubContent>
-                                <DropdownMenuItem>Email link</DropdownMenuItem>
-                                <DropdownMenuItem>Messages</DropdownMenuItem>
-                                <DropdownMenuItem>Notes</DropdownMenuItem>
-                            </DropdownMenuSubContent>
-                        </DropdownMenuSub>
-                        <DropdownMenuItem>Print…</DropdownMenuItem>
-                    </DropdownMenuContent>
-                </DropdownMenu>
-            </div></div>
-
-            <h3 class="docs-example-title">Icons</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
-                <DropdownMenu>
-                    <DropdownMenuTrigger><Button Variant="ButtonVariant.Outline">Open</Button></DropdownMenuTrigger>
-                    <DropdownMenuContent Class="w-48">
-                        <DropdownMenuItem><CheckIcon /> Accept</DropdownMenuItem>
-                        <DropdownMenuItem><XIcon /> Decline</DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem><LoaderIcon /> Retry</DropdownMenuItem>
-                    </DropdownMenuContent>
-                </DropdownMenu>
-            </div></div>
-
-            <h3 class="docs-example-title">Destructive</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
-                <DropdownMenu>
-                    <DropdownMenuTrigger><Button Variant="ButtonVariant.Outline">Open</Button></DropdownMenuTrigger>
-                    <DropdownMenuContent Class="w-48">
-                        <DropdownMenuItem>Edit</DropdownMenuItem>
-                        <DropdownMenuItem>Duplicate</DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem Variant="DropdownMenuItemVariant.Destructive"><XIcon /> Delete</DropdownMenuItem>
-                    </DropdownMenuContent>
-                </DropdownMenu>
-            </div></div>
-
-            <h3 class="docs-example-title">Avatar</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
-                <DropdownMenu>
-                    <DropdownMenuTrigger>
-                        <Button Variant="ButtonVariant.Ghost" Class="h-auto gap-2 px-2 py-1.5">
-                            <Avatar Size="AvatarSize.Sm"><AvatarFallback>CN</AvatarFallback></Avatar>
-                            <span>shadcn</span>
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent Align="end" Class="w-56">
-                        <DropdownMenuLabel>
-                            <div class="demo-item-title">shadcn</div>
-                            <div class="demo-item-text">hello@example.com</div>
-                        </DropdownMenuLabel>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem>Profile</DropdownMenuItem>
-                        <DropdownMenuItem>Billing</DropdownMenuItem>
+                        <DropdownMenuGroup>
+                            <DropdownMenuItem>GitHub</DropdownMenuItem>
+                            <DropdownMenuItem Disabled="true">API</DropdownMenuItem>
+                            <DropdownMenuItem>Support</DropdownMenuItem>
+                        </DropdownMenuGroup>
                     </DropdownMenuContent>
                 </DropdownMenu>
             </div></div>
@@ -730,22 +2186,509 @@ else if (Slug == "dropdown-menu")
             <h3 class="docs-example-title">Complex</h3>
             <div class="docs-preview"><div class="docs-preview-body">
                 <DropdownMenu>
-                    <DropdownMenuTrigger><Button Variant="ButtonVariant.Outline">Open</Button></DropdownMenuTrigger>
+                    <DropdownMenuTrigger>
+                        <Button Variant="ButtonVariant.Outline" Class="w-fit">Complex Menu</Button>
+                    </DropdownMenuTrigger>
                     <DropdownMenuContent Class="w-56">
-                        <DropdownMenuLabel>My Account</DropdownMenuLabel>
-                        <DropdownMenuSeparator />
                         <DropdownMenuGroup>
-                            <DropdownMenuItem>Profile<DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut></DropdownMenuItem>
-                            <DropdownMenuItem>Billing<DropdownMenuShortcut>⌘B</DropdownMenuShortcut></DropdownMenuItem>
-                            <DropdownMenuItem>Settings<DropdownMenuShortcut>⌘S</DropdownMenuShortcut></DropdownMenuItem>
+                            <DropdownMenuLabel>My Account</DropdownMenuLabel>
+                            <DropdownMenuItem>
+                                <LucideIcon Name="User" Class="size-4" />
+                                Profile
+                                <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem>
+                                <LucideIcon Name="CreditCard" Class="size-4" />
+                                Billing
+                                <DropdownMenuShortcut>⌘B</DropdownMenuShortcut>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem>
+                                <LucideIcon Name="Settings" Class="size-4" />
+                                Settings
+                                <DropdownMenuShortcut>⌘S</DropdownMenuShortcut>
+                            </DropdownMenuItem>
                         </DropdownMenuGroup>
                         <DropdownMenuSeparator />
                         <DropdownMenuGroup>
-                            <DropdownMenuCheckboxItem Checked="true">Show Bookmarks</DropdownMenuCheckboxItem>
-                            <DropdownMenuCheckboxItem>Show Full URLs</DropdownMenuCheckboxItem>
+                            <DropdownMenuLabel>View</DropdownMenuLabel>
+                            <DropdownMenuCheckboxItem Checked="true">
+                                <LucideIcon Name="PanelLeft" Class="size-4" />
+                                Sidebar
+                            </DropdownMenuCheckboxItem>
+                            <DropdownMenuCheckboxItem Checked="false">
+                                <LucideIcon Name="Layout" Class="size-4" />
+                                Status Bar
+                            </DropdownMenuCheckboxItem>
                         </DropdownMenuGroup>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem Variant="DropdownMenuItemVariant.Destructive">Delete</DropdownMenuItem>
+                        <DropdownMenuGroup>
+                            <DropdownMenuSub>
+                                <DropdownMenuSubTrigger>
+                                    <LucideIcon Name="Users" Class="size-4" />
+                                    Invite Users
+                                </DropdownMenuSubTrigger>
+                                <DropdownMenuSubContent>
+                                    <DropdownMenuGroup>
+                                        <DropdownMenuItem>
+                                            <LucideIcon Name="Mail" Class="size-4" />
+                                            Email
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem>
+                                            <LucideIcon Name="MessageSquare" Class="size-4" />
+                                            Message
+                                        </DropdownMenuItem>
+                                    </DropdownMenuGroup>
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuGroup>
+                                        <DropdownMenuItem>
+                                            <LucideIcon Name="PlusCircle" Class="size-4" />
+                                            More...
+                                        </DropdownMenuItem>
+                                    </DropdownMenuGroup>
+                                </DropdownMenuSubContent>
+                            </DropdownMenuSub>
+                        </DropdownMenuGroup>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuGroup>
+                            <DropdownMenuItem>
+                                <LucideIcon Name="HelpCircle" Class="size-4" />
+                                Support
+                            </DropdownMenuItem>
+                            <DropdownMenuItem Variant="DropdownMenuItemVariant.Destructive">
+                                <LucideIcon Name="LogOut" Class="size-4" />
+                                Sign Out
+                                <DropdownMenuShortcut>⇧⌘Q</DropdownMenuShortcut>
+                            </DropdownMenuItem>
+                        </DropdownMenuGroup>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            </div></div>
+
+            <h3 class="docs-example-title">With Icons</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <DropdownMenu>
+                    <DropdownMenuTrigger>
+                        <Button Variant="ButtonVariant.Outline" Class="w-fit">Open</Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent>
+                        <DropdownMenuGroup>
+                            <DropdownMenuItem>
+                                <LucideIcon Name="User" Class="size-4" />
+                                Profile
+                            </DropdownMenuItem>
+                            <DropdownMenuItem>
+                                <LucideIcon Name="CreditCard" Class="size-4" />
+                                Billing
+                            </DropdownMenuItem>
+                            <DropdownMenuItem>
+                                <LucideIcon Name="Settings" Class="size-4" />
+                                Settings
+                            </DropdownMenuItem>
+                        </DropdownMenuGroup>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuGroup>
+                            <DropdownMenuItem Variant="DropdownMenuItemVariant.Destructive">
+                                <LucideIcon Name="LogOut" Class="size-4" />
+                                Log out
+                            </DropdownMenuItem>
+                        </DropdownMenuGroup>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            </div></div>
+
+            <h3 class="docs-example-title">With Shortcuts</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <DropdownMenu>
+                    <DropdownMenuTrigger>
+                        <Button Variant="ButtonVariant.Outline" Class="w-fit">Open</Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent>
+                        <DropdownMenuGroup>
+                            <DropdownMenuLabel>My Account</DropdownMenuLabel>
+                            <DropdownMenuItem>
+                                Profile
+                                <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem>
+                                Billing
+                                <DropdownMenuShortcut>⌘B</DropdownMenuShortcut>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem>
+                                Settings
+                                <DropdownMenuShortcut>⌘S</DropdownMenuShortcut>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem>
+                                Shortcuts
+                                <DropdownMenuShortcut>⌘K</DropdownMenuShortcut>
+                            </DropdownMenuItem>
+                        </DropdownMenuGroup>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuGroup>
+                            <DropdownMenuItem>
+                                Log out
+                                <DropdownMenuShortcut>⇧⌘Q</DropdownMenuShortcut>
+                            </DropdownMenuItem>
+                        </DropdownMenuGroup>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            </div></div>
+
+            <h3 class="docs-example-title">With Submenu</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <DropdownMenu>
+                    <DropdownMenuTrigger>
+                        <Button Variant="ButtonVariant.Outline" Class="w-fit">Open</Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent>
+                        <DropdownMenuGroup>
+                            <DropdownMenuItem>Team</DropdownMenuItem>
+                            <DropdownMenuSub>
+                                <DropdownMenuSubTrigger>Invite users</DropdownMenuSubTrigger>
+                                <DropdownMenuSubContent>
+                                    <DropdownMenuGroup>
+                                        <DropdownMenuItem>Email</DropdownMenuItem>
+                                        <DropdownMenuItem>Message</DropdownMenuItem>
+                                    </DropdownMenuGroup>
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuGroup>
+                                        <DropdownMenuItem>More...</DropdownMenuItem>
+                                    </DropdownMenuGroup>
+                                </DropdownMenuSubContent>
+                            </DropdownMenuSub>
+                            <DropdownMenuItem>
+                                New Team
+                                <DropdownMenuShortcut>⌘+T</DropdownMenuShortcut>
+                            </DropdownMenuItem>
+                        </DropdownMenuGroup>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            </div></div>
+
+            <h3 class="docs-example-title">With Checkboxes</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <DropdownMenu>
+                    <DropdownMenuTrigger>
+                        <Button Variant="ButtonVariant.Outline" Class="w-fit">Checkboxes</Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent Class="min-w-40">
+                        <DropdownMenuGroup>
+                            <DropdownMenuLabel>Appearance</DropdownMenuLabel>
+                            <DropdownMenuCheckboxItem Checked="true">
+                                <LucideIcon Name="Layout" Class="size-4" />
+                                Status Bar
+                            </DropdownMenuCheckboxItem>
+                            <DropdownMenuCheckboxItem Checked="false" Disabled="true">
+                                <LucideIcon Name="Activity" Class="size-4" />
+                                Activity Bar
+                            </DropdownMenuCheckboxItem>
+                            <DropdownMenuCheckboxItem Checked="false">
+                                <LucideIcon Name="PanelLeft" Class="size-4" />
+                                Panel
+                            </DropdownMenuCheckboxItem>
+                        </DropdownMenuGroup>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            </div></div>
+
+            <h3 class="docs-example-title">Checkboxes with Icons</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <DropdownMenu>
+                    <DropdownMenuTrigger>
+                        <Button Variant="ButtonVariant.Outline" Class="w-fit">Notifications</Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent Class="min-w-56">
+                        <DropdownMenuGroup>
+                            <DropdownMenuLabel>Notification Preferences</DropdownMenuLabel>
+                            <DropdownMenuCheckboxItem Checked="true">
+                                <LucideIcon Name="Mail" Class="size-4" />
+                                Email notifications
+                            </DropdownMenuCheckboxItem>
+                            <DropdownMenuCheckboxItem Checked="false">
+                                <LucideIcon Name="MessageSquare" Class="size-4" />
+                                SMS notifications
+                            </DropdownMenuCheckboxItem>
+                            <DropdownMenuCheckboxItem Checked="true">
+                                <LucideIcon Name="Bell" Class="size-4" />
+                                Push notifications
+                            </DropdownMenuCheckboxItem>
+                        </DropdownMenuGroup>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            </div></div>
+
+            <h3 class="docs-example-title">With Radio Group</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <DropdownMenu>
+                    <DropdownMenuTrigger>
+                        <Button Variant="ButtonVariant.Outline" Class="w-fit">Radio Group</Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent>
+                        <DropdownMenuGroup>
+                            <DropdownMenuLabel>Panel Position</DropdownMenuLabel>
+                            <DropdownMenuRadioGroup Value="bottom">
+                                <DropdownMenuRadioItem Value="top">
+                                    <LucideIcon Name="ArrowUp" Class="size-4" />
+                                    Top
+                                </DropdownMenuRadioItem>
+                                <DropdownMenuRadioItem Value="bottom">
+                                    <LucideIcon Name="ArrowDown" Class="size-4" />
+                                    Bottom
+                                </DropdownMenuRadioItem>
+                                <DropdownMenuRadioItem Value="right" Disabled="true">
+                                    <LucideIcon Name="ArrowRight" Class="size-4" />
+                                    Right
+                                </DropdownMenuRadioItem>
+                            </DropdownMenuRadioGroup>
+                        </DropdownMenuGroup>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            </div></div>
+
+            <h3 class="docs-example-title">Radio with Icons</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <DropdownMenu>
+                    <DropdownMenuTrigger>
+                        <Button Variant="ButtonVariant.Outline">Payment Method</Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent Class="min-w-56">
+                        <DropdownMenuGroup>
+                            <DropdownMenuLabel>Select Payment Method</DropdownMenuLabel>
+                            <DropdownMenuRadioGroup Value="card">
+                                <DropdownMenuRadioItem Value="card">
+                                    <LucideIcon Name="CreditCard" Class="size-4" />
+                                    Credit Card
+                                </DropdownMenuRadioItem>
+                                <DropdownMenuRadioItem Value="paypal">
+                                    <LucideIcon Name="Wallet" Class="size-4" />
+                                    PayPal
+                                </DropdownMenuRadioItem>
+                                <DropdownMenuRadioItem Value="bank">
+                                    <LucideIcon Name="Building2" Class="size-4" />
+                                    Bank Transfer
+                                </DropdownMenuRadioItem>
+                            </DropdownMenuRadioGroup>
+                        </DropdownMenuGroup>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            </div></div>
+
+            <h3 class="docs-example-title">With Destructive Items</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <DropdownMenu>
+                    <DropdownMenuTrigger>
+                        <Button Variant="ButtonVariant.Outline" Class="w-fit">Actions</Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent>
+                        <DropdownMenuGroup>
+                            <DropdownMenuItem>
+                                <LucideIcon Name="Pencil" Class="size-4" />
+                                Edit
+                            </DropdownMenuItem>
+                            <DropdownMenuItem>
+                                <LucideIcon Name="Share" Class="size-4" />
+                                Share
+                            </DropdownMenuItem>
+                        </DropdownMenuGroup>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuGroup>
+                            <DropdownMenuItem>
+                                <LucideIcon Name="Archive" Class="size-4" />
+                                Archive
+                            </DropdownMenuItem>
+                            <DropdownMenuItem Variant="DropdownMenuItemVariant.Destructive">
+                                <LucideIcon Name="Trash" Class="size-4" />
+                                Delete
+                            </DropdownMenuItem>
+                        </DropdownMenuGroup>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            </div></div>
+
+            <h3 class="docs-example-title">With Avatar</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div class="flex items-center justify-between gap-4">
+                    <DropdownMenu>
+                        <DropdownMenuTrigger>
+                            <Button Variant="ButtonVariant.Outline" Class="h-12 justify-start px-2 md:max-w-[200px]">
+                                <Avatar>
+                                    <AvatarImage Src="https://github.com/shadcn.png" Alt="Shadcn" />
+                                    <AvatarFallback Class="rounded-lg">CN</AvatarFallback>
+                                </Avatar>
+                                <div class="grid flex-1 text-left text-sm leading-tight">
+                                    <span class="truncate font-semibold">shadcn</span>
+                                    <span class="truncate text-xs text-muted-foreground">shadcn@example.com</span>
+                                </div>
+                                <LucideIcon Name="ChevronsUpDown" Class="ml-auto size-4 text-muted-foreground" />
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent Class="min-w-56">
+                            <DropdownMenuGroup>
+                                <DropdownMenuItem>
+                                    <LucideIcon Name="BadgeCheck" Class="size-4" />
+                                    Account
+                                </DropdownMenuItem>
+                                <DropdownMenuItem>
+                                    <LucideIcon Name="CreditCard" Class="size-4" />
+                                    Billing
+                                </DropdownMenuItem>
+                                <DropdownMenuItem>
+                                    <LucideIcon Name="Bell" Class="size-4" />
+                                    Notifications
+                                </DropdownMenuItem>
+                            </DropdownMenuGroup>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuGroup>
+                                <DropdownMenuItem>
+                                    <LucideIcon Name="LogOut" Class="size-4" />
+                                    Sign Out
+                                </DropdownMenuItem>
+                            </DropdownMenuGroup>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                    <DropdownMenu>
+                        <DropdownMenuTrigger>
+                            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Icon" Class="rounded-full">
+                                <Avatar>
+                                    <AvatarImage Src="https://github.com/shadcn.png" Alt="shadcn" />
+                                    <AvatarFallback>LR</AvatarFallback>
+                                </Avatar>
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent Align="end" Side="top">
+                            <DropdownMenuGroup>
+                                <DropdownMenuItem>
+                                    <LucideIcon Name="BadgeCheck" Class="size-4" />
+                                    Account
+                                </DropdownMenuItem>
+                                <DropdownMenuItem>
+                                    <LucideIcon Name="CreditCard" Class="size-4" />
+                                    Billing
+                                </DropdownMenuItem>
+                                <DropdownMenuItem>
+                                    <LucideIcon Name="Bell" Class="size-4" />
+                                    Notifications
+                                </DropdownMenuItem>
+                            </DropdownMenuGroup>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuGroup>
+                                <DropdownMenuItem>
+                                    <LucideIcon Name="LogOut" Class="size-4" />
+                                    Sign Out
+                                </DropdownMenuItem>
+                            </DropdownMenuGroup>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">In Dialog</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Dialog>
+                    <DialogTrigger>
+                        <Button Variant="ButtonVariant.Outline">Open Dialog</Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                        <DialogHeader>
+                            <DialogTitle>Dropdown Menu Example</DialogTitle>
+                            <DialogDescription>
+                                Click the button below to see the dropdown menu.
+                            </DialogDescription>
+                        </DialogHeader>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger>
+                                <Button Variant="ButtonVariant.Outline" Class="w-fit">Open Menu</Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent>
+                                <DropdownMenuGroup>
+                                    <DropdownMenuItem>
+                                        <LucideIcon Name="Copy" Class="size-4" />
+                                        Copy
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem>
+                                        <LucideIcon Name="Scissors" Class="size-4" />
+                                        Cut
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem>
+                                        <LucideIcon Name="ClipboardPaste" Class="size-4" />
+                                        Paste
+                                    </DropdownMenuItem>
+                                </DropdownMenuGroup>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuSub>
+                                    <DropdownMenuSubTrigger>More Options</DropdownMenuSubTrigger>
+                                    <DropdownMenuSubContent>
+                                        <DropdownMenuGroup>
+                                            <DropdownMenuItem>Save Page...</DropdownMenuItem>
+                                            <DropdownMenuItem>Create Shortcut...</DropdownMenuItem>
+                                            <DropdownMenuItem>Name Window...</DropdownMenuItem>
+                                        </DropdownMenuGroup>
+                                        <DropdownMenuSeparator />
+                                        <DropdownMenuGroup>
+                                            <DropdownMenuItem>Developer Tools</DropdownMenuItem>
+                                        </DropdownMenuGroup>
+                                    </DropdownMenuSubContent>
+                                </DropdownMenuSub>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuGroup>
+                                    <DropdownMenuItem Variant="DropdownMenuItemVariant.Destructive">
+                                        <LucideIcon Name="Trash" Class="size-4" />
+                                        Delete
+                                    </DropdownMenuItem>
+                                </DropdownMenuGroup>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    </DialogContent>
+                </Dialog>
+            </div></div>
+
+            <h3 class="docs-example-title">With Inset</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <DropdownMenu>
+                    <DropdownMenuTrigger>
+                        <Button Variant="ButtonVariant.Outline" Class="w-fit">Open</Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent Class="w-44">
+                        <DropdownMenuGroup>
+                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                            <DropdownMenuItem>
+                                <LucideIcon Name="Copy" Class="size-4" />
+                                Copy
+                            </DropdownMenuItem>
+                            <DropdownMenuItem>
+                                <LucideIcon Name="Scissors" Class="size-4" />
+                                Cut
+                            </DropdownMenuItem>
+                            <DropdownMenuItem Inset="true">Paste</DropdownMenuItem>
+                        </DropdownMenuGroup>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuGroup>
+                            <DropdownMenuLabel Inset="true">Appearance</DropdownMenuLabel>
+                            <DropdownMenuCheckboxItem data-inset="true" Checked="true">
+                                Bookmarks
+                            </DropdownMenuCheckboxItem>
+                            <DropdownMenuCheckboxItem data-inset="true" Checked="false">
+                                Full URLs
+                            </DropdownMenuCheckboxItem>
+                        </DropdownMenuGroup>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuGroup>
+                            <DropdownMenuLabel Inset="true">Theme</DropdownMenuLabel>
+                            <DropdownMenuRadioGroup Value="system">
+                                <DropdownMenuRadioItem data-inset="true" Value="light">Light</DropdownMenuRadioItem>
+                                <DropdownMenuRadioItem data-inset="true" Value="dark">Dark</DropdownMenuRadioItem>
+                                <DropdownMenuRadioItem data-inset="true" Value="system">System</DropdownMenuRadioItem>
+                            </DropdownMenuRadioGroup>
+                        </DropdownMenuGroup>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuSub>
+                            <DropdownMenuSubTrigger Inset="true">More Options</DropdownMenuSubTrigger>
+                            <DropdownMenuSubContent>
+                                <DropdownMenuGroup>
+                                    <DropdownMenuItem>Save Page...</DropdownMenuItem>
+                                    <DropdownMenuItem>Create Shortcut...</DropdownMenuItem>
+                                </DropdownMenuGroup>
+                            </DropdownMenuSubContent>
+                        </DropdownMenuSub>
                     </DropdownMenuContent>
                 </DropdownMenu>
             </div></div>
@@ -762,18 +2705,20 @@ else if (Slug == "popover")
                     <Button Variant="ButtonVariant.Outline">Open popover</Button>
                 </PopoverTrigger>
                 <PopoverContent Class="w-80">
-                    <div class="demo-form">
-                        <h4 class="demo-item-title" style="margin: 0">Dimensions</h4>
-                        <p class="demo-item-text" style="margin: 0">Set the dimensions for the layer.</p>
-                        <div class="demo-grid-2" style="gap: 8px">
-                            <div class="demo-form">
-                                <Label For="popover-width">Width</Label>
+                    <div class="flex flex-col gap-4">
+                        <div class="flex flex-col gap-2">
+                            <div class="text-sm font-medium">Dimensions</div>
+                            <p class="text-sm text-muted-foreground">Set the dimensions for the layer.</p>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <Field>
+                                <FieldLabel For="popover-width">Width</FieldLabel>
                                 <Input id="popover-width" Value="100%" />
-                            </div>
-                            <div class="demo-form">
-                                <Label For="popover-height">Height</Label>
+                            </Field>
+                            <Field>
+                                <FieldLabel For="popover-height">Height</FieldLabel>
                                 <Input id="popover-height" Value="25px" />
-                            </div>
+                            </Field>
                         </div>
                     </div>
                 </PopoverContent>
@@ -783,32 +2728,101 @@ else if (Slug == "popover")
             <h3 class="docs-example-title">Basic</h3>
             <div class="docs-preview"><div class="docs-preview-body">
                 <Popover>
-                    <PopoverTrigger><Button Variant="ButtonVariant.Outline">Open popover</Button></PopoverTrigger>
-                    <PopoverContent Class="w-64">
-                        <div class="demo-item-title">Dimensions</div>
-                        <div class="demo-item-text">Set the dimensions for the layer.</div>
+                    <PopoverTrigger>
+                        <Button Variant="ButtonVariant.Outline">Open Popover</Button>
+                    </PopoverTrigger>
+                    <PopoverContent Align="start">
+                        <PopoverHeader>
+                            <PopoverTitle>Dimensions</PopoverTitle>
+                            <PopoverDescription>Set the dimensions for the layer.</PopoverDescription>
+                        </PopoverHeader>
                     </PopoverContent>
                 </Popover>
             </div></div>
 
-            <h3 class="docs-example-title">Align</h3>
+            <h3 class="docs-example-title">With Form</h3>
             <div class="docs-preview"><div class="docs-preview-body">
                 <Popover>
                     <PopoverTrigger>
-                        <Button Variant="ButtonVariant.Outline">Align start</Button>
+                        <Button Variant="ButtonVariant.Outline">Open Popover</Button>
                     </PopoverTrigger>
-                    <PopoverContent Align="start" Class="w-64">
-                        <p class="demo-item-text" style="margin: 0">Aligned to the start edge of the trigger.</p>
+                    <PopoverContent Class="w-64" Align="start">
+                        <PopoverHeader>
+                            <PopoverTitle>Dimensions</PopoverTitle>
+                            <PopoverDescription>Set the dimensions for the layer.</PopoverDescription>
+                        </PopoverHeader>
+                        <FieldGroup Class="gap-4">
+                            <Field Orientation="FieldOrientation.Horizontal">
+                                <FieldLabel For="width" Class="w-1/2">Width</FieldLabel>
+                                <Input id="width" Value="100%" />
+                            </Field>
+                            <Field Orientation="FieldOrientation.Horizontal">
+                                <FieldLabel For="height" Class="w-1/2">Height</FieldLabel>
+                                <Input id="height" Value="25px" />
+                            </Field>
+                        </FieldGroup>
                     </PopoverContent>
                 </Popover>
-                <Popover>
-                    <PopoverTrigger>
-                        <Button Variant="ButtonVariant.Outline">Align end</Button>
-                    </PopoverTrigger>
-                    <PopoverContent Align="end" Class="w-64">
-                        <p class="demo-item-text" style="margin: 0">Aligned to the end edge of the trigger.</p>
-                    </PopoverContent>
-                </Popover>
+            </div></div>
+
+            <h3 class="docs-example-title">Alignments</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div class="flex gap-6">
+                    <Popover>
+                        <PopoverTrigger>
+                            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm">Start</Button>
+                        </PopoverTrigger>
+                        <PopoverContent Align="start" Class="w-40">
+                            Aligned to start
+                        </PopoverContent>
+                    </Popover>
+                    <Popover>
+                        <PopoverTrigger>
+                            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm">Center</Button>
+                        </PopoverTrigger>
+                        <PopoverContent Align="center" Class="w-40">
+                            Aligned to center
+                        </PopoverContent>
+                    </Popover>
+                    <Popover>
+                        <PopoverTrigger>
+                            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm">End</Button>
+                        </PopoverTrigger>
+                        <PopoverContent Align="end" Class="w-40">
+                            Aligned to end
+                        </PopoverContent>
+                    </Popover>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">In Dialog</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Dialog>
+                    <DialogTrigger>
+                        <Button Variant="ButtonVariant.Outline">Open Dialog</Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                        <DialogHeader>
+                            <DialogTitle>Popover Example</DialogTitle>
+                            <DialogDescription>
+                                Click the button below to see the popover.
+                            </DialogDescription>
+                        </DialogHeader>
+                        <Popover>
+                            <PopoverTrigger>
+                                <Button Variant="ButtonVariant.Outline" Class="w-fit">Open Popover</Button>
+                            </PopoverTrigger>
+                            <PopoverContent Align="start">
+                                <PopoverHeader>
+                                    <PopoverTitle>Popover in Dialog</PopoverTitle>
+                                    <PopoverDescription>
+                                        This popover appears inside a dialog. Click the button to open it.
+                                    </PopoverDescription>
+                                </PopoverHeader>
+                            </PopoverContent>
+                        </Popover>
+                    </DialogContent>
+                </Dialog>
             </div></div>
         </Examples>
     </DocPage>
@@ -829,47 +2843,117 @@ else if (Slug == "tooltip")
             </TooltipProvider>
         </Preview>
         <Examples>
+            <h3 class="docs-example-title">Basic</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Tooltip>
+                    <TooltipTrigger>
+                        <Button Variant="ButtonVariant.Outline" Class="w-fit">Show Tooltip</Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        <p>Add to library</p>
+                    </TooltipContent>
+                </Tooltip>
+            </div></div>
+
             <h3 class="docs-example-title">Sides</h3>
             <div class="docs-preview"><div class="docs-preview-body">
-                @foreach (var side in new[] { "top", "right", "bottom", "left" })
-                {
-                    <TooltipProvider>
+                <div class="flex flex-wrap gap-2">
+                    @foreach (var side in new[] { "top", "right", "bottom", "left" })
+                    {
                         <Tooltip>
                             <TooltipTrigger>
-                                <Button Variant="ButtonVariant.Outline">@side</Button>
+                                <Button Variant="ButtonVariant.Outline" Class="w-fit capitalize">@side</Button>
                             </TooltipTrigger>
-                            <TooltipContent Side="@side">Tooltip on the @side</TooltipContent>
+                            <TooltipContent Side="@side">
+                                <p>Add to library</p>
+                            </TooltipContent>
                         </Tooltip>
-                    </TooltipProvider>
-                }
+                    }
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">With Icon</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Tooltip>
+                    <TooltipTrigger>
+                        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Icon">
+                            <LucideIcon Name="Info" Class="size-4" />
+                            <span class="sr-only">Info</span>
+                        </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        <p>Additional information</p>
+                    </TooltipContent>
+                </Tooltip>
+            </div></div>
+
+            <h3 class="docs-example-title">Long Content</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Tooltip>
+                    <TooltipTrigger>
+                        <Button Variant="ButtonVariant.Outline" Class="w-fit">Show Tooltip</Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        To learn more about how this works, check out the docs. If you have any questions, please
+                        reach out to us.
+                    </TooltipContent>
+                </Tooltip>
+            </div></div>
+
+            <h3 class="docs-example-title">Disabled</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Tooltip>
+                    <TooltipTrigger>
+                        <span class="inline-block w-fit">
+                            <Button Variant="ButtonVariant.Outline" Disabled="true">Disabled</Button>
+                        </span>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        <p>This feature is currently unavailable</p>
+                    </TooltipContent>
+                </Tooltip>
             </div></div>
 
             <h3 class="docs-example-title">With Keyboard Shortcut</h3>
             <div class="docs-preview"><div class="docs-preview-body">
-                <TooltipProvider>
-                    <Tooltip>
-                        <TooltipTrigger>
-                            <Button Variant="ButtonVariant.Outline">Save</Button>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                            Save changes <Kbd Class="ml-1.5">⌘S</Kbd>
-                        </TooltipContent>
-                    </Tooltip>
-                </TooltipProvider>
+                <Tooltip>
+                    <TooltipTrigger>
+                        <Button Variant="ButtonVariant.Outline" Size="ButtonSize.IconSm">
+                            <LucideIcon Name="Save" Class="size-4" />
+                        </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        Save Changes <Kbd>S</Kbd>
+                    </TooltipContent>
+                </Tooltip>
             </div></div>
 
-            <h3 class="docs-example-title">Disabled Button</h3>
+            <h3 class="docs-example-title">On Link</h3>
             <div class="docs-preview"><div class="docs-preview-body">
-                <TooltipProvider>
-                    <Tooltip>
-                        <TooltipTrigger>
-                            <span tabindex="0" class="inline-block">
-                                <Button Variant="ButtonVariant.Outline" Disabled="true">Disabled</Button>
-                            </span>
-                        </TooltipTrigger>
-                        <TooltipContent>This action is not available.</TooltipContent>
-                    </Tooltip>
-                </TooltipProvider>
+                <Tooltip>
+                    <TooltipTrigger>
+                        <a href="#" class="w-fit text-sm text-primary underline-offset-4 hover:underline"
+                           @onclick="() => { }" @onclick:preventDefault="true">Learn more</a>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        <p>Click to read the documentation</p>
+                    </TooltipContent>
+                </Tooltip>
+            </div></div>
+
+            <h3 class="docs-example-title">Formatted Content</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Tooltip>
+                    <TooltipTrigger>
+                        <Button Variant="ButtonVariant.Outline" Class="w-fit">Status</Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        <div class="flex flex-col gap-1">
+                            <p class="font-semibold">Active</p>
+                            <p class="text-xs opacity-80">Last updated 2 hours ago</p>
+                        </div>
+                    </TooltipContent>
+                </Tooltip>
             </div></div>
         </Examples>
     </DocPage>
@@ -945,9 +3029,9 @@ else if (Slug == "drawer")
     [Parameter] public string? Slug { get; set; }
 
     private bool _commandOpen;
-    private bool _contextShowBookmarks = true;
-    private bool _contextShowFullUrls;
-    private string? _contextPerson = "pedro";
+    private bool _commandShortcutsOpen;
+    private bool _commandGroupsOpen;
+    private bool _commandManyOpen;
     private bool _menubarBookmarks = true;
     private bool _menubarFullUrls;
     private string? _menubarPerson = "pedro";

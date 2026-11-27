@@ -1,0 +1,26 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnComponent
+
+@if (Href is not null)
+{
+    <a href="@Href" data-slot="bubble-content" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+        @ChildContent
+    </a>
+}
+else
+{
+    <div data-slot="bubble-content" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+        @ChildContent
+    </div>
+}
+
+@code {
+    /// <summary>When set the content renders as a link (shadcn's <c>asChild</c>).</summary>
+    [Parameter] public string? Href { get; set; }
+
+    /// <summary>The bubble text.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private string? Classes => MergeClass(
+        "cn-bubble-content w-fit max-w-full min-w-0 overflow-hidden wrap-break-word [button]:text-left [button,a]:transition-colors");
+}

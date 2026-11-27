@@ -4,12 +4,18 @@ namespace DB.Blazor.ShadcnUI.Components;
 
 /// <summary>
 /// Radix's <c>Collapsible</c>: controlled through <c>Open</c>/<c>OpenChanged</c>, uncontrolled with
-/// <c>DefaultOpen</c>. The content is only mounted while open, exactly like Radix without
-/// <c>forceMount</c>.
+/// <c>DefaultOpen</c>.
 /// </summary>
+/// <remarks>
+/// Like the floating roots, closing is two-phase: <see cref="IsOpen"/> goes false at once (so the
+/// content renders <c>data-state="closed"</c>), while <see cref="IsVisible"/> keeps it mounted for
+/// <see cref="CloseAnimationMilliseconds"/> so the exit animation can run, then it is removed —
+/// exactly like Radix without <c>forceMount</c>.
+/// </remarks>
 public partial class Collapsible : ShadcnComponent
 {
     private bool _internalOpen;
+    private bool _closing;
 
     /// <summary>Controlled open state.</summary>
     [Parameter]
@@ -37,6 +43,12 @@ public partial class Collapsible : ShadcnComponent
     /// <summary>True when the content is shown.</summary>
     public bool IsOpen => OpenChanged.HasDelegate ? Open : _internalOpen;
 
+    /// <summary>True while the content is rendered — open, or playing its exit animation.</summary>
+    public bool IsVisible => IsOpen || _closing;
+
+    /// <summary>How long the exit animation runs before the content is removed (nova uses 200 ms).</summary>
+    protected virtual int CloseAnimationMilliseconds => 200;
+
     /// <inheritdoc />
     protected override void OnInitialized()
     {
@@ -47,7 +59,7 @@ public partial class Collapsible : ShadcnComponent
     /// <summary>Opens the collapsible.</summary>
     public Task ShowAsync() => SetOpenAsync(true);
 
-    /// <summary>Closes the collapsible.</summary>
+    /// <summary>Closes the collapsible (with the exit animation).</summary>
     public Task CloseAsync() => SetOpenAsync(false);
 
     /// <summary>Flips the collapsible.</summary>
@@ -55,18 +67,50 @@ public partial class Collapsible : ShadcnComponent
 
     internal async Task SetOpenAsync(bool value)
     {
-        if (IsOpen == value || Disabled)
+        if (Disabled)
         {
             return;
         }
 
-        _internalOpen = value;
-        if (OpenChanged.HasDelegate)
+        if (value)
         {
-            Open = value;
+            if (IsOpen && !_closing)
+            {
+                return;
+            }
+
+            _closing = false;
+            _internalOpen = true;
+            if (OpenChanged.HasDelegate)
+            {
+                Open = true;
+            }
+
+            await OpenChanged.InvokeAsync(true);
+            await InvokeAsync(StateHasChanged);
+            return;
         }
 
-        await OpenChanged.InvokeAsync(value);
+        if (!IsOpen || _closing)
+        {
+            return;
+        }
+
+        // `IsOpen` goes false at once (data-state="closed", the exit animation runs) while
+        // `IsVisible` keeps the content mounted until the animation delay elapses.
+        _closing = true;
+        _internalOpen = false;
+        if (OpenChanged.HasDelegate)
+        {
+            Open = false;
+        }
+
+        await OpenChanged.InvokeAsync(false);
+        await InvokeAsync(StateHasChanged);
+
+        await Task.Delay(CloseAnimationMilliseconds);
+
+        _closing = false;
         await InvokeAsync(StateHasChanged);
     }
 }

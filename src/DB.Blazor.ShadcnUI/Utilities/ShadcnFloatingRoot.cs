@@ -37,8 +37,8 @@ public abstract class ShadcnFloatingRoot : ShadcnComponent
     /// <summary>True while the panel is rendered — open, or playing its exit animation.</summary>
     public bool IsVisible => IsOpen || _closing;
 
-    /// <summary>How long the exit animation runs before the panel is removed.</summary>
-    protected virtual int CloseAnimationMilliseconds => 150;
+    /// <summary>How long the exit animation runs before the panel is removed (nova uses 100 ms).</summary>
+    protected virtual int CloseAnimationMilliseconds => 100;
 
     /// <summary>The id of the renderless trigger wrapper.</summary>
     public string TriggerId { get; private set; } = string.Empty;

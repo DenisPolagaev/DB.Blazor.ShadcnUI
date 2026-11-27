@@ -2,13 +2,16 @@
 
 @inherits ShadcnComponent
 
-<input data-slot="input" type="@Type" value="@Value" placeholder="@Placeholder" disabled="@Disabled"
+<input data-slot="@DataSlot" type="@Type" value="@Value" placeholder="@Placeholder" disabled="@Disabled"
        readonly="@ReadOnly" name="@Name" class="@Classes" style="@Style"
        @oninput="HandleInputAsync" @attributes="AdditionalAttributes" />
 
 @code {
     /// <summary>Native input type, <c>text</c> by default — shadcn's <c>type</c> prop.</summary>
     [Parameter] public string Type { get; set; } = "text";
+
+    /// <summary>The rendered <c>data-slot</c>, <c>input</c> by default (compositions override it).</summary>
+    [Parameter] public string DataSlot { get; set; } = "input";
 
     /// <summary>Two-way bound value (<c>@bind-Value</c>).</summary>
     [Parameter] public string? Value { get; set; }

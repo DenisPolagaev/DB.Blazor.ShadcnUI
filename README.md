@@ -9,7 +9,7 @@ The port keeps the **component contract of shadcn/ui v4**: the same component na
 (`default`/`destructive`/`outline`/`secondary`/`ghost`/`link`, `sm`/`lg`/`icon`), the same
 `data-slot` / `data-state` / `data-variant` markup and the same semantic `cn-*` class names of the
 **`nova` style preset** — only the React/Radix plumbing is replaced by Blazor parameters, cascading
-contexts and one small JS module. The visual half of those class names lives in
+contexts and a few small JS modules. The visual half of those class names lives in
 `styles/style-nova.css` (the complete preset, every component and Base UI variant), scoped under
 `.style-nova`; animations come from the vendored `tw-animate-css` (`styles/tw-animate.css`), the
 same package the shadcn/ui class lists target.
@@ -22,11 +22,14 @@ context, and explicit two-way parameters instead of React state.
 libs/DB.Blazor.ShadcnUI
 |-- src/DB.Blazor.ShadcnUI          the library (Razor class library, net10.0 + net11.0)
 |-- samples/DB.Blazor.ShadcnUI.Demo Blazor Web App demo (InteractiveServer + InteractiveWebAssembly)
-|-- tests/DB.Blazor.ShadcnUI.Tests  bUnit + xUnit v3 tests (55 tests)
+|-- tests/DB.Blazor.ShadcnUI.Tests  bUnit + xUnit v3 tests (426 tests)
+|-- tests/e2e                      Playwright browser tests (one suite per component family)
 |-- styles/dp-shadcn.css            Tailwind v4 source of the shipped stylesheet
 |-- styles/style-nova.css           the `nova` preset (semantic `cn-*` classes), scoped to `.style-nova`
 |-- styles/tw-animate.css           vendored tw-animate-css (enter/exit, fade/zoom/slide utilities)
-`-- wwwroot                         dp-shadcn.css (prebuilt) + dp-shadcn.js (the only JS)
+|-- styles/shadcn-utilities.css     vendored shadcn shared utilities (`scroll-fade-*`, `shimmer-*`)
+`-- src/DB.Blazor.ShadcnUI/wwwroot   dp-shadcn.css + dp-shadcn.js (overlays/keyboard),
+                                     dp-carousel.js, dp-resizable.js, dp-message-scroller.js
 ```
 
 ## Quick start
@@ -73,18 +76,24 @@ To re-theme, override the tokens — no rebuild of the library is needed:
 }
 ```
 
-## What is in the first iteration
+## What is in the port
 
 | Group | Components |
 | --- | --- |
-| Primitives | `Button`, `Badge`, `Card` (+ `CardHeader`/`CardTitle`/`CardDescription`/`CardAction`/`CardContent`/`CardFooter`, `Size`), `Alert` (+ `AlertTitle`/`AlertDescription`/`AlertAction`), `Avatar` (+ `AvatarImage`/`AvatarFallback`/`AvatarBadge`/`AvatarGroup`/`AvatarGroupCount`), `Separator`, `Skeleton`, `Progress`, `Spinner`, `Kbd`/`KbdGroup` |
-| Forms | `Input`, `Textarea`, `Label`, `Checkbox`, `Switch`, `RadioGroup`/`RadioGroupItem`, `NativeSelect`/`NativeSelectOption`/`NativeSelectOptGroup`, `Select` (+8, including groups, labels and scroll buttons) |
-| Data & navigation | `Table` + 8 slot components, `Tabs`/`TabsList`/`TabsTrigger`/`TabsContent`, `Accordion`/`AccordionItem`/`AccordionTrigger`/`AccordionContent`, `Breadcrumb` + 6 slots, `Pagination` + 5 slots, `Menubar` (+15, including checkbox/radio items and submenus) |
-| Overlays | `Dialog` (+7), `AlertDialog` (+8), `Sheet` (+6), `Drawer` (+7), `DropdownMenu` (+13, including checkbox items, radio items and submenus), `Popover` (+6), `Tooltip`/`TooltipProvider`/`TooltipTrigger`/`TooltipContent`, `Command` (+8, including `CommandDialog`), `ContextMenu` (+14, including checkbox/radio items and submenus) |
-| Composition | `Item` (+9), `Field` (+9), `InputGroup` (+5), `Empty` (+5), `ButtonGroup` (+2), `Toggle`/`ToggleGroup`, `Collapsible`, `ScrollArea`, `InputOTP` (+3), `AspectRatio`, `Sonner` toaster |
+| Primitives | `Button`, `Badge`, `Card` (+ `CardHeader`/`CardTitle`/`CardDescription`/`CardAction`/`CardContent`/`CardFooter`, `Size`), `Alert` (+ `AlertTitle`/`AlertDescription`/`AlertAction`), `Avatar` (+ `AvatarImage`/`AvatarFallback`/`AvatarBadge`/`AvatarGroup`/`AvatarGroupCount`), `Separator`, `Skeleton`, `Progress`, `Spinner`, `Kbd`/`KbdGroup`, `AspectRatio`, `DirectionProvider` |
+| Forms | `Input`, `Textarea`, `Label`, `Checkbox` (incl. `Indeterminate`), `Switch`, `RadioGroup`/`RadioGroupItem`, `NativeSelect`/`NativeSelectOption`/`NativeSelectOptGroup`, `Select` (+8), `InputOTP` (+3), `Combobox` (+16), `Field` (+9), `InputGroup` (+5), `ButtonGroup` (+2), `Calendar`, `Questionnaire` (+16) |
+| Data & navigation | `Table` + 8 slots, `DataTable<TItem>`, `Tabs`/`TabsList`/`TabsTrigger`/`TabsContent`, `Accordion`, `Breadcrumb` + 6 slots, `Pagination` + 5 slots, `Menubar` (+15), `NavigationMenu` (+7), `Sidebar` (+22), `Chart` (+7) / `ChartPie`, `Typography` |
+| Overlays | `Dialog` (+7), `AlertDialog` (+8), `Sheet` (+6), `Drawer` (+7), `DropdownMenu` (+13), `Popover` (+6), `Tooltip`/`TooltipProvider`/`TooltipTrigger`/`TooltipContent`, `Command` (+8, including `CommandDialog`), `ContextMenu` (+14), `HoverCard` |
+| Composition | `Item` (+9), `Empty` (+5), `Toggle`/`ToggleGroup`, `Collapsible`, `ScrollArea`, `Slider`, `Sonner` toaster, `Carousel` (+4), `Resizable` (+2) |
+| AI elements | `Attachment` (+8), `Bubble` (+3), `Marker` (+2), `Message` (+5), `MessageScroller` (+5), `Trace` (+7) |
 
-Together that is every component a site needs to ship: layout, forms, data display, navigation,
-modals and menus.
+62 families: the whole v4 registry except `CodeBlock`, which needs a syntax highlighter of its own.
+Components that upstream builds on third-party libraries (`react-day-picker`, `embla-carousel`,
+`react-resizable-panels`, `recharts`, `@tanstack/react-table`, `@shadcn/react/*`) are ported without
+them — see `docs/PARITY.md` for the replacement of each.
+
+Together that is every component a site needs to ship: layout, forms, data display, charts,
+navigation, modals and menus.
 
 ## How the React contract maps to Blazor
 
@@ -93,9 +102,9 @@ modals and menus.
 | `className` | `Class` (Blazor binds `class="…"` to it), merged with `cn()` — a port of `clsx` + `tailwind-merge` |
 | `variant` / `size` props | `ButtonVariant` / `ButtonSize` enums, rendered as `data-variant` / `data-size` |
 | React context (`DialogContext`, `TabsContext`, …) | `CascadingValue` of the root component |
-| `asChild` + `<Slot>` | not supported. A link that looks like a button is an `<a>` with `class="@ButtonVariants.Get(...)"` — exactly shadcn's "As Link" recipe; triggers are renderless (see below) |
+| `asChild` + `<Slot>` | the renderless-trigger pattern below; components whose `asChild` renders a link take `Href` instead (`BubbleContent`, `Marker`, `AttachmentTrigger`, `SidebarMenuButton`, `NavigationMenuLink`) |
 | Portals (`DialogPortal`, `Popover` portal) | a `data-slot="…-portal"` wrapper rendered in place; panels are `position: fixed` |
-| Radix behaviour | `wwwroot/dp-shadcn.js`: focus trap, Escape, scroll lock, outside click, placement, menu keys |
+| Radix behaviour | `wwwroot/dp-shadcn.js` (focus trap, Escape, scroll lock, outside click, placement, menu keys, navigation-menu viewport), plus `dp-carousel.js`, `dp-resizable.js` and `dp-message-scroller.js` for their own pointer/scroll engines |
 | `onValueChange` / `onCheckedChange` | `ValueChanged` / `CheckedChanged`, so `@bind-Value` / `@bind-Checked` work |
 | `uncontrolled` + `defaultValue` | `DefaultValue` / `DefaultOpen` (+ controlled `Value`/`Open`) |
 
@@ -122,7 +131,8 @@ semantic, and clicks/keyboard activation of the inner control bubble to the wrap
    with a fixed z-index). A parent with `transform`, `filter` or `contain: paint` creates a
    containing block and will offset a fixed panel.
 2. **Exit animations play.** Closing is two-phase: the root keeps the panel mounted with
-   `data-state="closed"` for 150–300 ms (200 for dialogs, 300 for sheets) so `animate-out`,
+   `data-state="closed"` for one animation window (100 ms for popovers, menus and dialogs, 200 ms
+   for sheets and drawers) so `animate-out`,
    `fade-out-0`, `zoom-out-95` and `slide-out-to-*` run, then removes it — the lifecycle Radix
    gets from Presence.
 3. **`asChild` has no equivalent.** `Button` always renders a native `<button>` (as it does in
@@ -135,15 +145,17 @@ semantic, and clicks/keyboard activation of the inner control bubble to the wrap
 6. **`Command` collides with a deprecated HTML element.** `<command>` is a void element in Razor's
    parser, so the root must be written fully qualified:
    `<DB.Blazor.ShadcnUI.Components.Command>` (the other `Command*` components need no prefix).
-7. The remaining registry families (`Combobox`, `Calendar`/`DatePicker`, `Carousel`, `Resizable`,
-   `NavigationMenu`, `Sidebar`, `DataTable`, `Chart`, `Typography` and the AI elements) are the
+7. The remaining registry families (`Calendar`/`DatePicker`, `Carousel`, `Resizable`,
+   `NavigationMenu`, `DataTable`, `Chart`, `Typography` and the AI elements) are the
    next iterations.
 
 ## Demo site
 
 `samples/DB.Blazor.ShadcnUI.Demo` is a copy of the ui.shadcn.com documentation site: the same header,
 sidebar, "Preview / Code" cards, component pages, examples and copy, built from the ported
-components. `samples/DB.Blazor.ShadcnUI.Demo/wwwroot/docs.css` is a demo-only Tailwind bundle
+components. `/` is the ui.shadcn.com landing page — the hero and the five-column card collage
+(dashboard cards, charts, forms, menus) rebuilt from the ported components, with no docs sidebar.
+`samples/DB.Blazor.ShadcnUI.Demo/wwwroot/docs.css` is a demo-only Tailwind bundle
 (`styles/docs.css` = the library source + the demo pages), because the docs examples use utilities
 (`w-56`, `max-w-sm`, `text-right`, …) that the library itself never emits.
 
@@ -162,7 +174,8 @@ dotnet run --project samples/DB.Blazor.ShadcnUI.Demo   # http://localhost:5199
 * The shipped `dp-shadcn.css` is Tailwind v4 output: tokens in `oklch`, the `nova` preset, only the
   utilities the components use, **no preflight** (it would reset the host app). The slice of
   preflight the components need (`border-box`, `border: 0 solid`, form controls inheriting the page
-  font) is scoped to `[data-slot]` subtrees.
+  font, and zero margins on the block text components render — `ItemDescription`,
+  `FieldDescription`, `DialogDescription` are real `<p>`s) is scoped to `[data-slot]` subtrees.
 * The `nova` markup contract is shared by every shadcn/ui style (`nova`, `luma`, `lyra`, `maia`,
   `mira`, `rhea`, `sera`, `vega`), so another preset is a stylesheet swap — no component change.
 * A host that already runs Tailwind can skip `dp-shadcn.css` and point its own build at the library:
@@ -173,7 +186,8 @@ dotnet run --project samples/DB.Blazor.ShadcnUI.Demo   # http://localhost:5199
 
 ```powershell
 dotnet build DB.Blazor.ShadcnUI.slnx        # library for net10.0 + net11.0, demo, tests
-dotnet test tests/DB.Blazor.ShadcnUI.Tests  # 55 tests (bUnit + xUnit v3)
+dotnet test tests/DB.Blazor.ShadcnUI.Tests  # 426 tests (bUnit + xUnit v3)
+npx playwright test                       # 114 browser tests (needs a Chromium/Edge channel)
 dotnet run --project samples/DB.Blazor.ShadcnUI.Demo   # http://localhost:5199
 
 # Only after changing a component's class list, styles/dp-shadcn.css, styles/style-nova.css or a demo page:

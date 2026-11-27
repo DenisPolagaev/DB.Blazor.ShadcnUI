@@ -1,106 +1,835 @@
 @namespace DB.Blazor.ShadcnUI.Demo.Client.Pages
+@using System.Globalization
 
 @page "/"
 
 <PageTitle>shadcn/ui for Blazor — The Foundation for your Design System</PageTitle>
 
 <section class="home-hero">
+    <a href="/docs/components" class="@BadgeVariants.Get(BadgeVariant.Secondary)">
+        Trace, Code Block and AI Elements
+        <DemoIcon Name="arrow-right" Class="size-3" />
+    </a>
     <h1>The Foundation for your Design System</h1>
     <p>
         Composable, accessible components with thoughtful defaults. Build your own component library
         with code you can customize, extend, and make your own.
     </p>
     <div class="home-hero-actions">
-        <a href="/docs/components" class="@ButtonVariants.Get(ButtonVariant.Default, ButtonSize.Lg)">Get Started</a>
-        <a href="/docs/components" class="@ButtonVariants.Get(ButtonVariant.Outline, ButtonSize.Lg)">View Components</a>
+        <a href="/docs/components" class="@(ButtonVariants.Get(ButtonVariant.Default) + " h-[35px] rounded-full")">Get Started</a>
+        <a href="/docs/components" class="@(ButtonVariants.Get(ButtonVariant.Secondary) + " h-[35px] rounded-full")">View Components</a>
     </div>
 </section>
 
-<section class="home-showcase">
-    <div class="home-showcase-grid">
-        <Card>
-            <CardHeader>
-                <CardTitle>Total Revenue</CardTitle>
-                <CardDescription>$15,231.89 this month</CardDescription>
-                <CardAction><Badge Variant="BadgeVariant.Outline">+20.1%</Badge></CardAction>
-            </CardHeader>
-            <CardContent>
-                <div class="demo-stack">
-                    <div class="demo-row" style="justify-content: space-between">
-                        <span class="demo-item-text">Subscriptions</span>
-                        <span class="demo-item-title">$12,480.00</span>
+<section class="home-demo">
+    <div class="home-demo-grid">
+        <div class="home-demo-col home-col-1">
+            @* ----- UI elements ------------------------------------------------------------- *@
+            <Card Class="w-full">
+                <CardContent Class="flex flex-col gap-6">
+                    <div class="flex gap-2">
+                        <Button>
+                            Button
+                            <DemoIcon Name="arrow-right" Class="size-4" />
+                        </Button>
+                        <Button Variant="ButtonVariant.Secondary">Secondary</Button>
+                        <Button Variant="ButtonVariant.Outline">Outline</Button>
+                    </div>
+
+                    <FieldGroup>
+                        <Field>
+                            <InputGroup>
+                                <InputGroupInput Placeholder="Name" />
+                                <InputGroupAddon Align="InputGroupAlign.InlineEnd">
+                                    <InputGroupText><DemoIcon Name="search" Class="size-4" /></InputGroupText>
+                                </InputGroupAddon>
+                            </InputGroup>
+                        </Field>
+                        <Field Class="flex-1">
+                            <Textarea Placeholder="Message" Class="resize-none" />
+                        </Field>
+                    </FieldGroup>
+
+                    <div class="flex items-center gap-2">
+                        <div class="flex gap-2">
+                            <Badge>Badge</Badge>
+                            <Badge Variant="BadgeVariant.Secondary">Secondary</Badge>
+                            <Badge Variant="BadgeVariant.Outline" Class="hidden 4xl:flex">Outline</Badge>
+                        </div>
+                        <RadioGroup Class="ml-auto flex w-fit gap-3" aria-label="Fruit preference" @bind-Value="_fruit">
+                            <RadioGroupItem Value="apple" aria-label="Apple" />
+                            <RadioGroupItem Value="banana" aria-label="Banana" />
+                        </RadioGroup>
+                        <div class="flex gap-3">
+                            <Checkbox aria-label="Enable email alerts" @bind-Checked="_emailAlerts" />
+                            <Checkbox Class="hidden 4xl:flex" aria-label="Enable push alerts" @bind-Checked="_pushAlerts" />
+                        </div>
+                        <Switch Class="flex 4xl:hidden" aria-label="Enable compact notifications" @bind-Checked="_compactNotifications" />
+                    </div>
+
+                    <div class="flex items-center gap-4">
+                        <AlertDialog>
+                            <AlertDialogTrigger>
+                                <Button Variant="ButtonVariant.Outline">
+                                    <span class="hidden md:flex">Alert Dialog</span>
+                                    <span class="flex md:hidden">Dialog</span>
+                                </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent Size="AlertDialogContentSize.Small" Class="theme-neutral">
+                                <AlertDialogHeader>
+                                    <AlertDialogTitle>Allow accessory to connect?</AlertDialogTitle>
+                                    <AlertDialogDescription>
+                                        Do you want to allow the USB accessory to connect to this device and your data?
+                                    </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                    <AlertDialogCancel>Don't allow</AlertDialogCancel>
+                                    <AlertDialogAction>Allow</AlertDialogAction>
+                                </AlertDialogFooter>
+                            </AlertDialogContent>
+                        </AlertDialog>
+
+                        <ButtonGroup Class="ml-auto">
+                            <Button Variant="ButtonVariant.Outline">Button Group</Button>
+                            <DropdownMenu>
+                                <DropdownMenuTrigger>
+                                    <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Icon" aria-label="Open quick actions">
+                                        <DemoIcon Name="arrow-up" Class="size-4" />
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent Align="end" Side="top" Class="w-40">
+                                    <DropdownMenuGroup>
+                                        <DropdownMenuLabel>Quick Actions</DropdownMenuLabel>
+                                        <DropdownMenuItem>Mute Conversation</DropdownMenuItem>
+                                        <DropdownMenuItem>Mark as Read</DropdownMenuItem>
+                                        <DropdownMenuItem>Block User</DropdownMenuItem>
+                                    </DropdownMenuGroup>
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuGroup>
+                                        <DropdownMenuItem Variant="DropdownMenuItemVariant.Destructive">
+                                            Delete Conversation
+                                        </DropdownMenuItem>
+                                    </DropdownMenuGroup>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                        </ButtonGroup>
+
+                        <Switch Class="hidden 4xl:flex" aria-label="Enable advanced setting" @bind-Checked="_advancedSetting" />
+                    </div>
+                </CardContent>
+            </Card>
+
+            @* ----- Sidebar navigation ----------------------------------------------------- *@
+            <div class="home-nav-grid w-full gap-4 xl:gap-6">
+                @foreach (var section in NavSections)
+                {
+                    <Card Class="@($"w-full overflow-hidden rounded-3xl py-0 {section.Placement}")">
+                        <SidebarProvider Class="min-h-0">
+                            <Sidebar Collapsible="SidebarCollapsible.None" Class="w-full bg-transparent">
+                                <SidebarContent Class="gap-0 overflow-hidden">
+                                    <SidebarGroup>
+                                        <SidebarGroupLabel>@section.Label</SidebarGroupLabel>
+                                        <SidebarGroupContent>
+                                            <SidebarMenu Class="gap-1">
+                                                @foreach (var entry in section.Items)
+                                                {
+                                                    <SidebarMenuItem>
+                                                        <SidebarMenuButton IsActive="@entry.Active">
+                                                            <DemoIcon Name="@entry.Icon" Class="size-4" />
+                                                            <span>@entry.Label</span>
+                                                        </SidebarMenuButton>
+                                                    </SidebarMenuItem>
+                                                }
+                                            </SidebarMenu>
+                                        </SidebarGroupContent>
+                                    </SidebarGroup>
+                                </SidebarContent>
+                            </Sidebar>
+                        </SidebarProvider>
+                    </Card>
+                }
+            </div>
+
+            @* ----- Savings targets -------------------------------------------------------- *@
+            <Card>
+                <CardHeader>
+                    <CardTitle>Savings Targets</CardTitle>
+                    <CardDescription>
+                        Active milestones for 2024 across your portfolio. Monitor how close you are
+                        to each savings goal.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <ItemGroup Class="gap-3">
+                        <Item Variant="ItemVariant.Muted" Role="listitem" Class="flex-col items-stretch">
+                            <ItemContent Class="gap-3">
+                                <ItemDescription Class="cn-font-heading text-xs font-medium tracking-wider text-muted-foreground uppercase">
+                                    Retirement
+                                </ItemDescription>
+                                <span class="text-3xl font-semibold tabular-nums">$420,000</span>
+                                <Progress Value="65" aria-label="Retirement savings progress" />
+                            </ItemContent>
+                            <ItemFooter>
+                                <span class="text-sm text-muted-foreground">65% achieved</span>
+                                <span class="text-sm font-medium tabular-nums">$273,000</span>
+                            </ItemFooter>
+                        </Item>
+                        <Item Variant="ItemVariant.Muted" Role="listitem" Class="flex-col items-stretch">
+                            <ItemContent Class="gap-3">
+                                <ItemDescription Class="cn-font-heading text-xs font-medium tracking-wider text-muted-foreground uppercase">
+                                    Real Estate
+                                </ItemDescription>
+                                <span class="text-3xl font-semibold tabular-nums">$85,000</span>
+                                <Progress Value="32" aria-label="Real estate savings progress" />
+                            </ItemContent>
+                            <ItemFooter>
+                                <span class="text-sm text-muted-foreground">32% achieved</span>
+                                <span class="text-sm font-medium tabular-nums">$27,200</span>
+                            </ItemFooter>
+                        </Item>
+                    </ItemGroup>
+                </CardContent>
+                <CardFooter>
+                    <CardDescription Class="text-center">You have not met your targets for this year.</CardDescription>
+                </CardFooter>
+            </Card>
+        </div>
+
+        <div class="home-demo-col home-col-2">
+            @* ----- Contribution history --------------------------------------------------- *@
+            <Card>
+                <CardHeader>
+                    <CardTitle>Contribution History</CardTitle>
+                    <CardDescription>Last 6 months of activity</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <div class="flex h-[200px] w-full items-end gap-3" role="img"
+                         aria-label="Last 6 months of contribution activity">
+                        @for (var index = 0; index < Contributions.Length; index++)
+                        {
+                            var point = Contributions[index];
+                            <div class="flex h-full flex-1 flex-col justify-end gap-2">
+                                <div data-index="@index"
+                                     class="data-[index=5]:bg-chart-6 min-h-2 rounded-lg data-[index=0]:bg-chart-1 data-[index=1]:bg-chart-2 data-[index=2]:bg-chart-3 data-[index=3]:bg-chart-4 data-[index=4]:bg-chart-5"
+                                     style="@BarHeight(point.Amount, MaxContribution)"></div>
+                                <span class="text-center text-xs text-muted-foreground">@point.Month</span>
+                            </div>
+                        }
+                    </div>
+                </CardContent>
+                <CardContent>
+                    <div class="grid w-full grid-cols-1 gap-3 xl:grid-cols-2">
+                        <Item Variant="ItemVariant.Muted" Class="flex-col items-stretch">
+                            <ItemContent Class="gap-1">
+                                <ItemDescription Class="text-xs font-medium tracking-wider text-muted-foreground uppercase">
+                                    Upcoming
+                                </ItemDescription>
+                                <span class="cn-font-heading text-base font-semibold">May 2024</span>
+                                <span class="text-sm text-muted-foreground">Scheduled</span>
+                            </ItemContent>
+                        </Item>
+                        <Item Variant="ItemVariant.Muted" Class="hidden flex-col items-stretch xl:flex">
+                            <ItemContent Class="gap-1">
+                                <ItemDescription Class="text-xs font-medium tracking-wider text-muted-foreground uppercase">
+                                    Savings Plan
+                                </ItemDescription>
+                                <span class="cn-font-heading text-base font-semibold">Accelerated</span>
+                                <span class="text-sm text-muted-foreground">Recurring</span>
+                            </ItemContent>
+                        </Item>
+                    </div>
+                </CardContent>
+                <CardFooter>
+                    <Button Class="w-full">View Full Report</Button>
+                </CardFooter>
+            </Card>
+
+            @* ----- Claimable balance ------------------------------------------------------ *@
+            <Card>
+                <CardHeader>
+                    <CardDescription>Claimable Balance</CardDescription>
+                    <CardTitle Class="text-4xl tabular-nums">$1,211.29</CardTitle>
+                    <Badge Variant="BadgeVariant.Outline">
+                        <span class="size-2 rounded-full bg-yellow-500"></span>
+                        Pending Setup
+                    </Badge>
+                </CardHeader>
+                <CardContent Class="flex flex-1 flex-col justify-end">
+                    <Item Variant="ItemVariant.Muted" Class="flex-col items-stretch">
+                        <ItemContent Class="gap-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm text-muted-foreground">Net Royalties</span>
+                                <span class="text-sm font-medium tabular-nums">$1,248.75</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm text-muted-foreground">Processing Fee</span>
+                                <span class="text-sm font-medium tabular-nums">-$37.46</span>
+                            </div>
+                            <Separator />
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm text-muted-foreground">Total Ready to Claim</span>
+                                <span class="text-sm font-semibold tabular-nums">$1,211.29 USD</span>
+                            </div>
+                        </ItemContent>
+                    </Item>
+                </CardContent>
+                <CardFooter>
+                    <CardDescription>
+                        Once your bank is connected, balances over $10.00 are automatically eligible
+                        for monthly distribution on the 15th of each month.
+                    </CardDescription>
+                </CardFooter>
+            </Card>
+
+            @* ----- Dividend income -------------------------------------------------------- *@
+            <Card>
+                <CardHeader>
+                    <CardTitle>Q2 Dividend Income</CardTitle>
+                    <CardDescription>Quarterly dividend payouts across your portfolio holdings.</CardDescription>
+                    <CardAction>
+                        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" Class="bg-muted"
+                                aria-label="Dismiss dividend income">
+                            <DemoIcon Name="x" Class="size-4" />
+                        </Button>
+                    </CardAction>
+                </CardHeader>
+                <CardContent>
+                    <ItemGroup>
+                        @foreach (var holding in Holdings)
+                        {
+                            <Item Variant="ItemVariant.Muted" Role="listitem">
+                                <ItemContent>
+                                    <ItemTitle>@holding.Name</ItemTitle>
+                                    <ItemDescription>@holding.Shares</ItemDescription>
+                                </ItemContent>
+                                <div class="hidden h-8 w-24 items-end gap-1 md:flex" role="img"
+                                     aria-label="@($"{holding.Name} quarterly dividends")">
+                                    @foreach (var value in holding.Values)
+                                    {
+                                        <div class="min-h-1 flex-1 rounded-t-sm bg-chart-2"
+                                             style="@BarHeight(value, holding.Values.Max())"></div>
+                                    }
+                                </div>
+                            </Item>
+                        }
+                    </ItemGroup>
+                </CardContent>
+            </Card>
+        </div>
+
+        <div class="home-demo-col home-col-3">
+            @* ----- New milestone ---------------------------------------------------------- *@
+            <Card>
+                <CardHeader>
+                    <CardTitle>Set a new milestone</CardTitle>
+                    <CardDescription>
+                        Define your financial target and we'll help you pace your savings.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <FieldGroup>
+                        <Field>
+                            <FieldLabel For="goal-name">Goal Name</FieldLabel>
+                            <Input id="goal-name" Placeholder="e.g. New Car, Home Downpayment" />
+                        </Field>
+                        <div class="grid grid-cols-2 gap-3">
+                            <Field>
+                                <FieldLabel For="target-amount">Target Amount</FieldLabel>
+                                <Input id="target-amount" Value="$15,000" />
+                            </Field>
+                            <Field>
+                                <FieldLabel For="target-date">Target Date</FieldLabel>
+                                <Input id="target-date" Value="Dec 2025" />
+                            </Field>
+                        </div>
+                    </FieldGroup>
+                </CardContent>
+                <CardFooter Class="flex-col gap-2">
+                    <Button Class="w-full">Create Goal</Button>
+                    <Button Variant="ButtonVariant.Outline" Class="w-full">Cancel</Button>
+                </CardFooter>
+            </Card>
+
+            @* ----- Payout threshold ------------------------------------------------------- *@
+            <Card>
+                <CardHeader>
+                    <CardTitle>Payout Threshold</CardTitle>
+                    <CardDescription>Set the minimum balance required before a payout is triggered.</CardDescription>
+                    <CardAction>
+                        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" Class="bg-muted"
+                                aria-label="Dismiss payout threshold">
+                            <DemoIcon Name="x" Class="size-4" />
+                        </Button>
+                    </CardAction>
+                </CardHeader>
+                <CardContent>
+                    <FieldGroup>
+                        <Field>
+                            <FieldLabel For="preferred-currency">Preferred Currency</FieldLabel>
+                            <Select DefaultValue="usd">
+                                <SelectTrigger id="preferred-currency" Class="w-full">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectGroup>
+                                        @foreach (var currency in Currencies)
+                                        {
+                                            <SelectItem Value="@currency.Value">@currency.Label</SelectItem>
+                                        }
+                                    </SelectGroup>
+                                </SelectContent>
+                            </Select>
+                        </Field>
+                        <Field>
+                            <div class="flex items-baseline justify-between">
+                                <FieldLabel id="min-payout-label">Minimum Payout Amount</FieldLabel>
+                                <span class="text-2xl font-semibold tabular-nums">$2500.00</span>
+                            </div>
+                            <Progress Value="25" aria-labelledby="min-payout-label" aria-valuetext="$2,500 of $10,000" />
+                            <div class="flex items-center justify-between">
+                                <FieldDescription>$50 (MIN)</FieldDescription>
+                                <FieldDescription>$10,000 (MAX)</FieldDescription>
+                            </div>
+                        </Field>
+                        <Field>
+                            <FieldLabel For="payout-notes">Notes</FieldLabel>
+                            <Textarea id="payout-notes" Placeholder="Add any notes for this payout configuration..."
+                                      Class="min-h-[100px]" />
+                        </Field>
+                    </FieldGroup>
+                </CardContent>
+                <CardFooter>
+                    <Button Class="w-full">Save Threshold</Button>
+                </CardFooter>
+            </Card>
+
+            @* ----- Account access --------------------------------------------------------- *@
+            <Card>
+                <CardHeader>
+                    <CardTitle>Account Access</CardTitle>
+                    <CardDescription>Update your credentials or re-authenticate.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <FieldGroup>
+                        <Field>
+                            <FieldLabel For="email-address">Email Address</FieldLabel>
+                            <Input id="email-address" Type="email" Placeholder="artist@@studio.inc" />
+                        </Field>
+                        <Field>
+                            <div class="flex items-center justify-between">
+                                <FieldLabel For="current-password">Current Password</FieldLabel>
+                                <a href="#" class="text-xs font-medium tracking-wider text-muted-foreground uppercase hover:text-foreground">
+                                    Forgot?
+                                </a>
+                            </div>
+                            <Input id="current-password" Type="password" Placeholder="••••••••••••••••••••••••" />
+                        </Field>
+                    </FieldGroup>
+                </CardContent>
+                <CardFooter Class="flex-col gap-4">
+                    <Button Class="w-full">
+                        <DemoIcon Name="lock" Class="size-4" />
+                        Update Security
+                    </Button>
+                    <a href="#" class="block w-full no-underline">
+                        <Item Variant="ItemVariant.Muted">
+                            <ItemMedia Variant="ItemMediaVariant.Icon">
+                                <DemoIcon Name="alert-circle" Class="size-4 text-destructive" />
+                            </ItemMedia>
+                            <ItemContent>
+                                <ItemTitle>Danger Zone</ItemTitle>
+                                <ItemDescription Class="line-clamp-1">Archive account and remove catalog</ItemDescription>
+                            </ItemContent>
+                            <DemoIcon Name="arrow-right" Class="size-4" />
+                        </Item>
+                    </a>
+                </CardFooter>
+            </Card>
+        </div>
+
+        <div class="home-demo-col home-col-4">
+            @* ----- QR connect ------------------------------------------------------------- *@
+            <Card>
+                <CardContent Class="flex justify-center pt-6">
+                    <div class="rounded-xl border bg-white p-4">
+                        <svg viewBox="0 0 21 21" class="size-40 text-black" role="img"
+                             aria-label="Connect device QR code" shape-rendering="crispEdges">
+                            <rect width="21" height="21" fill="white" />
+                            @for (var y = 0; y < QrCells.Length; y++)
+                            {
+                                for (var x = 0; x < QrCells[y].Length; x++)
+                                {
+                                    if (QrCells[y][x] == '1')
+                                    {
+                                        <rect x="@x" y="@y" width="1" height="1" />
+                                    }
+                                }
+                            }
+                        </svg>
+                    </div>
+                </CardContent>
+                <CardHeader Class="text-center">
+                    <CardTitle>Scan to connect your mobile device</CardTitle>
+                    <CardDescription Class="text-balance">
+                        Open the Ledger mobile app and scan this code to link your device.
+                    </CardDescription>
+                </CardHeader>
+            </Card>
+
+            @* ----- Chat (the MessageScroller demo, static: the family is not ported yet) ---------- *@
+            <div class="flex flex-col gap-4">
+                <Card Class="mx-auto h-[560px] w-full gap-0 overflow-hidden">
+                    <CardHeader Class="gap-1 border-b">
+                        <CardTitle>New Chat</CardTitle>
+                        <CardDescription>How can I help you today?</CardDescription>
+                        <CardAction>
+                            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Icon"
+                                    aria-label="Reset conversation">
+                                <DemoIcon Name="refresh" Class="size-4" />
+                            </Button>
+                        </CardAction>
+                    </CardHeader>
+                    <CardContent Class="flex-1 overflow-hidden p-0">
+                        <Empty Class="h-full">
+                            <EmptyHeader>
+                                <EmptyMedia Variant="EmptyMediaVariant.Icon">
+                                    <DemoIcon Name="message" Class="size-4" />
+                                </EmptyMedia>
+                                <EmptyTitle>Morning, shadcn!</EmptyTitle>
+                                <EmptyDescription>
+                                    What are we working on today? Press send to start a new conversation
+                                </EmptyDescription>
+                            </EmptyHeader>
+                        </Empty>
+                    </CardContent>
+                    <CardFooter Class="flex-col gap-2">
+                        <InputGroup Class="w-full">
+                            <div class="flex h-14 w-full px-3 py-2.5 text-sm">
+                                <span class="line-clamp-2">I'm building a chat for our app and the scroll behavior is
+                                    driving me nuts.</span>
+                            </div>
+                            <InputGroupAddon Align="InputGroupAlign.BlockEnd" Class="pt-1">
+                                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.IconSm" aria-label="Add files">
+                                    <DemoIcon Name="plus" Class="size-4" />
+                                </Button>
+                                <Button Size="ButtonSize.IconSm" Class="ml-auto" aria-label="Send">
+                                    <DemoIcon Name="arrow-up" Class="size-4" />
+                                </Button>
+                            </InputGroupAddon>
+                        </InputGroup>
+                    </CardFooter>
+                </Card>
+            </div>
+
+            @* ----- Payments --------------------------------------------------------------- *@
+            <Card>
+                <CardHeader Class="flex flex-col gap-3">
+                    <Breadcrumb>
+                        <BreadcrumbList>
+                            <BreadcrumbItem>
+                                <BreadcrumbLink Href="#">Home</BreadcrumbLink>
+                            </BreadcrumbItem>
+                            <BreadcrumbSeparator />
+                            <BreadcrumbItem>
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger>
+                                        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                                                aria-label="Account options">
+                                            <DemoIcon Name="more-horizontal" Class="size-4" />
+                                            <span class="sr-only">Account options</span>
+                                        </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent Align="start">
+                                        <DropdownMenuGroup>
+                                            <DropdownMenuItem>Profile</DropdownMenuItem>
+                                            <DropdownMenuItem>Statements</DropdownMenuItem>
+                                            <DropdownMenuItem>Documents</DropdownMenuItem>
+                                        </DropdownMenuGroup>
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
+                            </BreadcrumbItem>
+                            <BreadcrumbSeparator />
+                            <BreadcrumbItem>
+                                <BreadcrumbPage>Payments</BreadcrumbPage>
+                            </BreadcrumbItem>
+                        </BreadcrumbList>
+                    </Breadcrumb>
+                </CardHeader>
+                <CardContent>
+                    <ItemGroup>
+                        @foreach (var payment in PaymentLinks)
+                        {
+                            <div role="listitem" class="w-full">
+                                <a href="#" class="block w-full no-underline">
+                                    <Item Variant="ItemVariant.Muted">
+                                        <ItemMedia Variant="ItemMediaVariant.Icon">
+                                            <DemoIcon Name="@payment.Icon" Class="size-4" />
+                                        </ItemMedia>
+                                        <ItemContent>
+                                            <ItemTitle>@payment.Title</ItemTitle>
+                                            <ItemDescription>@payment.Description</ItemDescription>
+                                        </ItemContent>
+                                        <DemoIcon Name="arrow-right" Class="size-4 shrink-0 text-muted-foreground" />
+                                    </Item>
+                                </a>
+                            </div>
+                        }
+                    </ItemGroup>
+                </CardContent>
+            </Card>
+        </div>
+
+        <div class="home-demo-col home-col-5">
+            @* ----- Empty distribute track ------------------------------------------------- *@
+            <Card>
+                <CardContent>
+                    <Empty Class="p-4">
+                        <EmptyMedia Variant="EmptyMediaVariant.Icon">
+                            <DemoIcon Name="plus" Class="size-4" />
+                        </EmptyMedia>
+                        <EmptyHeader>
+                            <EmptyTitle>Distribute Track</EmptyTitle>
+                            <EmptyDescription>
+                                Upload your first master to start reaching listeners on Spotify,
+                                Apple Music, and more.
+                            </EmptyDescription>
+                        </EmptyHeader>
+                        <EmptyContent>
+                            <Button>Create Release</Button>
+                        </EmptyContent>
+                    </Empty>
+                </CardContent>
+            </Card>
+
+            @* ----- Analytics -------------------------------------------------------------- *@
+            <Card Size="CardSize.Sm" Class="mx-auto w-full max-w-sm data-[size=sm]:pb-0">
+                <CardHeader>
+                    <CardTitle>Analytics</CardTitle>
+                    <CardDescription>
+                        418.2K Visitors <Badge>+10%</Badge>
+                    </CardDescription>
+                    <CardAction>
+                        <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm">View Analytics</Button>
+                    </CardAction>
+                </CardHeader>
+                <svg viewBox="0 0 100 86" preserveAspectRatio="none" class="aspect-[1/0.35] w-full text-chart-1"
+                     role="img" aria-label="Visitor trend">
+                    <path d="M0 52L18 40L36 46L54 70L72 50L100 49V86H0Z" fill="currentColor" opacity="0.28" />
+                    <path d="M0 52L18 40L36 46L54 70L72 50L100 49" fill="none" stroke="currentColor"
+                          stroke-width="1.5" vector-effect="non-scaling-stroke" />
+                </svg>
+            </Card>
+
+            @* ----- Notification settings -------------------------------------------------- *@
+            <Card>
+                <CardHeader>
+                    <CardTitle>Notifications</CardTitle>
+                    <CardDescription>Choose which email and push alerts you want to receive.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <FieldGroup>
+                        <Field Orientation="FieldOrientation.Horizontal">
+                            <Checkbox id="notify-transactions" @bind-Checked="_transactionAlerts" />
+                            <FieldContent>
+                                <FieldLabel For="notify-transactions">Transaction alerts</FieldLabel>
+                                <FieldDescription>Deposits, withdrawals, and transfers.</FieldDescription>
+                            </FieldContent>
+                        </Field>
+                        <Field Orientation="FieldOrientation.Horizontal">
+                            <Checkbox id="notify-security" @bind-Checked="_securityAlerts" />
+                            <FieldContent>
+                                <FieldLabel For="notify-security">Security alerts</FieldLabel>
+                                <FieldDescription>Login attempts and account changes.</FieldDescription>
+                            </FieldContent>
+                        </Field>
+                        <Field Orientation="FieldOrientation.Horizontal">
+                            <Checkbox id="notify-goals" @bind-Checked="_goalMilestones" />
+                            <FieldContent>
+                                <FieldLabel For="notify-goals">Goal milestones</FieldLabel>
+                                <FieldDescription>Updates at 25%, 50%, 75%, and 100%.</FieldDescription>
+                            </FieldContent>
+                        </Field>
+                        <Field Orientation="FieldOrientation.Horizontal">
+                            <Checkbox id="notify-market" @bind-Checked="_marketUpdates" />
+                            <FieldContent>
+                                <FieldLabel For="notify-market">Market updates</FieldLabel>
+                                <FieldDescription>Daily portfolio summary and price alerts.</FieldDescription>
+                            </FieldContent>
+                        </Field>
+                    </FieldGroup>
+                </CardContent>
+                <CardFooter>
+                    <Button Class="w-full">Save Preferences</Button>
+                </CardFooter>
+            </Card>
+
+            @* ----- Power usage ------------------------------------------------------------ *@
+            <Card>
+                <CardHeader>
+                    <CardTitle>Power Usage</CardTitle>
+                    <CardDescription>Whole Home</CardDescription>
+                </CardHeader>
+                <CardContent Class="flex flex-col gap-4">
+                    <div class="flex h-[140px] w-full items-end gap-2" role="img" aria-label="Power usage by hour">
+                        @foreach (var point in PowerUsage)
+                        {
+                            <div class="flex h-full flex-1 flex-col justify-end gap-1.5">
+                                <div class="min-h-2 rounded-t bg-chart-2" style="@BarHeight(point.Usage, MaxUsage)"></div>
+                                <span class="text-center text-xs text-muted-foreground">@point.Hour</span>
+                            </div>
+                        }
                     </div>
                     <Separator />
-                    <div class="demo-row" style="justify-content: space-between">
-                        <span class="demo-item-text">Services</span>
-                        <span class="demo-item-title">$2,751.89</span>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="flex flex-col gap-0.5">
+                            <span class="text-sm text-muted-foreground">Currently Using</span>
+                            <span class="text-lg font-semibold tabular-nums">3.4 kW</span>
+                        </div>
+                        <div class="flex flex-col gap-0.5">
+                            <span class="text-sm text-muted-foreground">Solar Gen</span>
+                            <span class="text-lg font-semibold tabular-nums">+1.2 kW</span>
+                        </div>
                     </div>
-                    <Separator />
-                    <Progress Value="72" />
-                </div>
-            </CardContent>
-        </Card>
-
-        <Card>
-            <CardHeader>
-                <CardTitle>Team</CardTitle>
-                <CardDescription>Invite your team to collaborate.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                <div class="demo-stack">
-                    <AvatarGroup>
-                        <Avatar><AvatarFallback>CN</AvatarFallback></Avatar>
-                        <Avatar><AvatarFallback>LR</AvatarFallback></Avatar>
-                        <Avatar><AvatarFallback>ER</AvatarFallback></Avatar>
-                        <AvatarGroupCount>+4</AvatarGroupCount>
-                    </AvatarGroup>
-                    <div class="demo-row">
-                        <Input Placeholder="name@example.com" Class="flex-1" />
-                        <Button>Invite</Button>
-                    </div>
-                </div>
-            </CardContent>
-        </Card>
-
-        <Card>
-            <CardHeader>
-                <CardTitle>Deployments</CardTitle>
-                <CardDescription>Your most recent deployments.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                <Table>
-                    <TableBody>
-                        <TableRow>
-                            <TableCell Class="font-medium">production</TableCell>
-                            <TableCell><Badge>Ready</Badge></TableCell>
-                        </TableRow>
-                        <TableRow>
-                            <TableCell Class="font-medium">preview</TableCell>
-                            <TableCell><Badge Variant="BadgeVariant.Secondary">Building</Badge></TableCell>
-                        </TableRow>
-                        <TableRow>
-                            <TableCell Class="font-medium">staging</TableCell>
-                            <TableCell><Badge Variant="BadgeVariant.Outline">Queued</Badge></TableCell>
-                        </TableRow>
-                    </TableBody>
-                </Table>
-            </CardContent>
-            <CardFooter>
-                <Dialog>
-                    <DialogTrigger>
-                        <Button Variant="ButtonVariant.Outline">Deploy</Button>
-                    </DialogTrigger>
-                    <DialogContent>
-                        <DialogHeader>
-                            <DialogTitle>Deploy to production</DialogTitle>
-                            <DialogDescription>This will deploy the current commit to production.</DialogDescription>
-                        </DialogHeader>
-                        <DialogFooter ShowCloseButton="true">
-                            <Button>Deploy</Button>
-                        </DialogFooter>
-                    </DialogContent>
-                </Dialog>
-            </CardFooter>
-        </Card>
+                </CardContent>
+            </Card>
+        </div>
     </div>
 </section>
+
+<footer class="home-footer">
+    <p>
+        Ported to Blazor from <a href="https://ui.shadcn.com" target="_blank" rel="noreferrer">shadcn/ui</a>.
+        The source code is available on
+        <a href="https://github.com/DenisPolagaev/DB.Blazor.ShadcnUI" target="_blank" rel="noreferrer">GitHub</a>.
+    </p>
+</footer>
+
+@code {
+    private string? _fruit = "apple";
+    private bool _emailAlerts = true;
+    private bool _pushAlerts;
+    private bool _compactNotifications = true;
+    private bool _advancedSetting = true;
+    private bool _transactionAlerts = true;
+    private bool _securityAlerts = true;
+    private bool _goalMilestones;
+    private bool _marketUpdates;
+
+    private static readonly NavSection[] NavSections =
+    [
+        new("Overview",
+        [
+            new("Analytics", "analytics", true),
+            new("Transactions", "transactions", false),
+            new("Investments", "investments", false),
+            new("Accounts", "bank", false),
+            new("Spending", "pie-chart", false),
+        ], "xl:col-start-1 xl:row-start-2"),
+        new("Planning",
+        [
+            new("Documents", "file", false),
+            new("Budget", "wallet", false),
+            new("Reports", "bar-chart", false),
+            new("Goals", "target", false),
+            new("Calendar", "calendar", false),
+        ], "xl:col-start-1 xl:row-start-1"),
+        new("Support",
+        [
+            new("Help Center", "help-circle", false),
+            new("Docs", "book-open", false),
+            new("Contact Us", "message", false),
+            new("Status", "activity", false),
+            new("Community", "globe", false),
+        ], "flex xl:col-start-2 xl:row-start-1"),
+        new("Account",
+        [
+            new("Profile", "user", false),
+            new("Billing", "credit-card", true),
+            new("Notifications", "bell", false),
+            new("Security", "shield", false),
+            new("Appearance", "palette", false),
+        ], "flex xl:col-start-2 xl:row-start-2"),
+    ];
+
+    private static readonly (string Month, int Amount)[] Contributions =
+    [
+        ("Dec", 800),
+        ("Jan", 1100),
+        ("Feb", 900),
+        ("Mar", 1300),
+        ("Apr", 750),
+    ];
+
+    private static readonly (string Hour, double Usage)[] PowerUsage =
+    [
+        ("6a", 1.2),
+        ("8a", 2.8),
+        ("10a", 3.1),
+        ("12p", 2.4),
+        ("2p", 3.4),
+        ("4p", 2.9),
+        ("6p", 3.8),
+        ("8p", 3.2),
+    ];
+
+    private static readonly DividendHolding[] Holdings =
+    [
+        new("Vanguard", "450 Shares", [380, 420, 390, 652]),
+        new("S&P 500 VOO", "112 Shares", [180, 210, 320, 218]),
+        new("Apple AAPL", "85 Shares", [60, 70, 120, 90]),
+        new("Realty Income", "320 Shares", [240, 260, 280, 360]),
+    ];
+
+    private static readonly (string Label, string Value)[] Currencies =
+    [
+        ("USD — United States Dollar", "usd"),
+        ("EUR — Euro", "eur"),
+        ("GBP — British Pound", "gbp"),
+        ("JPY — Japanese Yen", "jpy"),
+    ];
+
+    private static readonly (string Title, string Description, string Icon)[] PaymentLinks =
+    [
+        ("Change transfer limit", "Adjust how much you can send from your balance.", "settings"),
+        ("Scheduled transfers", "Set up a transfer to send at a later date.", "calendar"),
+        ("Recurring card payments", "Manage your repeated card transactions.", "refresh"),
+    ];
+
+    private static readonly string[] QrCells =
+    [
+        "111111100101101111111",
+        "100000101001001000001",
+        "101110101111101011101",
+        "101110100100001011101",
+        "101110101010101011101",
+        "100000100111001000001",
+        "111111101010101111111",
+        "000000001101000000000",
+        "101011111001111010110",
+        "010100001110010101001",
+        "111010111011101111010",
+        "001101000101000010101",
+        "110111101111010111011",
+        "000000001001010001010",
+        "111111101101111101001",
+        "100000100010001001111",
+        "101110101011101110100",
+        "101110100110100010011",
+        "101110101000111101110",
+        "100000101101000011001",
+        "111111101011101101111",
+    ];
+
+    private static int MaxContribution => Contributions.Max(point => point.Amount);
+
+    private static double MaxUsage => PowerUsage.Max(point => point.Usage);
+
+    private static string BarHeight(double value, double max) =>
+        "height: " + (value / max * 100).ToString("0.##", CultureInfo.InvariantCulture) + "%";
+
+    private sealed record NavSection(string Label, NavEntry[] Items, string Placement);
+
+    private sealed record NavEntry(string Label, string Icon, bool Active);
+
+    private sealed record DividendHolding(string Name, string Shares, int[] Values);
+}

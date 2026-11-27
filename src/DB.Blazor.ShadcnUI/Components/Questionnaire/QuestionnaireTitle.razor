@@ -1,0 +1,12 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+
+<legend data-slot="questionnaire-title" class="@Classes" style="@Style" @attributes="AdditionalAttributes">@ChildContent</legend>
+
+@code {
+    /// <summary>The question title (the fieldset legend).</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private string? Classes => MergeClass("cn-questionnaire-title cn-font-heading text-pretty");
+}

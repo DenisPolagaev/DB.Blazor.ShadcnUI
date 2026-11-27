@@ -4,7 +4,7 @@
 <div data-slot="input-otp" class="@ContainerClasses" style="@Style" @attributes="AdditionalAttributes">
     <input type="@Type" inputmode="@InputMode" pattern="@Pattern" autocomplete="one-time-code" maxlength="@Length"
            value="@Current" disabled="@Disabled"
-           class="cn-input-otp-input absolute inset-0 h-full w-full cursor-text bg-transparent text-transparent caret-transparent outline-none"
+           class="cn-input-otp-input absolute inset-0 h-full w-full cursor-text bg-transparent text-transparent caret-transparent outline-none disabled:cursor-not-allowed"
            @oninput="HandleInputAsync" @onfocus="HandleFocus" @onblur="HandleBlur" />
     <CascadingValue Value="this" IsFixed="true">
         @ChildContent

@@ -1,0 +1,10 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+
+<div data-slot="sidebar-group-content" data-sidebar="group-content" class="@Cn.Merge("cn-sidebar-group-content w-full", Class)"
+     style="@Style" @attributes="AdditionalAttributes">@ChildContent</div>
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

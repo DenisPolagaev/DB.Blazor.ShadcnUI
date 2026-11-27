@@ -1,0 +1,23 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+
+<div data-slot="sidebar-menu-skeleton" data-sidebar="menu-skeleton"
+     class="@Cn.Merge("cn-sidebar-menu-skeleton flex items-center", Class)" style="@Style"
+     @attributes="AdditionalAttributes">
+    @if (ShowIcon)
+    {
+        <Skeleton Class="cn-sidebar-menu-skeleton-icon" data-sidebar="menu-skeleton-icon" />
+    }
+    <Skeleton Class="cn-sidebar-menu-skeleton-text max-w-(--skeleton-width) flex-1"
+              data-sidebar="menu-skeleton-text" Style="@WidthStyle" />
+</div>
+
+@code {
+    private readonly string _width = $"{Random.Shared.Next(50, 91)}%";
+
+    /// <summary>Renders the icon skeleton.</summary>
+    [Parameter] public bool ShowIcon { get; set; }
+
+    private string WidthStyle => $"--skeleton-width: {_width}";
+}

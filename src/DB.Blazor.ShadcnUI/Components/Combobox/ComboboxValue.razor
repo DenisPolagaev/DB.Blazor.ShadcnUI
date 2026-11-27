@@ -1,0 +1,53 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+@implements IDisposable
+
+@if (Root?.Multiple == true)
+{
+    @if (MultipleContent is not null && Root is not null)
+    {
+        @MultipleContent(Root.SelectedValues)
+    }
+    else if (Root is not null)
+    {
+        @foreach (var value in Root.SelectedValues)
+        {
+            <ComboboxChip Value="@value">@Root.TextOf(value)</ComboboxChip>
+        }
+    }
+}
+else
+{
+    @Root?.TextOf(Root.SelectedValue)
+}
+
+@code {
+    private Combobox? _root;
+
+    [CascadingParameter] private Combobox? Root { get; set; }
+
+    /// <summary>Custom rendering for a multiple selection (the source's function child).</summary>
+    [Parameter] public RenderFragment<IReadOnlyList<string>>? MultipleContent { get; set; }
+
+    protected override void OnInitialized()
+    {
+        _root = Root;
+        if (_root is not null)
+        {
+            _root.Changed += OnRootChanged;
+        }
+    }
+
+    private void OnRootChanged() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        if (_root is not null)
+        {
+            _root.Changed -= OnRootChanged;
+        }
+
+        GC.SuppressFinalize(this);
+    }
+}

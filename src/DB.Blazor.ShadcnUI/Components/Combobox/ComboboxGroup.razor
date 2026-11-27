@@ -1,0 +1,10 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+
+<div role="group" data-slot="combobox-group" class="@Cn.Merge("cn-combobox-group", Class)" style="@Style"
+     @attributes="AdditionalAttributes">@ChildContent</div>
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

@@ -1,0 +1,257 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+@using System.Globalization
+
+@if (Slug == "data-table")
+{
+    <DocPage Title="Data Table" Description="Powerful table and datagrids built using the Table components."
+             Code="@DataTableCode" Usage="@DataTableUsage">
+        <Preview>
+            <div class="docs-preview-block">
+                <DataTable TItem="PaymentRow" Items="_payments" Columns="_columns" RowId="payment => payment.Id"
+                           @bind-SelectedIds="_selectedIds" FilterPlaceholder="Filter emails..."
+                           PageSize="5" Class="w-full" />
+                <p class="text-sm text-muted-foreground">
+                    @_selectedIds.Count of @_payments.Count row(s) selected.
+                </p>
+            </div>
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Basic</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <DataTable TItem="PaymentRow" Items="_payments" Columns="_basicColumns"
+                           ShowPagination="false" ShowToolbar="false" PageSize="5" Class="w-full" />
+            </div></div>
+
+            <h3 class="docs-example-title">Sorting and Filtering</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <DataTable TItem="PaymentRow" Items="_payments" Columns="_sortableColumns"
+                           FilterPlaceholder="Filter emails..." PageSize="5" ShowPagination="false"
+                           Class="w-full" />
+            </div></div>
+
+            <h3 class="docs-example-title">Selection</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <DataTable TItem="PaymentRow" Items="_payments" Columns="_basicColumns"
+                           RowId="payment => payment.Id" @bind-SelectedIds="_exampleSelected"
+                           PageSize="5" ShowToolbar="false" Class="w-full" />
+                <p class="text-sm text-muted-foreground">
+                    Selected ids: @(_exampleSelected.Count == 0 ? "none" : string.Join(", ", _exampleSelected)).
+                </p>
+            </div></div>
+
+            <h3 class="docs-example-title">Column Visibility</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <DataTable TItem="PaymentRow" Items="_payments" Columns="_visibilityColumns"
+                           PageSize="5" ShowPagination="false" Class="w-full" />
+                <p class="text-sm text-muted-foreground">
+                    The "View" menu hides any column marked <code>Hideable</code>.
+                </p>
+            </div></div>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    /// <summary>The component slug from the route.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private IReadOnlySet<string> _selectedIds = new HashSet<string>();
+    private IReadOnlySet<string> _exampleSelected = new HashSet<string>();
+
+    private readonly List<PaymentRow> _payments =
+    [
+        new("m5gr84i9", 316, "success", "ken99@example.com"),
+        new("3u1reuv4", 242, "success", "Abe45@example.com"),
+        new("derv1ws0", 837, "processing", "Monserrat44@example.com"),
+        new("5kma53ae", 874, "success", "Silas22@example.com"),
+        new("bhqecj4p", 721, "failed", "carmella@example.com"),
+        new("J12J39KL", 128, "pending", "olivia@example.com"),
+        new("P09D33FD", 604, "processing", "jamie@example.com"),
+        new("X81K22QW", 99, "success", "noah@example.com"),
+        new("L55M10ZC", 452, "failed", "ava@example.com"),
+        new("T77B04NR", 268, "success", "liam@example.com"),
+    ];
+
+    private IReadOnlyList<DataTableColumn<PaymentRow>> _columns = [];
+    private IReadOnlyList<DataTableColumn<PaymentRow>> _basicColumns = [];
+    private IReadOnlyList<DataTableColumn<PaymentRow>> _sortableColumns = [];
+    private IReadOnlyList<DataTableColumn<PaymentRow>> _visibilityColumns = [];
+
+    /// <inheritdoc />
+    protected override void OnInitialized()
+    {
+        _columns =
+        [
+            new DataTableColumn<PaymentRow>
+            {
+                Id = "status",
+                Header = "Status",
+                Cell = payment => @<Badge Variant="@StatusVariant(payment.Status)">@payment.Status</Badge>,
+                SearchText = payment => payment.Status,
+            },
+            new DataTableColumn<PaymentRow>
+            {
+                Id = "email",
+                Header = "Email",
+                Cell = payment => @<span class="lowercase">@payment.Email</span>,
+                SortKey = payment => payment.Email,
+                SearchText = payment => payment.Email,
+            },
+            new DataTableColumn<PaymentRow>
+            {
+                Id = "amount",
+                Header = "Amount",
+                HeaderClass = "text-right",
+                Class = "text-right",
+                Cell = payment => @<div class="font-medium">@payment.Amount.ToString("C", CultureInfo.GetCultureInfo("en-US"))</div>,
+                SortKey = payment => payment.Amount,
+            },
+            new DataTableColumn<PaymentRow>
+            {
+                Id = "actions",
+                Header = "",
+                Sortable = false,
+                Hideable = false,
+                Class = "w-8",
+                Cell = _ => @<div class="flex justify-end"><Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs" aria-label="Open menu"><MoreHorizontalIcon /></Button></div>,
+            },
+        ];
+
+        _basicColumns =
+        [
+            new DataTableColumn<PaymentRow>
+            {
+                Id = "status",
+                Header = "Status",
+                Cell = payment => @<Badge Variant="@StatusVariant(payment.Status)">@payment.Status</Badge>,
+            },
+            new DataTableColumn<PaymentRow>
+            {
+                Id = "email",
+                Header = "Email",
+                Cell = payment => @<span class="lowercase">@payment.Email</span>,
+            },
+            new DataTableColumn<PaymentRow>
+            {
+                Id = "amount",
+                Header = "Amount",
+                HeaderClass = "text-right",
+                Class = "text-right",
+                Cell = payment => @<div class="font-medium">@payment.Amount.ToString("C", CultureInfo.GetCultureInfo("en-US"))</div>,
+            },
+        ];
+
+        _sortableColumns =
+        [
+            new DataTableColumn<PaymentRow>
+            {
+                Id = "email",
+                Header = "Email",
+                Cell = payment => @<span class="lowercase">@payment.Email</span>,
+                SortKey = payment => payment.Email,
+                SearchText = payment => payment.Email,
+            },
+            new DataTableColumn<PaymentRow>
+            {
+                Id = "status",
+                Header = "Status",
+                Cell = payment => @<Badge Variant="@StatusVariant(payment.Status)">@payment.Status</Badge>,
+                SortKey = payment => payment.Status,
+                SearchText = payment => payment.Status,
+            },
+            new DataTableColumn<PaymentRow>
+            {
+                Id = "amount",
+                Header = "Amount",
+                HeaderClass = "text-right",
+                Class = "text-right",
+                Cell = payment => @<div class="font-medium">@payment.Amount.ToString("C", CultureInfo.GetCultureInfo("en-US"))</div>,
+                SortKey = payment => payment.Amount,
+            },
+        ];
+
+        _visibilityColumns =
+        [
+            new DataTableColumn<PaymentRow>
+            {
+                Id = "status",
+                Header = "Status",
+                Cell = payment => @<Badge Variant="@StatusVariant(payment.Status)">@payment.Status</Badge>,
+            },
+            new DataTableColumn<PaymentRow>
+            {
+                Id = "email",
+                Header = "Email",
+                Cell = payment => @<span class="lowercase">@payment.Email</span>,
+            },
+            new DataTableColumn<PaymentRow>
+            {
+                Id = "amount",
+                Header = "Amount",
+                HeaderClass = "text-right",
+                Class = "text-right",
+                Cell = payment => @<div class="font-medium">@payment.Amount.ToString("C", CultureInfo.GetCultureInfo("en-US"))</div>,
+            },
+            new DataTableColumn<PaymentRow>
+            {
+                Id = "reference",
+                Header = "Reference",
+                Cell = payment => @<span class="font-mono text-xs text-muted-foreground">@payment.Id</span>,
+            },
+        ];
+    }
+
+    private static BadgeVariant StatusVariant(string status) => status switch
+    {
+        "success" => BadgeVariant.Secondary,
+        "failed" => BadgeVariant.Destructive,
+        "pending" => BadgeVariant.Outline,
+        _ => BadgeVariant.Default,
+    };
+
+    private const string DataTableUsage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <DataTable TItem="PaymentRow" Items="payments" Columns="columns"
+                   RowId="payment => payment.Id" @bind-SelectedIds="selectedIds"
+                   FilterPlaceholder="Filter emails..." PageSize="10" />
+        """;
+
+    private const string DataTableCode =
+        """
+        // Columns are plain C#: a header, a cell template and the optional
+        // sort/search selectors the table needs.
+        private readonly IReadOnlyList<DataTableColumn<PaymentRow>> columns =
+        [
+            new DataTableColumn<PaymentRow>
+            {
+                Id = "status",
+                Header = "Status",
+                Cell = payment => @<Badge Variant="@StatusVariant(payment.Status)">@payment.Status</Badge>,
+                SearchText = payment => payment.Status,
+            },
+            new DataTableColumn<PaymentRow>
+            {
+                Id = "email",
+                Header = "Email",
+                Cell = payment => @<span class="lowercase">@payment.Email</span>,
+                SortKey = payment => payment.Email,
+                SearchText = payment => payment.Email,
+            },
+            new DataTableColumn<PaymentRow>
+            {
+                Id = "amount",
+                Header = "Amount",
+                HeaderClass = "text-right",
+                Class = "text-right",
+                Cell = payment => @<div class="font-medium">@payment.Amount.ToString("C")</div>,
+                SortKey = payment => payment.Amount,
+            },
+        ];
+
+        <DataTable TItem="PaymentRow" Items="payments" Columns="columns"
+                   RowId="payment => payment.Id" @bind-SelectedIds="selectedIds"
+                   FilterPlaceholder="Filter emails..." PageSize="10" />
+        """;
+}

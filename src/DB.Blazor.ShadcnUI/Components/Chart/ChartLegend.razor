@@ -1,0 +1,31 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnComponent
+
+@if (Payload is { Count: > 0 })
+{
+    <ChartLegendContent Payload="@Payload" HideIcon="@HideIcon" VerticalAlign="@VerticalAlign"
+                        NameKey="@NameKey" Class="@Class" />
+}
+
+@code {
+    /// <summary>
+    /// The port of shadcn/ui's <c>ChartLegend</c>: a presentational legend below (or above) the
+    /// plot. The TypeScript component is Recharts' <c>Legend</c>; the port renders
+    /// <see cref="ChartLegendContent"/> directly, with the rows supplied by the chart.
+    /// </summary>
+    /// <remarks>The legend rows are already resolved against the chart config.</remarks>
+    [Parameter]
+    public IReadOnlyList<ChartLegendItem>? Payload { get; set; }
+
+    /// <summary>Renders the config icon instead of the color swatch.</summary>
+    [Parameter]
+    public bool HideIcon { get; set; }
+
+    /// <summary>Where the legend sits; the bottom alignment adds <c>pt-3</c>, the top one <c>pb-3</c>.</summary>
+    [Parameter]
+    public ChartLegendVerticalAlign VerticalAlign { get; set; } = ChartLegendVerticalAlign.Bottom;
+
+    /// <summary>Uses a config key other than the row's own key for its label.</summary>
+    [Parameter]
+    public string? NameKey { get; set; }
+}

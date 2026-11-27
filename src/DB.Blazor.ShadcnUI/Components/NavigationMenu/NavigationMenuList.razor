@@ -1,0 +1,23 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnComponent
+
+@* Radix renders the <ul> inside a `position: relative` div and portals the indicator into that
+   div (the indicator track); without the wrapper the indicator's `left`/`width` would be measured
+   against the nav instead of the list and would drift whenever the nav has padding. *@
+<div style="position: relative">
+    <ul data-slot="navigation-menu-list" data-orientation="@Root?.OrientationValue" dir="@Root?.Dir"
+        class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+        @ChildContent
+    </ul>
+</div>
+
+@code {
+    [CascadingParameter] private NavigationMenu? Root { get; set; }
+
+    /// <summary>The <see cref="NavigationMenuItem"/> children.</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    private string? Classes =>
+        MergeClass("cn-navigation-menu-list group flex flex-1 list-none items-center justify-center");
+}

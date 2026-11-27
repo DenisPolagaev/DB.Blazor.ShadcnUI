@@ -1,0 +1,56 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+@implements IDisposable
+
+<div data-slot="questionnaire-progress"
+     role="progressbar"
+     aria-label="Questionnaire progress"
+     aria-live="polite"
+     aria-valuemin="@(Total > 0 ? 1 : (int?)null)"
+     aria-valuemax="@(Total > 0 ? Total : (int?)null)"
+     aria-valuenow="@(Total > 0 ? Current : (int?)null)"
+     aria-valuetext="@Label"
+     class="@Classes" style="@Style" @attributes="AdditionalAttributes">@(ChildContent ?? TextLabel)</div>
+
+@code {
+    [CascadingParameter] private Questionnaire? Root { get; set; }
+
+    /// <summary>Optional custom progress content; defaults to the primitive's "Question N of M" text.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private int Total => Root?.Total ?? 0;
+
+    private int Current => Root?.Current ?? 0;
+
+    private string? Label => Total > 0 ? $"Question {Current} of {Total}" : null;
+
+    private RenderFragment? TextLabel => Label is null
+        ? null
+        : (RenderFragment)(builder => builder.AddContent(0, Label));
+
+    private string? Classes => MergeClass(
+        "cn-questionnaire-progress min-h-[1lh] w-fit min-w-[14ch] font-medium text-muted-foreground tabular-nums");
+
+    /// <inheritdoc />
+    protected override void OnInitialized()
+    {
+        if (Root is not null)
+        {
+            Root.Changed += OnRootChanged;
+        }
+    }
+
+    private void OnRootChanged() => _ = InvokeAsync(StateHasChanged);
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        if (Root is not null)
+        {
+            Root.Changed -= OnRootChanged;
+        }
+
+        GC.SuppressFinalize(this);
+    }
+}

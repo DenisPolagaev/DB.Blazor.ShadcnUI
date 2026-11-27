@@ -20,6 +20,10 @@ public partial class Button : ShadcnComponent
     [Parameter]
     public string Type { get; set; } = "button";
 
+    /// <summary>The rendered <c>data-slot</c>, <c>button</c> by default (compositions override it).</summary>
+    [Parameter]
+    public string DataSlot { get; set; } = "button";
+
     /// <summary>Disables the native button (<c>disabled</c> + the shadcn disabled classes).</summary>
     [Parameter]
     public bool Disabled { get; set; }

@@ -1,0 +1,36 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+
+@* Radix's `DirectionProvider`: a context-only component. The port exposes the direction as a
+   cascading value a component can read with
+   `[CascadingParameter] private ShadcnDirection? Direction`, and mirrors it onto the wrapper's
+   `dir` attribute (the wrapper is `display: contents`, so it never takes part in the layout) so the
+   CSS hooks (`[dir="rtl"]`) keep working exactly as they do upstream. *@
+<CascadingValue Value="Effective" IsFixed="true">
+    <div dir="@Effective.ToDataValue()" data-slot="direction-provider" class="@Class"
+         style="@StyleWith("display: contents")" @attributes="AdditionalAttributes">
+        @ChildContent
+    </div>
+</CascadingValue>
+
+@code {
+    /// <summary>The direction of this subtree; a nested provider inherits the parent value when omitted.</summary>
+    [Parameter]
+    public ShadcnDirection? Direction { get; set; }
+
+    /// <summary>Raw <c>dir</c> attribute (Radix's <c>dir</c> prop); overrides <see cref="Direction"/> when set.</summary>
+    [Parameter]
+    public string? Dir { get; set; }
+
+    /// <summary>The subtree that reads the direction.</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [CascadingParameter]
+    private ShadcnDirection? ParentDirection { get; set; }
+
+    /// <summary>The resolved direction: the raw <c>Dir</c>, the explicit value, the parent's, or LTR.</summary>
+    public ShadcnDirection Effective =>
+        Dir is not null ? Dir.ToDirection() : Direction ?? ParentDirection ?? ShadcnDirection.Ltr;
+}

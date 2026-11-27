@@ -86,7 +86,7 @@ public partial class Tabs : ShadcnComponent
                 continue;
             }
 
-            await SelectAsync(candidate.Value);
+            await candidate.ActivateAsync();
             return;
         }
     }
@@ -99,7 +99,7 @@ public partial class Tabs : ShadcnComponent
         {
             if (!trigger.Disabled)
             {
-                await SelectAsync(trigger.Value);
+                await trigger.ActivateAsync();
                 return;
             }
         }

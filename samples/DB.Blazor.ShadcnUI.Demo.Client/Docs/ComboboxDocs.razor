@@ -1,0 +1,754 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@if (Slug == "combobox")
+{
+    <DocPage Title="Combobox" Description="Autocomplete input and command palette with a list of suggestions."
+             Code="@ComboboxCode" Usage="@ComboboxUsage">
+        <Preview>
+            <Combobox>
+                <ComboboxInput Placeholder="Select a framework" />
+                <ComboboxContent>
+                    <ComboboxEmpty>No items found.</ComboboxEmpty>
+                    <ComboboxList>
+                        @foreach (var framework in _comboboxFrameworks)
+                        {
+                            <ComboboxItem Value="@framework">@framework</ComboboxItem>
+                        }
+                    </ComboboxList>
+                </ComboboxContent>
+            </Combobox>
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Basic</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Combobox>
+                    <ComboboxInput Placeholder="Select a framework" Class="w-full max-w-xs" />
+                    <ComboboxContent>
+                        <ComboboxEmpty>No items found.</ComboboxEmpty>
+                        <ComboboxList>
+                            @foreach (var framework in _comboboxFrameworks)
+                            {
+                                <ComboboxItem Value="@framework">@framework</ComboboxItem>
+                            }
+                        </ComboboxList>
+                    </ComboboxContent>
+                </Combobox>
+            </div></div>
+
+            <h3 class="docs-example-title">Disabled</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Combobox>
+                    <ComboboxInput Placeholder="Select a framework" Disabled="true" Class="w-full max-w-xs" />
+                    <ComboboxContent>
+                        <ComboboxEmpty>No items found.</ComboboxEmpty>
+                        <ComboboxList>
+                            @foreach (var framework in _comboboxFrameworks)
+                            {
+                                <ComboboxItem Value="@framework">@framework</ComboboxItem>
+                            }
+                        </ComboboxList>
+                    </ComboboxContent>
+                </Combobox>
+            </div></div>
+
+            <h3 class="docs-example-title">Invalid</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div class="flex w-full max-w-xs flex-col gap-4">
+                    <Combobox>
+                        <ComboboxInput Placeholder="Select a framework" aria-invalid="true" Class="w-full" />
+                        <ComboboxContent>
+                            <ComboboxEmpty>No items found.</ComboboxEmpty>
+                            <ComboboxList>
+                                @foreach (var framework in _comboboxFrameworks)
+                                {
+                                    <ComboboxItem Value="@framework">@framework</ComboboxItem>
+                                }
+                            </ComboboxList>
+                        </ComboboxContent>
+                    </Combobox>
+                    <Field data-invalid="true">
+                        <FieldLabel For="combobox-framework-invalid">Framework</FieldLabel>
+                        <Combobox>
+                            <ComboboxInput id="combobox-framework-invalid" Placeholder="Select a framework" aria-invalid="true" Class="w-full" />
+                            <ComboboxContent>
+                                <ComboboxEmpty>No items found.</ComboboxEmpty>
+                                <ComboboxList>
+                                    @foreach (var framework in _comboboxFrameworks)
+                                    {
+                                        <ComboboxItem Value="@framework">@framework</ComboboxItem>
+                                    }
+                                </ComboboxList>
+                            </ComboboxContent>
+                        </Combobox>
+                        <FieldDescription>Please select a valid framework.</FieldDescription>
+                        <FieldError>This field is required.</FieldError>
+                    </Field>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">With Clear Button</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Combobox DefaultValue="@(_comboboxFrameworks[0])">
+                    <ComboboxInput Placeholder="Select a framework" ShowClear="true" Class="w-full max-w-xs" />
+                    <ComboboxContent>
+                        <ComboboxEmpty>No items found.</ComboboxEmpty>
+                        <ComboboxList>
+                            @foreach (var framework in _comboboxFrameworks)
+                            {
+                                <ComboboxItem Value="@framework">@framework</ComboboxItem>
+                            }
+                        </ComboboxList>
+                    </ComboboxContent>
+                </Combobox>
+            </div></div>
+
+            <h3 class="docs-example-title">With Auto Highlight</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Combobox AutoHighlight="true">
+                    <ComboboxInput Placeholder="Select a framework" Class="w-full max-w-xs" />
+                    <ComboboxContent>
+                        <ComboboxEmpty>No items found.</ComboboxEmpty>
+                        <ComboboxList>
+                            @foreach (var framework in _comboboxFrameworks)
+                            {
+                                <ComboboxItem Value="@framework">@framework</ComboboxItem>
+                            }
+                        </ComboboxList>
+                    </ComboboxContent>
+                </Combobox>
+            </div></div>
+
+            <h3 class="docs-example-title">With Groups</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Combobox>
+                    <ComboboxInput Placeholder="Select a timezone" Class="w-full max-w-xs" />
+                    <ComboboxContent>
+                        <ComboboxEmpty>No timezones found.</ComboboxEmpty>
+                        <ComboboxList>
+                            @foreach (var group in _comboboxTimezones)
+                            {
+                                <ComboboxGroup>
+                                    <ComboboxLabel>@group.Label</ComboboxLabel>
+                                    <ComboboxCollection>
+                                        @foreach (var item in group.Items)
+                                        {
+                                            <ComboboxItem Value="@item">@item</ComboboxItem>
+                                        }
+                                    </ComboboxCollection>
+                                </ComboboxGroup>
+                            }
+                        </ComboboxList>
+                    </ComboboxContent>
+                </Combobox>
+            </div></div>
+
+            <h3 class="docs-example-title">With Groups and Separator</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Combobox>
+                    <ComboboxInput Placeholder="Select a timezone" Class="w-full max-w-xs" />
+                    <ComboboxContent>
+                        <ComboboxEmpty>No timezones found.</ComboboxEmpty>
+                        <ComboboxList>
+                            @foreach (var group in _comboboxTimezones)
+                            {
+                                <ComboboxGroup>
+                                    <ComboboxLabel>@group.Label</ComboboxLabel>
+                                    <ComboboxCollection>
+                                        @foreach (var item in group.Items)
+                                        {
+                                            <ComboboxItem Value="@item">@item</ComboboxItem>
+                                        }
+                                    </ComboboxCollection>
+                                    <ComboboxSeparator />
+                                </ComboboxGroup>
+                            }
+                        </ComboboxList>
+                    </ComboboxContent>
+                </Combobox>
+            </div></div>
+
+            <h3 class="docs-example-title">Large List (100 items)</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Combobox>
+                    <ComboboxInput Placeholder="Search from 100 items" Class="w-full max-w-xs" />
+                    <ComboboxContent>
+                        <ComboboxEmpty>No items found.</ComboboxEmpty>
+                        <ComboboxList>
+                            @foreach (var item in _comboboxLargeList)
+                            {
+                                <ComboboxItem Value="@item">@item</ComboboxItem>
+                            }
+                        </ComboboxList>
+                    </ComboboxContent>
+                </Combobox>
+            </div></div>
+
+            <h3 class="docs-example-title">With Icon Addon</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Combobox>
+                    <ComboboxInput Placeholder="Select a timezone" Class="w-full max-w-xs">
+                        <InputGroupAddon>
+                            <LucideIcon Name="Globe" Class="size-4" />
+                        </InputGroupAddon>
+                    </ComboboxInput>
+                    <ComboboxContent AlignOffset="-28" Class="w-60">
+                        <ComboboxEmpty>No timezones found.</ComboboxEmpty>
+                        <ComboboxList>
+                            @foreach (var group in _comboboxTimezones)
+                            {
+                                <ComboboxGroup>
+                                    <ComboboxLabel>@group.Label</ComboboxLabel>
+                                    <ComboboxCollection>
+                                        @foreach (var item in group.Items)
+                                        {
+                                            <ComboboxItem Value="@item">@item</ComboboxItem>
+                                        }
+                                    </ComboboxCollection>
+                                </ComboboxGroup>
+                            }
+                        </ComboboxList>
+                    </ComboboxContent>
+                </Combobox>
+            </div></div>
+
+            <h3 class="docs-example-title">Combobox in Popup</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Combobox DefaultValue="@(_comboboxCountries[0].Code)">
+                    <ComboboxTrigger Variant="ButtonVariant.Outline" Class="w-64 justify-between font-normal">
+                        <ComboboxValue />
+                    </ComboboxTrigger>
+                    <ComboboxContent>
+                        <ComboboxInput ShowTrigger="false" Placeholder="Search" />
+                        <ComboboxEmpty>No items found.</ComboboxEmpty>
+                        <ComboboxList>
+                            @foreach (var country in _comboboxCountries)
+                            {
+                                <ComboboxItem Value="@country.Code" Text="@country.Label">@country.Label</ComboboxItem>
+                            }
+                        </ComboboxList>
+                    </ComboboxContent>
+                </Combobox>
+            </div></div>
+
+            <h3 class="docs-example-title">Form with Combobox</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Card Class="w-full max-w-sm" Size="CardSize.Sm">
+                    <CardContent>
+                        <form id="form-with-combobox" class="w-full" @onsubmit="SubmitComboboxForm" @onsubmit:preventDefault>
+                            <FieldGroup>
+                                <Field>
+                                    <FieldLabel For="framework">Framework</FieldLabel>
+                                    <Combobox Value="@_comboboxFormFramework" ValueChanged="OnComboboxFormFrameworkChanged">
+                                        <ComboboxInput id="framework" Placeholder="Select a framework" name="framework" required />
+                                        <ComboboxContent>
+                                            <ComboboxEmpty>No items found.</ComboboxEmpty>
+                                            <ComboboxList>
+                                                @foreach (var framework in _comboboxFrameworks)
+                                                {
+                                                    <ComboboxItem Value="@framework">@framework</ComboboxItem>
+                                                }
+                                            </ComboboxList>
+                                        </ComboboxContent>
+                                    </Combobox>
+                                </Field>
+                            </FieldGroup>
+                        </form>
+                        @if (!string.IsNullOrEmpty(_comboboxFormMessage))
+                        {
+                            <p class="mt-2 text-sm text-muted-foreground">@_comboboxFormMessage</p>
+                        }
+                    </CardContent>
+                    <CardFooter>
+                        <Button Type="submit" form="form-with-combobox">Submit</Button>
+                    </CardFooter>
+                </Card>
+            </div></div>
+
+            <h3 class="docs-example-title">Combobox Multiple</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Combobox Multiple="true" AutoHighlight="true" DefaultValues="@(new[] { _comboboxFrameworks[0] })">
+                    <ComboboxChips Class="w-full max-w-xs">
+                        <ComboboxValue />
+                        <ComboboxChipsInput />
+                    </ComboboxChips>
+                    <ComboboxContent>
+                        <ComboboxEmpty>No items found.</ComboboxEmpty>
+                        <ComboboxList>
+                            @foreach (var framework in _comboboxFrameworks)
+                            {
+                                <ComboboxItem Value="@framework">@framework</ComboboxItem>
+                            }
+                        </ComboboxList>
+                    </ComboboxContent>
+                </Combobox>
+            </div></div>
+
+            <h3 class="docs-example-title">Combobox Multiple Disabled</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Combobox Multiple="true" AutoHighlight="true" Disabled="true"
+                          DefaultValues="@(new[] { _comboboxFrameworks[0], _comboboxFrameworks[1] })">
+                    <ComboboxChips Class="w-full max-w-xs">
+                        <ComboboxValue />
+                        <ComboboxChipsInput Disabled="true" />
+                    </ComboboxChips>
+                    <ComboboxContent>
+                        <ComboboxEmpty>No items found.</ComboboxEmpty>
+                        <ComboboxList>
+                            @foreach (var framework in _comboboxFrameworks)
+                            {
+                                <ComboboxItem Value="@framework">@framework</ComboboxItem>
+                            }
+                        </ComboboxList>
+                    </ComboboxContent>
+                </Combobox>
+            </div></div>
+
+            <h3 class="docs-example-title">Combobox Multiple Invalid</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div class="flex w-full max-w-xs flex-col gap-4">
+                    <Combobox Multiple="true" AutoHighlight="true"
+                              DefaultValues="@(new[] { _comboboxFrameworks[0], _comboboxFrameworks[1] })">
+                        <ComboboxChips>
+                            <ComboboxValue />
+                            <ComboboxChipsInput aria-invalid="true" />
+                        </ComboboxChips>
+                        <ComboboxContent>
+                            <ComboboxEmpty>No items found.</ComboboxEmpty>
+                            <ComboboxList>
+                                @foreach (var framework in _comboboxFrameworks)
+                                {
+                                    <ComboboxItem Value="@framework">@framework</ComboboxItem>
+                                }
+                            </ComboboxList>
+                        </ComboboxContent>
+                    </Combobox>
+                    <Field data-invalid="true">
+                        <FieldLabel For="combobox-multiple-invalid">Frameworks</FieldLabel>
+                        <Combobox Multiple="true" AutoHighlight="true"
+                                  DefaultValues="@(new[] { _comboboxFrameworks[0], _comboboxFrameworks[1], _comboboxFrameworks[2] })">
+                            <ComboboxChips>
+                                <ComboboxValue />
+                                <ComboboxChipsInput id="combobox-multiple-invalid" aria-invalid="true" />
+                            </ComboboxChips>
+                            <ComboboxContent>
+                                <ComboboxEmpty>No items found.</ComboboxEmpty>
+                                <ComboboxList>
+                                    @foreach (var framework in _comboboxFrameworks)
+                                    {
+                                        <ComboboxItem Value="@framework">@framework</ComboboxItem>
+                                    }
+                                </ComboboxList>
+                            </ComboboxContent>
+                        </Combobox>
+                        <FieldDescription>Please select at least one framework.</FieldDescription>
+                        <FieldError>This field is required.</FieldError>
+                    </Field>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">Combobox Multiple (No Remove)</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Combobox Multiple="true" AutoHighlight="true"
+                          DefaultValues="@(new[] { _comboboxFrameworks[0], _comboboxFrameworks[1] })">
+                    <ComboboxChips Class="w-full max-w-xs">
+                        <ComboboxValue>
+                            <MultipleContent Context="values">
+                                @foreach (var value in values)
+                                {
+                                    <ComboboxChip Value="@value" ShowRemove="false">@value</ComboboxChip>
+                                }
+                            </MultipleContent>
+                        </ComboboxValue>
+                        <ComboboxChipsInput />
+                    </ComboboxChips>
+                    <ComboboxContent>
+                        <ComboboxEmpty>No items found.</ComboboxEmpty>
+                        <ComboboxList>
+                            @foreach (var framework in _comboboxFrameworks)
+                            {
+                                <ComboboxItem Value="@framework">@framework</ComboboxItem>
+                            }
+                        </ComboboxList>
+                    </ComboboxContent>
+                </Combobox>
+            </div></div>
+
+            <h3 class="docs-example-title">With Custom Item Rendering</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Combobox>
+                    <ComboboxInput Placeholder="Search countries..." Class="w-full max-w-xs" />
+                    <ComboboxContent>
+                        <ComboboxEmpty>No countries found.</ComboboxEmpty>
+                        <ComboboxList>
+                            @foreach (var country in _comboboxCountries.Where(entry => entry.Code.Length > 0))
+                            {
+                                <ComboboxItem Value="@country.Code" Text="@country.Label">
+                                    <Item Size="ItemSize.Xs" Class="p-0">
+                                        <ItemContent>
+                                            <ItemTitle Class="whitespace-nowrap">@country.Label</ItemTitle>
+                                            <ItemDescription>@country.Continent (@country.Code)</ItemDescription>
+                                        </ItemContent>
+                                    </Item>
+                                </ComboboxItem>
+                            }
+                        </ComboboxList>
+                    </ComboboxContent>
+                </Combobox>
+            </div></div>
+
+            <h3 class="docs-example-title">Combobox in Dialog</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Dialog>
+                    <DialogTrigger>
+                        <Button Variant="ButtonVariant.Outline">Open Dialog</Button>
+                    </DialogTrigger>
+                    <DialogContent Class="sm:max-w-[425px]">
+                        <DialogHeader>
+                            <DialogTitle>Select Framework</DialogTitle>
+                            <DialogDescription>
+                                Choose your preferred framework from the list below.
+                            </DialogDescription>
+                        </DialogHeader>
+                        <Field>
+                            <FieldLabel For="framework-dialog" Class="sr-only">Framework</FieldLabel>
+                            <Combobox>
+                                <ComboboxInput id="framework-dialog" Placeholder="Select a framework" />
+                                <ComboboxContent>
+                                    <ComboboxEmpty>No items found.</ComboboxEmpty>
+                                    <ComboboxList>
+                                        @foreach (var framework in _comboboxFrameworks)
+                                        {
+                                            <ComboboxItem Value="@framework">@framework</ComboboxItem>
+                                        }
+                                    </ComboboxList>
+                                </ComboboxContent>
+                            </Combobox>
+                        </Field>
+                        <DialogFooter>
+                            <DialogClose>
+                                <Button Type="button" Variant="ButtonVariant.Outline">Cancel</Button>
+                            </DialogClose>
+                            <DialogClose>
+                                <Button Type="button">Confirm</Button>
+                            </DialogClose>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
+            </div></div>
+
+            <h3 class="docs-example-title">With Other Inputs</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div class="flex w-full max-w-sm flex-col gap-4">
+                    <Combobox>
+                        <ComboboxInput Placeholder="Select a framework" Class="w-52" />
+                        <ComboboxContent>
+                            <ComboboxEmpty>No items found.</ComboboxEmpty>
+                            <ComboboxList>
+                                @foreach (var framework in _comboboxFrameworks)
+                                {
+                                    <ComboboxItem Value="@framework">@framework</ComboboxItem>
+                                }
+                            </ComboboxList>
+                        </ComboboxContent>
+                    </Combobox>
+                    <Select>
+                        <SelectTrigger Class="w-52">
+                            <SelectValue Placeholder="Select a framework" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectGroup>
+                                @foreach (var framework in _comboboxFrameworks)
+                                {
+                                    <SelectItem Value="@framework">@framework</SelectItem>
+                                }
+                            </SelectGroup>
+                        </SelectContent>
+                    </Select>
+                    <Button Variant="ButtonVariant.Outline" Class="w-52 justify-between font-normal text-muted-foreground">
+                        Select a framework
+                        <LucideIcon Name="ChevronDown" Class="size-4" />
+                    </Button>
+                    <Input Placeholder="Select a framework" Class="w-52" />
+                    <InputGroup Class="w-52">
+                        <InputGroupInput Placeholder="Select a framework" />
+                        <InputGroupAddon Align="InputGroupAlign.InlineEnd">
+                            <LucideIcon Name="ChevronDown" Class="size-4" />
+                        </InputGroupAddon>
+                    </InputGroup>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">Disabled Items</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Combobox>
+                    <ComboboxInput Placeholder="Select a framework" Class="w-full max-w-xs" />
+                    <ComboboxContent>
+                        <ComboboxEmpty>No items found.</ComboboxEmpty>
+                        <ComboboxList>
+                            @foreach (var framework in _comboboxFrameworks)
+                            {
+                                <ComboboxItem Value="@framework"
+                                              Disabled="@(_comboboxDisabledFrameworks.Contains(framework))">@framework</ComboboxItem>
+                            }
+                        </ComboboxList>
+                    </ComboboxContent>
+                </Combobox>
+            </div></div>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    /// <summary>The component slug from the route.</summary>
+    [Parameter] public string Slug { get; set; } = string.Empty;
+
+    private static readonly string[] _comboboxFrameworks = ["Next.js", "SvelteKit", "Nuxt.js", "Remix", "Astro"];
+
+    private static readonly string[] _comboboxDisabledFrameworks = ["Nuxt.js", "Remix"];
+
+    private static readonly (string Label, string[] Items)[] _comboboxTimezones =
+    [
+        ("Americas", ["(GMT-5) New York", "(GMT-8) Los Angeles", "(GMT-6) Chicago", "(GMT-5) Toronto", "(GMT-8) Vancouver", "(GMT-3) São Paulo"]),
+        ("Europe", ["(GMT+0) London", "(GMT+1) Paris", "(GMT+1) Berlin", "(GMT+1) Rome", "(GMT+1) Madrid", "(GMT+1) Amsterdam"]),
+        ("Asia/Pacific", ["(GMT+9) Tokyo", "(GMT+8) Shanghai", "(GMT+8) Singapore", "(GMT+4) Dubai", "(GMT+11) Sydney", "(GMT+9) Seoul"]),
+    ];
+
+    private static readonly string[] _comboboxLargeList =
+        [.. Enumerable.Range(1, 100).Select(index => $"Item {index}")];
+
+    private static readonly (string Code, string Label, string Continent)[] _comboboxCountries =
+    [
+        ("", "Select country", ""),
+        ("af", "Afghanistan", "Asia"),
+        ("al", "Albania", "Europe"),
+        ("dz", "Algeria", "Africa"),
+        ("ad", "Andorra", "Europe"),
+        ("ao", "Angola", "Africa"),
+        ("ar", "Argentina", "South America"),
+        ("am", "Armenia", "Asia"),
+        ("au", "Australia", "Oceania"),
+        ("at", "Austria", "Europe"),
+        ("az", "Azerbaijan", "Asia"),
+        ("bs", "Bahamas", "North America"),
+        ("bh", "Bahrain", "Asia"),
+        ("bd", "Bangladesh", "Asia"),
+        ("bb", "Barbados", "North America"),
+        ("by", "Belarus", "Europe"),
+        ("be", "Belgium", "Europe"),
+        ("bz", "Belize", "North America"),
+        ("bj", "Benin", "Africa"),
+        ("bt", "Bhutan", "Asia"),
+        ("bo", "Bolivia", "South America"),
+        ("ba", "Bosnia and Herzegovina", "Europe"),
+        ("bw", "Botswana", "Africa"),
+        ("br", "Brazil", "South America"),
+        ("bn", "Brunei", "Asia"),
+        ("bg", "Bulgaria", "Europe"),
+        ("bf", "Burkina Faso", "Africa"),
+        ("bi", "Burundi", "Africa"),
+        ("kh", "Cambodia", "Asia"),
+        ("cm", "Cameroon", "Africa"),
+        ("ca", "Canada", "North America"),
+        ("cv", "Cape Verde", "Africa"),
+        ("cf", "Central African Republic", "Africa"),
+        ("td", "Chad", "Africa"),
+        ("cl", "Chile", "South America"),
+        ("cn", "China", "Asia"),
+        ("co", "Colombia", "South America"),
+        ("km", "Comoros", "Africa"),
+        ("cg", "Congo", "Africa"),
+        ("cr", "Costa Rica", "North America"),
+        ("hr", "Croatia", "Europe"),
+        ("cu", "Cuba", "North America"),
+        ("cy", "Cyprus", "Asia"),
+        ("cz", "Czech Republic", "Europe"),
+        ("dk", "Denmark", "Europe"),
+        ("dj", "Djibouti", "Africa"),
+        ("dm", "Dominica", "North America"),
+        ("do", "Dominican Republic", "North America"),
+        ("ec", "Ecuador", "South America"),
+        ("eg", "Egypt", "Africa"),
+        ("sv", "El Salvador", "North America"),
+        ("gq", "Equatorial Guinea", "Africa"),
+        ("er", "Eritrea", "Africa"),
+        ("ee", "Estonia", "Europe"),
+        ("et", "Ethiopia", "Africa"),
+        ("fj", "Fiji", "Oceania"),
+        ("fi", "Finland", "Europe"),
+        ("fr", "France", "Europe"),
+        ("ga", "Gabon", "Africa"),
+        ("gm", "Gambia", "Africa"),
+        ("ge", "Georgia", "Asia"),
+        ("de", "Germany", "Europe"),
+        ("gh", "Ghana", "Africa"),
+        ("gr", "Greece", "Europe"),
+        ("gd", "Grenada", "North America"),
+        ("gt", "Guatemala", "North America"),
+        ("gn", "Guinea", "Africa"),
+        ("gw", "Guinea-Bissau", "Africa"),
+        ("gy", "Guyana", "South America"),
+        ("ht", "Haiti", "North America"),
+        ("hn", "Honduras", "North America"),
+        ("hu", "Hungary", "Europe"),
+        ("is", "Iceland", "Europe"),
+        ("in", "India", "Asia"),
+        ("id", "Indonesia", "Asia"),
+        ("ir", "Iran", "Asia"),
+        ("iq", "Iraq", "Asia"),
+        ("ie", "Ireland", "Europe"),
+        ("il", "Israel", "Asia"),
+        ("it", "Italy", "Europe"),
+        ("jm", "Jamaica", "North America"),
+        ("jp", "Japan", "Asia"),
+        ("jo", "Jordan", "Asia"),
+        ("kz", "Kazakhstan", "Asia"),
+        ("ke", "Kenya", "Africa"),
+        ("kw", "Kuwait", "Asia"),
+        ("kg", "Kyrgyzstan", "Asia"),
+        ("la", "Laos", "Asia"),
+        ("lv", "Latvia", "Europe"),
+        ("lb", "Lebanon", "Asia"),
+        ("ls", "Lesotho", "Africa"),
+        ("lr", "Liberia", "Africa"),
+        ("ly", "Libya", "Africa"),
+        ("li", "Liechtenstein", "Europe"),
+        ("lt", "Lithuania", "Europe"),
+        ("lu", "Luxembourg", "Europe"),
+        ("mg", "Madagascar", "Africa"),
+        ("mw", "Malawi", "Africa"),
+        ("my", "Malaysia", "Asia"),
+        ("mv", "Maldives", "Asia"),
+        ("ml", "Mali", "Africa"),
+        ("mt", "Malta", "Europe"),
+        ("mh", "Marshall Islands", "Oceania"),
+        ("mr", "Mauritania", "Africa"),
+        ("mu", "Mauritius", "Africa"),
+        ("mx", "Mexico", "North America"),
+        ("fm", "Micronesia", "Oceania"),
+        ("md", "Moldova", "Europe"),
+        ("mc", "Monaco", "Europe"),
+        ("mn", "Mongolia", "Asia"),
+        ("me", "Montenegro", "Europe"),
+        ("ma", "Morocco", "Africa"),
+        ("mz", "Mozambique", "Africa"),
+        ("mm", "Myanmar", "Asia"),
+        ("na", "Namibia", "Africa"),
+        ("nr", "Nauru", "Oceania"),
+        ("np", "Nepal", "Asia"),
+        ("nl", "Netherlands", "Europe"),
+        ("nz", "New Zealand", "Oceania"),
+        ("ni", "Nicaragua", "North America"),
+        ("ne", "Niger", "Africa"),
+        ("ng", "Nigeria", "Africa"),
+        ("kp", "North Korea", "Asia"),
+        ("mk", "North Macedonia", "Europe"),
+        ("no", "Norway", "Europe"),
+        ("om", "Oman", "Asia"),
+        ("pk", "Pakistan", "Asia"),
+        ("pw", "Palau", "Oceania"),
+        ("ps", "Palestine", "Asia"),
+        ("pa", "Panama", "North America"),
+        ("pg", "Papua New Guinea", "Oceania"),
+        ("py", "Paraguay", "South America"),
+        ("pe", "Peru", "South America"),
+        ("ph", "Philippines", "Asia"),
+        ("pl", "Poland", "Europe"),
+        ("pt", "Portugal", "Europe"),
+        ("qa", "Qatar", "Asia"),
+        ("ro", "Romania", "Europe"),
+        ("ru", "Russia", "Europe"),
+        ("rw", "Rwanda", "Africa"),
+        ("ws", "Samoa", "Oceania"),
+        ("sm", "San Marino", "Europe"),
+        ("sa", "Saudi Arabia", "Asia"),
+        ("sn", "Senegal", "Africa"),
+        ("rs", "Serbia", "Europe"),
+        ("sc", "Seychelles", "Africa"),
+        ("sl", "Sierra Leone", "Africa"),
+        ("sg", "Singapore", "Asia"),
+        ("sk", "Slovakia", "Europe"),
+        ("si", "Slovenia", "Europe"),
+        ("sb", "Solomon Islands", "Oceania"),
+        ("so", "Somalia", "Africa"),
+        ("za", "South Africa", "Africa"),
+        ("kr", "South Korea", "Asia"),
+        ("ss", "South Sudan", "Africa"),
+        ("es", "Spain", "Europe"),
+        ("lk", "Sri Lanka", "Asia"),
+        ("sd", "Sudan", "Africa"),
+        ("sr", "Suriname", "South America"),
+        ("se", "Sweden", "Europe"),
+        ("ch", "Switzerland", "Europe"),
+        ("sy", "Syria", "Asia"),
+        ("tw", "Taiwan", "Asia"),
+        ("tj", "Tajikistan", "Asia"),
+        ("tz", "Tanzania", "Africa"),
+        ("th", "Thailand", "Asia"),
+        ("tl", "Timor-Leste", "Asia"),
+        ("tg", "Togo", "Africa"),
+        ("to", "Tonga", "Oceania"),
+        ("tt", "Trinidad and Tobago", "North America"),
+        ("tn", "Tunisia", "Africa"),
+        ("tr", "Turkey", "Asia"),
+        ("tm", "Turkmenistan", "Asia"),
+        ("tv", "Tuvalu", "Oceania"),
+        ("ug", "Uganda", "Africa"),
+        ("ua", "Ukraine", "Europe"),
+        ("ae", "United Arab Emirates", "Asia"),
+        ("gb", "United Kingdom", "Europe"),
+        ("us", "United States", "North America"),
+        ("uy", "Uruguay", "South America"),
+        ("uz", "Uzbekistan", "Asia"),
+        ("vu", "Vanuatu", "Oceania"),
+        ("va", "Vatican City", "Europe"),
+        ("ve", "Venezuela", "South America"),
+        ("vn", "Vietnam", "Asia"),
+        ("ye", "Yemen", "Asia"),
+        ("zm", "Zambia", "Africa"),
+        ("zw", "Zimbabwe", "Africa"),
+    ];
+
+    private string? _comboboxFormFramework;
+    private string? _comboboxFormMessage;
+
+    private void OnComboboxFormFrameworkChanged(string? value)
+    {
+        _comboboxFormFramework = value;
+        _comboboxFormMessage = null;
+    }
+
+    private void SubmitComboboxForm() =>
+        _comboboxFormMessage = string.IsNullOrEmpty(_comboboxFormFramework)
+            ? "Please select a framework."
+            : $"You selected {_comboboxFormFramework} as your framework.";
+
+    private const string ComboboxUsage = """
+@using DB.Blazor.ShadcnUI.Components
+
+<Combobox>
+    <ComboboxInput Placeholder="Select a framework" />
+    <ComboboxContent>
+        <ComboboxEmpty>No items found.</ComboboxEmpty>
+        <ComboboxList>
+            <ComboboxItem Value="Next.js">Next.js</ComboboxItem>
+            <ComboboxItem Value="Astro">Astro</ComboboxItem>
+        </ComboboxList>
+    </ComboboxContent>
+</Combobox>
+""";
+
+    private const string ComboboxCode = """
+<Combobox>
+    <ComboboxInput Placeholder="Select a framework" />
+    <ComboboxContent>
+        <ComboboxEmpty>No items found.</ComboboxEmpty>
+        <ComboboxList>
+            @foreach (var framework in Frameworks)
+            {
+                <ComboboxItem Value="@framework">@framework</ComboboxItem>
+            }
+        </ComboboxList>
+    </ComboboxContent>
+</Combobox>
+""";
+}

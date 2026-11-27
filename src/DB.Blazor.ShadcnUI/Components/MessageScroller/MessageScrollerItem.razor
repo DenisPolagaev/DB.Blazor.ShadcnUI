@@ -1,0 +1,26 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+
+@* One transcript row: a message, marker, typing row or separator. The scroller reads
+   data-scroll-anchor to decide which rows start a turn. *@
+
+<div data-slot="message-scroller-item" data-scroll-anchor="@(ScrollAnchor ? "true" : "false")"
+     data-message-id="@MessageId"
+     class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    @ChildContent
+</div>
+
+@code {
+    /// <summary>The row.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Stable row id, rendered as <c>data-message-id</c> for anchoring and jumps.</summary>
+    [Parameter] public string? MessageId { get; set; }
+
+    /// <summary>Marks a turn boundary that anchoring and <c>last-anchor</c> restore use.</summary>
+    [Parameter] public bool ScrollAnchor { get; set; }
+
+    private string? Classes => MergeClass(
+        "cn-message-scroller-item min-w-0 shrink-0 [contain-intrinsic-size:auto_10rem] [content-visibility:auto]");
+}

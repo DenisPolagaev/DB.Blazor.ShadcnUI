@@ -1,0 +1,37 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+@implements IDisposable
+
+<label data-slot="questionnaire-choice"
+       data-checked="@(IsChecked ? "" : null)"
+       data-unchecked="@(IsChecked ? null : "")"
+       data-type="@ChoiceType"
+       data-disabled="@(EffectiveDisabled ? "" : null)"
+       data-invalid="@(Item?.IsInvalid == true ? "" : null)"
+       data-shortcut="@Shortcut"
+       class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    <CascadingValue Value="this" IsFixed="true">
+        <QuestionnaireChoiceInput Checked="IsChecked" Type="@ChoiceType" Value="@Value" Disabled="@EffectiveDisabled"
+                                  Invalid="@(Item?.IsInvalid == true)" Shortcut="@Shortcut" />
+
+        <span aria-hidden="true" data-slot="questionnaire-choice-indicator"
+              class="cn-questionnaire-choice-indicator pointer-events-none relative flex shrink-0 items-center justify-center border group-data-[type=radio]/questionnaire-choice:rounded-full">
+            <span data-slot="questionnaire-choice-indicator-dot"
+                  class="cn-questionnaire-choice-indicator-dot hidden rounded-full group-data-[type=checkbox]/questionnaire-choice:hidden group-data-checked/questionnaire-choice:block"></span>
+            <CheckIcon data-slot="questionnaire-choice-indicator-check"
+                       Class="cn-questionnaire-choice-indicator-check hidden group-data-[type=radio]/questionnaire-choice:hidden group-data-checked/questionnaire-choice:block" />
+        </span>
+
+        <span data-slot="questionnaire-choice-label"
+              class="cn-questionnaire-choice-label cn-questionnaire-choice-content flex min-w-0 flex-1 flex-col leading-snug">@ChildContent</span>
+
+        <QuestionnaireChoiceShortcut Shortcut="@Shortcut" />
+    </CascadingValue>
+</label>
+
+@code {
+    private string? Classes => MergeClass(
+        "cn-questionnaire-choice group/questionnaire-choice relative flex min-h-11 cursor-pointer items-start text-start transition-colors outline-none select-none " +
+        "data-disabled:pointer-events-none data-disabled:cursor-not-allowed data-disabled:opacity-50");
+}

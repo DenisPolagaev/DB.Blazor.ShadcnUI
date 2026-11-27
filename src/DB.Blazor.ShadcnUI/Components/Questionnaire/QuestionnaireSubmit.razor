@@ -1,0 +1,26 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits QuestionnaireNavigationButton
+
+<Button DataSlot="@Slot" Variant="@EffectiveVariant" Size="@Size" Disabled="@Disabled" Type="@Type"
+        Class="@Classes" Style="@Style"
+        hidden="@(!Visible)" inert="@(!Visible)" aria-hidden="@AriaHidden" tabindex="@TabIndex"
+        aria-keyshortcuts="@AriaKeyShortcuts" data-visible="@DataVisible" data-hidden="@DataHidden"
+        OnClick="HandleClickAsync" @attributes="AdditionalAttributes">
+    @Content
+</Button>
+
+@code {
+    protected override bool Visible => Root is { Total: > 0, Last: true };
+
+    protected override string Slot => "questionnaire-submit";
+
+    protected override string LayoutClasses =>
+        "cn-questionnaire-submit col-start-3 row-start-1 min-h-11 justify-self-end sm:min-h-0";
+
+    protected override string DefaultLabel => "Submit";
+
+    protected override string? KeyboardShortcut => "Enter";
+
+    protected override Task NavigateAsync() => Root is null ? Task.CompletedTask : Root.SubmitAsync();
+}

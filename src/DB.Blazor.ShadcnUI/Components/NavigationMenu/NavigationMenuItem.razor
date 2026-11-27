@@ -1,0 +1,79 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnComponent
+@implements IDisposable
+
+<li data-slot="navigation-menu-item" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    <CascadingValue Value="this" IsFixed="true">
+        @ChildContent
+    </CascadingValue>
+</li>
+
+@code {
+    private string? _generatedValue;
+
+    [CascadingParameter] private NavigationMenu? Root { get; set; }
+
+    /// <summary>
+    /// The value this item is identified by. When omitted an id is generated, like Radix's
+    /// <c>useId()</c> fallback.
+    /// </summary>
+    [Parameter]
+    public string? Value { get; set; }
+
+    /// <summary>The trigger and content of this item.</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>The value used for the open state, the ARIA ids and the motion computation.</summary>
+    internal string ItemValue => Value ?? (_generatedValue ??= ShadcnId.New("navigation-menu-item"));
+
+    /// <summary>DOM id of the trigger, referenced by the content's <c>aria-labelledby</c>.</summary>
+    public string TriggerId => $"{ElementId}-trigger";
+
+    /// <summary>DOM id of the content, referenced by the trigger's <c>aria-controls</c>.</summary>
+    public string ContentId => $"{ElementId}-content";
+
+    /// <summary>The trigger of this item (registered by <see cref="NavigationMenuTrigger"/>).</summary>
+    internal NavigationMenuTrigger? Trigger { get; set; }
+
+    /// <summary>The content of this item (registered by <see cref="NavigationMenuContent"/>).</summary>
+    internal NavigationMenuContent? Content { get; set; }
+
+    /// <summary>The trigger's element, used by the viewport to position the indicator.</summary>
+    internal ElementReference? TriggerElement => Trigger?.Element;
+
+    /// <summary>Skips the next focus-open (set when Escape restores focus to the trigger).</summary>
+    internal bool SkipNextFocusOpen { get; set; }
+
+    /// <summary>True when this item is the open one.</summary>
+    internal bool IsActive => Root?.IsActive(ItemValue) == true;
+
+    /// <inheritdoc />
+    protected override void OnInitialized() => Root?.RegisterItem(this);
+
+    /// <summary>Moves focus back to the trigger (Escape).</summary>
+    internal async Task FocusTriggerAsync()
+    {
+        if (TriggerElement is { } element)
+        {
+            try
+            {
+                await element.FocusAsync();
+            }
+            catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException)
+            {
+            }
+        }
+    }
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        Trigger = null;
+        Content = null;
+        Root?.UnregisterItem(this);
+        GC.SuppressFinalize(this);
+    }
+
+    private string? Classes => MergeClass("cn-navigation-menu-item relative");
+}

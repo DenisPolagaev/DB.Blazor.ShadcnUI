@@ -6,9 +6,12 @@
     "build": "tailwindcss -i ./styles/dp-shadcn.css -o ./src/DB.Blazor.ShadcnUI/wwwroot/dp-shadcn.css --minify",
     "build:demo": "tailwindcss -i ./samples/DB.Blazor.ShadcnUI.Demo/styles/docs.css -o ./samples/DB.Blazor.ShadcnUI.Demo/wwwroot/docs.css --minify",
     "watch": "tailwindcss -i ./styles/dp-shadcn.css -o ./src/DB.Blazor.ShadcnUI/wwwroot/dp-shadcn.css --watch",
-    "watch:demo": "tailwindcss -i ./samples/DB.Blazor.ShadcnUI.Demo/styles/docs.css -o ./samples/DB.Blazor.ShadcnUI.Demo/wwwroot/docs.css --watch"
+    "watch:demo": "tailwindcss -i ./samples/DB.Blazor.ShadcnUI.Demo/styles/docs.css -o ./samples/DB.Blazor.ShadcnUI.Demo/wwwroot/docs.css --watch",
+    "test:e2e": "playwright test",
+    "test:e2e:headed": "playwright test --headed"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@tailwindcss/cli": "4.3.5",
     "tailwindcss": "4.3.5"
   }

@@ -28,6 +28,9 @@ public abstract class ShadcnDismissableBase : ShadcnComponent, IAsyncDisposable
     private double _sideOffset = 4;
     private string? _originVar;
     private string? _availableHeightVar;
+    private string? _anchorWidthVar;
+    private string? _availableWidthVar;
+    private double _alignOffset;
     private string _focus = "first";
     private bool _listbox;
     private bool _itemAligned;
@@ -52,6 +55,9 @@ public abstract class ShadcnDismissableBase : ShadcnComponent, IAsyncDisposable
         double sideOffset = 4,
         string? originVar = null,
         string? availableHeightVar = null,
+        string? anchorWidthVar = null,
+        string? availableWidthVar = null,
+        double alignOffset = 0,
         string focus = "first",
         string? contentId = null,
         bool listbox = false,
@@ -64,6 +70,9 @@ public abstract class ShadcnDismissableBase : ShadcnComponent, IAsyncDisposable
         _sideOffset = sideOffset;
         _originVar = originVar;
         _availableHeightVar = availableHeightVar;
+        _anchorWidthVar = anchorWidthVar;
+        _availableWidthVar = availableWidthVar;
+        _alignOffset = alignOffset;
         _focus = focus;
         _contentId = contentId;
         _listbox = listbox;
@@ -96,6 +105,9 @@ public abstract class ShadcnDismissableBase : ShadcnComponent, IAsyncDisposable
                 sideOffset = _sideOffset,
                 originVar = _originVar,
                 availableHeightVar = _availableHeightVar,
+                anchorWidthVar = _anchorWidthVar,
+                availableWidthVar = _availableWidthVar,
+                alignOffset = _alignOffset,
                 focus = _focus,
                 listbox = _listbox,
                 itemAligned = _itemAligned,

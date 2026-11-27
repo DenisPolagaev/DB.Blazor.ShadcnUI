@@ -1,0 +1,13 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnComponent
+
+<span data-slot="trace-description" class="@Classes" style="@Style"
+      @attributes="AdditionalAttributes">@ChildContent</span>
+
+@code {
+    /// <summary>The trailing description of the line.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private string? Classes => MergeClass(
+        "cn-trace-description shrink-0 text-muted-foreground/70 tabular-nums");
+}

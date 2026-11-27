@@ -1,0 +1,18 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+
+<div data-slot="sidebar-wrapper" style="@WrapperStyle" class="@Classes" @attributes="AdditionalAttributes">
+    <CascadingValue Value="this" IsFixed="true">
+        @ChildContent
+    </CascadingValue>
+</div>
+
+@code {
+    private string WrapperStyle =>
+        string.IsNullOrWhiteSpace(Style)
+            ? "--sidebar-width: 16rem; --sidebar-width-icon: 3rem"
+            : $"--sidebar-width: 16rem; --sidebar-width-icon: 3rem; {Style}";
+
+    private string? Classes => MergeClass("group/sidebar-wrapper flex min-h-svh w-full has-data-[variant=inset]:bg-sidebar");
+}

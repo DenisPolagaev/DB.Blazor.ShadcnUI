@@ -1,0 +1,13 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@implements IDisposable
+@inherits ShadcnComponent
+
+<div data-slot="resizable-panel" data-panel-id="@PanelId" style="@PanelStyle" class="@Classes"
+     @attributes="AdditionalAttributes">
+    @ChildContent
+</div>
+
+@code {
+    private string? Classes => MergeClass("min-h-0 min-w-0 overflow-hidden");
+}

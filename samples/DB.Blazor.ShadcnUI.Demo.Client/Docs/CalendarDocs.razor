@@ -1,0 +1,225 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+@using System.Globalization
+
+@if (Slug == "calendar")
+{
+    <DocPage Title="Calendar" Description="A date field component that allows users to enter and edit date."
+             Code="@CalendarCode" Usage="@CalendarUsage">
+        <Preview>
+            <div class="docs-preview-block">
+                <Calendar Mode="CalendarMode.Single" Selected="_date" SelectedChanged="value => _date = value" />
+            </div>
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Range</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <Calendar Mode="CalendarMode.Range" NumberOfMonths="2"
+                          SelectedRange="_range" SelectedRangeChanged="value => _range = value" />
+                <p class="text-sm text-muted-foreground">@RangeText(_range)</p>
+            </div></div>
+
+            <h3 class="docs-example-title">Multiple</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <Calendar Mode="CalendarMode.Multiple" SelectedDates="_dates"
+                          SelectedDatesChanged="value => _dates = value" />
+                <p class="text-sm text-muted-foreground">
+                    @(_dates.Count == 0 ? "No dates selected." : string.Join(", ", _dates.Select(Format)))
+                </p>
+            </div></div>
+
+            <h3 class="docs-example-title">Month and Year Dropdown</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <Calendar Mode="CalendarMode.Single" CaptionLayout="CalendarCaptionLayout.Dropdown"
+                          DefaultMonth="_month" />
+            </div></div>
+
+            <h3 class="docs-example-title">Disabled Days</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <Calendar Mode="CalendarMode.Single" DisabledDays="IsBooked" DefaultMonth="new DateOnly(2025, 6, 1)" />
+                <p class="text-sm text-muted-foreground">Weekends and the first week are unavailable.</p>
+            </div></div>
+
+            <h3 class="docs-example-title">Week Numbers</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <Calendar Mode="CalendarMode.Single" ShowWeekNumber="true"
+                          WeekStartsOn="DayOfWeek.Monday" DefaultMonth="new DateOnly(2025, 1, 1)" />
+            </div></div>
+
+            <h3 class="docs-example-title">Two Months</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <Calendar Mode="CalendarMode.Single" NumberOfMonths="2" FixedWeeks="true"
+                          DefaultMonth="new DateOnly(2025, 6, 1)" />
+            </div></div>
+        </Examples>
+    </DocPage>
+}
+else if (Slug == "date-picker")
+{
+    <DocPage Title="Date Picker" Description="A date picker component with range and presets."
+             Code="@DatePickerCode" Usage="@DatePickerUsage">
+        <Preview>
+            <div class="docs-preview-block">
+                <Popover>
+                    <PopoverTrigger>
+                        <Button Variant="ButtonVariant.Outline" Class="w-[212px] justify-between text-left font-normal"
+                                data-empty="@(_date is null ? "true" : null)">
+                            @(_date is null ? "Pick a date" : _date.Value.ToString("MMMM d, yyyy", CultureInfo.InvariantCulture))
+                            <ChevronDownIcon />
+                        </Button>
+                    </PopoverTrigger>
+                    <PopoverContent Class="w-auto p-0" Align="start">
+                        <Calendar Mode="CalendarMode.Single" DefaultMonth="@_date"
+                                  Selected="_date" SelectedChanged="value => _date = value" />
+                    </PopoverContent>
+                </Popover>
+            </div>
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Range</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <Popover>
+                    <PopoverTrigger>
+                        <Button Variant="ButtonVariant.Outline" Class="w-[300px] justify-start text-left font-normal"
+                                data-empty="@(_range.IsEmpty ? "true" : null)">
+                            <LucideIcon Name="Calendar" />
+                            @RangeText(_range)
+                        </Button>
+                    </PopoverTrigger>
+                    <PopoverContent Class="w-auto p-0" Align="start">
+                        <Calendar Mode="CalendarMode.Range" NumberOfMonths="2"
+                                  SelectedRange="_range" SelectedRangeChanged="value => _range = value" />
+                    </PopoverContent>
+                </Popover>
+            </div></div>
+
+            <h3 class="docs-example-title">Date of Birth</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <Popover>
+                    <PopoverTrigger>
+                        <Button Variant="ButtonVariant.Outline" Class="w-[240px] justify-between font-normal"
+                                data-empty="@(_birthDate is null ? "true" : null)">
+                            @(_birthDate is null ? "Select date" : _birthDate.Value.ToString("MMMM d, yyyy", CultureInfo.InvariantCulture))
+                            <ChevronDownIcon />
+                        </Button>
+                    </PopoverTrigger>
+                    <PopoverContent Class="w-auto overflow-hidden p-0" Align="start">
+                        <Calendar Mode="CalendarMode.Single" CaptionLayout="CalendarCaptionLayout.Dropdown"
+                                  DefaultMonth="@_birthDate" ToDate="DateOnly.FromDateTime(DateTime.Today)"
+                                  Selected="_birthDate" SelectedChanged="value => _birthDate = value" />
+                    </PopoverContent>
+                </Popover>
+            </div></div>
+
+            <h3 class="docs-example-title">With Input</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <div class="flex gap-2">
+                    <Input Value="@InputText" Placeholder="Pick a date" readonly="true" Class="w-48" />
+                    <Popover>
+                        <PopoverTrigger>
+                            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Icon"
+                                    aria-label="Select date" data-empty="@(_inputDate is null ? "true" : null)">
+                                <LucideIcon Name="Calendar" />
+                            </Button>
+                        </PopoverTrigger>
+                        <PopoverContent Class="w-auto overflow-hidden p-0" Align="end">
+                            <Calendar Mode="CalendarMode.Single" Selected="_inputDate"
+                                      SelectedChanged="value => _inputDate = value" />
+                        </PopoverContent>
+                    </Popover>
+                </div>
+            </div></div>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    /// <summary>The component slug from the route.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private DateOnly? _date;
+    private DateOnly? _birthDate;
+    private DateOnly? _inputDate;
+    private CalendarRange _range;
+    private IReadOnlyList<DateOnly> _dates = [];
+    private readonly DateOnly _month = new(2025, 6, 1);
+    private readonly DateOnly _bookedFrom = new(2025, 6, 1);
+    private readonly DateOnly _bookedTo = new(2025, 6, 7);
+
+    private bool IsBooked(DateOnly day) =>
+        day.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday ||
+        (day >= _bookedFrom && day <= _bookedTo);
+
+    private static string Format(DateOnly value) => value.ToString("MMMM d, yyyy", CultureInfo.InvariantCulture);
+
+    private static string RangeText(CalendarRange range) => range switch
+    {
+        { From: null } => "Pick a date range",
+        { To: null } => Format(range.From!.Value) + " – …",
+        _ => Format(range.From!.Value) + " – " + Format(range.To!.Value),
+    };
+
+    private string InputText => _inputDate is null ? string.Empty : Format(_inputDate.Value);
+
+    private const string CalendarUsage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <Calendar Mode="CalendarMode.Single"
+                  Selected="date" SelectedChanged="value => date = value" />
+        """;
+
+    private const string CalendarCode =
+        """
+        <Calendar Mode="CalendarMode.Range"
+                  NumberOfMonths="2"
+                  SelectedRange="range"
+                  SelectedRangeChanged="value => range = value" />
+
+        <Calendar Mode="CalendarMode.Multiple"
+                  SelectedDates="dates"
+                  SelectedDatesChanged="value => dates = value" />
+
+        <Calendar Mode="CalendarMode.Single"
+                  CaptionLayout="CalendarCaptionLayout.Dropdown"
+                  ShowWeekNumber="true"
+                  WeekStartsOn="DayOfWeek.Monday"
+                  DisabledDays="day => day.DayOfWeek == DayOfWeek.Sunday" />
+        """;
+
+    private const string DatePickerUsage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <Popover>
+            <PopoverTrigger>
+                <Button Variant="ButtonVariant.Outline">
+                    @(date is null ? "Pick a date" : date.Value.ToString("MMMM d, yyyy"))
+                    <ChevronDownIcon />
+                </Button>
+            </PopoverTrigger>
+            <PopoverContent Class="w-auto p-0" Align="start">
+                <Calendar Mode="CalendarMode.Single"
+                          Selected="date" SelectedChanged="value => date = value" />
+            </PopoverContent>
+        </Popover>
+        """;
+
+    private const string DatePickerCode =
+        """
+        <Popover>
+            <PopoverTrigger>
+                <Button Variant="ButtonVariant.Outline" Class="w-[300px] justify-start text-left font-normal"
+                        data-empty="@(range.IsEmpty ? "true" : null)">
+                    <LucideIcon Name="Calendar" />
+                    @(range.IsEmpty ? "Pick a date range" : range.ToString())
+                </Button>
+            </PopoverTrigger>
+            <PopoverContent Class="w-auto p-0" Align="start">
+                <Calendar Mode="CalendarMode.Range"
+                          NumberOfMonths="2"
+                          SelectedRange="range"
+                          SelectedRangeChanged="value => range = value" />
+            </PopoverContent>
+        </Popover>
+        """;
+}

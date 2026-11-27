@@ -1,0 +1,294 @@
+using Microsoft.AspNetCore.Components;
+
+namespace DB.Blazor.ShadcnUI.Components;
+
+/// <summary>
+/// shadcn/ui <c>Questionnaire.Item</c>: one step of the questionnaire. Renders a
+/// <c>&lt;fieldset data-slot="questionnaire-item"&gt;</c> and cascades itself so the title,
+/// description, choices, input and error can read its state.
+/// </summary>
+public partial class QuestionnaireItem : ShadcnComponent, IDisposable
+{
+    private readonly List<QuestionnaireChoice> _choices = [];
+    private readonly List<string> _descriptionIds = [];
+    private readonly List<string> _errorIds = [];
+    private int _inputCount;
+    private QuestionnaireItemStatus _lastStatus;
+    private string? _lastName;
+    private bool _lastRequired;
+    private bool _lastMultiple;
+    private bool _lastDisabled;
+    private bool _lastInvalid;
+
+    [CascadingParameter]
+    private Questionnaire? Root { get; set; }
+
+    /// <summary>The answer-store key of the item; required.</summary>
+    [Parameter]
+    public string Name { get; set; } = "";
+
+    /// <summary>Marks the question as required, which also hides <see cref="QuestionnaireSkip"/>.</summary>
+    [Parameter]
+    public bool Required { get; set; }
+
+    /// <summary>Allows more than one fixed choice (checkboxes instead of radios).</summary>
+    [Parameter]
+    public bool Multiple { get; set; }
+
+    /// <summary>External invalidity, e.g. from a host-side schema, like the primitive's <c>invalid</c> prop.</summary>
+    [Parameter]
+    public bool Invalid { get; set; }
+
+    /// <summary>Disables the whole item: it is excluded from navigation and its controls are disabled.</summary>
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    /// <summary>Raised whenever the derived <see cref="Status"/> changes.</summary>
+    [Parameter]
+    public EventCallback<QuestionnaireItemStatus> StatusChanged { get; set; }
+
+    /// <summary>The title, description, choices, input and error of the item.</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>The questionnaire that owns this item.</summary>
+    internal Questionnaire? Owner => Root;
+
+    /// <summary>The derived status: skipped, answered or unanswered.</summary>
+    internal QuestionnaireItemStatus Status => Root?.StatusOf(Name) ?? QuestionnaireItemStatus.Unanswered;
+
+    /// <summary>True when this is the item the questionnaire currently shows.</summary>
+    internal bool IsActive => Root is null || ReferenceEquals(Root.ActiveItem, this);
+
+    /// <summary>True when the item is disabled.</summary>
+    internal bool EffectiveDisabled => Disabled;
+
+    /// <summary>True when at least one <see cref="QuestionnaireInput"/> is rendered inside the item.</summary>
+    internal bool HasInputAnswer => _inputCount > 0;
+
+    /// <summary>The primitive's <c>valid</c> derivation.</summary>
+    internal bool IsValid =>
+        EffectiveDisabled ||
+        IsIntentionallySkipped ||
+        (!Invalid && Status == QuestionnaireItemStatus.Answered);
+
+    /// <summary>The primitive's <c>invalid</c> derivation.</summary>
+    internal bool IsInvalid =>
+        !EffectiveDisabled &&
+        !IsIntentionallySkipped &&
+        (Invalid || ((Root?.IsValidated(Name) ?? false) && !IsValid));
+
+    private bool IsIntentionallySkipped => Status == QuestionnaireItemStatus.Skipped && !Required;
+
+    /// <summary>The registered choices, in document order.</summary>
+    internal IReadOnlyList<QuestionnaireChoice> Choices => _choices;
+
+    /// <summary>The description and (when invalid) error ids associated with the fieldset.</summary>
+    internal string? DescribedBy
+    {
+        get
+        {
+            var ids = _descriptionIds.AsEnumerable();
+            if (IsInvalid)
+            {
+                ids = ids.Concat(_errorIds);
+            }
+
+            var value = string.Join(' ', ids.Where(id => !string.IsNullOrEmpty(id)));
+            return value.Length == 0 ? null : value;
+        }
+    }
+
+    /// <summary>The values submitted for this item: selected choices in order, then freeform text.</summary>
+    internal IReadOnlyList<string> AnswerValues()
+    {
+        var values = new List<string>();
+
+        if (Root is not null)
+        {
+            foreach (var choice in _choices)
+            {
+                if (Root.IsChoiceSelected(Name, choice.Value))
+                {
+                    values.Add(choice.Value);
+                }
+            }
+
+            var input = Root.InputValue(Name);
+            if (!string.IsNullOrWhiteSpace(input))
+            {
+                values.Add(input);
+            }
+        }
+
+        return values;
+    }
+
+    internal void RegisterChoice(QuestionnaireChoice choice)
+    {
+        if (_choices.Contains(choice))
+        {
+            return;
+        }
+
+        _choices.Add(choice);
+        Root?.NotifyChanged();
+    }
+
+    internal void UnregisterChoice(QuestionnaireChoice choice) => _choices.Remove(choice);
+
+    internal void RegisterInput()
+    {
+        _inputCount++;
+        Root?.NotifyChanged();
+    }
+
+    internal void UnregisterInput() => _inputCount = Math.Max(0, _inputCount - 1);
+
+    internal void RegisterDescription(string id)
+    {
+        if (_descriptionIds.Contains(id))
+        {
+            return;
+        }
+
+        _descriptionIds.Add(id);
+        Root?.NotifyChanged();
+    }
+
+    internal void UnregisterDescription(string id) => _descriptionIds.Remove(id);
+
+    internal void RegisterError(string id)
+    {
+        if (_errorIds.Contains(id))
+        {
+            return;
+        }
+
+        _errorIds.Add(id);
+        Root?.NotifyChanged();
+    }
+
+    internal void UnregisterError(string id) => _errorIds.Remove(id);
+
+    /// <summary>The shortcut assigned to a choice: enabled choices take the keys in document order.</summary>
+    internal string? ShortcutFor(QuestionnaireChoice choice)
+    {
+        var mode = Root?.ShortcutMode;
+        if (mode is null || choice.EffectiveDisabled)
+        {
+            return null;
+        }
+
+        var keys = QuestionnaireShortcutKeys.Keys(mode.Value);
+        var index = 0;
+
+        foreach (var candidate in _choices)
+        {
+            if (candidate.EffectiveDisabled)
+            {
+                continue;
+            }
+
+            if (ReferenceEquals(candidate, choice))
+            {
+                return index < keys.Count ? keys[index] : null;
+            }
+
+            index++;
+        }
+
+        return null;
+    }
+
+    /// <summary>Selects the choice whose displayed shortcut matches <paramref name="key"/>.</summary>
+    internal async Task<bool> SelectByShortcutAsync(string key)
+    {
+        foreach (var choice in _choices)
+        {
+            if (choice.EffectiveDisabled)
+            {
+                continue;
+            }
+
+            if (string.Equals(ShortcutFor(choice), key, StringComparison.Ordinal))
+            {
+                await choice.ActivateFromShortcutAsync();
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <inheritdoc />
+    protected override void OnInitialized()
+    {
+        _lastName = Name;
+        _lastRequired = Required;
+        _lastMultiple = Multiple;
+        _lastDisabled = Disabled;
+        _lastInvalid = Invalid;
+        _lastStatus = Status;
+
+        Root?.RegisterItem(this);
+        if (Root is not null)
+        {
+            Root.Changed += OnRootChanged;
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        if (string.Equals(_lastName, Name, StringComparison.Ordinal) &&
+            _lastRequired == Required &&
+            _lastMultiple == Multiple &&
+            _lastDisabled == Disabled &&
+            _lastInvalid == Invalid)
+        {
+            return;
+        }
+
+        _lastName = Name;
+        _lastRequired = Required;
+        _lastMultiple = Multiple;
+        _lastDisabled = Disabled;
+        _lastInvalid = Invalid;
+        Root?.NotifyChanged();
+    }
+
+    /// <inheritdoc />
+    protected override void OnAfterRender(bool firstRender)
+    {
+        var status = Status;
+
+        if (firstRender)
+        {
+            _lastStatus = status;
+            return;
+        }
+
+        if (_lastStatus == status)
+        {
+            return;
+        }
+
+        _lastStatus = status;
+        _ = StatusChanged.InvokeAsync(status);
+    }
+
+    private void OnRootChanged() => _ = InvokeAsync(StateHasChanged);
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        if (Root is not null)
+        {
+            Root.Changed -= OnRootChanged;
+            Root.UnregisterItem(this);
+        }
+
+        GC.SuppressFinalize(this);
+    }
+}

@@ -69,10 +69,24 @@ public partial class Accordion : ShadcnComponent
         }
 
         return Type == AccordionType.Multiple
-            ? (Values ?? _uncontrolledValues).Contains(value, StringComparer.Ordinal)
-            : string.Equals(CurrentSingle, value, StringComparison.Ordinal);    }
+            ? CurrentValues.Contains(value, StringComparer.Ordinal)
+            : string.Equals(CurrentSingle, value, StringComparison.Ordinal);
+    }
 
-    private string? CurrentSingle => _hasUncontrolledValue ? _uncontrolledValue : Value ?? DefaultValue;
+    private IReadOnlyList<string> CurrentValues => ValuesChanged.HasDelegate ? Values ?? [] : _uncontrolledValues;
+
+    private string? CurrentSingle =>
+        ValueChanged.HasDelegate ? Value : _hasUncontrolledValue ? _uncontrolledValue : DefaultValue;
+
+    /// <inheritdoc />
+    protected override void OnInitialized()
+    {
+        // `defaultValue` of an uncontrolled multiple accordion: Radix opens these on first render.
+        if (DefaultValues is not null)
+        {
+            _uncontrolledValues.AddRange(DefaultValues);
+        }
+    }
 
     internal async Task ToggleAsync(string? value)
     {
@@ -83,14 +97,18 @@ public partial class Accordion : ShadcnComponent
 
         if (Type == AccordionType.Multiple)
         {
-            var current = (Values ?? _uncontrolledValues).ToArray();            var next = current.Contains(value, StringComparer.Ordinal)
+            var current = CurrentValues.ToArray();
+            var next = current.Contains(value, StringComparer.Ordinal)
                 ? current.Where(item => !string.Equals(item, value, StringComparison.Ordinal)).ToArray()
                 : current.Append(value).ToArray();
 
-            _uncontrolledValues.Clear();
-            foreach (var item in next)
+            if (!ValuesChanged.HasDelegate)
             {
-                _uncontrolledValues.Add(item);
+                _uncontrolledValues.Clear();
+                foreach (var item in next)
+                {
+                    _uncontrolledValues.Add(item);
+                }
             }
 
             await ValuesChanged.InvokeAsync(next);
@@ -105,15 +123,31 @@ public partial class Accordion : ShadcnComponent
                 return;
             }
 
-            _hasUncontrolledValue = true;
-            _uncontrolledValue = null;
+            if (ValueChanged.HasDelegate)
+            {
+                Value = null;
+            }
+            else
+            {
+                _hasUncontrolledValue = true;
+                _uncontrolledValue = null;
+            }
+
             await ValueChanged.InvokeAsync(null);
             StateHasChanged();
             return;
         }
 
-        _hasUncontrolledValue = true;
-        _uncontrolledValue = value;
+        if (ValueChanged.HasDelegate)
+        {
+            Value = value;
+        }
+        else
+        {
+            _hasUncontrolledValue = true;
+            _uncontrolledValue = value;
+        }
+
         await ValueChanged.InvokeAsync(value);
         StateHasChanged();
     }

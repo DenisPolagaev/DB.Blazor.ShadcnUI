@@ -1,0 +1,44 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnComponent
+
+<CollapsibleTrigger AdditionalAttributes="@TriggerAttributes">
+    @ChildContent
+    <TraceIcon Class="transition-transform group-aria-expanded/trace-collapsible-trigger:rotate-90">
+        <ChevronRightIcon />
+    </TraceIcon>
+</CollapsibleTrigger>
+
+@code {
+    /// <summary>The trigger label, usually a <see cref="TraceLine"/>.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    // The port's CollapsibleTrigger is a `display: contents` wrapper: it carries the aria state and
+    // the click handler but exposes neither a Class parameter nor a trace data-slot. The trace class
+    // list, the data-slot and the consumer's own attributes therefore reach it as splatted
+    // attributes, which the trigger applies last and so win over its defaults (including the
+    // `display: contents` that keeps the wrapper layout-neutral).
+    private IReadOnlyDictionary<string, object> TriggerAttributes
+    {
+        get
+        {
+            var attributes = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
+            if (AdditionalAttributes is not null)
+            {
+                foreach (var attribute in AdditionalAttributes)
+                {
+                    attributes[attribute.Key] = attribute.Value;
+                }
+            }
+
+            attributes["class"] = Classes!;
+            attributes["data-slot"] = "trace-collapsible-trigger";
+            attributes["style"] = StyleWith("display: contents")!;
+            return attributes;
+        }
+    }
+
+    private string? Classes => MergeClass(
+        "cn-trace-collapsible-trigger group/trace-collapsible-trigger flex w-fit max-w-full min-w-0 " +
+        "cursor-pointer items-center text-left text-muted-foreground transition-colors outline-none " +
+        "hover:text-foreground has-[[data-status=error]]:text-destructive");
+}

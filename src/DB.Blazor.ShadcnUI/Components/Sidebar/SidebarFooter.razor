@@ -1,0 +1,10 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+
+<div data-slot="sidebar-footer" data-sidebar="footer" class="@Cn.Merge("cn-sidebar-footer flex flex-col", Class)"
+     style="@Style" @attributes="AdditionalAttributes">@ChildContent</div>
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

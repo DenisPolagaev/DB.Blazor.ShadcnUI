@@ -1,0 +1,110 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+
+@* The DayPicker DOM the tsx styles, rendered without react-day-picker: one nav for every month, a
+   caption row (label or dropdowns) per month and a role="grid" table per month. *@
+<div data-slot="calendar" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    <div class="@MonthsClasses">
+        <nav class="@NavClasses">
+            <Button Variant="@ButtonVariant" Size="ButtonSize.Default" Class="@PreviousButtonClasses"
+                    aria-label="Go to the Previous Month" aria-disabled="@(CanGoPrevious ? null : "true")"
+                    OnClick="@(_ => PreviousMonthAsync())">
+                <ChevronLeftIcon Class="cn-rtl-flip size-4" />
+            </Button>
+            <Button Variant="@ButtonVariant" Size="ButtonSize.Default" Class="@NextButtonClasses"
+                    aria-label="Go to the Next Month" aria-disabled="@(CanGoNext ? null : "true")"
+                    OnClick="@(_ => NextMonthAsync())">
+                <ChevronRightIcon Class="cn-rtl-flip size-4" />
+            </Button>
+        </nav>
+
+        @foreach (var month in VisibleMonths)
+        {
+            <div class="@MonthClasses">
+                <div class="@MonthCaptionClasses">
+                    @if (CaptionLayout == CalendarCaptionLayout.Dropdown)
+                    {
+                        <div class="@DropdownsClasses">
+                            <span class="@DropdownRootClasses">
+                                <span class="@CaptionLabelClasses" aria-hidden="true">
+                                    @MonthShortName(month)
+                                    <ChevronDownIcon />
+                                </span>
+                                <select class="@DropdownClasses" aria-label="Choose the Month"
+                                        @onchange="@(args => ChangeMonthAsync(month, args))">
+                                    @for (var index = 1; index <= 12; index++)
+                                    {
+                                        <option value="@(index - 1)" selected="@(index == month.Month)">@MonthShortName(month.Year, index)</option>
+                                    }
+                                </select>
+                            </span>
+                            <span class="@DropdownRootClasses">
+                                <span class="@CaptionLabelClasses" aria-hidden="true">
+                                    @YearText(month)
+                                    <ChevronDownIcon />
+                                </span>
+                                <select class="@DropdownClasses" aria-label="Choose the Year"
+                                        @onchange="@(args => ChangeYearAsync(month, args))">
+                                    @foreach (var year in YearOptions(month))
+                                    {
+                                        <option value="@year" selected="@(year == month.Year)">@year</option>
+                                    }
+                                </select>
+                            </span>
+                        </div>
+                    }
+                    else
+                    {
+                        <span id="@CaptionId(month)" class="@CaptionLabelClasses">@MonthLabel(month)</span>
+                    }
+                </div>
+
+                <table role="grid" class="@MonthGridClasses"
+                       aria-labelledby="@(CaptionLayout == CalendarCaptionLayout.Label ? CaptionId(month) : null)"
+                       aria-multiselectable="@(Mode == CalendarMode.Single ? null : "true")"
+                       @onmouseleave="ClearHoverPreview">
+                    <thead>
+                        <tr class="@WeekdaysClasses">
+                            @if (ShowWeekNumber)
+                            {
+                                <th class="@WeekNumberHeaderClasses" aria-hidden="true"></th>
+                            }
+                            @foreach (var weekday in WeekdayLabels)
+                            {
+                                <th scope="col" class="@WeekdayClasses">@weekday</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var week in BuildWeeks(month))
+                        {
+                            <tr class="@WeekClasses">
+                                @if (ShowWeekNumber)
+                                {
+                                    <td class="@WeekNumberClasses">
+                                        <div class="flex size-(--cell-size) items-center justify-center text-center">@week.Number</div>
+                                    </td>
+                                }
+                                @foreach (var day in week.Days)
+                                {
+                                    <td class="@DayClasses(day)" role="gridcell" aria-selected="@BoolText(day.Selected)"
+                                        data-selected="@BoolText(day.Selected)"
+                                        aria-disabled="@((day.Disabled || day.Hidden) ? "true" : null)"
+                                        aria-current="@(day.Today ? "date" : null)">
+                                        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Icon" Class="@DayButtonClasses"
+                                                Disabled="@(day.Disabled || day.Hidden)"
+                                                OnClick="@(_ => SelectAsync(day.Date))"
+                                                @attributes="DayAttributes(day)">
+                                            @day.Date.Day
+                                        </Button>
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

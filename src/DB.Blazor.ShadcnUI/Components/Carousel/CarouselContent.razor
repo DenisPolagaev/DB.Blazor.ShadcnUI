@@ -1,0 +1,45 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+@implements IAsyncDisposable
+
+@* The outer div is the scroll container the carousel module scrolls (shadcn/ui hands this element
+   to embla as `emblaRef`); the inner flex div is the track, and it is the element that receives
+   `className` and the pass-through attributes, exactly like the React component. *@
+<div data-slot="carousel-content" class="@ViewportClasses" @ref="_viewport">
+    <div class="@Classes" style="@Style" @attributes="AdditionalAttributes">@ChildContent</div>
+</div>
+
+@code {
+    [CascadingParameter] private Carousel? Owner { get; set; }
+
+    /// <summary>The <see cref="CarouselItem"/> slides.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private ElementReference _viewport;
+
+    private static string ViewportClasses => CarouselVariants.Viewport;
+
+    private string? Classes => MergeClass(CarouselVariants.Content(Owner?.Orientation ?? ShadcnOrientation.Horizontal));
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (Owner is not null)
+        {
+            // The viewport reference only exists once the div is in the DOM; handing it to the root
+            // here (instead of from the root's own OnAfterRender) keeps the bind order independent
+            // of the parent/child lifecycle order.
+            await Owner.AttachViewportAsync(_viewport);
+        }
+    }
+
+    /// <inheritdoc />
+    public async ValueTask DisposeAsync()
+    {
+        if (Owner is not null)
+        {
+            await Owner.UnbindViewportAsync(_viewport);
+        }
+    }
+}

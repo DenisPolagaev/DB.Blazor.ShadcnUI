@@ -1,0 +1,1063 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@if (Slug == "attachment")
+{
+    <DocPage Title="Attachment" Description="Displays a file or image attachment with media, metadata, upload state, and actions."
+             Code="@AttachmentCode" Usage="@AttachmentUsage">
+        <Preview>
+            <div class="docs-preview-block">
+                <div style="display: flex; width: 100%; max-width: 420px; flex-direction: column; gap: 0.75rem">
+                    <Attachment Class="w-full">
+                        <AttachmentMedia>
+                            <LucideIcon Name="FileText" />
+                        </AttachmentMedia>
+                        <AttachmentContent>
+                            <AttachmentTitle>sales-dashboard.pdf</AttachmentTitle>
+                            <AttachmentDescription>PDF · 2.4 MB</AttachmentDescription>
+                        </AttachmentContent>
+                        <AttachmentActions>
+                            <AttachmentAction aria-label="Remove sales-dashboard.pdf">
+                                <LucideIcon Name="X" />
+                            </AttachmentAction>
+                        </AttachmentActions>
+                    </Attachment>
+                    <Attachment Class="w-full">
+                        <AttachmentMedia>
+                            <LucideIcon Name="File" />
+                        </AttachmentMedia>
+                        <AttachmentContent>
+                            <AttachmentTitle>customer-import.csv</AttachmentTitle>
+                            <AttachmentDescription>CSV · 18 KB</AttachmentDescription>
+                        </AttachmentContent>
+                        <AttachmentActions>
+                            <AttachmentAction aria-label="Remove customer-import.csv">
+                                <LucideIcon Name="X" />
+                            </AttachmentAction>
+                        </AttachmentActions>
+                    </Attachment>
+                </div>
+            </div>
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Vertical</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <AttachmentGroup Class="w-full" Style="max-width: 420px">
+                    <Attachment Orientation="ShadcnOrientation.Vertical">
+                        <AttachmentMedia>
+                            <LucideIcon Name="FileText" />
+                        </AttachmentMedia>
+                        <AttachmentContent>
+                            <AttachmentTitle>sales-dashboard.pdf</AttachmentTitle>
+                            <AttachmentDescription>PDF · 2.4 MB</AttachmentDescription>
+                        </AttachmentContent>
+                        <AttachmentActions>
+                            <AttachmentAction aria-label="Remove sales-dashboard.pdf">
+                                <LucideIcon Name="X" />
+                            </AttachmentAction>
+                        </AttachmentActions>
+                    </Attachment>
+                    <Attachment Orientation="ShadcnOrientation.Vertical">
+                        <AttachmentMedia Variant="AttachmentMediaVariant.Image">
+                            <img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=400&auto=format&fit=crop&q=60" alt="Workspace" />
+                        </AttachmentMedia>
+                        <AttachmentContent>
+                            <AttachmentTitle>workspace.png</AttachmentTitle>
+                            <AttachmentDescription>PNG · 820 KB</AttachmentDescription>
+                        </AttachmentContent>
+                        <AttachmentTrigger Href="https://images.unsplash.com/photo-1497366754035-f200968a6e72" aria-label="Open workspace.png" />
+                    </Attachment>
+                </AttachmentGroup>
+            </div></div>
+
+            <h3 class="docs-example-title">States</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div style="display: flex; width: 100%; max-width: 420px; flex-direction: column; gap: 0.75rem">
+                    <Attachment State="AttachmentState.Idle" Class="w-full">
+                        <AttachmentMedia><LucideIcon Name="Clock" /></AttachmentMedia>
+                        <AttachmentContent>
+                            <AttachmentTitle>selected-file.pdf</AttachmentTitle>
+                            <AttachmentDescription>Ready to upload</AttachmentDescription>
+                        </AttachmentContent>
+                    </Attachment>
+                    <Attachment State="AttachmentState.Uploading" Class="w-full">
+                        <AttachmentMedia><Spinner /></AttachmentMedia>
+                        <AttachmentContent>
+                            <AttachmentTitle>design-system.zip</AttachmentTitle>
+                            <AttachmentDescription>Uploading · 64%</AttachmentDescription>
+                        </AttachmentContent>
+                    </Attachment>
+                    <Attachment State="AttachmentState.Processing" Class="w-full">
+                        <AttachmentMedia><LucideIcon Name="FileText" /></AttachmentMedia>
+                        <AttachmentContent>
+                            <AttachmentTitle>market-research.pdf</AttachmentTitle>
+                            <AttachmentDescription>Processing document</AttachmentDescription>
+                        </AttachmentContent>
+                    </Attachment>
+                    <Attachment State="AttachmentState.Error" Class="w-full">
+                        <AttachmentMedia><LucideIcon Name="AlertTriangle" /></AttachmentMedia>
+                        <AttachmentContent>
+                            <AttachmentTitle>financial-model.xlsx</AttachmentTitle>
+                            <AttachmentDescription>Upload failed. Try again.</AttachmentDescription>
+                        </AttachmentContent>
+                        <AttachmentActions>
+                            <AttachmentAction aria-label="Retry upload"><LucideIcon Name="RefreshCw" /></AttachmentAction>
+                            <AttachmentAction aria-label="Remove attachment"><LucideIcon Name="X" /></AttachmentAction>
+                        </AttachmentActions>
+                    </Attachment>
+                    <Attachment State="AttachmentState.Done" Class="w-full">
+                        <AttachmentMedia><LucideIcon Name="Check" /></AttachmentMedia>
+                        <AttachmentContent>
+                            <AttachmentTitle>uploaded-report.pdf</AttachmentTitle>
+                            <AttachmentDescription>Uploaded · 1.8 MB</AttachmentDescription>
+                        </AttachmentContent>
+                    </Attachment>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">Sizes</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div style="display: flex; width: 100%; max-width: 420px; flex-direction: column; gap: 0.75rem">
+                    <Attachment Class="w-full">
+                        <AttachmentMedia><LucideIcon Name="FileText" /></AttachmentMedia>
+                        <AttachmentContent>
+                            <AttachmentTitle>Default attachment</AttachmentTitle>
+                            <AttachmentDescription>PDF · 2.4 MB</AttachmentDescription>
+                        </AttachmentContent>
+                    </Attachment>
+                    <Attachment Size="AttachmentSize.Sm" Class="w-full">
+                        <AttachmentMedia><LucideIcon Name="FileText" /></AttachmentMedia>
+                        <AttachmentContent>
+                            <AttachmentTitle>Small attachment</AttachmentTitle>
+                            <AttachmentDescription>PDF · 2.4 MB</AttachmentDescription>
+                        </AttachmentContent>
+                    </Attachment>
+                    <Attachment Size="AttachmentSize.Xs" Class="w-full">
+                        <AttachmentMedia><LucideIcon Name="FileText" /></AttachmentMedia>
+                        <AttachmentContent>
+                            <AttachmentTitle>Extra small attachment</AttachmentTitle>
+                        </AttachmentContent>
+                    </Attachment>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">Link Trigger</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Attachment Size="AttachmentSize.Sm" Class="w-full" Style="max-width: 320px">
+                    <AttachmentContent>
+                        <AttachmentTitle>shadcn/ui</AttachmentTitle>
+                        <AttachmentDescription>ui.shadcn.com</AttachmentDescription>
+                    </AttachmentContent>
+                    <AttachmentTrigger Href="https://ui.shadcn.com" Target="_blank" Rel="noopener noreferrer"
+                                       aria-label="Open shadcn/ui" />
+                </Attachment>
+            </div></div>
+        </Examples>
+    </DocPage>
+}
+else if (Slug == "bubble")
+{
+    <DocPage Title="Bubble" Description="Displays conversational content in a message bubble. Supports variants, alignment, grouping, reactions, and collapsible content."
+             Code="@BubbleCode" Usage="@BubbleUsage">
+        <Preview>
+            <div class="docs-preview-block">
+                <div style="display: flex; width: 100%; max-width: 420px; flex-direction: column; gap: 2rem">
+                    <Bubble>
+                        <BubbleContent>Deploying to prod real quick.</BubbleContent>
+                    </Bubble>
+                    <Bubble Variant="BubbleVariant.Muted" Align="BubbleAlign.End">
+                        <BubbleContent>It's 4:55 PM. On a Friday.</BubbleContent>
+                    </Bubble>
+                    <Bubble>
+                        <BubbleContent>It's a one-line change.</BubbleContent>
+                    </Bubble>
+                </div>
+            </div>
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Variants</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div style="display: flex; width: 100%; max-width: 420px; flex-direction: column; gap: 1rem">
+                    <Bubble><BubbleContent>Default bubbles use the primary color.</BubbleContent></Bubble>
+                    <Bubble Variant="BubbleVariant.Secondary"><BubbleContent>Secondary is the neutral surface.</BubbleContent></Bubble>
+                    <Bubble Variant="BubbleVariant.Muted"><BubbleContent>Muted lowers the emphasis.</BubbleContent></Bubble>
+                    <Bubble Variant="BubbleVariant.Tinted" Align="BubbleAlign.End"><BubbleContent>Tinted uses a softer primary.</BubbleContent></Bubble>
+                    <Bubble Variant="BubbleVariant.Outline"><BubbleContent>Outline frames the content.</BubbleContent></Bubble>
+                    <Bubble Variant="BubbleVariant.Destructive"><BubbleContent>Destructive flags an error.</BubbleContent></Bubble>
+                    <Bubble Variant="BubbleVariant.Ghost"><BubbleContent>Ghost takes the full width and has no frame.</BubbleContent></Bubble>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">Alignment</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div style="display: flex; width: 100%; max-width: 420px; flex-direction: column; gap: 1rem">
+                    <Bubble Variant="BubbleVariant.Muted"><BubbleContent>This bubble is aligned to the start.</BubbleContent></Bubble>
+                    <Bubble Align="BubbleAlign.End"><BubbleContent>This bubble is aligned to the end.</BubbleContent></Bubble>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">Grouped</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div style="display: flex; width: 100%; max-width: 420px; flex-direction: column; gap: 2rem">
+                    <BubbleGroup>
+                        <Bubble Variant="BubbleVariant.Secondary"><BubbleContent>I finished the audit pass.</BubbleContent></Bubble>
+                        <Bubble Variant="BubbleVariant.Secondary"><BubbleContent>The registry output looks clean.</BubbleContent></Bubble>
+                    </BubbleGroup>
+                    <BubbleGroup>
+                        <Bubble Variant="BubbleVariant.Tinted" Align="BubbleAlign.End"><BubbleContent>Yes, clean that up.</BubbleContent></Bubble>
+                        <Bubble Variant="BubbleVariant.Tinted" Align="BubbleAlign.End"><BubbleContent>Then rerun the build.</BubbleContent></Bubble>
+                    </BubbleGroup>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">Reactions</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div style="display: flex; width: 100%; max-width: 420px; flex-direction: column; gap: 3rem">
+                    <Bubble>
+                        <BubbleContent>This is a one line message.</BubbleContent>
+                        <BubbleReactions Role="img" aria-label="Reaction: thumbs up"><span>👍</span></BubbleReactions>
+                    </Bubble>
+                    <Bubble Variant="BubbleVariant.Secondary" Align="BubbleAlign.End">
+                        <BubbleContent>A longer message so the reaction offset is easier to inspect.</BubbleContent>
+                        <BubbleReactions Side="BubbleSide.Top" Align="BubbleAlign.Start" Role="img" aria-label="Reactions">
+                            <span>👍</span><span>🔥</span><span>👀</span>
+                        </BubbleReactions>
+                    </Bubble>
+                    <Bubble Variant="BubbleVariant.Tinted">
+                        <BubbleContent>Reactions can be buttons too.</BubbleContent>
+                        <BubbleReactions Align="BubbleAlign.Start">
+                            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Xs">Thanks</Button>
+                        </BubbleReactions>
+                    </Bubble>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">Link</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div style="display: flex; width: 100%; max-width: 420px; flex-direction: column; gap: 1rem">
+                    <Bubble><BubbleContent Href="#">This bubble is a link.</BubbleContent></Bubble>
+                    <Bubble Variant="BubbleVariant.Outline" Align="BubbleAlign.End">
+                        <BubbleContent Href="#" Class="border-dashed border-primary">I need help with my account.</BubbleContent>
+                    </Bubble>
+                </div>
+            </div></div>
+        </Examples>
+    </DocPage>
+}
+else if (Slug == "marker")
+{
+    <DocPage Title="Marker" Description="Displays an inline status, system note, bordered row, or labeled separator in a conversation."
+             Code="@MarkerCode" Usage="@MarkerUsage">
+        <Preview>
+            <div class="docs-preview-block">
+                <div style="display: flex; width: 100%; max-width: 420px; flex-direction: column; gap: 1rem">
+                    <Marker><MarkerContent>A default marker</MarkerContent></Marker>
+                    <Marker>
+                        <MarkerIcon><LucideIcon Name="File" /></MarkerIcon>
+                        <MarkerContent>Marker with icon</MarkerContent>
+                    </Marker>
+                    <Marker Role="status">
+                        <MarkerIcon><Spinner /></MarkerIcon>
+                        <MarkerContent>Marker with a spinner</MarkerContent>
+                    </Marker>
+                </div>
+            </div>
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Separator</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div style="display: flex; width: 100%; max-width: 420px; flex-direction: column; gap: 1.5rem">
+                    <Marker Variant="MarkerVariant.Separator"><MarkerContent>Worked for 42s</MarkerContent></Marker>
+                    <Marker Variant="MarkerVariant.Separator" Role="status">
+                        <MarkerIcon><Spinner /></MarkerIcon>
+                        <MarkerContent>Compacting conversation</MarkerContent>
+                    </Marker>
+                    <Marker Variant="MarkerVariant.Separator">
+                        <MarkerIcon><LucideIcon Name="Check" /></MarkerIcon>
+                        <MarkerContent>Conversation compacted</MarkerContent>
+                    </Marker>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">Border</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div style="display: flex; width: 100%; max-width: 420px; flex-direction: column; gap: 0.75rem">
+                    <Marker Variant="MarkerVariant.Border">
+                        <MarkerIcon><LucideIcon Name="GitBranch" /></MarkerIcon>
+                        <MarkerContent>Switched to release-candidate</MarkerContent>
+                    </Marker>
+                    <Marker Variant="MarkerVariant.Border">
+                        <MarkerIcon><LucideIcon Name="Search" /></MarkerIcon>
+                        <MarkerContent>Reviewed 8 related files</MarkerContent>
+                    </Marker>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">Link</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Marker Href="#">
+                    <MarkerIcon><LucideIcon Name="GitBranch" /></MarkerIcon>
+                    <MarkerContent>Marker as a link</MarkerContent>
+                </Marker>
+            </div></div>
+        </Examples>
+    </DocPage>
+}
+else if (Slug == "message")
+{
+    <DocPage Title="Message" Description="Displays a message in a conversation, with optional avatar, header, footer, and alignment."
+             Code="@MessageCode" Usage="@MessageUsage">
+        <Preview>
+            <div class="docs-preview-block">
+                <div style="display: flex; width: 100%; max-width: 420px; flex-direction: column; gap: 2rem">
+                    <Message Align="MessageAlign.End">
+                        <MessageContent>
+                            <Bubble><BubbleContent>Deploying to prod real quick.</BubbleContent></Bubble>
+                        </MessageContent>
+                    </Message>
+                    <Message>
+                        <MessageContent>
+                            <Bubble Variant="BubbleVariant.Muted"><BubbleContent>It's 4:55 PM. On a Friday.</BubbleContent></Bubble>
+                        </MessageContent>
+                    </Message>
+                    <Message Align="MessageAlign.End">
+                        <MessageContent>
+                            <Bubble><BubbleContent>It's a one-line change.</BubbleContent></Bubble>
+                        </MessageContent>
+                    </Message>
+                </div>
+            </div>
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Avatar</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div style="display: flex; width: 100%; max-width: 420px; flex-direction: column; gap: 2rem">
+                    <Message>
+                        <MessageAvatar>
+                            <Avatar>
+                                <AvatarImage Src="https://github.com/shadcn.png" Alt="shadcn" />
+                                <AvatarFallback>CN</AvatarFallback>
+                            </Avatar>
+                        </MessageAvatar>
+                        <MessageContent>
+                            <Bubble Variant="BubbleVariant.Muted"><BubbleContent>Something went wrong. Any idea?</BubbleContent></Bubble>
+                        </MessageContent>
+                    </Message>
+                    <Message Align="MessageAlign.End">
+                        <MessageAvatar>
+                            <Avatar><AvatarFallback>ER</AvatarFallback></Avatar>
+                        </MessageAvatar>
+                        <MessageContent>
+                            <Bubble Variant="BubbleVariant.Muted"><BubbleContent>Looking into it now.</BubbleContent></Bubble>
+                        </MessageContent>
+                    </Message>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">Grouped</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div style="display: flex; width: 100%; max-width: 420px; flex-direction: column; gap: 2rem">
+                    <MessageGroup>
+                        <Message>
+                            <MessageAvatar><Avatar><AvatarFallback>CN</AvatarFallback></Avatar></MessageAvatar>
+                            <MessageContent>
+                                <Bubble Variant="BubbleVariant.Muted"><BubbleContent>I checked the registry addresses.</BubbleContent></Bubble>
+                            </MessageContent>
+                        </Message>
+                        <Message>
+                            <MessageAvatar><Avatar><AvatarFallback>CN</AvatarFallback></Avatar></MessageAvatar>
+                            <MessageContent>
+                                <Bubble Variant="BubbleVariant.Muted"><BubbleContent>The JSON now lives under the UI registry.</BubbleContent></Bubble>
+                            </MessageContent>
+                        </Message>
+                    </MessageGroup>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">Header and Footer</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div style="display: flex; width: 100%; max-width: 420px; flex-direction: column; gap: 2rem">
+                    <Message Align="MessageAlign.End">
+                        <MessageContent>
+                            <MessageHeader Class="justify-end">You</MessageHeader>
+                            <Bubble><BubbleContent>Can we keep this style quiet and send the update today?</BubbleContent>
+                                <BubbleReactions><Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs">Thanks</Button></BubbleReactions>
+                            </Bubble>
+                            <MessageFooter Class="gap-2">
+                                <span>Delivered</span>
+                                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs">Undo</Button>
+                            </MessageFooter>
+                        </MessageContent>
+                    </Message>
+                    <Message>
+                        <MessageContent>
+                            <MessageHeader>
+                                <span>Olivia</span>
+                                <span class="ml-auto font-normal">1m ago</span>
+                            </MessageHeader>
+                            <Bubble Variant="BubbleVariant.Muted"><BubbleContent>The retry finished and the missing invoices are included now.</BubbleContent></Bubble>
+                            <MessageFooter Class="gap-2">
+                                <span>From Support queue</span>
+                                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs">Copy</Button>
+                            </MessageFooter>
+                        </MessageContent>
+                    </Message>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">Attachment</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div style="display: flex; width: 100%; max-width: 420px; flex-direction: column; gap: 2rem">
+                    <Message Align="MessageAlign.End">
+                        <MessageContent>
+                            <Attachment Orientation="ShadcnOrientation.Vertical" Style="width: 160px">
+                                <AttachmentMedia Variant="AttachmentMediaVariant.Image">
+                                    <img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=400&auto=format&fit=crop&q=60" alt="Workspace" />
+                                </AttachmentMedia>
+                            </Attachment>
+                            <Bubble><BubbleContent>Here's the image. Can you add it to the PDF?</BubbleContent></Bubble>
+                        </MessageContent>
+                    </Message>
+                    <Message>
+                        <MessageContent>
+                            <Bubble Variant="BubbleVariant.Muted"><BubbleContent>Done. Here's the PDF.</BubbleContent></Bubble>
+                            <Attachment>
+                                <AttachmentMedia><LucideIcon Name="FileText" /></AttachmentMedia>
+                                <AttachmentContent>
+                                    <AttachmentTitle>sales-dashboard.pdf</AttachmentTitle>
+                                    <AttachmentDescription>PDF · 2.4 MB</AttachmentDescription>
+                                </AttachmentContent>
+                                <AttachmentActions>
+                                    <AttachmentAction Variant="ButtonVariant.Secondary" Size="ButtonSize.IconSm" aria-label="Download">
+                                        <LucideIcon Name="ArrowDown" />
+                                    </AttachmentAction>
+                                </AttachmentActions>
+                            </Attachment>
+                        </MessageContent>
+                    </Message>
+                </div>
+            </div></div>
+        </Examples>
+    </DocPage>
+}
+else if (Slug == "trace")
+{
+    <DocPage Title="Trace" Description="The building block for reasoning, tool calls, sources and more."
+             Code="@TraceCode" Usage="@TraceUsage">
+        <Preview>
+            <div class="docs-preview-block">
+                <Trace Style="max-width: 420px">
+                    <TraceLine Status="TraceStatus.Running">
+                        <TraceIcon><LucideIcon Name="FileSearch" /></TraceIcon>
+                        <TraceTitle>Scanning 52 files</TraceTitle>
+                    </TraceLine>
+                    <TraceCollapsible>
+                        <TraceCollapsibleTrigger>
+                            <TraceLine>
+                                <TraceIcon><LucideIcon Name="File" /></TraceIcon>
+                                <TraceTitle>Ran node --version</TraceTitle>
+                            </TraceLine>
+                        </TraceCollapsibleTrigger>
+                        <TraceCollapsibleContent>
+                            <div class="font-mono text-xs">v24.18.0</div>
+                        </TraceCollapsibleContent>
+                    </TraceCollapsible>
+                    <TraceLine Status="TraceStatus.Error">
+                        <TraceIcon><LucideIcon Name="AlertTriangle" /></TraceIcon>
+                        <TraceTitle>Failed to run pnpm --version</TraceTitle>
+                    </TraceLine>
+                </Trace>
+            </div>
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Reasoning</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <TraceCollapsible Style="max-width: 420px">
+                    <TraceCollapsibleTrigger>
+                        <TraceLine><TraceTitle>Thought for 12 seconds</TraceTitle></TraceLine>
+                    </TraceCollapsibleTrigger>
+                    <TraceCollapsibleContent Class="whitespace-pre-wrap">
+                        The deploy is slow because image optimization reruns on every build. Key the cache on the lockfile instead of the commit hash.
+                    </TraceCollapsibleContent>
+                </TraceCollapsible>
+            </div></div>
+
+            <h3 class="docs-example-title">Tool Calls</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Trace Style="max-width: 420px">
+                    <TraceCollapsible DefaultOpen="true">
+                        <TraceCollapsibleTrigger>
+                            <TraceLine>
+                                <TraceIcon><LucideIcon Name="Globe" /></TraceIcon>
+                                <TraceTitle>Searched the web for cache keys</TraceTitle>
+                            </TraceLine>
+                        </TraceCollapsibleTrigger>
+                        <TraceCollapsibleContent Class="flex flex-wrap gap-1.5">
+                            <Badge Variant="BadgeVariant.Secondary">example.com/docs/caching</Badge>
+                            <Badge Variant="BadgeVariant.Secondary">example.com/docs/images</Badge>
+                        </TraceCollapsibleContent>
+                    </TraceCollapsible>
+                    <TraceCollapsible>
+                        <TraceCollapsibleTrigger>
+                            <TraceLine Status="TraceStatus.Error">
+                                <TraceIcon><LucideIcon Name="Search" /></TraceIcon>
+                                <TraceTitle>Failed to run pnpm --version</TraceTitle>
+                            </TraceLine>
+                        </TraceCollapsibleTrigger>
+                        <TraceCollapsibleContent Class="font-mono text-xs">command not found: pnpm</TraceCollapsibleContent>
+                    </TraceCollapsible>
+                </Trace>
+            </div></div>
+
+            <h3 class="docs-example-title">Chain of Thought</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <TraceCollapsible DefaultOpen="true" Style="max-width: 420px">
+                    <TraceCollapsibleTrigger>
+                        <TraceLine Status="TraceStatus.Running"><TraceTitle>Looking into the slow deploy</TraceTitle></TraceLine>
+                    </TraceCollapsibleTrigger>
+                    <TraceCollapsibleContent>
+                        <Trace>
+                            <TraceCollapsible>
+                                <TraceCollapsibleTrigger>
+                                    <TraceLine>
+                                        <TraceIcon><LucideIcon Name="Search" /></TraceIcon>
+                                        <TraceTitle>Searched for the checkout build log</TraceTitle>
+                                    </TraceLine>
+                                </TraceCollapsibleTrigger>
+                                <TraceCollapsibleContent Class="flex flex-wrap gap-1.5">
+                                    <Badge Variant="BadgeVariant.Secondary">vercel.com</Badge>
+                                    <Badge Variant="BadgeVariant.Secondary">github.com</Badge>
+                                </TraceCollapsibleContent>
+                            </TraceCollapsible>
+                            <TraceLine>
+                                <TraceIcon><LucideIcon Name="File" /></TraceIcon>
+                                <TraceTitle>Read the last twelve deploys</TraceTitle>
+                            </TraceLine>
+                        </Trace>
+                    </TraceCollapsibleContent>
+                </TraceCollapsible>
+            </div></div>
+
+            <h3 class="docs-example-title">Sources</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <TraceCollapsible DefaultOpen="true" Style="max-width: 420px">
+                    <TraceCollapsibleTrigger>
+                        <TraceLine><TraceTitle>Used 3 sources</TraceTitle></TraceLine>
+                    </TraceCollapsibleTrigger>
+                    <TraceCollapsibleContent>
+                        <Trace>
+                            <a href="#" target="_blank" rel="noreferrer">
+                                <TraceLine>
+                                    <TraceIcon><LucideIcon Name="Globe" /></TraceIcon>
+                                    <TraceTitle>Caching build outputs<span class="sr-only"> (opens in a new tab)</span></TraceTitle>
+                                    <TraceIcon><LucideIcon Name="ArrowUpRight" /></TraceIcon>
+                                </TraceLine>
+                            </a>
+                            <a href="#" target="_blank" rel="noreferrer">
+                                <TraceLine>
+                                    <TraceIcon><LucideIcon Name="Globe" /></TraceIcon>
+                                    <TraceTitle>Image optimization reference<span class="sr-only"> (opens in a new tab)</span></TraceTitle>
+                                    <TraceIcon><LucideIcon Name="ArrowUpRight" /></TraceIcon>
+                                </TraceLine>
+                            </a>
+                        </Trace>
+                    </TraceCollapsibleContent>
+                </TraceCollapsible>
+            </div></div>
+        </Examples>
+    </DocPage>
+}
+else if (Slug == "message-scroller")
+{
+    <DocPage Title="Message Scroller"
+             Description="A chat scroll container that anchors turns, opens saved transcripts, follows streamed responses, loads history without jumping, and jumps to any message."
+             Code="@MessageScrollerCode" Usage="@MessageScrollerUsage">
+        <Preview>
+            <div class="docs-preview-block">
+                <div class="mx-auto flex h-[26rem] w-full max-w-sm flex-col overflow-hidden rounded-xl border bg-background">
+                    <div class="border-b px-4 py-3">
+                        <div class="text-sm font-medium">New Chat</div>
+                        <div class="text-xs text-muted-foreground">How can I help you today?</div>
+                    </div>
+                    <MessageScroller Class="min-h-0 flex-1">
+                        <MessageScrollerViewport Class="p-4">
+                            <MessageScrollerContent>
+                                <MessageScrollerItem MessageId="1">
+                                    <Message Align="MessageAlign.End">
+                                        <MessageContent>
+                                            <Bubble><BubbleContent>Every time the AI streams a reply, the thread jumps around.</BubbleContent></Bubble>
+                                        </MessageContent>
+                                    </Message>
+                                </MessageScrollerItem>
+                                <MessageScrollerItem MessageId="2">
+                                    <Message>
+                                        <MessageContent>
+                                            <Bubble Variant="BubbleVariant.Muted">
+                                                <BubbleContent>Wrap the list in MessageScroller and turn on AutoScroll — the viewport pins to the bottom as tokens arrive.</BubbleContent>
+                                            </Bubble>
+                                        </MessageContent>
+                                    </Message>
+                                </MessageScrollerItem>
+                                <MessageScrollerItem MessageId="3">
+                                    <Message Align="MessageAlign.End">
+                                        <MessageContent>
+                                            <Bubble><BubbleContent>And if someone scrolled up to re-read an older answer?</BubbleContent></Bubble>
+                                        </MessageContent>
+                                    </Message>
+                                </MessageScrollerItem>
+                                <MessageScrollerItem MessageId="4">
+                                    <Message>
+                                        <MessageContent>
+                                            <Bubble Variant="BubbleVariant.Muted">
+                                                <BubbleContent>Auto-scroll only runs while the viewport is pinned to the bottom. The moment the reader scrolls up it backs off and their position stays put.</BubbleContent>
+                                            </Bubble>
+                                            <Bubble Variant="BubbleVariant.Muted">
+                                                <BubbleContent>When there is unseen content, MessageScrollerButton appears at the bottom. One tap jumps back to the newest message.</BubbleContent>
+                                            </Bubble>
+                                        </MessageContent>
+                                    </Message>
+                                </MessageScrollerItem>
+                                <MessageScrollerItem MessageId="5">
+                                    <Message Align="MessageAlign.End">
+                                        <MessageContent>
+                                            <Bubble><BubbleContent>Does it work with assistive tech?</BubbleContent></Bubble>
+                                        </MessageContent>
+                                    </Message>
+                                </MessageScrollerItem>
+                                <MessageScrollerItem MessageId="6">
+                                    <Message>
+                                        <MessageContent>
+                                            <Bubble Variant="BubbleVariant.Muted">
+                                                <BubbleContent>The content is a role="log" region with aria-relevant="additions", and the scroll button leaves the tab order once you are at the bottom.</BubbleContent>
+                                            </Bubble>
+                                        </MessageContent>
+                                    </Message>
+                                </MessageScrollerItem>
+                            </MessageScrollerContent>
+                        </MessageScrollerViewport>
+                        <MessageScrollerButton />
+                    </MessageScroller>
+                </div>
+            </div>
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Provider</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <MessageScrollerProvider AutoScroll="false">
+                    <div style="display: flex; height: 14rem; width: 100%; max-width: 360px; flex-direction: column">
+                        <MessageScroller>
+                            <MessageScrollerViewport Class="p-4">
+                                <MessageScrollerContent>
+                                    <MessageScrollerItem>
+                                        <Marker Variant="MarkerVariant.Separator"><MarkerContent>AutoScroll is off</MarkerContent></Marker>
+                                    </MessageScrollerItem>
+                                    <MessageScrollerItem>
+                                        <Bubble Variant="BubbleVariant.Muted"><BubbleContent>The provider cascades the scroll settings to every scroller below it.</BubbleContent></Bubble>
+                                    </MessageScrollerItem>
+                                </MessageScrollerContent>
+                            </MessageScrollerViewport>
+                        </MessageScroller>
+                    </div>
+                </MessageScrollerProvider>
+            </div></div>
+
+            <h3 class="docs-example-title">Scroll Anchor</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <div style="display: flex; height: 12rem; width: 100%; max-width: 360px; flex-direction: column">
+                    <MessageScroller>
+                        <MessageScrollerViewport Class="p-4">
+                            <MessageScrollerContent>
+                                <MessageScrollerItem MessageId="old">
+                                    <Bubble Variant="BubbleVariant.Muted"><BubbleContent>An older turn stays scrollable above the anchor.</BubbleContent></Bubble>
+                                </MessageScrollerItem>
+                                <MessageScrollerItem MessageId="anchor" ScrollAnchor="true">
+                                    <Marker Variant="MarkerVariant.Separator"><MarkerContent>scrollAnchor</MarkerContent></Marker>
+                                    <Bubble><BubbleContent>This turn settles in view when the transcript opens.</BubbleContent></Bubble>
+                                </MessageScrollerItem>
+                            </MessageScrollerContent>
+                        </MessageScrollerViewport>
+                        <MessageScrollerButton />
+                    </MessageScroller>
+                </div>
+            </div></div>
+        </Examples>
+    </DocPage>
+}
+else if (Slug == "questionnaire")
+{
+    <DocPage Title="Questionnaire" Description="A multi-step questionnaire with choices, freeform input and validation."
+             Code="@QuestionnaireCode" Usage="@QuestionnaireUsage">
+        <Preview>
+            <div class="docs-preview-block">
+                <Questionnaire DefaultItem="direction" Shortcuts="QuestionnaireShortcutMode.Letters"
+                               Submitted="OnQuestionnaireSubmitted" Class="mx-auto max-w-lg">
+                    <QuestionnaireProgress />
+                    <QuestionnaireItem Name="direction" Required="true">
+                        <QuestionnaireTitle>What should we prototype next?</QuestionnaireTitle>
+                        <QuestionnaireDescription>Choose a direction or write your own.</QuestionnaireDescription>
+                        <QuestionnaireChoices>
+                            <QuestionnaireChoice Value="delegation">
+                                <span class="font-medium">Delegation</span>
+                                <QuestionnaireChoiceDescription>Show how work moves to a specialist.</QuestionnaireChoiceDescription>
+                            </QuestionnaireChoice>
+                            <QuestionnaireChoice Value="questions">
+                                <span class="font-medium">Question prompts</span>
+                                <QuestionnaireChoiceDescription>Help people ask better questions.</QuestionnaireChoiceDescription>
+                            </QuestionnaireChoice>
+                            <QuestionnaireChoice Value="both">
+                                <span class="font-medium">Both</span>
+                            </QuestionnaireChoice>
+                        </QuestionnaireChoices>
+                        <QuestionnaireInput Type="text" Placeholder="Type another answer…" aria-label="Another answer" />
+                        <QuestionnaireError />
+                    </QuestionnaireItem>
+                    <QuestionnaireItem Name="detail">
+                        <QuestionnaireTitle>How much detail?</QuestionnaireTitle>
+                        <QuestionnaireDescription>Skip this if you are not sure yet.</QuestionnaireDescription>
+                        <QuestionnaireChoices>
+                            <QuestionnaireChoice Value="focused">
+                                <span class="font-medium">Focused</span>
+                            </QuestionnaireChoice>
+                            <QuestionnaireChoice Value="complete">
+                                <span class="font-medium">Complete flow</span>
+                            </QuestionnaireChoice>
+                        </QuestionnaireChoices>
+                    </QuestionnaireItem>
+                    <QuestionnaireItem Name="timing" Required="true">
+                        <QuestionnaireTitle>When should it land?</QuestionnaireTitle>
+                        <QuestionnaireChoices>
+                            <QuestionnaireChoice Value="week">
+                                <span class="font-medium">This week</span>
+                            </QuestionnaireChoice>
+                            <QuestionnaireChoice Value="cycle">
+                                <span class="font-medium">Next cycle</span>
+                            </QuestionnaireChoice>
+                            <QuestionnaireChoice Value="later">
+                                <span class="font-medium">Later</span>
+                            </QuestionnaireChoice>
+                        </QuestionnaireChoices>
+                        <QuestionnaireError />
+                    </QuestionnaireItem>
+                    <QuestionnaireActions>
+                        <QuestionnairePrevious />
+                        <QuestionnaireSkip />
+                        <QuestionnaireNext />
+                        <QuestionnaireSubmit />
+                    </QuestionnaireActions>
+                </Questionnaire>
+                <p class="text-sm text-muted-foreground">@_questionnaireSummary</p>
+            </div>
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Multiple</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <Questionnaire DefaultItem="signals" Class="mx-auto max-w-lg">
+                    <QuestionnaireProgress />
+                    <QuestionnaireItem Name="signals" Multiple="true">
+                        <QuestionnaireTitle>What should the update cover?</QuestionnaireTitle>
+                        <QuestionnaireDescription>Pick as many as you need.</QuestionnaireDescription>
+                        <QuestionnaireChoices>
+                            <QuestionnaireChoice Value="progress"><span class="font-medium">Progress</span></QuestionnaireChoice>
+                            <QuestionnaireChoice Value="decisions"><span class="font-medium">Decisions</span></QuestionnaireChoice>
+                            <QuestionnaireChoice Value="risks"><span class="font-medium">Risks</span></QuestionnaireChoice>
+                        </QuestionnaireChoices>
+                        <QuestionnaireError />
+                    </QuestionnaireItem>
+                    <QuestionnaireActions>
+                        <QuestionnairePrevious />
+                        <QuestionnaireSkip />
+                        <QuestionnaireSubmit />
+                    </QuestionnaireActions>
+                </Questionnaire>
+            </div></div>
+
+            <h3 class="docs-example-title">Disabled Choice</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <Questionnaire DefaultItem="plan" Class="mx-auto max-w-lg">
+                    <QuestionnaireItem Name="plan" Required="true">
+                        <QuestionnaireTitle>Choose a plan</QuestionnaireTitle>
+                        <QuestionnaireDescription>Enterprise is not available on your account.</QuestionnaireDescription>
+                        <QuestionnaireChoices>
+                            <QuestionnaireChoice Value="plus">
+                                <span class="font-medium">Plus</span>
+                                <QuestionnaireChoiceDescription>For individuals and small teams</QuestionnaireChoiceDescription>
+                            </QuestionnaireChoice>
+                            <QuestionnaireChoice Value="pro">
+                                <span class="font-medium">Pro</span>
+                                <QuestionnaireChoiceDescription>For growing businesses</QuestionnaireChoiceDescription>
+                            </QuestionnaireChoice>
+                            <QuestionnaireChoice Value="enterprise" Disabled="true">
+                                <span class="font-medium">Enterprise</span>
+                                <QuestionnaireChoiceDescription>For large teams and enterprises</QuestionnaireChoiceDescription>
+                            </QuestionnaireChoice>
+                        </QuestionnaireChoices>
+                        <QuestionnaireError />
+                    </QuestionnaireItem>
+                    <QuestionnaireActions>
+                        <QuestionnaireSubmit />
+                    </QuestionnaireActions>
+                </Questionnaire>
+            </div></div>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    /// <summary>The component slug from the route.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private string _questionnaireSummary = "No answers submitted yet.";
+
+    private void OnQuestionnaireSubmitted(QuestionnaireAnswers answers)
+    {
+        var parts = answers.Select(pair => $"{pair.Key}={string.Join('/', pair.Value)}").ToArray();
+        _questionnaireSummary = parts.Length == 0 ? "Submitted: no answers." : "Submitted: " + string.Join(", ", parts);
+    }
+
+    private const string QuestionnaireUsage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <Questionnaire DefaultItem="direction" Shortcuts="QuestionnaireShortcutMode.Letters"
+                       Submitted="OnSubmitted">
+            <QuestionnaireProgress />
+            <QuestionnaireItem Name="direction" Required="true">
+                <QuestionnaireTitle>What should we prototype next?</QuestionnaireTitle>
+                <QuestionnaireChoices>
+                    <QuestionnaireChoice Value="delegation">Delegation</QuestionnaireChoice>
+                    <QuestionnaireChoice Value="questions">Question prompts</QuestionnaireChoice>
+                </QuestionnaireChoices>
+                <QuestionnaireError />
+            </QuestionnaireItem>
+            <QuestionnaireActions>
+                <QuestionnairePrevious />
+                <QuestionnaireSkip />
+                <QuestionnaireNext />
+                <QuestionnaireSubmit />
+            </QuestionnaireActions>
+        </Questionnaire>
+        """;
+
+    private const string QuestionnaireCode =
+        """
+        <Questionnaire DefaultItem="direction" Shortcuts="QuestionnaireShortcutMode.Numbers">
+            <QuestionnaireProgress />
+            <QuestionnaireItem Name="direction" Required="true">
+                <QuestionnaireTitle>What should we prototype next?</QuestionnaireTitle>
+                <QuestionnaireDescription>Choose a direction or write your own.</QuestionnaireDescription>
+                <QuestionnaireChoices>
+                    <QuestionnaireChoice Value="delegation">
+                        <span class="font-medium">Delegation</span>
+                        <QuestionnaireChoiceDescription>Show how work moves to a specialist.</QuestionnaireChoiceDescription>
+                    </QuestionnaireChoice>
+                    <QuestionnaireChoice Value="questions">
+                        <span class="font-medium">Question prompts</span>
+                    </QuestionnaireChoice>
+                </QuestionnaireChoices>
+                <QuestionnaireInput Type="text" Placeholder="Type another answer…" aria-label="Another answer" />
+                <QuestionnaireError />
+            </QuestionnaireItem>
+            <QuestionnaireItem Name="signals" Multiple="true">
+                <QuestionnaireTitle>What should the update cover?</QuestionnaireTitle>
+                <QuestionnaireChoices>
+                    <QuestionnaireChoice Value="progress">Progress</QuestionnaireChoice>
+                    <QuestionnaireChoice Value="risks">Risks</QuestionnaireChoice>
+                </QuestionnaireChoices>
+            </QuestionnaireItem>
+            <QuestionnaireActions>
+                <QuestionnairePrevious />
+                <QuestionnaireSkip />
+                <QuestionnaireNext />
+                <QuestionnaireSubmit />
+            </QuestionnaireActions>
+        </Questionnaire>
+
+        @code {
+            private void OnSubmitted(QuestionnaireAnswers answers)
+            {
+                // answers["direction"] -> IReadOnlyList<string> of selected values
+            }
+        }
+        """;
+
+    private const string AttachmentUsage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <Attachment>
+            <AttachmentMedia><LucideIcon Name="FileText" /></AttachmentMedia>
+            <AttachmentContent>
+                <AttachmentTitle>report.pdf</AttachmentTitle>
+                <AttachmentDescription>PDF · 2.4 MB</AttachmentDescription>
+            </AttachmentContent>
+            <AttachmentActions>
+                <AttachmentAction aria-label="Remove report.pdf"><LucideIcon Name="X" /></AttachmentAction>
+            </AttachmentActions>
+        </Attachment>
+        """;
+
+    private const string AttachmentCode =
+        """
+        <Attachment State="AttachmentState.Uploading" Size="AttachmentSize.Default"
+                    Orientation="ShadcnOrientation.Horizontal">
+            <AttachmentMedia>
+                <Spinner />
+            </AttachmentMedia>
+            <AttachmentContent>
+                <AttachmentTitle>design-system.zip</AttachmentTitle>
+                <AttachmentDescription>Uploading · 64%</AttachmentDescription>
+            </AttachmentContent>
+            <AttachmentActions>
+                <AttachmentAction aria-label="Remove"><LucideIcon Name="X" /></AttachmentAction>
+            </AttachmentActions>
+        </Attachment>
+        """;
+
+    private const string BubbleUsage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <Bubble Variant="BubbleVariant.Muted">
+            <BubbleContent>It's 4:55 PM. On a Friday.</BubbleContent>
+        </Bubble>
+        """;
+
+    private const string BubbleCode =
+        """
+        <BubbleGroup>
+            <Bubble Variant="BubbleVariant.Secondary">
+                <BubbleContent>I finished the audit pass.</BubbleContent>
+            </Bubble>
+            <Bubble Variant="BubbleVariant.Secondary" Align="BubbleAlign.End">
+                <BubbleContent>Looks good.</BubbleContent>
+                <BubbleReactions Side="BubbleSide.Top">
+                    <span>👍</span>
+                </BubbleReactions>
+            </Bubble>
+        </BubbleGroup>
+        """;
+
+    private const string MarkerUsage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <Marker>
+            <MarkerIcon><LucideIcon Name="File" /></MarkerIcon>
+            <MarkerContent>Marker with icon</MarkerContent>
+        </Marker>
+        """;
+
+    private const string MarkerCode =
+        """
+        <Marker Variant="MarkerVariant.Separator" Role="status">
+            <MarkerIcon><Spinner /></MarkerIcon>
+            <MarkerContent>Compacting conversation</MarkerContent>
+        </Marker>
+        """;
+
+    private const string MessageUsage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <Message Align="MessageAlign.End">
+            <MessageContent>
+                <Bubble><BubbleContent>Deploying to prod real quick.</BubbleContent></Bubble>
+            </MessageContent>
+        </Message>
+        """;
+
+    private const string MessageCode =
+        """
+        <MessageGroup>
+            <Message>
+                <MessageAvatar><Avatar><AvatarFallback>CN</AvatarFallback></Avatar></MessageAvatar>
+                <MessageContent>
+                    <MessageHeader>Olivia</MessageHeader>
+                    <Bubble Variant="BubbleVariant.Muted">
+                        <BubbleContent>The retry finished.</BubbleContent>
+                    </Bubble>
+                    <MessageFooter Class="gap-2">
+                        <span>From Support queue</span>
+                        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs">Copy</Button>
+                    </MessageFooter>
+                </MessageContent>
+            </Message>
+        </MessageGroup>
+        """;
+
+    private const string TraceUsage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <Trace>
+            <TraceLine Status="TraceStatus.Running">
+                <TraceIcon><LucideIcon Name="FileSearch" /></TraceIcon>
+                <TraceTitle>Scanning 52 files</TraceTitle>
+            </TraceLine>
+        </Trace>
+        """;
+
+    private const string TraceCode =
+        """
+        <TraceCollapsible DefaultOpen="true">
+            <TraceCollapsibleTrigger>
+                <TraceLine>
+                    <TraceIcon><LucideIcon Name="Search" /></TraceIcon>
+                    <TraceTitle>Searched for the checkout build log</TraceTitle>
+                </TraceLine>
+            </TraceCollapsibleTrigger>
+            <TraceCollapsibleContent>
+                <Trace>
+                    <TraceLine>
+                        <TraceIcon><LucideIcon Name="File" /></TraceIcon>
+                        <TraceTitle>Read the last twelve deploys</TraceTitle>
+                    </TraceLine>
+                </Trace>
+            </TraceCollapsibleContent>
+        </TraceCollapsible>
+        """;
+
+    private const string MessageScrollerUsage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <MessageScroller>
+            <MessageScrollerViewport>
+                <MessageScrollerContent>
+                    <MessageScrollerItem>…</MessageScrollerItem>
+                </MessageScrollerContent>
+            </MessageScrollerViewport>
+            <MessageScrollerButton />
+        </MessageScroller>
+        """;
+
+    private const string MessageScrollerCode =
+        """
+        <MessageScrollerProvider AutoScroll="true">
+            <div style="display:flex; height:26rem; flex-direction:column">
+                <MessageScroller>
+                    <MessageScrollerViewport Class="p-4">
+                        <MessageScrollerContent>
+                            <MessageScrollerItem MessageId="1">
+                                <Message Align="MessageAlign.End">
+                                    <MessageContent>
+                                        <Bubble><BubbleContent>Every time the reply streams, the thread jumps.</BubbleContent></Bubble>
+                                    </MessageContent>
+                                </Message>
+                            </MessageScrollerItem>
+                            <MessageScrollerItem MessageId="2" ScrollAnchor="true">
+                                <Message>
+                                    <MessageContent>
+                                        <Bubble Variant="BubbleVariant.Muted">
+                                            <BubbleContent>Auto-scroll only follows while the reader is at the bottom.</BubbleContent>
+                                        </Bubble>
+                                    </MessageContent>
+                                </Message>
+                            </MessageScrollerItem>
+                        </MessageScrollerContent>
+                    </MessageScrollerViewport>
+                    <MessageScrollerButton />
+                </MessageScroller>
+            </div>
+        </MessageScrollerProvider>
+        """;
+}

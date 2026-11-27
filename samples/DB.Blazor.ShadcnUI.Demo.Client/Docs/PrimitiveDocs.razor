@@ -8,55 +8,308 @@
             <Button>Button</Button>
         </Preview>
         <Examples>
-            <h3 class="docs-example-title">Size</h3>
+            <h3 class="docs-example-title">Variants & Sizes</h3>
             <div class="docs-preview"><div class="docs-preview-body">
-                <Button Size="ButtonSize.Xs">Extra Small</Button>
-                <Button Size="ButtonSize.Sm">Small</Button>
-                <Button Size="ButtonSize.Default">Default</Button>
-                <Button Size="ButtonSize.Lg">Large</Button>
+                <div class="flex w-full max-w-md flex-col gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <Button Size="ButtonSize.Xs">Default</Button>
+                        <Button Size="ButtonSize.Xs" Variant="ButtonVariant.Secondary">Secondary</Button>
+                        <Button Size="ButtonSize.Xs" Variant="ButtonVariant.Outline">Outline</Button>
+                        <Button Size="ButtonSize.Xs" Variant="ButtonVariant.Ghost">Ghost</Button>
+                        <Button Size="ButtonSize.Xs" Variant="ButtonVariant.Destructive">Destructive</Button>
+                        <Button Size="ButtonSize.Xs" Variant="ButtonVariant.Link">Link</Button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <Button Size="ButtonSize.Sm">Default</Button>
+                        <Button Size="ButtonSize.Sm" Variant="ButtonVariant.Secondary">Secondary</Button>
+                        <Button Size="ButtonSize.Sm" Variant="ButtonVariant.Outline">Outline</Button>
+                        <Button Size="ButtonSize.Sm" Variant="ButtonVariant.Ghost">Ghost</Button>
+                        <Button Size="ButtonSize.Sm" Variant="ButtonVariant.Destructive">Destructive</Button>
+                        <Button Size="ButtonSize.Sm" Variant="ButtonVariant.Link">Link</Button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <Button>Default</Button>
+                        <Button Variant="ButtonVariant.Secondary">Secondary</Button>
+                        <Button Variant="ButtonVariant.Outline">Outline</Button>
+                        <Button Variant="ButtonVariant.Ghost">Ghost</Button>
+                        <Button Variant="ButtonVariant.Destructive">Destructive</Button>
+                        <Button Variant="ButtonVariant.Link">Link</Button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <Button Size="ButtonSize.Lg">Default</Button>
+                        <Button Size="ButtonSize.Lg" Variant="ButtonVariant.Secondary">Secondary</Button>
+                        <Button Size="ButtonSize.Lg" Variant="ButtonVariant.Outline">Outline</Button>
+                        <Button Size="ButtonSize.Lg" Variant="ButtonVariant.Ghost">Ghost</Button>
+                        <Button Size="ButtonSize.Lg" Variant="ButtonVariant.Destructive">Destructive</Button>
+                        <Button Size="ButtonSize.Lg" Variant="ButtonVariant.Link">Link</Button>
+                    </div>
+                </div>
             </div></div>
 
-            <h3 class="docs-example-title">Variants</h3>
+            <h3 class="docs-example-title">Icon Right</h3>
             <div class="docs-preview"><div class="docs-preview-body">
-                <Button Variant="ButtonVariant.Default">Default</Button>
-                <Button Variant="ButtonVariant.Outline">Outline</Button>
-                <Button Variant="ButtonVariant.Secondary">Secondary</Button>
-                <Button Variant="ButtonVariant.Ghost">Ghost</Button>
-                <Button Variant="ButtonVariant.Destructive">Destructive</Button>
-                <Button Variant="ButtonVariant.Link">Link</Button>
+                <div class="flex w-full max-w-md flex-col gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <Button Size="ButtonSize.Xs">
+                            Default <LucideIcon Name="ArrowRight" data-icon="inline-end" />
+                        </Button>
+                        <Button Size="ButtonSize.Xs" Variant="ButtonVariant.Secondary">
+                            Secondary <LucideIcon Name="ArrowRight" data-icon="inline-end" />
+                        </Button>
+                        <Button Size="ButtonSize.Xs" Variant="ButtonVariant.Outline">
+                            Outline <LucideIcon Name="ArrowRight" data-icon="inline-end" />
+                        </Button>
+                        <Button Size="ButtonSize.Xs" Variant="ButtonVariant.Ghost">
+                            Ghost <LucideIcon Name="ArrowRight" data-icon="inline-end" />
+                        </Button>
+                        <Button Size="ButtonSize.Xs" Variant="ButtonVariant.Destructive">
+                            Destructive <LucideIcon Name="ArrowRight" data-icon="inline-end" />
+                        </Button>
+                        <Button Size="ButtonSize.Xs" Variant="ButtonVariant.Link">
+                            Link <LucideIcon Name="ArrowRight" data-icon="inline-end" />
+                        </Button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <Button Size="ButtonSize.Sm">
+                            Default <LucideIcon Name="ArrowRight" data-icon="inline-end" />
+                        </Button>
+                        <Button Size="ButtonSize.Sm" Variant="ButtonVariant.Secondary">
+                            Secondary <LucideIcon Name="ArrowRight" data-icon="inline-end" />
+                        </Button>
+                        <Button Size="ButtonSize.Sm" Variant="ButtonVariant.Outline">
+                            Outline <LucideIcon Name="ArrowRight" data-icon="inline-end" />
+                        </Button>
+                        <Button Size="ButtonSize.Sm" Variant="ButtonVariant.Ghost">
+                            Ghost <LucideIcon Name="ArrowRight" data-icon="inline-end" />
+                        </Button>
+                        <Button Size="ButtonSize.Sm" Variant="ButtonVariant.Destructive">
+                            Destructive <LucideIcon Name="ArrowRight" data-icon="inline-end" />
+                        </Button>
+                        <Button Size="ButtonSize.Sm" Variant="ButtonVariant.Link">
+                            Link <LucideIcon Name="ArrowRight" data-icon="inline-end" />
+                        </Button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <Button>
+                            Default <LucideIcon Name="ArrowRight" data-icon="inline-end" />
+                        </Button>
+                        <Button Variant="ButtonVariant.Secondary">
+                            Secondary <LucideIcon Name="ArrowRight" data-icon="inline-end" />
+                        </Button>
+                        <Button Variant="ButtonVariant.Outline">
+                            Outline <LucideIcon Name="ArrowRight" data-icon="inline-end" />
+                        </Button>
+                        <Button Variant="ButtonVariant.Ghost">
+                            Ghost <LucideIcon Name="ArrowRight" data-icon="inline-end" />
+                        </Button>
+                        <Button Variant="ButtonVariant.Destructive">
+                            Destructive <LucideIcon Name="ArrowRight" data-icon="inline-end" />
+                        </Button>
+                        <Button Variant="ButtonVariant.Link">
+                            Link <LucideIcon Name="ArrowRight" data-icon="inline-end" />
+                        </Button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <Button Size="ButtonSize.Lg">
+                            Default <LucideIcon Name="ArrowRight" data-icon="inline-end" />
+                        </Button>
+                        <Button Size="ButtonSize.Lg" Variant="ButtonVariant.Secondary">
+                            Secondary <LucideIcon Name="ArrowRight" data-icon="inline-end" />
+                        </Button>
+                        <Button Size="ButtonSize.Lg" Variant="ButtonVariant.Outline">
+                            Outline <LucideIcon Name="ArrowRight" data-icon="inline-end" />
+                        </Button>
+                        <Button Size="ButtonSize.Lg" Variant="ButtonVariant.Ghost">
+                            Ghost <LucideIcon Name="ArrowRight" data-icon="inline-end" />
+                        </Button>
+                        <Button Size="ButtonSize.Lg" Variant="ButtonVariant.Destructive">
+                            Destructive <LucideIcon Name="ArrowRight" data-icon="inline-end" />
+                        </Button>
+                        <Button Size="ButtonSize.Lg" Variant="ButtonVariant.Link">
+                            Link <LucideIcon Name="ArrowRight" data-icon="inline-end" />
+                        </Button>
+                    </div>
+                </div>
             </div></div>
 
-            <h3 class="docs-example-title">With Icon</h3>
+            <h3 class="docs-example-title">Icon Left</h3>
             <div class="docs-preview"><div class="docs-preview-body">
-                <Button>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                        <path d="M7 17 17 7" />
-                        <path d="M7 7h10v10" />
-                    </svg>
-                    Login
-                </Button>
-                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Icon" aria-label="Open">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                        <circle cx="11" cy="11" r="8" />
-                        <path d="m21 21-4.3-4.3" />
-                    </svg>
-                </Button>
+                <div class="flex w-full max-w-md flex-col gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <Button Size="ButtonSize.Xs">
+                            <LucideIcon Name="ArrowLeftCircle" data-icon="inline-start" /> Default
+                        </Button>
+                        <Button Size="ButtonSize.Xs" Variant="ButtonVariant.Secondary">
+                            <LucideIcon Name="ArrowLeftCircle" data-icon="inline-start" /> Secondary
+                        </Button>
+                        <Button Size="ButtonSize.Xs" Variant="ButtonVariant.Outline">
+                            <LucideIcon Name="ArrowLeftCircle" data-icon="inline-start" /> Outline
+                        </Button>
+                        <Button Size="ButtonSize.Xs" Variant="ButtonVariant.Ghost">
+                            <LucideIcon Name="ArrowLeftCircle" data-icon="inline-start" /> Ghost
+                        </Button>
+                        <Button Size="ButtonSize.Xs" Variant="ButtonVariant.Destructive">
+                            <LucideIcon Name="ArrowLeftCircle" data-icon="inline-start" /> Destructive
+                        </Button>
+                        <Button Size="ButtonSize.Xs" Variant="ButtonVariant.Link">
+                            <LucideIcon Name="ArrowLeftCircle" data-icon="inline-start" /> Link
+                        </Button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <Button Size="ButtonSize.Sm">
+                            <LucideIcon Name="ArrowLeftCircle" data-icon="inline-start" /> Default
+                        </Button>
+                        <Button Size="ButtonSize.Sm" Variant="ButtonVariant.Secondary">
+                            <LucideIcon Name="ArrowLeftCircle" data-icon="inline-start" /> Secondary
+                        </Button>
+                        <Button Size="ButtonSize.Sm" Variant="ButtonVariant.Outline">
+                            <LucideIcon Name="ArrowLeftCircle" data-icon="inline-start" /> Outline
+                        </Button>
+                        <Button Size="ButtonSize.Sm" Variant="ButtonVariant.Ghost">
+                            <LucideIcon Name="ArrowLeftCircle" data-icon="inline-start" /> Ghost
+                        </Button>
+                        <Button Size="ButtonSize.Sm" Variant="ButtonVariant.Destructive">
+                            <LucideIcon Name="ArrowLeftCircle" data-icon="inline-start" /> Destructive
+                        </Button>
+                        <Button Size="ButtonSize.Sm" Variant="ButtonVariant.Link">
+                            <LucideIcon Name="ArrowLeftCircle" data-icon="inline-start" /> Link
+                        </Button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <Button>
+                            <LucideIcon Name="ArrowLeftCircle" data-icon="inline-start" /> Default
+                        </Button>
+                        <Button Variant="ButtonVariant.Secondary">
+                            <LucideIcon Name="ArrowLeftCircle" data-icon="inline-start" /> Secondary
+                        </Button>
+                        <Button Variant="ButtonVariant.Outline">
+                            <LucideIcon Name="ArrowLeftCircle" data-icon="inline-start" /> Outline
+                        </Button>
+                        <Button Variant="ButtonVariant.Ghost">
+                            <LucideIcon Name="ArrowLeftCircle" data-icon="inline-start" /> Ghost
+                        </Button>
+                        <Button Variant="ButtonVariant.Destructive">
+                            <LucideIcon Name="ArrowLeftCircle" data-icon="inline-start" /> Destructive
+                        </Button>
+                        <Button Variant="ButtonVariant.Link">
+                            <LucideIcon Name="ArrowLeftCircle" data-icon="inline-start" /> Link
+                        </Button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <Button Size="ButtonSize.Lg">
+                            <LucideIcon Name="ArrowLeftCircle" data-icon="inline-start" /> Default
+                        </Button>
+                        <Button Size="ButtonSize.Lg" Variant="ButtonVariant.Secondary">
+                            <LucideIcon Name="ArrowLeftCircle" data-icon="inline-start" /> Secondary
+                        </Button>
+                        <Button Size="ButtonSize.Lg" Variant="ButtonVariant.Outline">
+                            <LucideIcon Name="ArrowLeftCircle" data-icon="inline-start" /> Outline
+                        </Button>
+                        <Button Size="ButtonSize.Lg" Variant="ButtonVariant.Ghost">
+                            <LucideIcon Name="ArrowLeftCircle" data-icon="inline-start" /> Ghost
+                        </Button>
+                        <Button Size="ButtonSize.Lg" Variant="ButtonVariant.Destructive">
+                            <LucideIcon Name="ArrowLeftCircle" data-icon="inline-start" /> Destructive
+                        </Button>
+                        <Button Size="ButtonSize.Lg" Variant="ButtonVariant.Link">
+                            <LucideIcon Name="ArrowLeftCircle" data-icon="inline-start" /> Link
+                        </Button>
+                    </div>
+                </div>
             </div></div>
 
-            <h3 class="docs-example-title">Rounded</h3>
+            <h3 class="docs-example-title">Icon Only</h3>
             <div class="docs-preview"><div class="docs-preview-body">
-                <Button Class="rounded-full">Get Started</Button>
+                <div class="flex w-full max-w-md flex-col gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <Button Size="ButtonSize.IconXs"><LucideIcon Name="ArrowRight" /></Button>
+                        <Button Size="ButtonSize.IconXs" Variant="ButtonVariant.Secondary"><LucideIcon Name="ArrowRight" /></Button>
+                        <Button Size="ButtonSize.IconXs" Variant="ButtonVariant.Outline"><LucideIcon Name="ArrowRight" /></Button>
+                        <Button Size="ButtonSize.IconXs" Variant="ButtonVariant.Ghost"><LucideIcon Name="ArrowRight" /></Button>
+                        <Button Size="ButtonSize.IconXs" Variant="ButtonVariant.Destructive"><LucideIcon Name="ArrowRight" /></Button>
+                        <Button Size="ButtonSize.IconXs" Variant="ButtonVariant.Link"><LucideIcon Name="ArrowRight" /></Button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <Button Size="ButtonSize.IconSm"><LucideIcon Name="ArrowRight" /></Button>
+                        <Button Size="ButtonSize.IconSm" Variant="ButtonVariant.Secondary"><LucideIcon Name="ArrowRight" /></Button>
+                        <Button Size="ButtonSize.IconSm" Variant="ButtonVariant.Outline"><LucideIcon Name="ArrowRight" /></Button>
+                        <Button Size="ButtonSize.IconSm" Variant="ButtonVariant.Ghost"><LucideIcon Name="ArrowRight" /></Button>
+                        <Button Size="ButtonSize.IconSm" Variant="ButtonVariant.Destructive"><LucideIcon Name="ArrowRight" /></Button>
+                        <Button Size="ButtonSize.IconSm" Variant="ButtonVariant.Link"><LucideIcon Name="ArrowRight" /></Button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <Button Size="ButtonSize.Icon"><LucideIcon Name="ArrowRight" /></Button>
+                        <Button Size="ButtonSize.Icon" Variant="ButtonVariant.Secondary"><LucideIcon Name="ArrowRight" /></Button>
+                        <Button Size="ButtonSize.Icon" Variant="ButtonVariant.Outline"><LucideIcon Name="ArrowRight" /></Button>
+                        <Button Size="ButtonSize.Icon" Variant="ButtonVariant.Ghost"><LucideIcon Name="ArrowRight" /></Button>
+                        <Button Size="ButtonSize.Icon" Variant="ButtonVariant.Destructive"><LucideIcon Name="ArrowRight" /></Button>
+                        <Button Size="ButtonSize.Icon" Variant="ButtonVariant.Link"><LucideIcon Name="ArrowRight" /></Button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <Button Size="ButtonSize.IconLg"><LucideIcon Name="ArrowRight" /></Button>
+                        <Button Size="ButtonSize.IconLg" Variant="ButtonVariant.Secondary"><LucideIcon Name="ArrowRight" /></Button>
+                        <Button Size="ButtonSize.IconLg" Variant="ButtonVariant.Outline"><LucideIcon Name="ArrowRight" /></Button>
+                        <Button Size="ButtonSize.IconLg" Variant="ButtonVariant.Ghost"><LucideIcon Name="ArrowRight" /></Button>
+                        <Button Size="ButtonSize.IconLg" Variant="ButtonVariant.Destructive"><LucideIcon Name="ArrowRight" /></Button>
+                        <Button Size="ButtonSize.IconLg" Variant="ButtonVariant.Link"><LucideIcon Name="ArrowRight" /></Button>
+                    </div>
+                </div>
             </div></div>
 
-            <h3 class="docs-example-title">Spinner</h3>
+            <h3 class="docs-example-title">Invalid States</h3>
             <div class="docs-preview"><div class="docs-preview-body">
-                <Button Disabled="true"><Spinner /> Generating</Button>
-                <Button Variant="ButtonVariant.Secondary" Disabled="true"><Spinner /> Downloading</Button>
+                <div class="flex w-full max-w-md flex-col gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <Button Size="ButtonSize.Xs" aria-invalid="true">Default</Button>
+                        <Button Size="ButtonSize.Xs" Variant="ButtonVariant.Secondary" aria-invalid="true">Secondary</Button>
+                        <Button Size="ButtonSize.Xs" Variant="ButtonVariant.Outline" aria-invalid="true">Outline</Button>
+                        <Button Size="ButtonSize.Xs" Variant="ButtonVariant.Ghost" aria-invalid="true">Ghost</Button>
+                        <Button Size="ButtonSize.Xs" Variant="ButtonVariant.Destructive" aria-invalid="true">Destructive</Button>
+                        <Button Size="ButtonSize.Xs" Variant="ButtonVariant.Link" aria-invalid="true">Link</Button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <Button Size="ButtonSize.Sm" aria-invalid="true">Default</Button>
+                        <Button Size="ButtonSize.Sm" Variant="ButtonVariant.Secondary" aria-invalid="true">Secondary</Button>
+                        <Button Size="ButtonSize.Sm" Variant="ButtonVariant.Outline" aria-invalid="true">Outline</Button>
+                        <Button Size="ButtonSize.Sm" Variant="ButtonVariant.Ghost" aria-invalid="true">Ghost</Button>
+                        <Button Size="ButtonSize.Sm" Variant="ButtonVariant.Destructive" aria-invalid="true">Destructive</Button>
+                        <Button Size="ButtonSize.Sm" Variant="ButtonVariant.Link" aria-invalid="true">Link</Button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <Button aria-invalid="true">Default</Button>
+                        <Button Variant="ButtonVariant.Secondary" aria-invalid="true">Secondary</Button>
+                        <Button Variant="ButtonVariant.Outline" aria-invalid="true">Outline</Button>
+                        <Button Variant="ButtonVariant.Ghost" aria-invalid="true">Ghost</Button>
+                        <Button Variant="ButtonVariant.Destructive" aria-invalid="true">Destructive</Button>
+                        <Button Variant="ButtonVariant.Link" aria-invalid="true">Link</Button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <Button Size="ButtonSize.Lg" aria-invalid="true">Default</Button>
+                        <Button Size="ButtonSize.Lg" Variant="ButtonVariant.Secondary" aria-invalid="true">Secondary</Button>
+                        <Button Size="ButtonSize.Lg" Variant="ButtonVariant.Outline" aria-invalid="true">Outline</Button>
+                        <Button Size="ButtonSize.Lg" Variant="ButtonVariant.Ghost" aria-invalid="true">Ghost</Button>
+                        <Button Size="ButtonSize.Lg" Variant="ButtonVariant.Destructive" aria-invalid="true">Destructive</Button>
+                        <Button Size="ButtonSize.Lg" Variant="ButtonVariant.Link" aria-invalid="true">Link</Button>
+                    </div>
+                </div>
             </div></div>
 
-            <h3 class="docs-example-title">As Link</h3>
+            <h3 class="docs-example-title">Examples</h3>
             <div class="docs-preview"><div class="docs-preview-body">
-                <a href="#as-link" class="@ButtonVariants.Get(ButtonVariant.Link)">Login</a>
+                <div class="flex flex-wrap items-center gap-4">
+                    <div class="flex items-center gap-2">
+                        <Button Variant="ButtonVariant.Outline">Cancel</Button>
+                        <Button>
+                            Submit <LucideIcon Name="ArrowRight" data-icon="inline-end" />
+                        </Button>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <Button Variant="ButtonVariant.Destructive">Delete</Button>
+                        <Button Size="ButtonSize.Icon">
+                            <LucideIcon Name="ArrowRight" data-icon="inline-end" />
+                        </Button>
+                    </div>
+                </div>
             </div></div>
         </Examples>
     </DocPage>
@@ -71,34 +324,150 @@ else if (Slug == "badge")
         <Examples>
             <h3 class="docs-example-title">Variants</h3>
             <div class="docs-preview"><div class="docs-preview-body">
-                <Badge Variant="BadgeVariant.Default">Default</Badge>
-                <Badge Variant="BadgeVariant.Secondary">Secondary</Badge>
-                <Badge Variant="BadgeVariant.Destructive">Destructive</Badge>
-                <Badge Variant="BadgeVariant.Outline">Outline</Badge>
+                <div class="flex flex-wrap gap-2">
+                    <Badge>Default</Badge>
+                    <Badge Variant="BadgeVariant.Secondary">Secondary</Badge>
+                    <Badge Variant="BadgeVariant.Destructive">Destructive</Badge>
+                    <Badge Variant="BadgeVariant.Outline">Outline</Badge>
+                    <Badge Variant="BadgeVariant.Ghost">Ghost</Badge>
+                    <Badge Variant="BadgeVariant.Link">Link</Badge>
+                </div>
             </div></div>
 
-            <h3 class="docs-example-title">With Icon</h3>
+            <h3 class="docs-example-title">Icon Left</h3>
             <div class="docs-preview"><div class="docs-preview-body">
-                <Badge><CheckIcon /> Verified</Badge>
-                <Badge Variant="BadgeVariant.Secondary"><LoaderIcon /> Syncing</Badge>
-                <Badge Variant="BadgeVariant.Outline"><XIcon /> Failed</Badge>
+                <div class="flex flex-wrap gap-2">
+                    <Badge>
+                        <LucideIcon Name="BadgeCheck" data-icon="inline-start" />
+                        Default
+                    </Badge>
+                    <Badge Variant="BadgeVariant.Secondary">
+                        <LucideIcon Name="BadgeCheck" data-icon="inline-start" />
+                        Secondary
+                    </Badge>
+                    <Badge Variant="BadgeVariant.Destructive">
+                        <LucideIcon Name="BadgeCheck" data-icon="inline-start" />
+                        Destructive
+                    </Badge>
+                    <Badge Variant="BadgeVariant.Outline">
+                        <LucideIcon Name="BadgeCheck" data-icon="inline-start" />
+                        Outline
+                    </Badge>
+                    <Badge Variant="BadgeVariant.Ghost">
+                        <LucideIcon Name="BadgeCheck" data-icon="inline-start" />
+                        Ghost
+                    </Badge>
+                    <Badge Variant="BadgeVariant.Link">
+                        <LucideIcon Name="BadgeCheck" data-icon="inline-start" />
+                        Link
+                    </Badge>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">Icon Right</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div class="flex flex-wrap gap-2">
+                    <Badge>
+                        Default
+                        <LucideIcon Name="ArrowRight" data-icon="inline-end" />
+                    </Badge>
+                    <Badge Variant="BadgeVariant.Secondary">
+                        Secondary
+                        <LucideIcon Name="ArrowRight" data-icon="inline-end" />
+                    </Badge>
+                    <Badge Variant="BadgeVariant.Destructive">
+                        Destructive
+                        <LucideIcon Name="ArrowRight" data-icon="inline-end" />
+                    </Badge>
+                    <Badge Variant="BadgeVariant.Outline">
+                        Outline
+                        <LucideIcon Name="ArrowRight" data-icon="inline-end" />
+                    </Badge>
+                    <Badge Variant="BadgeVariant.Ghost">
+                        Ghost
+                        <LucideIcon Name="ArrowRight" data-icon="inline-end" />
+                    </Badge>
+                    <Badge Variant="BadgeVariant.Link">
+                        Link
+                        <LucideIcon Name="ArrowRight" data-icon="inline-end" />
+                    </Badge>
+                </div>
             </div></div>
 
             <h3 class="docs-example-title">With Spinner</h3>
             <div class="docs-preview"><div class="docs-preview-body">
-                <Badge Variant="BadgeVariant.Secondary"><Spinner Class="size-3" /> Generating</Badge>
+                <div class="flex flex-wrap gap-2">
+                    <Badge>
+                        <Spinner data-icon="inline-start" />
+                        Default
+                    </Badge>
+                    <Badge Variant="BadgeVariant.Secondary">
+                        <Spinner data-icon="inline-start" />
+                        Secondary
+                    </Badge>
+                    <Badge Variant="BadgeVariant.Destructive">
+                        <Spinner data-icon="inline-start" />
+                        Destructive
+                    </Badge>
+                    <Badge Variant="BadgeVariant.Outline">
+                        <Spinner data-icon="inline-start" />
+                        Outline
+                    </Badge>
+                    <Badge Variant="BadgeVariant.Ghost">
+                        <Spinner data-icon="inline-start" />
+                        Ghost
+                    </Badge>
+                    <Badge Variant="BadgeVariant.Link">
+                        <Spinner data-icon="inline-start" />
+                        Link
+                    </Badge>
+                </div>
             </div></div>
 
-            <h3 class="docs-example-title">Link</h3>
+            <h3 class="docs-example-title">asChild</h3>
             <div class="docs-preview"><div class="docs-preview-body">
-                <a href="#badge-link" class="@BadgeVariants.Get(BadgeVariant.Link)">Read the docs</a>
+                <div class="flex flex-wrap gap-2">
+                    <a href="#" class="@(BadgeVariants.Get())">
+                        Link <LucideIcon Name="ArrowUpRight" data-icon="inline-end" />
+                    </a>
+                    <a href="#" class="@(BadgeVariants.Get(BadgeVariant.Secondary))">
+                        Link <LucideIcon Name="ArrowUpRight" data-icon="inline-end" />
+                    </a>
+                    <a href="#" class="@(BadgeVariants.Get(BadgeVariant.Destructive))">
+                        Link <LucideIcon Name="ArrowUpRight" data-icon="inline-end" />
+                    </a>
+                    <a href="#" class="@(BadgeVariants.Get(BadgeVariant.Outline))">
+                        Link <LucideIcon Name="ArrowUpRight" data-icon="inline-end" />
+                    </a>
+                    <a href="#" class="@(BadgeVariants.Get(BadgeVariant.Ghost))">
+                        Link <LucideIcon Name="ArrowUpRight" data-icon="inline-end" />
+                    </a>
+                    <a href="#" class="@(BadgeVariants.Get(BadgeVariant.Link))">
+                        Link <LucideIcon Name="ArrowUpRight" data-icon="inline-end" />
+                    </a>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">Long Text</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div class="flex flex-wrap gap-2">
+                    <Badge Variant="BadgeVariant.Secondary">A badge with a lot of text to see how it wraps</Badge>
+                </div>
             </div></div>
 
             <h3 class="docs-example-title">Custom Colors</h3>
             <div class="docs-preview"><div class="docs-preview-body">
-                <Badge Class="bg-blue-500 text-white dark:bg-blue-600">Blue</Badge>
-                <Badge Class="bg-emerald-500 text-white dark:bg-emerald-600">Emerald</Badge>
-                <Badge Class="bg-rose-500 text-white dark:bg-rose-600">Rose</Badge>
+                <div class="flex flex-wrap gap-2">
+                    <Badge Class="bg-blue-600 text-blue-50 dark:bg-blue-600 dark:text-blue-50">Blue</Badge>
+                    <Badge Class="bg-green-600 text-green-50 dark:bg-green-600 dark:text-green-50">Green</Badge>
+                    <Badge Class="bg-sky-600 text-sky-50 dark:bg-sky-600 dark:text-sky-50">Sky</Badge>
+                    <Badge Class="bg-purple-600 text-purple-50 dark:bg-purple-600 dark:text-purple-50">Purple</Badge>
+                    <Badge Class="bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300">Blue</Badge>
+                    <Badge Class="bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300">Green</Badge>
+                    <Badge Class="bg-sky-50 text-sky-700 dark:bg-sky-950 dark:text-sky-300">Sky</Badge>
+                    <Badge Class="bg-purple-50 text-purple-700 dark:bg-purple-950 dark:text-purple-300">Purple</Badge>
+                    <Badge Class="bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300">Red</Badge>
+                </div>
             </div></div>
         </Examples>
     </DocPage>
@@ -117,15 +486,23 @@ else if (Slug == "card")
                     </CardAction>
                 </CardHeader>
                 <CardContent>
-                    <div class="demo-form">
-                        <Label For="card-email">Email</Label>
-                        <Input id="card-email" Type="email" Placeholder="m@example.com" />
-                        <div class="demo-form-row">
-                            <Label For="card-password">Password</Label>
-                            <a href="#card" class="demo-link">Forgot your password?</a>
-                        </div>
-                        <Input id="card-password" Type="password" />
-                    </div>
+                    <form>
+                        <FieldGroup>
+                            <Field>
+                                <FieldLabel For="card-email">Email</FieldLabel>
+                                <Input id="card-email" Type="email" Placeholder="m@example.com" />
+                            </Field>
+                            <Field>
+                                <div class="flex items-center">
+                                    <FieldLabel For="card-password">Password</FieldLabel>
+                                    <a href="#card" class="ml-auto inline-block text-sm underline-offset-4 hover:underline">
+                                        Forgot your password?
+                                    </a>
+                                </div>
+                                <Input id="card-password" Type="password" />
+                            </Field>
+                        </FieldGroup>
+                    </form>
                 </CardContent>
                 <CardFooter Class="flex-col gap-2">
                     <Button Class="w-full">Login</Button>
@@ -134,63 +511,284 @@ else if (Slug == "card")
             </Card>
         </Preview>
         <Examples>
-            <h3 class="docs-example-title">Create project</h3>
+            <h3 class="docs-example-title">Default Size</h3>
             <div class="docs-preview"><div class="docs-preview-body">
-                <Card Class="w-full max-w-sm">
+                <Card Size="CardSize.Default" Class="mx-auto w-full max-w-sm">
                     <CardHeader>
-                        <CardTitle>Create project</CardTitle>
-                        <CardDescription>Deploy your new project in one-click.</CardDescription>
+                        <CardTitle>Default Card</CardTitle>
+                        <CardDescription>This card uses the default size variant.</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <div class="demo-form">
-                            <Label For="project-name">Name</Label>
-                            <Input id="project-name" Placeholder="Name of your project" />
-                            <Label For="project-framework">Framework</Label>
-                            <NativeSelect id="project-framework" Value="next">
-                                <NativeSelectOption Value="next">Next.js</NativeSelectOption>
-                                <NativeSelectOption Value="sveltekit">SvelteKit</NativeSelectOption>
-                                <NativeSelectOption Value="astro">Astro</NativeSelectOption>
-                                <NativeSelectOption Value="nuxt">Nuxt.js</NativeSelectOption>
-                            </NativeSelect>
+                        <p>The card component supports a size prop that defaults to "default" for standard spacing and sizing.</p>
+                    </CardContent>
+                    <CardFooter>
+                        <Button Variant="ButtonVariant.Outline" Class="w-full">Action</Button>
+                    </CardFooter>
+                </Card>
+            </div></div>
+
+            <h3 class="docs-example-title">Small Size</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Card Size="CardSize.Sm" Class="mx-auto w-full max-w-sm">
+                    <CardHeader>
+                        <CardTitle>Small Card</CardTitle>
+                        <CardDescription>This card uses the small size variant.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <p>The card component supports a size prop that can be set to "sm" for a more compact appearance.</p>
+                    </CardContent>
+                    <CardFooter>
+                        <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="w-full">Action</Button>
+                    </CardFooter>
+                </Card>
+            </div></div>
+
+            <h3 class="docs-example-title">Content Edge to Edge</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Card Class="mx-auto w-full max-w-sm">
+                    <CardHeader>
+                        <CardTitle>Terms of Service</CardTitle>
+                        <CardDescription>Review the terms before accepting the agreement.</CardDescription>
+                    </CardHeader>
+                    <CardContent Class="-mb-(--card-spacing) px-0">
+                        <div class="max-h-48 space-y-4 overflow-y-scroll border-t bg-muted/50 px-(--card-spacing) py-4 text-sm leading-relaxed">
+                            <p>
+                                These terms govern your use of the workspace, including access to
+                                shared documents, project files, and collaboration tools.
+                            </p>
+                            <p>
+                                You are responsible for the content you upload and for ensuring
+                                that your team has the appropriate permissions to view or edit it.
+                            </p>
+                            <p>
+                                We may update features or limits as the service evolves. When
+                                those changes materially affect your workflow, we will notify your
+                                workspace administrators.
+                            </p>
+                            <p>
+                                By continuing, you agree to keep your account credentials secure
+                                and to follow your organization's acceptable use policies.
+                            </p>
                         </div>
                     </CardContent>
-                    <CardFooter Class="justify-between">
-                        <Button Variant="ButtonVariant.Outline">Cancel</Button>
-                        <Button>Deploy</Button>
+                    <CardFooter Class="justify-end gap-2">
+                        <Button Variant="ButtonVariant.Outline">Decline</Button>
+                        <Button>Accept</Button>
                     </CardFooter>
                 </Card>
             </div></div>
 
-            <h3 class="docs-example-title">Image</h3>
+            <h3 class="docs-example-title">Custom Spacing</h3>
             <div class="docs-preview"><div class="docs-preview-body">
-                <Card Class="w-full max-w-sm overflow-hidden pt-0">
-                    <img src="https://github.com/shadcn.png" alt="Preview"
-                         class="aspect-video w-full object-cover" />
-                    <CardHeader>
-                        <CardTitle>Design system</CardTitle>
-                        <CardDescription>Tokens, primitives and docs in one place.</CardDescription>
+                <div class="mx-auto grid w-full max-w-sm gap-4">
+                    <ToggleGroup Type="ToggleGroupType.Single" Value="@_cardSpacing" ValueChanged="@OnCardSpacingChanged"
+                                 Variant="ToggleVariant.Outline" Size="ToggleSize.Sm" Class="justify-center">
+                        <ToggleGroupItem Value="4">16px</ToggleGroupItem>
+                        <ToggleGroupItem Value="5">20px</ToggleGroupItem>
+                        <ToggleGroupItem Value="6">24px</ToggleGroupItem>
+                        <ToggleGroupItem Value="8">32px</ToggleGroupItem>
+                    </ToggleGroup>
+                    <Card Class="@CardSpacingClass">
+                        <CardHeader>
+                            <CardTitle>Release Health</CardTitle>
+                            <CardDescription>Track readiness across launch signals.</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <div class="grid gap-2 rounded-lg bg-muted/50 p-3 text-sm">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-muted-foreground">Checks passed</span>
+                                    <span class="font-medium">24 / 26</span>
+                                </div>
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-muted-foreground">Open blockers</span>
+                                    <span class="font-medium">2</span>
+                                </div>
+                            </div>
+                        </CardContent>
+                    </Card>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">Header with Border</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Card Class="mx-auto w-full max-w-sm">
+                    <CardHeader Class="border-b">
+                        <CardTitle>Header with Border</CardTitle>
+                        <CardDescription>This is a card with a header that has a bottom border.</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <p class="demo-item-text">A card with an image on top.</p>
+                        <p>
+                            The header has a border-b class applied, creating a visual
+                            separation between the header and content sections.
+                        </p>
                     </CardContent>
-                    <CardFooter>
-                        <Button Class="w-full">Open</Button>
+                </Card>
+            </div></div>
+
+            <h3 class="docs-example-title">Footer with Border</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Card Class="mx-auto w-full max-w-sm">
+                    <CardContent>
+                        <p>
+                            The footer has a border-t class applied, creating a visual
+                            separation between the content and footer sections.
+                        </p>
+                    </CardContent>
+                    <CardFooter Class="border-t">
+                        <Button Variant="ButtonVariant.Outline" Class="w-full">Footer with Border</Button>
                     </CardFooter>
                 </Card>
             </div></div>
 
-            <h3 class="docs-example-title">Small</h3>
+            <h3 class="docs-example-title">Header with Border (Small)</h3>
             <div class="docs-preview"><div class="docs-preview-body">
-                <Card Size="CardSize.Sm" Class="w-full max-w-sm">
-                    <CardHeader>
-                        <CardTitle>Small card</CardTitle>
-                        <CardDescription>Compact padding with the same slots.</CardDescription>
+                <Card Size="CardSize.Sm" Class="mx-auto w-full max-w-sm">
+                    <CardHeader Class="border-b">
+                        <CardTitle>Header with Border</CardTitle>
+                        <CardDescription>This is a small card with a header that has a bottom border.</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <p class="demo-item-text">A card with the small density.</p>
+                        <p>
+                            The header has a border-b class applied, creating a visual
+                            separation between the header and content sections.
+                        </p>
+                    </CardContent>
+                </Card>
+            </div></div>
+
+            <h3 class="docs-example-title">Footer with Border (Small)</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Card Size="CardSize.Sm" Class="mx-auto w-full max-w-sm">
+                    <CardContent>
+                        <p>
+                            The footer has a border-t class applied, creating a visual
+                            separation between the content and footer sections.
+                        </p>
+                    </CardContent>
+                    <CardFooter Class="border-t">
+                        <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="w-full">Footer with Border</Button>
+                    </CardFooter>
+                </Card>
+            </div></div>
+
+            <h3 class="docs-example-title">With Image</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Card Size="CardSize.Default" Class="relative mx-auto w-full max-w-sm pt-0">
+                    <div class="absolute inset-0 z-30 aspect-video bg-primary opacity-50 mix-blend-color"></div>
+                    <img src="https://images.unsplash.com/photo-1604076850742-4c7221f3101b?q=80&amp;w=1887&amp;auto=format&amp;fit=crop&amp;ixlib=rb-4.1.0&amp;ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+                         alt="Photo by mymind on Unsplash" title="Photo by mymind on Unsplash"
+                         class="relative z-20 aspect-video w-full object-cover brightness-60 grayscale" />
+                    <CardHeader>
+                        <CardTitle>Beautiful Landscape</CardTitle>
+                        <CardDescription>A stunning view that captures the essence of natural beauty.</CardDescription>
+                    </CardHeader>
+                    <CardFooter>
+                        <Button Class="w-full">
+                            <LucideIcon Name="Plus" data-icon="inline-start" />
+                            Button
+                        </Button>
+                    </CardFooter>
+                </Card>
+            </div></div>
+
+            <h3 class="docs-example-title">With Image (Small)</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Card Size="CardSize.Sm" Class="relative mx-auto w-full max-w-sm pt-0">
+                    <div class="absolute inset-0 z-30 aspect-video bg-primary opacity-50 mix-blend-color"></div>
+                    <img src="https://images.unsplash.com/photo-1604076850742-4c7221f3101b?q=80&amp;w=1887&amp;auto=format&amp;fit=crop&amp;ixlib=rb-4.1.0&amp;ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+                         alt="Photo by mymind on Unsplash" title="Photo by mymind on Unsplash"
+                         class="relative z-20 aspect-video w-full object-cover brightness-60 grayscale" />
+                    <CardHeader>
+                        <CardTitle>Beautiful Landscape</CardTitle>
+                        <CardDescription>A stunning view that captures the essence of natural beauty.</CardDescription>
+                    </CardHeader>
+                    <CardFooter>
+                        <Button Size="ButtonSize.Sm" Class="w-full">
+                            <LucideIcon Name="Plus" data-icon="inline-start" />
+                            Button
+                        </Button>
+                    </CardFooter>
+                </Card>
+            </div></div>
+
+            <h3 class="docs-example-title">Login</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Card Class="mx-auto w-full max-w-sm">
+                    <CardHeader>
+                        <CardTitle>Login to your account</CardTitle>
+                        <CardDescription>Enter your email below to login to your account</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <form>
+                            <FieldGroup>
+                                <Field>
+                                    <FieldLabel For="email">Email</FieldLabel>
+                                    <Input id="email" Type="email" Placeholder="m@example.com" required />
+                                </Field>
+                                <Field>
+                                    <div class="flex items-center">
+                                        <FieldLabel For="password">Password</FieldLabel>
+                                        <a href="#" class="ml-auto inline-block underline-offset-4 hover:underline">
+                                            Forgot your password?
+                                        </a>
+                                    </div>
+                                    <Input id="password" Type="password" required />
+                                </Field>
+                            </FieldGroup>
+                        </form>
+                    </CardContent>
+                    <CardFooter Class="flex-col gap-2">
+                        <Button Type="submit" Class="w-full">Login</Button>
+                        <Button Variant="ButtonVariant.Outline" Class="w-full">Login with Google</Button>
+                        <div class="mt-4 text-center">
+                            Don't have an account? <a href="#" class="underline underline-offset-4">Sign up</a>
+                        </div>
+                    </CardFooter>
+                </Card>
+            </div></div>
+
+            <h3 class="docs-example-title">Meeting Notes</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Card Class="mx-auto w-full max-w-sm">
+                    <CardHeader>
+                        <CardTitle>Meeting Notes</CardTitle>
+                        <CardDescription>Transcript from the meeting with the client.</CardDescription>
+                        <CardAction>
+                            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm">
+                                <LucideIcon Name="Captions" data-icon="inline-start" />
+                                Transcribe
+                            </Button>
+                        </CardAction>
+                    </CardHeader>
+                    <CardContent>
+                        <p>
+                            Client requested dashboard redesign with focus on mobile
+                            responsiveness.
+                        </p>
+                        <ol class="mt-4 flex list-decimal flex-col gap-2 pl-6">
+                            <li>New analytics widgets for daily/weekly metrics</li>
+                            <li>Simplified navigation menu</li>
+                            <li>Dark mode support</li>
+                            <li>Timeline: 6 weeks</li>
+                            <li>Follow-up meeting scheduled for next Tuesday</li>
+                        </ol>
                     </CardContent>
                     <CardFooter>
-                        <Button Size="ButtonSize.Sm">Action</Button>
+                        <AvatarGroup>
+                            <Avatar>
+                                <AvatarImage Src="https://github.com/shadcn.png" Alt="@@shadcn" />
+                                <AvatarFallback>CN</AvatarFallback>
+                            </Avatar>
+                            <Avatar>
+                                <AvatarImage Src="https://github.com/maxleiter.png" Alt="@@maxleiter" />
+                                <AvatarFallback>LR</AvatarFallback>
+                            </Avatar>
+                            <Avatar>
+                                <AvatarImage Src="https://github.com/evilrabbit.png" Alt="@@evilrabbit" />
+                                <AvatarFallback>ER</AvatarFallback>
+                            </Avatar>
+                            <AvatarGroupCount>+8</AvatarGroupCount>
+                        </AvatarGroup>
                     </CardFooter>
                 </Card>
             </div></div>
@@ -212,39 +810,171 @@ else if (Slug == "alert")
             </Alert>
         </Preview>
         <Examples>
+            <h3 class="docs-example-title">Basic</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div class="mx-auto flex w-full max-w-md flex-col gap-4">
+                    <Alert>
+                        <AlertTitle>Success! Your changes have been saved.</AlertTitle>
+                    </Alert>
+                    <Alert>
+                        <AlertTitle>Success! Your changes have been saved.</AlertTitle>
+                        <AlertDescription>This is an alert with title and description.</AlertDescription>
+                    </Alert>
+                    <Alert>
+                        <AlertDescription>This one has a description only. No title. No icon.</AlertDescription>
+                    </Alert>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">With Icons</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div class="mx-auto flex w-full max-w-md flex-col gap-4">
+                    <Alert>
+                        <LucideIcon Name="CircleAlert" />
+                        <AlertTitle>Let's try one with icon, title and a <a href="#">link</a>.</AlertTitle>
+                    </Alert>
+                    <Alert>
+                        <LucideIcon Name="CircleAlert" />
+                        <AlertDescription>
+                            This one has an icon and a description only. No title. <a href="#">But it has a link</a> and a <a href="#">second link</a>.
+                        </AlertDescription>
+                    </Alert>
+                    <Alert>
+                        <LucideIcon Name="CircleAlert" />
+                        <AlertTitle>Success! Your changes have been saved</AlertTitle>
+                        <AlertDescription>This is an alert with icon, title and description.</AlertDescription>
+                    </Alert>
+                    <Alert>
+                        <LucideIcon Name="CircleAlert" />
+                        <AlertTitle>
+                            This is a very long alert title that demonstrates how the component
+                            handles extended text content and potentially wraps across multiple
+                            lines
+                        </AlertTitle>
+                    </Alert>
+                    <Alert>
+                        <LucideIcon Name="CircleAlert" />
+                        <AlertDescription>
+                            This is a very long alert description that demonstrates how the
+                            component handles extended text content and potentially wraps across
+                            multiple lines
+                        </AlertDescription>
+                    </Alert>
+                    <Alert>
+                        <LucideIcon Name="CircleAlert" />
+                        <AlertTitle>
+                            This is an extremely long alert title that spans multiple lines to
+                            demonstrate how the component handles very lengthy headings while
+                            maintaining readability and proper text wrapping behavior
+                        </AlertTitle>
+                        <AlertDescription>
+                            This is an equally long description that contains detailed
+                            information about the alert. It shows how the component can
+                            accommodate extensive content while preserving proper spacing,
+                            alignment, and readability across different screen sizes and
+                            viewport widths. This helps ensure the user experience remains
+                            consistent regardless of the content length.
+                        </AlertDescription>
+                    </Alert>
+                </div>
+            </div></div>
+
             <h3 class="docs-example-title">Destructive</h3>
-            <div class="docs-preview"><div class="docs-preview-body" style="flex-direction: column; align-items: stretch">
-                <Alert Variant="AlertVariant.Destructive">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                        <circle cx="12" cy="12" r="10" />
-                        <path d="M12 8v4M12 16h.01" />
-                    </svg>
-                    <AlertTitle>Error</AlertTitle>
-                    <AlertDescription>Your session has expired. Please log in again.</AlertDescription>
-                </Alert>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div class="mx-auto flex w-full max-w-md flex-col gap-4">
+                    <Alert Variant="AlertVariant.Destructive">
+                        <LucideIcon Name="CircleAlert" />
+                        <AlertTitle>Something went wrong!</AlertTitle>
+                        <AlertDescription>Your session has expired. Please log in again.</AlertDescription>
+                    </Alert>
+                    <Alert Variant="AlertVariant.Destructive">
+                        <LucideIcon Name="CircleAlert" />
+                        <AlertTitle>Unable to process your payment.</AlertTitle>
+                        <AlertDescription>
+                            <p>Please verify your <a href="#">billing information</a> and try again.</p>
+                            <ul class="list-inside list-disc">
+                                <li>Check your card details</li>
+                                <li>Ensure sufficient funds</li>
+                                <li>Verify billing address</li>
+                            </ul>
+                        </AlertDescription>
+                    </Alert>
+                </div>
             </div></div>
 
-            <h3 class="docs-example-title">Action</h3>
-            <div class="docs-preview"><div class="docs-preview-body" style="flex-direction: column; align-items: stretch">
-                <Alert>
-                    <AlertTitle>Heads up!</AlertTitle>
-                    <AlertDescription>You can add components to your app using the cli.</AlertDescription>
-                    <AlertAction>
-                        <Button Size="ButtonSize.Xs" Variant="ButtonVariant.Outline">Enable</Button>
-                    </AlertAction>
-                </Alert>
+            <h3 class="docs-example-title">With Actions</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div class="mx-auto flex w-full max-w-md flex-col gap-4">
+                    <Alert>
+                        <LucideIcon Name="CircleAlert" />
+                        <AlertTitle>The selected emails have been marked as spam.</AlertTitle>
+                        <AlertAction>
+                            <Button Size="ButtonSize.Xs">Undo</Button>
+                        </AlertAction>
+                    </Alert>
+                    <Alert>
+                        <LucideIcon Name="CircleAlert" />
+                        <AlertTitle>The selected emails have been marked as spam.</AlertTitle>
+                        <AlertDescription>
+                            This is a very long alert title that demonstrates how the component
+                            handles extended text content.
+                        </AlertDescription>
+                        <AlertAction>
+                            <Badge Variant="BadgeVariant.Secondary">Badge</Badge>
+                        </AlertAction>
+                    </Alert>
+                </div>
             </div></div>
 
-            <h3 class="docs-example-title">Custom Colors</h3>
-            <div class="docs-preview"><div class="docs-preview-body" style="flex-direction: column; align-items: stretch">
-                <Alert Class="border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
-                    <AlertTitle>Success</AlertTitle>
-                    <AlertDescription>Your changes have been saved.</AlertDescription>
-                </Alert>
-                <Alert Class="border-sky-500/40 bg-sky-500/10 text-sky-700 dark:text-sky-300">
-                    <AlertTitle>Note</AlertTitle>
-                    <AlertDescription>This action can be undone later.</AlertDescription>
-                </Alert>
+            <h3 class="docs-example-title">Inside Card</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <Card Class="mx-auto w-full max-w-md">
+                    <CardHeader>
+                        <CardTitle>Create project</CardTitle>
+                        <CardDescription>Fill in the form below to create a new project.</CardDescription>
+                    </CardHeader>
+                    <CardContent Class="flex flex-col gap-4">
+                        <Alert>
+                            <LucideIcon Name="CircleAlert" />
+                            <AlertTitle>You have reached the limit of 3 free projects.</AlertTitle>
+                            <AlertDescription>Upgrade to Pro to create unlimited projects.</AlertDescription>
+                        </Alert>
+                        <FieldGroup>
+                            <Field>
+                                <FieldLabel For="project-name">Name</FieldLabel>
+                                <Input id="project-name" Placeholder="My project" />
+                            </Field>
+                            <Field>
+                                <FieldLabel For="project-framework">Framework</FieldLabel>
+                                <Select>
+                                    <SelectTrigger id="project-framework">
+                                        <SelectValue Placeholder="Select a framework" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectGroup>
+                                            <SelectItem Value="next">Next.js</SelectItem>
+                                            <SelectItem Value="remix">Remix</SelectItem>
+                                            <SelectItem Value="astro">Astro</SelectItem>
+                                            <SelectItem Value="nuxt">Nuxt</SelectItem>
+                                        </SelectGroup>
+                                    </SelectContent>
+                                </Select>
+                            </Field>
+                        </FieldGroup>
+                        <Item Variant="ItemVariant.Outline">
+                            <ItemMedia Variant="ItemMediaVariant.Image" Class="border">
+                                <LucideIcon Name="Folder" />
+                            </ItemMedia>
+                            <ItemContent>
+                                <ItemTitle>Project Alpha</ItemTitle>
+                                <ItemDescription>Created 2 days ago</ItemDescription>
+                            </ItemContent>
+                        </Item>
+                    </CardContent>
+                    <CardFooter>
+                        <Button Class="w-full">Create project</Button>
+                    </CardFooter>
+                </Card>
             </div></div>
         </Examples>
     </DocPage>
@@ -262,60 +992,286 @@ else if (Slug == "avatar")
         <Examples>
             <h3 class="docs-example-title">Sizes</h3>
             <div class="docs-preview"><div class="docs-preview-body">
-                <Avatar Size="AvatarSize.Sm"><AvatarFallback>SM</AvatarFallback></Avatar>
-                <Avatar><AvatarFallback>DF</AvatarFallback></Avatar>
-                <Avatar Size="AvatarSize.Lg"><AvatarFallback>LG</AvatarFallback></Avatar>
+                <div class="flex w-full flex-col items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <Avatar Size="AvatarSize.Sm">
+                            <AvatarImage Src="https://github.com/shadcn.png" Alt="@@shadcn" />
+                            <AvatarFallback>CN</AvatarFallback>
+                        </Avatar>
+                        <Avatar>
+                            <AvatarImage Src="https://github.com/shadcn.png" Alt="@@shadcn" />
+                            <AvatarFallback>CN</AvatarFallback>
+                        </Avatar>
+                        <Avatar Size="AvatarSize.Lg">
+                            <AvatarImage Src="https://github.com/shadcn.png" Alt="@@shadcn" />
+                            <AvatarFallback>CN</AvatarFallback>
+                        </Avatar>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <Avatar Size="AvatarSize.Sm"><AvatarFallback>CN</AvatarFallback></Avatar>
+                        <Avatar><AvatarFallback>CN</AvatarFallback></Avatar>
+                        <Avatar Size="AvatarSize.Lg"><AvatarFallback>CN</AvatarFallback></Avatar>
+                    </div>
+                </div>
             </div></div>
 
-            <h3 class="docs-example-title">With badge</h3>
+            <h3 class="docs-example-title">Badge</h3>
             <div class="docs-preview"><div class="docs-preview-body">
-                <Avatar>
-                    <AvatarImage Src="https://github.com/shadcn.png" Alt="shadcn" />
-                    <AvatarFallback>CN</AvatarFallback>
-                    <AvatarBadge></AvatarBadge>
-                </Avatar>
+                <div class="flex w-full flex-col items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <Avatar Size="AvatarSize.Sm">
+                            <AvatarImage Src="https://github.com/jorgezreik.png" Alt="@@jorgezreik" />
+                            <AvatarFallback>JZ</AvatarFallback>
+                            <AvatarBadge></AvatarBadge>
+                        </Avatar>
+                        <Avatar>
+                            <AvatarImage Src="https://github.com/jorgezreik.png" Alt="@@jorgezreik" />
+                            <AvatarFallback>JZ</AvatarFallback>
+                            <AvatarBadge></AvatarBadge>
+                        </Avatar>
+                        <Avatar Size="AvatarSize.Lg">
+                            <AvatarImage Src="https://github.com/jorgezreik.png" Alt="@@jorgezreik" />
+                            <AvatarFallback>JZ</AvatarFallback>
+                            <AvatarBadge></AvatarBadge>
+                        </Avatar>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <Avatar Size="AvatarSize.Sm">
+                            <AvatarFallback>JZ</AvatarFallback>
+                            <AvatarBadge></AvatarBadge>
+                        </Avatar>
+                        <Avatar>
+                            <AvatarFallback>JZ</AvatarFallback>
+                            <AvatarBadge></AvatarBadge>
+                        </Avatar>
+                        <Avatar Size="AvatarSize.Lg">
+                            <AvatarFallback>JZ</AvatarFallback>
+                            <AvatarBadge></AvatarBadge>
+                        </Avatar>
+                    </div>
+                </div>
             </div></div>
 
             <h3 class="docs-example-title">Badge with Icon</h3>
             <div class="docs-preview"><div class="docs-preview-body">
-                <Avatar>
-                    <AvatarImage Src="https://github.com/shadcn.png" Alt="shadcn" />
-                    <AvatarFallback>CN</AvatarFallback>
-                    <AvatarBadge><CheckIcon /></AvatarBadge>
-                </Avatar>
+                <div class="flex w-full flex-col items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <Avatar Size="AvatarSize.Sm">
+                            <AvatarImage Src="https://github.com/pranathip.png" Alt="@@pranathip" />
+                            <AvatarFallback>PP</AvatarFallback>
+                            <AvatarBadge><LucideIcon Name="Plus" /></AvatarBadge>
+                        </Avatar>
+                        <Avatar>
+                            <AvatarImage Src="https://github.com/pranathip.png" Alt="@@pranathip" />
+                            <AvatarFallback>PP</AvatarFallback>
+                            <AvatarBadge><LucideIcon Name="Plus" /></AvatarBadge>
+                        </Avatar>
+                        <Avatar Size="AvatarSize.Lg">
+                            <AvatarImage Src="https://github.com/pranathip.png" Alt="@@pranathip" />
+                            <AvatarFallback>PP</AvatarFallback>
+                            <AvatarBadge><LucideIcon Name="Plus" /></AvatarBadge>
+                        </Avatar>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <Avatar Size="AvatarSize.Sm">
+                            <AvatarFallback>PP</AvatarFallback>
+                            <AvatarBadge><LucideIcon Name="Check" /></AvatarBadge>
+                        </Avatar>
+                        <Avatar>
+                            <AvatarFallback>PP</AvatarFallback>
+                            <AvatarBadge><LucideIcon Name="Check" /></AvatarBadge>
+                        </Avatar>
+                        <Avatar Size="AvatarSize.Lg">
+                            <AvatarFallback>PP</AvatarFallback>
+                            <AvatarBadge><LucideIcon Name="Check" /></AvatarBadge>
+                        </Avatar>
+                    </div>
+                </div>
             </div></div>
 
             <h3 class="docs-example-title">Group</h3>
             <div class="docs-preview"><div class="docs-preview-body">
-                <AvatarGroup>
-                    <Avatar><AvatarFallback>CN</AvatarFallback></Avatar>
-                    <Avatar><AvatarFallback>LR</AvatarFallback></Avatar>
-                    <Avatar><AvatarFallback>ER</AvatarFallback></Avatar>
-                    <AvatarGroupCount>+3</AvatarGroupCount>
-                </AvatarGroup>
+                <div class="flex w-full flex-col items-center gap-2">
+                    <AvatarGroup>
+                        <Avatar Size="AvatarSize.Sm">
+                            <AvatarImage Src="https://github.com/shadcn.png" Alt="@@shadcn" />
+                            <AvatarFallback>CN</AvatarFallback>
+                        </Avatar>
+                        <Avatar Size="AvatarSize.Sm">
+                            <AvatarImage Src="https://github.com/maxleiter.png" Alt="@@maxleiter" />
+                            <AvatarFallback>LR</AvatarFallback>
+                        </Avatar>
+                        <Avatar Size="AvatarSize.Sm">
+                            <AvatarImage Src="https://github.com/evilrabbit.png" Alt="@@evilrabbit" />
+                            <AvatarFallback>ER</AvatarFallback>
+                        </Avatar>
+                    </AvatarGroup>
+                    <AvatarGroup>
+                        <Avatar>
+                            <AvatarImage Src="https://github.com/shadcn.png" Alt="@@shadcn" />
+                            <AvatarFallback>CN</AvatarFallback>
+                        </Avatar>
+                        <Avatar>
+                            <AvatarImage Src="https://github.com/maxleiter.png" Alt="@@maxleiter" />
+                            <AvatarFallback>LR</AvatarFallback>
+                        </Avatar>
+                        <Avatar>
+                            <AvatarImage Src="https://github.com/evilrabbit.png" Alt="@@evilrabbit" />
+                            <AvatarFallback>ER</AvatarFallback>
+                        </Avatar>
+                    </AvatarGroup>
+                    <AvatarGroup>
+                        <Avatar Size="AvatarSize.Lg">
+                            <AvatarImage Src="https://github.com/shadcn.png" Alt="@@shadcn" />
+                            <AvatarFallback>CN</AvatarFallback>
+                        </Avatar>
+                        <Avatar Size="AvatarSize.Lg">
+                            <AvatarImage Src="https://github.com/maxleiter.png" Alt="@@maxleiter" />
+                            <AvatarFallback>LR</AvatarFallback>
+                        </Avatar>
+                        <Avatar Size="AvatarSize.Lg">
+                            <AvatarImage Src="https://github.com/evilrabbit.png" Alt="@@evilrabbit" />
+                            <AvatarFallback>ER</AvatarFallback>
+                        </Avatar>
+                    </AvatarGroup>
+                </div>
             </div></div>
 
-            <h3 class="docs-example-title">Dropdown</h3>
+            <h3 class="docs-example-title">Group with Count</h3>
             <div class="docs-preview"><div class="docs-preview-body">
-                <DropdownMenu>
-                    <DropdownMenuTrigger>
-                        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Icon" Class="rounded-full" aria-label="Open menu">
-                            <Avatar>
-                                <AvatarImage Src="https://github.com/shadcn.png" Alt="shadcn" />
-                                <AvatarFallback>CN</AvatarFallback>
-                            </Avatar>
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent Class="w-40">
-                        <DropdownMenuGroup>
-                            <DropdownMenuItem>Profile</DropdownMenuItem>
-                            <DropdownMenuItem>Billing</DropdownMenuItem>
-                            <DropdownMenuItem>Settings</DropdownMenuItem>
-                        </DropdownMenuGroup>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem Variant="DropdownMenuItemVariant.Destructive">Log out</DropdownMenuItem>
-                    </DropdownMenuContent>
-                </DropdownMenu>
+                <div class="flex w-full flex-col items-center gap-2">
+                    <AvatarGroup>
+                        <Avatar Size="AvatarSize.Sm">
+                            <AvatarImage Src="https://github.com/shadcn.png" Alt="@@shadcn" />
+                            <AvatarFallback>CN</AvatarFallback>
+                        </Avatar>
+                        <Avatar Size="AvatarSize.Sm">
+                            <AvatarImage Src="https://github.com/maxleiter.png" Alt="@@maxleiter" />
+                            <AvatarFallback>LR</AvatarFallback>
+                        </Avatar>
+                        <Avatar Size="AvatarSize.Sm">
+                            <AvatarImage Src="https://github.com/evilrabbit.png" Alt="@@evilrabbit" />
+                            <AvatarFallback>ER</AvatarFallback>
+                        </Avatar>
+                        <AvatarGroupCount>+3</AvatarGroupCount>
+                    </AvatarGroup>
+                    <AvatarGroup>
+                        <Avatar>
+                            <AvatarImage Src="https://github.com/shadcn.png" Alt="@@shadcn" />
+                            <AvatarFallback>CN</AvatarFallback>
+                        </Avatar>
+                        <Avatar>
+                            <AvatarImage Src="https://github.com/maxleiter.png" Alt="@@maxleiter" />
+                            <AvatarFallback>LR</AvatarFallback>
+                        </Avatar>
+                        <Avatar>
+                            <AvatarImage Src="https://github.com/evilrabbit.png" Alt="@@evilrabbit" />
+                            <AvatarFallback>ER</AvatarFallback>
+                        </Avatar>
+                        <AvatarGroupCount>+3</AvatarGroupCount>
+                    </AvatarGroup>
+                    <AvatarGroup>
+                        <Avatar Size="AvatarSize.Lg">
+                            <AvatarImage Src="https://github.com/shadcn.png" Alt="@@shadcn" />
+                            <AvatarFallback>CN</AvatarFallback>
+                        </Avatar>
+                        <Avatar Size="AvatarSize.Lg">
+                            <AvatarImage Src="https://github.com/maxleiter.png" Alt="@@maxleiter" />
+                            <AvatarFallback>LR</AvatarFallback>
+                        </Avatar>
+                        <Avatar Size="AvatarSize.Lg">
+                            <AvatarImage Src="https://github.com/evilrabbit.png" Alt="@@evilrabbit" />
+                            <AvatarFallback>ER</AvatarFallback>
+                        </Avatar>
+                        <AvatarGroupCount>+3</AvatarGroupCount>
+                    </AvatarGroup>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">Group with Icon Count</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div class="flex w-full flex-col items-center gap-2">
+                    <AvatarGroup>
+                        <Avatar Size="AvatarSize.Sm">
+                            <AvatarImage Src="https://github.com/shadcn.png" Alt="@@shadcn" />
+                            <AvatarFallback>CN</AvatarFallback>
+                        </Avatar>
+                        <Avatar Size="AvatarSize.Sm">
+                            <AvatarImage Src="https://github.com/maxleiter.png" Alt="@@maxleiter" />
+                            <AvatarFallback>LR</AvatarFallback>
+                        </Avatar>
+                        <Avatar Size="AvatarSize.Sm">
+                            <AvatarImage Src="https://github.com/evilrabbit.png" Alt="@@evilrabbit" />
+                            <AvatarFallback>ER</AvatarFallback>
+                        </Avatar>
+                        <AvatarGroupCount><LucideIcon Name="Plus" /></AvatarGroupCount>
+                    </AvatarGroup>
+                    <AvatarGroup>
+                        <Avatar>
+                            <AvatarImage Src="https://github.com/shadcn.png" Alt="@@shadcn" />
+                            <AvatarFallback>CN</AvatarFallback>
+                        </Avatar>
+                        <Avatar>
+                            <AvatarImage Src="https://github.com/maxleiter.png" Alt="@@maxleiter" />
+                            <AvatarFallback>LR</AvatarFallback>
+                        </Avatar>
+                        <Avatar>
+                            <AvatarImage Src="https://github.com/evilrabbit.png" Alt="@@evilrabbit" />
+                            <AvatarFallback>ER</AvatarFallback>
+                        </Avatar>
+                        <AvatarGroupCount><LucideIcon Name="Plus" /></AvatarGroupCount>
+                    </AvatarGroup>
+                    <AvatarGroup>
+                        <Avatar Size="AvatarSize.Lg">
+                            <AvatarImage Src="https://github.com/shadcn.png" Alt="@@shadcn" Class="grayscale" />
+                            <AvatarFallback>CN</AvatarFallback>
+                        </Avatar>
+                        <Avatar Size="AvatarSize.Lg">
+                            <AvatarImage Src="https://github.com/maxleiter.png" Alt="@@maxleiter" Class="grayscale" />
+                            <AvatarFallback>LR</AvatarFallback>
+                        </Avatar>
+                        <Avatar Size="AvatarSize.Lg">
+                            <AvatarImage Src="https://github.com/evilrabbit.png" Alt="@@evilrabbit" Class="grayscale" />
+                            <AvatarFallback>ER</AvatarFallback>
+                        </Avatar>
+                        <AvatarGroupCount><LucideIcon Name="Plus" /></AvatarGroupCount>
+                    </AvatarGroup>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">In Empty</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div class="w-full max-w-md">
+                    <Empty Class="w-full flex-none border">
+                        <EmptyHeader>
+                            <EmptyMedia>
+                                <AvatarGroup>
+                                    <Avatar Size="AvatarSize.Lg">
+                                        <AvatarImage Src="https://github.com/shadcn.png" Alt="@@shadcn" Class="grayscale" />
+                                        <AvatarFallback>CN</AvatarFallback>
+                                    </Avatar>
+                                    <Avatar Size="AvatarSize.Lg">
+                                        <AvatarImage Src="https://github.com/maxleiter.png" Alt="@@maxleiter" Class="grayscale" />
+                                        <AvatarFallback>LR</AvatarFallback>
+                                    </Avatar>
+                                    <Avatar Size="AvatarSize.Lg">
+                                        <AvatarImage Src="https://github.com/evilrabbit.png" Alt="@@evilrabbit" Class="grayscale" />
+                                        <AvatarFallback>ER</AvatarFallback>
+                                    </Avatar>
+                                    <AvatarGroupCount><LucideIcon Name="Plus" /></AvatarGroupCount>
+                                </AvatarGroup>
+                            </EmptyMedia>
+                            <EmptyTitle>No Team Members</EmptyTitle>
+                            <EmptyDescription>Invite your team to collaborate on this project.</EmptyDescription>
+                        </EmptyHeader>
+                        <EmptyContent>
+                            <Button>
+                                <LucideIcon Name="Plus" />
+                                Invite Members
+                            </Button>
+                        </EmptyContent>
+                    </Empty>
+                </div>
             </div></div>
         </Examples>
     </DocPage>
@@ -341,39 +1297,69 @@ else if (Slug == "separator")
             </div>
         </Preview>
         <Examples>
-            <h3 class="docs-example-title">Vertical</h3>
+            <h3 class="docs-example-title">Horizontal</h3>
             <div class="docs-preview"><div class="docs-preview-body">
-                <div class="demo-row">
-                    <span class="demo-item-title">Blog</span>
-                    <Separator Orientation="ShadcnOrientation.Vertical" Class="h-5" />
-                    <span class="demo-item-title">Docs</span>
-                    <Separator Orientation="ShadcnOrientation.Vertical" Class="h-5" />
-                    <span class="demo-item-title">Source</span>
+                <div class="flex w-full max-w-md flex-col gap-4 text-sm">
+                    <div class="flex flex-col gap-1">
+                        <div class="leading-none font-medium">shadcn/ui</div>
+                        <div class="text-muted-foreground">The Foundation for your Design System</div>
+                    </div>
+                    <Separator />
+                    <div>
+                        A set of beautifully designed components that you can customize,
+                        extend, and build on.
+                    </div>
                 </div>
             </div></div>
 
-            <h3 class="docs-example-title">Menu</h3>
+            <h3 class="docs-example-title">Vertical</h3>
             <div class="docs-preview"><div class="docs-preview-body">
-                <DropdownMenu>
-                    <DropdownMenuTrigger><Button Variant="ButtonVariant.Outline">Open menu</Button></DropdownMenuTrigger>
-                    <DropdownMenuContent Class="w-56">
-                        <DropdownMenuItem>Profile</DropdownMenuItem>
-                        <DropdownMenuItem>Billing</DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem>Team</DropdownMenuItem>
-                        <DropdownMenuItem>Subscription</DropdownMenuItem>
-                    </DropdownMenuContent>
-                </DropdownMenu>
+                <div class="flex h-5 items-center gap-4 text-sm">
+                    <div>Blog</div>
+                    <Separator Orientation="ShadcnOrientation.Vertical" />
+                    <div>Docs</div>
+                    <Separator Orientation="ShadcnOrientation.Vertical" />
+                    <div>Source</div>
+                </div>
             </div></div>
 
-            <h3 class="docs-example-title">List</h3>
+            <h3 class="docs-example-title">Vertical Menu</h3>
             <div class="docs-preview"><div class="docs-preview-body">
-                <div class="demo-stack" style="width: 100%; max-width: 420px">
-                    <div class="demo-row"><span>Item 1</span></div>
+                <div class="flex w-full max-w-md items-center gap-2 text-sm md:gap-4">
+                    <div class="flex flex-col gap-1">
+                        <span class="font-medium">Settings</span>
+                        <span class="text-xs text-muted-foreground">Manage preferences</span>
+                    </div>
+                    <Separator Orientation="ShadcnOrientation.Vertical" />
+                    <div class="flex flex-col gap-1">
+                        <span class="font-medium">Account</span>
+                        <span class="text-xs text-muted-foreground">Profile &amp; security</span>
+                    </div>
+                    <Separator Orientation="ShadcnOrientation.Vertical" />
+                    <div class="flex flex-col gap-1">
+                        <span class="font-medium">Help</span>
+                        <span class="text-xs text-muted-foreground">Support &amp; docs</span>
+                    </div>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">In List</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div class="flex w-full max-w-md flex-col gap-2 text-sm">
+                    <dl class="flex items-center justify-between">
+                        <dt>Item 1</dt>
+                        <dd class="text-muted-foreground">Value 1</dd>
+                    </dl>
                     <Separator />
-                    <div class="demo-row"><span>Item 2</span></div>
+                    <dl class="flex items-center justify-between">
+                        <dt>Item 2</dt>
+                        <dd class="text-muted-foreground">Value 2</dd>
+                    </dl>
                     <Separator />
-                    <div class="demo-row"><span>Item 3</span></div>
+                    <dl class="flex items-center justify-between">
+                        <dt>Item 3</dt>
+                        <dd class="text-muted-foreground">Value 3</dd>
+                    </dl>
                 </div>
             </div></div>
         </Examples>
@@ -393,44 +1379,74 @@ else if (Slug == "skeleton")
             </div>
         </Preview>
         <Examples>
+            <h3 class="docs-example-title">Avatar</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div class="flex w-full max-w-sm items-center gap-4">
+                    <Skeleton Class="size-10 shrink-0 rounded-full" />
+                    <div class="grid gap-2">
+                        <Skeleton Class="h-4 w-[150px]" />
+                        <Skeleton Class="h-4 w-[100px]" />
+                    </div>
+                </div>
+            </div></div>
+
             <h3 class="docs-example-title">Card</h3>
             <div class="docs-preview"><div class="docs-preview-body">
-                <Card Class="w-full max-w-xs">
-                    <CardHeader>
-                        <Skeleton Class="h-4 w-2/3" />
-                        <Skeleton Class="h-4 w-1/2" />
-                    </CardHeader>
-                    <CardContent>
-                        <Skeleton Class="aspect-video w-full" />
-                    </CardContent>
-                </Card>
+                <div class="w-full max-w-xs">
+                    <Card Class="w-full">
+                        <CardHeader>
+                            <Skeleton Class="h-4 w-2/3" />
+                            <Skeleton Class="h-4 w-1/2" />
+                        </CardHeader>
+                        <CardContent>
+                            <Skeleton Class="aspect-square w-full" />
+                        </CardContent>
+                    </Card>
+                </div>
             </div></div>
 
             <h3 class="docs-example-title">Text</h3>
             <div class="docs-preview"><div class="docs-preview-body">
-                <div class="demo-stack" style="width: 100%; max-width: 320px; gap: 8px">
+                <div class="flex w-full max-w-sm flex-col gap-2">
                     <Skeleton Class="h-4 w-full" />
-                    <Skeleton Class="h-4 w-[90%]" />
-                    <Skeleton Class="h-4 w-[80%]" />
+                    <Skeleton Class="h-4 w-full" />
+                    <Skeleton Class="h-4 w-3/4" />
                 </div>
             </div></div>
 
             <h3 class="docs-example-title">Form</h3>
             <div class="docs-preview"><div class="docs-preview-body">
-                <div class="demo-form" style="width: 100%; max-width: 320px">
-                    <Skeleton Class="h-4 w-20" />
-                    <Skeleton Class="h-9 w-full" />
-                    <Skeleton Class="h-9 w-full" />
+                <div class="flex w-full max-w-sm flex-col gap-7">
+                    <div class="flex flex-col gap-3">
+                        <Skeleton Class="h-4 w-20" />
+                        <Skeleton Class="h-10 w-full" />
+                    </div>
+                    <div class="flex flex-col gap-3">
+                        <Skeleton Class="h-4 w-24" />
+                        <Skeleton Class="h-10 w-full" />
+                    </div>
                     <Skeleton Class="h-9 w-24" />
                 </div>
             </div></div>
 
             <h3 class="docs-example-title">Table</h3>
             <div class="docs-preview"><div class="docs-preview-body">
-                <div class="demo-stack" style="width: 100%; max-width: 420px; gap: 8px">
-                    <div class="demo-row"><Skeleton Class="h-4 w-1/3" /><Skeleton Class="h-4 w-1/4" /><Skeleton Class="h-4 w-1/4" /></div>
-                    <div class="demo-row"><Skeleton Class="h-4 w-1/3" /><Skeleton Class="h-4 w-1/4" /><Skeleton Class="h-4 w-1/4" /></div>
-                    <div class="demo-row"><Skeleton Class="h-4 w-1/3" /><Skeleton Class="h-4 w-1/4" /><Skeleton Class="h-4 w-1/4" /></div>
+                <div class="flex w-full max-w-sm flex-col gap-2">
+                    <div class="flex gap-4">
+                        <Skeleton Class="h-4 flex-1" />
+                        <Skeleton Class="h-4 w-24" />
+                        <Skeleton Class="h-4 w-20" />
+                    </div>
+                    <div class="flex gap-4">
+                        <Skeleton Class="h-4 flex-1" />
+                        <Skeleton Class="h-4 w-24" />
+                        <Skeleton Class="h-4 w-20" />
+                    </div>
+                    <div class="flex gap-4">
+                        <Skeleton Class="h-4 flex-1" />
+                        <Skeleton Class="h-4 w-24" />
+                        <Skeleton Class="h-4 w-20" />
+                    </div>
                 </div>
             </div></div>
         </Examples>
@@ -444,26 +1460,100 @@ else if (Slug == "progress")
             <Progress Value="33" Class="w-[60%]" />
         </Preview>
         <Examples>
-            <h3 class="docs-example-title">With label</h3>
-            <div class="docs-preview"><div class="docs-preview-body" style="flex-direction: column; align-items: stretch">
-                <div class="demo-row" style="justify-content: space-between">
-                    <span class="demo-item-title">Uploading</span>
-                    <span class="demo-item-text">66%</span>
+            <h3 class="docs-example-title">Progress Bar</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div class="flex w-full max-w-md flex-col gap-4">
+                    <Progress Value="0" />
+                    <Progress Value="25" Class="w-full" />
+                    <Progress Value="50" />
+                    <Progress Value="75" />
+                    <Progress Value="100" />
                 </div>
-                <Progress Value="66" />
+            </div></div>
+
+            <h3 class="docs-example-title">With Label</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div class="w-full max-w-md">
+                    <Field>
+                        <FieldLabel For="progress-upload">
+                            <span>Upload progress</span>
+                            <span class="ml-auto">66%</span>
+                        </FieldLabel>
+                        <Progress Value="66" Class="w-full" id="progress-upload" />
+                    </Field>
+                </div>
             </div></div>
 
             <h3 class="docs-example-title">Controlled</h3>
-            <div class="docs-preview"><div class="docs-preview-body" style="flex-direction: column; align-items: stretch">
-                <div class="demo-row" style="justify-content: space-between">
-                    <span class="demo-item-title">Progress</span>
-                    <span class="demo-item-text">@progressValue%</span>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div class="flex w-full max-w-md flex-col gap-4">
+                    <Progress Value="@_progressValue" Class="w-full" />
+                    <Slider Value="@_progressValue" ValueChanged="@(value => _progressValue = value)"
+                            Min="0" Max="100" Step="1" AriaLabel="Progress" />
                 </div>
-                <Progress Value="@progressValue" />
-                <div class="demo-row">
-                    <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" OnClick="() => progressValue = 25">25</Button>
-                    <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" OnClick="() => progressValue = 50">50</Button>
-                    <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" OnClick="() => progressValue = 75">75</Button>
+            </div></div>
+
+            <h3 class="docs-example-title">File Upload List</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div class="w-full max-w-md">
+                    <ItemGroup>
+                        <Item Size="ItemSize.Xs" Class="px-0">
+                            <ItemMedia Variant="ItemMediaVariant.Icon">
+                                <LucideIcon Name="File" Class="size-5" />
+                            </ItemMedia>
+                            <ItemContent Class="inline-block truncate">
+                                <ItemTitle Class="inline">document.pdf</ItemTitle>
+                            </ItemContent>
+                            <ItemContent>
+                                <Progress Value="45" Class="w-32" />
+                            </ItemContent>
+                            <ItemActions Class="w-16 justify-end">
+                                <span class="text-sm text-muted-foreground">2m 30s</span>
+                            </ItemActions>
+                        </Item>
+                        <Item Size="ItemSize.Xs" Class="px-0">
+                            <ItemMedia Variant="ItemMediaVariant.Icon">
+                                <LucideIcon Name="File" Class="size-5" />
+                            </ItemMedia>
+                            <ItemContent Class="inline-block truncate">
+                                <ItemTitle Class="inline">presentation.pptx</ItemTitle>
+                            </ItemContent>
+                            <ItemContent>
+                                <Progress Value="78" Class="w-32" />
+                            </ItemContent>
+                            <ItemActions Class="w-16 justify-end">
+                                <span class="text-sm text-muted-foreground">45s</span>
+                            </ItemActions>
+                        </Item>
+                        <Item Size="ItemSize.Xs" Class="px-0">
+                            <ItemMedia Variant="ItemMediaVariant.Icon">
+                                <LucideIcon Name="File" Class="size-5" />
+                            </ItemMedia>
+                            <ItemContent Class="inline-block truncate">
+                                <ItemTitle Class="inline">spreadsheet.xlsx</ItemTitle>
+                            </ItemContent>
+                            <ItemContent>
+                                <Progress Value="12" Class="w-32" />
+                            </ItemContent>
+                            <ItemActions Class="w-16 justify-end">
+                                <span class="text-sm text-muted-foreground">5m 12s</span>
+                            </ItemActions>
+                        </Item>
+                        <Item Size="ItemSize.Xs" Class="px-0">
+                            <ItemMedia Variant="ItemMediaVariant.Icon">
+                                <LucideIcon Name="File" Class="size-5" />
+                            </ItemMedia>
+                            <ItemContent Class="inline-block truncate">
+                                <ItemTitle Class="inline">image.jpg</ItemTitle>
+                            </ItemContent>
+                            <ItemContent>
+                                <Progress Value="100" Class="w-32" />
+                            </ItemContent>
+                            <ItemActions Class="w-16 justify-end">
+                                <span class="text-sm text-muted-foreground">Complete</span>
+                            </ItemActions>
+                        </Item>
+                    </ItemGroup>
                 </div>
             </div></div>
         </Examples>
@@ -477,24 +1567,95 @@ else if (Slug == "spinner")
             <Spinner />
         </Preview>
         <Examples>
-            <h3 class="docs-example-title">Size</h3>
+            <h3 class="docs-example-title">Basic</h3>
             <div class="docs-preview"><div class="docs-preview-body">
-                <Spinner Class="size-3" />
-                <Spinner Class="size-4" />
-                <Spinner Class="size-6" />
-                <Spinner Class="size-8" />
+                <div class="flex items-center gap-6">
+                    <Spinner />
+                    <Spinner Class="size-6" />
+                </div>
             </div></div>
 
-            <h3 class="docs-example-title">Button</h3>
+            <h3 class="docs-example-title">In Buttons</h3>
             <div class="docs-preview"><div class="docs-preview-body">
-                <Button Disabled="true"><Spinner /> Loading</Button>
-                <Button Variant="ButtonVariant.Outline" Disabled="true"><Spinner /> Please wait</Button>
+                <div class="flex flex-wrap items-center gap-4">
+                    <Button>
+                        <Spinner data-icon="inline-start" /> Submit
+                    </Button>
+                    <Button Disabled="true">
+                        <Spinner data-icon="inline-start" /> Disabled
+                    </Button>
+                    <Button Variant="ButtonVariant.Outline" Disabled="true">
+                        <Spinner data-icon="inline-start" /> Outline
+                    </Button>
+                    <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Icon" Disabled="true">
+                        <Spinner data-icon="inline-start" />
+                        <span class="sr-only">Loading...</span>
+                    </Button>
+                </div>
             </div></div>
 
-            <h3 class="docs-example-title">Badge</h3>
+            <h3 class="docs-example-title">In Badges</h3>
             <div class="docs-preview"><div class="docs-preview-body">
-                <Badge Variant="BadgeVariant.Secondary"><Spinner Class="size-3" /> Syncing</Badge>
-                <Badge Variant="BadgeVariant.Outline"><Spinner Class="size-3" /> Generating</Badge>
+                <div class="flex flex-wrap items-center justify-center gap-4">
+                    <Badge>
+                        <Spinner data-icon="inline-start" />
+                        Badge
+                    </Badge>
+                    <Badge Variant="BadgeVariant.Secondary">
+                        <Spinner data-icon="inline-start" />
+                        Badge
+                    </Badge>
+                    <Badge Variant="BadgeVariant.Destructive">
+                        <Spinner data-icon="inline-start" />
+                        Badge
+                    </Badge>
+                    <Badge Variant="BadgeVariant.Outline">
+                        <Spinner data-icon="inline-start" />
+                        Badge
+                    </Badge>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">In Input Group</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div class="w-full max-w-sm">
+                    <Field>
+                        <FieldLabel For="input-group-spinner">Input Group</FieldLabel>
+                        <InputGroup>
+                            <InputGroupInput id="input-group-spinner" />
+                            <InputGroupAddon>
+                                <Spinner />
+                            </InputGroupAddon>
+                        </InputGroup>
+                    </Field>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">In Empty State</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div class="w-full max-w-md">
+                    <Empty Class="min-h-[300px]">
+                        <EmptyHeader>
+                            <EmptyMedia Variant="EmptyMediaVariant.Icon">
+                                <Spinner />
+                            </EmptyMedia>
+                            <EmptyTitle>No projects yet</EmptyTitle>
+                            <EmptyDescription>
+                                You haven't created any projects yet. Get started by creating
+                                your first project.
+                            </EmptyDescription>
+                        </EmptyHeader>
+                        <EmptyContent>
+                            <div class="flex gap-2">
+                                <a href="#" class="@(ButtonVariants.Get())">Create project</a>
+                                <Button Variant="ButtonVariant.Outline">Import project</Button>
+                            </div>
+                            <a href="#" class="@(ButtonVariants.Get(ButtonVariant.Link)) text-muted-foreground">
+                                Learn more <LucideIcon Name="ArrowRight" />
+                            </a>
+                        </EmptyContent>
+                    </Empty>
+                </div>
             </div></div>
         </Examples>
     </DocPage>
@@ -510,38 +1671,100 @@ else if (Slug == "kbd")
             </KbdGroup>
         </Preview>
         <Examples>
-            <h3 class="docs-example-title">In a tooltip</h3>
+            <h3 class="docs-example-title">Basic</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div class="flex items-center gap-2">
+                    <Kbd>Ctrl</Kbd>
+                    <Kbd>⌘K</Kbd>
+                    <Kbd>Ctrl + B</Kbd>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">Modifier Keys</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div class="flex items-center gap-2">
+                    <Kbd>⌘</Kbd>
+                    <Kbd>C</Kbd>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">KbdGroup</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <KbdGroup>
+                    <Kbd>Ctrl</Kbd>
+                    <Kbd>Shift</Kbd>
+                    <Kbd>P</Kbd>
+                </KbdGroup>
+            </div></div>
+
+            <h3 class="docs-example-title">Arrow Keys</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div class="flex items-center gap-2">
+                    <Kbd>↑</Kbd>
+                    <Kbd>↓</Kbd>
+                    <Kbd>←</Kbd>
+                    <Kbd>→</Kbd>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">With Icons</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <KbdGroup>
+                    <Kbd><LucideIcon Name="CircleDashed" /></Kbd>
+                    <Kbd><LucideIcon Name="ArrowLeft" /></Kbd>
+                    <Kbd><LucideIcon Name="ArrowRight" /></Kbd>
+                </KbdGroup>
+            </div></div>
+
+            <h3 class="docs-example-title">With Icons and Text</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <KbdGroup>
+                    <Kbd>
+                        <LucideIcon Name="ArrowLeft" />
+                        Left
+                    </Kbd>
+                    <Kbd>
+                        <LucideIcon Name="CircleDashed" />
+                        Voice Enabled
+                    </Kbd>
+                </KbdGroup>
+            </div></div>
+
+            <h3 class="docs-example-title">InputGroup</h3>
+            <div class="docs-preview"><div class="docs-preview-body">
+                <div class="w-full max-w-sm">
+                    <InputGroup>
+                        <InputGroupInput />
+                        <InputGroupAddon>
+                            <Kbd>Space</Kbd>
+                        </InputGroupAddon>
+                    </InputGroup>
+                </div>
+            </div></div>
+
+            <h3 class="docs-example-title">Tooltip</h3>
             <div class="docs-preview"><div class="docs-preview-body">
                 <TooltipProvider>
                     <Tooltip>
                         <TooltipTrigger>
-                            <Button Variant="ButtonVariant.Outline">Save</Button>
+                            <Button Size="ButtonSize.IconSm" Variant="ButtonVariant.Outline">
+                                <LucideIcon Name="Save" />
+                            </Button>
                         </TooltipTrigger>
-                        <TooltipContent>
-                            Save changes <Kbd>Ctrl</Kbd> <Kbd>S</Kbd>
+                        <TooltipContent Class="pr-1.5">
+                            <div class="flex items-center gap-2">
+                                Save Changes <Kbd>S</Kbd>
+                            </div>
                         </TooltipContent>
                     </Tooltip>
                 </TooltipProvider>
             </div></div>
 
-            <h3 class="docs-example-title">Button</h3>
+            <h3 class="docs-example-title">With samp</h3>
             <div class="docs-preview"><div class="docs-preview-body">
-                <Button Variant="ButtonVariant.Outline">
-                    Accept
-                    <KbdGroup><Kbd>Ctrl</Kbd><Kbd>Enter</Kbd></KbdGroup>
-                </Button>
-            </div></div>
-
-            <h3 class="docs-example-title">Input Group</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
-                <div style="width: 100%; max-width: 420px">
-                    <InputGroup>
-                        <InputGroupInput Placeholder="Search..." />
-                        <InputGroupAddon Align="InputGroupAlign.InlineEnd">
-                            <KbdGroup><Kbd>Ctrl</Kbd><Kbd>K</Kbd></KbdGroup>
-                        </InputGroupAddon>
-                    </InputGroup>
-                </div>
+                <Kbd>
+                    <samp>File</samp>
+                </Kbd>
             </div></div>
         </Examples>
     </DocPage>
@@ -550,13 +1773,31 @@ else if (Slug == "kbd")
 @code {
     [Parameter] public string? Slug { get; set; }
 
-    private int progressValue = 50;
+    private string _cardSpacing = "4";
+
+    private double _progressValue = 50;
+
+    private string CardSpacingClass => _cardSpacing switch
+    {
+        "5" => "[--card-spacing:--spacing(5)]",
+        "6" => "[--card-spacing:--spacing(6)]",
+        "8" => "[--card-spacing:--spacing(8)]",
+        _ => "[--card-spacing:--spacing(4)]",
+    };
+
+    private void OnCardSpacingChanged(string? value)
+    {
+        if (value is not null)
+        {
+            _cardSpacing = value;
+        }
+    }
 
     private const string ButtonCode = """
 <Button>Button</Button>
 <Button Variant="ButtonVariant.Outline">Outline</Button>
 <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm">Small</Button>
-<Button Size="ButtonSize.Icon" aria-label="Open"><SearchIcon /></Button>
+<Button Size="ButtonSize.Icon"><SearchIcon /></Button>
 """;
 
     private const string ButtonUsage = """

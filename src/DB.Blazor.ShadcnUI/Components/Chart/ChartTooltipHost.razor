@@ -1,0 +1,32 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@if (Owner.ActivePayload is { } payload)
+{
+    <div data-slot="chart-tooltip" class="pointer-events-none absolute top-2 z-10" style="@Css">
+        @if (Owner.TooltipSlot is { Content: { } content })
+        {
+            @(content(payload))
+        }
+        else
+        {
+            var tooltip = Owner.TooltipSlot;
+            <ChartTooltipContent Active="true" Payload="@payload" Label="@payload.Label"
+                                 Indicator="@(tooltip?.Indicator ?? ChartTooltipIndicator.Dot)"
+                                 HideLabel="@(tooltip?.HideLabel ?? false)"
+                                 HideIndicator="@(tooltip?.HideIndicator ?? false)"
+                                 LabelFormatter="@(tooltip?.LabelFormatter)"
+                                 NameKey="@(tooltip?.NameKey)" />
+        }
+    </div>
+}
+
+@code {
+    /// <summary>The chart that owns this tooltip (engine plumbing, not a consumer parameter).</summary>
+    [Parameter]
+    public Chart Owner { get; set; } = default!;
+
+    private string Css =>
+        $"--chart-tooltip-left: {ChartGeometry.Number(Owner.ActiveTooltipPercent)}%; " +
+        $"left: {ChartGeometry.Number(Owner.ActiveTooltipPercent)}%; " +
+        "transform: translate(-50%, 0)";
+}

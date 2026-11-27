@@ -1,0 +1,25 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+
+<Button DataSlot="sidebar-trigger" data-sidebar="trigger" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+        Class="@Cn.Merge("cn-sidebar-trigger", Class)" OnClick="HandleClickAsync" @attributes="AdditionalAttributes">
+    <PanelLeftIcon Class="cn-rtl-flip" />
+    <span class="sr-only">Toggle Sidebar</span>
+</Button>
+
+@code {
+    [CascadingParameter] private SidebarProvider? Root { get; set; }
+
+    /// <summary>Runs before the sidebar is toggled.</summary>
+    [Parameter] public EventCallback<Microsoft.AspNetCore.Components.Web.MouseEventArgs> OnClick { get; set; }
+
+    private async Task HandleClickAsync(Microsoft.AspNetCore.Components.Web.MouseEventArgs args)
+    {
+        await OnClick.InvokeAsync(args);
+        if (Root is not null)
+        {
+            await Root.ToggleSidebarAsync();
+        }
+    }
+}

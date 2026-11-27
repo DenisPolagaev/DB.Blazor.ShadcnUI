@@ -8,14 +8,14 @@
         <div data-slot="sheet-overlay" data-state="@(Root.IsOpen ? "open" : "closed")"
              class="cn-sheet-overlay fixed inset-0 z-50 duration-100 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0"
              @onclick="CloseAsync"></div>
-        <div @ref="_panel" role="dialog" aria-modal="true" tabindex="-1" data-slot="sheet-content"
+        <div @ref="_panel" role="dialog" aria-modal="true" tabindex="-1" data-slot="@DataSlot"
              data-state="@(Root.IsOpen ? "open" : "closed")" data-side="@Side.ToDataValue()" id="@Root.ContentId"
              aria-labelledby="@Root.TitleId" aria-describedby="@Root.DescriptionId"
              class="@Classes" style="@Style" @attributes="AdditionalAttributes">
             @ChildContent
             @if (ShowCloseButton)
             {
-                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" data-slot="sheet-close" Class="cn-sheet-close" OnClick="CloseAsync">
+                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" DataSlot="sheet-close" Class="cn-sheet-close" OnClick="CloseAsync">
                     <XIcon />
                     <span class="sr-only">Close</span>
                 </Button>
@@ -27,6 +27,9 @@
 @code {
     /// <summary>The edge the sheet slides in from; <c>right</c> by default.</summary>
     [Parameter] public SheetSide Side { get; set; } = SheetSide.Right;
+
+    /// <summary>The rendered <c>data-slot</c>, <c>sheet-content</c> by default (the sidebar sets <c>sidebar</c>).</summary>
+    [Parameter] public string DataSlot { get; set; } = "sheet-content";
 
     /// <summary>Renders the built-in close button.</summary>
     [Parameter] public bool ShowCloseButton { get; set; } = true;

@@ -40,4 +40,16 @@ public partial class Avatar : ShadcnComponent
             StateHasChanged();
         }
     }
+
+    /// <summary>Called when the image source changes and the fallback must show again.</summary>
+    public void NotifyImageReset()
+    {
+        if (!ImageLoaded)
+        {
+            return;
+        }
+
+        ImageLoaded = false;
+        StateHasChanged();
+    }
 }

@@ -1,10 +1,13 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @inherits ShadcnComponent
 
-<Button Type="@Type" Variant="@Variant" data-size="@InputGroupVariants.ButtonSizeValue(Size)" Class="@Classes"
+<Button Type="@Type" Variant="@Variant" DataSlot="@DataSlot" data-size="@InputGroupVariants.ButtonSizeValue(Size)" Class="@Classes"
         OnClick="OnClick" @attributes="AdditionalAttributes">@ChildContent</Button>
 
 @code {
+    /// <summary>The rendered <c>data-slot</c>, <c>button</c> by default.</summary>
+    [Parameter] public string DataSlot { get; set; } = "button";
+
     /// <summary>Button variant, <c>ghost</c> by default like shadcn.</summary>
     [Parameter] public ButtonVariant Variant { get; set; } = ButtonVariant.Ghost;
 

@@ -27,7 +27,7 @@
 
     private async Task HandleClickAsync()
     {
-        if (Disabled || Group is null)
+        if (Disabled || (Group?.Disabled ?? false) || Group is null)
         {
             return;
         }

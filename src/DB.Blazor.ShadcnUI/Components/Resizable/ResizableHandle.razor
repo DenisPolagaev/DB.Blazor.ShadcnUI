@@ -1,0 +1,20 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@implements IDisposable
+@inherits ShadcnComponent
+
+<div data-slot="resizable-handle" role="separator" aria-orientation="@OrientationValue"
+     aria-valuenow="@ValueNow" aria-valuemin="@ValueMin" aria-valuemax="@ValueMax"
+     aria-disabled="@(Disabled ? "true" : null)" tabindex="@(Disabled ? "-1" : "0")"
+     class="@Classes" style="@Style" @onkeydown="HandleKeyDownAsync" @ondblclick="HandleDoubleClickAsync"
+     @attributes="AdditionalAttributes">
+    @if (WithHandle)
+    {
+        <div class="cn-resizable-handle-icon z-10 flex shrink-0"></div>
+    }
+    @ChildContent
+</div>
+
+@code {
+    private string? Classes => MergeClass("cn-resizable-handle relative flex w-px items-center justify-center bg-border ring-offset-background after:absolute after:inset-y-0 after:left-1/2 after:w-1 after:-translate-x-1/2 focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-hidden aria-[orientation=horizontal]:h-px aria-[orientation=horizontal]:w-full aria-[orientation=horizontal]:after:left-0 aria-[orientation=horizontal]:after:h-1 aria-[orientation=horizontal]:after:w-full aria-[orientation=horizontal]:after:translate-x-0 aria-[orientation=horizontal]:after:-translate-y-1/2 [&[aria-orientation=horizontal]>div]:rotate-90");
+}

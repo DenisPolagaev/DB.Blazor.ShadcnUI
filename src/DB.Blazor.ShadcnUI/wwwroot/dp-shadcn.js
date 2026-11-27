@@ -116,7 +116,6 @@ export function openModal(el, dotnet) {
   }
 
   modalStack.push({ el, dotnet, previous: document.activeElement });
-  el.dataset.state = "open";
   lockScroll();
   document.addEventListener("keydown", onModalKeyDown, true);
   requestAnimationFrame(() => focusFirst(el));
@@ -135,7 +134,6 @@ export function closeModal(id) {
   }
 
   const [entry] = modalStack.splice(index, 1);
-  entry.el.dataset.state = "closed";
   if (modalStack.length === 0) {
     document.removeEventListener("keydown", onModalKeyDown, true);
     unlockScroll();
@@ -174,10 +172,17 @@ export function positionFloating(triggerId, panel, options = {}) {
   const alignOffset = options.alignOffset ?? 0;
   const padding = 8;
 
+  // Only the first placement has to hide the panel: it is still at 0,0 from the render. A later
+  // reposition (resize observer, window scroll) must move the visible panel in one step instead of
+  // hiding it, re-measuring and showing it again — that hide/show cycle is a visible blink.
+  const firstPlacement = panel.dataset.positioned !== "true";
+  if (firstPlacement) {
+    panel.style.visibility = "hidden";
+    panel.style.left = "0px";
+    panel.style.top = "0px";
+  }
+
   panel.style.position = "fixed";
-  panel.style.visibility = "hidden";
-  panel.style.left = "0px";
-  panel.style.top = "0px";
 
   const rect = anchor.getBoundingClientRect();
   // offsetWidth/offsetHeight are layout sizes: they ignore the enter animation's scale, so the
@@ -258,6 +263,14 @@ export function positionFloating(triggerId, panel, options = {}) {
   if (options.availableHeightVar) {
     panel.style.setProperty(options.availableHeightVar, `${Math.max(0, window.innerHeight - top - padding)}px`);
   }
+
+  if (options.anchorWidthVar) {
+    panel.style.setProperty(options.anchorWidthVar, `${rect.width}px`);
+  }
+
+  if (options.availableWidthVar) {
+    panel.style.setProperty(options.availableWidthVar, `${Math.max(0, window.innerWidth - left - padding)}px`);
+  }
 }
 
 /** Keeps a panel that positions itself (context menu at the pointer) inside the viewport. */
@@ -310,8 +323,9 @@ export function positionSelect(triggerId, panel, options = {}) {
 
   const padding = 8;
 
-  // Take the panel out of flow before measuring: it renders in place (no portal), and its
-  // `relative` class would otherwise shift the trigger for one layout pass.
+  // The panel is already `position: fixed` from its first render (dp-shadcn.css takes the floating
+  // slots out of flow), so it never stretches the trigger's container; zero the coordinates here
+  // so the measurement below is not affected by the browser's static-position fallback.
   panel.style.position = "fixed";
   panel.style.visibility = "hidden";
   panel.style.left = "0px";
@@ -690,6 +704,7 @@ export function openDismissable(el, dotnet, options = {}) {
     el,
     dotnet,
     triggerId: options.triggerId,
+    focus: options.focus,
     reposition: () =>
       fixedPosition
         ? clampFixedPanel(el)
@@ -706,6 +721,8 @@ export function openDismissable(el, dotnet, options = {}) {
               alignOffset: options.alignOffset,
               originVar: options.originVar,
               availableHeightVar: options.availableHeightVar,
+              anchorWidthVar: options.anchorWidthVar,
+              availableWidthVar: options.availableWidthVar,
             }),
   };
 
@@ -728,7 +745,6 @@ export function openDismissable(el, dotnet, options = {}) {
 
   dismissables.add(entry);
   el.style.visibility = "hidden";
-  el.dataset.state = "open";
   document.addEventListener("pointerdown", onDismissablePointerDown, true);
   document.addEventListener("keydown", onDismissableKeyDown, true);
   window.addEventListener("resize", entry.reposition);
@@ -738,7 +754,9 @@ export function openDismissable(el, dotnet, options = {}) {
   if (typeof ResizeObserver !== "undefined") {
     let scheduled = false;
     entry.onResize = () => {
-      if (scheduled) {
+      // The observer reports the element once as soon as it starts observing; the opening
+      // requestAnimationFrame below places the panel anyway, so that first report is skipped.
+      if (!entry.positioned || scheduled) {
         return;
       }
       scheduled = true;
@@ -753,6 +771,7 @@ export function openDismissable(el, dotnet, options = {}) {
 
   requestAnimationFrame(() => {
     entry.reposition();
+    entry.positioned = true;
     if (options.focus === false) {
       return;
     }
@@ -805,7 +824,6 @@ export function closeDismissable(id) {
 
   for (const entry of targets) {
     dismissables.delete(entry);
-    entry.el.dataset.state = "closed";
     window.removeEventListener("resize", entry.reposition);
     window.removeEventListener("scroll", entry.reposition, true);
     entry.resizeObserver?.disconnect();
@@ -816,9 +834,17 @@ export function closeDismissable(id) {
       entry.el.removeEventListener("click", entry.onClick);
     }
     // Radix returns focus to the trigger after Escape or a selection; after an outside pointer
-    // press the user's click decides where focus goes.
-    if (!entry.dismissedByPointer) {
-      triggerElement(entry.triggerId)?.focus?.({ preventScroll: true });
+    // press the user's click decides where focus goes. A composite trigger (the combobox input
+    // group) is not focusable itself, so use its first focusable control.
+    // Tooltips and hover cards use focus: "none": they are non-interactive and must not pull
+    // focus back to the trigger, because the trigger's focus listener would immediately reopen
+    // the panel (the pointer already left it).
+    if (!entry.dismissedByPointer && entry.focus !== "none") {
+      const trigger = triggerElement(entry.triggerId);
+      const target = trigger?.matches?.("input, textarea, button, a, [tabindex]")
+        ? trigger
+        : trigger?.querySelector?.("input, textarea, button, a, [tabindex]");
+      target?.focus?.({ preventScroll: true });
     }
     if (dismissables.size === 0) {
       document.removeEventListener("pointerdown", onDismissablePointerDown, true);
@@ -1061,6 +1087,68 @@ export function syncAccordion(el, open) {
   el.style.height = open ? `${height}px` : "0px";
 }
 
+/**
+ * Clicking an input-group addon (its padding, an icon or text) focuses the group's control, the
+ * same behaviour the React addon gets from its onClick handler. A click on a nested button is
+ * left alone.
+ */
+export function bindInputGroupAddon(el) {
+  if (!el || el.dataset.inputGroupAddonBound === "true") {
+    return;
+  }
+
+  el.dataset.inputGroupAddonBound = "true";
+  el.addEventListener("click", (event) => {
+    if (event.target?.closest?.("button")) {
+      return;
+    }
+
+    el.parentElement?.querySelector("input, textarea")?.focus();
+  });
+}
+
+const sidebarBindings = new Map();
+
+/** Binds Ctrl/Cmd+shortcut and the mobile breakpoint of a SidebarProvider. */
+export function bindSidebarProvider(id, dotnet, options = {}) {
+  unbindSidebarProvider(id);
+
+  const breakpoint = options.breakpoint ?? 768;
+  const shortcut = (options.shortcut ?? "b").toLowerCase();
+  const mql = window.matchMedia(`(max-width: ${breakpoint - 1}px)`);
+
+  const onBreakpoint = () => {
+    dotnet.invokeMethodAsync("SetMobileFromJs", window.innerWidth < breakpoint);
+  };
+  const onKeyDown = (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === shortcut) {
+      event.preventDefault();
+      dotnet.invokeMethodAsync("ToggleSidebarFromJs");
+    }
+  };
+
+  mql.addEventListener("change", onBreakpoint);
+  window.addEventListener("keydown", onKeyDown);
+  sidebarBindings.set(id, { mql, onBreakpoint, onKeyDown });
+  onBreakpoint();
+}
+
+/** Removes the bindings of a SidebarProvider. Safe when nothing was bound. */
+export function unbindSidebarProvider(id) {
+  const binding = sidebarBindings.get(id);
+  if (!binding) {
+    return;
+  }
+
+  binding.mql.removeEventListener("change", binding.onBreakpoint);
+  window.removeEventListener("keydown", binding.onKeyDown);
+  sidebarBindings.delete(id);
+}
+
+/** Persists the desktop open state like the React provider. */
+export function setSidebarCookie(value) {
+  document.cookie = `sidebar_state=${value}; path=/; max-age=604800`;
+}
 
 
 
@@ -1076,3 +1164,307 @@ export function syncAccordion(el, open) {
 
 
 
+
+
+const navigationMenuListeners = new WeakMap();
+const navigationMenuDismissals = new WeakMap();
+const navigationMenuViewports = new WeakMap();
+const navigationMenuIndicators = new WeakMap();
+
+/** Focusable candidates of a navigation-menu content, mirroring Radix's `getTabbableCandidates`. */
+function navigationMenuFocusables(root) {
+  return focusables(root);
+}
+
+/** Binds the nav-wide keyboard and dismissal listeners once per root element. */
+function bindNavigationMenu(root) {
+  if (root.dataset.navigationMenuBound === "true") {
+    return;
+  }
+  root.dataset.navigationMenuBound = "true";
+
+  const onKeyDown = (event) => onNavigationMenuKeyDown(root, event);
+  const onPointerDown = (event) => dismissNavigationMenu(root, event, "pointer");
+  const onFocusOut = (event) => dismissNavigationMenu(root, event, "focus");
+
+  root.addEventListener("keydown", onKeyDown);
+  document.addEventListener("pointerdown", onPointerDown, true);
+  document.addEventListener("focusout", onFocusOut, true);
+  navigationMenuListeners.set(root, { onKeyDown, onPointerDown, onFocusOut });
+}
+
+/** Removes the listeners of a nav root that left the document. */
+function unbindNavigationMenu(root) {
+  const listeners = navigationMenuListeners.get(root);
+  if (!listeners) {
+    return;
+  }
+
+  root.removeEventListener("keydown", listeners.onKeyDown);
+  document.removeEventListener("pointerdown", listeners.onPointerDown, true);
+  document.removeEventListener("focusout", listeners.onFocusOut, true);
+  navigationMenuListeners.delete(root);
+  delete root.dataset.navigationMenuBound;
+}
+
+/**
+ * Radix's focus-group and entry-key behaviour: arrow keys move focus between the triggers
+ * (swapped for RTL), Home/End jump to the ends, and ArrowDown on an open trigger moves focus into
+ * its content. Enter/Space have their native button click cancelled, so the component's own
+ * keydown handler is the single toggle.
+ */
+function onNavigationMenuKeyDown(root, event) {
+  const trigger =
+    event.target instanceof Element
+      ? event.target.closest('[data-slot="navigation-menu-trigger"]')
+      : null;
+  if (!trigger) {
+    return;
+  }
+
+  if (event.key === "Enter" || event.key === " ") {
+    event.preventDefault();
+    return;
+  }
+
+  if (event.key === "ArrowDown") {
+    if (trigger.getAttribute("aria-expanded") !== "true") {
+      return;
+    }
+
+    const content = document.getElementById(trigger.getAttribute("aria-controls") ?? "");
+    const candidates = content ? navigationMenuFocusables(content) : [];
+    // Radix always consumes the entry key while the item is open, even when there is nothing to
+    // focus (the key must not scroll the page).
+    event.preventDefault();
+    if (candidates.length > 0) {
+      candidates[0].focus({ preventScroll: true });
+    }
+    return;
+  }
+
+  const triggers = Array.from(root.querySelectorAll('[data-slot="navigation-menu-trigger"]')).filter(
+    (item) => !item.disabled,
+  );
+  const index = triggers.indexOf(trigger);
+  if (index < 0) {
+    return;
+  }
+
+  const rtl = getComputedStyle(root).direction === "rtl";
+  let next;
+  switch (event.key) {
+    case "Home":
+      next = 0;
+      break;
+    case "End":
+      next = triggers.length - 1;
+      break;
+    case "ArrowRight":
+      next = index + (rtl ? -1 : 1);
+      break;
+    case "ArrowLeft":
+      next = index + (rtl ? 1 : -1);
+      break;
+    case "ArrowUp":
+      next = index - 1;
+      break;
+    default:
+      return;
+  }
+
+  if (next < 0 || next >= triggers.length || next === index) {
+    return;
+  }
+
+  event.preventDefault();
+  triggers[next].focus({ preventScroll: true });
+}
+
+/**
+ * Dismisses the open item when a pointer goes down outside the trigger/viewport/content, or when
+ * focus leaves the nav. The trigger's own click handler is the single writer of the open value
+ * (Radix's `onItemSelect`); a programmatic click closes it without moving focus.
+ */
+function dismissNavigationMenu(root, event, kind) {
+  if (!root.isConnected) {
+    unbindNavigationMenu(root);
+    return;
+  }
+
+  const trigger = root.querySelector('[data-slot="navigation-menu-trigger"][aria-expanded="true"]');
+  if (!trigger) {
+    return;
+  }
+
+  if (kind === "pointer") {
+    const target = event.target;
+    if (!(target instanceof Element)) {
+      return;
+    }
+    // Radix excludes the triggers and the root viewport from the outside press.
+    if (
+      target.closest(
+        '[data-slot="navigation-menu-trigger"],[data-slot="navigation-menu-viewport"],[data-slot="navigation-menu-content"]',
+      )
+    ) {
+      return;
+    }
+  } else {
+    const related = event.relatedTarget;
+    if (related instanceof Node && root.contains(related)) {
+      return;
+    }
+  }
+
+  // A pointer press also moves focus, so `pointerdown` and `focusout` report the same gesture:
+  // dismiss once per gesture and let Blazor's next render remove the expanded trigger.
+  const now = Date.now();
+  const state = navigationMenuDismissals.get(root) ?? { at: 0 };
+  if (now - state.at < 100) {
+    return;
+  }
+  state.at = now;
+  navigationMenuDismissals.set(root, state);
+  trigger.click();
+}
+
+/** Sizes the viewport to the active content, keeping the last size while the viewport closes. */
+function syncNavigationMenuViewport(viewport, content) {
+  if (!viewport) {
+    return;
+  }
+
+  let state = navigationMenuViewports.get(viewport);
+  if (!state) {
+    state = { content: null, observer: null };
+    navigationMenuViewports.set(viewport, state);
+  }
+
+  const measure = () => {
+    if (!content || !content.isConnected) {
+      return;
+    }
+    // offsetWidth/offsetHeight are layout sizes: they ignore the enter animation's scale, so the
+    // viewport does not resize while the content scales in (Radix measures the same way).
+    viewport.style.setProperty("--radix-navigation-menu-viewport-width", `${content.offsetWidth}px`);
+    viewport.style.setProperty("--radix-navigation-menu-viewport-height", `${content.offsetHeight}px`);
+  };
+
+  if (state.content !== content) {
+    state.observer?.disconnect();
+    state.observer = null;
+    state.content = content;
+    if (content && typeof ResizeObserver !== "undefined") {
+      let frame = 0;
+      state.observer = new ResizeObserver(() => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(measure);
+      });
+      state.observer.observe(content);
+    }
+  }
+
+  measure();
+}
+
+/** Positions the indicator under the active trigger, like Radix's `NavigationMenuIndicatorImpl`. */
+function positionNavigationMenuIndicator(indicator, trigger) {
+  if (!indicator || !trigger) {
+    return;
+  }
+
+  const parent = indicator.offsetParent ?? indicator.parentElement;
+  if (!parent) {
+    return;
+  }
+
+  // `left`/`width` are measured against the offsetParent's padding box; Radix does the same with
+  // offsetLeft/offsetTop on the trigger, which may live in the list's position:relative track.
+  const target = trigger.getBoundingClientRect();
+  const box = parent.getBoundingClientRect();
+  const x = target.left - (box.left + parent.clientLeft);
+  const y = target.top - (box.top + parent.clientTop);
+  const horizontal = indicator.getAttribute("data-orientation") !== "vertical";
+
+  indicator.style.position = "absolute";
+  if (horizontal) {
+    indicator.style.left = "0px";
+    indicator.style.width = `${trigger.offsetWidth}px`;
+    indicator.style.transform = `translateX(${x}px)`;
+    indicator.style.setProperty("--radix-navigation-menu-indicator-translate-x", `${x}px`);
+  } else {
+    indicator.style.top = "0px";
+    indicator.style.height = `${trigger.offsetHeight}px`;
+    indicator.style.transform = `translateY(${y}px)`;
+    indicator.style.setProperty("--radix-navigation-menu-indicator-translate-y", `${y}px`);
+  }
+}
+
+/** Observes the active trigger's size and the track layout so the indicator follows resizes. */
+function observeNavigationMenuIndicator(root, indicator, trigger) {
+  if (!indicator) {
+    return;
+  }
+
+  const track = root.querySelector('[data-slot="navigation-menu-list"]')?.parentElement ?? root;
+  let state = navigationMenuIndicators.get(root);
+  if (!state) {
+    state = { indicator: null, trigger: null, track: null, observer: null };
+    navigationMenuIndicators.set(root, state);
+  }
+
+  if (state.indicator !== indicator || state.trigger !== trigger || state.track !== track) {
+    state.observer?.disconnect();
+    state.observer = null;
+    state.indicator = indicator;
+    state.trigger = trigger;
+    state.track = track;
+    if (typeof ResizeObserver !== "undefined") {
+      let frame = 0;
+      state.observer = new ResizeObserver(() => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => positionNavigationMenuIndicator(indicator, trigger));
+      });
+      state.observer.observe(track);
+      if (trigger) {
+        state.observer.observe(trigger);
+      }
+    }
+  }
+
+  positionNavigationMenuIndicator(indicator, trigger);
+}
+
+/**
+ * Navigation-menu helper: sizes the viewport from the active content (`offsetWidth`/`offsetHeight`)
+ * and positions the indicator under the active trigger, both with a `ResizeObserver` so resizes are
+ * followed. `viewport`, `content`, `indicator` and `trigger` are elements the component knows about;
+ * anything omitted is looked up inside the nav, and a missing part is a no-op.
+ */
+export function syncNavigationMenu(viewport, content, indicator, trigger) {
+  const anchor = viewport ?? indicator ?? trigger;
+  const root = anchor?.closest?.('[data-slot="navigation-menu"]') ?? null;
+  if (!root) {
+    return;
+  }
+
+  bindNavigationMenu(root);
+
+  const expandedTrigger = root.querySelector(
+    '[data-slot="navigation-menu-trigger"][aria-expanded="true"]',
+  );
+  // A trigger passed by the caller (e.g. the bind-only call from a trigger's first render) only
+  // counts as active while it is actually expanded.
+  const activeTrigger =
+    trigger && trigger.getAttribute?.("aria-expanded") === "true" ? trigger : expandedTrigger;
+  const activeIndicator = indicator ?? root.querySelector('[data-slot="navigation-menu-indicator"]');
+  const activeContent =
+    content ??
+    viewport?.querySelector('[data-slot="navigation-menu-content"][data-state="open"]') ??
+    viewport?.querySelector('[data-slot="navigation-menu-content"]') ??
+    null;
+
+  syncNavigationMenuViewport(viewport, activeContent);
+  observeNavigationMenuIndicator(root, activeIndicator, activeTrigger);
+}

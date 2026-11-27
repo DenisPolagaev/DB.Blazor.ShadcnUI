@@ -1,0 +1,23 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+
+@if (Href is not null)
+{
+    <a href="@Href" data-slot="sidebar-group-label" data-sidebar="group-label" class="@Classes" style="@Style"
+       @attributes="AdditionalAttributes">@ChildContent</a>
+}
+else
+{
+    <div data-slot="sidebar-group-label" data-sidebar="group-label" class="@Classes" style="@Style"
+         @attributes="AdditionalAttributes">@ChildContent</div>
+}
+
+@code {
+    /// <summary>When set the label renders as a link (shadcn's <c>asChild</c>).</summary>
+    [Parameter] public string? Href { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private string? Classes => MergeClass("cn-sidebar-group-label flex shrink-0 items-center outline-hidden [&>svg]:shrink-0");
+}

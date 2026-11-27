@@ -2,17 +2,26 @@
 
 @inherits ShadcnComponent
 
-<div class="cn-native-select-wrapper group/native-select relative w-fit has-[select:disabled]:opacity-50" data-slot="native-select-wrapper" data-size="@Size.ToDataValue()">
-    <select data-slot="native-select" data-size="@Size.ToDataValue()" disabled="@Disabled"
-            class="@Classes" style="@Style" @onchange="HandleChangeAsync" @attributes="AdditionalAttributes">
-        @ChildContent
-    </select>
+<div class="@Classes"
+     data-slot="native-select-wrapper" data-size="@Size.ToDataValue()">
+    <CascadingValue Value="this" IsFixed="true">
+        <select data-slot="native-select" data-size="@Size.ToDataValue()" disabled="@Disabled"
+                class="cn-native-select outline-none disabled:pointer-events-none disabled:cursor-not-allowed"
+                style="@Style" @onchange="HandleChangeAsync" @attributes="AdditionalAttributes">
+            @ChildContent
+        </select>
+    </CascadingValue>
     <ChevronDownIcon
         Class="cn-native-select-icon pointer-events-none absolute select-none"
         data-slot="native-select-icon" />
 </div>
 
 @code {
+    private string? _lastValue;
+
+    /// <summary>Raised when the selected value changes, so the options re-render their `selected` flag.</summary>
+    internal event Action? Changed;
+
     /// <summary>Native select size.</summary>
     [Parameter] public NativeSelectSize Size { get; set; } = NativeSelectSize.Default;
 
@@ -28,13 +37,30 @@
     /// <summary><see cref="NativeSelectOption"/> and <see cref="NativeSelectOptGroup"/> children.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>True when the given option value is selected.</summary>
+    internal bool IsSelected(string? value) => string.Equals(Value, value, StringComparison.Ordinal);
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        if (string.Equals(_lastValue, Value, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        _lastValue = Value;
+        Changed?.Invoke();
+    }
+
     private async Task HandleChangeAsync(ChangeEventArgs args)
     {
         Value = args.Value?.ToString();
+        _lastValue = Value;
+        Changed?.Invoke();
+
         await ValueChanged.InvokeAsync(Value);
+        await InvokeAsync(StateHasChanged);
     }
 
-    private string? Classes => MergeClass("cn-native-select outline-none disabled:pointer-events-none disabled:cursor-not-allowed");
+    private string? Classes => MergeClass("cn-native-select-wrapper group/native-select relative w-fit has-[select:disabled]:opacity-50");
 }
-
-

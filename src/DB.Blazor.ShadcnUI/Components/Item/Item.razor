@@ -20,7 +20,12 @@
         _ => "default",
     };
 
-    private string SizeName => Size == ItemSize.Sm ? "sm" : "default";
+    private string SizeName => Size switch
+    {
+        ItemSize.Sm => "sm",
+        ItemSize.Xs => "xs",
+        _ => "default",
+    };
 
     private string? Classes => MergeClass(ItemVariants.Get(Variant, Size));
 }
