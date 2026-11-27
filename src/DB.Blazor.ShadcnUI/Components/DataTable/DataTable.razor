@@ -11,30 +11,138 @@
 <div data-slot="data-table" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
     @if (ShowToolbar)
     {
-        <div data-slot="data-table-toolbar" class="flex items-center py-4">
-            <Input Value="@_filter" ValueChanged="OnFilterChanged" Placeholder="@FilterPlaceholder"
-                   Class="max-w-sm" aria-label="Filter table" />
-            @if (HasHideableColumns)
-            {
-                <DropdownMenu>
-                    <DropdownMenuTrigger>
-                        <Button Variant="ButtonVariant.Outline" Class="ml-auto">
-                            View
-                            <ChevronDownIcon Class="ml-2 size-4" />
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent Align="end">
-                        <DropdownMenuGroup>
-                            @foreach (var column in HideableColumns)
-                            {
-                                <DropdownMenuCheckboxItem @key="column.Id" Checked="@IsColumnVisible(column)"
-                                                          CheckedChanged="@(visible => SetColumnVisible(column, visible))"
-                                                          Class="capitalize">@column.Id</DropdownMenuCheckboxItem>
-                            }
-                        </DropdownMenuGroup>
-                    </DropdownMenuContent>
-                </DropdownMenu>
-            }
+        <div data-slot="data-table-toolbar" class="flex items-center justify-between gap-2 py-4">
+            <div class="flex flex-1 items-center gap-2">
+                @if (ShowGlobalFilter)
+                {
+                    <Input Value="@_filter" ValueChanged="OnGlobalFilterChangedAsync" Placeholder="@FilterPlaceholder"
+                           Class="max-w-sm" aria-label="Filter table" />
+                }
+                @foreach (var column in FilterColumns)
+                {
+                    var selectedFacetValues = SelectedFacetValues(column);
+                    if (HasColumnTextFilter(column))
+                    {
+                        <Input Value="@ColumnFilterText(column)"
+                               ValueChanged="@(value => OnColumnFilterChangedAsync(column, value))"
+                               Placeholder="@ColumnFilterPlaceholder(column)" Class="max-w-sm"
+                               aria-label="@("Filter " + column.Header)" />
+                    }
+                    else if (HasColumnFacetedFilter(column))
+                    {
+                        <Popover>
+                            <PopoverTrigger>
+                                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="h-8 border-dashed"
+                                        data-facet-column="@column.Id" aria-label="@("Filter " + column.Header)">
+                                    <PlusIcon />
+                                    @column.Header
+                                    @if (selectedFacetValues.Count > 0)
+                                    {
+                                        <Separator Orientation="ShadcnOrientation.Vertical" Class="mx-2 h-4" />
+                                        <Badge Variant="BadgeVariant.Secondary" Class="rounded-sm px-1 font-normal lg:hidden">
+                                            @selectedFacetValues.Count
+                                        </Badge>
+                                        <div class="hidden gap-1 lg:flex">
+                                            @if (selectedFacetValues.Count > 2)
+                                            {
+                                                <Badge Variant="BadgeVariant.Secondary" Class="rounded-sm px-1 font-normal">
+                                                    @selectedFacetValues.Count selected
+                                                </Badge>
+                                            }
+                                            else
+                                            {
+                                                @foreach (var option in FacetOptions(column).Where(option => selectedFacetValues.Contains(option.Value)))
+                                                {
+                                                    <Badge Variant="BadgeVariant.Secondary" Class="rounded-sm px-1 font-normal">
+                                                        @option.DisplayLabel
+                                                    </Badge>
+                                                }
+                                            }
+                                        </div>
+                                    }
+                                </Button>
+                            </PopoverTrigger>
+                            <PopoverContent Class="w-[200px] p-0" Align="start">
+                                <DB.Blazor.ShadcnUI.Components.Command>
+                                    <CommandInput Placeholder="@column.Header" />
+                                    <CommandList>
+                                        <CommandEmpty>No results found.</CommandEmpty>
+                                        <CommandGroup>
+                                            @foreach (var option in FacetOptions(column))
+                                            {
+                                                var isSelected = selectedFacetValues.Contains(option.Value);
+                                                var count = FacetCount(column, option.Value);
+                                                <CommandItem Value="@option.Value" data-facet-value="@option.Value"
+                                                             OnSelect="@(() => ToggleFacetAsync(column, option.Value))">
+                                                    <div class="@(isSelected
+                                                                      ? "flex size-4 items-center justify-center rounded-[4px] border border-primary bg-primary text-primary-foreground"
+                                                                      : "flex size-4 items-center justify-center rounded-[4px] border border-input [&_svg]:invisible")">
+                                                        <CheckIcon Class="size-3.5 text-primary-foreground" />
+                                                    </div>
+                                                    @if (option.Icon is not null)
+                                                    {
+                                                        @option.Icon
+                                                    }
+                                                    <span>@option.DisplayLabel</span>
+                                                    @if (count > 0)
+                                                    {
+                                                        <span class="ml-auto flex size-4 items-center justify-center font-mono text-xs text-muted-foreground">
+                                                            @count
+                                                        </span>
+                                                    }
+                                                </CommandItem>
+                                            }
+                                        </CommandGroup>
+                                        @if (selectedFacetValues.Count > 0)
+                                        {
+                                            <CommandSeparator />
+                                            <CommandGroup>
+                                                <CommandItem Class="justify-center text-center"
+                                                             OnSelect="@(() => ClearFacetAsync(column))">
+                                                    Clear filters
+                                                </CommandItem>
+                                            </CommandGroup>
+                                        }
+                                    </CommandList>
+                                </DB.Blazor.ShadcnUI.Components.Command>
+                            </PopoverContent>
+                        </Popover>
+                    }
+                }
+                @if (HasColumnFilters)
+                {
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
+                            OnClick="@(_ => ResetColumnFiltersAsync())" aria-label="Reset filters">
+                        Reset
+                        <XIcon />
+                    </Button>
+                }
+            </div>
+            <div class="flex items-center gap-2">
+                @if (HasHideableColumns)
+                {
+                    <DropdownMenu>
+                        <DropdownMenuTrigger>
+                            <Button Variant="ButtonVariant.Outline" Class="ml-auto">
+                                View
+                                <ChevronDownIcon Class="ml-2 size-4" />
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent Align="end">
+                            <DropdownMenuLabel>Toggle columns</DropdownMenuLabel>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuGroup>
+                                @foreach (var column in HideableColumns)
+                                {
+                                    <DropdownMenuCheckboxItem @key="column.Id" Checked="@IsColumnVisible(column)"
+                                                              CheckedChanged="@(visible => SetColumnVisible(column, visible))"
+                                                              Class="capitalize">@column.Id</DropdownMenuCheckboxItem>
+                                }
+                            </DropdownMenuGroup>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                }
+            </div>
         </div>
     }
 
@@ -46,6 +154,12 @@
             }
             <TableHeader>
                 <TableRow>
+                    @if (CanExpand)
+                    {
+                        <TableHead scope="col" Class="w-8">
+                            <span class="sr-only">Expand</span>
+                        </TableHead>
+                    }
                     @if (CanSelect)
                     {
                         <TableHead scope="col" Class="w-8">
@@ -56,51 +170,95 @@
                     }
                     @foreach (var column in VisibleColumns)
                     {
-                        <TableHead @key="column.Id" scope="col" Class="@column.HeaderClass"
-                                   aria-sort="@AriaSortFor(column)">
-                            @if (IsSortable(column))
+                        <TableHead @key="column.Id" scope="col" Class="@Cx(column.HeaderClass, PinnedClass(column))"
+                                   aria-sort="@AriaSortFor(column)" data-column-id="@column.Id"
+                                   data-pinned="@PinnedPosition(column)">
+                            @if (EnableColumnReorder)
                             {
-                                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="-ml-2"
-                                        aria-label="@SortLabel(column)" OnClick="@(_ => ToggleSort(column))">
-                                    @HeaderContent(column)
-                                    <ArrowUpDownIcon Class="ml-2 size-4" />
-                                    <ChevronDownIcon Class="@SortIndicatorClass(column)" />
-                                </Button>
+                                <span class="flex items-center" draggable="true" data-drag-column="@column.Id"
+                                      @ondragstart="@(_ => OnColumnDragStart(column))"
+                                      @ondragover:preventDefault
+                                      @ondrop="@(_ => MoveColumnAsync(column))"
+                                      @ondragend="@(_ => OnColumnDragEnd())">
+                                    @HeaderCellContent(column)
+                                </span>
                             }
                             else
                             {
-                                @HeaderContent(column)
+                                @HeaderCellContent(column)
                             }
                         </TableHead>
                     }
                 </TableRow>
             </TableHeader>
             <TableBody>
-                @if (View.PageItems.Count == 0)
+                @if (View.DisplayRows.Count == 0)
                 {
                     <TableRow>
                         <TableCell Class="h-24 text-center" colspan="@ColumnCount">@EmptyText</TableCell>
                     </TableRow>
                 }
-                @for (var index = 0; index < View.PageItems.Count; index++)
+                @foreach (var row in View.DisplayRows)
                 {
-                    var item = View.PageItems[index];
-                    var rowId = GetRowId(item);
-                    var isSelected = rowId is not null && _selected.Contains(rowId);
-                    <TableRow @key="RowKey(rowId, index)" data-state="@(isSelected ? "selected" : null)">
-                        @if (CanSelect)
-                        {
-                            <TableCell>
-                                <Checkbox Checked="@isSelected"
-                                          CheckedChanged="@(next => SetRowSelectedAsync(item, next))"
-                                          aria-label="Select row" />
+                    if (row is DataTableGroupRow groupRow)
+                    {
+                        <TableRow @key="@("group:" + groupRow.GroupKey)" data-group="@groupRow.GroupKey">
+                            <TableCell colspan="@ColumnCount" Class="bg-muted/50">
+                                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="-ml-2"
+                                        aria-label="@((groupRow.Collapsed ? "Expand group " : "Collapse group ") + groupRow.Label)"
+                                        aria-expanded="@(groupRow.Collapsed ? "false" : "true")"
+                                        OnClick="@(_ => ToggleGroup(groupRow.GroupKey))">
+                                    <ChevronRightIcon Class="@(groupRow.Collapsed ? "size-4" : "size-4 rotate-90")" />
+                                    @groupRow.Label
+                                </Button>
+                                <span class="ml-2 text-sm text-muted-foreground">@groupRow.Count</span>
                             </TableCell>
-                        }
-                        @foreach (var column in VisibleColumns)
+                        </TableRow>
+                    }
+                    else if (row is DataTableItemRow itemRow)
+                    {
+                        var leaf = itemRow.Leaf;
+                        var item = leaf.Item;
+                        var isSelected = leaf.RowId is not null && _selected.Contains(leaf.RowId);
+                        var expanded = IsRowExpanded(leaf);
+                        var expandable = CanExpandRow(item);
+                        <TableRow @key="leaf.Key" data-state="@(isSelected ? "selected" : null)"
+                                  data-expanded="@(expanded ? "true" : null)">
+                            @if (CanExpand)
+                            {
+                                <TableCell>
+                                    @if (expandable)
+                                    {
+                                        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs"
+                                                aria-label="@(expanded ? "Collapse row" : "Expand row")"
+                                                aria-expanded="@(expanded ? "true" : "false")"
+                                                OnClick="@(_ => ToggleRowExpandedAsync(leaf))">
+                                            <ChevronRightIcon Class="@(expanded ? "size-4 rotate-90" : "size-4")" />
+                                        </Button>
+                                    }
+                                </TableCell>
+                            }
+                            @if (CanSelect)
+                            {
+                                <TableCell>
+                                    <Checkbox Checked="@isSelected"
+                                              CheckedChanged="@(next => SetRowSelectedAsync(item, next))"
+                                              aria-label="Select row" />
+                                </TableCell>
+                            }
+                            @foreach (var column in VisibleColumns)
+                            {
+                                <TableCell @key="column.Id" Class="@Cx(column.Class, PinnedClass(column))"
+                                           data-pinned="@PinnedPosition(column)">@CellContent(column, item)</TableCell>
+                            }
+                        </TableRow>
+                        @if (CanExpand && expandable && expanded && RowDetail is not null)
                         {
-                            <TableCell @key="column.Id" Class="@column.Class">@CellContent(column, item)</TableCell>
+                            <TableRow @key="@("detail:" + leaf.Key)" data-state="expanded">
+                                <TableCell colspan="@ColumnCount" Class="bg-muted/50">@RowDetail(item)</TableCell>
+                            </TableRow>
                         }
-                    </TableRow>
+                    }
                 }
             </TableBody>
         </Table>
@@ -117,7 +275,7 @@
             </div>
             <div class="flex items-center space-x-2">
                 <span class="text-sm">Rows per page</span>
-                <NativeSelect Value="@PageSizeValue" ValueChanged="OnPageSizeChanged" Class="w-20"
+                <NativeSelect Value="@PageSizeValue" ValueChanged="OnPageSizeChangedAsync" Class="w-20"
                               aria-label="Rows per page">
                     @foreach (var size in PageSizeOptions)
                     {
@@ -128,20 +286,20 @@
             <div class="min-w-24 text-sm" aria-live="polite">@PageInfo</div>
             <div class="flex items-center space-x-2">
                 <Button Variant="ButtonVariant.Outline" Size="ButtonSize.IconSm" Disabled="@(View.Page <= 1)"
-                        aria-label="Go to first page" OnClick="@(_ => GoToPage(1))">
+                        aria-label="Go to first page" OnClick="@(_ => GoToPageAsync(1))">
                     <ChevronLeftIcon Class="-mr-1 size-4" />
                     <ChevronLeftIcon Class="size-4" />
                 </Button>
                 <Button Variant="ButtonVariant.Outline" Size="ButtonSize.IconSm" Disabled="@(View.Page <= 1)"
-                        aria-label="Go to previous page" OnClick="@(_ => GoToPage(View.Page - 1))">
+                        aria-label="Go to previous page" OnClick="@(_ => GoToPageAsync(View.Page - 1))">
                     <ChevronLeftIcon Class="size-4" />
                 </Button>
                 <Button Variant="ButtonVariant.Outline" Size="ButtonSize.IconSm" Disabled="@(View.Page >= View.PageCount)"
-                        aria-label="Go to next page" OnClick="@(_ => GoToPage(View.Page + 1))">
+                        aria-label="Go to next page" OnClick="@(_ => GoToPageAsync(View.Page + 1))">
                     <ChevronRightIcon Class="size-4" />
                 </Button>
                 <Button Variant="ButtonVariant.Outline" Size="ButtonSize.IconSm" Disabled="@(View.Page >= View.PageCount)"
-                        aria-label="Go to last page" OnClick="@(_ => GoToPage(View.PageCount))">
+                        aria-label="Go to last page" OnClick="@(_ => GoToPageAsync(View.PageCount))">
                     <ChevronRightIcon Class="-ml-1 size-4" />
                     <ChevronRightIcon Class="size-4" />
                 </Button>
@@ -149,3 +307,21 @@
         </div>
     }
 </div>
+
+@code {
+    private RenderFragment HeaderCellContent(DataTableColumn<TItem> column) => @<text>
+        @if (IsSortable(column))
+        {
+            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="-ml-2"
+                    aria-label="@SortLabel(column)" OnClick="@(args => ToggleSortAsync(column, args))">
+                @HeaderContent(column)
+                <ArrowUpDownIcon Class="ml-2 size-4" />
+                <ChevronDownIcon Class="@SortIndicatorClass(column)" />
+            </Button>
+        }
+        else
+        {
+            @HeaderContent(column)
+        }
+    </text>;
+}
