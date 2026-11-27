@@ -2,17 +2,28 @@ using System.Globalization;
 using Bunit;
 using DB.Blazor.ShadcnUI.Components;
 using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
 using Xunit;
 
 namespace DB.Blazor.ShadcnUI.Tests;
 
 /// <summary>
-/// Pins the Chart family contract: the container's <c>data-slot</c>/<c>data-chart</c>/class list and
-/// the generated <c>--color-*</c> style block, plus the SVG engine (bars, stacks, lines, areas,
-/// axes, hover tooltip) and the presentational tooltip/legend content.
+/// Pins the Chart family contract: the container's <c>data-slot</c>/<c>data-chart</c>/class list,
+/// the generated <c>--color-*</c> style block, the Recharts <c>ResponsiveContainer</c> bridge, plus
+/// the SVG engine (bars, stacks, lines, areas, axes, hover tooltip) and the presentational
+/// tooltip/legend content.
 /// </summary>
 public class ChartTests : BunitContext
 {
+    private const string ChartModulePath = "./_content/DB.Blazor.ShadcnUI/dp-chart.js";
+
+    public ChartTests()
+    {
+        // The container imports dp-chart.js in OnAfterRender; loose mode records the calls instead
+        // of failing, and the resize tests invoke OnChartResize directly.
+        JSInterop.Mode = JSRuntimeMode.Loose;
+    }
+
     private static readonly ChartConfig Config = new()
     {
         ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "#2563eb" },
@@ -349,6 +360,387 @@ public class ChartTests : BunitContext
         Assert.Contains("Desktop", tooltip.TextContent);
         Assert.DoesNotContain("Mobile", tooltip.TextContent);
     }
+
+    [Fact]
+    public async Task Container_ReportsItsBoxAndTheChartRedrawsInIt()
+    {
+        var cut = RenderChart(Months, Bars());
+
+        Assert.Equal("0 0 320 200", ViewBox(cut));
+
+        await cut.InvokeAsync(() => cut.Instance.OnChartResize(800, 400));
+
+        cut.WaitForAssertion(() => Assert.Equal("0 0 800 400", ViewBox(cut)));
+
+        // The measured width also drives the band scale used by the axes and the tooltip.
+        var bars = cut.FindAll("rect[data-slot='chart-bar']");
+        Assert.All(bars, bar =>
+        {
+            var width = double.Parse(bar.GetAttribute("width")!, CultureInfo.InvariantCulture);
+            Assert.True(width > 0);
+            Assert.True(width < 800);
+        });
+    }
+
+    [Fact]
+    public async Task Container_AspectRatioDerivesTheHeightFromTheWidth()
+    {
+        var cut = Render<ChartContainer>(parameters => parameters
+            .Add(p => p.Config, Config)
+            .Add(p => p.AspectRatio, 2d)
+            .AddChildContent(ChartFragment(Months, Bars())));
+
+        // The initial dimension is 320 x 200, but the aspect ratio wins: 320 / 2 = 160.
+        Assert.Equal("0 0 320 160", ViewBox(cut));
+
+        // The reported height is ignored while an aspect ratio is set.
+        await cut.InvokeAsync(() => cut.Instance.OnChartResize(900, 111));
+
+        cut.WaitForAssertion(() => Assert.Equal("0 0 900 450", ViewBox(cut)));
+    }
+
+    [Fact]
+    public async Task Container_NonResponsiveKeepsTheChartCoordinateSystem()
+    {
+        var cut = Render<ChartContainer>(parameters => parameters
+            .Add(p => p.Config, Config)
+            .Add(p => p.Responsive, false)
+            .AddChildContent(builder =>
+            {
+                builder.OpenComponent<Chart>(0);
+                builder.AddAttribute(1, "Data", Months);
+                builder.AddAttribute(2, "Series", Bars());
+                builder.AddAttribute(3, "Width", 900d);
+                builder.AddAttribute(4, "Height", 300d);
+                builder.CloseComponent();
+            }));
+
+        Assert.Equal("0 0 900 300", ViewBox(cut));
+        Assert.Null(cut.Instance.Context.Size);
+
+        await cut.InvokeAsync(() => cut.Instance.OnChartResize(800, 400));
+
+        Assert.Equal("0 0 900 300", ViewBox(cut));
+    }
+
+    [Fact]
+    public void Container_ImportsTheResizeModuleAndObservesTheRoot()
+    {
+        var module = JSInterop.SetupModule(ChartModulePath);
+        module.SetupVoid("observeChartResize");
+
+        var cut = RenderChart(Months, Bars());
+
+        cut.WaitForAssertion(() => Assert.Single(module.Invocations["observeChartResize"]));
+
+        var imports = JSInterop.Invocations["import"];
+        Assert.Equal(ChartModulePath, imports[0].Arguments[0]);
+        var observe = Assert.Single(module.Invocations["observeChartResize"]);
+        Assert.Equal(2, observe.Arguments.Count);
+    }
+
+    [Fact]
+    public void Tooltip_DefaultIndexShowsTheTooltipBeforeAnyHover()
+    {
+        var slots = (RenderFragment)(builder =>
+        {
+            builder.OpenComponent<ChartTooltip>(0);
+            builder.AddAttribute(1, "DefaultIndex", 1);
+            builder.CloseComponent();
+        });
+
+        var cut = RenderChart(Months, Bars(), slots);
+
+        var tooltip = cut.Find("[data-slot='chart-tooltip']");
+        Assert.Contains("February", tooltip.TextContent);
+        Assert.Contains("Desktop", tooltip.TextContent);
+        Assert.Contains("Mobile", tooltip.TextContent);
+    }
+
+    [Fact]
+    public void Tooltip_CursorFalseHidesTheCategoryCursorLine()
+    {
+        var withCursor = RenderChart(Months, Bars());
+        withCursor.FindAll("rect[data-slot='chart-hover']")[1].MouseOver();
+        Assert.Single(withCursor.FindAll("[data-slot='chart-cursor']"));
+
+        var slots = (RenderFragment)(builder =>
+        {
+            builder.OpenComponent<ChartTooltip>(0);
+            builder.AddAttribute(1, "Cursor", false);
+            builder.CloseComponent();
+        });
+
+        var withoutCursor = RenderChart(Months, Bars(), slots);
+        withoutCursor.FindAll("rect[data-slot='chart-hover']")[1].MouseOver();
+
+        Assert.NotEmpty(withoutCursor.FindAll("[data-slot='chart-tooltip']"));
+        Assert.Empty(withoutCursor.FindAll("[data-slot='chart-cursor']"));
+    }
+
+    [Fact]
+    public void TooltipContent_LabelKeyUsesTheConfigLabelForTheHeader()
+    {
+        var config = new ChartConfig(Config)
+        {
+            ["visitors"] = new ChartConfigItem { Label = "Visitors" },
+        };
+        var payload = new ChartTooltipPayload(
+            "January",
+            new[] { new ChartTooltipItem("desktop", "Desktop", 186, "#2563eb") });
+
+        var cut = Render<ChartContainer>(parameters => parameters
+            .Add(p => p.Config, config)
+            .AddChildContent(builder =>
+            {
+                builder.OpenComponent<ChartTooltipContent>(0);
+                builder.AddAttribute(1, "Active", true);
+                builder.AddAttribute(2, "Payload", payload);
+                builder.AddAttribute(3, "LabelKey", "visitors");
+                builder.CloseComponent();
+            }));
+
+        Assert.Equal("Visitors", cut.Find("div.font-medium").TextContent.Trim());
+        Assert.DoesNotContain("January", cut.Find("[data-slot='chart-tooltip-content']").TextContent);
+    }
+
+    [Fact]
+    public void TooltipContent_ColorAndLabelClassNameOverrideTheDefaults()
+    {
+        var payload = new ChartTooltipPayload(
+            "January",
+            new[] { new ChartTooltipItem("desktop", "Desktop", 186, "#2563eb") });
+
+        var cut = Render<ChartTooltipContent>(parameters => parameters
+            .Add(p => p.Active, true)
+            .Add(p => p.Payload, payload)
+            .Add(p => p.Color, "#111111")
+            .Add(p => p.LabelClassName, "uppercase tracking-wide"));
+
+        var header = cut.Find("div.font-medium");
+        Assert.Contains("uppercase", Tokens(header.ClassName));
+        Assert.Contains("tracking-wide", Tokens(header.ClassName));
+
+        var indicator = cut.FindAll("div")
+            .Single(div => div.ClassName?.Contains("bg-(--color-bg)", StringComparison.Ordinal) == true);
+        Assert.Contains("--color-bg: #111111", indicator.GetAttribute("style")!);
+        Assert.Contains("--color-border: #111111", indicator.GetAttribute("style")!);
+    }
+
+    [Fact]
+    public void TooltipContent_FormatterReplacesTheRowBody()
+    {
+        var payload = new ChartTooltipPayload(
+            "January",
+            new[] { new ChartTooltipItem("desktop", "Desktop", 186, "#2563eb") });
+
+        var cut = Render<ChartTooltipContent>(parameters => parameters
+            .Add(p => p.Active, true)
+            .Add(p => p.Payload, payload)
+            .Add(p => p.Formatter, (RenderFragment<ChartTooltipItem>)(item => builder =>
+            {
+                builder.OpenElement(0, "span");
+                builder.AddAttribute(1, "class", "custom-formatter");
+                builder.AddContent(2, $"custom {item.Label}: {item.Value}");
+                builder.CloseElement();
+            })));
+
+        var row = cut.Find("[data-slot='chart-tooltip-item']");
+        Assert.Contains("custom Desktop: 186", row.TextContent);
+        Assert.Empty(cut.FindAll("span.font-mono"));
+        Assert.Empty(cut.FindAll("div[style*='--color-bg']"));
+    }
+
+    [Fact]
+    public void Legend_ChildSlotUsesTheChartPayloadAndIsNotDuplicated()
+    {
+        var legend = (RenderFragment)(builder =>
+        {
+            builder.OpenComponent<ChartLegend>(0);
+            builder.CloseComponent();
+        });
+
+        var cut = RenderChart(Months, Bars(), legend);
+
+        Assert.Equal(2, cut.FindAll("[data-slot='chart-legend-item']").Count);
+        Assert.Contains("Desktop", cut.Find("[data-slot='chart-legend-content']").TextContent);
+
+        // ShowLegend adds the built-in legend only while no explicit slot is present.
+        var duplicate = Render<ChartContainer>(parameters => parameters
+            .Add(p => p.Config, Config)
+            .AddChildContent(builder =>
+            {
+                builder.OpenComponent<Chart>(0);
+                builder.AddAttribute(1, "Data", Months);
+                builder.AddAttribute(2, "Series", Bars());
+                builder.AddAttribute(3, "ShowLegend", true);
+                builder.AddAttribute(4, "ChildContent", legend);
+                builder.CloseComponent();
+            }));
+
+        Assert.Single(duplicate.FindAll("[data-slot='chart-legend-content']"));
+    }
+
+    [Fact]
+    public void Legend_ContentFragmentReplacesTheDefaultRows()
+    {
+        var legendSlot = (RenderFragment)(builder =>
+        {
+            builder.OpenComponent<ChartLegend>(0);
+            builder.AddAttribute(1, "Content", (RenderFragment<IReadOnlyList<ChartLegendItem>>)(items => content =>
+            {
+                content.OpenElement(0, "div");
+                content.AddAttribute(1, "data-slot", "custom-legend");
+                content.AddContent(2, string.Join("|", items.Select(item => item.Label)));
+                content.CloseElement();
+            }));
+            builder.CloseComponent();
+        });
+
+        var cut = RenderChart(Months, Bars(), legendSlot);
+
+        var legend = cut.Find("[data-slot='custom-legend']");
+        Assert.Equal("Desktop|Mobile", legend.TextContent);
+    }
+
+    [Fact]
+    public async Task Resize_KeepsTheActiveTooltipAnchoredToTheBand()
+    {
+        var cut = RenderChart(Months, Bars());
+
+        cut.FindAll("rect[data-slot='chart-hover']")[0].MouseOver();
+        var before = cut.Find("[data-slot='chart-tooltip']").GetAttribute("style");
+
+        await cut.InvokeAsync(() => cut.Instance.OnChartResize(900, 300));
+
+        cut.WaitForAssertion(() =>
+        {
+            var after = cut.Find("[data-slot='chart-tooltip']").GetAttribute("style");
+            Assert.NotEqual(before, after);
+            Assert.Contains("left:", after);
+        });
+    }
+
+    [Fact]
+    public void Pie_SectorStrokePaddingAndActiveStateFollowRecharts()
+    {
+        var cut = RenderPie(builder =>
+        {
+            builder.AddAttribute(10, "Stroke", "#f00");
+            builder.AddAttribute(11, "StrokeWidth", 5d);
+            builder.AddAttribute(12, "PaddingAngle", 10d);
+            builder.AddAttribute(13, "DefaultIndex", 0);
+        });
+
+        var sectors = cut.FindAll("path[data-slot='chart-pie-sector']");
+        Assert.Equal(3, sectors.Count);
+        Assert.All(sectors, sector =>
+        {
+            Assert.Equal("#f00", sector.GetAttribute("stroke"));
+            Assert.Equal("5", sector.GetAttribute("stroke-width"));
+            Assert.Equal("round", sector.GetAttribute("stroke-linejoin"));
+        });
+
+        Assert.Equal("true", sectors[0].GetAttribute("data-active"));
+        Assert.Null(sectors[1].GetAttribute("data-active"));
+        Assert.NotEmpty(cut.FindAll("[data-slot='chart-tooltip']"));
+    }
+
+    [Fact]
+    public void Pie_PaddingAngleOpensAGapBetweenSectors()
+    {
+        var withoutGap = RenderPie();
+        var withGap = RenderPie(builder => builder.AddAttribute(10, "PaddingAngle", 20d));
+
+        var firstWithout = withoutGap.Find("path[data-slot='chart-pie-sector']").GetAttribute("d");
+        var firstWith = withGap.Find("path[data-slot='chart-pie-sector']").GetAttribute("d");
+        Assert.NotEqual(firstWithout, firstWith);
+
+        // The padding shortens the first slice but still leaves a finite, drawable path.
+        Assert.Contains("A ", firstWith);
+        Assert.DoesNotContain("NaN", firstWith);
+    }
+
+    [Fact]
+    public void Pie_CenterContentRendersOverTheDoughnut()
+    {
+        var cut = RenderPie(builder =>
+        {
+            builder.AddAttribute(10, "InnerRadius", 70d);
+            builder.AddAttribute(11, "CenterContent", (RenderFragment)(center =>
+            {
+                center.OpenElement(0, "span");
+                center.AddAttribute(1, "class", "text-3xl font-bold");
+                center.AddContent(2, "1,152");
+                center.CloseElement();
+            }));
+        });
+
+        var center = cut.Find("[data-slot='chart-pie-center']");
+        Assert.Contains("1,152", center.TextContent);
+        Assert.Contains("text-3xl", center.QuerySelector("span")!.ClassName);
+    }
+
+    [Fact]
+    public void Pie_TooltipChildSlotReplacesTheDefaultContent()
+    {
+        var tooltip = (RenderFragment)(builder =>
+        {
+            builder.OpenComponent<ChartTooltip>(0);
+            builder.AddAttribute(1, "Content", (RenderFragment<ChartTooltipPayload>)(payload => content =>
+            {
+                content.OpenElement(0, "div");
+                content.AddAttribute(1, "data-slot", "custom-pie-tooltip");
+                content.AddContent(2, $"slice {payload?.Label}");
+                content.CloseElement();
+            }));
+            builder.CloseComponent();
+        });
+
+        var cut = RenderPie(configure: null, childContent: tooltip);
+        cut.FindAll("path[data-slot='chart-pie-sector']")[1].MouseOver();
+
+        var overlay = cut.Find("[data-slot='custom-pie-tooltip']");
+        Assert.Contains("slice Mobile", overlay.TextContent);
+        Assert.Empty(cut.FindAll("[data-slot='chart-tooltip-content']"));
+    }
+
+    [Fact]
+    public void Pie_LegendChildSlotUsesTheSlicePayload()
+    {
+        var legend = (RenderFragment)(builder =>
+        {
+            builder.OpenComponent<ChartLegend>(0);
+            builder.CloseComponent();
+        });
+
+        var cut = RenderPie(configure: null, childContent: legend);
+
+        Assert.Equal(3, cut.FindAll("[data-slot='chart-legend-item']").Count);
+        Assert.Contains("Desktop", cut.Find("[data-slot='chart-legend-content']").TextContent);
+    }
+
+    private IRenderedComponent<ChartContainer> RenderPie(
+        Action<Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder>? configure = null,
+        RenderFragment? childContent = null) =>
+        Render<ChartContainer>(parameters => parameters
+            .Add(p => p.Config, Config)
+            .AddChildContent(builder =>
+            {
+                builder.OpenComponent<ChartPie>(0);
+                builder.AddAttribute(1, "Data", new[]
+                {
+                    new ChartPieDatum("Desktop", 100, "desktop"),
+                    new ChartPieDatum("Mobile", 60, "mobile"),
+                    new ChartPieDatum("Firefox", 40, "extra"),
+                });
+                builder.AddAttribute(2, "ChildContent", childContent);
+                configure?.Invoke(builder);
+                builder.CloseComponent();
+            }));
+
+    private static string? ViewBox(IRenderedComponent<ChartContainer> cut) =>
+        cut.Find("svg[data-slot='chart-svg']").GetAttribute("viewBox");
 
     private IRenderedComponent<ChartContainer> RenderChart(
         IReadOnlyList<ChartDatum> data,

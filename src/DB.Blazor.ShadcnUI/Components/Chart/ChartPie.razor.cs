@@ -17,13 +17,16 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// own <c>recharts-sector</c> class instead. Every sector is a single <c>path</c> with real
 /// <c>A</c> commands, so a doughnut hole and a single 100 % slice both render.
 /// </remarks>
-public partial class ChartPie
+public partial class ChartPie : IChartSlotOwner
 {
     private const double CenterX = 100;
     private const double CenterY = 100;
     private const double OuterRadius = 96;
 
     private int? _activeIndex;
+    private ChartTooltip? _tooltipSlot;
+    private ChartLegend? _legendSlot;
+    private bool _tooltipDefaultsApplied;
 
     /// <summary>The slices, in drawing order.</summary>
     [Parameter, EditorRequired]
@@ -44,9 +47,104 @@ public partial class ChartPie
     [Parameter]
     public bool ShowLegend { get; set; }
 
+    /// <summary>Where the built-in legend sits; the bottom alignment adds <c>pt-3</c>.</summary>
+    [Parameter]
+    public ChartLegendVerticalAlign LegendVerticalAlign { get; set; } = ChartLegendVerticalAlign.Bottom;
+
     /// <summary>The <c>aria-label</c> of the pie's <c>svg</c> (it always has <c>role="img"</c>).</summary>
     [Parameter]
     public string? AriaLabel { get; set; }
+
+    /// <summary>
+    /// The stroke of a sector (Recharts' <c>stroke</c>), <c>#fff</c> by default; the container's
+    /// <c>.recharts-sector[stroke='#fff']</c> selector turns it transparent in the upstream DOM.
+    /// </summary>
+    [Parameter]
+    public string Stroke { get; set; } = "#fff";
+
+    /// <summary>
+    /// The stroke width of a sector (Recharts' <c>strokeWidth</c>). <c>0</c> by default so the
+    /// port matches the upstream rendered result, where the white stroke is transparent.
+    /// </summary>
+    [Parameter]
+    public double StrokeWidth { get; set; }
+
+    /// <summary>
+    /// The gap between sectors in degrees (Recharts' <c>paddingAngle</c>), <c>0</c> by default.
+    /// </summary>
+    [Parameter]
+    public double PaddingAngle { get; set; }
+
+    /// <summary>
+    /// Content rendered in the middle of the pie/doughnut, replacing Recharts' <c>Label</c>
+    /// <c>content</c> render prop. Rendered as an HTML overlay centered on the pie box.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? CenterContent { get; set; }
+
+    /// <summary>
+    /// The slots rendered inside the pie: a <see cref="ChartTooltip"/> configures the tooltip and a
+    /// <see cref="ChartLegend"/> can render the chart's own legend rows.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Recharts' <c>defaultIndex</c>: the slice whose tooltip is active before the first hover.</summary>
+    [Parameter]
+    public int? DefaultIndex { get; set; }
+
+    /// <summary>The tooltip slot supplied as a child, if any.</summary>
+    internal ChartTooltip? TooltipSlot => _tooltipSlot;
+
+    /// <summary>True when a <see cref="ChartLegend"/> child already renders the legend.</summary>
+    internal bool HasLegendSlot => _legendSlot is not null;
+
+    IReadOnlyList<ChartLegendItem> IChartSlotOwner.LegendItems => LegendItems;
+
+    /// <summary>Registers the custom tooltip slot rendered as a child of the pie.</summary>
+    /// <param name="tooltip">The tooltip slot that wants to render.</param>
+    internal void RegisterTooltip(ChartTooltip tooltip)
+    {
+        if (ReferenceEquals(_tooltipSlot, tooltip))
+        {
+            return;
+        }
+
+        _tooltipSlot = tooltip;
+        ApplyTooltipDefault(tooltip);
+        StateHasChanged();
+    }
+
+    /// <summary>Registers a <see cref="ChartLegend"/> supplied as a child of the pie.</summary>
+    /// <param name="legend">The legend slot.</param>
+    internal void RegisterLegend(ChartLegend legend)
+    {
+        if (ReferenceEquals(_legendSlot, legend))
+        {
+            return;
+        }
+
+        _legendSlot = legend;
+        StateHasChanged();
+    }
+
+    void IChartSlotOwner.RegisterTooltip(ChartTooltip tooltip) => RegisterTooltip(tooltip);
+
+    void IChartSlotOwner.RegisterLegend(ChartLegend legend) => RegisterLegend(legend);
+
+    private void ApplyTooltipDefault(ChartTooltip tooltip)
+    {
+        if (_tooltipDefaultsApplied || tooltip.DefaultIndex is not int index)
+        {
+            return;
+        }
+
+        _tooltipDefaultsApplied = true;
+        if (index >= 0 && index < Data.Count)
+        {
+            _activeIndex = index;
+        }
+    }
 
     /// <summary>The config-plus-id context of the surrounding <see cref="ChartContainer"/>.</summary>
     [CascadingParameter]
@@ -107,6 +205,12 @@ public partial class ChartPie
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
+        if (!_tooltipDefaultsApplied && DefaultIndex is int defaultIndex && defaultIndex >= 0 && defaultIndex < Data.Count)
+        {
+            _tooltipDefaultsApplied = true;
+            _activeIndex = defaultIndex;
+        }
+
         if (_activeIndex is int index && (index < 0 || index >= Data.Count))
         {
             _activeIndex = null;
@@ -142,6 +246,7 @@ public partial class ChartPie
         }
 
         var slices = new List<PieSlice>(Data.Count);
+        var gap = double.IsFinite(PaddingAngle) ? Math.Clamp(PaddingAngle, 0, 89) : 0;
         var angle = 0d;
         for (var i = 0; i < Data.Count; i++)
         {
@@ -152,7 +257,9 @@ public partial class ChartPie
             }
 
             var sweep = datum.Value / total * 360;
-            var path = ChartGeometry.Sector(CenterX, CenterY, OuterRadius, InnerRadius, angle, sweep);
+            var start = angle + gap / 2;
+            var paddedSweep = Math.Max(0, sweep - gap);
+            var path = ChartGeometry.Sector(CenterX, CenterY, OuterRadius, InnerRadius, start, paddedSweep);
             if (path.Length > 0)
             {
                 slices.Add(new PieSlice(
@@ -161,8 +268,8 @@ public partial class ChartPie
                     LabelFor(datum),
                     datum.Value,
                     ColorFor(datum, i),
-                    angle,
-                    sweep,
+                    start,
+                    paddedSweep,
                     path));
             }
 

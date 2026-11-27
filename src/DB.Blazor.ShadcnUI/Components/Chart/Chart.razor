@@ -24,7 +24,7 @@
             </g>
         }
 
-        @if (_activeIndex is int cursorIndex && Data.Count > 0)
+        @if (_activeIndex is int cursorIndex && Data.Count > 0 && ShowCursor)
         {
             var cursorX = BandCenter(cursorIndex);
             <line data-slot="chart-cursor" x1="@N(cursorX)" x2="@N(cursorX)" y1="@N(PlotTop)" y2="@N(PlotBottom)"
@@ -79,7 +79,7 @@
         @ChildContent
     </CascadingValue>
 
-    @if (ShowLegend)
+    @if (ShowLegend && !HasLegendSlot)
     {
         <ChartLegend Payload="@LegendItems" VerticalAlign="@ChartLegendVerticalAlign.Bottom" />
     }

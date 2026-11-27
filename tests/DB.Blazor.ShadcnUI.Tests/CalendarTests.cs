@@ -491,6 +491,232 @@ public class CalendarTests : BunitContext
     }
 
     [Fact]
+    public void Calendar_PredicateModifierDecoratesTheDayCell()
+    {
+        var cut = RenderJanuary(parameters => parameters.Add(calendar => calendar.Modifiers, new[]
+        {
+            new CalendarModifier("booked", day => day.Day is 10 or 11)
+            {
+                Class = "[&>button]:line-through opacity-100",
+                Style = "color: rgb(255, 0, 0)",
+                DataAttributes = new Dictionary<string, string>(StringComparer.Ordinal)
+                {
+                    ["data-booked"] = "true",
+                },
+            },
+        }));
+
+        var cell = cut.Find("button[data-day='1/10/2025']").ParentElement!;
+        Assert.Contains("[&>button]:line-through", cell.ClassName);
+        Assert.Contains("opacity-100", cell.ClassName);
+        Assert.Equal("color: rgb(255, 0, 0)", cell.GetAttribute("style"));
+        Assert.Equal("true", cell.GetAttribute("data-booked"));
+
+        var other = cut.Find("button[data-day='1/12/2025']").ParentElement!;
+        Assert.DoesNotContain("[&>button]:line-through", other.ClassName);
+        Assert.Null(other.GetAttribute("style"));
+        Assert.Null(other.GetAttribute("data-booked"));
+    }
+
+    [Fact]
+    public void Calendar_DateListModifierMatchesExactlyTheListedDays()
+    {
+        var cut = RenderJanuary(parameters => parameters.Add(calendar => calendar.Modifiers, new[]
+        {
+            new CalendarModifier("booked", new[]
+            {
+                new DateOnly(2025, 1, 6),
+                new DateOnly(2025, 1, 8),
+            })
+            {
+                Class = "booked-day",
+            },
+        }));
+
+        Assert.Contains("booked-day", cut.Find("button[data-day='1/6/2025']").ParentElement!.ClassName);
+        Assert.Contains("booked-day", cut.Find("button[data-day='1/8/2025']").ParentElement!.ClassName);
+        Assert.DoesNotContain("booked-day", cut.Find("button[data-day='1/7/2025']").ParentElement!.ClassName);
+    }
+
+    [Fact]
+    public void Calendar_DayContentTemplateReplacesTheDayNumber()
+    {
+        var cut = RenderJanuary(parameters => parameters.Add(
+            calendar => calendar.DayContent,
+            (RenderFragment<CalendarDay>)(day => builder =>
+                builder.AddContent(0, $"${(day.Date.Day % 2 == 0 ? 120 : 100)}"))));
+
+        Assert.Equal("$120", cut.Find("button[data-day='1/10/2025']").TextContent.Trim());
+        Assert.Equal("$100", cut.Find("button[data-day='1/11/2025']").TextContent.Trim());
+    }
+
+    [Fact]
+    public void Calendar_DayContentSeesTheActiveModifierNames()
+    {
+        var cut = RenderJanuary(parameters => parameters
+            .Add(calendar => calendar.Selected, new DateOnly(2025, 1, 10))
+            .Add(calendar => calendar.Modifiers, new[]
+            {
+                new CalendarModifier("booked", day => day.Day == 10),
+            })
+            .Add(calendar => calendar.DayContent, (RenderFragment<CalendarDay>)(day =>
+                builder => builder.AddContent(0, string.Join(",", day.Modifiers)))));
+
+        var text = cut.Find("button[data-day='1/10/2025']").TextContent;
+        Assert.Contains("selected", text);
+        Assert.Contains("focused", text);
+        Assert.Contains("booked", text);
+        Assert.DoesNotContain("outside", text);
+    }
+
+    [Fact]
+    public void Calendar_DayButtonTemplateKeepsTheSelectionWiring()
+    {
+        DateOnly? selected = null;
+        var cut = RenderJanuary(parameters => parameters
+            .Add(calendar => calendar.DayButton, (RenderFragment<CalendarDayButtonContext>)(day => builder =>
+            {
+                builder.OpenComponent<Button>(0);
+                builder.AddAttribute(1, "Variant", ButtonVariant.Ghost);
+                builder.AddAttribute(2, "Size", ButtonSize.Icon);
+                builder.AddAttribute(3, "Class", day.Class);
+                builder.AddAttribute(4, "Disabled", day.Disabled);
+                builder.AddAttribute(5, "OnClick", day.OnClick);
+                builder.AddMultipleAttributes(6, day.Attributes);
+                builder.AddAttribute(7, "ChildContent", (RenderFragment)(content =>
+                    content.AddContent(0, $"custom {day.Text}")));
+                builder.CloseComponent();
+            }))
+            .Add(calendar => calendar.SelectedChanged, (DateOnly? value) => selected = value));
+
+        Assert.Equal("custom 10", cut.Find("button[data-day='1/10/2025']").TextContent.Trim());
+
+        cut.Find("button[data-day='1/10/2025']").TriggerEvent("onclick", new MouseEventArgs());
+
+        Assert.Equal(new DateOnly(2025, 1, 10), selected);
+        Assert.Equal("true", cut.Find("button[data-day='1/10/2025']").GetAttribute("data-selected-single"));
+    }
+
+    [Fact]
+    public void Calendar_MonthCaptionTemplateReplacesTheCaption()
+    {
+        var cut = RenderJanuary(parameters => parameters.Add(
+            calendar => calendar.MonthCaption,
+            (RenderFragment<CalendarMonth>)(month => builder =>
+            {
+                builder.OpenElement(0, "span");
+                builder.AddAttribute(1, "class", "custom-caption");
+                builder.AddAttribute(2, "id", month.CaptionId);
+                builder.AddContent(3, $"{month.Label} #{month.DisplayIndex}");
+                builder.CloseElement();
+            })));
+
+        Assert.Equal("January 2025 #0", cut.Find(".custom-caption").TextContent.Trim());
+        Assert.Empty(cut.FindAll(".cn-calendar-caption"));
+    }
+
+    [Fact]
+    public void Calendar_ChevronTemplateReplacesTheNavigationIcons()
+    {
+        var cut = RenderJanuary(parameters => parameters.Add(
+            calendar => calendar.Chevron,
+            (RenderFragment<CalendarChevronOrientation>)(orientation => builder =>
+            {
+                builder.OpenElement(0, "span");
+                builder.AddAttribute(1, "class", "custom-chevron");
+                builder.AddContent(2, orientation.ToString());
+                builder.CloseElement();
+            })));
+
+        var chevrons = cut.FindAll(".custom-chevron");
+        Assert.Equal(2, chevrons.Count);
+        Assert.Equal("Left", chevrons[0].TextContent);
+        Assert.Equal("Right", chevrons[1].TextContent);
+    }
+
+    [Fact]
+    public void Calendar_ChevronTemplateAlsoReplacesTheDropdownIcons()
+    {
+        var cut = RenderJanuary(parameters => parameters
+            .Add(calendar => calendar.CaptionLayout, CalendarCaptionLayout.Dropdown)
+            .Add(calendar => calendar.Chevron, (RenderFragment<CalendarChevronOrientation>)(orientation =>
+                builder => builder.AddContent(0, orientation.ToString()))));
+
+        Assert.Equal(2, cut.FindAll(".cn-calendar-caption-label")
+            .Select(label => label.TextContent.Trim())
+            .Count(text => text.Contains("Down", StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public void Calendar_WeekNumberTemplateReplacesTheCellContent()
+    {
+        var cut = Render<Calendar>(parameters => parameters
+            .Add(calendar => calendar.Culture, RuRu)
+            .Add(calendar => calendar.Month, January2025)
+            .Add(calendar => calendar.ShowWeekNumber, true)
+            .Add(calendar => calendar.WeekNumber, (RenderFragment<CalendarWeekNumber>)(week =>
+                builder => builder.AddContent(0, $"W{week.Number:00}"))));
+
+        var numbers = cut.FindAll("td.rdp-week_number .flex")
+            .Select(cell => cell.TextContent.Trim())
+            .ToArray();
+        Assert.Equal(new[] { "W01", "W02", "W03", "W04", "W05" }, numbers);
+    }
+
+    [Fact]
+    public void Calendar_FormattersDriveDayCaptionDropdownWeekdayYearAndWeekNumberLabels()
+    {
+        var cut = Render<Calendar>(parameters => parameters
+            .Add(calendar => calendar.Culture, EnUs)
+            .Add(calendar => calendar.Month, January2025)
+            .Add(calendar => calendar.CaptionLayout, CalendarCaptionLayout.Dropdown)
+            .Add(calendar => calendar.ShowWeekNumber, true)
+            .Add(calendar => calendar.FormatDay, (DateOnly day) => $"D{day.Day}")
+            .Add(calendar => calendar.FormatCaption, (DateOnly month) => month.ToString("MM/yyyy", CultureInfo.InvariantCulture))
+            .Add(calendar => calendar.FormatMonthDropdown, (DateOnly month) => month.ToString("MMMM", CultureInfo.InvariantCulture))
+            .Add(calendar => calendar.FormatWeekdayName, (DayOfWeek day) => day.ToString()[..2].ToUpperInvariant())
+            .Add(calendar => calendar.FormatYearDropdown, (int year) => $"Y{year}")
+            .Add(calendar => calendar.FormatWeekNumber, (int number) => $"W{number:00}"));
+
+        Assert.Equal("D1", cut.Find("button[data-day='1/1/2025']").TextContent.Trim());
+        Assert.Equal("January", cut.FindAll(".cn-calendar-caption-label")[0].TextContent.Trim());
+        Assert.Equal("January", cut.Find("select option").TextContent.Trim());
+        Assert.Equal("Y2025", cut.FindAll(".cn-calendar-caption-label")[1].TextContent.Trim());
+        Assert.Contains("Y2025", cut.FindAll("select")[1].TextContent);
+        Assert.Equal("WE", cut.FindAll("th[scope='col']")[3].TextContent.Trim());
+        // Sunday-first January 2025 opens on 29 December 2024, ISO week 52.
+        Assert.Equal("W52", cut.Find("td.rdp-week_number .flex").TextContent.Trim());
+    }
+
+    [Fact]
+    public void Calendar_RootCarriesTheDayPickerModeAttributes()
+    {
+        var cut = RenderJanuary(parameters => parameters
+            .Add(calendar => calendar.Mode, CalendarMode.Range)
+            .Add(calendar => calendar.NumberOfMonths, 2)
+            .Add(calendar => calendar.ShowWeekNumber, true));
+
+        var root = cut.Find("div[data-slot='calendar']");
+        Assert.Equal("range", root.GetAttribute("data-mode"));
+        Assert.Equal("true", root.GetAttribute("data-multiple-months"));
+        Assert.Equal("true", root.GetAttribute("data-week-numbers"));
+        Assert.Equal("en-US", root.GetAttribute("lang"));
+    }
+
+    [Fact]
+    public void Calendar_DefaultFormatterCaptionStillRendersForASelectedTemplate()
+    {
+        // A predicate modifier with no class/style/data attributes is allowed and inert.
+        var cut = RenderJanuary(parameters => parameters.Add(calendar => calendar.Modifiers, new[]
+        {
+            new CalendarModifier("odd", day => day.Day % 2 == 1),
+        }));
+
+        Assert.Equal("January 2025", cut.Find(".cn-calendar-caption").TextContent.Trim());
+        Assert.False(cut.Find("button[data-day='1/1/2025']").ParentElement!.HasAttribute("data-odd"));
+    }
+
+    [Fact]
     public void Calendar_ConsumerClassMergesWithTheRootClasses()
     {
         var cut = RenderJanuary(parameters => parameters.Add(calendar => calendar.Class, "rounded-lg border"));

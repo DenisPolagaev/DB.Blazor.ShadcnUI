@@ -13,24 +13,31 @@
             {
                 var config = ConfigFor(item);
                 <div data-slot="chart-tooltip-item" class="@ItemClasses">
-                    @if (config?.Icon is { } icon)
+                    @if (Formatter is { } formatter)
                     {
-                        @icon
+                        @formatter(item)
                     }
-                    else if (!HideIndicator)
+                    else
                     {
-                        <div class="@IndicatorClasses" style="@IndicatorStyle(item)"></div>
-                    }
-                    <div class="@RowClasses">
-                        <div class="grid gap-1.5">
-                            @if (NestLabel && LabelText is { } nested)
-                            {
-                                <div class="@LabelClasses">@nested</div>
-                            }
-                            <span class="text-muted-foreground">@(config?.Label ?? item.Label)</span>
+                        @if (config?.Icon is { } icon)
+                        {
+                            @icon
+                        }
+                        else if (!HideIndicator)
+                        {
+                            <div class="@IndicatorClasses" style="@IndicatorStyle(item)"></div>
+                        }
+                        <div class="@RowClasses">
+                            <div class="grid gap-1.5">
+                                @if (NestLabel && LabelText is { } nested)
+                                {
+                                    <div class="@LabelClasses">@nested</div>
+                                }
+                                <span class="text-muted-foreground">@(config?.Label ?? item.Label)</span>
+                            </div>
+                            <span class="font-mono font-medium text-foreground tabular-nums">@FormatValue(item.Value)</span>
                         </div>
-                        <span class="font-mono font-medium text-foreground tabular-nums">@FormatValue(item.Value)</span>
-                    </div>
+                    }
                 </div>
             }
         </div>
@@ -85,9 +92,25 @@
     [Parameter]
     public string? NameKey { get; set; }
 
+    /// <summary>The config key used for the header instead of the category label (Recharts' <c>labelKey</c>).</summary>
+    [Parameter]
+    public string? LabelKey { get; set; }
+
+    /// <summary>Extra classes merged with the header's <c>font-medium</c>.</summary>
+    [Parameter]
+    public string? LabelClassName { get; set; }
+
+    /// <summary>Overrides the color of every indicator (Recharts' <c>color</c> prop).</summary>
+    [Parameter]
+    public string? Color { get; set; }
+
+    /// <summary>Replaces the body of a row, like Recharts' <c>formatter</c> render prop.</summary>
+    [Parameter]
+    public RenderFragment<ChartTooltipItem>? Formatter { get; set; }
+
     private string? Classes => MergeClass("cn-chart-tooltip grid min-w-32 items-start");
 
-    private const string LabelClasses = "font-medium";
+    private string? LabelClasses => Cn.Merge("font-medium", LabelClassName);
 
     /// <summary>The source's <c>nestLabel</c>: a single non-dot row owns the header.</summary>
     private bool NestLabel => Payload is { } payload && payload.Items.Count == 1 && Indicator != ChartTooltipIndicator.Dot;
@@ -101,13 +124,17 @@
                 return null;
             }
 
-            var text = Label ?? Payload?.Label;
+            // Recharts: with a labelKey the header is that item's config label; otherwise the
+            // category label itself may be a config key.
+            var text = LabelKey is { Length: > 0 } labelKey
+                ? Context?.Config.Find(labelKey)?.Label ?? labelKey
+                : Label ?? Payload?.Label;
             if (string.IsNullOrWhiteSpace(text))
             {
                 return null;
             }
 
-            if (Context?.Config.Find(text) is { Label: { Length: > 0 } configured })
+            if (LabelKey is null && Context?.Config.Find(text) is { Label: { Length: > 0 } configured })
             {
                 text = configured;
             }
@@ -134,8 +161,11 @@
         },
         NestLabel && Indicator == ChartTooltipIndicator.Dashed ? "my-0.5" : null);
 
-    private static string IndicatorStyle(ChartTooltipItem item) =>
-        $"--color-bg: {item.Color}; --color-border: {item.Color}";
+    private string IndicatorStyle(ChartTooltipItem item)
+    {
+        var color = Color ?? item.Color;
+        return $"--color-bg: {color}; --color-border: {color}";
+    }
 
     private ChartConfigItem? ConfigFor(ChartTooltipItem item)
     {

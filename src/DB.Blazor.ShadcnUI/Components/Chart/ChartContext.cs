@@ -28,6 +28,13 @@ public sealed class ChartContext
     /// <summary>The container id, such as <c>chart-1f</c>.</summary>
     public string ChartId { get; }
 
+    /// <summary>
+    /// The measured drawing box, mirroring Recharts' <c>ResponsiveContainer</c>. It is
+    /// <see langword="null"/> when the container is not responsive; before the browser reports a
+    /// size the container supplies its initial dimension instead.
+    /// </summary>
+    public ChartSize? Size { get; internal set; }
+
     /// <summary>Looks a config item up by data key.</summary>
     /// <param name="key">A series or slice data key.</param>
     public ChartConfigItem? Find(string? key) => Config.Find(key);
@@ -72,4 +79,26 @@ public sealed class ChartContext
 
         return $"var(--chart-{index % 5 + 1})";
     }
+}
+
+/// <summary>The measured drawing box of a chart, in CSS pixels.</summary>
+/// <param name="Width">The measured width; always positive.</param>
+/// <param name="Height">The measured (or aspect-derived) height; always positive.</param>
+public readonly record struct ChartSize(double Width, double Height);
+
+/// <summary>
+/// The composition surface shared by <see cref="Chart"/> and <see cref="ChartPie"/>: the child
+/// configuration slots (<see cref="ChartTooltip"/>, <see cref="ChartLegend"/>) register here so a
+/// slot supplied inside the chart is not rendered twice and can read the chart's own payload.
+/// </summary>
+internal interface IChartSlotOwner
+{
+    /// <summary>The legend rows built from the series or slices and the chart config.</summary>
+    IReadOnlyList<ChartLegendItem> LegendItems { get; }
+
+    /// <summary>Registers the custom tooltip slot rendered as a child of the chart.</summary>
+    void RegisterTooltip(ChartTooltip tooltip);
+
+    /// <summary>Registers the custom legend slot rendered as a child of the chart.</summary>
+    void RegisterLegend(ChartLegend legend);
 }
