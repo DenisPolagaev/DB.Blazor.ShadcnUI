@@ -22,8 +22,8 @@ context, and explicit two-way parameters instead of React state.
 libs/DB.Blazor.ShadcnUI
 |-- src/DB.Blazor.ShadcnUI          the library (Razor class library, net10.0 + net11.0)
 |-- samples/DB.Blazor.ShadcnUI.Demo Blazor Web App demo (InteractiveServer + InteractiveWebAssembly)
-|-- tests/DB.Blazor.ShadcnUI.Tests  bUnit + xUnit v3 tests (426 tests)
-|-- tests/e2e                      Playwright browser tests (one suite per component family)
+|-- tests/DB.Blazor.ShadcnUI.Tests  bUnit + xUnit v3 tests (534 tests)
+|-- tests/e2e                      Playwright browser tests (one suite per component family, 147 specs)
 |-- styles/dp-shadcn.css            Tailwind v4 source of the shipped stylesheet
 |-- styles/style-nova.css           the `nova` preset (semantic `cn-*` classes), scoped to `.style-nova`
 |-- styles/tw-animate.css           vendored tw-animate-css (enter/exit, fade/zoom/slide utilities)
@@ -145,9 +145,10 @@ semantic, and clicks/keyboard activation of the inner control bubble to the wrap
 6. **`Command` collides with a deprecated HTML element.** `<command>` is a void element in Razor's
    parser, so the root must be written fully qualified:
    `<DB.Blazor.ShadcnUI.Components.Command>` (the other `Command*` components need no prefix).
-7. The remaining registry families (`Calendar`/`DatePicker`, `Carousel`, `Resizable`,
-   `NavigationMenu`, `DataTable`, `Chart`, `Typography` and the AI elements) are the
-   next iterations.
+7. Every registry family is ported, including the ones upstream builds on third-party packages
+   (`Calendar`/`DatePicker`, `Carousel`, `Resizable`, `NavigationMenu`, `DataTable`, `Chart`,
+   `Typography` and the AI elements). Those packages are not shipped; `docs/PARITY.md` lists the
+   replacement for each and the remaining scope boundaries.
 
 ## Demo site
 
@@ -186,8 +187,8 @@ dotnet run --project samples/DB.Blazor.ShadcnUI.Demo   # http://localhost:5199
 
 ```powershell
 dotnet build DB.Blazor.ShadcnUI.slnx        # library for net10.0 + net11.0, demo, tests
-dotnet test tests/DB.Blazor.ShadcnUI.Tests  # 426 tests (bUnit + xUnit v3)
-npx playwright test                       # 114 browser tests (needs a Chromium/Edge channel)
+dotnet test tests/DB.Blazor.ShadcnUI.Tests  # 534 tests (bUnit + xUnit v3)
+npx playwright test                       # 147 browser tests (needs a Chromium/Edge channel)
 dotnet run --project samples/DB.Blazor.ShadcnUI.Demo   # http://localhost:5199
 
 # Only after changing a component's class list, styles/dp-shadcn.css, styles/style-nova.css or a demo page:

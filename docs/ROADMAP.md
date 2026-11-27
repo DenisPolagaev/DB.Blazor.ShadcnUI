@@ -1,10 +1,12 @@
 # Roadmap: реестр shadcn/ui v4
 
-Статус на момент последнего цикла: **портировано всё, кроме `code-block`** — 62 файла реестра из 63,
-включая компоненты, которые в апстриме стоят на сторонних библиотеках (`react-day-picker`,
+Статус на момент последнего цикла: **портировано всё** — 63 файла реестра из 63, включая
+`code-block` и компоненты, которые в апстриме стоят на сторонних библиотеках (`react-day-picker`,
 `embla-carousel`, `react-resizable-panels`, `recharts`, `@tanstack/react-table`,
 `@shadcn/react/message-scroller`, `@shadcn/react/questionnaire`). Ни одна из них в порт не
 перенесена: вместо библиотеки — C# и (где без этого нельзя) один собственный ES-модуль.
+Подсветка в `code-block` — необязательный мост к shiki: без подключённого хайлайтера блок
+рендерит исходный текст.
 
 Каждое семейство проходит один и тот же цикл, ничего не пропускается:
 
@@ -28,12 +30,12 @@
 компонентов. `new-york-v4` остаётся в реестре для legacy-проектов, но этот порт его больше не
 использует. Хост обязан пометить корень: `<html class="style-nova">`.
 
-## Готово (62 файла реестра + `data-table` и `typography`)
+## Готово (63 файла реестра + `data-table` и `typography`)
 
 accordion, alert, alert-dialog, aspect-ratio, attachment, avatar, badge, breadcrumb, bubble, button,
-button-group, calendar, card, carousel, chart, checkbox, collapsible, combobox, command, context-menu,
-data-table, dialog, direction, drawer, dropdown-menu, empty, field, hover-card, input, input-group,
-input-otp, item, kbd, label, marker, menubar, message, message-scroller, native-select,
+button-group, calendar, card, carousel, chart, checkbox, code-block, collapsible, combobox, command,
+context-menu, data-table, dialog, direction, drawer, dropdown-menu, empty, field, hover-card, input,
+input-group, input-otp, item, kbd, label, marker, menubar, message, message-scroller, native-select,
 navigation-menu, pagination, popover, progress, questionnaire, radio-group, resizable, scroll-area,
 select, separator, sheet, sidebar, skeleton, slider, sonner (toaster), spinner, switch, table, tabs,
 textarea, toggle, toggle-group, tooltip, trace, typography.
@@ -42,21 +44,23 @@ textarea, toggle, toggle-group, tooltip, trace, typography.
 
 | Семейство | Было в апстриме | В порте |
 |---|---|---|
-| `calendar` / `date-picker` | `react-day-picker` | сетка месяцев на `DateOnly` + `CultureInfo`: single/multiple/range, swap и restart диапазона, hover-превью, caption `label`/`dropdown`, номера недель ISO, `DisabledDays`, `FromDate`/`ToDate`, клавиатура (стрелки/Home/End/PageUp/PageDown, Shift+стрелка для диапазона). `date-picker` собирается в доке из `Popover` + `Calendar`, как в апстрим-примерах |
-| `carousel` | `embla-carousel` | CSS scroll-snap + `wwwroot/dp-carousel.js`: prev/next/scrollTo, `Align`, `SlidesToScroll`, активный снап, `canScroll*`, RTL. `Loop` — переход через край без клонирования слайдов (задокументировано); плагины embla (autoplay, wheel) не портированы |
+| `calendar` / `date-picker` | `react-day-picker` | сетка месяцев на `DateOnly` + `CultureInfo`: single/multiple/range, swap и restart диапазона, hover-превью, caption `label`/`dropdown`, номера недель ISO, `DisabledDays`, `FromDate`/`ToDate`, клавиатура (стрелки/Home/End/PageUp/PageDown, Shift+стрелка для диапазона). Точки расширения DayPicker — параметры: `Modifiers`, форматтеры `Format*`, рендер-фрагменты `DayButton`/`DayContent`/`MonthCaption`/`Chevron`/`WeekNumber`. `date-picker` собирается в доке из `Popover` + `Calendar`, как в апстрим-примерах |
+| `carousel` | `embla-carousel` | CSS scroll-snap + `wwwroot/dp-carousel.js`: prev/next/scrollTo, `Align`, `SlidesToScroll`, активный снап, `canScroll*`, RTL и опции embla — `Loop` (наборы клонов с двух сторон и перецентровка на шве), `DragFree`, `Duration`, `SkipSnaps`, `ContainScroll` — плюс плагин autoplay (`AutoPlay`, `AutoPlayDelay`, `StopAutoPlayOnInteraction`, `StopAutoPlayOnMouseEnter`) |
 | `resizable` | `react-resizable-panels` | `flex-grow`-панели + `wwwroot/dp-resizable.js`: pointer-drag с `setPointerCapture`, min/max, collapsible, double-click сброса, клавиатура ±1 %/±10 %, `aria-valuenow` |
-| `chart` | `recharts` | собственный SVG-движок: band scale, nice-ticks, grouped/stacked bars, line/area, pie/donut, hover-полосы, курсор, tooltip/legend по разметке `chart.tsx`; `ChartConfig` → `--color-*` (light/dark) |
-| `data-table` | `@tanstack/react-table` | generic `DataTable<TItem>` на компонентах `Table`: сортировка (asc→desc→none), глобальный фильтр, пагинация, выбор строк с tri-state чекбоксом, видимость колонок |
-| `message-scroller` | `@shadcn/react/message-scroller` | C# + `wwwroot/dp-message-scroller.js`: открытие на конце/anchor, автопрокрутка только пока читатель внизу, release-on-scroll-up, `data-active` кнопки, `data-autoscrolling`/`data-pending-scroll` |
-| `questionnaire` | `@shadcn/react/questionnaire` | форма-машина состояний в C#: реестр пунктов, current/first/last, answered/skipped/invalid, выбор radio/checkbox, freeform, shortcuts, validation, progress «Question N of M», `Submitted` с ответами |
+| `chart` | `recharts` | собственный SVG-движок: band scale, nice-ticks, grouped/stacked bars, line/area, pie/donut, radar и radial, hover-полосы, курсор, tooltip/legend по разметке `chart.tsx`; `ChartConfig` → `--color-*` (light/dark), контейнер измеряется и график масштабируется под его коробку |
+| `data-table` | `@tanstack/react-table` | generic `DataTable<TItem>` на компонентах `Table`: многоуровневая сортировка, глобальный фильтр, текстовые и фасетные фильтры колонок, пагинация, выбор строк с tri-state чекбоксом, видимость/закрепление/перетаскивание колонок, группировка, раскрытие строк и ручные (server-side) режимы |
+| `message-scroller` | `@shadcn/react/message-scroller` | C# + `wwwroot/dp-message-scroller.js`: открытие на конце/anchor/начале, автопрокрутка только пока читатель внизу, release-on-scroll-up, tail spacer под якорный прыжок, сохранение первой видимой строки при prepend, очередь `scrollToMessage` до монтирования строки, visibility store (`CurrentAnchorId`/`VisibleMessageIds`), `data-active` кнопки, `data-autoscrolling`/`data-pending-scroll` |
+| `questionnaire` | `@shadcn/react/questionnaire` | форма-машина состояний в C#: декларативные дочерние элементы или коллекция `Items`, реестр пунктов, current/first/last, answered/skipped/invalid, выбор radio/checkbox, freeform, shortcuts, validation, progress «Question N of M», roving focus стрелками между действиями, `Submitted` с ответами |
 | `typography` | только классы | `TypographyVariants` с дословными строками из `typography-*.tsx` (компонентов в реестре нет) |
 | `direction` | `radix-ui` | `DirectionProvider`: cascading `ShadcnDirection` + `dir` на renderless-обёртке |
 
-## Осталось (1)
+## Осталось (0)
 
-| Семейство | Почему отложено |
-|---|---|
-| `code-block` | нужна подсветка синтаксиса: своя реализация лексера/токенизатора — отдельный цикл, а не побочный эффект порта |
+Все семейства реестра портированы. Оставшиеся ограничения — осознанная граница объёма, а не
+незакрытый пункт: подсветка `code-block` требует подключённого моста к shiki, drag в `carousel`
+остаётся нативным scroll-snap (без физики embla), `calendar` ограничен григорианским календарём,
+`chart` не повторяет Recharts API, а `data-table` — собственная реализация вместо рецепта на
+TanStack Table. Подробности — в `docs/PARITY.md`, раздел «Known gaps».
 
 ## Анимации
 

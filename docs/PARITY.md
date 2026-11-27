@@ -177,6 +177,7 @@ chevrons, pagination arrows).
 | Overlay click closes dialog | yes | yes (`CloseOnInteractOutside`, on by default; alert dialogs never) |
 | Popover/dropdown outside click | yes | yes (pointerdown, trigger excluded so the toggle works) |
 | Menu keyboard navigation | Arrow/Home/End, roving focus | yes (ArrowUp/Down/Home/End, Enter/Space activate) |
+| Menu typeahead | typing jumps to the next item whose text matches | yes, in `dp-shadcn.js` for dropdown/context/menubar menus |
 | Submenu keyboard | ArrowRight opens and focuses the submenu, ArrowLeft returns | yes, for dropdown, context-menu and menubar submenus |
 | Context menu placement | at the pointer, clamped to the viewport | yes (`position: fixed`, clamped by `clampFixedPanel`) |
 | Menubar | one menu open at a time; moving across triggers switches it | yes, plus ArrowLeft/ArrowRight between triggers |
@@ -189,13 +190,15 @@ chevrons, pagination arrows).
 | CommandDialog hotkey | not part of cmdk: the docs example binds a key itself | open it from your own key handler with `@bind-Open`; the component registers no global listener |
 | Tabs keyboard navigation | Arrow/Home/End, roving tabindex | yes, including skipping disabled tabs, wrap-around |
 | RadioGroup keyboard | Arrow/Home/End selects and moves focus; roving tabindex | yes, skipping disabled items, wrap-around |
-| Combobox filtering | type-to-filter, Arrow/Home/End, Enter selects, Escape closes | yes; case-insensitive substring filter. ArrowDown/ArrowUp open the popup and highlight the first item |
+| Combobox filtering | type-to-filter, Arrow/Home/End, Enter selects, Escape closes | yes; case-insensitive substring filter. A group whose items are all filtered out is hidden with its label and separator. ArrowDown/ArrowUp open the popup and highlight the first item |
 | Combobox input text | cleared when the popup opens (the list is never pre-filtered by a selection); the selected label is shown while closed | same; the filter snapshot is kept while the popup plays its exit animation so the list does not re-expand under the pointer |
 | Combobox focus after close | the popup returns focus to the input without reopening the list | same: `OpenFromFocusAsync` ignores the focus the close itself produces (otherwise the panel remounted in the frame it was unmounted, a visible flicker) |
 | Accordion | single/multiple + `collapsible` | `AccordionType.Single`/`.Multiple` + `Collapsible` |
+| Slider | one or more thumbs; dragging picks the closest thumb | same: `Value` (single) or `Values` (multiple), each thumb is `role="slider"` with its own `aria-valuenow`, and a drag moves only the picked thumb |
+| InputOTP selection | each slot covers one character; typing replaces it instead of appending | same: `dp-shadcn.js` normalises the caret to a whole slot and routes the replacement through Blazor |
 | Accordion animation | measures the content, animates `height` | same: `syncAccordion` measures `scrollHeight` into `--radix-accordion-content-height`, the CSS transitions `height` |
 | Tooltip delay | provider `delayDuration` | `TooltipProvider DelayDuration` (0 by default, as in shadcn v4) |
-| Tooltip stays open while hovered | yes | no — it closes when the pointer leaves the trigger (non-interactive tooltips only) |
+| Tooltip stays open while hovered | yes | yes — the JS bridge keeps it open while the pointer is inside the content, and re-measures the arrow/placement |
 | Submenu opens on hover | yes | yes with a 150 ms grace period, plus click |
 | `aria-expanded` on the trigger | on the trigger element | on the renderless wrapper (see README) |
 | Exit animations | yes | yes — closing is two-phase: the panel stays mounted with `data-state="closed"` for the class list's duration (100 ms), then is removed |
@@ -208,13 +211,13 @@ in a dedicated ES module next to `dp-shadcn.js`).
 
 | Family | Upstream dependency | Port |
 | --- | --- | --- |
-| `Calendar`, `DatePicker` | `react-day-picker` | `DateOnly` grid: single/multiple/range, range swap/restart, hover preview, caption label/dropdown, ISO week numbers, `DisabledDays`, `FromDate`/`ToDate`, keyboard grid (arrows, Home/End, PageUp/PageDown, Shift+arrow). `DatePicker` is composed in the docs from `Popover` + `Calendar`, as upstream documents it |
-| `Carousel` | `embla-carousel` | CSS scroll-snap + `dp-carousel.js` (prev/next/scrollTo, `Align`, `SlidesToScroll`, active snap, `canScroll*`, RTL) |
+| `Calendar`, `DatePicker` | `react-day-picker` | `DateOnly` grid: single/multiple/range, range swap/restart, hover preview, caption label/dropdown, ISO week numbers, `DisabledDays`, `FromDate`/`ToDate`, keyboard grid (arrows, Home/End, PageUp/PageDown, Shift+arrow). The DayPicker extension points are parameters: `Modifiers` (named predicates rendered as `data-*`/class hooks), the `Format*` formatters, and `DayButton`/`DayContent`/`MonthCaption`/`Chevron`/`WeekNumber` render fragments. `DatePicker` is composed in the docs from `Popover` + `Calendar`, as upstream documents it |
+| `Carousel` | `embla-carousel` | CSS scroll-snap + `dp-carousel.js`: prev/next/scrollTo, `Align`, `SlidesToScroll`, active snap, `canScroll*`, RTL, and embla's options — `Loop` (cloned sets on both sides and a seam recentre), `DragFree`, `Duration`, `SkipSnaps`, `ContainScroll` — plus the autoplay plugin (`AutoPlay`, `AutoPlayDelay`, `StopAutoPlayOnInteraction`, `StopAutoPlayOnMouseEnter`) |
 | `Resizable` | `react-resizable-panels` | `flex-grow` panels + `dp-resizable.js` (pointer capture, min/max, collapsible, double-click reset, keyboard ±1 %/±10 %) |
-| `Chart` | `recharts` | own SVG engine: band scale, nice ticks, grouped/stacked bars, line/area, pie/donut, hover bands, cursor, tooltip/legend with the `chart.tsx` markup; `ChartConfig` → `--color-*` for light and `.dark` |
-| `DataTable` | `@tanstack/react-table` | generic `DataTable<TItem>` over the `Table` primitives: sorting, global filter, pagination, row selection (tri-state), column visibility |
-| `MessageScroller` | `@shadcn/react/message-scroller` | C# + `dp-message-scroller.js` (open at end/anchor, autoscroll only while at the bottom, release on scroll-up, `data-active` button, `data-autoscrolling`/`data-pending-scroll`) |
-| `Questionnaire` | `@shadcn/react/questionnaire` | C# form state machine: item registry, current/first/last, answered/skipped/invalid, radio/checkbox choices, freeform input, shortcuts, validation, progress, `Submitted` answers |
+| `Chart` | `recharts` | own SVG engine: band scale, nice ticks, grouped/stacked bars, line/area, pie/donut, radar and radial primitives, hover bands, cursor, tooltip/legend with the `chart.tsx` markup; `ChartConfig` → `--color-*` for light and `.dark`, and the container is measured so the chart scales with its box |
+| `DataTable` | `@tanstack/react-table` | generic `DataTable<TItem>` over the `Table` primitives: multi-column sorting, global filter, text and faceted column filters, pagination, row selection (tri-state), column visibility, pinning and drag reorder, grouping, row expansion, and the manual (server-side) sorting/filtering/pagination modes |
+| `MessageScroller` | `@shadcn/react/message-scroller` | C# + `dp-message-scroller.js`: open at end/anchor/start, autoscroll only while at the bottom, release on scroll-up, the tail spacer reserved by anchored jumps, first-visible-row preservation on prepend, queued `scrollToMessage` until the row mounts, visibility store (`CurrentAnchorId`/`VisibleMessageIds`), `data-active` button, `data-autoscrolling`/`data-pending-scroll` |
+| `Questionnaire` | `@shadcn/react/questionnaire` | C# form state machine: declarative children or the `Items` collection, item registry, current/first/last, answered/skipped/invalid, radio/checkbox choices, freeform input, shortcuts, validation, progress, arrow-key roving focus across the actions, `Submitted` answers |
 | `Typography` | — (classes only) | `TypographyVariants` with the verbatim class strings; no components, exactly like upstream |
 | `Direction` | `radix-ui` | `DirectionProvider`: cascading `ShadcnDirection` + `dir` on a `display: contents` wrapper |
 
@@ -224,35 +227,38 @@ their own components; `dp-shadcn.js` remains the single overlay/keyboard module 
 
 ## Known gaps (next iterations)
 
-* `CodeBlock` is ported as the upstream presentational family. Highlighting is an optional bridge: `CodeBlockContent Language="ts"` asks `window.DPShadcnCodeBlockHighlighter` (or the optional `wwwroot/dp-shiki-highlighter.js`, which imports the same **shiki** the React docs use). Without a connected highlighter the block renders the original plain text.
-* `Carousel` `Loop` wraps across the ends with one scroll instead of embla's cloned, seamless wrap;
-  embla options without a native equivalent (`dragFree`, `duration`, `skipSnaps`, `containScroll`)
-  and its plugin system (autoplay, wheel gestures) are not ported. The viewport keeps the upstream
-  `overflow-hidden`, so arrows/keys are the interaction surface.
-* `Calendar` does not port DayPicker's `modifiers`/`components` pipeline: `DisabledDays` covers the
-  booked-dates example, but runtime `DayButton`/`Chevron` swaps and custom `formatters` have no
-  compiled-tree equivalent. Exotic calendars (Persian/Hijri) are out of scope; non-Gregorian
-  cultures only change the displayed names.
-* `Chart` replaces Recharts: `ResponsiveContainer` becomes a fixed viewBox that the container sizes
-  (`Width` tunes the ratio), tooltips are HTML inside the container instead of an SVG overlay, and
-  the `.recharts-*` selector utilities are kept inert for class-list fidelity. The `Sector`/legend
-  internals are the port's own (`data-slot="chart-*"` markers).
-* `Questionnaire` replaces the SSR-only `items` prop with declarative children; answers are exposed
-  through `QuestionnaireAnswers` instead of `FormData`, and arrow-key roving focus between the
-  actions is not ported (no element focus API without JS).
-* `MessageScroller` does not port the primitive's tail spacer, prepend preservation, queued
-  `scrollToMessage` and visibility store; the observable autoscroll/anchor/button contract is
-  covered.
-* `DataTable` has no column filters, faceted filters, multi-column sort, grouping/expansion,
-  pinning, drag reorder or server-side paging.
-* `DropdownMenuItem` is a `<div role="menuitem" tabindex="-1">` with Enter/Space handled in C#;
-  Radix also implements typeahead (typing to jump to an item).
-* `Slider` is single-value: the original supports an array of values (multiple thumbs).
-* `InputOTP` filters with the per-character `Pattern` regex; the original `input-otp` package also
-  implements selection/replace behaviour inside a slot.
-* `Combobox` filters items with a case-insensitive substring; a group label/separator stays visible
-  when every item in that group is filtered out (Base UI hides the whole group).
-* Tooltips do not follow the pointer and do not stay open when the content is hovered.
+The gaps closed in the latest pass (each one now has bUnit and Playwright coverage) are no longer
+listed here: `CodeBlock`, the carousel/embla options and autoplay plugin, DayPicker's
+modifiers/formatters/component overrides, the chart's responsive container and pie/radar/radial
+primitives, the data-table column facets/grouping/pinning/reorder and manual modes, the questionnaire
+`Items` collection and action roving focus, the message-scroller tail spacer/prepend/queued scroll/
+visibility store, menu typeahead, multi-thumb sliders, InputOTP slot replacement and combobox empty
+groups.
+
+What remains is a deliberate scope boundary rather than a missing behaviour:
+
+* `CodeBlock` highlighting is an optional bridge. `CodeBlockContent Language="ts"` asks
+  `window.DPShadcnCodeBlockHighlighter` (or the optional `wwwroot/dp-shiki-highlighter.js`, which
+  imports the same **shiki** the React docs use); without a connected highlighter the block renders
+  the original plain text, exactly like a server-rendered `<pre>`.
+* `Carousel` is still scroll-snap driven rather than embla's pointer physics. The options and the
+  autoplay plugin behave like upstream, and `Loop` clones a full slide set on both sides with a seam
+  recentre, but a drag beyond a snap point feels like native scrolling, not embla's rubber band.
+* `Calendar` covers the Gregorian calendar only. `Modifiers`, the `Format*` formatters and the
+  `DayButton`/`DayContent`/`MonthCaption`/`Chevron`/`WeekNumber` overrides are parameters; Persian
+  and Hijri calendars would need their own month/era model.
+* `Chart` has no Recharts API surface: the series are typed component parameters instead of
+  `dataKey`/`tickFormatter` props, tooltips are HTML inside the container rather than an SVG
+  overlay, and the `.recharts-*` selector utilities stay inert for class-list fidelity.
+* `DataTable` is the port's own component (upstream's Data Table is a recipe on TanStack Table). The
+  manual modes delegate sorting/filtering/pagination to the consumer, so there is no `getSortedRowModel`
+  equivalent to compose.
+* `Questionnaire` exposes answers through `QuestionnaireAnswers` instead of `FormData`, and its item
+  registry is the C# equivalent of the primitive's context rather than a public API.
+* `MessageScroller` mirrors the primitive's documented contract (default position, autoscroll/release,
+  spacer, prepend, queued jump, visibility store); the private store internals are not reproduced.
+* The third-party wrappers themselves (`react-day-picker`, `embla-carousel`, `react-resizable-panels`,
+  `recharts`, `@tanstack/react-table`, `@shadcn/react/*`) are intentionally not shipped.
 
 ## Automated parity check
 
@@ -271,9 +277,11 @@ the port's C# only carries the semantic class and the layout utilities the prese
 `scripts/check-examples.mjs <dir with the upstream *-example.tsx>` compares the documentation
 examples: for every component it lists the upstream `<Example title="…">` entries and the page's
 `.docs-example-title` headings, so a missing demo (or a renamed one) shows up as
-`missing N -> Title | Title`. The current state is 352 upstream examples, 0 missing.
+`missing N -> Title | Title`. The current state is 457 upstream examples, 0 missing titles on the
+ported pages; the only upstream source without a docs page is `component-example.tsx`, which has no
+component page upstream either.
 
-Last run: 64 components, 0 missing tokens, 0 unknown tokens.
+Last run: 65 components, 0 missing tokens, 0 unknown tokens.
 
 
 
