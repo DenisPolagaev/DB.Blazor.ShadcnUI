@@ -46,6 +46,10 @@ public partial class MessageScroller : ShadcnComponent, IAsyncDisposable
     private bool _scrollable;
     private bool _atStart = true;
     private bool _atEnd = true;
+    private bool _defaultScrollApplied;
+    private bool _visibilityTracking;
+    private MessageScrollerVisibility _visibility = MessageScrollerVisibility.Empty;
+    private (string MessageId, MessageScrollerScrollOptions Options)? _pendingScrollToMessage;
     private IJSObjectReference? _module;
     private DotNetObjectReference<MessageScroller>? _self;
 
@@ -81,6 +85,14 @@ public partial class MessageScroller : ShadcnComponent, IAsyncDisposable
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>
+    /// Raised with the primitive's visibility snapshot (<c>useMessageScrollerVisibility</c>): the
+    /// visible <c>MessageId</c>s and the current anchor. Tracking starts only while this callback
+    /// has a delegate, exactly like the lazy store subscription upstream.
+    /// </summary>
+    [Parameter]
+    public EventCallback<MessageScrollerVisibility> VisibilityChanged { get; set; }
+
     /// <summary>True when the transcript overflows the viewport in either direction.</summary>
     public bool IsScrollable => _scrollable;
 
@@ -89,6 +101,12 @@ public partial class MessageScroller : ShadcnComponent, IAsyncDisposable
 
     /// <summary>True when the newest visible content is the last row (nothing hidden below).</summary>
     public bool IsAtEnd => _atEnd;
+
+    /// <summary>The latest visibility snapshot, <see cref="MessageScrollerVisibility.Empty"/> until tracked.</summary>
+    public MessageScrollerVisibility Visibility => _visibility;
+
+    /// <summary>True until the opening position has been applied by the module.</summary>
+    internal bool PendingScroll => _pendingScroll;
 
     /// <summary>Raised after <see cref="OnScrollState"/> changed the snapshot; the buttons re-render.</summary>
     internal event Action? StateChanged;
@@ -105,9 +123,6 @@ public partial class MessageScroller : ShadcnComponent, IAsyncDisposable
 
     private double EffectiveScrollMargin => ScrollMargin ?? Settings?.ScrollMargin ?? 0;
 
-    /// <summary>True while the viewport waits for the opening position, so CSS can keep it hidden.</summary>
-    internal bool PendingScroll => _pendingScroll;
-
     private string? Classes => MergeClass(
         "cn-message-scroller group/message-scroller relative flex size-full min-h-0 flex-col overflow-hidden");
 
@@ -122,10 +137,43 @@ public partial class MessageScroller : ShadcnComponent, IAsyncDisposable
         _pendingScroll = EffectiveDefaultScrollPosition != MessageScrollerDefaultScrollPosition.Start;
 
     /// <summary>Scrolls the viewport to the latest message, smoothly unless motion is reduced.</summary>
-    public Task ScrollToEndAsync() => ScrollAsync(MessageScrollerDirection.End);
+    /// <param name="options">Optional alignment, behavior and margin (the primitive's scroll options).</param>
+    public Task ScrollToEndAsync(MessageScrollerScrollOptions? options = null) =>
+        ScrollAsync(MessageScrollerDirection.End, options);
 
     /// <summary>Scrolls the viewport to the first message, smoothly unless motion is reduced.</summary>
-    public Task ScrollToStartAsync() => ScrollAsync(MessageScrollerDirection.Start);
+    /// <param name="options">Optional alignment, behavior and margin (the primitive's scroll options).</param>
+    public Task ScrollToStartAsync(MessageScrollerScrollOptions? options = null) =>
+        ScrollAsync(MessageScrollerDirection.Start, options);
+
+    /// <summary>
+    /// Scrolls to the row with <paramref name="messageId"/> (the primitive's <c>scrollToMessage</c>).
+    /// When the row has not rendered yet the request is queued in the module and flushed as soon as
+    /// the row registers; while the frame itself is not bound the queue is kept here instead.
+    /// </summary>
+    /// <param name="messageId">The row's <see cref="MessageScrollerItem.MessageId"/>.</param>
+    /// <param name="options">Optional alignment, behavior and margin (the primitive's scroll options).</param>
+    public Task ScrollToMessageAsync(string messageId, MessageScrollerScrollOptions? options = null)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(messageId);
+
+        if (_disposed)
+        {
+            return Task.CompletedTask;
+        }
+
+        if (!_bound || _module is null || !_hasViewport)
+        {
+            // Nothing to scroll yet: replay the request once the viewport binds (the same hold the
+            // primitive keeps when the target row is not mounted).
+            _pendingScrollToMessage = (messageId, options ?? new MessageScrollerScrollOptions());
+            return Task.CompletedTask;
+        }
+
+        return InvokeModuleAsync(
+            "scrollMessageScrollerToMessage",
+            [_root, _viewport, messageId, CreateScrollOptions(options)]);
+    }
 
     /// <summary>Called by <c>dp-message-scroller.js</c> when the scroll snapshot changed.</summary>
     /// <param name="scrollable">True when the transcript overflows the viewport.</param>
@@ -139,6 +187,54 @@ public partial class MessageScroller : ShadcnComponent, IAsyncDisposable
         _atEnd = atEnd;
         StateChanged?.Invoke();
         return Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Called by <c>dp-message-scroller.js</c> when the visibility snapshot changed (only while
+    /// <see cref="VisibilityChanged"/> has a delegate).
+    /// </summary>
+    /// <param name="currentAnchorId">The anchor turn at the reading line, or <c>null</c>.</param>
+    /// <param name="visibleMessageIds">The visible <c>MessageId</c> values, in document order.</param>
+    [JSInvokable]
+    public async Task OnVisibilityState(string? currentAnchorId, string[]? visibleMessageIds)
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _visibility = new MessageScrollerVisibility(
+            string.IsNullOrEmpty(currentAnchorId) ? null : currentAnchorId,
+            visibleMessageIds ?? []);
+
+        await InvokeAsync(StateHasChanged);
+        await VisibilityChanged.InvokeAsync(_visibility);
+    }
+
+    /// <summary>
+    /// Called by <c>dp-message-scroller.js</c> once the opening position is applied, so the frame
+    /// stops rendering <c>data-pending-scroll</c>.
+    /// </summary>
+    [JSInvokable]
+    public async Task OnDefaultScrollApplied()
+    {
+        if (_disposed || _defaultScrollApplied)
+        {
+            return;
+        }
+
+        _defaultScrollApplied = true;
+        _pendingScroll = false;
+
+        if (_hasViewport && _pendingScrollToMessage is { } pending && _module is not null)
+        {
+            _pendingScrollToMessage = null;
+            await InvokeModuleAsync(
+                "scrollMessageScrollerToMessage",
+                [_root, _viewport, pending.MessageId, CreateScrollOptions(pending.Options)]);
+        }
+
+        await InvokeAsync(StateHasChanged);
     }
 
     /// <summary>
@@ -198,6 +294,48 @@ public partial class MessageScroller : ShadcnComponent, IAsyncDisposable
         }
     }
 
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // The visibility store is lazy upstream: it only tracks while a component subscribes. The
+        // frame mirrors that by enabling tracking only while VisibilityChanged has a delegate.
+        var tracking = VisibilityChanged.HasDelegate;
+        if (!_bound || _module is null || tracking == _visibilityTracking)
+        {
+            return;
+        }
+
+        _visibilityTracking = tracking;
+        try
+        {
+            await _module.InvokeVoidAsync("setMessageScrollerVisibilityTracking", _root, tracking);
+        }
+        catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException)
+        {
+            _visibilityTracking = !tracking;
+        }
+    }
+
+    /// <summary>
+    /// Forwards the viewport's <c>PreserveScrollOnPrepend</c> setting to the module. Called by
+    /// <see cref="MessageScrollerViewport"/> after it renders; a no-op until the frame is bound.
+    /// </summary>
+    internal async Task SetPrependPreservationAsync(ElementReference viewport, bool preserve)
+    {
+        if (_disposed || !_bound || _module is null || !_hasViewport || !_viewport.Equals(viewport))
+        {
+            return;
+        }
+
+        try
+        {
+            await _module.InvokeVoidAsync("setMessageScrollerPrependPreservation", _root, preserve);
+        }
+        catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException)
+        {
+        }
+    }
+
     private async Task BindAsyncCore()
     {
         try
@@ -210,6 +348,7 @@ public partial class MessageScroller : ShadcnComponent, IAsyncDisposable
             }
 
             _self ??= DotNetObjectReference.Create(this);
+            _visibilityTracking = VisibilityChanged.HasDelegate;
             await _module.InvokeVoidAsync("bindMessageScroller", _root, _viewport, _self, new
             {
                 autoScroll = EffectiveAutoScroll,
@@ -217,28 +356,61 @@ public partial class MessageScroller : ShadcnComponent, IAsyncDisposable
                 scrollEdgeThreshold = EffectiveScrollEdgeThreshold,
                 scrollMargin = EffectiveScrollMargin,
                 scrollPreviousItemPeek = EffectiveScrollPreviousItemPeek,
+                trackVisibility = _visibilityTracking,
             });
             _bound = true;
+
+            // A request made before the viewport existed is replayed as soon as it can scroll.
+            if (_pendingScrollToMessage is { } pending)
+            {
+                _pendingScrollToMessage = null;
+                await InvokeModuleAsync(
+                    "scrollMessageScrollerToMessage",
+                    [_root, _viewport, pending.MessageId, CreateScrollOptions(pending.Options)]);
+            }
         }
         catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException)
         {
         }
     }
 
-    private async Task ScrollAsync(MessageScrollerDirection direction)
+    private async Task ScrollAsync(MessageScrollerDirection direction, MessageScrollerScrollOptions? options)
     {
         if (_disposed || !_bound || _module is null || !_hasViewport)
         {
             return;
         }
 
+        await InvokeModuleAsync(
+            "scrollMessageScroller",
+            [_root, _viewport, direction.ToDataValue(), CreateScrollOptions(options)]);
+    }
+
+    private async Task InvokeModuleAsync(string method, object?[] arguments)
+    {
+        if (_disposed || _module is null)
+        {
+            return;
+        }
+
         try
         {
-            await _module.InvokeVoidAsync("scrollMessageScroller", _root, _viewport, direction.ToDataValue());
+            await _module.InvokeVoidAsync(method, arguments);
         }
         catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException)
         {
         }
+    }
+
+    private static object CreateScrollOptions(MessageScrollerScrollOptions? options)
+    {
+        var resolved = options ?? new MessageScrollerScrollOptions();
+        return new
+        {
+            align = resolved.Align.ToDataValue(),
+            behavior = resolved.Behavior.ToDataValue(),
+            scrollMargin = resolved.ScrollMargin,
+        };
     }
 
     /// <inheritdoc />

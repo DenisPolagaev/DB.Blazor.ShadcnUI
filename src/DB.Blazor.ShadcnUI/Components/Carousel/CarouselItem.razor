@@ -20,5 +20,6 @@
 
     private string? Classes => MergeClass(CarouselVariants.Item(
         Owner?.Orientation ?? ShadcnOrientation.Horizontal,
-        Owner?.Align ?? CarouselAlign.Start));
+        Owner?.Align ?? CarouselAlign.Start,
+        Owner?.DragFree != true));
 }

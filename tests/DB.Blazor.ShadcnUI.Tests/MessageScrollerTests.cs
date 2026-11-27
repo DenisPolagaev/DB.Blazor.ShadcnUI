@@ -327,17 +327,287 @@ public class MessageScrollerTests : BunitContext
         Assert.False(cut.Instance.IsScrollable);
     }
 
-    /// <summary>Renders the frame with a two-row transcript and the default end button.</summary>
-    private IRenderedComponent<MessageScroller> RenderScroller() =>
-        Render<MessageScroller>(parameters => parameters.AddChildContent(builder =>
+    [Fact]
+    public void MessageScrollerContent_RendersThePrimitiveTailSpacer()
+    {
+        var cut = Render<MessageScrollerContent>(parameters => parameters
+            .Add(p => p.SpacerClass, "bg-muted")
+            .AddChildContent("Rows"));
+
+        var content = cut.Find("[data-slot='message-scroller-content']");
+        var spacer = content.LastElementChild;
+
+        Assert.NotNull(spacer);
+        Assert.Equal("DIV", spacer!.TagName);
+        Assert.True(spacer.HasAttribute("data-message-scroller-spacer"));
+        Assert.Equal("true", spacer.GetAttribute("aria-hidden"));
+        // Hidden until an anchored turn reserves room: the module reveals and sizes it.
+        Assert.True(spacer.HasAttribute("hidden"));
+        Assert.Contains("bg-muted", spacer.ClassName);
+
+        var plain = Render<MessageScrollerContent>(parameters => parameters.AddChildContent("Rows"));
+        var plainSpacer = plain.Find("[data-message-scroller-spacer]");
+        Assert.Null(plainSpacer.GetAttribute("class"));
+        Assert.True(plainSpacer.HasAttribute("hidden"));
+    }
+
+    [Fact]
+    public async Task MessageScroller_ClearsThePendingScrollHoldWhenTheOpeningPositionApplies()
+    {
+        var cut = RenderScroller();
+
+        Assert.Equal("true", cut.Find("[data-slot='message-scroller']").GetAttribute("data-pending-scroll"));
+        Assert.Equal(
+            "true",
+            cut.Find("[data-slot='message-scroller-viewport']").GetAttribute("data-pending-scroll"));
+
+        await cut.InvokeAsync(() => cut.Instance.OnDefaultScrollApplied());
+
+        cut.WaitForAssertion(() =>
+        {
+            Assert.Null(cut.Find("[data-slot='message-scroller']").GetAttribute("data-pending-scroll"));
+            Assert.Null(cut.Find("[data-slot='message-scroller-viewport']").GetAttribute("data-pending-scroll"));
+            Assert.False(cut.Instance.PendingScroll);
+        });
+    }
+
+    [Theory]
+    [InlineData(MessageScrollerDefaultScrollPosition.Start, false)]
+    [InlineData(MessageScrollerDefaultScrollPosition.End, true)]
+    [InlineData(MessageScrollerDefaultScrollPosition.LastAnchor, true)]
+    public void MessageScroller_OnlyTheNonStartOpeningPositionsHoldTheViewport(
+        MessageScrollerDefaultScrollPosition position,
+        bool pending)
+    {
+        var cut = RenderScroller(position);
+
+        Assert.Equal(
+            pending,
+            cut.Find("[data-slot='message-scroller']").HasAttribute("data-pending-scroll"));
+    }
+
+    [Fact]
+    public async Task MessageScroller_ScrollToMessageQueuesUntilTheViewportBinds()
+    {
+        var module = JSInterop.SetupModule(MessageScrollerModule);
+        module.SetupVoid("bindMessageScroller");
+        module.SetupVoid("scrollMessageScrollerToMessage");
+
+        // No viewport yet: the frame cannot bind, so the request is held by the component.
+        var cut = Render<MessageScroller>(parameters => parameters.AddChildContent("Empty"));
+        await cut.InvokeAsync(() => cut.Instance.ScrollToMessageAsync(
+            "m-7",
+            new MessageScrollerScrollOptions(MessageScrollerScrollAlign.Center)));
+
+        Assert.Empty(module.Invocations["scrollMessageScrollerToMessage"]);
+
+        cut.Render(parameters => parameters.AddChildContent(builder =>
         {
             builder.OpenComponent<MessageScrollerViewport>(0);
             builder.AddAttribute(1, "ChildContent", ScrollerContent());
             builder.CloseComponent();
+        }));
 
-            builder.OpenComponent<MessageScrollerButton>(2);
+        cut.WaitForAssertion(
+            () => Assert.Single(module.Invocations["scrollMessageScrollerToMessage"]));
+
+        var call = module.Invocations["scrollMessageScrollerToMessage"][0];
+        Assert.Equal(4, call.Arguments.Count);
+        Assert.Equal("m-7", call.Arguments[2]);
+
+        var options = call.Arguments[3]!;
+        var type = options.GetType();
+        Assert.Equal("center", (string?)type.GetProperty("align")!.GetValue(options));
+        Assert.Equal("smooth", (string?)type.GetProperty("behavior")!.GetValue(options));
+    }
+
+    [Fact]
+    public async Task MessageScroller_ScrollToMessageForwardAnExplicitMarginAndBehavior()
+    {
+        var module = JSInterop.SetupModule(MessageScrollerModule);
+        module.SetupVoid("bindMessageScroller");
+        module.SetupVoid("scrollMessageScrollerToMessage");
+
+        var cut = RenderScroller();
+        cut.WaitForAssertion(() => Assert.Single(module.Invocations["bindMessageScroller"]));
+
+        await cut.InvokeAsync(() => cut.Instance.ScrollToMessageAsync(
+            "m-1",
+            new MessageScrollerScrollOptions(
+                MessageScrollerScrollAlign.Nearest,
+                MessageScrollerScrollBehavior.Auto,
+                24)));
+
+        cut.WaitForAssertion(
+            () => Assert.Single(module.Invocations["scrollMessageScrollerToMessage"]));
+
+        var call = module.Invocations["scrollMessageScrollerToMessage"][0];
+        var options = call.Arguments[3]!;
+        var type = options.GetType();
+        Assert.Equal("nearest", (string?)type.GetProperty("align")!.GetValue(options));
+        Assert.Equal("auto", (string?)type.GetProperty("behavior")!.GetValue(options));
+        Assert.Equal(24d, (double)type.GetProperty("scrollMargin")!.GetValue(options)!);
+    }
+
+    [Fact]
+    public async Task MessageScroller_ScrollToMessageRejectsAnEmptyId()
+    {
+        var cut = RenderScroller();
+
+        await Assert.ThrowsAsync<ArgumentException>(
+            () => cut.Instance.ScrollToMessageAsync(string.Empty));
+    }
+
+    [Fact]
+    public async Task MessageScroller_EdgeCommandsForwardTheirScrollOptions()
+    {
+        var module = JSInterop.SetupModule(MessageScrollerModule);
+        module.SetupVoid("bindMessageScroller");
+        module.SetupVoid("scrollMessageScroller");
+
+        var cut = RenderScroller();
+        cut.WaitForAssertion(() => Assert.Single(module.Invocations["bindMessageScroller"]));
+
+        await cut.InvokeAsync(() => cut.Instance.ScrollToEndAsync(
+            new MessageScrollerScrollOptions(
+                MessageScrollerScrollAlign.End,
+                MessageScrollerScrollBehavior.Auto,
+                12)));
+        await cut.InvokeAsync(() => cut.Instance.ScrollToStartAsync());
+
+        cut.WaitForAssertion(
+            () => Assert.Equal(2, module.Invocations["scrollMessageScroller"].Count));
+
+        var end = module.Invocations["scrollMessageScroller"][0];
+        Assert.Equal("end", end.Arguments[2]);
+        var endOptions = end.Arguments[3]!;
+        var endType = endOptions.GetType();
+        Assert.Equal("end", (string?)endType.GetProperty("align")!.GetValue(endOptions));
+        Assert.Equal("auto", (string?)endType.GetProperty("behavior")!.GetValue(endOptions));
+        Assert.Equal(12d, (double)endType.GetProperty("scrollMargin")!.GetValue(endOptions)!);
+
+        var start = module.Invocations["scrollMessageScroller"][1];
+        Assert.Equal("start", start.Arguments[2]);
+    }
+
+    [Fact]
+    public async Task MessageScroller_PublishesTheVisibilitySnapshot()
+    {
+        var snapshots = new List<MessageScrollerVisibility>();
+        var cut = Render<MessageScroller>(parameters => parameters
+            .Add(p => p.VisibilityChanged,
+                EventCallback.Factory.Create<MessageScrollerVisibility>(this, snapshots.Add))
+            .AddChildContent("Body"));
+
+        Assert.Null(cut.Instance.Visibility.CurrentAnchorId);
+        Assert.Empty(cut.Instance.Visibility.VisibleMessageIds);
+
+        await cut.InvokeAsync(
+            () => cut.Instance.OnVisibilityState("m-1", ["m-1", "m-2"]));
+
+        Assert.Equal("m-1", cut.Instance.Visibility.CurrentAnchorId);
+        Assert.Equal(new[] { "m-1", "m-2" }, cut.Instance.Visibility.VisibleMessageIds);
+        var snapshot = Assert.Single(snapshots);
+        Assert.Equal("m-1", snapshot.CurrentAnchorId);
+
+        // An empty anchor string is "no anchor", like the primitive's null snapshot field.
+        await cut.InvokeAsync(() => cut.Instance.OnVisibilityState(string.Empty, null));
+
+        Assert.Null(cut.Instance.Visibility.CurrentAnchorId);
+        Assert.Empty(cut.Instance.Visibility.VisibleMessageIds);
+        Assert.Equal(2, snapshots.Count);
+    }
+
+    [Fact]
+    public void MessageScroller_TracksVisibilityOnlyWhileTheCallbackIsSubscribed()
+    {
+        var module = JSInterop.SetupModule(MessageScrollerModule);
+        module.SetupVoid("bindMessageScroller");
+        module.SetupVoid("setMessageScrollerVisibilityTracking");
+
+        var cut = Render<MessageScroller>(parameters => parameters
+            .Add(p => p.VisibilityChanged, _ => { })
+            .AddChildContent(builder =>
+            {
+                builder.OpenComponent<MessageScrollerViewport>(0);
+                builder.AddAttribute(1, "ChildContent", ScrollerContent());
+                builder.CloseComponent();
+            }));
+
+        cut.WaitForAssertion(() => Assert.Single(module.Invocations["bindMessageScroller"]));
+        // The first bind already carries trackVisibility, so no extra call is needed.
+        Assert.Empty(module.Invocations["setMessageScrollerVisibilityTracking"]);
+
+        cut.Render(parameters => parameters
+            .Add(p => p.VisibilityChanged, default(EventCallback<MessageScrollerVisibility>))
+            .AddChildContent(builder =>
+            {
+                builder.OpenComponent<MessageScrollerViewport>(0);
+                builder.AddAttribute(1, "ChildContent", ScrollerContent());
+                builder.CloseComponent();
+            }));
+
+        cut.WaitForAssertion(
+            () => Assert.Single(module.Invocations["setMessageScrollerVisibilityTracking"]));
+        Assert.Equal(false, module.Invocations["setMessageScrollerVisibilityTracking"][0].Arguments[1]);
+    }
+
+    [Fact]
+    public void MessageScrollerViewport_ForwardsThePrependPreservationSetting()
+    {
+        var module = JSInterop.SetupModule(MessageScrollerModule);
+        module.SetupVoid("bindMessageScroller");
+        module.SetupVoid("setMessageScrollerPrependPreservation");
+
+        var cut = Render<MessageScroller>(parameters => parameters.AddChildContent(builder =>
+        {
+            builder.OpenComponent<MessageScrollerViewport>(0);
+            builder.AddAttribute(1, "PreserveScrollOnPrepend", false);
+            builder.AddAttribute(2, "ChildContent", ScrollerContent());
             builder.CloseComponent();
         }));
+
+        cut.WaitForAssertion(
+            () => Assert.Single(module.Invocations["setMessageScrollerPrependPreservation"]));
+        Assert.Equal(
+            false,
+            module.Invocations["setMessageScrollerPrependPreservation"][0].Arguments[1]);
+
+        cut.Render(parameters => parameters.AddChildContent(builder =>
+        {
+            builder.OpenComponent<MessageScrollerViewport>(0);
+            builder.AddAttribute(1, "PreserveScrollOnPrepend", true);
+            builder.AddAttribute(2, "ChildContent", ScrollerContent());
+            builder.CloseComponent();
+        }));
+
+        cut.WaitForAssertion(
+            () => Assert.Equal(2, module.Invocations["setMessageScrollerPrependPreservation"].Count));
+        Assert.Equal(
+            true,
+            module.Invocations["setMessageScrollerPrependPreservation"][1].Arguments[1]);
+    }
+
+    /// <summary>Renders the frame with a two-row transcript and the default end button.</summary>
+    private IRenderedComponent<MessageScroller> RenderScroller(
+        MessageScrollerDefaultScrollPosition? defaultScrollPosition = null) =>
+        Render<MessageScroller>(parameters =>
+        {
+            if (defaultScrollPosition is { } position)
+            {
+                parameters.Add(p => p.DefaultScrollPosition, position);
+            }
+
+            parameters.AddChildContent(builder =>
+            {
+                builder.OpenComponent<MessageScrollerViewport>(0);
+                builder.AddAttribute(1, "ChildContent", ScrollerContent());
+                builder.CloseComponent();
+
+                builder.OpenComponent<MessageScrollerButton>(2);
+                builder.CloseComponent();
+            });
+        });
 
     /// <summary>Two rows; the first one is a turn anchor.</summary>
     private static RenderFragment ScrollerContent() => builder =>

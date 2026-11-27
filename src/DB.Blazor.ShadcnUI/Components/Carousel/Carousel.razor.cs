@@ -28,21 +28,35 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// <c>select</c>/<c>reInit</c> events.
 /// </para>
 /// <para>
-/// Options without a native equivalent (<c>dragFree</c>, <c>duration</c>, <c>skipSnaps</c>,
-/// <c>containScroll</c>, …) and the plugin system (autoplay, wheel gestures, …) are not ported:
-/// they describe embla's own drag physics. <see cref="Loop"/> is supported without slide cloning —
-/// next on the last snap wraps to the first slide and prev on the first wraps to the last with one
-/// smooth programmatic scroll. embla's seamless wrap-around (cloned slides) is therefore not
-/// reproduced; the API behaviour (wrapping, edge flags) is.
+/// The embla options without a CSS equivalent are ported in the module itself:
 /// </para>
-/// <para>
+/// <list type="bullet">
+/// <item><description>
 /// <see cref="Align"/> is expressed with the Tailwind snap utilities on the slides
 /// (<c>snap-start</c>/<c>snap-center</c>/<c>snap-end</c>) — the dependency-free equivalent of
 /// embla's <c>align</c> option. The module aligns every programmatic scroll exactly on its own; a
 /// host that also wants the browser to snap can set a <c>scroll-snap-type</c> rule on the
-/// <see cref="CarouselContent"/> viewport. embla's drag physics is not reproduced: the arrows and
-/// the arrow/Home/End keys are the interaction surface.
-/// </para>
+/// <see cref="CarouselContent"/> viewport.
+/// </description></item>
+/// <item><description>
+/// <see cref="Loop"/> clones one full slide set on both sides of the track (the same technique
+/// embla uses) and moves the rest position back onto the real set, so the wrap is one ordinary
+/// slide instead of a jump across the whole track. Clones are <c>aria-hidden</c> and <c>inert</c>
+/// and never enter Blazor's render tree.
+/// </description></item>
+/// <item><description>
+/// <see cref="DragFree"/>, <see cref="SkipSnaps"/>, <see cref="Duration"/> and
+/// <see cref="ContainScroll"/> mirror embla's drag physics options as far as a native scroller can:
+/// free mode drops the snap utilities and stops on a clamped edge snap, <see cref="SkipSnaps"/>
+/// skips snaps that cannot move, <see cref="Duration"/> is a requestAnimationFrame scroll
+/// animation with embla's easing (milliseconds), and <see cref="ContainScroll"/> trims or keeps the
+/// reported snapshot list.
+/// </description></item>
+/// <item><description>
+/// <see cref="AutoPlay"/> is the <c>embla-carousel-autoplay</c> plugin: the delay, stop on
+/// interaction, stop on pointer hover and the hidden-tab pause the plugin implements.
+/// </description></item>
+/// </list>
 /// </remarks>
 public partial class Carousel : ShadcnComponent, IAsyncDisposable
 {
@@ -51,7 +65,7 @@ public partial class Carousel : ShadcnComponent, IAsyncDisposable
 
     private readonly List<CarouselItem> _items = [];
     private readonly List<int> _scrollSnaps = [];
-    private (ShadcnOrientation Orientation, CarouselAlign Align, bool Loop, int SlidesToScroll)? _boundOptions;
+    private CarouselBindOptions? _boundOptions;
     private ElementReference _viewport;
     private bool _hasViewport;
     private bool _needsBind = true;
@@ -61,6 +75,21 @@ public partial class Carousel : ShadcnComponent, IAsyncDisposable
     private bool _canScrollNext;
     private IJSObjectReference? _module;
     private DotNetObjectReference<Carousel>? _self;
+
+    /// <summary>Every option the module snapshots, compared to know when to rebind.</summary>
+    private readonly record struct CarouselBindOptions(
+        ShadcnOrientation Orientation,
+        CarouselAlign Align,
+        bool Loop,
+        int SlidesToScroll,
+        bool DragFree,
+        int? Duration,
+        bool SkipSnaps,
+        CarouselContainScroll ContainScroll,
+        bool AutoPlay,
+        int AutoPlayDelay,
+        bool StopOnInteraction,
+        bool StopOnMouseEnter);
 
     /// <summary>Injected JS runtime; the module is imported on the first render.</summary>
     [Inject]
@@ -85,6 +114,58 @@ public partial class Carousel : ShadcnComponent, IAsyncDisposable
     [Parameter]
     public int SlidesToScroll { get; set; } = 1;
 
+    /// <summary>
+    /// embla's <c>dragFree</c>: free scrolling with no snap alignment. The items drop their snap
+    /// utility, and a page step stops on the nearest (clamped) item instead of skipping a snap that
+    /// cannot move the viewport.
+    /// </summary>
+    [Parameter]
+    public bool DragFree { get; set; }
+
+    /// <summary>
+    /// Length of a programmatic scroll animation in milliseconds (embla's <c>duration</c>). When
+    /// <c>null</c> (the default) the platform's smooth scrolling is used, and reduced motion always
+    /// forces an instant move.
+    /// </summary>
+    [Parameter]
+    public int? Duration { get; set; }
+
+    /// <summary>
+    /// Skip item snaps that cannot move the viewport (a partially visible first/last slide shares
+    /// its clamped offset with its neighbour), so every arrow/key step is visible. On by default;
+    /// embla's own default is off, but on a native scroller the untrimmed edge snap makes the arrow
+    /// a no-op.
+    /// </summary>
+    [Parameter]
+    public bool SkipSnaps { get; set; } = true;
+
+    /// <summary>Trims (<see cref="CarouselContainScroll.TrimSnaps"/>) or keeps every slide's snap point.</summary>
+    [Parameter]
+    public CarouselContainScroll ContainScroll { get; set; } = CarouselContainScroll.TrimSnaps;
+
+    /// <summary>Runs the <c>embla-carousel-autoplay</c> equivalent: advance one slide every <see cref="AutoPlayDelay"/> ms.</summary>
+    [Parameter]
+    public bool AutoPlay { get; set; }
+
+    /// <summary>Autoplay interval in milliseconds, 4000 by default (the plugin default).</summary>
+    [Parameter]
+    public int AutoPlayDelay { get; set; } = 4000;
+
+    /// <summary>
+    /// Stop autoplay on the first deliberate gesture (pointer, wheel, touch or a paging key), like
+    /// the plugin's <c>stopOnInteraction</c>.
+    /// </summary>
+    [Parameter]
+    public bool StopAutoPlayOnInteraction { get; set; } = true;
+
+    /// <summary>
+    /// Pause autoplay while the pointer is over the carousel and resume when it leaves: the
+    /// upstream plugin example's <c>onMouseEnter</c>/<c>onMouseLeave</c> stop/reset wiring, as a
+    /// single component option (<c>stopOnMouseEnter</c>).
+    /// </summary>
+    [Parameter]
+    public bool StopAutoPlayOnMouseEnter { get; set; }
+
     /// <summary>Raised when the selected slide changes (the embla <c>select</c> event).</summary>
     [Parameter]
     public EventCallback<int> SelectedIndexChanged { get; set; }
@@ -103,9 +184,11 @@ public partial class Carousel : ShadcnComponent, IAsyncDisposable
     public bool CanScrollNext => _canScrollNext;
 
     /// <summary>
-    /// One snap index per rendered slide, in DOM order (the embla <c>scrollSnapList()</c>
-    /// equivalent the API example reads). embla may report fewer entries when a partially visible
-    /// slide cannot be aligned; the module always lands on the nearest reachable item.
+    /// One snap index per reachable rest position, in DOM order (the embla
+    /// <c>scrollSnapList()</c> equivalent the API example reads). The module reports the list with
+    /// <see cref="OnScrollSnaps"/>: <see cref="CarouselContainScroll.TrimSnaps"/> collapses slides
+    /// that clamp to the same offset, <see cref="CarouselContainScroll.KeepSnaps"/> keeps one entry
+    /// per slide, and a looping carousel reports the real slides once.
     /// </summary>
     public IReadOnlyList<int> ScrollSnaps => _scrollSnaps;
 
@@ -121,7 +204,7 @@ public partial class Carousel : ShadcnComponent, IAsyncDisposable
     {
         base.OnParametersSet();
 
-        var current = (Orientation, Align, Loop, SlidesToScroll: EffectiveSlidesToScroll);
+        var current = CurrentOptions;
         if (_boundOptions is { } bound && bound != current)
         {
             // The browser holds a snapshot of these options: rebind after the next render.
@@ -168,6 +251,37 @@ public partial class Carousel : ShadcnComponent, IAsyncDisposable
         if (indexChanged)
         {
             await SelectedIndexChanged.InvokeAsync(_selectedIndex);
+        }
+    }
+
+    /// <summary>Called by the carousel module when the trimmed snap list changed.</summary>
+    /// <param name="snaps">The snap indices, one per reachable rest position (or per slide for <see cref="CarouselContainScroll.KeepSnaps"/>).</param>
+    [JSInvokable]
+    public void OnScrollSnaps(int[]? snaps)
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _scrollSnaps.Clear();
+        if (snaps is null || snaps.Length == 0)
+        {
+            // Nothing measured yet: one snap per rendered slide, as before the module reported.
+            for (var index = 0; index < _items.Count; index++)
+            {
+                _scrollSnaps.Add(index);
+            }
+
+            return;
+        }
+
+        foreach (var snap in snaps)
+        {
+            if (snap >= 0)
+            {
+                _scrollSnaps.Add(snap);
+            }
         }
     }
 
@@ -231,7 +345,7 @@ public partial class Carousel : ShadcnComponent, IAsyncDisposable
 
             _self ??= DotNetObjectReference.Create(this);
             await _module.InvokeVoidAsync("bindCarousel", _viewport, _self, CreateOptions());
-            _boundOptions = (Orientation, Align, Loop, EffectiveSlidesToScroll);
+            _boundOptions = CurrentOptions;
         }
         catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException)
         {
@@ -305,12 +419,38 @@ public partial class Carousel : ShadcnComponent, IAsyncDisposable
     /// <summary>The positive slide count the module should advance by.</summary>
     private int EffectiveSlidesToScroll => SlidesToScroll < 1 ? 1 : SlidesToScroll;
 
+    /// <summary>The autoplay interval the module should use; non-positive values fall back to 4000 ms.</summary>
+    private int EffectiveAutoPlayDelay => AutoPlayDelay > 0 ? AutoPlayDelay : 4000;
+
+    /// <summary>The option snapshot the module holds.</summary>
+    private CarouselBindOptions CurrentOptions => new(
+        Orientation,
+        Align,
+        Loop,
+        EffectiveSlidesToScroll,
+        DragFree,
+        Duration,
+        SkipSnaps,
+        ContainScroll,
+        AutoPlay,
+        EffectiveAutoPlayDelay,
+        StopAutoPlayOnInteraction,
+        StopAutoPlayOnMouseEnter);
+
     private object CreateOptions() => new
     {
         orientation = Orientation.ToDataValue(),
         align = Align.ToDataValue(),
         loop = Loop,
         slidesToScroll = EffectiveSlidesToScroll,
+        dragFree = DragFree,
+        duration = Duration,
+        skipSnaps = SkipSnaps,
+        containScroll = ContainScroll.ToDataValue(),
+        autoPlay = AutoPlay,
+        autoPlayDelay = EffectiveAutoPlayDelay,
+        stopOnInteraction = StopAutoPlayOnInteraction,
+        stopOnMouseEnter = StopAutoPlayOnMouseEnter,
     };
 
     private async Task InvokeModuleAsync(string method, object?[] arguments)

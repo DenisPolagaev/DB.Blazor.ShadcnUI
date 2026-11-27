@@ -32,6 +32,12 @@
     /// <summary>Native <c>tabindex</c>; 0 so the transcript itself is keyboard scrollable.</summary>
     [Parameter] public int TabIndex { get; set; }
 
+    /// <summary>
+    /// Keep the first visible row stable when rows are prepended above it (the primitive's
+    /// <c>preserveScrollOnPrepend</c>, <c>true</c> by default).
+    /// </summary>
+    [Parameter] public bool PreserveScrollOnPrepend { get; set; } = true;
+
     private string? Classes => MergeClass(
         "cn-message-scroller-viewport size-full min-h-0 min-w-0 scroll-fade-b scrollbar-thin scrollbar-gutter-stable overflow-y-auto overscroll-contain contain-content data-autoscrolling:scrollbar-thumb-transparent data-autoscrolling:scrollbar-track-transparent data-pending-scroll:invisible");
 
@@ -44,6 +50,11 @@
             // here (instead of from the frame's own OnAfterRender) keeps the bind order independent
             // of the parent/child lifecycle order.
             await Root.AttachViewportAsync(_viewport);
+
+            if (!firstRender || !PreserveScrollOnPrepend)
+            {
+                await Root.SetPrependPreservationAsync(_viewport, PreserveScrollOnPrepend);
+            }
         }
     }
 
