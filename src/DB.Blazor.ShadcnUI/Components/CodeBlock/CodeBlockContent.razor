@@ -1,0 +1,134 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnComponent
+@implements IAsyncDisposable
+
+<pre @ref="_pre" data-slot="code-block-content" data-wrap="@(Wrap ? "true" : null)"
+     data-numbered="@(LineNumbers ? "true" : null)" dir="ltr" tabindex="0"
+     style="@StyleWith(CounterReset)" class="@Classes">@if (HasLines)
+    {
+        <code data-slot="code-block-code"
+              class="cn-code-block-code grid min-h-lh min-w-max content-start in-data-numbered:grid-cols-[auto_1fr] in-data-wrap:min-w-0">
+            @for (var index = 0; index < SplitLines.Count; index++)
+            {
+                var line = SplitLines[index];
+                <span data-slot="code-block-line" data-variant="@LineVariantAt(index).ToDataValue()"
+                      class="@LineClasses(index)">
+                    <span data-slot="code-block-line-content" class="min-w-0">@(line.Length == 0 ? "\n" : line)</span>
+                </span>
+            }
+        </code>
+    }
+    else
+    {
+        <code data-slot="code-block-code"
+              class="cn-code-block-code grid min-h-lh min-w-max content-start in-data-numbered:grid-cols-[auto_1fr] in-data-wrap:min-w-0">@if (ChildContent is not null)
+            {
+                @ChildContent
+            }
+            else
+            {
+                @Code
+            }</code>
+    }</pre>
+
+@code {
+    [Inject] private IJSRuntime Js { get; set; } = default!;
+
+    private ElementReference _pre;
+    private IJSObjectReference? _module;
+    private bool _disposed;
+
+    /// <summary>Code as plain text. When set, the content is split into the upstream line spans.</summary>
+    [Parameter] public string? Code { get; set; }
+
+    /// <summary>Language passed to the optional highlighter (shiki).</summary>
+    [Parameter] public string? Language { get; set; }
+
+    /// <summary>Wraps long lines (<c>data-wrap</c>).</summary>
+    [Parameter] public bool Wrap { get; set; }
+
+    /// <summary>Renders the upstream line-number grid (<c>data-numbered</c>).</summary>
+    [Parameter] public bool LineNumbers { get; set; }
+
+    /// <summary>First line number (the upstream <c>startLine</c>).</summary>
+    [Parameter] public int StartLine { get; set; } = 1;
+
+    /// <summary>Enables the optional shiki bridge; without a provider the plain text stays.</summary>
+    [Parameter] public bool Highlight { get; set; } = true;
+
+    /// <summary>Per-line diff/highlight variants, in order.</summary>
+    [Parameter] public IReadOnlyList<CodeBlockLineVariant>? LineVariants { get; set; }
+
+    /// <summary>Manual content (usually <see cref="CodeBlockLine"/> items); wins over <see cref="Code"/>.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private bool HasLines => ChildContent is null && Code is not null &&
+        (LineNumbers || LineVariants is not null || !string.IsNullOrEmpty(Language));
+
+    private IReadOnlyList<string> SplitLines
+    {
+        get
+        {
+            if (Code is null)
+            {
+                return [];
+            }
+
+            var normalized = Code.Replace("\r\n", "\n", StringComparison.Ordinal).TrimEnd('\n');
+            return normalized.Length == 0 ? [string.Empty] : normalized.Split('\n');
+        }
+    }
+
+    private string CounterReset => $"counter-reset: line {StartLine - 1}";
+
+    private CodeBlockLineVariant LineVariantAt(int index) =>
+        LineVariants is not null && index < LineVariants.Count ? LineVariants[index] : CodeBlockLineVariant.Default;
+
+    private string LineClasses(int index) =>
+        Cx(
+            "cn-code-block-line relative block min-h-lh after:absolute after:top-0 after:select-none in-data-numbered:col-span-2 in-data-numbered:grid in-data-numbered:grid-cols-subgrid in-data-numbered:[counter-increment:line] in-data-numbered:before:content-[counter(line)] in-data-numbered:before:select-none in-data-numbered:supports-[content:counter(line)_/_'']:before:content-[counter(line)_/_'']",
+            CodeBlockVariants.Line(LineVariantAt(index)))!;
+
+    private string? Classes => MergeClass(
+        "cn-code-block-content min-h-0 min-w-0 scroll-fade-x scrollbar-thin overflow-auto text-start font-mono outline-none data-wrap:scroll-fade-y data-wrap:wrap-break-word data-wrap:whitespace-pre-wrap");
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_disposed || !Highlight || Code is null || string.IsNullOrEmpty(Language))
+        {
+            return;
+        }
+
+        try
+        {
+            _module ??= await Js.InvokeAsync<IJSObjectReference>(
+                "import", "./_content/DB.Blazor.ShadcnUI/dp-code-block.js");
+            await _module.InvokeVoidAsync("bindCodeBlockContent", _pre, Code, Language);
+        }
+        catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException)
+        {
+            // No highlighter module / prerender / disconnected circuit: plain text is the contract.
+        }
+    }
+
+    /// <inheritdoc />
+    public async ValueTask DisposeAsync()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _disposed = true;
+        if (_module is not null)
+        {
+            try
+            {
+                await _module.DisposeAsync();
+            }
+            catch (Exception exception) when (exception is JSException or JSDisconnectedException or ObjectDisposedException)
+            {
+            }
+        }
+    }
+}

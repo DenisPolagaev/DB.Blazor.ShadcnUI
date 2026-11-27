@@ -26,6 +26,7 @@ public static class DocCatalog
         new("card", "Card", "Displays a card with header, content, and footer."),
         new("carousel", "Carousel", "A carousel with motion and swipe built using CSS scroll snap."),
         new("chart", "Chart", "Beautiful charts built with SVG, without a charting library."),
+        new("code-block", "Code Block", "Displays code with optional syntax highlighting, line numbers, diffs and actions."),
         new("collapsible", "Collapsible", "An interactive component which expands/collapses a panel."),
         new("checkbox", "Checkbox", "A control that allows the user to toggle between checked and not checked."),
         new("command", "Command", "Fast, composable, unstyled command menu for building command palettes."),

@@ -1,0 +1,21 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnComponent
+
+<span data-slot="code-block-line" data-variant="@Variant.ToDataValue()" class="@Classes" style="@Style"
+      @attributes="AdditionalAttributes">
+    <span data-slot="code-block-line-content" class="min-w-0">@(string.IsNullOrEmpty(Text) ? "\n" : Text)@ChildContent</span>
+</span>
+
+@code {
+    /// <summary>Diff/highlight variant of the line.</summary>
+    [Parameter] public CodeBlockLineVariant Variant { get; set; } = CodeBlockLineVariant.Default;
+
+    /// <summary>Plain line text; ignored when <see cref="ChildContent"/> is set.</summary>
+    [Parameter] public string? Text { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private string? Classes => MergeClass(
+        "cn-code-block-line relative block min-h-lh after:absolute after:top-0 after:select-none in-data-numbered:col-span-2 in-data-numbered:grid in-data-numbered:grid-cols-subgrid in-data-numbered:[counter-increment:line] in-data-numbered:before:content-[counter(line)] in-data-numbered:before:select-none in-data-numbered:supports-[content:counter(line)_/_'']:before:content-[counter(line)_/_''] " +
+        CodeBlockVariants.Line(Variant));
+}

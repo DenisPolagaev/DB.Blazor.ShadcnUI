@@ -1,0 +1,98 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnComponent
+@implements IDisposable
+
+<Button DataSlot="code-block-copy-button" Variant="@Variant" Size="@Size"
+        data-copied="@(Copied ? "true" : null)"
+        aria-label="@(Copied ? "Copied" : "Copy")"
+        Class="@Cn.Merge("cn-code-block-copy-button", Class)" style="@Style"
+        Disabled="@Disabled" OnClick="HandleClickAsync" @attributes="AdditionalAttributes">
+    @if (Copied)
+    {
+        <CheckIcon />
+    }
+    else
+    {
+        <CopyIcon />
+    }
+</Button>
+<span aria-live="polite" class="sr-only">@(Copied ? "Copied" : "")</span>
+
+@code {
+    [Inject] private IJSRuntime Js { get; set; } = default!;
+
+    private CancellationTokenSource? _reset;
+    private bool _disposed;
+
+    /// <summary>The text written to the clipboard.</summary>
+    [Parameter, EditorRequired] public string Value { get; set; } = string.Empty;
+
+    /// <summary>Button variant, <c>ghost</c> like the source.</summary>
+    [Parameter] public ButtonVariant Variant { get; set; } = ButtonVariant.Ghost;
+
+    /// <summary>Button size, <c>icon-xs</c> like the source.</summary>
+    [Parameter] public ButtonSize Size { get; set; } = ButtonSize.IconXs;
+
+    /// <summary>Disables the button.</summary>
+    [Parameter] public bool Disabled { get; set; }
+
+    /// <summary>Extra click handler (the source's <c>onClick</c>).</summary>
+    [Parameter] public EventCallback<MouseEventArgs> OnClick { get; set; }
+
+    /// <summary>How long the copied state is shown (source hard-codes 2000 ms).</summary>
+    [Parameter] public int ResetDelayMilliseconds { get; set; } = 2000;
+
+    private bool Copied { get; set; }
+
+    private async Task HandleClickAsync(MouseEventArgs args)
+    {
+        await OnClick.InvokeAsync(args);
+        try
+        {
+            await Js.InvokeVoidAsync("navigator.clipboard.writeText", Value);
+            Copied = true;
+            StateHasChanged();
+            ScheduleReset();
+        }
+        catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException)
+        {
+            // Clipboard denied / no JS: the button still fires its consumer handler.
+        }
+    }
+
+    private void ScheduleReset()
+    {
+        _reset?.Cancel();
+        _reset?.Dispose();
+        _reset = new CancellationTokenSource();
+        _ = ResetAsync(_reset.Token);
+    }
+
+    private async Task ResetAsync(CancellationToken token)
+    {
+        try
+        {
+            await Task.Delay(ResetDelayMilliseconds, token);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        if (token.IsCancellationRequested || _disposed)
+        {
+            return;
+        }
+
+        Copied = false;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        _disposed = true;
+        _reset?.Cancel();
+        _reset?.Dispose();
+    }
+}

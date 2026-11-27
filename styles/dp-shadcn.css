@@ -495,3 +495,11 @@
 
 
 
+
+/* Optional shiki tokens: the highlighter writes --shiki-light/--shiki-dark inline. */
+.cn-code-block-token {
+  color: var(--shiki-light, inherit);
+}
+.dark .cn-code-block-token {
+  color: var(--shiki-dark, var(--shiki-light, inherit));
+}

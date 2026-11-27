@@ -22,6 +22,7 @@ const pages: Record<string, string> = {
   card: "card",
   carousel: "carousel",
   chart: "chart",
+  "code-block": "code-block",
   collapsible: "collapsible-trigger",
   checkbox: "checkbox",
   command: "command",

@@ -1,0 +1,87 @@
+// Optional shiki bridge for <CodeBlockContent Language="...">.
+//
+// The component works without this file: it renders plain text. When the host wants real
+// syntax highlighting it loads this module (or registers its own function):
+//
+//     <script type="module" src="_content/DB.Blazor.ShadcnUI/dp-shiki-highlighter.js"></script>
+//
+// The module imports the same library shadcn/ui uses (shiki, JavaScript regex engine) from the
+// bare specifier "shiki". A host that does not provide an import map / bundler for it will get a
+// harmless failed import and the component stays plain text, which is the required fallback.
+//
+// A host can also register a custom highlighter:
+//
+//     window.DPShadcnCodeBlockHighlighter = async (code, language) => ({ lines: ["<span>…</span>"] });
+
+let highlighterPromise;
+
+async function getHighlighter() {
+  highlighterPromise ??= import("shiki").then(async (shiki) => {
+    const languages = {
+      bash: () => import("shiki/langs/shellscript.mjs"),
+      css: () => import("shiki/langs/css.mjs"),
+      diff: () => import("shiki/langs/diff.mjs"),
+      html: () => import("shiki/langs/html.mjs"),
+      javascript: () => import("shiki/langs/javascript.mjs"),
+      json: () => import("shiki/langs/json.mjs"),
+      jsx: () => import("shiki/langs/jsx.mjs"),
+      markdown: () => import("shiki/langs/markdown.mjs"),
+      python: () => import("shiki/langs/python.mjs"),
+      sql: () => import("shiki/langs/sql.mjs"),
+      tsx: () => import("shiki/langs/tsx.mjs"),
+      typescript: () => import("shiki/langs/typescript.mjs"),
+      yaml: () => import("shiki/langs/yaml.mjs"),
+    };
+    const aliases = { js: "javascript", md: "markdown", py: "python", sh: "bash", shell: "bash", shellscript: "bash", ts: "typescript", yml: "yaml", zsh: "bash" };
+    const core = await shiki.createHighlighter({
+      themes: ["github-light", "github-dark"],
+      langs: [],
+      engine: shiki.createJavaScriptRegexEngine({ forgiving: true }),
+    });
+    return { core, languages, aliases };
+  });
+  return highlighterPromise;
+}
+
+function resolveLanguage(language, aliases) {
+  const name = (language || "").toLowerCase();
+  return aliases[name] ?? name;
+}
+
+export async function highlight(code, language) {
+  const { core, languages, aliases } = await getHighlighter();
+  const lang = resolveLanguage(language, aliases);
+  const loader = languages[lang];
+  if (!loader) {
+    return null;
+  }
+  if (!core.getLoadedLanguages().includes(lang)) {
+    const mod = await loader();
+    await core.loadLanguage(mod);
+  }
+
+  const tokens = core.codeToTokens(code, {
+    lang,
+    themes: { light: "github-light", dark: "github-dark" },
+    defaultColor: false,
+  }).tokens;
+
+  const escape = (text) =>
+    String(text)
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;");
+
+  return {
+    lines: tokens.map((line) =>
+      line
+        .map((token) => {
+          const style = (token.htmlStyle || "").replace(/(^|;)\s*color:/g, "$1--shiki-light:");
+          return `<span class="cn-code-block-token" style="${style}">${escape(token.content)}</span>`;
+        })
+        .join(""),
+    ),
+  };
+}
+
+window.DPShadcnCodeBlockHighlighter = highlight;

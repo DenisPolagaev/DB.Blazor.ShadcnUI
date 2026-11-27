@@ -1,0 +1,509 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+@using System.Globalization
+
+@if (Slug == "code-block")
+{
+<DocPage Title="Code Block"
+         Description="Displays code with optional syntax highlighting, line numbers, diffs and actions."
+         Code="@Code"
+         Usage="@Usage">
+    <Preview>
+        <CodeBlock>
+            <CodeBlockContent Code="@Build" />
+        </CodeBlock>
+    </Preview>
+    <Examples>
+        <h3 class="docs-example-title">Wrap</h3>
+        <div class="docs-preview"><div class="docs-preview-body">
+            <CodeBlock>
+                <CodeBlockContent Code="@Error" Wrap />
+            </CodeBlock>
+        </div></div>
+
+        <h3 class="docs-example-title">Line Numbers</h3>
+        <div class="docs-preview"><div class="docs-preview-body">
+            <CodeBlock>
+                <CodeBlockContent Code="@Source" Language="ts" LineNumbers />
+            </CodeBlock>
+        </div></div>
+
+        <h3 class="docs-example-title">Header</h3>
+        <div class="docs-preview"><div class="docs-preview-body">
+            <CodeBlock>
+                <CodeBlockHeader>
+                    <CodeBlockTitle><LucideIcon Name="Terminal" />Terminal</CodeBlockTitle>
+                    <CodeBlockActions><CodeBlockCopyButton Value="@Install" /></CodeBlockActions>
+                </CodeBlockHeader>
+                <CodeBlockContent Code="@Install" />
+            </CodeBlock>
+        </div></div>
+
+        <h3 class="docs-example-title">Destructive</h3>
+        <div class="docs-preview"><div class="docs-preview-body">
+            <CodeBlock Variant="CodeBlockVariant.Destructive">
+                <CodeBlockHeader>
+                    <CodeBlockTitle>Error</CodeBlockTitle>
+                    <CodeBlockActions><CodeBlockCopyButton Value="@Error" /></CodeBlockActions>
+                </CodeBlockHeader>
+                <CodeBlockContent Code="@Error" Wrap />
+            </CodeBlock>
+        </div></div>
+
+        <h3 class="docs-example-title">Diff</h3>
+        <div class="docs-preview"><div class="docs-preview-body">
+            <CodeBlock>
+                <CodeBlockHeader><CodeBlockTitle>components/greeting.tsx</CodeBlockTitle></CodeBlockHeader>
+                <CodeBlockContent Code="@Diff" Language="tsx" LineNumbers LineVariants="@DiffVariants" />
+            </CodeBlock>
+        </div></div>
+
+        <h3 class="docs-example-title">Highlighted Lines</h3>
+        <div class="docs-preview"><div class="docs-preview-body">
+            <CodeBlock>
+                <CodeBlockContent Code="@Source" Language="ts" LineNumbers LineVariants="@HighlightVariants" />
+            </CodeBlock>
+        </div></div>
+
+        <h3 class="docs-example-title">Height</h3>
+        <div class="docs-preview"><div class="docs-preview-body">
+            <CodeBlock>
+                <CodeBlockHeader>
+                    <CodeBlockTitle>Logs</CodeBlockTitle>
+                    <CodeBlockActions><CodeBlockCopyButton Value="@Log" /></CodeBlockActions>
+                </CodeBlockHeader>
+                <CodeBlockContent Code="@Log" Class="max-h-48 scroll-fade-y" />
+            </CodeBlock>
+        </div></div>
+
+        <h3 class="docs-example-title">Syntax Highlighting</h3>
+        <div class="docs-preview"><div class="docs-preview-body">
+            <CodeBlock>
+                <CodeBlockHeader>
+                    <CodeBlockTitle><LucideIcon Name="FileCode" />app/api/chat/route.ts</CodeBlockTitle>
+                    <CodeBlockActions><CodeBlockCopyButton Value="@Source" /></CodeBlockActions>
+                </CodeBlockHeader>
+                <CodeBlockContent Code="@Source" Language="ts" LineNumbers />
+            </CodeBlock>
+        </div></div>
+
+        <h3 class="docs-example-title">Empty</h3>
+        <div class="docs-preview"><div class="docs-preview-body">
+            <CodeBlock><CodeBlockContent Code="" /></CodeBlock>
+        </div></div>
+
+        <h3 class="docs-example-title">Small</h3>
+        <div class="docs-preview"><div class="docs-preview-body">
+            <CodeBlock Size="CodeBlockSize.Sm">
+                <CodeBlockHeader>
+                    <CodeBlockTitle><LucideIcon Name="Terminal" />pnpm add ai @@ai-sdk/react zod</CodeBlockTitle>
+                    <CodeBlockActions><CodeBlockCopyButton Value="@Install" /></CodeBlockActions>
+                </CodeBlockHeader>
+                <CodeBlockContent Code="@Install" Wrap />
+            </CodeBlock>
+        </div></div>
+
+        <h3 class="docs-example-title">Small Destructive</h3>
+        <div class="docs-preview"><div class="docs-preview-body">
+            <CodeBlock Size="CodeBlockSize.Sm" Variant="CodeBlockVariant.Destructive">
+                <CodeBlockContent Code="@Error" Wrap />
+            </CodeBlock>
+        </div></div>
+
+        <h3 class="docs-example-title">Actions</h3>
+        <div class="docs-preview"><div class="docs-preview-body">
+            <CodeBlock>
+                <CodeBlockHeader>
+                    <CodeBlockTitle>app/api/chat/route.ts</CodeBlockTitle>
+                    <CodeBlockActions>
+                        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs"
+                                aria-label="Wrap lines" aria-pressed="@(_wrap ? "true" : "false")"
+                                OnClick="@(() => _wrap = !_wrap)">
+                            <LucideIcon Name="WrapText" />
+                        </Button>
+                        <CodeBlockCopyButton Value="@Source" />
+                    </CodeBlockActions>
+                </CodeBlockHeader>
+                <CodeBlockContent Code="@Source" Language="ts" Wrap="@_wrap" LineNumbers />
+            </CodeBlock>
+        </div></div>
+
+        <h3 class="docs-example-title">Show More</h3>
+        <div class="docs-preview"><div class="docs-preview-body">
+            <CodeBlock>
+                <CodeBlockHeader>
+                    <CodeBlockTitle>components/chat.tsx</CodeBlockTitle>
+                    <CodeBlockActions><CodeBlockCopyButton Value="@Chat" /></CodeBlockActions>
+                </CodeBlockHeader>
+                <CodeBlockContent Id="code-show-more" Code="@Chat" Language="tsx" LineNumbers
+                                  Class="@(_expanded ? null : "max-h-64 scroll-fade-y overflow-y-hidden")" />
+                <CodeBlockFooter Class="justify-center">
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Xs"
+                            aria-expanded="@(_expanded ? "true" : "false")" aria-controls="code-show-more"
+                            OnClick="@(() => _expanded = !_expanded)">
+                        <LucideIcon Name="ChevronDown" Class="@ChevronClass" />
+                        @(_expanded ? "Show less" : "Show more")
+                    </Button>
+                </CodeBlockFooter>
+            </CodeBlock>
+        </div></div>
+
+        <h3 class="docs-example-title">Wrap and Line Numbers</h3>
+        <div class="docs-preview"><div class="docs-preview-body">
+            <CodeBlock>
+                <CodeBlockHeader><CodeBlockTitle>components/chat.tsx</CodeBlockTitle></CodeBlockHeader>
+                <CodeBlockContent Code="@Chat" Language="tsx" Wrap LineNumbers />
+            </CodeBlock>
+        </div></div>
+
+        <h3 class="docs-example-title">Start Line</h3>
+        <div class="docs-preview"><div class="docs-preview-body">
+            <CodeBlock>
+                <CodeBlockHeader><CodeBlockTitle>app/dashboard/page.tsx</CodeBlockTitle></CodeBlockHeader>
+                <CodeBlockContent Code="@Middle" Language="tsx" LineNumbers StartLine="995" />
+            </CodeBlock>
+        </div></div>
+
+        <h3 class="docs-example-title">Diff, Wrap and Highlighting</h3>
+        <div class="docs-preview"><div class="docs-preview-body">
+            <CodeBlock>
+                <CodeBlockHeader><CodeBlockTitle>app/api/projects/route.ts</CodeBlockTitle></CodeBlockHeader>
+                <CodeBlockContent Code="@LongDiff" Language="ts" Wrap LineNumbers StartLine="12"
+                                  LineVariants="@LongDiffVariants" />
+            </CodeBlock>
+        </div></div>
+
+        <h3 class="docs-example-title">Header Edges</h3>
+        <div class="docs-preview"><div class="docs-preview-body">
+            <div class="flex flex-col gap-4">
+                <CodeBlock>
+                    <CodeBlockHeader><CodeBlockTitle>Title only</CodeBlockTitle></CodeBlockHeader>
+                    <CodeBlockContent Code="console.log(&quot;title, no actions&quot;)" />
+                </CodeBlock>
+                <CodeBlock>
+                    <CodeBlockActions><CodeBlockCopyButton Value="@Install" /></CodeBlockActions>
+                    <CodeBlockContent Code="@Install" />
+                </CodeBlock>
+                <CodeBlock>
+                    <CodeBlockHeader>
+                        <CodeBlockTitle><LucideIcon Name="FileCode" />apps/web/app/(dashboard)/settings/organizations/[organizationId]/members/invitations/page.tsx</CodeBlockTitle>
+                        <CodeBlockActions><CodeBlockCopyButton Value="@Source" /></CodeBlockActions>
+                    </CodeBlockHeader>
+                    <CodeBlockContent Code="export default function Page() {}" />
+                </CodeBlock>
+            </div>
+        </div></div>
+
+        <h3 class="docs-example-title">Single Line and Empty</h3>
+        <div class="docs-preview"><div class="docs-preview-body">
+            <div class="flex flex-col gap-4">
+                <CodeBlock>
+                    <CodeBlockHeader>
+                        <CodeBlockTitle>Install</CodeBlockTitle>
+                        <CodeBlockActions><CodeBlockCopyButton Value="pnpm dlx shadcn@@latest add code-block" /></CodeBlockActions>
+                    </CodeBlockHeader>
+                    <CodeBlockContent Code="pnpm dlx shadcn@@latest add code-block" Language="bash" />
+                </CodeBlock>
+                <CodeBlock>
+                    <CodeBlockHeader><CodeBlockTitle>output.log</CodeBlockTitle></CodeBlockHeader>
+                    <CodeBlockContent Code="" />
+                </CodeBlock>
+                <CodeBlock><CodeBlockContent Code="pnpm dev" Language="bash" /></CodeBlock>
+            </div>
+        </div></div>
+
+        <h3 class="docs-example-title">Small Combinations</h3>
+        <div class="docs-preview"><div class="docs-preview-body">
+            <div class="flex flex-col gap-4">
+                <CodeBlock Size="CodeBlockSize.Sm">
+                    <CodeBlockHeader>
+                        <CodeBlockTitle>components/greeting.tsx</CodeBlockTitle>
+                        <CodeBlockActions><CodeBlockCopyButton Value="@Source" /></CodeBlockActions>
+                    </CodeBlockHeader>
+                    <CodeBlockContent Code="@Diff" Language="tsx" LineNumbers LineVariants="@DiffVariants" />
+                </CodeBlock>
+                <CodeBlock Size="CodeBlockSize.Sm">
+                    <CodeBlockContent Code="@Source" Language="ts" LineNumbers StartLine="995" />
+                </CodeBlock>
+            </div>
+        </div></div>
+
+        <h3 class="docs-example-title">Languages</h3>
+        <div class="docs-preview"><div class="docs-preview-body">
+            <div class="flex flex-col gap-4">
+                @foreach (var sample in Samples)
+                {
+                    <CodeBlock>
+                        <CodeBlockHeader><CodeBlockTitle>@sample.Title</CodeBlockTitle></CodeBlockHeader>
+                        <CodeBlockContent Code="@sample.Code" Language="@sample.Language" />
+                    </CodeBlock>
+                }
+            </div>
+        </div></div>
+
+        <h3 class="docs-example-title">Streaming</h3>
+        <div class="docs-preview"><div class="docs-preview-body">
+            <div class="flex flex-col gap-4">
+                <CodeBlock>
+                    <CodeBlockContent Code="@Source.Substring(0, Math.Min(_streamPosition, Source.Length))"
+                                      Language="ts" LineNumbers />
+                </CodeBlock>
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="self-start"
+                        Disabled="@_streaming" OnClick="ReplayAsync">Replay</Button>
+            </div>
+        </div></div>
+
+        <h3 class="docs-example-title">Card and Dialog</h3>
+        <div class="docs-preview"><div class="docs-preview-body">
+            <div class="flex flex-col items-start gap-4">
+                <Card Class="w-full">
+                    <CardHeader>
+                        <CardTitle>Install the AI SDK</CardTitle>
+                        <CardDescription>Add the packages to your project.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <CodeBlock>
+                            <CodeBlockHeader>
+                                <CodeBlockTitle>Terminal</CodeBlockTitle>
+                                <CodeBlockActions><CodeBlockCopyButton Value="pnpm add ai @@ai-sdk/react zod" /></CodeBlockActions>
+                            </CodeBlockHeader>
+                            <CodeBlockContent Code="pnpm add ai @@ai-sdk/react zod" Language="bash" />
+                        </CodeBlock>
+                    </CardContent>
+                </Card>
+                <Dialog>
+                    <DialogTrigger><Button Variant="ButtonVariant.Outline">View route</Button></DialogTrigger>
+                    <DialogContent Class="sm:max-w-xl">
+                        <DialogHeader>
+                            <DialogTitle>app/api/chat/route.ts</DialogTitle>
+                            <DialogDescription>The route that streams the answer.</DialogDescription>
+                        </DialogHeader>
+                        <CodeBlock><CodeBlockContent Code="@Source" Language="ts" LineNumbers /></CodeBlock>
+                    </DialogContent>
+                </Dialog>
+            </div>
+        </div></div>
+
+        <h3 class="docs-example-title">Chat Answer</h3>
+        <div class="docs-preview"><div class="docs-preview-body">
+            <div class="flex flex-col gap-4 text-sm">
+                <Message Align="MessageAlign.End">
+                    <MessageContent>
+                        <Bubble><BubbleContent>How do I stream a response?</BubbleContent></Bubble>
+                    </MessageContent>
+                </Message>
+                <Message>
+                    <MessageContent Class="gap-3">
+                        <p>Create a route handler that returns the stream:</p>
+                        <CodeBlock>
+                            <CodeBlockHeader>
+                                <CodeBlockTitle>app/api/chat/route.ts</CodeBlockTitle>
+                                <CodeBlockActions><CodeBlockCopyButton Value="@Source" /></CodeBlockActions>
+                            </CodeBlockHeader>
+                            <CodeBlockContent Code="@Source" Language="ts" />
+                        </CodeBlock>
+                        <p>The client reads it with useChat.</p>
+                    </MessageContent>
+                </Message>
+            </div>
+        </div></div>
+
+        <h3 class="docs-example-title">Tabs</h3>
+        <div class="docs-preview"><div class="docs-preview-body">
+            <Tabs DefaultValue="route">
+                <TabsList>
+                    @foreach (var file in Files)
+                    {
+                        <TabsTrigger Value="@file.Id">@file.Title.Split('/').Last()</TabsTrigger>
+                    }
+                </TabsList>
+                @foreach (var file in Files)
+                {
+                    <TabsContent Value="@file.Id">
+                        <CodeBlock>
+                            <CodeBlockHeader>
+                                <CodeBlockTitle>@file.Title</CodeBlockTitle>
+                                <CodeBlockActions><CodeBlockCopyButton Value="@file.Code" /></CodeBlockActions>
+                            </CodeBlockHeader>
+                            <CodeBlockContent Code="@file.Code" Language="@file.Language" LineNumbers />
+                        </CodeBlock>
+                    </TabsContent>
+                }
+            </Tabs>
+        </div></div>
+
+        <h3 class="docs-example-title">RTL</h3>
+        <div class="docs-preview"><div class="docs-preview-body">
+            <div dir="rtl" class="flex flex-col gap-3 text-sm">
+                <p>أنشئ ملف المسار وأعد البث إلى العميل.</p>
+                <CodeBlock>
+                    <CodeBlockHeader>
+                        <CodeBlockTitle>app/api/chat/route.ts</CodeBlockTitle>
+                        <CodeBlockActions><CodeBlockCopyButton Value="@Source" /></CodeBlockActions>
+                    </CodeBlockHeader>
+                    <CodeBlockContent Code="@Source" Language="ts" LineNumbers />
+                </CodeBlock>
+            </div>
+        </div></div>
+    </Examples>
+</DocPage>
+}
+
+@code {
+    /// <summary>The component slug from the route; this page renders only for <c>code-block</c>.</summary>
+    [Parameter] public string Slug { get; set; } = string.Empty;
+
+    private const string Code = "code-block";
+    private const string Usage = "<CodeBlock>\n  <CodeBlockContent Code=\"pnpm dev\" Language=\"bash\" />\n</CodeBlock>";
+
+    private const string Build = """
+$ pnpm build
+> next build
+
+   ▲ Next.js 16.0.0
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 4.2s
+ ✓ Generating static pages (12/12)
+""";
+
+    private const string Install = """
+$ pnpm add ai @ai-sdk/react zod
+Progress: resolved 412, reused 398, downloaded 14, added 14, done
+dependencies:
++ @ai-sdk/react 3.0.12
++ ai 6.0.12
++ zod 4.1.12
+Done in 2.8s using pnpm v10.18.0
+""";
+
+    private const string Error = """
+TypeError: Cannot read properties of undefined (reading 'map')
+    at MessageList (components/message-list.tsx:18:22)
+    at renderWithHooks (react-dom.development.js:16305:18)
+    at mountIndeterminateComponent (react-dom.development.js:20069:13)
+""";
+
+    private const string Source = """
+import { streamText } from "ai"
+
+export async function POST(request: Request) {
+  const { messages } = await request.json()
+
+  const result = streamText({
+    model: "anthropic/claude-sonnet-4.5",
+    messages,
+  })
+
+  return result.toUIMessageStreamResponse()
+}
+""";
+
+    private const string Chat = """
+"use client"
+
+import * as React from "react"
+import { useChat } from "@ai-sdk/react"
+
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+
+export function Chat() {
+  const [input, setInput] = React.useState("")
+  const { messages, sendMessage, status } = useChat()
+
+  return (
+    <div className="flex flex-col gap-4">
+      {messages.map((message) => (
+        <div key={message.id}>
+          {message.parts.map((part, index) =>
+            part.type === "text" ? <p key={index}>{part.text}</p> : null
+          )}
+        </div>
+      ))}
+    </div>
+  )
+}
+""";
+
+    private const string Diff = "export function Greeting({ name }: Props) {\n  return <p>Hello, {name}</p>\n  return <p className=\"text-sm\">Hello, {name}!</p>\n}";
+
+    private const string Middle = """
+  if (!session) {
+    redirect("/login")
+  }
+
+  const projects = await db.project.findMany({
+    where: { ownerId: session.user.id },
+    orderBy: { updatedAt: "desc" },
+  })
+
+  return <ProjectList projects={projects} />
+}
+""";
+
+    private const string LongDiff = """
+export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url, "http://localhost:3000/api/projects?include=owner,members")
+  const { searchParams } = new URL(request.url, process.env.NEXT_PUBLIC_APP_URL ?? request.headers.get("origin") ?? undefined)
+  const include = searchParams.get("include")?.split(",") ?? []
+  return Response.json(await getProjects({ include }))
+}
+""";
+
+    private readonly string Log = string.Join('\n', Enumerable.Range(1, 40)
+        .Select(index => $"[{index:00}] GET /api/chat 200 in {12 + ((index * 7) % 40)}ms"));
+
+    private static readonly CodeBlockLineVariant[] DiffVariants =
+    [
+        CodeBlockLineVariant.Default, CodeBlockLineVariant.Removed,
+        CodeBlockLineVariant.Added, CodeBlockLineVariant.Default,
+    ];
+
+    private static readonly CodeBlockLineVariant[] LongDiffVariants =
+    [
+        CodeBlockLineVariant.Default, CodeBlockLineVariant.Removed,
+        CodeBlockLineVariant.Added, CodeBlockLineVariant.Added,
+        CodeBlockLineVariant.Default, CodeBlockLineVariant.Default,
+    ];
+
+    private static readonly IReadOnlyList<CodeBlockLineVariant> HighlightVariants =
+        Enumerable.Range(0, 9).Select(index =>
+            index is >= 5 and <= 8 ? CodeBlockLineVariant.Highlighted : CodeBlockLineVariant.Default).ToArray();
+
+    private static readonly (string Title, string Language, string Code)[] Samples =
+    [
+        ("package.json", "json", "{\n  \"name\": \"acme-chat\",\n  \"scripts\": { \"dev\": \"next dev --turbopack\" }\n}"),
+        ("app/globals.css", "css", "@import \"tailwindcss\";\n\n:root {\n  --radius: 0.625rem;\n}"),
+        ("main.py", "python", "def greet(name: str) -> str:\n    return f\"Hello, {name}!\""),
+        ("notes.txt", "text", "An unknown language renders as plain lines."),
+    ];
+
+    private static readonly (string Id, string Title, string Language, string Code)[] Files =
+    [
+        ("route", "app/api/chat/route.ts", "ts", Source),
+        ("chat", "components/chat.tsx", "tsx", Chat),
+        ("env", ".env.local", "bash", "AI_GATEWAY_API_KEY=your-api-key"),
+    ];
+
+    private bool _wrap;
+    private bool _expanded;
+    private int _streamPosition = Source.Length;
+    private bool _streaming;
+
+    private string ChevronClass => _expanded ? "transition-transform rotate-180" : "transition-transform";
+
+    private async Task ReplayAsync()
+    {
+        _streamPosition = 0;
+        _streaming = true;
+        StateHasChanged();
+        while (_streamPosition < Source.Length)
+        {
+            await Task.Delay(16);
+            _streamPosition = Math.Min(Source.Length, _streamPosition + 3);
+            await InvokeAsync(StateHasChanged);
+        }
+
+        _streaming = false;
+        await InvokeAsync(StateHasChanged);
+    }
+}
