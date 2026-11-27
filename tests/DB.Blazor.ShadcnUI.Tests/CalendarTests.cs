@@ -394,6 +394,46 @@ public class CalendarTests : BunitContext
     }
 
     [Fact]
+    public void Calendar_NumberOfMonthsRendersThreeGrids()
+    {
+        var cut = RenderJanuary(parameters => parameters.Add(calendar => calendar.NumberOfMonths, 3));
+
+        Assert.Equal(3, cut.FindAll("table[role='grid']").Count);
+        var captions = cut.FindAll(".cn-calendar-caption").Select(caption => caption.TextContent.Trim()).ToArray();
+        Assert.Equal(new[] { "January 2025", "February 2025", "March 2025" }, captions);
+    }
+
+    [Fact]
+    public void Calendar_DayContentAppendsCustomMarkupToEveryDay()
+    {
+        var cut = RenderJanuary(parameters => parameters.Add(
+            calendar => calendar.DayContent,
+            (CalendarDay day) => builder =>
+            {
+                builder.OpenElement(0, "span");
+                builder.AddContent(1, day.Date.Day % 2 == 0 ? "$120" : "$100");
+                builder.CloseElement();
+            }));
+
+        var button = cut.Find("button[data-day='1/14/2025']");
+        Assert.Contains("14", button.TextContent);
+        Assert.Contains("$120", button.TextContent);
+        Assert.DoesNotContain("$100", button.TextContent);
+        Assert.Contains("$100", cut.Find("button[data-day='1/15/2025']").TextContent);
+    }
+
+    [Fact]
+    public void Calendar_MonthDropdownFormatFormatsTheCaptionAndOptions()
+    {
+        var cut = RenderJanuary(parameters => parameters
+            .Add(calendar => calendar.CaptionLayout, CalendarCaptionLayout.Dropdown)
+            .Add(calendar => calendar.MonthDropdownFormat, (DateOnly month) => month.ToString("MMMM", EnUs)));
+
+        Assert.Equal("January", cut.FindAll(".cn-calendar-caption-label")[0].TextContent.Trim());
+        Assert.Equal("January", cut.Find("select option").TextContent.Trim());
+    }
+
+    [Fact]
     public void Calendar_KeyboardMovesTheRovingTabIndexAndTheMonth()
     {
         var cut = RenderJanuary(parameters => parameters

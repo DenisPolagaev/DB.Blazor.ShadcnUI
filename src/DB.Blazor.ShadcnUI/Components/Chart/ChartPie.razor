@@ -12,13 +12,18 @@
                       @onmouseover="() => Activate(slice.Index)" @onmouseout="Deactivate"
                       @onfocus="() => Activate(slice.Index)" @onblur="Deactivate" />
             }
+            @if (CenterLabelMarkup is { } centerLabel)
+            {
+                @centerLabel
+            }
         </svg>
 
         @if (ShowTooltip && ActivePayload is { } payload)
         {
             <div data-slot="chart-tooltip" class="pointer-events-none absolute z-10"
                  style="@TooltipStyle">
-                <ChartTooltipContent Active="true" Payload="@payload" Label="@payload.Label" />
+                <ChartTooltipContent Active="true" Payload="@payload" Label="@payload.Label"
+                                     HideLabel="HideTooltipLabel" />
             </div>
         }
     </div>

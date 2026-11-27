@@ -53,6 +53,14 @@ public partial class ResizablePanelGroup : ShadcnComponent, IAsyncDisposable
     /// <summary>The effective percentages, one per panel, in visual order.</summary>
     public IReadOnlyList<double> Sizes => _sizes;
 
+    /// <summary>
+    /// Raised after every layout change with the percentages keyed by panel id — react-resizable-panels'
+    /// <c>onLayoutChange</c>. Panels without an explicit <see cref="ResizablePanel.Id"/> use their
+    /// generated id.
+    /// </summary>
+    [Parameter]
+    public EventCallback<IReadOnlyDictionary<string, double>> LayoutChanged { get; set; }
+
     /// <summary>The id the JS module reports drag results with.</summary>
     internal string GroupId => ElementId;
 
@@ -366,6 +374,14 @@ public partial class ResizablePanelGroup : ShadcnComponent, IAsyncDisposable
         {
             await _panels[index].NotifySizeAsync(_sizes[index]);
         }
+
+        var layout = new Dictionary<string, double>(_panels.Count, StringComparer.Ordinal);
+        for (var index = 0; index < _panels.Count; index++)
+        {
+            layout[_panels[index].PanelId] = _sizes[index];
+        }
+
+        await LayoutChanged.InvokeAsync(layout);
     }
 
     private double[] CurrentSizes()

@@ -6,8 +6,7 @@
              Code="@CarouselCode" Usage="@CarouselUsage">
         <Preview>
             <div class="docs-preview-block">
-                <Carousel Class="w-full max-w-[12rem] sm:max-w-xs"
-                          SelectedIndex="_index" SelectedIndexChanged="value => _index = value">
+                <Carousel Class="mx-auto max-w-xs sm:max-w-sm">
                     <CarouselContent>
                         @for (var index = 1; index <= 5; index++)
                         {
@@ -22,20 +21,41 @@
                             </CarouselItem>
                         }
                     </CarouselContent>
-                    <CarouselPrevious />
-                    <CarouselNext />
+                    <CarouselPrevious Class="hidden sm:inline-flex" />
+                    <CarouselNext Class="hidden sm:inline-flex" />
                 </Carousel>
-                <p class="text-sm text-muted-foreground">Slide @(_index + 1) of 5</p>
             </div>
         </Preview>
         <Examples>
-            <h3 class="docs-example-title">Sizes</h3>
+            <h3 class="docs-example-title">Basic</h3>
             <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
-                <Carousel Align="CarouselAlign.Start" Class="w-full max-w-[12rem] sm:max-w-xs md:max-w-sm">
+                <Carousel Class="mx-auto max-w-xs sm:max-w-sm">
                     <CarouselContent>
                         @for (var index = 1; index <= 5; index++)
                         {
-                            <CarouselItem Class="basis-1/2 lg:basis-1/3">
+                            <CarouselItem>
+                                <div class="p-1">
+                                    <Card>
+                                        <CardContent Class="flex aspect-square items-center justify-center p-6">
+                                            <span class="text-4xl font-semibold">@index</span>
+                                        </CardContent>
+                                    </Card>
+                                </div>
+                            </CarouselItem>
+                        }
+                    </CarouselContent>
+                    <CarouselPrevious Class="hidden sm:inline-flex" />
+                    <CarouselNext Class="hidden sm:inline-flex" />
+                </Carousel>
+            </div></div>
+
+            <h3 class="docs-example-title">Multiple</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <Carousel Align="CarouselAlign.Start" Class="mx-auto max-w-xs sm:max-w-sm">
+                    <CarouselContent>
+                        @for (var index = 1; index <= 5; index++)
+                        {
+                            <CarouselItem Class="sm:basis-1/2 lg:basis-1/3">
                                 <div class="p-1">
                                     <Card>
                                         <CardContent Class="flex aspect-square items-center justify-center p-6">
@@ -46,18 +66,18 @@
                             </CarouselItem>
                         }
                     </CarouselContent>
-                    <CarouselPrevious />
-                    <CarouselNext />
+                    <CarouselPrevious Class="hidden sm:inline-flex" />
+                    <CarouselNext Class="hidden sm:inline-flex" />
                 </Carousel>
             </div></div>
 
-            <h3 class="docs-example-title">Spacing</h3>
+            <h3 class="docs-example-title">With Gap</h3>
             <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
-                <Carousel Class="w-full max-w-[12rem] sm:max-w-xs md:max-w-sm">
+                <Carousel Class="mx-auto max-w-xs sm:max-w-sm">
                     <CarouselContent Class="-ml-1">
                         @for (var index = 1; index <= 5; index++)
                         {
-                            <CarouselItem Class="basis-1/2 pl-1 lg:basis-1/3">
+                            <CarouselItem Class="pl-1 md:basis-1/2">
                                 <div class="p-1">
                                     <Card>
                                         <CardContent Class="flex aspect-square items-center justify-center p-6">
@@ -68,53 +88,8 @@
                             </CarouselItem>
                         }
                     </CarouselContent>
-                    <CarouselPrevious />
-                    <CarouselNext />
-                </Carousel>
-            </div></div>
-
-            <h3 class="docs-example-title">Vertical</h3>
-            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
-                <Carousel Orientation="ShadcnOrientation.Vertical" Align="CarouselAlign.Start"
-                          Class="w-full max-w-xs">
-                    <CarouselContent Class="-mt-1 h-[270px]">
-                        @for (var index = 1; index <= 5; index++)
-                        {
-                            <CarouselItem Class="basis-1/2 pt-1">
-                                <div class="p-1">
-                                    <Card>
-                                        <CardContent Class="flex items-center justify-center p-6">
-                                            <span class="text-3xl font-semibold">@index</span>
-                                        </CardContent>
-                                    </Card>
-                                </div>
-                            </CarouselItem>
-                        }
-                    </CarouselContent>
-                    <CarouselPrevious />
-                    <CarouselNext />
-                </Carousel>
-            </div></div>
-
-            <h3 class="docs-example-title">Loop</h3>
-            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
-                <Carousel Loop="true" Class="w-full max-w-xs">
-                    <CarouselContent>
-                        @for (var index = 1; index <= 5; index++)
-                        {
-                            <CarouselItem>
-                                <div class="p-1">
-                                    <Card>
-                                        <CardContent Class="flex aspect-square items-center justify-center p-6">
-                                            <span class="text-4xl font-semibold">@index</span>
-                                        </CardContent>
-                                    </Card>
-                                </div>
-                            </CarouselItem>
-                        }
-                    </CarouselContent>
-                    <CarouselPrevious />
-                    <CarouselNext />
+                    <CarouselPrevious Class="hidden sm:inline-flex" />
+                    <CarouselNext Class="hidden sm:inline-flex" />
                 </Carousel>
             </div></div>
         </Examples>
@@ -127,36 +102,44 @@ else if (Slug == "resizable")
         <Preview>
             <div class="docs-preview-block">
                 <ResizablePanelGroup Orientation="ShadcnOrientation.Horizontal"
-                                     Class="max-w-sm rounded-lg border" Style="height: 200px">
-                    <ResizablePanel DefaultSize="50">
+                                     Class="min-h-[200px] rounded-lg border">
+                    <ResizablePanel DefaultSize="25">
                         <div class="flex h-full items-center justify-center p-6">
-                            <span class="font-semibold">One</span>
+                            <span class="font-semibold">Sidebar</span>
                         </div>
                     </ResizablePanel>
-                    <ResizableHandle WithHandle="true" />
-                    <ResizablePanel DefaultSize="50">
-                        <ResizablePanelGroup Orientation="ShadcnOrientation.Vertical">
-                            <ResizablePanel DefaultSize="25">
-                                <div class="flex h-full items-center justify-center p-6">
-                                    <span class="font-semibold">Two</span>
-                                </div>
-                            </ResizablePanel>
-                            <ResizableHandle WithHandle="true" />
-                            <ResizablePanel DefaultSize="75">
-                                <div class="flex h-full items-center justify-center p-6">
-                                    <span class="font-semibold">Three</span>
-                                </div>
-                            </ResizablePanel>
-                        </ResizablePanelGroup>
+                    <ResizableHandle />
+                    <ResizablePanel DefaultSize="75">
+                        <div class="flex h-full items-center justify-center p-6">
+                            <span class="font-semibold">Content</span>
+                        </div>
                     </ResizablePanel>
                 </ResizablePanelGroup>
             </div>
         </Preview>
         <Examples>
+            <h3 class="docs-example-title">Horizontal</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <ResizablePanelGroup Orientation="ShadcnOrientation.Horizontal"
+                                     Class="min-h-[200px] rounded-lg border">
+                    <ResizablePanel DefaultSize="25">
+                        <div class="flex h-full items-center justify-center p-6">
+                            <span class="font-semibold">Sidebar</span>
+                        </div>
+                    </ResizablePanel>
+                    <ResizableHandle />
+                    <ResizablePanel DefaultSize="75">
+                        <div class="flex h-full items-center justify-center p-6">
+                            <span class="font-semibold">Content</span>
+                        </div>
+                    </ResizablePanel>
+                </ResizablePanelGroup>
+            </div></div>
+
             <h3 class="docs-example-title">Vertical</h3>
             <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
                 <ResizablePanelGroup Orientation="ShadcnOrientation.Vertical"
-                                     Class="min-h-[200px] max-w-sm rounded-lg border">
+                                     Class="min-h-[200px] rounded-lg border">
                     <ResizablePanel DefaultSize="25">
                         <div class="flex h-full items-center justify-center p-6">
                             <span class="font-semibold">Header</span>
@@ -171,10 +154,10 @@ else if (Slug == "resizable")
                 </ResizablePanelGroup>
             </div></div>
 
-            <h3 class="docs-example-title">Handle</h3>
+            <h3 class="docs-example-title">With Handle</h3>
             <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
                 <ResizablePanelGroup Orientation="ShadcnOrientation.Horizontal"
-                                     Class="min-h-[200px] max-w-md rounded-lg border">
+                                     Class="min-h-[200px] rounded-lg border">
                     <ResizablePanel DefaultSize="25">
                         <div class="flex h-full items-center justify-center p-6">
                             <span class="font-semibold">Sidebar</span>
@@ -189,19 +172,48 @@ else if (Slug == "resizable")
                 </ResizablePanelGroup>
             </div></div>
 
-            <h3 class="docs-example-title">Keyboard</h3>
+            <h3 class="docs-example-title">Nested</h3>
             <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
                 <ResizablePanelGroup Orientation="ShadcnOrientation.Horizontal"
-                                     Class="min-h-[200px] max-w-md rounded-lg border">
-                    <ResizablePanel DefaultSize="30" MinSize="20">
-                        <div class="flex h-full items-center justify-center p-6 text-center text-sm text-muted-foreground">
-                            Focus the handle and press ←/→ (Shift for 10 %)
+                                     Class="rounded-lg border">
+                    <ResizablePanel DefaultSize="50">
+                        <div class="flex h-[200px] items-center justify-center p-6">
+                            <span class="font-semibold">One</span>
                         </div>
                     </ResizablePanel>
-                    <ResizableHandle WithHandle="true" />
-                    <ResizablePanel DefaultSize="70" MinSize="20">
-                        <div class="flex h-full items-center justify-center p-6 text-center text-sm text-muted-foreground">
-                            Home / End jump to the limits
+                    <ResizableHandle />
+                    <ResizablePanel DefaultSize="50">
+                        <ResizablePanelGroup Orientation="ShadcnOrientation.Vertical">
+                            <ResizablePanel DefaultSize="25">
+                                <div class="flex h-full items-center justify-center p-6">
+                                    <span class="font-semibold">Two</span>
+                                </div>
+                            </ResizablePanel>
+                            <ResizableHandle />
+                            <ResizablePanel DefaultSize="75">
+                                <div class="flex h-full items-center justify-center p-6">
+                                    <span class="font-semibold">Three</span>
+                                </div>
+                            </ResizablePanel>
+                        </ResizablePanelGroup>
+                    </ResizablePanel>
+                </ResizablePanelGroup>
+            </div></div>
+
+            <h3 class="docs-example-title">Controlled</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <ResizablePanelGroup Orientation="ShadcnOrientation.Horizontal"
+                                     Class="min-h-[200px] rounded-lg border"
+                                     LayoutChanged="value => _layout = value">
+                    <ResizablePanel Id="left" DefaultSize="30" MinSize="20">
+                        <div class="flex h-full flex-col items-center justify-center gap-2 p-6">
+                            <span class="font-semibold">@Math.Round(_layout.GetValueOrDefault("left", 30))%</span>
+                        </div>
+                    </ResizablePanel>
+                    <ResizableHandle />
+                    <ResizablePanel Id="right" DefaultSize="70" MinSize="30">
+                        <div class="flex h-full flex-col items-center justify-center gap-2 p-6">
+                            <span class="font-semibold">@Math.Round(_layout.GetValueOrDefault("right", 70))%</span>
                         </div>
                     </ResizablePanel>
                 </ResizablePanelGroup>
@@ -214,7 +226,7 @@ else if (Slug == "resizable")
     /// <summary>The component slug from the route.</summary>
     [Parameter] public string? Slug { get; set; }
 
-    private int _index;
+    private IReadOnlyDictionary<string, double> _layout = new Dictionary<string, double>();
 
     private const string CarouselUsage =
         """
@@ -263,17 +275,17 @@ else if (Slug == "resizable")
     private const string ResizableCode =
         """
         <ResizablePanelGroup Orientation="ShadcnOrientation.Horizontal"
-                             Class="max-w-sm rounded-lg border" Style="height: 200px">
+                             Class="min-h-[200px] rounded-lg border">
             <ResizablePanel DefaultSize="50">
-                <div class="flex h-full items-center justify-center p-6">
+                <div class="flex h-[200px] items-center justify-center p-6">
                     <span class="font-semibold">One</span>
                 </div>
             </ResizablePanel>
-            <ResizableHandle WithHandle="true" />
+            <ResizableHandle />
             <ResizablePanel DefaultSize="50">
                 <ResizablePanelGroup Orientation="ShadcnOrientation.Vertical">
                     <ResizablePanel DefaultSize="25">…</ResizablePanel>
-                    <ResizableHandle WithHandle="true" />
+                    <ResizableHandle />
                     <ResizablePanel DefaultSize="75">…</ResizablePanel>
                 </ResizablePanelGroup>
             </ResizablePanel>

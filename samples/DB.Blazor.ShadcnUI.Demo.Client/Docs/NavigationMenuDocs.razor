@@ -29,10 +29,10 @@
                                         </NavigationMenuLink>
                                     </li>
                                     <li>
-                                        <NavigationMenuLink Href="/docs/components/typography">
+                                        <NavigationMenuLink Href="/docs/primitives/typography">
                                             <div class="flex flex-col gap-1 text-sm">
                                                 <div class="leading-none font-medium">Typography</div>
-                                                <div class="line-clamp-2 text-muted-foreground">Styles for headings, paragraphs, lists.</div>
+                                                <div class="line-clamp-2 text-muted-foreground">Styles for headings, paragraphs, lists...etc</div>
                                             </div>
                                         </NavigationMenuLink>
                                     </li>
@@ -42,7 +42,7 @@
                         <NavigationMenuItem>
                             <NavigationMenuTrigger>Components</NavigationMenuTrigger>
                             <NavigationMenuContent>
-                                <ul class="grid w-[400px] gap-1 md:w-[500px] md:grid-cols-2">
+                                <ul class="grid w-[400px] gap-1 md:w-[500px] md:grid-cols-2 lg:w-[600px]">
                                     @foreach (var component in _components)
                                     {
                                         <li>
@@ -65,6 +65,66 @@
             </div>
         </Preview>
         <Examples>
+            <h3 class="docs-example-title">With Viewport</h3>
+            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+                <NavigationMenu>
+                    <NavigationMenuList>
+                        <NavigationMenuItem>
+                            <NavigationMenuTrigger>Getting started</NavigationMenuTrigger>
+                            <NavigationMenuContent>
+                                <ul class="w-96">
+                                    <li>
+                                        <NavigationMenuLink Href="/docs">
+                                            <div class="flex flex-col gap-1 text-sm">
+                                                <div class="leading-none font-medium">Introduction</div>
+                                                <div class="line-clamp-2 text-muted-foreground">Re-usable components built with Tailwind CSS.</div>
+                                            </div>
+                                        </NavigationMenuLink>
+                                    </li>
+                                    <li>
+                                        <NavigationMenuLink Href="/docs/installation">
+                                            <div class="flex flex-col gap-1 text-sm">
+                                                <div class="leading-none font-medium">Installation</div>
+                                                <div class="line-clamp-2 text-muted-foreground">How to install dependencies and structure your app.</div>
+                                            </div>
+                                        </NavigationMenuLink>
+                                    </li>
+                                    <li>
+                                        <NavigationMenuLink Href="/docs/primitives/typography">
+                                            <div class="flex flex-col gap-1 text-sm">
+                                                <div class="leading-none font-medium">Typography</div>
+                                                <div class="line-clamp-2 text-muted-foreground">Styles for headings, paragraphs, lists...etc</div>
+                                            </div>
+                                        </NavigationMenuLink>
+                                    </li>
+                                </ul>
+                            </NavigationMenuContent>
+                        </NavigationMenuItem>
+                        <NavigationMenuItem>
+                            <NavigationMenuTrigger>Components</NavigationMenuTrigger>
+                            <NavigationMenuContent>
+                                <ul class="grid w-[400px] gap-1 md:w-[500px] md:grid-cols-2 lg:w-[600px]">
+                                    @foreach (var component in _components)
+                                    {
+                                        <li>
+                                            <NavigationMenuLink Href="@component.Href">
+                                                <div class="flex flex-col gap-1 text-sm">
+                                                    <div class="leading-none font-medium">@component.Title</div>
+                                                    <div class="line-clamp-2 text-muted-foreground">@component.Description</div>
+                                                </div>
+                                            </NavigationMenuLink>
+                                        </li>
+                                    }
+                                </ul>
+                            </NavigationMenuContent>
+                        </NavigationMenuItem>
+                        <NavigationMenuItem>
+                            <NavigationMenuLink Href="/docs" Class="@NavigationMenuVariants.Trigger">Documentation</NavigationMenuLink>
+                        </NavigationMenuItem>
+                    </NavigationMenuList>
+                </NavigationMenu>
+            </div></div>
+
             <h3 class="docs-example-title">Without Viewport</h3>
             <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
                 <NavigationMenu Viewport="false">
@@ -78,48 +138,60 @@
                                 <ul class="w-72">
                                     <li>
                                         <NavigationMenuLink Href="#">
-                                            <div class="flex flex-col text-sm">
+                                            <div class="flex flex-col">
                                                 <div class="font-medium">Components</div>
                                                 <div class="text-muted-foreground">Browse all components in the library.</div>
                                             </div>
                                         </NavigationMenuLink>
                                         <NavigationMenuLink Href="#">
-                                            <div class="flex flex-col text-sm">
+                                            <div class="flex flex-col">
                                                 <div class="font-medium">Documentation</div>
                                                 <div class="text-muted-foreground">Learn how to use the library.</div>
+                                            </div>
+                                        </NavigationMenuLink>
+                                        <NavigationMenuLink Href="#">
+                                            <div class="flex flex-col">
+                                                <div class="font-medium">Blog</div>
+                                                <div class="text-muted-foreground">Read our latest blog posts.</div>
                                             </div>
                                         </NavigationMenuLink>
                                     </li>
                                 </ul>
                             </NavigationMenuContent>
                         </NavigationMenuItem>
-                    </NavigationMenuList>
-                </NavigationMenu>
-            </div></div>
-
-            <h3 class="docs-example-title">Indicator</h3>
-            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
-                <NavigationMenu>
-                    <NavigationMenuList>
                         <NavigationMenuItem>
-                            <NavigationMenuTrigger>Products</NavigationMenuTrigger>
+                            <NavigationMenuTrigger>Simple List</NavigationMenuTrigger>
                             <NavigationMenuContent>
-                                <ul class="grid w-[300px] gap-1">
-                                    <li><NavigationMenuLink Href="#">Analytics</NavigationMenuLink></li>
-                                    <li><NavigationMenuLink Href="#">Reports</NavigationMenuLink></li>
+                                <ul>
+                                    <li>
+                                        <NavigationMenuLink Href="#">Components</NavigationMenuLink>
+                                        <NavigationMenuLink Href="#">Documentation</NavigationMenuLink>
+                                        <NavigationMenuLink Href="#">Blocks</NavigationMenuLink>
+                                    </li>
                                 </ul>
                             </NavigationMenuContent>
                         </NavigationMenuItem>
                         <NavigationMenuItem>
-                            <NavigationMenuTrigger>Resources</NavigationMenuTrigger>
+                            <NavigationMenuTrigger>With Icon</NavigationMenuTrigger>
                             <NavigationMenuContent>
-                                <ul class="grid w-[300px] gap-1">
-                                    <li><NavigationMenuLink Href="#">Guides</NavigationMenuLink></li>
-                                    <li><NavigationMenuLink Href="#">API reference</NavigationMenuLink></li>
+                                <ul class="grid w-[200px]">
+                                    <li>
+                                        <NavigationMenuLink Href="#" Class="flex-row items-center gap-2">
+                                            <LucideIcon Name="CircleAlert" />
+                                            Backlog
+                                        </NavigationMenuLink>
+                                        <NavigationMenuLink Href="#" Class="flex-row items-center gap-2">
+                                            <LucideIcon Name="CircleAlert" />
+                                            To Do
+                                        </NavigationMenuLink>
+                                        <NavigationMenuLink Href="#">
+                                            <LucideIcon Name="CircleAlert" />
+                                            Done
+                                        </NavigationMenuLink>
+                                    </li>
                                 </ul>
                             </NavigationMenuContent>
                         </NavigationMenuItem>
-                        <NavigationMenuIndicator />
                     </NavigationMenuList>
                 </NavigationMenu>
             </div></div>
@@ -135,12 +207,12 @@
 
     private readonly ComponentLink[] _components =
     [
-        new("Alert Dialog", "/docs/components/alert-dialog", "A modal dialog that interrupts the user with important content and expects a response."),
-        new("Hover Card", "/docs/components/hover-card", "For sighted users to preview content available behind a link."),
-        new("Progress", "/docs/components/progress", "Displays an indicator showing the completion progress of a task."),
-        new("Scroll Area", "/docs/components/scroll-area", "Visually or semantically separates content."),
-        new("Tabs", "/docs/components/tabs", "A set of layered sections of content that are displayed one at a time."),
-        new("Tooltip", "/docs/components/tooltip", "A popup that displays information related to an element."),
+        new("Alert Dialog", "/docs/primitives/alert-dialog", "A modal dialog that interrupts the user with important content and expects a response."),
+        new("Hover Card", "/docs/primitives/hover-card", "For sighted users to preview content available behind a link."),
+        new("Progress", "/docs/primitives/progress", "Displays an indicator showing the completion progress of a task, typically displayed as a progress bar."),
+        new("Scroll-area", "/docs/primitives/scroll-area", "Visually or semantically separates content."),
+        new("Tabs", "/docs/primitives/tabs", "A set of layered sections of content—known as tab panels—that are displayed one at a time."),
+        new("Tooltip", "/docs/primitives/tooltip", "A popup that displays information related to an element when the element receives keyboard focus or the mouse hovers over it."),
     ];
 
     private const string NavigationMenuUsage =
@@ -175,7 +247,7 @@
                     <NavigationMenuContent>
                         <ul class="grid w-[400px] gap-1 md:w-[500px] md:grid-cols-2">
                             <li>
-                                <NavigationMenuLink Href="/docs/components/alert-dialog">
+                                <NavigationMenuLink Href="/docs/primitives/alert-dialog">
                                     <div class="flex flex-col gap-1 text-sm">
                                         <div class="leading-none font-medium">Alert Dialog</div>
                                         <div class="line-clamp-2 text-muted-foreground">

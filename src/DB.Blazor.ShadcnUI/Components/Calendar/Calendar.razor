@@ -28,14 +28,14 @@
                         <div class="@DropdownsClasses">
                             <span class="@DropdownRootClasses">
                                 <span class="@CaptionLabelClasses" aria-hidden="true">
-                                    @MonthShortName(month)
+                                    @MonthDropdownLabel(month)
                                     <ChevronDownIcon />
                                 </span>
                                 <select class="@DropdownClasses" aria-label="Choose the Month"
                                         @onchange="@(args => ChangeMonthAsync(month, args))">
                                     @for (var index = 1; index <= 12; index++)
                                     {
-                                        <option value="@(index - 1)" selected="@(index == month.Month)">@MonthShortName(month.Year, index)</option>
+                                        <option value="@(index - 1)" selected="@(index == month.Month)">@MonthDropdownLabel(month.Year, index)</option>
                                     }
                                 </select>
                             </span>
@@ -97,6 +97,10 @@
                                                 OnClick="@(_ => SelectAsync(day.Date))"
                                                 @attributes="DayAttributes(day)">
                                             @day.Date.Day
+                                            @if (DayContent is not null)
+                                            {
+                                                @DayContent(PublicDay(day))
+                                            }
                                         </Button>
                                     </td>
                                 }
