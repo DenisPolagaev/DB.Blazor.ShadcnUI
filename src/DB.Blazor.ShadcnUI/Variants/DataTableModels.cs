@@ -3,8 +3,9 @@ using Microsoft.AspNetCore.Components;
 namespace DB.Blazor.ShadcnUI.Components;
 
 /// <summary>
-/// The sort state of a <c>DataTable&lt;TItem&gt;</c> column — the C# stand-in for one entry of
-/// TanStack Table's <c>SortingState</c>. Only one column is sorted at a time.
+/// The sort state of a <c>DataTable&lt;TItem&gt;</c> column — the C# stand-in for
+/// TanStack Table's <c>SortingState</c> entry. <see cref="None"/> clears the descriptor, so the
+/// ascending/descending/none cycle matches a header click.
 /// </summary>
 public enum DataTableSortDirection
 {
@@ -16,6 +17,83 @@ public enum DataTableSortDirection
 
     /// <summary>Descending (the second click on a sortable header).</summary>
     Descending,
+}
+
+/// <summary>
+/// One entry of the table's sorting state (<c>{ id, desc }</c> in TanStack). The table keeps the
+/// descriptors in click order: the first is the primary key, later ones break its ties.
+/// </summary>
+/// <param name="ColumnId">The id of the sorted <see cref="DataTableColumn{TItem}"/>.</param>
+/// <param name="Direction">Ascending or descending; <see cref="DataTableSortDirection.None"/> is never reported.</param>
+public sealed record DataTableSortDescriptor(string ColumnId, DataTableSortDirection Direction);
+
+/// <summary>
+/// One entry of the table's column-filter state (<c>ColumnFiltersState</c> in TanStack):
+/// <c>{ id, value }</c>. Text filters carry the typed term as the only value; faceted filters carry
+/// every selected facet value.
+/// </summary>
+/// <param name="ColumnId">The id of the filtered <see cref="DataTableColumn{TItem}"/>.</param>
+/// <param name="Values">The filter value(s); an empty list means the column has no filter.</param>
+public sealed record DataTableColumnFilter(string ColumnId, IReadOnlyList<string> Values);
+
+/// <summary>
+/// The pagination state a <c>DataTable&lt;TItem&gt;</c> reports through
+/// <c>PaginationChanged</c> — TanStack's <c>PaginationState</c> with its zero-based page index.
+/// </summary>
+/// <param name="PageIndex">Zero-based page index.</param>
+/// <param name="PageSize">Rows (or group roots) per page.</param>
+public sealed record DataTablePaginationState(int PageIndex, int PageSize);
+
+/// <summary>
+/// A faceted-filter option (<c>options</c> in the tasks example's <c>DataTableFacetedFilter</c>).
+/// When <see cref="DataTableColumn{TItem}.Facets"/> is omitted the table derives the options from
+/// the data, using the facet value as the label.
+/// </summary>
+public sealed record DataTableFacetOption
+{
+    /// <summary>The underlying facet value (<c>option.value</c>).</summary>
+    public required string Value { get; init; }
+
+    /// <summary>The visible label (<c>option.label</c>); falls back to <see cref="Value"/>.</summary>
+    public string? Label { get; init; }
+
+    /// <summary>Optional leading icon (<c>option.icon</c>).</summary>
+    public RenderFragment? Icon { get; init; }
+
+    /// <summary>The label rendered in the filter and its badges.</summary>
+    public string DisplayLabel => Label ?? Value;
+}
+
+/// <summary>
+/// How a <c>DataTable&lt;TItem&gt;</c> column takes part in column filtering: no control, a text
+/// input (<c>filterFn_includesString</c>) or a multi-select faceted filter.
+/// </summary>
+public enum DataTableColumnFilterKind
+{
+    /// <summary>The column has no column-filter control.</summary>
+    None,
+
+    /// <summary>A text input that keeps rows whose filter text contains the term.</summary>
+    Text,
+
+    /// <summary>A multi-select filter over the column's distinct facet values.</summary>
+    Faceted,
+}
+
+/// <summary>
+/// Where a <c>DataTable&lt;TItem&gt;</c> column is pinned (TanStack's <c>columnPinning</c>).
+/// Start-pinned columns render first, end-pinned columns last, no matter the column order.
+/// </summary>
+public enum DataTableColumnPinning
+{
+    /// <summary>The column scrolls with the rest of the table.</summary>
+    None,
+
+    /// <summary>The column is pinned to the inline start of the table.</summary>
+    Start,
+
+    /// <summary>The column is pinned to the inline end of the table.</summary>
+    End,
 }
 
 /// <summary>
@@ -33,6 +111,8 @@ public enum DataTableSortDirection
 ///     Cell = payment =&gt; @&lt;span class="lowercase"&gt;@payment.Email&lt;/span&gt;,
 ///     SortKey = payment =&gt; payment.Email,
 ///     SearchText = payment =&gt; payment.Email,
+///     FilterKind = DataTableColumnFilterKind.Text,
+///     FilterText = payment =&gt; payment.Email,
 /// }
 /// </code>
 /// </remarks>
@@ -40,8 +120,8 @@ public sealed class DataTableColumn<TItem>
 {
     /// <summary>
     /// Stable column id (TanStack's <c>id</c>). It keys the header/row cells, the column-visibility
-    /// items and the sort state, so it must be unique. Also used as the visibility dropdown label,
-    /// like upstream, where the item text is <c>column.id</c>.
+    /// items, the filter state and the sort state, so it must be unique. Also used as the
+    /// visibility dropdown label, like upstream, where the item text is <c>column.id</c>.
     /// </summary>
     public required string Id { get; init; }
 
@@ -66,6 +146,32 @@ public sealed class DataTableColumn<TItem>
     /// </summary>
     public Func<TItem, string?>? SearchText { get; init; }
 
+    /// <summary>
+    /// Column-filter accessor. Text filters match this value with a case-insensitive substring
+    /// (<c>filterFn_includesString</c>); when omitted the column falls back to
+    /// <see cref="SearchText"/>. <c>null</c> on both disables the text filter.
+    /// </summary>
+    public Func<TItem, string?>? FilterText { get; init; }
+
+    /// <summary>
+    /// The value a faceted filter groups and matches (<c>getFacetedUniqueValues</c>). Required for
+    /// <see cref="DataTableColumnFilterKind.Faceted"/>; without it the column renders no facet.
+    /// </summary>
+    public Func<TItem, string?>? FacetKey { get; init; }
+
+    /// <summary>
+    /// Optional explicit facet options, in display order, like the tasks example's
+    /// <c>statuses</c>/<c>priorities</c> arrays. When omitted the options are the distinct
+    /// <see cref="FacetKey"/> values, labelled with the value itself.
+    /// </summary>
+    public IReadOnlyList<DataTableFacetOption>? Facets { get; init; }
+
+    /// <summary>What kind of column filter the toolbar renders for this column.</summary>
+    public DataTableColumnFilterKind FilterKind { get; init; } = DataTableColumnFilterKind.None;
+
+    /// <summary>Placeholder of this column's text filter input ("Filter emails...").</summary>
+    public string? FilterPlaceholder { get; init; }
+
     /// <summary>Whether the header renders the sort control. Defaults to <c>true</c>.</summary>
     public bool Sortable { get; init; } = true;
 
@@ -74,6 +180,16 @@ public sealed class DataTableColumn<TItem>
 
     /// <summary>Initial visibility. Defaults to <c>true</c>.</summary>
     public bool Visible { get; init; } = true;
+
+    /// <summary>Where the column is pinned; start columns render first and end columns last.</summary>
+    public DataTableColumnPinning Pinning { get; init; } = DataTableColumnPinning.None;
+
+    /// <summary>
+    /// Grouping accessor. When the column id is listed in <c>DataTable.Grouping</c> the rows are
+    /// grouped by this value (TanStack groups by the configured accessor); when omitted the
+    /// column's <see cref="SortKey"/> value is used.
+    /// </summary>
+    public Func<TItem, string?>? GroupKey { get; init; }
 
     /// <summary>Extra classes for every body cell of this column.</summary>
     public string? Class { get; init; }
