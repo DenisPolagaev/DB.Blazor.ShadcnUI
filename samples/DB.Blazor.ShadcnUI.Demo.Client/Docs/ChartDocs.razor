@@ -6,69 +6,176 @@
              Code="@ChartCode" Usage="@ChartUsage">
         <Preview>
             <div class="docs-preview-block">
-                <ChartContainer Config="_config" Class="min-h-[200px] w-full">
-                    <Chart Data="_months" Series="_barSeries" Height="200" ShowLegend="true"
+                <ChartContainer Config="_barConfig" Class="min-h-[200px] w-full">
+                    <Chart Data="_barData" Series="_barSeries" Height="200" ShowLegend="true"
                            AriaLabel="Desktop and mobile visitors per month" />
                 </ChartContainer>
             </div>
         </Preview>
         <Examples>
-            <h3 class="docs-example-title">Bar</h3>
+            <h3 class="docs-example-title">Area Chart</h3>
             <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
-                <ChartContainer Config="_config" Class="min-h-[200px] w-full">
-                    <Chart Data="_months" Series="_barSeries" Height="200" />
-                </ChartContainer>
+                <Card Class="w-full">
+                    <CardHeader>
+                        <CardTitle>Area Chart</CardTitle>
+                        <CardDescription>Showing total visitors for the last 6 months</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <ChartContainer Config="_areaConfig">
+                            <Chart Data="_areaData" Series="_areaSeries" ShowYAxis="false"
+                                   AriaLabel="Area chart of desktop visitors">
+                                <ChartTooltip Indicator="ChartTooltipIndicator.Line" />
+                            </Chart>
+                        </ChartContainer>
+                    </CardContent>
+                    <CardFooter>
+                        <div class="flex w-full items-start gap-2">
+                            <div class="grid gap-2">
+                                <div class="flex items-center gap-2 leading-none font-medium">
+                                    Trending up by 5.2% this month
+                                    <LucideIcon Name="TrendingUp" Class="size-4" />
+                                </div>
+                                <div class="flex items-center gap-2 leading-none text-muted-foreground">
+                                    January - June 2024
+                                </div>
+                            </div>
+                        </div>
+                    </CardFooter>
+                </Card>
             </div></div>
 
-            <h3 class="docs-example-title">Stacked Bar</h3>
+            <h3 class="docs-example-title">Bar Chart</h3>
             <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
-                <ChartContainer Config="_config" Class="min-h-[200px] w-full">
-                    <Chart Data="_months" Series="_stackedSeries" Height="200" />
-                </ChartContainer>
+                <Card Class="w-full">
+                    <CardHeader>
+                        <CardTitle>Bar Chart - Multiple</CardTitle>
+                        <CardDescription>January - June 2024</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <ChartContainer Config="_barConfig">
+                            <Chart Data="_barData" Series="_barSeries" ShowYAxis="false"
+                                   AriaLabel="Bar chart of desktop and mobile visitors">
+                                <ChartTooltip Indicator="ChartTooltipIndicator.Dashed" />
+                            </Chart>
+                        </ChartContainer>
+                    </CardContent>
+                    <CardFooter Class="flex-col items-start gap-2">
+                        <div class="flex gap-2 leading-none font-medium">
+                            Trending up by 5.2% this month
+                            <LucideIcon Name="TrendingUp" Class="size-4" />
+                        </div>
+                        <div class="leading-none text-muted-foreground">
+                            Showing total visitors for the last 6 months
+                        </div>
+                    </CardFooter>
+                </Card>
             </div></div>
 
-            <h3 class="docs-example-title">Line</h3>
+            <h3 class="docs-example-title">Line Chart</h3>
             <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
-                <ChartContainer Config="_config" Class="min-h-[200px] w-full">
-                    <Chart Data="_months" Series="_lineSeries" Height="200" ShowGrid="false" />
-                </ChartContainer>
+                <Card Class="w-full">
+                    <CardHeader>
+                        <CardTitle>Line Chart - Multiple</CardTitle>
+                        <CardDescription>January - June 2024</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <ChartContainer Config="_lineConfig">
+                            <Chart Data="_lineData" Series="_lineSeries" ShowYAxis="false"
+                                   AriaLabel="Line chart of desktop and mobile visitors" />
+                        </ChartContainer>
+                    </CardContent>
+                    <CardFooter>
+                        <div class="flex w-full items-start gap-2">
+                            <div class="grid gap-2">
+                                <div class="flex items-center gap-2 leading-none font-medium">
+                                    Trending up by 5.2% this month
+                                    <LucideIcon Name="TrendingUp" Class="size-4" />
+                                </div>
+                                <div class="flex items-center gap-2 leading-none text-muted-foreground">
+                                    Showing total visitors for the last 6 months
+                                </div>
+                            </div>
+                        </div>
+                    </CardFooter>
+                </Card>
             </div></div>
 
-            <h3 class="docs-example-title">Area</h3>
+            <h3 class="docs-example-title">Pie Chart</h3>
             <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
-                <ChartContainer Config="_config" Class="min-h-[200px] w-full">
-                    <Chart Data="_months" Series="_areaSeries" Height="200" ShowLegend="true" />
-                </ChartContainer>
+                <Card Class="w-full">
+                    <CardHeader Class="items-center pb-0">
+                        <CardTitle>Pie Chart - Donut with Text</CardTitle>
+                        <CardDescription>January - June 2024</CardDescription>
+                    </CardHeader>
+                    <CardContent Class="flex-1 pb-0">
+                        <ChartContainer Config="_pieConfig" Class="mx-auto aspect-square max-h-[250px]">
+                            <ChartPie Data="_pieData" InnerRadius="60" CenterLabel="1,125"
+                                      CenterDescription="Visitors" HideTooltipLabel="true"
+                                      AriaLabel="Pie chart of visitors by browser" />
+                        </ChartContainer>
+                    </CardContent>
+                    <CardFooter Class="flex-col gap-2">
+                        <div class="flex items-center gap-2 leading-none font-medium">
+                            Trending up by 5.2% this month
+                            <LucideIcon Name="TrendingUp" Class="size-4" />
+                        </div>
+                        <div class="leading-none text-muted-foreground">
+                            Showing total visitors for the last 6 months
+                        </div>
+                    </CardFooter>
+                </Card>
             </div></div>
 
-            <h3 class="docs-example-title">Pie</h3>
+            <h3 class="docs-example-title">Radial Chart</h3>
             <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
-                <ChartContainer Config="_config" Class="mx-auto aspect-square max-h-[250px]">
-                    <ChartPie Data="_browsers" ShowLegend="true" />
-                </ChartContainer>
+                <Card Class="w-full">
+                    <CardHeader>
+                        <CardTitle>Radial Chart - Shape</CardTitle>
+                        <CardDescription>January - June 2024</CardDescription>
+                    </CardHeader>
+                    <CardContent Class="flex-1 pb-0">
+                        <ChartContainer Config="_radialConfig" Class="mx-auto aspect-square max-h-[210px]">
+                            <ChartRadial Value="1260" MaxValue="1260" Color="var(--chart-2)"
+                                         InnerRadius="64" OuterRadius="94" EndAngle="100"
+                                         CenterLabel="1,260" CenterDescription="Visitors"
+                                         AriaLabel="Radial chart of visitors" />
+                        </ChartContainer>
+                    </CardContent>
+                    <CardFooter Class="flex-col gap-2">
+                        <div class="flex items-center gap-2 leading-none font-medium">
+                            Trending up by 5.2% this month
+                            <LucideIcon Name="TrendingUp" Class="size-4" />
+                        </div>
+                        <div class="leading-none text-muted-foreground">
+                            Showing total visitors for the last 6 months
+                        </div>
+                    </CardFooter>
+                </Card>
             </div></div>
 
-            <h3 class="docs-example-title">Donut</h3>
+            <h3 class="docs-example-title">Radar Chart</h3>
             <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
-                <ChartContainer Config="_config" Class="mx-auto aspect-square max-h-[250px]">
-                    <ChartPie Data="_browsers" InnerRadius="70" />
-                </ChartContainer>
-            </div></div>
-
-            <h3 class="docs-example-title">Tooltip Indicator</h3>
-            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
-                <ChartContainer Config="_config" Class="min-h-[200px] w-full">
-                    <Chart Data="_months" Series="_lineSeries" Height="200">
-                        <ChartTooltip Indicator="ChartTooltipIndicator.Line" HideLabel="true" />
-                    </Chart>
-                </ChartContainer>
-            </div></div>
-
-            <h3 class="docs-example-title">Theme Colors</h3>
-            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
-                <ChartContainer Config="_themeConfig" Class="min-h-[200px] w-full">
-                    <Chart Data="_months" Series="_themeSeries" Height="200" ShowLegend="true" />
-                </ChartContainer>
+                <Card Class="w-full">
+                    <CardHeader Class="items-center pb-4">
+                        <CardTitle>Radar Chart - Multiple</CardTitle>
+                        <CardDescription>Showing total visitors for the last 6 months</CardDescription>
+                    </CardHeader>
+                    <CardContent Class="pb-0">
+                        <ChartContainer Config="_radarConfig" Class="mx-auto aspect-square max-h-[250px]">
+                            <ChartRadar Data="_radarData" Series="_radarSeries"
+                                        AriaLabel="Radar chart of desktop and mobile visitors" />
+                        </ChartContainer>
+                    </CardContent>
+                    <CardFooter Class="flex-col gap-2">
+                        <div class="flex items-center gap-2 leading-none font-medium">
+                            Trending up by 5.2% this month
+                            <LucideIcon Name="TrendingUp" Class="size-4" />
+                        </div>
+                        <div class="flex items-center gap-2 leading-none text-muted-foreground">
+                            January - June 2024
+                        </div>
+                    </CardFooter>
+                </Card>
             </div></div>
         </Examples>
     </DocPage>
@@ -78,10 +185,26 @@
     /// <summary>The component slug from the route.</summary>
     [Parameter] public string? Slug { get; set; }
 
-    private readonly ChartConfig _config = new()
+    private readonly ChartConfig _barConfig = new()
     {
         ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
         ["mobile"] = new ChartConfigItem { Label = "Mobile", Color = "var(--chart-2)" },
+    };
+
+    private readonly ChartConfig _areaConfig = new()
+    {
+        ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+    };
+
+    private readonly ChartConfig _lineConfig = new()
+    {
+        ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+        ["mobile"] = new ChartConfigItem { Label = "Mobile", Color = "var(--chart-2)" },
+    };
+
+    private readonly ChartConfig _pieConfig = new()
+    {
+        ["visitors"] = new ChartConfigItem { Label = "Visitors" },
         ["chrome"] = new ChartConfigItem { Label = "Chrome", Color = "var(--chart-1)" },
         ["safari"] = new ChartConfigItem { Label = "Safari", Color = "var(--chart-2)" },
         ["firefox"] = new ChartConfigItem { Label = "Firefox", Color = "var(--chart-3)" },
@@ -89,21 +212,29 @@
         ["other"] = new ChartConfigItem { Label = "Other", Color = "var(--chart-5)" },
     };
 
-    private readonly ChartConfig _themeConfig = new()
+    private readonly ChartConfig _radarConfig = new()
     {
-        ["desktop"] = new ChartConfigItem
-        {
-            Label = "Desktop",
-            Theme = new ChartTheme { Light = "oklch(0.6 0.18 255)", Dark = "oklch(0.7 0.16 255)" },
-        },
-        ["mobile"] = new ChartConfigItem
-        {
-            Label = "Mobile",
-            Theme = new ChartTheme { Light = "oklch(0.65 0.15 160)", Dark = "oklch(0.75 0.14 160)" },
-        },
+        ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+        ["mobile"] = new ChartConfigItem { Label = "Mobile", Color = "var(--chart-2)" },
     };
 
-    private readonly List<ChartDatum> _months =
+    private readonly ChartConfig _radialConfig = new()
+    {
+        ["visitors"] = new ChartConfigItem { Label = "Visitors" },
+        ["safari"] = new ChartConfigItem { Label = "Safari", Color = "var(--chart-2)" },
+    };
+
+    private readonly List<ChartDatum> _areaData =
+    [
+        new("January", ("desktop", 186)),
+        new("February", ("desktop", 305)),
+        new("March", ("desktop", 237)),
+        new("April", ("desktop", 73)),
+        new("May", ("desktop", 209)),
+        new("June", ("desktop", 214)),
+    ];
+
+    private readonly List<ChartDatum> _barData =
     [
         new("January", ("desktop", 186), ("mobile", 80)),
         new("February", ("desktop", 305), ("mobile", 200)),
@@ -113,13 +244,38 @@
         new("June", ("desktop", 214), ("mobile", 140)),
     ];
 
-    private readonly List<ChartPieDatum> _browsers =
+    private readonly List<ChartDatum> _lineData =
+    [
+        new("January", ("desktop", 186), ("mobile", 80)),
+        new("February", ("desktop", 305), ("mobile", 200)),
+        new("March", ("desktop", 237), ("mobile", 120)),
+        new("April", ("desktop", 73), ("mobile", 190)),
+        new("May", ("desktop", 209), ("mobile", 130)),
+        new("June", ("desktop", 214), ("mobile", 140)),
+    ];
+
+    private readonly List<ChartDatum> _radarData =
+    [
+        new("January", ("desktop", 186), ("mobile", 80)),
+        new("February", ("desktop", 305), ("mobile", 200)),
+        new("March", ("desktop", 237), ("mobile", 120)),
+        new("April", ("desktop", 73), ("mobile", 190)),
+        new("May", ("desktop", 209), ("mobile", 130)),
+        new("June", ("desktop", 214), ("mobile", 140)),
+    ];
+
+    private readonly List<ChartPieDatum> _pieData =
     [
         new("Chrome", 275, "chrome"),
         new("Safari", 200, "safari"),
-        new("Firefox", 187, "firefox"),
+        new("Firefox", 287, "firefox"),
         new("Edge", 173, "edge"),
-        new("Other", 90, "other"),
+        new("Other", 190, "other"),
+    ];
+
+    private readonly ChartSeries[] _areaSeries =
+    [
+        new() { DataKey = "desktop", Type = ChartSeriesType.Area },
     ];
 
     private readonly ChartSeries[] _barSeries =
@@ -128,35 +284,24 @@
         new() { DataKey = "mobile", Type = ChartSeriesType.Bar },
     ];
 
-    private readonly ChartSeries[] _stackedSeries =
-    [
-        new() { DataKey = "desktop", Type = ChartSeriesType.Bar, StackId = "visitors" },
-        new() { DataKey = "mobile", Type = ChartSeriesType.Bar, StackId = "visitors" },
-    ];
-
     private readonly ChartSeries[] _lineSeries =
     [
-        new() { DataKey = "desktop", Type = ChartSeriesType.Line, Label = "Desktop" },
-        new() { DataKey = "mobile", Type = ChartSeriesType.Line, Label = "Mobile" },
+        new() { DataKey = "desktop", Type = ChartSeriesType.Line },
+        new() { DataKey = "mobile", Type = ChartSeriesType.Line },
     ];
 
-    private readonly ChartSeries[] _areaSeries =
+    private readonly ChartSeries[] _radarSeries =
     [
-        new() { DataKey = "desktop", Type = ChartSeriesType.Area },
-    ];
-
-    private readonly ChartSeries[] _themeSeries =
-    [
-        new() { DataKey = "desktop", Type = ChartSeriesType.Bar },
-        new() { DataKey = "mobile", Type = ChartSeriesType.Bar },
+        new() { DataKey = "desktop" },
+        new() { DataKey = "mobile" },
     ];
 
     private const string ChartUsage =
         """
         @using DB.Blazor.ShadcnUI.Components
 
-        <ChartContainer Config="config" Class="min-h-[200px] w-full">
-            <Chart Data="months" Series="series" Height="200" ShowLegend="true" />
+        <ChartContainer Config="config">
+            <Chart Data="months" Series="series" />
         </ChartContainer>
         """;
 
@@ -181,13 +326,17 @@
             new() { DataKey = "mobile", Type = ChartSeriesType.Bar },
         ];
 
-        <ChartContainer Config="config" Class="min-h-[200px] w-full">
-            <Chart Data="months" Series="series" Height="200" ShowLegend="true" />
+        <ChartContainer Config="config">
+            <Chart Data="months" Series="series" />
         </ChartContainer>
 
         <!-- Pie: one slice per data key -->
         <ChartContainer Config="config" Class="mx-auto aspect-square max-h-[250px]">
-            <ChartPie Data="browsers" InnerRadius="70" ShowLegend="true" />
+            <ChartPie Data="browsers" InnerRadius="60" CenterLabel="1,125" CenterDescription="Visitors" />
         </ChartContainer>
+
+        <!-- Radar and radial: one polygon / one ring -->
+        <ChartRadar Data="months" Series="series" />
+        <ChartRadial Value="1260" CenterLabel="1,260" CenterDescription="Visitors" />
         """;
 }

@@ -742,6 +742,92 @@ public class ChartTests : BunitContext
     private static string? ViewBox(IRenderedComponent<ChartContainer> cut) =>
         cut.Find("svg[data-slot='chart-svg']").GetAttribute("viewBox");
 
+    [Fact]
+    public void PieChart_RendersTheCenteredLabelOfADoughnut()
+    {
+        var cut = Render<ChartContainer>(parameters => parameters
+            .Add(p => p.Config, Config)
+            .AddChildContent(builder =>
+            {
+                builder.OpenComponent<ChartPie>(0);
+                builder.AddAttribute(1, "Data", new[]
+                {
+                    new ChartPieDatum("Desktop", 100, "desktop"),
+                    new ChartPieDatum("Mobile", 60, "mobile"),
+                });
+                builder.AddAttribute(2, "InnerRadius", 60d);
+                builder.AddAttribute(3, "CenterLabel", "160");
+                builder.AddAttribute(4, "CenterDescription", "Visitors");
+                builder.CloseComponent();
+            }));
+
+        var label = cut.Find("text[data-slot='chart-pie-label']");
+        Assert.Contains("160", label.TextContent);
+        Assert.Contains("Visitors", label.TextContent);
+        Assert.Contains("text-3xl", label.QuerySelector("tspan")!.ClassName);
+    }
+
+    [Fact]
+    public void RadarChart_RendersAGridAPolygonPerSeriesAndTheAngleTooltip()
+    {
+        var cut = Render<ChartContainer>(parameters => parameters
+            .Add(p => p.Config, Config)
+            .AddChildContent(builder =>
+            {
+                builder.OpenComponent<ChartRadar>(0);
+                builder.AddAttribute(1, "Data", Months);
+                builder.AddAttribute(2, "Series", Bars());
+                builder.CloseComponent();
+            }));
+
+        Assert.Equal(4, cut.FindAll("polygon[data-slot='chart-radar-grid']").Count);
+        Assert.Equal(2, cut.FindAll("polygon[data-slot='chart-radar-polygon']").Count);
+        Assert.Equal(Months.Length, cut.FindAll("text[data-slot='chart-radar-label']").Count);
+        Assert.Equal(Months.Length, cut.FindAll("circle[data-slot='chart-radar-hover']").Count);
+
+        cut.FindAll("circle[data-slot='chart-radar-hover']")[0].MouseOver();
+
+        var tooltip = cut.Find("[data-slot='chart-tooltip']");
+        Assert.Contains("January", tooltip.TextContent);
+        Assert.Contains("Desktop", tooltip.TextContent);
+        Assert.Contains("186", tooltip.TextContent);
+        Assert.Contains("Mobile", tooltip.TextContent);
+
+        cut.FindAll("circle[data-slot='chart-radar-hover']")[0].MouseOut();
+        Assert.Empty(cut.FindAll("[data-slot='chart-tooltip']"));
+    }
+
+    [Fact]
+    public void RadialChart_RendersTheBackgroundTheValueArcAndTheCenteredLabel()
+    {
+        var cut = Render<ChartContainer>(parameters => parameters
+            .Add(p => p.Config, Config)
+            .AddChildContent(builder =>
+            {
+                builder.OpenComponent<ChartRadial>(0);
+                builder.AddAttribute(1, "Value", 1260d);
+                builder.AddAttribute(2, "MaxValue", 1260d);
+                builder.AddAttribute(3, "Color", "var(--chart-2)");
+                builder.AddAttribute(4, "InnerRadius", 64d);
+                builder.AddAttribute(5, "OuterRadius", 94d);
+                builder.AddAttribute(6, "EndAngle", 100d);
+                builder.AddAttribute(7, "CenterLabel", "1,260");
+                builder.AddAttribute(8, "CenterDescription", "Visitors");
+                builder.CloseComponent();
+            }));
+
+        var background = cut.Find("path[data-slot='chart-radial-background']");
+        Assert.Contains("A ", background.GetAttribute("d"));
+
+        var bar = cut.Find("path[data-slot='chart-radial-bar']");
+        Assert.Contains("A ", bar.GetAttribute("d"));
+        Assert.Equal("var(--chart-2)", bar.GetAttribute("fill"));
+
+        var label = cut.Find("text[data-slot='chart-radial-label']");
+        Assert.Contains("1,260", label.TextContent);
+        Assert.Contains("Visitors", label.TextContent);
+    }
+
     private IRenderedComponent<ChartContainer> RenderChart(
         IReadOnlyList<ChartDatum> data,
         IReadOnlyList<ChartSeries> series,

@@ -50,7 +50,7 @@
                         <div class="@DropdownsClasses">
                             <span class="@DropdownRootClasses">
                                 <span class="@CaptionLabelClasses" aria-hidden="true">
-                                    @MonthShortName(month)
+                                    @MonthDropdownLabel(month)
                                     @if (Chevron is { } chevronMonth)
                                     {
                                         @chevronMonth(CalendarChevronOrientation.Down)
@@ -64,7 +64,7 @@
                                         @onchange="@(args => ChangeMonthAsync(month, args))">
                                     @for (var index = 1; index <= 12; index++)
                                     {
-                                        <option value="@(index - 1)" selected="@(index == month.Month)">@MonthShortName(new DateOnly(month.Year, index, 1))</option>
+                                        <option value="@(index - 1)" selected="@(index == month.Month)">@MonthDropdownLabel(month.Year, index)</option>
                                     }
                                 </select>
                             </span>
@@ -149,13 +149,10 @@
                                                     Disabled="@(day.Disabled || day.Hidden)"
                                                     OnClick="@(_ => SelectAsync(day.Date))"
                                                     @attributes="DayAttributes(day)">
+                                                @DayText(day.Date)
                                                 @if (DayContent is { } dayContent)
                                                 {
                                                     @dayContent(DayModel(day))
-                                                }
-                                                else
-                                                {
-                                                    @DayText(day.Date)
                                                 }
                                             </Button>
                                         }

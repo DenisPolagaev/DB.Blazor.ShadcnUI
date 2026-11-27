@@ -123,7 +123,7 @@ public partial class Calendar : ShadcnComponent
     [Parameter]
     public DateOnly? DefaultMonth { get; set; }
 
-    /// <summary>How many month grids sit side by side (<c>md:flex-row</c>); clamped to 1–2 like the tsx layout.</summary>
+    /// <summary>How many month grids sit side by side (<c>md:flex-row</c>); values below 1 render one month.</summary>
     [Parameter]
     public int NumberOfMonths { get; set; } = 1;
 
@@ -153,6 +153,20 @@ public partial class Calendar : ShadcnComponent
     /// <summary>The culture used for month, weekday and day formatting; the current culture by default.</summary>
     [Parameter]
     public CultureInfo Culture { get; set; } = CultureInfo.CurrentCulture;
+
+    /// <summary>
+    /// Extra content appended to every day button — the port of DayPicker's custom <c>DayButton</c>
+    /// component, which the pricing example uses to print a price under the day number.
+    /// </summary>
+    [Parameter]
+    public RenderFragment<CalendarDay>? DayContent { get; set; }
+
+    /// <summary>
+    /// Formats the month name in a <see cref="CalendarCaptionLayout.Dropdown"/> caption — the port
+    /// of DayPicker's <c>formatters.formatMonthDropdown</c>. Short month names by default.
+    /// </summary>
+    [Parameter]
+    public Func<DateOnly, string>? MonthDropdownFormat { get; set; }
 
     /// <summary>DayPicker's <c>disabled</c> matcher: a day for which this returns <c>true</c> cannot be selected or focused.</summary>
     [Parameter]
@@ -198,13 +212,6 @@ public partial class Calendar : ShadcnComponent
     /// </summary>
     [Parameter]
     public RenderFragment<CalendarDayButtonContext>? DayButton { get; set; }
-
-    /// <summary>
-    /// DayPicker's <c>DayButton</c> children: replaces the day button content while the port keeps
-    /// the shadcn <c>Button</c>, its classes and its interaction wiring.
-    /// </summary>
-    [Parameter]
-    public RenderFragment<CalendarDay>? DayContent { get; set; }
 
     /// <summary>
     /// DayPicker's <c>components.MonthCaption</c>: replaces the caption row content (the label or
@@ -302,7 +309,7 @@ public partial class Calendar : ShadcnComponent
     private DayOfWeek EffectiveWeekStartsOn =>
         WeekStartsOn ?? EffectiveCulture.DateTimeFormat.FirstDayOfWeek;
 
-    private int MonthsCount => Math.Clamp(NumberOfMonths, 1, 2);
+    private int MonthsCount => Math.Max(1, NumberOfMonths);
 
     /// <summary>The anchor DayPicker would show: the displayed month, else the selection, else this month.</summary>
     private DateOnly InitialMonth
@@ -1096,6 +1103,12 @@ public partial class Calendar : ShadcnComponent
 
     private CalendarWeekNumber WeekNumberContext(WeekRow week) =>
         new(week.Number, week.Start, WeekNumberText(week.Number));
+
+    private string MonthDropdownLabel(DateOnly month) =>
+        (MonthDropdownFormat ?? FormatMonthDropdown)?.Invoke(month) ?? month.ToString("MMM", EffectiveCulture);
+
+    private string MonthDropdownLabel(int year, int month) =>
+        MonthDropdownLabel(new DateOnly(year, month, 1));
 
     private static string BoolText(bool value) => value ? "true" : "false";
 

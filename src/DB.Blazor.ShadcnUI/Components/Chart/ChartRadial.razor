@@ -1,0 +1,21 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnComponent
+
+@* The port's replacement for a Recharts RadialBarChart with one RadialBar: a background ring, the
+   value arc and the centered label. *@
+<div data-slot="chart-radial" class="@RootClasses" style="@Style" @attributes="AdditionalAttributes">
+    <div class="relative mx-auto aspect-square max-h-full min-h-0 max-w-full flex-1 self-center">
+        <svg data-slot="chart-radial-svg" role="img" aria-label="@AriaLabel" viewBox="0 0 200 200"
+             class="h-full w-full">
+            <path data-slot="chart-radial-background" d="@BackgroundPath" class="fill-muted" />
+            @if (ValuePath is { } valuePath)
+            {
+                <path data-slot="chart-radial-bar" d="@valuePath" fill="@Color" />
+            }
+            @if (CenterLabelMarkup is { } centerLabel)
+            {
+                @centerLabel
+            }
+        </svg>
+    </div>
+</div>

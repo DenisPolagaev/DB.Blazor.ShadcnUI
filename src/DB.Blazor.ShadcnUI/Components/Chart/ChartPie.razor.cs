@@ -51,6 +51,18 @@ public partial class ChartPie : IChartSlotOwner
     [Parameter]
     public ChartLegendVerticalAlign LegendVerticalAlign { get; set; } = ChartLegendVerticalAlign.Bottom;
 
+    /// <summary>The bold value drawn in the middle of a doughnut (Recharts' <c>Label</c> content).</summary>
+    [Parameter]
+    public string? CenterLabel { get; set; }
+
+    /// <summary>The muted caption under <see cref="CenterLabel"/>.</summary>
+    [Parameter]
+    public string? CenterDescription { get; set; }
+
+    /// <summary>Hides the slice label in the tooltip (Recharts' <c>hideLabel</c>).</summary>
+    [Parameter]
+    public bool HideTooltipLabel { get; set; }
+
     /// <summary>The <c>aria-label</c> of the pie's <c>svg</c> (it always has <c>role="img"</c>).</summary>
     [Parameter]
     public string? AriaLabel { get; set; }
@@ -199,6 +211,54 @@ public partial class ChartPie : IChartSlotOwner
             return $"--chart-tooltip-left: {ChartGeometry.Number(left)}%; " +
                    $"left: {ChartGeometry.Number(left)}%; top: {ChartGeometry.Number(top)}%; " +
                    "transform: translate(-50%, -50%)";
+        }
+    }
+
+    /// <summary>
+    /// The SVG <c>text</c> drawn over a doughnut: the bold value and its muted caption. Built as
+    /// markup because Razor reserves the literal <c>text</c> tag for inline templates.
+    /// </summary>
+    internal MarkupString? CenterLabelMarkup
+    {
+        get
+        {
+            if (string.IsNullOrEmpty(CenterLabel) && string.IsNullOrEmpty(CenterDescription))
+            {
+                return null;
+            }
+
+            var value = System.Net.WebUtility.HtmlEncode(CenterLabel ?? string.Empty);
+            var description = System.Net.WebUtility.HtmlEncode(CenterDescription ?? string.Empty);
+            var text = new System.Text.StringBuilder();
+            text.Append("<text data-slot=\"chart-pie-label\" x=\"")
+                .Append(ChartGeometry.Number(CenterX))
+                .Append("\" y=\"")
+                .Append(ChartGeometry.Number(CenterY))
+                .Append("\" text-anchor=\"middle\" dominant-baseline=\"middle\">");
+            if (value.Length > 0)
+            {
+                text.Append("<tspan x=\"")
+                    .Append(ChartGeometry.Number(CenterX))
+                    .Append("\" y=\"")
+                    .Append(ChartGeometry.Number(CenterY))
+                    .Append("\" class=\"fill-foreground text-3xl font-bold\">")
+                    .Append(value)
+                    .Append("</tspan>");
+            }
+
+            if (description.Length > 0)
+            {
+                text.Append("<tspan x=\"")
+                    .Append(ChartGeometry.Number(CenterX))
+                    .Append("\" y=\"")
+                    .Append(ChartGeometry.Number(CenterY + 24))
+                    .Append("\" class=\"fill-muted-foreground\">")
+                    .Append(description)
+                    .Append("</tspan>");
+            }
+
+            text.Append("</text>");
+            return new MarkupString(text.ToString());
         }
     }
 

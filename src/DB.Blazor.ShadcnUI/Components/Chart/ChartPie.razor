@@ -15,6 +15,10 @@
                       @onmouseover="() => Activate(slice.Index)" @onmouseout="Deactivate"
                       @onfocus="() => Activate(slice.Index)" @onblur="Deactivate" />
             }
+            @if (CenterLabelMarkup is { } centerLabel)
+            {
+                @centerLabel
+            }
         </svg>
 
         @if (CenterContent is { } center)
@@ -38,7 +42,7 @@
                     var tooltip = TooltipSlot;
                     <ChartTooltipContent Active="true" Payload="@payload" Label="@payload.Label"
                                          Indicator="@(tooltip?.Indicator ?? ChartTooltipIndicator.Dot)"
-                                         HideLabel="@(tooltip?.HideLabel ?? false)"
+                                         HideLabel="@(tooltip?.HideLabel ?? HideTooltipLabel)"
                                          HideIndicator="@(tooltip?.HideIndicator ?? false)"
                                          LabelFormatter="@(tooltip?.LabelFormatter)"
                                          NameKey="@(tooltip?.NameKey)"

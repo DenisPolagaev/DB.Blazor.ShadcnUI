@@ -243,6 +243,31 @@ public class ResizableTests : BunitContext
     }
 
     [Fact]
+    public async Task PanelGroup_LayoutChangedReportsThePercentagesByPanelId()
+    {
+        IReadOnlyDictionary<string, double>? layout = null;
+        var cut = Render<ResizablePanelGroup>(parameters => parameters
+            .Add(p => p.LayoutChanged, (IReadOnlyDictionary<string, double> value) => layout = value)
+            .AddChildContent(builder =>
+            {
+                Panel(builder, 0, "30%", defaultSize: 30d, minSize: 20d, id: "left");
+                Handle(builder, 10);
+                Panel(builder, 20, "70%", defaultSize: 70d, minSize: 30d, id: "right");
+            }));
+
+        await cut.InvokeAsync(() => cut.Instance.OnResize("group", new[] { 40d, 60d }));
+
+        Assert.NotNull(layout);
+        Assert.Equal(40d, layout!["left"], 3);
+        Assert.Equal(60d, layout["right"], 3);
+
+        cut.Find("div[data-slot='resizable-handle']").KeyDown(new KeyboardEventArgs { Key = "ArrowRight" });
+
+        Assert.Equal(41d, layout!["left"], 3);
+        Assert.Equal(59d, layout["right"], 3);
+    }
+
+    [Fact]
     public void Panel_ConsumerClassMergesWithTheDefaults()
     {
         var cut = Render<ResizablePanelGroup>(parameters => parameters
@@ -324,7 +349,8 @@ public class ResizableTests : BunitContext
         double? size = null,
         double minSize = 10d,
         EventCallback<double> sizeChanged = default,
-        string? className = null)
+        string? className = null,
+        string? id = null)
     {
         builder.OpenComponent<ResizablePanel>(sequence);
         builder.AddAttribute(sequence + 1, "DefaultSize", defaultSize);
@@ -338,6 +364,11 @@ public class ResizableTests : BunitContext
         if (className is not null)
         {
             builder.AddAttribute(sequence + 5, "Class", className);
+        }
+
+        if (id is not null)
+        {
+            builder.AddAttribute(sequence + 7, "Id", id);
         }
 
         builder.AddAttribute(sequence + 6, "ChildContent", (RenderFragment)(content => content.AddContent(0, text)));
