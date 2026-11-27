@@ -183,6 +183,142 @@ public class CarouselTests : BunitContext
     }
 
     [Fact]
+    public void Carousel_ForwardsTheEmblaOptionsAndTheAutoplayPlugin()
+    {
+        var module = JSInterop.SetupModule(CarouselModulePath);
+        module.SetupVoid("bindCarousel");
+
+        var cut = RenderCarousel(
+            dragFree: true,
+            duration: 450,
+            skipSnaps: false,
+            containScroll: CarouselContainScroll.KeepSnaps,
+            autoPlay: true,
+            autoPlayDelay: 1500,
+            stopAutoPlayOnInteraction: false,
+            stopAutoPlayOnMouseEnter: true);
+
+        cut.WaitForAssertion(() => Assert.Single(module.Invocations["bindCarousel"]));
+
+        var options = module.Invocations["bindCarousel"][0].Arguments[2]!;
+        var type = options.GetType();
+        Assert.True((bool)type.GetProperty("dragFree")!.GetValue(options)!);
+        Assert.Equal(450, (int)type.GetProperty("duration")!.GetValue(options)!);
+        Assert.False((bool)type.GetProperty("skipSnaps")!.GetValue(options)!);
+        Assert.Equal("keepSnaps", (string?)type.GetProperty("containScroll")!.GetValue(options));
+        Assert.True((bool)type.GetProperty("autoPlay")!.GetValue(options)!);
+        Assert.Equal(1500, (int)type.GetProperty("autoPlayDelay")!.GetValue(options)!);
+        Assert.False((bool)type.GetProperty("stopOnInteraction")!.GetValue(options)!);
+        Assert.True((bool)type.GetProperty("stopOnMouseEnter")!.GetValue(options)!);
+    }
+
+    [Fact]
+    public void Carousel_UsesTheEmblaDefaultsForTheNewOptions()
+    {
+        var module = JSInterop.SetupModule(CarouselModulePath);
+        module.SetupVoid("bindCarousel");
+
+        var cut = RenderCarousel();
+
+        cut.WaitForAssertion(() => Assert.Single(module.Invocations["bindCarousel"]));
+
+        var options = module.Invocations["bindCarousel"][0].Arguments[2]!;
+        var type = options.GetType();
+        Assert.False((bool)type.GetProperty("dragFree")!.GetValue(options)!);
+        Assert.Null(type.GetProperty("duration")!.GetValue(options));
+        // The port skips clamped duplicate snaps so an arrow click always visibly moves.
+        Assert.True((bool)type.GetProperty("skipSnaps")!.GetValue(options)!);
+        Assert.Equal("trimSnaps", (string?)type.GetProperty("containScroll")!.GetValue(options));
+        Assert.False((bool)type.GetProperty("autoPlay")!.GetValue(options)!);
+        Assert.Equal(4000, (int)type.GetProperty("autoPlayDelay")!.GetValue(options)!);
+        Assert.True((bool)type.GetProperty("stopOnInteraction")!.GetValue(options)!);
+        Assert.False((bool)type.GetProperty("stopOnMouseEnter")!.GetValue(options)!);
+    }
+
+    [Fact]
+    public void Carousel_ClampsANonPositiveAutoplayDelay()
+    {
+        var module = JSInterop.SetupModule(CarouselModulePath);
+        module.SetupVoid("bindCarousel");
+
+        var cut = RenderCarousel(autoPlay: true, autoPlayDelay: 0);
+
+        cut.WaitForAssertion(() => Assert.Single(module.Invocations["bindCarousel"]));
+
+        var options = module.Invocations["bindCarousel"][0].Arguments[2]!;
+        Assert.Equal(4000, (int)options.GetType().GetProperty("autoPlayDelay")!.GetValue(options)!);
+    }
+
+    [Fact]
+    public void Carousel_RebindsWhenAnOptionChanges()
+    {
+        var module = JSInterop.SetupModule(CarouselModulePath);
+        module.SetupVoid("bindCarousel");
+
+        var cut = RenderCarousel(autoPlay: false);
+        cut.WaitForAssertion(() => Assert.Single(module.Invocations["bindCarousel"]));
+
+        cut.Render(parameters =>
+        {
+            parameters
+                .Add(p => p.AutoPlay, true)
+                .Add(p => p.AutoPlayDelay, 500)
+                .Add(p => p.Loop, true);
+            AddContent(parameters);
+        });
+
+        cut.WaitForAssertion(() => Assert.Equal(2, module.Invocations["bindCarousel"].Count));
+        var options = module.Invocations["bindCarousel"][1].Arguments[2]!;
+        var type = options.GetType();
+        Assert.True((bool)type.GetProperty("autoPlay")!.GetValue(options)!);
+        Assert.Equal(500, (int)type.GetProperty("autoPlayDelay")!.GetValue(options)!);
+        Assert.True((bool)type.GetProperty("loop")!.GetValue(options)!);
+    }
+
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public void Carousel_DragFreeDropsTheSnapUtility(bool dragFree, bool hasSnap)
+    {
+        var cut = RenderCarousel(dragFree: dragFree);
+
+        var classes = cut.Find("[data-slot='carousel-item']").ClassName!.Split(
+            ' ',
+            StringSplitOptions.RemoveEmptyEntries);
+
+        Assert.Equal(hasSnap, classes.Contains("snap-start"));
+        // Free mode is the only thing that changes the slide contract.
+        Assert.Contains("basis-full", classes);
+        Assert.Contains("pl-4", classes);
+    }
+
+    [Fact]
+    public void Carousel_ReportsTheTrimmedSnapListFromTheModule()
+    {
+        var cut = RenderCarousel(containScroll: CarouselContainScroll.TrimSnaps);
+
+        Assert.Equal(new[] { 0, 1, 2 }, cut.Instance.ScrollSnaps.ToArray());
+
+        cut.Instance.OnScrollSnaps([0, 2]);
+
+        Assert.Equal(new[] { 0, 2 }, cut.Instance.ScrollSnaps.ToArray());
+
+        // An empty report (nothing measured) falls back to one snap per rendered slide.
+        cut.Instance.OnScrollSnaps([]);
+        Assert.Equal(new[] { 0, 1, 2 }, cut.Instance.ScrollSnaps.ToArray());
+    }
+
+    [Fact]
+    public void Carousel_IgnoresNegativeSnapIndices()
+    {
+        var cut = RenderCarousel();
+
+        cut.Instance.OnScrollSnaps([0, -1, 1]);
+
+        Assert.Equal(new[] { 0, 1 }, cut.Instance.ScrollSnaps.ToArray());
+    }
+
+    [Fact]
     public async Task CarouselNext_ClickInvokesTheModule()
     {
         var module = JSInterop.SetupModule(CarouselModulePath);
@@ -284,6 +420,14 @@ public class CarouselTests : BunitContext
         CarouselAlign align = CarouselAlign.Start,
         bool loop = false,
         int slidesToScroll = 1,
+        bool dragFree = false,
+        int? duration = null,
+        bool skipSnaps = true,
+        CarouselContainScroll containScroll = CarouselContainScroll.TrimSnaps,
+        bool autoPlay = false,
+        int autoPlayDelay = 4000,
+        bool stopAutoPlayOnInteraction = true,
+        bool stopAutoPlayOnMouseEnter = false,
         string? rootClass = null,
         string? contentClass = null,
         string? itemClass = null,
@@ -297,7 +441,15 @@ public class CarouselTests : BunitContext
                 .Add(p => p.Orientation, orientation)
                 .Add(p => p.Align, align)
                 .Add(p => p.Loop, loop)
-                .Add(p => p.SlidesToScroll, slidesToScroll);
+                .Add(p => p.SlidesToScroll, slidesToScroll)
+                .Add(p => p.DragFree, dragFree)
+                .Add(p => p.Duration, duration)
+                .Add(p => p.SkipSnaps, skipSnaps)
+                .Add(p => p.ContainScroll, containScroll)
+                .Add(p => p.AutoPlay, autoPlay)
+                .Add(p => p.AutoPlayDelay, autoPlayDelay)
+                .Add(p => p.StopAutoPlayOnInteraction, stopAutoPlayOnInteraction)
+                .Add(p => p.StopAutoPlayOnMouseEnter, stopAutoPlayOnMouseEnter);
 
             if (rootClass is not null)
             {
@@ -310,47 +462,58 @@ public class CarouselTests : BunitContext
                     EventCallback.Factory.Create<int>(this, selectedIndexChanged));
             }
 
-            parameters.AddChildContent(builder =>
+            AddContent(parameters, contentClass, itemClass, previousClass, nextClass);
+        });
+    }
+
+    /// <summary>The content, three slides and the two arrows, as every carousel render needs them.</summary>
+    private static void AddContent(
+        ComponentParameterCollectionBuilder<Carousel> parameters,
+        string? contentClass = null,
+        string? itemClass = null,
+        string? previousClass = null,
+        string? nextClass = null)
+    {
+        parameters.AddChildContent(builder =>
+        {
+            builder.OpenComponent<CarouselContent>(0);
+            if (contentClass is not null)
             {
-                builder.OpenComponent<CarouselContent>(0);
-                if (contentClass is not null)
-                {
-                    builder.AddAttribute(1, "Class", contentClass);
-                }
+                builder.AddAttribute(1, "Class", contentClass);
+            }
 
-                builder.AddAttribute(2, "ChildContent", (RenderFragment)(content =>
+            builder.AddAttribute(2, "ChildContent", (RenderFragment)(content =>
+            {
+                for (var index = 0; index < 3; index++)
                 {
-                    for (var index = 0; index < 3; index++)
+                    content.OpenComponent<CarouselItem>(index * 4);
+                    if (itemClass is not null)
                     {
-                        content.OpenComponent<CarouselItem>(index * 4);
-                        if (itemClass is not null)
-                        {
-                            content.AddAttribute((index * 4) + 1, "Class", itemClass);
-                        }
-
-                        content.AddAttribute((index * 4) + 3, "ChildContent",
-                            (RenderFragment)(slide => slide.AddContent(0, $"Slide {index + 1}")));
-                        content.CloseComponent();
+                        content.AddAttribute((index * 4) + 1, "Class", itemClass);
                     }
-                }));
-                builder.CloseComponent();
 
-                builder.OpenComponent<CarouselPrevious>(20);
-                if (previousClass is not null)
-                {
-                    builder.AddAttribute(21, "Class", previousClass);
+                    content.AddAttribute((index * 4) + 3, "ChildContent",
+                        (RenderFragment)(slide => slide.AddContent(0, $"Slide {index + 1}")));
+                    content.CloseComponent();
                 }
+            }));
+            builder.CloseComponent();
 
-                builder.CloseComponent();
+            builder.OpenComponent<CarouselPrevious>(20);
+            if (previousClass is not null)
+            {
+                builder.AddAttribute(21, "Class", previousClass);
+            }
 
-                builder.OpenComponent<CarouselNext>(30);
-                if (nextClass is not null)
-                {
-                    builder.AddAttribute(31, "Class", nextClass);
-                }
+            builder.CloseComponent();
 
-                builder.CloseComponent();
-            });
+            builder.OpenComponent<CarouselNext>(30);
+            if (nextClass is not null)
+            {
+                builder.AddAttribute(31, "Class", nextClass);
+            }
+
+            builder.CloseComponent();
         });
     }
 }

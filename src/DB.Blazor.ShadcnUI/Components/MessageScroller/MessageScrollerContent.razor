@@ -2,11 +2,14 @@
 
 @inherits ShadcnComponent
 
-@* The transcript container; the live-region defaults come from the primitive. *@
+@* The transcript container; the live-region defaults come from the primitive. The hidden tail
+   spacer is the primitive's scrolling room for an anchored turn: the module writes its height and
+   reveals it while a turn is pinned at the reading line, then drains it as the reply grows. *@
 
 <div data-slot="message-scroller-content" role="@Role" aria-relevant="@AriaRelevant"
      class="@Classes" style="@Style" @attributes="AdditionalAttributes">
     @ChildContent
+    <div aria-hidden="true" data-message-scroller-spacer="" hidden class="@SpacerClasses"></div>
 </div>
 
 @code {
@@ -19,5 +22,13 @@
     /// <summary>Native <c>aria-relevant</c>; <c>additions</c> by default.</summary>
     [Parameter] public string AriaRelevant { get; set; } = "additions";
 
+    /// <summary>
+    /// Extra classes for the internal tail spacer (the primitive's <c>spacerClassName</c>),
+    /// merged with the consumer class list.
+    /// </summary>
+    [Parameter] public string? SpacerClass { get; set; }
+
     private string? Classes => MergeClass("cn-message-scroller-content flex h-max min-h-full flex-col");
+
+    private string? SpacerClasses => MergeClass(SpacerClass);
 }
