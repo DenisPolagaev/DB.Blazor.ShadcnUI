@@ -11,6 +11,8 @@
      aria-valuemax="@(Total > 0 ? Total : (int?)null)"
      aria-valuenow="@(Total > 0 ? Current : (int?)null)"
      aria-valuetext="@Label"
+     data-current="@Current" data-total="@Total"
+     data-first="@(First ? "" : null)" data-last="@(Last ? "" : null)"
      class="@Classes" style="@Style" @attributes="AdditionalAttributes">@(ChildContent ?? TextLabel)</div>
 
 @code {
@@ -22,6 +24,10 @@
     private int Total => Root?.Total ?? 0;
 
     private int Current => Root?.Current ?? 0;
+
+    private bool First => Root?.First ?? false;
+
+    private bool Last => Root?.Last ?? false;
 
     private string? Label => Total > 0 ? $"Question {Current} of {Total}" : null;
 

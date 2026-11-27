@@ -2,13 +2,12 @@
 
 @inherits QuestionnaireNavigationButton
 
-<Button DataSlot="@Slot" Variant="@EffectiveVariant" Size="@Size" Disabled="@Disabled" Type="@Type"
-        Class="@Classes" Style="@Style"
+<button type="@Type" data-slot="@Slot" data-variant="@EffectiveVariant.ToDataValue()" data-size="@Size.ToDataValue()"
+        class="@Classes" style="@Style" disabled="@Disabled" @ref="Element"
         hidden="@(!Visible)" inert="@(!Visible)" aria-hidden="@AriaHidden" tabindex="@TabIndex"
         aria-keyshortcuts="@AriaKeyShortcuts" data-visible="@DataVisible" data-hidden="@DataHidden"
-        OnClick="HandleClickAsync" @attributes="AdditionalAttributes">
-    @Content
-</Button>
+        data-disabled="@DataDisabled" data-status="@DataStatus" data-shortcut="@AriaKeyShortcuts"
+        @onclick="HandleClickAsync" @onkeydown="HandleKeyDownAsync" @attributes="AdditionalAttributes">@Content</button>
 
 @code {
     protected override bool Visible => Root is { Total: > 0, Last: true };

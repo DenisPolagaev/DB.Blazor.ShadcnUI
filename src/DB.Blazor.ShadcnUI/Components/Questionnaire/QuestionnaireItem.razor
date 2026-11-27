@@ -15,6 +15,7 @@
           inert="@(!IsActive)"
           tabindex="-1"
           aria-invalid="@(IsInvalid ? "true" : null)"
+          aria-keyshortcuts="@KeyShortcuts"
           aria-describedby="@DescribedBy"
           class="@Classes" style="@Style" @attributes="AdditionalAttributes">
     <CascadingValue Value="this" IsFixed="true">

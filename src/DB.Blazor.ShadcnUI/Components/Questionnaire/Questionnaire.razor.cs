@@ -9,9 +9,12 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// navigation — the same state machine as <c>@shadcn/react/questionnaire</c>.
 /// </summary>
 /// <remarks>
-/// The React primitive also accepts an SSR-only <c>items</c> collection. This port has no
-/// equivalent: the declarative <see cref="QuestionnaireItem"/> children are the collection, in
-/// document order, exactly like the unstyled primitive without <c>items</c>.
+/// The React primitive accepts an optional <c>items</c> collection. <see cref="Items"/> is its
+/// C# equivalent: when set, the definitions own the logical item order, the enabled set, the
+/// required/disabled flags, the validation order and the shortcut map. The declarative
+/// <see cref="QuestionnaireItem"/> children still render the parts and hold the answers; without
+/// <see cref="Items"/> the rendered children are the collection, in document order, exactly like
+/// the unstyled primitive without <c>items</c>.
 /// </remarks>
 public partial class Questionnaire : ShadcnComponent
 {
@@ -26,6 +29,8 @@ public partial class Questionnaire : ShadcnComponent
     private QuestionnaireShortcutMode? _lastShortcuts;
     private QuestionnaireAnswers? _lastAnswers;
     private string? _lastItem;
+    private IReadOnlyList<QuestionnaireItemDefinition>? _lastItems;
+    private ItemCollection? _collection;
 
     /// <summary>Raised after any state change so the item / choice / navigation children re-render.</summary>
     internal event Action? Changed;
@@ -44,6 +49,16 @@ public partial class Questionnaire : ShadcnComponent
     /// <summary>Initial active item of an uncontrolled questionnaire.</summary>
     [Parameter]
     public string? DefaultItem { get; set; }
+
+    /// <summary>
+    /// The declarative collection of the questionnaire - the C# port of the primitive's
+    /// <c>items</c> prop. It supplies the enabled items, their order and their
+    /// <c>required</c>/<c>disabled</c>/<c>choices</c> metadata; progress, navigation, validation
+    /// order and shortcuts follow it. The <see cref="QuestionnaireItem"/> children render the
+    /// parts and remain the answer store, so this is additive to the existing child-content API.
+    /// </summary>
+    [Parameter]
+    public IReadOnlyList<QuestionnaireItemDefinition>? Items { get; set; }
 
     /// <summary>Keyboard shortcut style; <c>null</c> (the default) disables shortcuts.</summary>
     [Parameter]
@@ -72,57 +87,117 @@ public partial class Questionnaire : ShadcnComponent
     internal IReadOnlyList<QuestionnaireItem> EnabledItems =>
         _items.Where(item => !item.EffectiveDisabled && !string.IsNullOrEmpty(item.Name)).ToList();
 
-    /// <summary>The item the questionnaire currently points at, or the first enabled item.</summary>
+    /// <summary>
+    /// True when the root was given a declarative <see cref="Items"/> collection. The collection
+    /// then owns the logical order, the enabled set and the shortcut map, exactly like
+    /// <c>Questionnaire.Root.items</c>; the rendered items only contribute their answers.
+    /// </summary>
+    internal bool HasCollection => _collection is not null;
+
+    /// <summary>The definition of <paramref name="name"/> when <see cref="Items"/> supplies one.</summary>
+    internal QuestionnaireItemDefinition? DefinitionFor(string name) =>
+        _collection is not null && _collection.ByName.TryGetValue(name, out var definition)
+            ? definition
+            : null;
+
+    /// <summary>
+    /// The names that drive progress and navigation: the enabled definitions when
+    /// <see cref="Items"/> is set, otherwise the enabled rendered items in document order.
+    /// </summary>
+    private IReadOnlyList<string> LogicalNames =>
+        _collection is not null
+            ? _collection.EnabledItems.Select(definition => definition.Name).ToList()
+            : EnabledItems.Select(item => item.Name).ToList();
+
+    /// <summary>
+    /// The rendered item the questionnaire currently points at, or <c>null</c> when the active
+    /// definition has no rendered <see cref="QuestionnaireItem"/>.
+    /// </summary>
     internal QuestionnaireItem? ActiveItem =>
-        EnabledItems.FirstOrDefault(candidate => string.Equals(candidate.Name, ActiveItemName, StringComparison.Ordinal));
+        _items.FirstOrDefault(candidate =>
+            !candidate.EffectiveDisabled &&
+            string.Equals(candidate.Name, ActiveItemName, StringComparison.Ordinal));
 
     /// <summary>The resolved active item name (controlled value, uncontrolled value, default or first).</summary>
     internal string? ActiveItemName
     {
         get
         {
-            var items = EnabledItems;
-            if (items.Count == 0)
+            var names = LogicalNames;
+            if (names.Count == 0)
             {
                 return null;
             }
 
             var name = Item ?? _uncontrolledItem ?? DefaultItem;
-            var match = items.FirstOrDefault(candidate => string.Equals(candidate.Name, name, StringComparison.Ordinal));
-            return match?.Name ?? items[0].Name;
+            if (!string.IsNullOrEmpty(name) &&
+                names.Any(candidate => string.Equals(candidate, name, StringComparison.Ordinal)))
+            {
+                return name;
+            }
+
+            return names[0];
         }
     }
 
-    /// <summary>Number of enabled items.</summary>
-    internal int Total => EnabledItems.Count;
+    /// <summary>Number of enabled items in the logical collection.</summary>
+    internal int Total => LogicalNames.Count;
 
     /// <summary>One-based index of the active item, <c>0</c> when there is none.</summary>
     internal int Current
     {
         get
         {
-            var index = IndexOf(ActiveItem);
+            var index = IndexOfName(ActiveItemName);
             return index < 0 ? 0 : index + 1;
         }
     }
 
     /// <summary>True when the active item is the first one.</summary>
-    internal bool First => Total > 0 && IndexOf(ActiveItem) == 0;
+    internal bool First => Total > 0 && IndexOfName(ActiveItemName) == 0;
 
     /// <summary>True when the active item is the last one.</summary>
-    internal bool Last => Total > 0 && IndexOf(ActiveItem) == Total - 1;
+    internal bool Last => Total > 0 && IndexOfName(ActiveItemName) == Total - 1;
 
-    /// <summary><c>null</c> when no item is active, otherwise whether the active item is required.</summary>
-    internal bool? ActiveItemRequired => ActiveItem?.Required;
+    /// <summary>
+    /// <c>null</c> when no item is active, otherwise whether the active item is required. A
+    /// definition from <see cref="Items"/> wins over the rendered item's parameter, like the
+    /// primitive's <c>activeItemRequired</c>.
+    /// </summary>
+    internal bool? ActiveItemRequired
+    {
+        get
+        {
+            var name = ActiveItemName;
+            if (name is null)
+            {
+                return null;
+            }
+
+            if (_collection is not null)
+            {
+                return _collection.ByName.TryGetValue(name, out var definition)
+                    ? definition.Required
+                    : ActiveItem?.Required ?? false;
+            }
+
+            return ActiveItem?.Required;
+        }
+    }
 
     /// <summary><c>null</c> when no item is active, otherwise the active item status.</summary>
-    internal QuestionnaireItemStatus? ActiveItemStatus => ActiveItem?.Status;
+    internal QuestionnaireItemStatus? ActiveItemStatus =>
+        ActiveItemName is null ? null : ActiveItem?.Status ?? QuestionnaireItemStatus.Unanswered;
 
     /// <summary>One-based document position of <paramref name="item"/>, or <c>-1</c>.</summary>
-    internal int IndexOfItem(QuestionnaireItem? item) => IndexOf(item);
+    internal int IndexOfItem(QuestionnaireItem? item) => item is null ? -1 : IndexOfName(item.Name);
 
     /// <summary>Notifies every subscribed part that the root state changed.</summary>
-    internal void NotifyChanged() => Changed?.Invoke();
+    internal void NotifyChanged()
+    {
+        Changed?.Invoke();
+        _ = InvokeAsync(StateHasChanged);
+    }
 
     internal void RegisterItem(QuestionnaireItem item)
     {
@@ -336,24 +411,24 @@ public partial class Questionnaire : ShadcnComponent
     /// <summary>Moves to the previous item (no validation, like the primitive).</summary>
     internal async Task GoPreviousAsync()
     {
-        var items = EnabledItems;
-        var index = IndexOf(ActiveItem);
+        var names = LogicalNames;
+        var index = IndexOfName(ActiveItemName);
         if (index <= 0)
         {
             return;
         }
 
-        await SetCurrentAsync(items[index - 1].Name);
+        await SetCurrentAsync(names[index - 1]);
     }
 
     /// <summary>Validates the active item and moves to the next one when it is valid.</summary>
     internal async Task GoNextAsync()
     {
-        var items = EnabledItems;
+        var names = LogicalNames;
         var active = ActiveItem;
-        var index = IndexOf(active);
+        var index = IndexOfName(ActiveItemName);
 
-        if (active is null || index < 0 || index >= items.Count - 1)
+        if (active is null || index < 0 || index >= names.Count - 1)
         {
             return;
         }
@@ -364,7 +439,7 @@ public partial class Questionnaire : ShadcnComponent
             return;
         }
 
-        await SetCurrentAsync(items[index + 1].Name);
+        await SetCurrentAsync(names[index + 1]);
     }
 
     /// <summary>Validates the active item; on the last item this submits instead of advancing.</summary>
@@ -388,11 +463,11 @@ public partial class Questionnaire : ShadcnComponent
             return;
         }
 
-        var items = EnabledItems;
-        var index = IndexOf(active);
-        if (index >= 0 && index < items.Count - 1)
+        var names = LogicalNames;
+        var index = IndexOfName(ActiveItemName);
+        if (index >= 0 && index < names.Count - 1)
         {
-            await SetCurrentAsync(items[index + 1].Name);
+            await SetCurrentAsync(names[index + 1]);
         }
     }
 
@@ -413,23 +488,23 @@ public partial class Questionnaire : ShadcnComponent
         NotifyChanged();
         await AnswersChanged.InvokeAsync(BuildAnswers());
 
-        var items = EnabledItems;
-        var index = IndexOf(active);
-        if (index >= 0 && index < items.Count - 1)
+        var names = LogicalNames;
+        var index = IndexOfName(ActiveItemName);
+        if (index >= 0 && index < names.Count - 1)
         {
-            await SetCurrentAsync(items[index + 1].Name);
+            await SetCurrentAsync(names[index + 1]);
             return;
         }
 
         await SubmitAsync();
     }
 
-    /// <summary>Validates every enabled item in order and raises <see cref="Submitted"/> when all pass.</summary>
+    /// <summary>Validates every enabled item in collection order and raises <see cref="Submitted"/> when all pass.</summary>
     internal async Task<bool> SubmitAsync()
     {
         QuestionnaireItem? firstInvalid = null;
 
-        foreach (var item in EnabledItems)
+        foreach (var item in OrderedRegistrations())
         {
             _validated.Add(item.Name);
 
@@ -465,6 +540,13 @@ public partial class Questionnaire : ShadcnComponent
         if (!ReferenceEquals(Answers, _lastAnswers))
         {
             _lastAnswers = Answers;
+            NotifyChanged();
+        }
+
+        if (!ReferenceEquals(Items, _lastItems))
+        {
+            _lastItems = Items;
+            _collection = Items is null ? null : CreateCollection(Items);
             NotifyChanged();
         }
 
@@ -526,23 +608,68 @@ public partial class Questionnaire : ShadcnComponent
         await active.SelectByShortcutAsync(key);
     }
 
-    private int IndexOf(QuestionnaireItem? item)
+    private int IndexOfName(string? name)
     {
-        if (item is null)
+        if (string.IsNullOrEmpty(name))
         {
             return -1;
         }
 
-        var items = EnabledItems;
-        for (var index = 0; index < items.Count; index++)
+        var names = LogicalNames;
+        for (var index = 0; index < names.Count; index++)
         {
-            if (ReferenceEquals(items[index], item))
+            if (string.Equals(names[index], name, StringComparison.Ordinal))
             {
                 return index;
             }
         }
 
         return -1;
+    }
+
+    /// <summary>The rendered items that submit validation walks: collection order, rendered items only.</summary>
+    private IReadOnlyList<QuestionnaireItem> OrderedRegistrations()
+    {
+        var enabled = EnabledItems;
+        if (_collection is null)
+        {
+            return enabled;
+        }
+
+        var byName = new Dictionary<string, QuestionnaireItem>(StringComparer.Ordinal);
+        foreach (var item in enabled)
+        {
+            byName[item.Name] = item;
+        }
+
+        var ordered = new List<QuestionnaireItem>(_collection.EnabledItems.Count);
+        foreach (var definition in _collection.EnabledItems)
+        {
+            if (byName.TryGetValue(definition.Name, out var item))
+            {
+                ordered.Add(item);
+            }
+        }
+
+        return ordered;
+    }
+
+    private static ItemCollection CreateCollection(IReadOnlyList<QuestionnaireItemDefinition> items)
+    {
+        var all = items.Where(item => !string.IsNullOrEmpty(item.Name)).ToList();
+        var byName = new Dictionary<string, QuestionnaireItemDefinition>(StringComparer.Ordinal);
+
+        foreach (var item in all)
+        {
+            // A later duplicate wins, like `new Map(items.map(...))` in the primitive.
+            byName[item.Name] = item;
+        }
+
+        return new ItemCollection
+        {
+            EnabledItems = all.Where(item => !item.Disabled).ToList(),
+            ByName = byName,
+        };
     }
 
     private QuestionnaireItem? FindItem(string name) =>
@@ -599,5 +726,13 @@ public partial class Questionnaire : ShadcnComponent
         }
 
         return new QuestionnaireAnswers(values);
+    }
+
+    /// <summary>The derived <c>Root.items</c> collection: enabled definitions and the name lookup.</summary>
+    private sealed class ItemCollection
+    {
+        public required IReadOnlyList<QuestionnaireItemDefinition> EnabledItems { get; init; }
+
+        public required IReadOnlyDictionary<string, QuestionnaireItemDefinition> ByName { get; init; }
     }
 }

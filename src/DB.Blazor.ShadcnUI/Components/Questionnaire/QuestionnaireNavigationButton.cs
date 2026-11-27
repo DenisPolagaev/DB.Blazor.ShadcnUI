@@ -5,14 +5,21 @@ namespace DB.Blazor.ShadcnUI.Components;
 
 /// <summary>
 /// Shared base of the four questionnaire navigation buttons. Each one is a real
-/// <see cref="Button"/> — so it carries the <c>buttonVariants</c> class list and the
-/// <c>data-slot</c>/<c>data-size</c>/<c>data-variant</c> contract — plus the upstream visibility
-/// state (invisible buttons are <c>hidden</c> and <c>inert</c>, like the primitive).
+/// <c>&lt;button&gt;</c> carrying the <c>buttonVariants</c> class list and the
+/// <c>data-slot</c>/<c>data-size</c>/<c>data-variant</c> contract, plus the upstream visibility
+/// state (invisible buttons are <c>hidden</c> and <c>inert</c>, like the primitive). The raw
+/// element also gives the group an <see cref="ElementReference"/> for roving focus.
 /// </summary>
 public abstract class QuestionnaireNavigationButton : ShadcnComponent, IDisposable
 {
+    /// <summary>The rendered native button, focused by the action group's roving focus.</summary>
+    protected ElementReference Element;
+
     [CascadingParameter]
     public Questionnaire? Root { get; set; }
+
+    [CascadingParameter]
+    private QuestionnaireActions? ActionsGroup { get; set; }
 
     /// <summary>Button variant, forwarded to <see cref="Button"/>; each part has its own default.</summary>
     /// <remarks>
@@ -66,7 +73,7 @@ public abstract class QuestionnaireNavigationButton : ShadcnComponent, IDisposab
     protected virtual string? KeyboardShortcut => null;
 
     /// <summary>The merged class list of the button.</summary>
-    protected string? Classes => MergeClass(LayoutClasses);
+    protected string? Classes => MergeClass(Cx(ButtonVariants.Get(EffectiveVariant, Size), LayoutClasses));
 
     /// <summary>The rendered label.</summary>
     protected RenderFragment Content => ChildContent ?? (RenderFragment)(builder => builder.AddContent(0, DefaultLabel));
@@ -77,8 +84,33 @@ public abstract class QuestionnaireNavigationButton : ShadcnComponent, IDisposab
     /// <summary><c>aria-hidden</c> when the primitive would hide the button.</summary>
     protected string? AriaHidden => Visible ? null : "true";
 
-    /// <summary><c>tabindex</c>, removed from the tab order when hidden.</summary>
-    protected string? TabIndex => Visible ? null : "-1";
+    /// <summary>
+    /// <c>tabindex</c> for the group's roving focus: exactly one visible, enabled action is in the
+    /// tab order, and the arrow keys move that roving stop. Hidden buttons keep upstream's
+    /// <c>-1</c>; outside a <see cref="QuestionnaireActions"/> group (or when the consumer supplies
+    /// their own <c>tabindex</c>) the button keeps the native tab order.
+    /// </summary>
+    protected string? TabIndex
+    {
+        get
+        {
+            if (!Visible)
+            {
+                return "-1";
+            }
+
+            if (ActionsGroup is null || HasConsumerTabIndex)
+            {
+                return null;
+            }
+
+            return ActionsGroup.IsRovingTarget(this) ? "0" : "-1";
+        }
+    }
+
+    /// <summary>True when <c>tabindex</c> came through <see cref="ShadcnComponent.AdditionalAttributes"/>.</summary>
+    protected bool HasConsumerTabIndex =>
+        AdditionalAttributes is not null && AdditionalAttributes.ContainsKey("tabindex");
 
     /// <summary><c>data-visible</c> render state.</summary>
     protected string? DataVisible => Visible ? "" : null;
@@ -86,9 +118,33 @@ public abstract class QuestionnaireNavigationButton : ShadcnComponent, IDisposab
     /// <summary><c>data-hidden</c> render state.</summary>
     protected string? DataHidden => Visible ? null : "";
 
+    /// <summary><c>data-disabled</c> render state.</summary>
+    protected string? DataDisabled => Disabled ? "" : null;
+
+    /// <summary><c>data-status</c> render state: the active item's status, like the primitive.</summary>
+    protected string? DataStatus => Root?.ActiveItemStatus?.ToDataValue();
+
+    /// <summary>True when the button takes part in roving focus (visible and enabled).</summary>
+    internal bool IsFocusable => Visible && !Disabled;
+
+    /// <summary>Moves DOM focus to the button (the roving-focus target).</summary>
+    internal ValueTask FocusAsync() => Element.FocusAsync();
+
+    /// <summary>Asks the button to re-render after the group's roving target changed.</summary>
+    internal void RequestRender() => _ = InvokeAsync(StateHasChanged);
+
+    /// <summary>Re-renders the button and completes once the render has been applied.</summary>
+    internal Task RequestRenderAsync() => InvokeAsync(StateHasChanged);
+
+    /// <summary>Arrow keys move focus between the visible, enabled actions of the group.</summary>
+    internal Task HandleKeyDownAsync(KeyboardEventArgs args) =>
+        ActionsGroup?.MoveFocusAsync(this, args.Key) ?? Task.CompletedTask;
+
     /// <inheritdoc />
     protected override void OnInitialized()
     {
+        ActionsGroup?.Register(this);
+
         if (Root is not null)
         {
             Root.Changed += OnRootChanged;
@@ -112,6 +168,8 @@ public abstract class QuestionnaireNavigationButton : ShadcnComponent, IDisposab
     /// <inheritdoc />
     public void Dispose()
     {
+        ActionsGroup?.Unregister(this);
+
         if (Root is not null)
         {
             Root.Changed -= OnRootChanged;
