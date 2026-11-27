@@ -2,7 +2,7 @@
 @inherits ShadcnComponent
 
 <div data-slot="input-otp" class="@ContainerClasses" style="@Style" @attributes="AdditionalAttributes">
-    <input type="@Type" inputmode="@InputMode" pattern="@Pattern" autocomplete="one-time-code" maxlength="@Length"
+    <input @ref="_input" type="@Type" inputmode="@InputMode" pattern="@Pattern" autocomplete="one-time-code" maxlength="@Length"
            value="@Current" disabled="@Disabled"
            class="cn-input-otp-input absolute inset-0 h-full w-full cursor-text bg-transparent text-transparent caret-transparent outline-none disabled:cursor-not-allowed"
            @oninput="HandleInputAsync" @onfocus="HandleFocus" @onblur="HandleBlur" />
@@ -24,14 +24,4 @@
     private string InputMode => string.Equals(Type, "text", StringComparison.OrdinalIgnoreCase) ? "text" : "numeric";
 
     private string? ContainerClasses => MergeClass("cn-input-otp relative flex items-center has-disabled:opacity-50");
-
-    private async Task HandleInputAsync(ChangeEventArgs args)
-    {
-        await SetValueAsync(args.Value?.ToString());
-    }
-
-    private void HandleFocus() => SetFocused(true);
-
-    private void HandleBlur() => SetFocused(false);
 }
-

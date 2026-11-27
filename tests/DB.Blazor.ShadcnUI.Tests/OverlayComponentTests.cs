@@ -55,7 +55,7 @@ public class OverlayComponentTests : BunitContext
     }
 
     [Fact]
-    public void Dialog_CloseButtonAndOverlayCloseIt()
+    public async Task Dialog_CloseButtonAndOverlayCloseIt()
     {
         var cut = RenderDialog(defaultOpen: true);
 
@@ -64,7 +64,7 @@ public class OverlayComponentTests : BunitContext
             () => Assert.Empty(cut.FindAll("[data-slot='dialog-content']")),
             TimeSpan.FromSeconds(2));
 
-        cut.InvokeAsync(() => cut.Instance.ShowAsync());
+        await cut.InvokeAsync(() => cut.Instance.ShowAsync());
         cut.Find("[data-slot='dialog-overlay']").Click();
         cut.WaitForAssertion(
             () => Assert.Empty(cut.FindAll("[data-slot='dialog-content']")),

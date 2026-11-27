@@ -1,10 +1,60 @@
 @namespace DB.Blazor.ShadcnUI.Components
 
 @inherits ShadcnComponent
+@implements IDisposable
 
-<div role="group" data-slot="combobox-group" class="@Cn.Merge("cn-combobox-group", Class)" style="@Style"
-     @attributes="AdditionalAttributes">@ChildContent</div>
+@* Base UI hides a group (its label and separator included) as soon as every item in it is
+   filtered out. The port tracks the items the group owns and sets the native `hidden` attribute,
+   so the items stay mounted and the filter never has to rebuild them. *@
+<div role="group" data-slot="combobox-group" hidden="@(!HasVisibleItems)" class="@Cn.Merge("cn-combobox-group", Class)"
+     style="@Style" @attributes="AdditionalAttributes">
+    <CascadingValue Value="this" IsFixed="true">
+        @ChildContent
+    </CascadingValue>
+</div>
 
 @code {
+    private readonly List<ComboboxItem> _items = [];
+
+    [CascadingParameter] private Combobox? Root { get; set; }
+
     [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>True when at least one item of the group matches the current query.</summary>
+    public bool HasVisibleItems => _items.Count == 0 || _items.Any(item => item.Visible);
+
+    /// <inheritdoc />
+    protected override void OnInitialized()
+    {
+        if (Root is not null)
+        {
+            Root.Changed += OnRootChanged;
+        }
+    }
+
+    internal void Register(ComboboxItem item)
+    {
+        if (_items.Contains(item))
+        {
+            return;
+        }
+
+        _items.Add(item);
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    internal void Unregister(ComboboxItem item) => _items.Remove(item);
+
+    private void OnRootChanged() => _ = InvokeAsync(StateHasChanged);
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        if (Root is not null)
+        {
+            Root.Changed -= OnRootChanged;
+        }
+
+        GC.SuppressFinalize(this);
+    }
 }

@@ -420,20 +420,345 @@ function syncSelectScrollButtons(panel) {
 const triggerTypeahead = new WeakMap();
 
 /**
+ * Radix menu typeahead: keystrokes accumulate for a second and jump focus to the next item whose
+ * text starts with the search (`getNextMatch` from `@radix-ui/react-menu`). A repeated character
+ * cycles through the items that start with it, and a single-character search never re-focuses the
+ * item it started from.
+ */
+function menuTypeahead(entry, items, key) {
+  const now = Date.now();
+  if (!entry.menuSearch || now - entry.menuSearch.at > 1000) {
+    entry.menuSearch = { text: "", at: now, timer: 0 };
+  }
+
+  const state = entry.menuSearch;
+  const search = state.text + key;
+  state.text = search;
+  state.at = now;
+  clearTimeout(state.timer);
+  state.timer = setTimeout(() => {
+    state.text = "";
+  }, 1000);
+
+  const current = items.indexOf(document.activeElement);
+  const values = items.map((item) => (item.textContent ?? "").trim());
+  const currentMatch = current >= 0 ? values[current] : undefined;
+  const repeated = search.length > 1 && Array.from(search).every((character) => character === search[0]);
+  const normalized = repeated ? search[0] : search;
+  const start = Math.max(current, 0);
+  let ordered = [...items.slice(start), ...items.slice(0, start)];
+  if (normalized.length === 1) {
+    ordered = ordered.filter((item) => (item.textContent ?? "").trim() !== currentMatch);
+  }
+
+  const needle = normalized.toLowerCase();
+  const match = ordered.find(
+    (item) =>
+      (item.textContent ?? "").trim().toLowerCase().startsWith(needle) && item !== document.activeElement,
+  );
+  if (match) {
+    nextTick(() => match.focus?.({ preventScroll: true }));
+  }
+}
+
+const hoverTriggers = new WeakMap();
+const simpleHoverTargets = new WeakSet();
+let pointerInTransit = false;
+
+function hoverTarget(el) {
+  // Triggers are renderless wrappers (`display: contents`); the measurable box belongs to the
+  // control the consumer passed as ChildContent.
+  return el?.firstElementChild ?? el;
+}
+
+function notifyDotNet(binding, method, ...args) {
+  try {
+    const result = binding.dotnet?.invokeMethodAsync(method, ...args);
+    if (result && typeof result.catch === "function") {
+      result.catch(() => {});
+    }
+  } catch {
+    // The circuit may be gone (page unload, prerender): a lost notification must not throw.
+  }
+}
+
+/** Runs a callback after the next frame (Radix's `setTimeout(fn)` focus hand-off). */
+function nextTick(callback) {
+  setTimeout(callback, 0);
+}
+
+function pointsFromRect(rect) {
+  return [
+    { x: rect.left, y: rect.top },
+    { x: rect.right, y: rect.top },
+    { x: rect.right, y: rect.bottom },
+    { x: rect.left, y: rect.bottom },
+  ];
+}
+
+/** The side of `rect` the pointer left through (Radix's `getExitSideFromRect`). */
+function exitSideFromRect(point, rect) {
+  const distances = {
+    left: Math.abs(rect.left - point.x),
+    right: Math.abs(rect.right - point.x),
+    top: Math.abs(rect.top - point.y),
+    bottom: Math.abs(rect.bottom - point.y),
+  };
+  return Object.keys(distances).reduce((best, side) => (distances[side] < distances[best] ? side : best), "left");
+}
+
+/** The two points just outside the exit edge (Radix's `getPaddedExitPoints`, 5 px bleed). */
+function paddedExitPoints(point, side, padding = 5) {
+  switch (side) {
+    case "top":
+      return [
+        { x: point.x - padding, y: point.y + padding },
+        { x: point.x + padding, y: point.y + padding },
+      ];
+    case "bottom":
+      return [
+        { x: point.x - padding, y: point.y - padding },
+        { x: point.x + padding, y: point.y - padding },
+      ];
+    case "left":
+      return [
+        { x: point.x + padding, y: point.y - padding },
+        { x: point.x + padding, y: point.y + padding },
+      ];
+    default:
+      return [
+        { x: point.x - padding, y: point.y - padding },
+        { x: point.x - padding, y: point.y + padding },
+      ];
+  }
+}
+
+function isPointInPolygon(point, polygon) {
+  const { x, y } = point;
+  let inside = false;
+  for (let index = 0, previous = polygon.length - 1; index < polygon.length; previous = index++) {
+    const current = polygon[index];
+    const last = polygon[previous];
+    const intersects =
+      current.y > y !== last.y > y && x < ((last.x - current.x) * (y - current.y)) / (last.y - current.y) + current.x;
+    if (intersects) {
+      inside = !inside;
+    }
+  }
+  return inside;
+}
+
+/** The convex hull of the padded exit points and the target rect (Radix's grace area). */
+function convexHull(points) {
+  const sorted = points.slice().sort((left, right) =>
+    left.x < right.x ? -1 : left.x > right.x ? 1 : left.y < right.y ? -1 : left.y > right.y ? 1 : 0,
+  );
+  if (sorted.length <= 1) {
+    return sorted;
+  }
+
+  const build = (input) => {
+    const result = [];
+    for (const point of input) {
+      while (result.length >= 2) {
+        const last = result[result.length - 1];
+        const before = result[result.length - 2];
+        if ((last.x - before.x) * (point.y - before.y) >= (last.y - before.y) * (point.x - before.x)) {
+          result.pop();
+        } else {
+          break;
+        }
+      }
+      result.push(point);
+    }
+    result.pop();
+    return result;
+  };
+
+  const upper = build(sorted);
+  const lower = build(sorted.slice().reverse());
+  return upper.concat(lower);
+}
+
+/** The area the pointer may travel through between the trigger and the content. */
+function graceArea(exitPoint, exitTarget, enterTarget) {
+  const rect = exitTarget.getBoundingClientRect();
+  const side = exitSideFromRect(exitPoint, rect);
+  return convexHull([...paddedExitPoints(exitPoint, side), ...pointsFromRect(enterTarget.getBoundingClientRect())]);
+}
+
+/**
  * Hover/focus behaviour for triggers that render a `display: contents` wrapper (tooltips and hover
  * cards): the wrapper has no box, so the listeners go on the control the consumer passed.
+ *
+ * A tooltip binding is identified by the content id: Radix opens on the first pointer move, keeps
+ * the tooltip open while the pointer travels to the content through a grace area, and closes once
+ * the pointer leaves that area. `syncHoverContent` attaches the content listeners once the panel
+ * renders and reports the content hover to .NET.
  */
-export function bindHoverTrigger(el, dotnet) {
-  const target = el?.firstElementChild ?? el;
-  if (!target || target.dataset.hoverTriggerBound === "true") {
+export function bindHoverTrigger(el, dotnet, options = {}) {
+  if (options.contentId == null) {
+    bindSimpleHoverTrigger(el, dotnet);
     return;
   }
-  target.dataset.hoverTriggerBound = "true";
 
-  target.addEventListener("pointerenter", () => dotnet?.invokeMethodAsync("RequestOpen"));
-  target.addEventListener("pointerleave", () => dotnet?.invokeMethodAsync("RequestClose"));
-  target.addEventListener("focusin", () => dotnet?.invokeMethodAsync("RequestOpen"));
-  target.addEventListener("focusout", () => dotnet?.invokeMethodAsync("RequestClose"));
+  const target = hoverTarget(el);
+  if (!target) {
+    return;
+  }
+
+  const existing = hoverTriggers.get(el);
+  if (existing) {
+    existing.dotnet = dotnet;
+    return;
+  }
+
+  const binding = {
+    el,
+    target,
+    dotnet,
+    contentId: options.contentId,
+    content: null,
+    onContentEnter: null,
+    onContentLeave: null,
+    pointerDown: false,
+    moveOpened: false,
+    grace: null,
+    stopGrace() {
+      if (!binding.grace) {
+        return;
+      }
+      document.removeEventListener("pointermove", binding.grace);
+      binding.grace = null;
+      pointerInTransit = false;
+    },
+    startGrace(event, from, to) {
+      binding.stopGrace();
+      if (!event || !to) {
+        return;
+      }
+      const area = graceArea({ x: event.clientX, y: event.clientY }, from, to);
+      pointerInTransit = true;
+      binding.grace = (move) => {
+        if (from.contains(move.target) || to.contains(move.target) || binding.target?.contains(move.target)) {
+          binding.stopGrace();
+          return;
+        }
+        if (!isPointInPolygon({ x: move.clientX, y: move.clientY }, area)) {
+          binding.stopGrace();
+          notifyDotNet(binding, "RequestClose");
+        }
+      };
+      document.addEventListener("pointermove", binding.grace);
+    },
+    attach(content) {
+      if (binding.content === content) {
+        return;
+      }
+      binding.stopGrace();
+      if (binding.content) {
+        binding.content.removeEventListener("pointerenter", binding.onContentEnter);
+        binding.content.removeEventListener("pointerleave", binding.onContentLeave);
+      }
+      binding.content = content;
+      if (!content) {
+        notifyDotNet(binding, "SetContentHovered", false);
+        return;
+      }
+      binding.onContentEnter = () => {
+        binding.stopGrace();
+        notifyDotNet(binding, "SetContentHovered", true);
+      };
+      binding.onContentLeave = (event) => {
+        notifyDotNet(binding, "SetContentHovered", false);
+        if (event.pointerType !== "touch") {
+          binding.startGrace(event, content, target);
+        }
+      };
+      content.addEventListener("pointerenter", binding.onContentEnter);
+      content.addEventListener("pointerleave", binding.onContentLeave);
+      // Radix dispatches `tooltip.open`; every other open tooltip closes.
+      for (const other of hoverTriggers.values()) {
+        if (
+          other !== binding &&
+          other.content &&
+          other.content !== content &&
+          other.content.getAttribute("data-state") === "open"
+        ) {
+          notifyDotNet(other, "RequestDismiss");
+        }
+      }
+    },
+  };
+
+  hoverTriggers.set(el, binding);
+
+  target.addEventListener("pointermove", (event) => {
+    if (event.pointerType === "touch" || pointerInTransit) {
+      return;
+    }
+    if (!binding.moveOpened) {
+      binding.moveOpened = true;
+      notifyDotNet(binding, "RequestOpen");
+    }
+    binding.stopGrace();
+  });
+  target.addEventListener("pointerleave", (event) => {
+    binding.moveOpened = false;
+    if (event.pointerType === "touch") {
+      return;
+    }
+    if (binding.content) {
+      binding.startGrace(event, target, binding.content);
+    } else {
+      notifyDotNet(binding, "RequestClose");
+    }
+  });
+  target.addEventListener("pointerdown", () => {
+    binding.pointerDown = true;
+    // Radix closes on pointer down and opens on focus only when the focus is not a pointer press.
+    notifyDotNet(binding, "RequestDismiss");
+    document.addEventListener(
+      "pointerup",
+      () => {
+        binding.pointerDown = false;
+      },
+      { once: true },
+    );
+  });
+  target.addEventListener("focusin", () => {
+    if (!binding.pointerDown) {
+      notifyDotNet(binding, "RequestOpen");
+    }
+  });
+  target.addEventListener("focusout", () => notifyDotNet(binding, "RequestDismiss"));
+  target.addEventListener("click", () => notifyDotNet(binding, "RequestDismiss"));
+}
+
+/** Attaches (or detaches) the content half of a tooltip's hover bridge. */
+export function syncHoverContent(triggerId) {
+  const wrapper = triggerId ? document.getElementById(triggerId) : null;
+  const binding = wrapper ? hoverTriggers.get(wrapper) : null;
+  if (!binding) {
+    return;
+  }
+
+  const content = binding.contentId ? document.getElementById(binding.contentId) : null;
+  binding.attach(content && content.getAttribute("data-state") === "open" ? content : null);
+}
+
+/** Hover card behaviour: open on enter, close on leave (the content is a dismissable panel). */
+function bindSimpleHoverTrigger(el, dotnet) {
+  const target = hoverTarget(el);
+  if (!target || simpleHoverTargets.has(target)) {
+    return;
+  }
+  simpleHoverTargets.add(target);
+
+  target.addEventListener("pointerenter", () => notifyDotNet({ dotnet }, "RequestOpen"));
+  target.addEventListener("pointerleave", () => notifyDotNet({ dotnet }, "RequestClose"));
+  target.addEventListener("focusin", () => notifyDotNet({ dotnet }, "RequestOpen"));
+  target.addEventListener("focusout", () => notifyDotNet({ dotnet }, "RequestClose"));
 }
 
 /**
@@ -676,6 +1001,16 @@ function onDismissableKeyDown(event) {
       return;
     }
     default:
+      // Typeahead: a printable character jumps to an item whose text starts with the search.
+      if (
+        event.key.length === 1 &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.altKey
+      ) {
+        event.preventDefault();
+        menuTypeahead(entry, items, event.key);
+      }
       return;
   }
 
@@ -827,6 +1162,10 @@ export function closeDismissable(id) {
     window.removeEventListener("resize", entry.reposition);
     window.removeEventListener("scroll", entry.reposition, true);
     entry.resizeObserver?.disconnect();
+    if (entry.menuSearch) {
+      clearTimeout(entry.menuSearch.timer);
+      entry.menuSearch = null;
+    }
     if (entry.onScroll) {
       entry.el.removeEventListener("scroll", entry.onScroll, true);
     }
@@ -1148,6 +1487,350 @@ export function unbindSidebarProvider(id) {
 /** Persists the desktop open state like the React provider. */
 export function setSidebarCookie(value) {
   document.cookie = `sidebar_state=${value}; path=/; max-age=604800`;
+}
+
+const sliderBindings = new WeakMap();
+
+/** Value of a slider pointer position, Radix's `getValueFromPointer`. */
+function sliderValueFromPointer(root, event, options) {
+  const track = root.querySelector('[data-slot="slider-track"]') ?? root;
+  const rect = track.getBoundingClientRect();
+  const vertical = options.orientation === "vertical";
+  const ratio = vertical
+    ? 1 - (event.clientY - rect.top) / (rect.height || 1)
+    : (event.clientX - rect.left) / (rect.width || 1);
+  return options.min + Math.min(1, Math.max(0, ratio)) * (options.max - options.min);
+}
+
+/** Radix's step snapping: round to the step grid and to the step's own decimal count. */
+function sliderSnap(value, options) {
+  const clamped = Math.min(options.max, Math.max(options.min, value));
+  const step = options.step > 0 ? options.step : 1;
+  const decimals = (String(step).split(".")[1] ?? "").length;
+  const snapped = Math.round((clamped - options.min) / step) * step + options.min;
+  return Number(snapped.toFixed(decimals));
+}
+
+function sliderPercent(value, options) {
+  if (options.max <= options.min) {
+    return 0;
+  }
+  return Math.min(100, Math.max(0, ((value - options.min) / (options.max - options.min)) * 100));
+}
+
+function sliderClosestIndex(values, value) {
+  let index = 0;
+  let distance = Infinity;
+  values.forEach((candidate, position) => {
+    const next = Math.abs(candidate - value);
+    if (next < distance) {
+      distance = next;
+      index = position;
+    }
+  });
+  return index;
+}
+
+/** Paints the thumbs and the range from the drag's own values, so the drag is smooth. */
+function paintSlider(root, values, options) {
+  const vertical = options.orientation === "vertical";
+  const percentage = (value) => `${Math.round(sliderPercent(value, options) * 1000) / 1000}%`;
+  Array.from(root.querySelectorAll('[data-slot="slider-thumb"]')).forEach((thumb, index) => {
+    const value = values[index];
+    if (value === undefined) {
+      return;
+    }
+    thumb.setAttribute("aria-valuenow", String(value));
+    const position = `calc(${percentage(value)} - 0.375rem)`;
+    if (vertical) {
+      thumb.style.bottom = position;
+    } else {
+      thumb.style.left = position;
+    }
+  });
+
+  const range = root.querySelector('[data-slot="slider-range"]');
+  if (range && values.length > 0) {
+    const start = sliderPercent(Math.min(...values), options);
+    const end = 100 - sliderPercent(Math.max(...values), options);
+    if (vertical) {
+      range.style.bottom = `${start}%`;
+      range.style.top = `${end}%`;
+      range.style.height = "";
+    } else {
+      range.style.left = `${start}%`;
+      range.style.right = `${end}%`;
+      range.style.width = "";
+    }
+  }
+}
+
+/**
+ * Multi-thumb slider: Radix computes the value from the pointer and moves the closest thumb. The
+ * trigger is the root element (the thumbs are plain `role="slider"` spans); the values are painted
+ * optimistically while the component re-renders, and .NET keeps them sorted like Radix does.
+ */
+export function bindSlider(root, dotnet, options = {}) {
+  if (!root) {
+    return;
+  }
+
+  let state = sliderBindings.get(root);
+  if (!state) {
+    state = { dotnet, options: null, values: [], dragging: false, index: -1 };
+    sliderBindings.set(root, state);
+
+    state.update = (raw) => {
+      if (!state.dragging || state.index < 0 || !state.options) {
+        return;
+      }
+      const next = state.values.slice();
+      next[state.index] = sliderSnap(raw, state.options);
+      const moved = next[state.index];
+      next.sort((left, right) => left - right);
+      state.values = next;
+      state.index = next.indexOf(moved);
+      paintSlider(root, next, state.options);
+      notifyDotNet(state, "SetThumbValueFromJs", state.index, moved);
+    };
+
+    root.addEventListener("pointerdown", (event) => {
+      if (!state.options || state.options.disabled || root.dataset.disabled === "true" || event.button !== 0) {
+        return;
+      }
+      const value = sliderValueFromPointer(root, event, state.options);
+      state.index = sliderClosestIndex(state.values, value);
+      state.dragging = true;
+      try {
+        root.setPointerCapture(event.pointerId);
+      } catch {
+        // The pointer may already be gone (synthetic events); dragging still works without capture.
+      }
+      root.querySelectorAll('[data-slot="slider-thumb"]')[state.index]?.focus({ preventScroll: true });
+      event.preventDefault();
+      state.update(value);
+    });
+    root.addEventListener("pointermove", (event) => {
+      if (state.dragging) {
+        state.update(sliderValueFromPointer(root, event, state.options));
+      }
+    });
+    const endDrag = (event) => {
+      if (!state.dragging) {
+        return;
+      }
+      state.dragging = false;
+      try {
+        root.releasePointerCapture(event.pointerId);
+      } catch {
+        // Nothing captured (see above).
+      }
+    };
+    root.addEventListener("pointerup", endDrag);
+    root.addEventListener("pointercancel", endDrag);
+  }
+
+  state.dotnet = dotnet;
+  state.options = {
+    min: Number(options.min ?? 0),
+    max: Number(options.max ?? 100),
+    step: Number(options.step ?? 1),
+    orientation: options.orientation === "vertical" ? "vertical" : "horizontal",
+    disabled: options.disabled === true,
+  };
+  if (!state.dragging) {
+    state.values = Array.isArray(options.values) ? options.values.map(Number) : [];
+  }
+}
+
+const otpBindings = new WeakMap();
+
+/** The slots of an OTP input, in DOM order (their order is the value order). */
+function otpSlots(input) {
+  const container = input?.parentElement;
+  return container ? Array.from(container.querySelectorAll('[data-slot="input-otp-slot"]')) : [];
+}
+
+/**
+ * input-otp's selection model: a collapsed caret never sits between characters, it always covers
+ * one slot, and typing over it replaces that character. Repeated on every `selectionchange`, like
+ * the package's document listener.
+ */
+function normalizeOtpSelection(input, previous) {
+  const max = input.maxLength > 0 ? input.maxLength : 0;
+  const value = input.value;
+  let start = input.selectionStart;
+  let end = input.selectionEnd;
+  let direction = input.selectionDirection;
+
+  if (start === null || end === null || value.length === 0) {
+    return { start, end, direction };
+  }
+
+  const collapsed = start === end;
+  const atEndBelowMax = start === value.length && value.length < max;
+  if (!collapsed || atEndBelowMax) {
+    return { start, end, direction };
+  }
+
+  let nextStart = -1;
+  let nextEnd = -1;
+  let nextDirection = direction;
+  if (start === 0) {
+    nextStart = 0;
+    nextEnd = 1;
+    nextDirection = "forward";
+  } else if (start === max) {
+    nextStart = start - 1;
+    nextEnd = start;
+    nextDirection = "backward";
+  } else if (max > 1 && value.length > 1) {
+    let offset = 0;
+    if (previous.start !== null && previous.end !== null) {
+      nextDirection = start < previous.end ? "backward" : "forward";
+      const previousCollapsed = previous.start === previous.end && previous.start < max;
+      if (nextDirection === "backward" && !previousCollapsed) {
+        offset = -1;
+      }
+    }
+    nextStart = offset + start;
+    nextEnd = offset + start + 1;
+  }
+
+  if (nextStart < 0 || nextEnd < 0 || nextStart === nextEnd) {
+    return { start, end, direction };
+  }
+
+  return { start: nextStart, end: nextEnd, direction: nextDirection };
+}
+
+function applyOtpSelection(input, start, end, direction) {
+  if (start === null || end === null) {
+    return;
+  }
+  try {
+    input.setSelectionRange(start, end, direction ?? "none");
+  } catch {
+    // A detached or non-text input: nothing to select.
+  }
+}
+
+/** The slot under a pointer position (input-otp maps the click through its character layout). */
+function otpSlotIndexAt(input, x, y) {
+  const slots = otpSlots(input);
+  let index = -1;
+  let distance = Infinity;
+  slots.forEach((slot, position) => {
+    const rect = slot.getBoundingClientRect();
+    const deltaX = x - (rect.left + rect.width / 2);
+    const deltaY = y - (rect.top + rect.height / 2);
+    const next = deltaX * deltaX + deltaY * deltaY;
+    if (next < distance) {
+      distance = next;
+      index = position;
+    }
+  });
+  return index;
+}
+
+/**
+ * OTP selection bridge: keeps the real input's caret on a slot, reports the range to .NET (the
+ * slots paint `data-active` and the fake caret), and restores the range once Blazor has written the
+ * value back.
+ */
+export function bindInputOtp(input, dotnet) {
+  if (!input) {
+    return;
+  }
+
+  let state = otpBindings.get(input);
+  if (state) {
+    state.dotnet = dotnet;
+    return;
+  }
+
+  state = { dotnet, start: null, end: null, direction: null, pointer: null };
+  otpBindings.set(input, state);
+
+  const report = (start, end, direction) => {
+    state.start = start;
+    state.end = end;
+    state.direction = direction;
+    if (start !== null && end !== null) {
+      notifyDotNet(state, "SetSelection", start, end);
+    }
+  };
+
+  const sync = (normalize) => {
+    if (document.activeElement !== input) {
+      report(null, null, null);
+      return;
+    }
+
+    const previous = { start: state.start, end: state.end };
+    const raw = {
+      start: input.selectionStart,
+      end: input.selectionEnd,
+      direction: input.selectionDirection,
+    };
+    const next = normalize ? normalizeOtpSelection(input, previous) : raw;
+    if (normalize && next.start !== null && (next.start !== raw.start || next.end !== raw.end)) {
+      applyOtpSelection(input, next.start, next.end, next.direction);
+    }
+    report(next.start, next.end, next.direction);
+  };
+
+  const restore = () => {
+    if (document.activeElement === input) {
+      applyOtpSelection(input, state.start, state.end, state.direction);
+    }
+  };
+
+  input.addEventListener("focus", () => {
+    const max = input.maxLength > 0 ? input.maxLength : 0;
+    const length = input.value.length;
+    // input-otp selects the next empty slot, or the last character when the value is full.
+    applyOtpSelection(input, Math.min(length, Math.max(0, max - 1)), length, "none");
+    sync(false);
+  });
+  state.onSelectionChange = () => {
+    if (!input.isConnected) {
+      document.removeEventListener("selectionchange", state.onSelectionChange, true);
+      return;
+    }
+    if (document.activeElement === input) {
+      sync(true);
+    }
+  };
+  document.addEventListener("selectionchange", state.onSelectionChange, true);
+  input.addEventListener("input", () => {
+    sync(true);
+    // Blazor writes the mirrored value after the event; re-apply the slot range once it landed.
+    nextTick(restore);
+    setTimeout(restore, 50);
+  });
+  input.addEventListener("pointerdown", (event) => {
+    state.pointer = { x: event.clientX, y: event.clientY, pointerType: event.pointerType, button: event.button };
+  });
+  input.addEventListener("pointerup", (event) => {
+    const pointer = state.pointer;
+    state.pointer = null;
+    if (!pointer || (pointer.pointerType === "mouse" && pointer.button !== 0)) {
+      return;
+    }
+    const index = otpSlotIndexAt(input, pointer.x, pointer.y);
+    if (index < 0) {
+      return;
+    }
+    // A click selects the slot's character; an empty trailing slot keeps the caret on that slot.
+    if (index >= input.value.length) {
+      applyOtpSelection(input, index, index, "none");
+    } else {
+      applyOtpSelection(input, index, index + 1, "none");
+    }
+    sync(false);
+  });
+  input.addEventListener("blur", () => report(null, null, null));
 }
 
 
