@@ -929,3 +929,26 @@ body {
 .blocks-standalone-body {
   min-height: calc(100vh - 110px);
 }
+
+/* A full block view mirrors the upstream /view route: the block owns the viewport, no site chrome. */
+.site-shell:has(.blocks-standalone) .site-header {
+  display: none;
+}
+
+.site-shell:has(.blocks-standalone) .site-body,
+.site-shell:has(.blocks-standalone) .docs-main {
+  max-width: none;
+  width: 100%;
+  padding: 0;
+}
+
+.blocks-standalone {
+  width: 100%;
+  min-height: 100vh;
+}
+
+/* FocusOnNavigate focuses the first h1 of the page; the docs shell keeps that focus invisible. */
+h1[tabindex='-1']:focus,
+h1[tabindex='-1']:focus-visible {
+  outline: none;
+}

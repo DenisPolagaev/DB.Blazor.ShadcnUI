@@ -51,13 +51,15 @@ test.describe("blocks section", () => {
       expect(hrefs.every((href) => href.startsWith(`/blocks/${category.slug}-`))).toBe(true);
     }
 
-    // A few blocks open with their own chrome and no placeholder text.
+    // A few blocks open with their own full-page layout and no placeholder text.
     for (const slug of ["sidebar-01", "sidebar-07", "login-01", "signup-01", "dashboard-01"]) {
       await openBlocks(page, `/blocks/${slug}`);
       const standalone = page.locator(".blocks-standalone");
       await expect(standalone, slug).toBeVisible();
       await expect(standalone.getByText("Porting in progress"), slug).toHaveCount(0);
-      await expect(standalone.locator(".blocks-standalone-title"), slug).not.toHaveText("");
+      await expect(standalone, slug).not.toHaveText("");
+      // The block owns the viewport, like the upstream /view route.
+      await expect(page.locator(".site-header"), slug).toBeHidden();
     }
 
     expect(errors).toEqual([]);

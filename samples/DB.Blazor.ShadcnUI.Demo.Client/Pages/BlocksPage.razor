@@ -10,16 +10,7 @@
 @if (Block is not null)
 {
     <div class="blocks-standalone">
-        <div class="blocks-standalone-bar">
-            <div>
-                <p class="blocks-standalone-title">@Block.Name</p>
-                <p class="blocks-standalone-description">@Block.Description</p>
-            </div>
-            <a class="block-entry-link" href="/blocks">All blocks</a>
-        </div>
-        <div class="blocks-standalone-body">
-            <BlockRenderer Slug="@Block.Slug" />
-        </div>
+        <BlockRenderer Slug="@Block.Slug" />
     </div>
 }
 else if (CategoryName is not null)
