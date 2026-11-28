@@ -1,5 +1,30 @@
 @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
 
-<div class="flex min-h-96 w-full items-center justify-center p-6 text-sm text-muted-foreground">
-    Porting in progress: dashboard-01
-</div>
+@* Port of `apps/v4/registry/bases/radix/blocks/dashboard-01/page.tsx`. *@
+
+<SidebarProvider Open="_sidebarOpen" OpenChanged="OnSidebarOpenChanged"
+                 Style="--sidebar-width: calc(var(--spacing) * 72); --header-height: calc(var(--spacing) * 12)">
+    <Sidebar Collapsible="SidebarCollapsible.Offcanvas" Variant="SidebarVariant.Inset">
+        <Dashboard01AppSidebarContent />
+    </Sidebar>
+    <SidebarInset>
+        <Dashboard01SiteHeader />
+        <div class="flex flex-1 flex-col">
+            <div class="@@container/main flex flex-1 flex-col gap-2">
+                <div class="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
+                    <Dashboard01SectionCards />
+                    <div class="px-4 lg:px-6">
+                        <Dashboard01ChartArea />
+                    </div>
+                    <Dashboard01DataTable />
+                </div>
+            </div>
+        </div>
+    </SidebarInset>
+</SidebarProvider>
+
+@code {
+    private bool _sidebarOpen = true;
+
+    private void OnSidebarOpenChanged(bool open) => _sidebarOpen = open;
+}

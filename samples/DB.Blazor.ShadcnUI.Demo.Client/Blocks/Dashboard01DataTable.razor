@@ -1,0 +1,749 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+@using System.Globalization
+
+@* Port of `blocks/dashboard-01/components/data-table.tsx` and the `data.json` rows.
+   The table chrome (tabs, tabs list, columns menu, footer) is composed here from the
+   ported primitives, exactly like the upstream block composes TanStack Table. *@
+
+<Tabs Value="@_tab" ValueChanged="OnTabChanged" Class="w-full flex-col justify-start gap-6">
+    <div class="flex items-center justify-between px-4 lg:px-6">
+        <Label For="view-selector" Class="sr-only">View</Label>
+        <Select Value="@_tab" ValueChanged="OnTabChanged">
+            <SelectTrigger Class="flex w-fit @@4xl/main:hidden" Size="SelectSize.Sm" id="view-selector">
+                <SelectValue Placeholder="Select a view" />
+            </SelectTrigger>
+            <SelectContent>
+                <SelectGroup>
+                    <SelectItem Value="outline">Outline</SelectItem>
+                    <SelectItem Value="past-performance">Past Performance</SelectItem>
+                    <SelectItem Value="key-personnel">Key Personnel</SelectItem>
+                    <SelectItem Value="focus-documents">Focus Documents</SelectItem>
+                </SelectGroup>
+            </SelectContent>
+        </Select>
+        <TabsList Class="hidden **:data-[slot=badge]:size-5 **:data-[slot=badge]:rounded-full **:data-[slot=badge]:bg-muted-foreground/30 **:data-[slot=badge]:px-1 @@4xl/main:flex">
+            <TabsTrigger Value="outline">Outline</TabsTrigger>
+            <TabsTrigger Value="past-performance">
+                Past Performance <Badge Variant="BadgeVariant.Secondary">3</Badge>
+            </TabsTrigger>
+            <TabsTrigger Value="key-personnel">
+                Key Personnel <Badge Variant="BadgeVariant.Secondary">2</Badge>
+            </TabsTrigger>
+            <TabsTrigger Value="focus-documents">Focus Documents</TabsTrigger>
+        </TabsList>
+        <div class="flex items-center gap-2">
+            <DropdownMenu>
+                <DropdownMenuTrigger>
+                    <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm">
+                        <LucideIcon Name="Table" data-icon="inline-start" />
+                        Columns
+                        <LucideIcon Name="ChevronDown" data-icon="inline-end" />
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent Align="end" Class="w-32">
+                    @foreach (var column in HideableColumns)
+                    {
+                        <DropdownMenuCheckboxItem @key="column" Checked="@IsColumnVisible(column)"
+                                                  CheckedChanged="@(visible => SetColumnVisible(column, visible))"
+                                                  Class="capitalize">@column</DropdownMenuCheckboxItem>
+                    }
+                </DropdownMenuContent>
+            </DropdownMenu>
+            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" OnClick="AddSection">
+                <LucideIcon Name="Plus" />
+                <span class="hidden lg:inline">Add Section</span>
+            </Button>
+        </div>
+    </div>
+
+    <TabsContent Value="outline" Style="@(_tab == "outline" ? null : "display: none")" Class="relative flex flex-col gap-4 overflow-auto px-4 lg:px-6">
+        <div class="overflow-hidden rounded-lg border">
+            <Table>
+                <TableHeader Class="sticky top-0 z-10 bg-muted">
+                    <TableRow>
+                        <TableHead Class="w-8"></TableHead>
+                        <TableHead Class="w-8">
+                            <div class="flex items-center justify-center">
+                                <Checkbox Checked="@AllPageSelected" Indeterminate="@(SomePageSelected && !AllPageSelected)"
+                                          CheckedChanged="TogglePageSelection" aria-label="Select all" />
+                            </div>
+                        </TableHead>
+                        <TableHead Class="cursor-pointer select-none" aria-sort="@(AriaSortFor("header"))" @onclick="SortByHeader">Header</TableHead>
+                        @if (IsColumnVisible("type"))
+                        {
+                            <TableHead Class="cursor-pointer select-none" aria-sort="@(AriaSortFor("type"))" @onclick="SortByType">Section Type</TableHead>
+                        }
+                        @if (IsColumnVisible("status"))
+                        {
+                            <TableHead Class="cursor-pointer select-none" aria-sort="@(AriaSortFor("status"))" @onclick="SortByStatus">Status</TableHead>
+                        }
+                        @if (IsColumnVisible("target"))
+                        {
+                            <TableHead Class="cursor-pointer select-none" aria-sort="@(AriaSortFor("target"))" @onclick="SortByTarget">
+                                <div class="w-full text-right">Target</div>
+                            </TableHead>
+                        }
+                        @if (IsColumnVisible("limit"))
+                        {
+                            <TableHead Class="cursor-pointer select-none" aria-sort="@(AriaSortFor("limit"))" @onclick="SortByLimit">
+                                <div class="w-full text-right">Limit</div>
+                            </TableHead>
+                        }
+                        @if (IsColumnVisible("reviewer"))
+                        {
+                            <TableHead Class="cursor-pointer select-none" aria-sort="@(AriaSortFor("reviewer"))" @onclick="SortByReviewer">Reviewer</TableHead>
+                        }
+                        <TableHead></TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody Class="**:data-[slot=table-cell]:first:w-8">
+                    @if (PageItems.Count == 0)
+                    {
+                        <TableRow>
+                            <TableCell colspan="@ColumnCount" Class="h-24 text-center">No results.</TableCell>
+                        </TableRow>
+                    }
+                    @foreach (var row in PageItems)
+                    {
+                        <tr @key="row.Id" class="cn-table-row relative z-0 data-[dragging=true]:z-10 data-[dragging=true]:opacity-80"
+                            data-state="@(IsSelected(row) ? "selected" : null)"
+                            data-dragging="@(_dragId == row.Id ? "true" : null)"
+                            @ondragover:preventDefault @ondrop="() => DropOn(row.Id)">
+                            <TableCell>
+                                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs"
+                                        Class="size-7 text-muted-foreground hover:bg-transparent"
+                                        draggable="true" aria-label="Drag to reorder"
+                                        @ondragstart="() => StartDrag(row.Id)" @ondragend="EndDrag">
+                                    <LucideIcon Name="MoreHorizontal" Class="size-3 rotate-90 text-muted-foreground" />
+                                    <span class="sr-only">Drag to reorder</span>
+                                </Button>
+                            </TableCell>
+                            <TableCell>
+                                <div class="flex items-center justify-center">
+                                    <Checkbox Checked="@IsSelected(row)" CheckedChanged="@(checkedValue => SetSelected(row, checkedValue))"
+                                              aria-label="Select row" />
+                                </div>
+                            </TableCell>
+                            <TableCell>
+                                <Drawer Direction="DrawerDirection.Right">
+                                    <DrawerTrigger>
+                                        <Button Variant="ButtonVariant.Link" Class="w-fit px-0 text-left text-foreground">
+                                            @row.Header
+                                        </Button>
+                                    </DrawerTrigger>
+                                    <DrawerContent>
+                                        <DrawerHeader Class="gap-1">
+                                            <DrawerTitle>@row.Header</DrawerTitle>
+                                            <DrawerDescription>
+                                                Showing total visitors for the last 6 months
+                                            </DrawerDescription>
+                                        </DrawerHeader>
+                                        <div class="flex flex-col gap-4 overflow-y-auto px-4 text-sm">
+                                            <ChartContainer Config="_drawerChartConfig">
+                                                <Chart Data="_months" Series="_drawerSeries" ShowXAxis="false"
+                                                       ShowYAxis="false" AriaLabel="Desktop and mobile visitors per month">
+                                                    <ChartTooltip Cursor="false" Indicator="ChartTooltipIndicator.Dot" />
+                                                </Chart>
+                                            </ChartContainer>
+                                            <Separator />
+                                            <div class="grid gap-2">
+                                                <div class="flex gap-2 leading-none font-medium">
+                                                    Trending up by 5.2% this month
+                                                    <LucideIcon Name="TrendingUp" Class="size-4" />
+                                                </div>
+                                                <div class="text-muted-foreground">
+                                                    Showing total visitors for the last 6 months. This is just
+                                                    some random text to test the layout. It spans multiple lines
+                                                    and should wrap around.
+                                                </div>
+                                            </div>
+                                            <Separator />
+                                            <form class="flex flex-col gap-4" @onsubmit:preventDefault @onsubmit="Noop">
+                                                <div class="flex flex-col gap-3">
+                                                    <Label For="header">Header</Label>
+                                                    <Input id="header" Value="@row.Header"
+                                                           ValueChanged="@(value => row.Header = value ?? string.Empty)" />
+                                                </div>
+                                                <div class="grid grid-cols-2 gap-4">
+                                                    <div class="flex flex-col gap-3">
+                                                        <Label For="type">Type</Label>
+                                                        <Select DefaultValue="@row.Type">
+                                                            <SelectTrigger id="type" Class="w-full">
+                                                                <SelectValue Placeholder="Select a type" />
+                                                            </SelectTrigger>
+                                                            <SelectContent>
+                                                                <SelectGroup>
+                                                                    <SelectItem Value="Table of Contents">Table of Contents</SelectItem>
+                                                                    <SelectItem Value="Executive Summary">Executive Summary</SelectItem>
+                                                                    <SelectItem Value="Technical Approach">Technical Approach</SelectItem>
+                                                                    <SelectItem Value="Design">Design</SelectItem>
+                                                                    <SelectItem Value="Capabilities">Capabilities</SelectItem>
+                                                                    <SelectItem Value="Focus Documents">Focus Documents</SelectItem>
+                                                                    <SelectItem Value="Narrative">Narrative</SelectItem>
+                                                                    <SelectItem Value="Cover Page">Cover Page</SelectItem>
+                                                                </SelectGroup>
+                                                            </SelectContent>
+                                                        </Select>
+                                                    </div>
+                                                    <div class="flex flex-col gap-3">
+                                                        <Label For="status">Status</Label>
+                                                        <Select DefaultValue="@row.Status">
+                                                            <SelectTrigger id="status" Class="w-full">
+                                                                <SelectValue Placeholder="Select a status" />
+                                                            </SelectTrigger>
+                                                            <SelectContent>
+                                                                <SelectGroup>
+                                                                    <SelectItem Value="Done">Done</SelectItem>
+                                                                    <SelectItem Value="In Progress">In Progress</SelectItem>
+                                                                    <SelectItem Value="Not Started">Not Started</SelectItem>
+                                                                </SelectGroup>
+                                                            </SelectContent>
+                                                        </Select>
+                                                    </div>
+                                                </div>
+                                                <div class="grid grid-cols-2 gap-4">
+                                                    <div class="flex flex-col gap-3">
+                                                        <Label For="target">Target</Label>
+                                                        <Input id="target" Value="@row.Target"
+                                                               ValueChanged="@(value => row.Target = value ?? string.Empty)" />
+                                                    </div>
+                                                    <div class="flex flex-col gap-3">
+                                                        <Label For="limit">Limit</Label>
+                                                        <Input id="limit" Value="@row.Limit"
+                                                               ValueChanged="@(value => row.Limit = value ?? string.Empty)" />
+                                                    </div>
+                                                </div>
+                                                <div class="flex flex-col gap-3">
+                                                    <Label For="reviewer">Reviewer</Label>
+                                                    <Select DefaultValue="@row.Reviewer">
+                                                        <SelectTrigger id="reviewer" Class="w-full">
+                                                            <SelectValue Placeholder="Select a reviewer" />
+                                                        </SelectTrigger>
+                                                        <SelectContent>
+                                                            <SelectGroup>
+                                                                <SelectItem Value="Eddie Lake">Eddie Lake</SelectItem>
+                                                                <SelectItem Value="Jamik Tashpulatov">Jamik Tashpulatov</SelectItem>
+                                                                <SelectItem Value="Emily Whalen">Emily Whalen</SelectItem>
+                                                            </SelectGroup>
+                                                        </SelectContent>
+                                                    </Select>
+                                                </div>
+                                            </form>
+                                        </div>
+                                        <DrawerFooter>
+                                            <Button>Submit</Button>
+                                            <DrawerClose>
+                                                <Button Variant="ButtonVariant.Outline">Done</Button>
+                                            </DrawerClose>
+                                        </DrawerFooter>
+                                    </DrawerContent>
+                                </Drawer>
+                            </TableCell>
+                            @if (IsColumnVisible("type"))
+                            {
+                                <TableCell>
+                                    <div class="w-32">
+                                        <Badge Variant="BadgeVariant.Outline" Class="px-1.5 text-muted-foreground">
+                                            @row.Type
+                                        </Badge>
+                                    </div>
+                                </TableCell>
+                            }
+                            @if (IsColumnVisible("status"))
+                            {
+                                <TableCell>
+                                    <Badge Variant="BadgeVariant.Outline" Class="px-1.5 text-muted-foreground">
+                                        @if (row.Status == "Done")
+                                        {
+                                            <LucideIcon Name="CircleCheck" Class="fill-green-500 dark:fill-green-400" />
+                                        }
+                                        else
+                                        {
+                                            <LucideIcon Name="RotateCw" />
+                                        }
+                                        @row.Status
+                                    </Badge>
+                                </TableCell>
+                            }
+                            @if (IsColumnVisible("target"))
+                            {
+                                <TableCell>
+                                    <form @onsubmit:preventDefault @onsubmit="Noop">
+                                        <Label For="@($"{row.Id}-target")" Class="sr-only">Target</Label>
+                                        <Input Class="h-8 w-16 border-transparent bg-transparent text-right shadow-none hover:bg-input/30 focus-visible:border focus-visible:bg-background dark:bg-transparent dark:hover:bg-input/30 dark:focus-visible:bg-input/30"
+                                               Value="@row.Target" ValueChanged="@(value => row.Target = value ?? string.Empty)"
+                                               id="@($"{row.Id}-target")" />
+                                    </form>
+                                </TableCell>
+                            }
+                            @if (IsColumnVisible("limit"))
+                            {
+                                <TableCell>
+                                    <form @onsubmit:preventDefault @onsubmit="Noop">
+                                        <Label For="@($"{row.Id}-limit")" Class="sr-only">Limit</Label>
+                                        <Input Class="h-8 w-16 border-transparent bg-transparent text-right shadow-none hover:bg-input/30 focus-visible:border focus-visible:bg-background dark:bg-transparent dark:hover:bg-input/30 dark:focus-visible:bg-input/30"
+                                               Value="@row.Limit" ValueChanged="@(value => row.Limit = value ?? string.Empty)"
+                                               id="@($"{row.Id}-limit")" />
+                                    </form>
+                                </TableCell>
+                            }
+                            @if (IsColumnVisible("reviewer"))
+                            {
+                                <TableCell>
+                                    @if (row.Reviewer != "Assign reviewer")
+                                    {
+                                        @row.Reviewer
+                                    }
+                                    else
+                                    {
+                                        <Label For="@($"{row.Id}-reviewer")" Class="sr-only">Reviewer</Label>
+                                        <Select Value="@row.Reviewer" ValueChanged="@(value => row.Reviewer = value ?? "Assign reviewer")">
+                                            <SelectTrigger Class="w-38 **:data-[slot=select-value]:block **:data-[slot=select-value]:truncate"
+                                                           Size="SelectSize.Sm" id="@($"{row.Id}-reviewer")">
+                                                <SelectValue Placeholder="Assign reviewer" />
+                                            </SelectTrigger>
+                                            <SelectContent Align="end">
+                                                <SelectGroup>
+                                                    <SelectItem Value="Eddie Lake">Eddie Lake</SelectItem>
+                                                    <SelectItem Value="Jamik Tashpulatov">Jamik Tashpulatov</SelectItem>
+                                                </SelectGroup>
+                                            </SelectContent>
+                                        </Select>
+                                    }
+                                </TableCell>
+                            }
+                            <TableCell>
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger>
+                                        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Icon"
+                                                Class="flex size-8 text-muted-foreground data-[state=open]:bg-muted">
+                                            <LucideIcon Name="MoreHorizontal" Class="rotate-90" />
+                                            <span class="sr-only">Open menu</span>
+                                        </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent Align="end" Class="w-32">
+                                        <DropdownMenuItem>Edit</DropdownMenuItem>
+                                        <DropdownMenuItem OnClick="() => CopyRow(row)">Make a copy</DropdownMenuItem>
+                                        <DropdownMenuItem>Favorite</DropdownMenuItem>
+                                        <DropdownMenuSeparator />
+                                        <DropdownMenuItem Variant="DropdownMenuItemVariant.Destructive"
+                                                          OnClick="() => DeleteRow(row)">Delete</DropdownMenuItem>
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
+                            </TableCell>
+                        </tr>
+                    }
+                </TableBody>
+            </Table>
+        </div>
+        <div class="flex items-center justify-between px-4">
+            <div class="hidden flex-1 text-sm text-muted-foreground lg:flex">
+                @_selected.Count of @_items.Count row(s) selected.
+            </div>
+            <div class="flex w-full items-center gap-8 lg:w-fit">
+                <div class="hidden items-center gap-2 lg:flex">
+                    <Label For="rows-per-page" Class="text-sm font-medium">Rows per page</Label>
+                    <Select Value="@PageSizeValue" ValueChanged="OnPageSizeChanged">
+                        <SelectTrigger Size="SelectSize.Sm" Class="w-20" id="rows-per-page">
+                            <SelectValue Placeholder="@PageSizeValue" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectGroup>
+                                @foreach (var size in PageSizeOptions)
+                                {
+                                    <SelectItem Value="@size.ToString(CultureInfo.InvariantCulture)">@size</SelectItem>
+                                }
+                            </SelectGroup>
+                        </SelectContent>
+                    </Select>
+                </div>
+                <div class="flex w-fit items-center justify-center text-sm font-medium">
+                    Page @CurrentPage of @PageCount
+                </div>
+                <div class="ml-auto flex items-center gap-2 lg:ml-0">
+                    <Button Variant="ButtonVariant.Outline" Class="hidden h-8 w-8 p-0 lg:flex"
+                            Disabled="@(CurrentPage <= 1)" OnClick="GoToFirstPage">
+                        <span class="sr-only">Go to first page</span>
+                        <LucideIcon Name="ChevronRight" Class="size-4 rotate-180" />
+                        <LucideIcon Name="ChevronRight" Class="-ml-1 size-4 rotate-180" />
+                    </Button>
+                    <Button Variant="ButtonVariant.Outline" Class="size-8" Size="ButtonSize.Icon"
+                            Disabled="@(CurrentPage <= 1)" OnClick="GoToPreviousPage">
+                        <span class="sr-only">Go to previous page</span>
+                        <LucideIcon Name="ChevronRight" Class="size-4 rotate-180" />
+                    </Button>
+                    <Button Variant="ButtonVariant.Outline" Class="size-8" Size="ButtonSize.Icon"
+                            Disabled="@(CurrentPage >= PageCount)" OnClick="GoToNextPage">
+                        <span class="sr-only">Go to next page</span>
+                        <LucideIcon Name="ChevronRight" Class="size-4" />
+                    </Button>
+                    <Button Variant="ButtonVariant.Outline" Class="hidden size-8 lg:flex" Size="ButtonSize.Icon"
+                            Disabled="@(CurrentPage >= PageCount)" OnClick="GoToLastPage">
+                        <span class="sr-only">Go to last page</span>
+                        <LucideIcon Name="ChevronRight" Class="size-4" />
+                        <LucideIcon Name="ChevronRight" Class="-ml-1 size-4" />
+                    </Button>
+                </div>
+            </div>
+        </div>
+    </TabsContent>
+    <TabsContent Value="past-performance" Style="@(_tab == "past-performance" ? null : "display: none")" Class="flex flex-col px-4 lg:px-6">
+        <div class="aspect-video w-full flex-1 rounded-lg border border-dashed"></div>
+    </TabsContent>
+    <TabsContent Value="key-personnel" Style="@(_tab == "key-personnel" ? null : "display: none")" Class="flex flex-col px-4 lg:px-6">
+        <div class="aspect-video w-full flex-1 rounded-lg border border-dashed"></div>
+    </TabsContent>
+    <TabsContent Value="focus-documents" Style="@(_tab == "focus-documents" ? null : "display: none")" Class="flex flex-col px-4 lg:px-6">
+        <div class="aspect-video w-full flex-1 rounded-lg border border-dashed"></div>
+    </TabsContent>
+</Tabs>
+
+@code {
+    private static readonly string[] HideableColumns = ["type", "status", "target", "limit", "reviewer"];
+
+    private static readonly int[] PageSizeOptions = [10, 20, 30, 40, 50];
+
+    private static readonly (int Id, string Header, string Type, string Status, string Target, string Limit, string Reviewer)[] Seed =
+    [
+        (1, "Cover page", "Cover page", "In Process", "18", "5", "Eddie Lake"),
+        (2, "Table of contents", "Table of contents", "Done", "29", "24", "Eddie Lake"),
+        (3, "Executive summary", "Narrative", "Done", "10", "13", "Eddie Lake"),
+        (4, "Technical approach", "Narrative", "Done", "27", "23", "Jamik Tashpulatov"),
+        (5, "Design", "Narrative", "In Process", "2", "16", "Jamik Tashpulatov"),
+        (6, "Capabilities", "Narrative", "In Process", "20", "8", "Jamik Tashpulatov"),
+        (7, "Integration with existing systems", "Narrative", "In Process", "19", "21", "Jamik Tashpulatov"),
+        (8, "Innovation and Advantages", "Narrative", "Done", "25", "26", "Assign reviewer"),
+        (9, "Overview of EMR's Innovative Solutions", "Technical content", "Done", "7", "23", "Assign reviewer"),
+        (10, "Advanced Algorithms and Machine Learning", "Narrative", "Done", "30", "28", "Assign reviewer"),
+        (11, "Adaptive Communication Protocols", "Narrative", "Done", "9", "31", "Assign reviewer"),
+        (12, "Advantages Over Current Technologies", "Narrative", "Done", "12", "0", "Assign reviewer"),
+        (13, "Past Performance", "Narrative", "Done", "22", "33", "Assign reviewer"),
+        (14, "Customer Feedback and Satisfaction Levels", "Narrative", "Done", "15", "34", "Assign reviewer"),
+        (15, "Implementation Challenges and Solutions", "Narrative", "Done", "3", "35", "Assign reviewer"),
+        (16, "Security Measures and Data Protection Policies", "Narrative", "In Process", "6", "36", "Assign reviewer"),
+        (17, "Scalability and Future Proofing", "Narrative", "Done", "4", "37", "Assign reviewer"),
+        (18, "Cost-Benefit Analysis", "Plain language", "Done", "14", "38", "Assign reviewer"),
+        (19, "User Training and Onboarding Experience", "Narrative", "Done", "17", "39", "Assign reviewer"),
+        (20, "Future Development Roadmap", "Narrative", "Done", "11", "40", "Assign reviewer"),
+        (21, "System Architecture Overview", "Technical content", "In Process", "24", "18", "Maya Johnson"),
+        (22, "Risk Management Plan", "Narrative", "Done", "15", "22", "Carlos Rodriguez"),
+        (23, "Compliance Documentation", "Legal", "In Process", "31", "27", "Sarah Chen"),
+        (24, "API Documentation", "Technical content", "Done", "8", "12", "Raj Patel"),
+        (25, "User Interface Mockups", "Visual", "In Process", "19", "25", "Leila Ahmadi"),
+        (26, "Database Schema", "Technical content", "Done", "22", "20", "Thomas Wilson"),
+        (27, "Testing Methodology", "Technical content", "In Process", "17", "14", "Assign reviewer"),
+        (28, "Deployment Strategy", "Narrative", "Done", "26", "30", "Eddie Lake"),
+        (29, "Budget Breakdown", "Financial", "In Process", "13", "16", "Jamik Tashpulatov"),
+        (30, "Market Analysis", "Research", "Done", "29", "32", "Sophia Martinez"),
+        (31, "Competitor Comparison", "Research", "In Process", "21", "19", "Assign reviewer"),
+        (32, "Maintenance Plan", "Technical content", "Done", "16", "23", "Alex Thompson"),
+        (33, "User Personas", "Research", "In Process", "27", "24", "Nina Patel"),
+        (34, "Accessibility Compliance", "Legal", "Done", "18", "21", "Assign reviewer"),
+        (35, "Performance Metrics", "Technical content", "In Process", "23", "26", "David Kim"),
+        (36, "Disaster Recovery Plan", "Technical content", "Done", "14", "17", "Jamik Tashpulatov"),
+        (37, "Third-party Integrations", "Technical content", "In Process", "25", "28", "Eddie Lake"),
+        (38, "User Feedback Summary", "Research", "Done", "20", "15", "Assign reviewer"),
+        (39, "Localization Strategy", "Narrative", "In Process", "12", "19", "Maria Garcia"),
+        (40, "Mobile Compatibility", "Technical content", "Done", "28", "31", "James Wilson"),
+        (41, "Data Migration Plan", "Technical content", "In Process", "19", "22", "Assign reviewer"),
+        (42, "Quality Assurance Protocols", "Technical content", "Done", "30", "33", "Priya Singh"),
+        (43, "Stakeholder Analysis", "Research", "In Process", "11", "14", "Eddie Lake"),
+        (44, "Environmental Impact Assessment", "Research", "Done", "24", "27", "Assign reviewer"),
+        (45, "Intellectual Property Rights", "Legal", "In Process", "17", "20", "Sarah Johnson"),
+        (46, "Customer Support Framework", "Narrative", "Done", "22", "25", "Jamik Tashpulatov"),
+        (47, "Version Control Strategy", "Technical content", "In Process", "15", "18", "Assign reviewer"),
+        (48, "Continuous Integration Pipeline", "Technical content", "Done", "26", "29", "Michael Chen"),
+        (49, "Regulatory Compliance", "Legal", "In Process", "13", "16", "Assign reviewer"),
+        (50, "User Authentication System", "Technical content", "Done", "28", "31", "Eddie Lake"),
+        (51, "Data Analytics Framework", "Technical content", "In Process", "21", "24", "Jamik Tashpulatov"),
+        (52, "Cloud Infrastructure", "Technical content", "Done", "16", "19", "Assign reviewer"),
+        (53, "Network Security Measures", "Technical content", "In Process", "29", "32", "Lisa Wong"),
+        (54, "Project Timeline", "Planning", "Done", "14", "17", "Eddie Lake"),
+        (55, "Resource Allocation", "Planning", "In Process", "27", "30", "Assign reviewer"),
+        (56, "Team Structure and Roles", "Planning", "Done", "20", "23", "Jamik Tashpulatov"),
+        (57, "Communication Protocols", "Planning", "In Process", "15", "18", "Assign reviewer"),
+        (58, "Success Metrics", "Planning", "Done", "30", "33", "Eddie Lake"),
+        (59, "Internationalization Support", "Technical content", "In Process", "23", "26", "Jamik Tashpulatov"),
+        (60, "Backup and Recovery Procedures", "Technical content", "Done", "18", "21", "Assign reviewer"),
+        (61, "Monitoring and Alerting System", "Technical content", "In Process", "25", "28", "Daniel Park"),
+        (62, "Code Review Guidelines", "Technical content", "Done", "12", "15", "Eddie Lake"),
+        (63, "Documentation Standards", "Technical content", "In Process", "27", "30", "Jamik Tashpulatov"),
+        (64, "Release Management Process", "Planning", "Done", "22", "25", "Assign reviewer"),
+        (65, "Feature Prioritization Matrix", "Planning", "In Process", "19", "22", "Emma Davis"),
+        (66, "Technical Debt Assessment", "Technical content", "Done", "24", "27", "Eddie Lake"),
+        (67, "Capacity Planning", "Planning", "In Process", "21", "24", "Jamik Tashpulatov"),
+        (68, "Service Level Agreements", "Legal", "Done", "26", "29", "Assign reviewer"),
+    ];
+
+    private readonly List<DocumentRow> _items = [];
+    private readonly HashSet<int> _selected = [];
+    private readonly HashSet<string> _hiddenColumns = [];
+    private readonly ChartConfig _drawerChartConfig = new()
+    {
+        ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--primary)" },
+        ["mobile"] = new ChartConfigItem { Label = "Mobile", Color = "var(--primary)" },
+    };
+
+    private readonly ChartSeries[] _drawerSeries =
+    [
+        new() { DataKey = "mobile", Type = ChartSeriesType.Area, StackId = "a", Color = "var(--primary)" },
+        new() { DataKey = "desktop", Type = ChartSeriesType.Area, StackId = "a", Color = "var(--primary)" },
+    ];
+
+    private readonly List<ChartDatum> _months =
+    [
+        new("January", ("desktop", 186), ("mobile", 80)),
+        new("February", ("desktop", 305), ("mobile", 200)),
+        new("March", ("desktop", 237), ("mobile", 120)),
+        new("April", ("desktop", 73), ("mobile", 190)),
+        new("May", ("desktop", 209), ("mobile", 130)),
+        new("June", ("desktop", 214), ("mobile", 140)),
+    ];
+
+    private string _tab = "outline";
+    private string? _sortColumn;
+    private bool _sortAscending = true;
+    private int _page = 1;
+    private int _pageSize = 10;
+    private int? _dragId;
+
+    /// <inheritdoc />
+    protected override void OnInitialized()
+    {
+        foreach (var (id, header, type, status, target, limit, reviewer) in Seed)
+        {
+            _items.Add(new DocumentRow
+            {
+                Id = id,
+                Header = header,
+                Type = type,
+                Status = status,
+                Target = target,
+                Limit = limit,
+                Reviewer = reviewer,
+            });
+        }
+    }
+
+    private int PageCount => Math.Max(1, (int)Math.Ceiling(_items.Count / (double)_pageSize));
+
+    private int CurrentPage => Math.Clamp(_page, 1, PageCount);
+
+    private int ColumnCount => 3 + HideableColumns.Count(IsColumnVisible) + 1;
+
+    private string PageSizeValue => _pageSize.ToString(CultureInfo.InvariantCulture);
+
+    private IReadOnlyList<DocumentRow> SortedItems
+    {
+        get
+        {
+            IEnumerable<DocumentRow> rows = _items;
+            if (_sortColumn is { } column)
+            {
+                Func<DocumentRow, string> key = column switch
+                {
+                    "type" => row => row.Type,
+                    "status" => row => row.Status,
+                    "target" => row => row.Target,
+                    "limit" => row => row.Limit,
+                    "reviewer" => row => row.Reviewer,
+                    _ => row => row.Header,
+                };
+
+                rows = _sortAscending
+                    ? rows.OrderBy(key, StringComparer.OrdinalIgnoreCase)
+                    : rows.OrderByDescending(key, StringComparer.OrdinalIgnoreCase);
+            }
+
+            return rows.ToList();
+        }
+    }
+
+    private IReadOnlyList<DocumentRow> PageItems =>
+        SortedItems.Skip((CurrentPage - 1) * _pageSize).Take(_pageSize).ToList();
+
+    private bool AllPageSelected => PageItems.Count > 0 && PageItems.All(IsSelected);
+
+    private bool SomePageSelected => PageItems.Any(IsSelected);
+
+    private void OnTabChanged(string? value)
+    {
+        if (!string.IsNullOrEmpty(value))
+        {
+            _tab = value;
+        }
+    }
+
+    private void OnPageSizeChanged(string? value)
+    {
+        if (int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var size) && size > 0)
+        {
+            _pageSize = size;
+            _page = 1;
+        }
+    }
+
+    private void ToggleSort(string column)
+    {
+        if (string.Equals(_sortColumn, column, StringComparison.Ordinal))
+        {
+            _sortAscending = !_sortAscending;
+        }
+        else
+        {
+            _sortColumn = column;
+            _sortAscending = true;
+        }
+
+        _page = 1;
+    }
+
+    private void SortByHeader() => ToggleSort("header");
+
+    private void SortByType() => ToggleSort("type");
+
+    private void SortByStatus() => ToggleSort("status");
+
+    private void SortByTarget() => ToggleSort("target");
+
+    private void SortByLimit() => ToggleSort("limit");
+
+    private void SortByReviewer() => ToggleSort("reviewer");
+
+    private string? AriaSortFor(string column) =>
+        string.Equals(_sortColumn, column, StringComparison.Ordinal)
+            ? _sortAscending ? "ascending" : "descending"
+            : null;
+
+    private bool IsColumnVisible(string column) => !_hiddenColumns.Contains(column);
+
+    private void SetColumnVisible(string column, bool visible)
+    {
+        if (visible)
+        {
+            _hiddenColumns.Remove(column);
+        }
+        else
+        {
+            _hiddenColumns.Add(column);
+        }
+    }
+
+    private bool IsSelected(DocumentRow row) => _selected.Contains(row.Id);
+
+    private void SetSelected(DocumentRow row, bool selected)
+    {
+        if (selected)
+        {
+            _selected.Add(row.Id);
+        }
+        else
+        {
+            _selected.Remove(row.Id);
+        }
+    }
+
+    private void TogglePageSelection(bool selected)
+    {
+        foreach (var row in PageItems)
+        {
+            SetSelected(row, selected);
+        }
+    }
+
+    private void GoToFirstPage() => _page = 1;
+
+    private void GoToPreviousPage() => _page = Math.Max(1, CurrentPage - 1);
+
+    private void GoToNextPage() => _page = Math.Min(PageCount, CurrentPage + 1);
+
+    private void GoToLastPage() => _page = PageCount;
+
+    private void StartDrag(int id) => _dragId = id;
+
+    private void EndDrag() => _dragId = null;
+
+    private void DropOn(int targetId)
+    {
+        if (_dragId is not int draggedId || draggedId == targetId)
+        {
+            _dragId = null;
+            return;
+        }
+
+        var dragged = _items.FindIndex(row => row.Id == draggedId);
+        var target = _items.FindIndex(row => row.Id == targetId);
+        _dragId = null;
+        if (dragged < 0 || target < 0)
+        {
+            return;
+        }
+
+        var row = _items[dragged];
+        _items.RemoveAt(dragged);
+        _items.Insert(target, row);
+    }
+
+    private void AddSection()
+    {
+        var id = _items.Count == 0 ? 1 : _items.Max(row => row.Id) + 1;
+        _items.Insert(0, new DocumentRow
+        {
+            Id = id,
+            Header = "Section",
+            Type = "Narrative",
+            Status = "In Process",
+            Target = "0",
+            Limit = "0",
+            Reviewer = "Assign reviewer",
+        });
+        _page = 1;
+    }
+
+    private void CopyRow(DocumentRow source)
+    {
+        var id = _items.Count == 0 ? 1 : _items.Max(row => row.Id) + 1;
+        var copy = source.Clone(id);
+        var index = _items.IndexOf(source);
+        _items.Insert(index < 0 ? 0 : index + 1, copy);
+    }
+
+    private void DeleteRow(DocumentRow row)
+    {
+        _items.Remove(row);
+        _selected.Remove(row.Id);
+        _page = Math.Clamp(_page, 1, PageCount);
+    }
+
+    private void Noop()
+    {
+    }
+
+    private sealed class DocumentRow
+    {
+        public required int Id { get; init; }
+
+        public required string Header { get; set; }
+
+        public required string Type { get; set; }
+
+        public required string Status { get; set; }
+
+        public required string Target { get; set; }
+
+        public required string Limit { get; set; }
+
+        public required string Reviewer { get; set; }
+
+        public DocumentRow Clone(int id) => new()
+        {
+            Id = id,
+            Header = Header,
+            Type = Type,
+            Status = Status,
+            Target = Target,
+            Limit = Limit,
+            Reviewer = Reviewer,
+        };
+    }
+}
