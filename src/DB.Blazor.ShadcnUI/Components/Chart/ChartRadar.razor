@@ -6,33 +6,83 @@
 <div data-slot="chart-radar" class="@RootClasses" style="@Style" @attributes="AdditionalAttributes">
     <div class="relative mx-auto aspect-square max-h-full min-h-0 max-w-full flex-1 self-center">
         <svg data-slot="chart-radar-svg" role="img" aria-label="@AriaLabel" viewBox="0 0 200 200"
-             class="h-full w-full">
+             class="h-full w-full overflow-visible">
             @if (ShowGrid)
             {
-                foreach (var level in GridLevels)
+                @foreach (var radius in GridRingRadii)
                 {
-                    <polygon data-slot="chart-radar-grid" points="@GridPoints(level)"
-                             class="fill-none stroke-border/50" stroke-width="1" />
+                    @if (GridType == ChartRadarGridType.Circle)
+                    {
+                        <circle data-slot="chart-radar-grid" cx="@N(100)" cy="@N(100)" r="@N(radius)"
+                                fill="@(GridFill ?? "none")"
+                                fill-opacity="@(GridFill is null ? null : N(GridFillOpacity))"
+                                stroke="@GridStroke" stroke-width="@N(GridStrokeWidth)"
+                                class="@(GridStroke is null ? "stroke-border/50" : null)" />
+                    }
+                    else
+                    {
+                        <polygon data-slot="chart-radar-grid" points="@GridPoints(radius)"
+                                 fill="@(GridFill ?? "none")"
+                                 fill-opacity="@(GridFill is null ? null : N(GridFillOpacity))"
+                                 stroke="@GridStroke" stroke-width="@N(GridStrokeWidth)"
+                                 class="@(GridStroke is null ? "stroke-border/50" : null)" />
+                    }
                 }
 
-                foreach (var axis in AxisLines)
+                @if (ShowRadialLines)
                 {
-                    <line data-slot="chart-radar-axis" x1="@N(CenterX)" y1="@N(CenterY)"
-                          x2="@N(axis.X)" y2="@N(axis.Y)" class="stroke-border/50" stroke-width="1" />
+                    foreach (var axis in AxisLines)
+                    {
+                        <line data-slot="chart-radar-axis" x1="@N(100)" y1="@N(100)"
+                              x2="@N(axis.X)" y2="@N(axis.Y)" class="stroke-border/50" stroke-width="1" />
+                    }
                 }
+            }
+
+            @if (ShowRadiusAxis && RadiusAxisShowLine)
+            {
+                var end = ChartGeometry.Polar(100, 100, 78, RadiusAxisAngle);
+                <line data-slot="chart-radar-radius-axis" x1="@N(100)" y1="@N(100)"
+                      x2="@N(end.X)" y2="@N(end.Y)"
+                      stroke="@(RadiusAxisStroke ?? "var(--foreground)")" stroke-width="1" />
             }
 
             @foreach (var series in SeriesPolygons)
             {
-                <polygon data-slot="chart-radar-polygon" points="@series.Points" fill="@series.Color"
-                         fill-opacity="0.6" stroke="@series.Color" stroke-width="2" />
+                <polygon data-slot="chart-radar-polygon" points="@series.Points" fill="@series.Fill"
+                         fill-opacity="@N(series.FillOpacity)" stroke="@series.Stroke"
+                         stroke-width="@N(series.StrokeWidth)" />
+                @if (series.ShowDots)
+                {
+                    foreach (var dot in series.Dots)
+                    {
+                        <circle data-slot="chart-radar-dot" cx="@N(dot.X)" cy="@N(dot.Y)"
+                                r="@N(series.DotRadius)" fill="@series.Stroke"
+                                fill-opacity="@N(series.DotFillOpacity)" />
+                    }
+                }
+            }
+
+            @if (ShowRadiusAxis)
+            {
+                foreach (var tick in RadiusTicks)
+                {
+                    @RadiusTickMarkup(tick)
+                }
             }
 
             @if (ShowAxisLabels)
             {
                 foreach (var label in AxisLabels)
                 {
-                    @label.Markup
+                    @if (AxisLabelContent is { } content)
+                    {
+                        @content(label)
+                    }
+                    else
+                    {
+                        @DefaultAxisLabelMarkup(label)
+                    }
                 }
             }
 
@@ -49,13 +99,31 @@
 
         @if (ShowTooltip && ActivePayload is { } payload)
         {
+            var tooltip = Tooltip;
             <div data-slot="chart-tooltip" class="pointer-events-none absolute z-10" style="@TooltipStyle">
-                <ChartTooltipContent Active="true" Payload="@payload" Label="@payload.Label" />
+                @if (tooltip.Content is { } content)
+                {
+                    @content(payload)
+                }
+                else
+                {
+                    <ChartTooltipContent Active="true" Payload="@payload" Label="@payload.Label"
+                                         Indicator="@tooltip.Indicator" HideLabel="@tooltip.HideLabel"
+                                         HideIndicator="@tooltip.HideIndicator"
+                                         LabelFormatter="@tooltip.LabelFormatter"
+                                         NameKey="@tooltip.NameKey" LabelKey="@tooltip.LabelKey"
+                                         LabelClassName="@tooltip.LabelClassName" Color="@tooltip.Color"
+                                         Formatter="@tooltip.Formatter" />
+                }
             </div>
         }
     </div>
 
-    @if (ShowLegend)
+    <CascadingValue Value="this" IsFixed="true">
+        @ChildContent
+    </CascadingValue>
+
+    @if (ShowLegend && !HasLegendSlot)
     {
         <ChartLegend Payload="@LegendItems" VerticalAlign="@ChartLegendVerticalAlign.Bottom" />
     }

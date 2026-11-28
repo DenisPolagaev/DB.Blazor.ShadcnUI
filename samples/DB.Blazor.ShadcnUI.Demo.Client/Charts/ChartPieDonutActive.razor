@@ -1,31 +1,47 @@
 @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
 
-<Card>
-    <CardHeader>
-        <CardTitle>chart-pie-donut-active</CardTitle>
-        <CardDescription>Porting in progress.</CardDescription>
+@* Port of registry/new-york-v4/charts/chart-pie-donut-active.tsx. *@
+<Card Class="flex flex-col">
+    <CardHeader Class="items-center pb-0">
+        <CardTitle>Pie Chart - Donut Active</CardTitle>
+        <CardDescription>January - June 2024</CardDescription>
     </CardHeader>
-    <CardContent>
-        <ChartContainer Config="_config" Class="min-h-[200px]">
-            <Chart Data="_data" Series="_series" AriaLabel="chart-pie-donut-active" />
+    <CardContent Class="flex-1 pb-0">
+        <ChartContainer Config="_config" Class="mx-auto aspect-square max-h-[250px]">
+            <ChartPie Data="_data" InnerRadius="48" StrokeWidth="5" Stroke="transparent" ActiveIndex="0"
+                      ActiveOuterRadiusOffset="8" AriaLabel="A donut chart with an active sector">
+                <ChartTooltip Cursor="false" HideLabel="true" />
+            </ChartPie>
         </ChartContainer>
     </CardContent>
+    <CardFooter Class="flex-col gap-2 text-sm">
+        <div class="flex items-center gap-2 leading-none font-medium">
+            Trending up by 5.2% this month <LucideIcon Name="TrendingUp" Class="h-4 w-4" />
+        </div>
+        <div class="leading-none text-muted-foreground">
+            Showing total visitors for the last 6 months
+        </div>
+    </CardFooter>
 </Card>
 
 @code {
     private readonly ChartConfig _config = new()
     {
-        ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+        ["visitors"] = new ChartConfigItem { Label = "Visitors" },
+        ["chrome"] = new ChartConfigItem { Label = "Chrome", Color = "var(--chart-1)" },
+        ["safari"] = new ChartConfigItem { Label = "Safari", Color = "var(--chart-2)" },
+        ["firefox"] = new ChartConfigItem { Label = "Firefox", Color = "var(--chart-3)" },
+        ["edge"] = new ChartConfigItem { Label = "Edge", Color = "var(--chart-4)" },
+        ["other"] = new ChartConfigItem { Label = "Other", Color = "var(--chart-5)" },
     };
 
-    private readonly IReadOnlyList<ChartDatum> _data =
+    private readonly IReadOnlyList<ChartPieDatum> _data =
     [
-        new("January", ("desktop", 186)),
-        new("February", ("desktop", 305)),
-    ];
-
-    private readonly IReadOnlyList<ChartSeries> _series =
-    [
-        new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+        new("Chrome", 275, "chrome"),
+        new("Safari", 200, "safari"),
+        new("Firefox", 187, "firefox"),
+        new("Edge", 173, "edge"),
+        new("Other", 90, "other"),
     ];
 }
+

@@ -153,6 +153,33 @@ public sealed class ChartSeries
 
     /// <summary>The bar corner radius in SVG units, <c>4</c> by default (Recharts' <c>radius</c>).</summary>
     public double Radius { get; init; } = 4;
+
+    /// <summary>
+    /// The opacity of the polygon fill of a radar series (Recharts' <c>fillOpacity</c>), <c>0.6</c>
+    /// by default; <c>0</c> renders a lines-only radar.
+    /// </summary>
+    public double FillOpacity { get; init; } = 0.6;
+
+    /// <summary>
+    /// The stroke width of a radar polygon in SVG units (Recharts' <c>strokeWidth</c>), <c>2</c>
+    /// by default.
+    /// </summary>
+    public double StrokeWidth { get; init; } = 2;
+
+    /// <summary>An explicit polygon outline color for a radar series (Recharts' <c>stroke</c>).</summary>
+    public string? Stroke { get; init; }
+
+    /// <summary>An explicit polygon fill color for a radar series (Recharts' <c>fill</c>).</summary>
+    public string? Fill { get; init; }
+
+    /// <summary>Draws a dot on every radar vertex (Recharts' <c>dot</c>), <see langword="false"/> by default.</summary>
+    public bool ShowDots { get; init; }
+
+    /// <summary>The radius of a radar vertex dot in SVG units (Recharts' <c>dot.r</c>), <c>4</c> by default.</summary>
+    public double DotRadius { get; init; } = 4;
+
+    /// <summary>The fill opacity of a radar vertex dot, <c>1</c> by default.</summary>
+    public double DotFillOpacity { get; init; } = 1;
 }
 
 /// <summary>One slice of a <see cref="ChartPie"/>.</summary>
@@ -178,6 +205,168 @@ public sealed class ChartPieDatum
     /// <summary>The <see cref="ChartConfig"/> key used for the label, color and icon.</summary>
     public string Key { get; }
 }
+
+/// <summary>
+/// One concentric ring of a <see cref="ChartPie"/>: the port's model of a Recharts <c>Pie</c>
+/// child of a <c>PieChart</c>, which is how the upstream "stacked" examples draw two pies with
+/// different radii in the same chart.
+/// </summary>
+public sealed class ChartPieSeries
+{
+    /// <summary>Creates a ring.</summary>
+    /// <param name="data">The slices of the ring, in drawing order.</param>
+    /// <param name="innerRadius">The hole radius of the ring; <c>0</c> renders a full pie.</param>
+    /// <param name="outerRadius">The outer radius of the ring.</param>
+    /// <param name="key">
+    /// An optional series/config key: its config label becomes the tooltip header (Recharts'
+    /// <c>Pie</c> <c>dataKey</c>, for example <c>desktop</c>).
+    /// </param>
+    /// <param name="paddingAngle">The gap between the sectors of the ring, in degrees.</param>
+    public ChartPieSeries(
+        IReadOnlyList<ChartPieDatum> data,
+        double innerRadius = 0,
+        double outerRadius = 80,
+        string? key = null,
+        double? paddingAngle = null)
+    {
+        Data = data;
+        InnerRadius = innerRadius;
+        OuterRadius = outerRadius;
+        Key = key;
+        PaddingAngle = paddingAngle;
+    }
+
+    /// <summary>The slices of the ring, in drawing order.</summary>
+    public IReadOnlyList<ChartPieDatum> Data { get; }
+
+    /// <summary>The hole radius of the ring; <c>0</c> renders a full pie.</summary>
+    public double InnerRadius { get; }
+
+    /// <summary>The outer radius of the ring.</summary>
+    public double OuterRadius { get; }
+
+    /// <summary>The optional series/config key of the ring, used as the tooltip header.</summary>
+    public string? Key { get; }
+
+    /// <summary>An overriding gap between the sectors of the ring, in degrees.</summary>
+    public double? PaddingAngle { get; }
+}
+
+/// <summary>Where a <see cref="ChartPie"/> draws the label of a slice.</summary>
+public enum ChartPieLabelPosition
+{
+    /// <summary>In the middle of the sector; the white-on-color labels of a label list.</summary>
+    Inside,
+
+    /// <summary>Outside the sector, with a short connector line by default.</summary>
+    Outside,
+}
+
+/// <summary>What the built-in <see cref="ChartPie"/> slice label prints.</summary>
+public enum ChartPieLabelMode
+{
+    /// <summary>No labels.</summary>
+    None,
+
+    /// <summary>The numeric value of the slice (Recharts' <c>label</c> default).</summary>
+    Value,
+
+    /// <summary>The resolved config label of the slice.</summary>
+    Name,
+
+    /// <summary>The share of the ring the slice covers, as a percentage.</summary>
+    Percent,
+}
+
+/// <summary>
+/// A slice as handed to a <see cref="ChartPie"/> <c>SliceLabelContent</c> fragment: enough to place
+/// SVG <c>text</c> (or any other SVG mark) on the slice.
+/// </summary>
+/// <param name="Index">The zero-based index of the slice in the chart, across rings.</param>
+/// <param name="Key">The config key of the slice.</param>
+/// <param name="Label">The resolved config label of the slice.</param>
+/// <param name="Value">The numeric value of the slice.</param>
+/// <param name="Percent">The share of its ring the slice covers, from <c>0</c> to <c>1</c>.</param>
+/// <param name="X">The label anchor X in the chart's coordinate system.</param>
+/// <param name="Y">The label anchor Y in the chart's coordinate system.</param>
+/// <param name="TextAnchor">The <c>text-anchor</c> that keeps the label on its side of the pie.</param>
+/// <param name="Size">The label font size in chart units, already resolved.</param>
+public sealed record ChartPieLabel(
+    int Index,
+    string Key,
+    string Label,
+    double Value,
+    double Percent,
+    double X,
+    double Y,
+    string TextAnchor,
+    double Size);
+
+/// <summary>One datum of a <see cref="ChartRadial"/> radial bar chart.</summary>
+/// <remarks>
+/// A datum with a single value becomes one concentric ring (Recharts draws one bar per data row);
+/// a datum with several values is one ring split between stacked series (Recharts' <c>stackId</c>).
+/// </remarks>
+public sealed class ChartRadialDatum
+{
+    /// <summary>Creates a single-value datum, one ring per datum.</summary>
+    /// <param name="label">The category label, shown by a label list and in the tooltip.</param>
+    /// <param name="value">The value of the ring; negative and non-finite values are ignored.</param>
+    /// <param name="key">The <see cref="ChartConfig"/> key; defaults to <paramref name="label"/>.</param>
+    public ChartRadialDatum(string label, double value, string? key = null)
+    {
+        Label = label;
+        Key = key ?? label;
+        Values = new Dictionary<string, double> { [Key] = value };
+    }
+
+    /// <summary>Creates a stacked datum: one ring split between the given series keys.</summary>
+    /// <param name="label">The category label, shown in the tooltip.</param>
+    /// <param name="values">The value of every stacked series of this ring.</param>
+    public ChartRadialDatum(string label, params (string Key, double Value)[] values)
+    {
+        Label = label;
+        Key = label;
+        Values = values.ToDictionary(pair => pair.Key, pair => pair.Value);
+    }
+
+    /// <summary>The category label shown by a label list and in the tooltip.</summary>
+    public string Label { get; }
+
+    /// <summary>The <see cref="ChartConfig"/> key used for the label and color of a single-value ring.</summary>
+    public string Key { get; }
+
+    /// <summary>The value of this ring per series data key.</summary>
+    public IReadOnlyDictionary<string, double> Values { get; }
+}
+
+/// <summary>The shape of the rings of a <see cref="ChartRadar"/> grid.</summary>
+public enum ChartRadarGridType
+{
+    /// <summary>One polygon per grid level (Recharts' default).</summary>
+    Polygon,
+
+    /// <summary>One circle per grid level (Recharts' <c>gridType="circle"</c>).</summary>
+    Circle,
+}
+
+/// <summary>
+/// An angle-axis label as handed to a <see cref="ChartRadar"/> <c>AxisLabelContent</c> fragment:
+/// enough to place SVG <c>text</c> (or any other SVG mark) on the radar.
+/// </summary>
+/// <param name="Index">The zero-based index of the axis, in data order.</param>
+/// <param name="Label">The category label of the axis.</param>
+/// <param name="Datum">The datum that produced the axis, so a custom tick can read its values.</param>
+/// <param name="X">The label anchor X in the chart's coordinate system.</param>
+/// <param name="Y">The label anchor Y in the chart's coordinate system.</param>
+/// <param name="TextAnchor">The <c>text-anchor</c> that keeps the label on its side of the radar.</param>
+public sealed record ChartRadarAxisLabel(
+    int Index,
+    string Label,
+    ChartDatum Datum,
+    double X,
+    double Y,
+    string TextAnchor);
 
 /// <summary>The indicator drawn in front of a <see cref="ChartTooltipContent"/> row.</summary>
 public enum ChartTooltipIndicator

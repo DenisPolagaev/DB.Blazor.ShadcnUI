@@ -1,31 +1,61 @@
 @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
 
+@* Port of registry/new-york-v4/charts/chart-radar-icons.tsx. *@
 <Card>
-    <CardHeader>
-        <CardTitle>chart-radar-icons</CardTitle>
-        <CardDescription>Porting in progress.</CardDescription>
+    <CardHeader Class="items-center pb-4">
+        <CardTitle>Radar Chart - Icons</CardTitle>
+        <CardDescription>
+            Showing total visitors for the last 6 months
+        </CardDescription>
     </CardHeader>
     <CardContent>
-        <ChartContainer Config="_config" Class="min-h-[200px]">
-            <Chart Data="_data" Series="_series" AriaLabel="chart-radar-icons" />
+        <ChartContainer Config="_config" Class="mx-auto aspect-square max-h-[250px]">
+            <ChartRadar Data="_data" Series="_series" AriaLabel="A radar chart with icons">
+                <ChartTooltip Cursor="false" Indicator="ChartTooltipIndicator.Line" />
+                <ChartLegend Class="mt-8" />
+            </ChartRadar>
         </ChartContainer>
     </CardContent>
+    <CardFooter Class="flex-col gap-2 pt-4 text-sm">
+        <div class="flex items-center gap-2 leading-none font-medium">
+            Trending up by 5.2% this month <LucideIcon Name="TrendingUp" Class="h-4 w-4" />
+        </div>
+        <div class="flex items-center gap-2 leading-none text-muted-foreground">
+            January - June 2024
+        </div>
+    </CardFooter>
 </Card>
 
 @code {
     private readonly ChartConfig _config = new()
     {
-        ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+        ["desktop"] = new ChartConfigItem
+        {
+            Label = "Desktop",
+            Color = "var(--chart-1)",
+            Icon = @<LucideIcon Name="ArrowDown" />,
+        },
+        ["mobile"] = new ChartConfigItem
+        {
+            Label = "Mobile",
+            Color = "var(--chart-2)",
+            Icon = @<LucideIcon Name="ArrowUp" />,
+        },
     };
 
     private readonly IReadOnlyList<ChartDatum> _data =
     [
-        new("January", ("desktop", 186)),
-        new("February", ("desktop", 305)),
+        new("January", ("desktop", 186), ("mobile", 80)),
+        new("February", ("desktop", 305), ("mobile", 200)),
+        new("March", ("desktop", 237), ("mobile", 120)),
+        new("April", ("desktop", 73), ("mobile", 190)),
+        new("May", ("desktop", 209), ("mobile", 130)),
+        new("June", ("desktop", 214), ("mobile", 140)),
     ];
 
     private readonly IReadOnlyList<ChartSeries> _series =
     [
-        new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+        new() { DataKey = "desktop" },
+        new() { DataKey = "mobile", FillOpacity = 1 },
     ];
 }
