@@ -1,13 +1,346 @@
 ﻿@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
 
-<AiElementPage Title="Chain of Thought" Description="Displays a summary that expands into the steps an agent took." Code="@Code">
+@* Port of content/docs/ai-elements/radix/chain-of-thought.mdx and examples/radix/chain-of-thought-demo.tsx.
+   The upstream transcript is simulated; the preview renders its completed state. *@
+
+<AiElementPage Title="Chain of Thought" Description="Displays a summary that expands into the steps an agent took."
+               Code="@Code" Usage="@Usage">
     <Preview>
         <div class="docs-preview-block">
-            <p class="docs-section-text">Porting in progress.</p>
+            <div class="flex min-h-72 w-full max-w-sm flex-col gap-4 py-6 text-sm">
+                <Message Align="MessageAlign.End">
+                    <MessageContent>
+                        <Bubble Align="BubbleAlign.End" Variant="BubbleVariant.Muted">
+                            <BubbleContent>Why is the checkout deploy so slow?</BubbleContent>
+                        </Bubble>
+                    </MessageContent>
+                </Message>
+                <Message>
+                    <MessageContent Class="gap-4">
+                        <Trace>
+                            <TraceCollapsible>
+                                <TraceCollapsibleTrigger>
+                                    <TraceLine>
+                                        <TraceIcon>@CircleCheckGlyph</TraceIcon>
+                                        <TraceTitle>Researched in 3 steps</TraceTitle>
+                                    </TraceLine>
+                                </TraceCollapsibleTrigger>
+                                <TraceCollapsibleContent>
+                                    <Trace>
+                                        <TraceCollapsible DefaultOpen="true">
+                                            <TraceCollapsibleTrigger>
+                                                <TraceLine>
+                                                    <TraceIcon>@CircleCheckGlyph</TraceIcon>
+                                                    <TraceTitle>Read the build log for dpl_8Kx2</TraceTitle>
+                                                </TraceLine>
+                                            </TraceCollapsibleTrigger>
+                                            <TraceCollapsibleContent>
+                                                <CodeBlock Size="CodeBlockSize.Sm">
+                                                    <CodeBlockContent Wrap="true" Class="max-h-64">@BuildLog</CodeBlockContent>
+                                                </CodeBlock>
+                                            </TraceCollapsibleContent>
+                                        </TraceCollapsible>
+                                        <TraceCollapsible>
+                                            <TraceCollapsibleTrigger>
+                                                <TraceLine>
+                                                    <TraceIcon>@CircleCheckGlyph</TraceIcon>
+                                                    <TraceTitle>Searched the web for next.js image cache key</TraceTitle>
+                                                </TraceLine>
+                                            </TraceCollapsibleTrigger>
+                                            <TraceCollapsibleContent>
+                                                <Trace>
+                                                    <a href="https://nextjs.org/docs/app/api-reference/components/image"
+                                                       target="_blank" rel="noreferrer">
+                                                        <TraceLine>
+                                                            <TraceIcon><LucideIcon Name="Globe" /></TraceIcon>
+                                                            <TraceTitle>
+                                                                Image component | nextjs.org
+                                                                <span class="sr-only"> (opens in a new tab)</span>
+                                                            </TraceTitle>
+                                                            <TraceIcon><LucideIcon Name="ArrowUpRight" /></TraceIcon>
+                                                        </TraceLine>
+                                                    </a>
+                                                    <a href="https://vercel.com/docs/deployments/troubleshoot-a-build"
+                                                       target="_blank" rel="noreferrer">
+                                                        <TraceLine>
+                                                            <TraceIcon><LucideIcon Name="Globe" /></TraceIcon>
+                                                            <TraceTitle>
+                                                                Build cache | vercel.com
+                                                                <span class="sr-only"> (opens in a new tab)</span>
+                                                            </TraceTitle>
+                                                            <TraceIcon><LucideIcon Name="ArrowUpRight" /></TraceIcon>
+                                                        </TraceLine>
+                                                    </a>
+                                                </Trace>
+                                            </TraceCollapsibleContent>
+                                        </TraceCollapsible>
+                                        <TraceCollapsible>
+                                            <TraceCollapsibleTrigger>
+                                                <TraceLine>
+                                                    <TraceIcon>@CircleCheckGlyph</TraceIcon>
+                                                    <TraceTitle>Searched the code for cacheKey</TraceTitle>
+                                                </TraceLine>
+                                            </TraceCollapsibleTrigger>
+                                            <TraceCollapsibleContent>
+                                                <div class="flex flex-wrap gap-1.5">
+                                                    <Badge Variant="BadgeVariant.Secondary" Class="font-mono">next.config.ts</Badge>
+                                                    <Badge Variant="BadgeVariant.Secondary" Class="font-mono">scripts/optimize-images.ts</Badge>
+                                                </div>
+                                            </TraceCollapsibleContent>
+                                        </TraceCollapsible>
+                                    </Trace>
+                                </TraceCollapsibleContent>
+                            </TraceCollapsible>
+                        </Trace>
+                        <p>
+                            Image optimization takes almost four minutes because its cache key includes the commit hash.
+                            Key it on the image directory instead.
+                        </p>
+                    </MessageContent>
+                </Message>
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="mt-auto self-start">Replay</Button>
+            </div>
         </div>
     </Preview>
+    <Lead>
+        <p>
+            Chain of Thought is a summary line that expands into the steps an agent took. The summary says what
+            happened, like "Researched in 3 steps". The steps sit inside it, each one a line of its own.
+        </p>
+        <p>
+            Chain of Thought is built with <code>Trace</code> with a <code>TraceCollapsible</code> for the summary.
+        </p>
+    </Lead>
+    <Sections>
+        <h2 class="docs-h2" id="steps">Steps</h2>
+        <p class="docs-section-text">
+            Each step is a <code>TraceLine</code>. Set its <code>status</code> and write the title in the matching tense.
+        </p>
+        <div class="docs-table-wrap">
+            <table class="docs-table">
+                <thead>
+                    <tr><th>Step</th><th><code>status</code></th><th>Title</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>Running</td><td><code>"running"</code></td><td>Searching for …</td></tr>
+                    <tr><td>Done, with detail</td><td>none</td><td>Searched for …</td></tr>
+                    <tr><td>Done, links out</td><td>none</td><td>Read the Image component docs</td></tr>
+                    <tr><td>Failed</td><td><code>"error"</code></td><td>Failed to search for …</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h2 class="docs-h2" id="search-results">Search Results</h2>
+        <p class="docs-section-text">
+            When a step runs a web search, show the results as a <code>Badge</code> for each hostname in the step's content.
+        </p>
+        <AiSnippet Language="razor" LineNumbers="true" Class="my-4" Code="@SearchResultsSnippet" />
+
+        <h2 class="docs-h2" id="ai-sdk">AI SDK</h2>
+        <p class="docs-section-text">
+            Render each tool part as a step. <code>running</code> is true while tool parts stream and before the reply starts.
+            Set the summary's status and title from the steps. In Blazor the open state is a <code>bool?</code> field: while it is
+            unset the summary follows <code>running</code>, and once the person opens or closes it their choice wins. The summary
+            opens while the steps run, as in <a href="/docs/components/trace#open-state">Trace</a>.
+        </p>
+        <AiSnippet Language="razor" LineNumbers="true" Class="my-4" Code="@AiSdkSnippet" />
+        <p class="docs-section-text">
+            <code>StepLine</code> renders one tool part as a <code>TraceLine</code>, as in
+            <a href="/docs/ai-elements/tool#states">Tool</a>.
+        </p>
+
+        <h2 class="docs-h2" id="api-reference">API Reference</h2>
+        <p class="docs-section-text">
+            See <a href="/docs/components/trace#api-reference">Trace</a>.
+        </p>
+    </Sections>
 </AiElementPage>
 
 @code {
-    private const string Code = "";
+    private const string BuildLog =
+        """
+        install    41s
+        compile    38s
+        images   3m 52s
+        """;
+
+    // LucideIcons in the demo does not carry this glyph yet; the docs snippets keep the lucide name.
+    private RenderFragment CircleCheckGlyph => @<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+        focusable="false"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></svg>;
+
+    private const string Usage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <Trace>
+            <TraceCollapsible DefaultOpen="true">
+                <TraceCollapsibleTrigger>
+                    <TraceLine>
+                        <TraceIcon>
+                            <LucideIcon Name="CircleCheck" />
+                        </TraceIcon>
+                        <TraceTitle>Researched in 3 steps</TraceTitle>
+                    </TraceLine>
+                </TraceCollapsibleTrigger>
+                <TraceCollapsibleContent>
+                    <Trace>
+                        <TraceLine>
+                            <TraceIcon>
+                                <LucideIcon Name="CircleCheck" />
+                            </TraceIcon>
+                            <TraceTitle>Read the build log for dpl_8Kx2</TraceTitle>
+                        </TraceLine>
+                        <TraceLine>
+                            <TraceIcon>
+                                <LucideIcon Name="CircleCheck" />
+                            </TraceIcon>
+                            <TraceTitle>Searched the web for next.js image cache key</TraceTitle>
+                        </TraceLine>
+                        <TraceLine>
+                            <TraceIcon>
+                                <LucideIcon Name="CircleCheck" />
+                            </TraceIcon>
+                            <TraceTitle>Searched the code for cacheKey</TraceTitle>
+                        </TraceLine>
+                    </Trace>
+                </TraceCollapsibleContent>
+            </TraceCollapsible>
+        </Trace>
+        """;
+
+    private const string Code =
+        """
+        <div class="flex min-h-72 w-full max-w-sm flex-col gap-4 py-6 text-sm">
+            <Message Align="MessageAlign.End">
+                <MessageContent>
+                    <Bubble Align="BubbleAlign.End" Variant="BubbleVariant.Muted">
+                        <BubbleContent>Why is the checkout deploy so slow?</BubbleContent>
+                    </Bubble>
+                </MessageContent>
+            </Message>
+            <Message>
+                <MessageContent Class="gap-4">
+                    <Trace>
+                        <TraceCollapsible>
+                            <TraceCollapsibleTrigger>
+                                <TraceLine>
+                                    <TraceIcon><LucideIcon Name="CircleCheck" /></TraceIcon>
+                                    <TraceTitle>Researched in 3 steps</TraceTitle>
+                                </TraceLine>
+                            </TraceCollapsibleTrigger>
+                            <TraceCollapsibleContent>
+                                <Trace>
+                                    <TraceCollapsible DefaultOpen="true">
+                                        <TraceCollapsibleTrigger>
+                                            <TraceLine>
+                                                <TraceIcon><LucideIcon Name="CircleCheck" /></TraceIcon>
+                                                <TraceTitle>Read the build log for dpl_8Kx2</TraceTitle>
+                                            </TraceLine>
+                                        </TraceCollapsibleTrigger>
+                                        <TraceCollapsibleContent>
+                                            <CodeBlock Size="CodeBlockSize.Sm">
+                                                <CodeBlockContent Wrap="true" Class="max-h-64">@BuildLog</CodeBlockContent>
+                                            </CodeBlock>
+                                        </TraceCollapsibleContent>
+                                    </TraceCollapsible>
+                                    <TraceCollapsible>
+                                        <TraceCollapsibleTrigger>
+                                            <TraceLine>
+                                                <TraceIcon><LucideIcon Name="CircleCheck" /></TraceIcon>
+                                                <TraceTitle>Searched the web for next.js image cache key</TraceTitle>
+                                            </TraceLine>
+                                        </TraceCollapsibleTrigger>
+                                        <TraceCollapsibleContent>
+                                            <Trace>
+                                                <a href="https://nextjs.org/docs/app/api-reference/components/image"
+                                                   target="_blank" rel="noreferrer">
+                                                    <TraceLine>
+                                                        <TraceIcon><LucideIcon Name="Globe" /></TraceIcon>
+                                                        <TraceTitle>
+                                                            Image component | nextjs.org
+                                                            <span class="sr-only"> (opens in a new tab)</span>
+                                                        </TraceTitle>
+                                                        <TraceIcon><LucideIcon Name="ArrowUpRight" /></TraceIcon>
+                                                    </TraceLine>
+                                                </a>
+                                                <a href="https://vercel.com/docs/deployments/troubleshoot-a-build"
+                                                   target="_blank" rel="noreferrer">
+                                                    <TraceLine>
+                                                        <TraceIcon><LucideIcon Name="Globe" /></TraceIcon>
+                                                        <TraceTitle>
+                                                            Build cache | vercel.com
+                                                            <span class="sr-only"> (opens in a new tab)</span>
+                                                        </TraceTitle>
+                                                        <TraceIcon><LucideIcon Name="ArrowUpRight" /></TraceIcon>
+                                                    </TraceLine>
+                                                </a>
+                                            </Trace>
+                                        </TraceCollapsibleContent>
+                                    </TraceCollapsible>
+                                    <TraceCollapsible>
+                                        <TraceCollapsibleTrigger>
+                                            <TraceLine>
+                                                <TraceIcon><LucideIcon Name="CircleCheck" /></TraceIcon>
+                                                <TraceTitle>Searched the code for cacheKey</TraceTitle>
+                                            </TraceLine>
+                                        </TraceCollapsibleTrigger>
+                                        <TraceCollapsibleContent>
+                                            <div class="flex flex-wrap gap-1.5">
+                                                <Badge Variant="BadgeVariant.Secondary" Class="font-mono">next.config.ts</Badge>
+                                                <Badge Variant="BadgeVariant.Secondary" Class="font-mono">scripts/optimize-images.ts</Badge>
+                                            </div>
+                                        </TraceCollapsibleContent>
+                                    </TraceCollapsible>
+                                </Trace>
+                            </TraceCollapsibleContent>
+                        </TraceCollapsible>
+                    </Trace>
+                    <p>
+                        Image optimization takes almost four minutes because its cache key includes the commit hash.
+                        Key it on the image directory instead.
+                    </p>
+                </MessageContent>
+            </Message>
+            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="mt-auto self-start">Replay</Button>
+        </div>
+        """;
+
+    private const string SearchResultsSnippet =
+        """
+        <TraceCollapsibleContent Class="flex flex-wrap gap-1.5">
+            @foreach (var result in results)
+            {
+                <Badge Variant="BadgeVariant.Secondary">@new Uri(result.Url).Host</Badge>
+            }
+        </TraceCollapsibleContent>
+        """;
+
+    private const string AiSdkSnippet =
+        """
+        @code {
+            private bool? open;
+
+            private bool running => streaming && !answering;
+            private int failed => steps.Count(part => part.State == "output-error");
+        }
+
+        <TraceCollapsible Open="@(open ?? running)" OpenChanged="value => open = value">
+            <TraceCollapsibleTrigger>
+                <TraceLine Status="@(running ? TraceStatus.Running : failed > 0 ? TraceStatus.Error : (TraceStatus?)null)">
+                    <TraceTitle>
+                        @(running ? "Researching" : $"Researched in {steps.Count} steps{(failed > 0 ? $", {failed} failed" : string.Empty)}")
+                    </TraceTitle>
+                </TraceLine>
+            </TraceCollapsibleTrigger>
+            <TraceCollapsibleContent>
+                <Trace>
+                    @foreach (var part in steps)
+                    {
+                        <StepLine @key="part.ToolCallId" Part="part" Streaming="streaming" />
+                    }
+                </Trace>
+            </TraceCollapsibleContent>
+        </TraceCollapsible>
+        """;
 }

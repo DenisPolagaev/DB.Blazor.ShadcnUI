@@ -1,13 +1,336 @@
 ﻿@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
 
-<AiElementPage Title="Queue" Description="Displays the agent''s todo list, split into what is left and what is done." Code="@Code">
+@* Port of content/docs/ai-elements/radix/queue.mdx and examples/radix/queue-demo.tsx plus
+   queue-descriptions.tsx. The upstream todo list streams in place; the preview renders its completed
+   state, where every todo has moved to "Completed". *@
+
+<AiElementPage Title="Queue" Description="Displays the agent's todo list, split into what is left and what is done."
+               Code="@Code" Usage="@Usage">
     <Preview>
         <div class="docs-preview-block">
-            <p class="docs-section-text">Porting in progress.</p>
+            <div class="flex min-h-72 w-full max-w-sm flex-col gap-4 py-6 text-sm">
+                <Message Align="MessageAlign.End">
+                    <MessageContent>
+                        <Bubble Align="BubbleAlign.End" Variant="BubbleVariant.Muted">
+                            <BubbleContent>Add dark mode to the settings page.</BubbleContent>
+                        </Bubble>
+                    </MessageContent>
+                </Message>
+                <Message>
+                    <MessageContent Class="gap-4">
+                        <Trace>
+                            <TraceCollapsible DefaultOpen="true">
+                                <TraceCollapsibleTrigger>
+                                    <TraceLine>
+                                        <TraceIcon>@ListChecksGlyph</TraceIcon>
+                                        <TraceTitle>4 completed</TraceTitle>
+                                    </TraceLine>
+                                </TraceCollapsibleTrigger>
+                                <TraceCollapsibleContent>
+                                    <Trace>
+                                        <TraceLine>
+                                            <TraceIcon>@CircleCheckGlyph</TraceIcon>
+                                            <TraceTitle>Add a dark variant to the theme tokens</TraceTitle>
+                                        </TraceLine>
+                                        <TraceLine>
+                                            <TraceIcon>@CircleCheckGlyph</TraceIcon>
+                                            <TraceTitle>Read the theme from a cookie</TraceTitle>
+                                        </TraceLine>
+                                        <TraceLine>
+                                            <TraceIcon>@CircleCheckGlyph</TraceIcon>
+                                            <TraceTitle>Add a toggle to the settings page</TraceTitle>
+                                        </TraceLine>
+                                        <TraceLine>
+                                            <TraceIcon>@CircleCheckGlyph</TraceIcon>
+                                            <TraceTitle>Check contrast on the charts</TraceTitle>
+                                        </TraceLine>
+                                    </Trace>
+                                </TraceCollapsibleContent>
+                            </TraceCollapsible>
+                        </Trace>
+                        <p>Dark mode is in. The toggle is under Settings, Appearance.</p>
+                    </MessageContent>
+                </Message>
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="mt-auto self-start">Replay</Button>
+            </div>
         </div>
     </Preview>
+    <Lead>
+        <p>
+            Queue is the agent's todo list. Todos sit in two sections, To do and Completed, and the icon on each todo
+            shows its status. The agent updates the list as it works, so a todo moves from one section to the other when
+            it is done.
+        </p>
+        <p>
+            Queue is built with <code>Trace</code> with a <code>TraceCollapsible</code> for each section.
+        </p>
+    </Lead>
+    <Sections>
+        <h2 class="docs-h2" id="descriptions">Descriptions</h2>
+        <p class="docs-section-text">
+            A todo with a description is a <code>TraceCollapsible</code> that opens to show it. A todo without one stays
+            a <code>TraceLine</code>.
+        </p>
+        <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+            <Trace Class="max-w-sm">
+                <TraceCollapsible DefaultOpen="true">
+                    <TraceCollapsibleTrigger>
+                        <TraceLine>
+                            <TraceIcon>@ListTodoGlyph</TraceIcon>
+                            <TraceTitle>3 to do</TraceTitle>
+                        </TraceLine>
+                    </TraceCollapsibleTrigger>
+                    <TraceCollapsibleContent>
+                        <Trace>
+                            @foreach (var todo in PendingTodos)
+                            {
+                                @TodoRow(todo)
+                            }
+                        </Trace>
+                    </TraceCollapsibleContent>
+                </TraceCollapsible>
+                <TraceCollapsible>
+                    <TraceCollapsibleTrigger>
+                        <TraceLine>
+                            <TraceIcon>@ListChecksGlyph</TraceIcon>
+                            <TraceTitle>2 completed</TraceTitle>
+                        </TraceLine>
+                    </TraceCollapsibleTrigger>
+                    <TraceCollapsibleContent>
+                        <Trace>
+                            @foreach (var todo in CompletedTodos)
+                            {
+                                @TodoRow(todo)
+                            }
+                        </Trace>
+                    </TraceCollapsibleContent>
+                </TraceCollapsible>
+            </Trace>
+        </div></div>
+        <AiSnippet Language="razor" LineNumbers="true" Class="my-4" Code="@DescriptionSnippet" />
+
+        <h2 class="docs-h2" id="ai-sdk">AI SDK</h2>
+        <p class="docs-section-text">
+            The agent writes its todos with a tool, <code>writeTodos</code> in this example. Each call sends the whole
+            list, so render the last call and skip one whose input is still streaming.
+        </p>
+        <AiSnippet Language="razor" LineNumbers="true" Class="my-4" Code="@TodosSnippet" />
+        <p class="docs-section-text">
+            Map each todo status to a section, an icon and a <code>TraceLine</code> status. Set <code>"running"</code> on
+            the todo in progress only while the chat streams, so its title stops shimmering when the agent stops.
+        </p>
+        <div class="docs-table-wrap">
+            <table class="docs-table">
+                <thead>
+                    <tr>
+                        <th>Todo status</th><th>Section</th><th>Icon</th><th><code>TraceLine</code> status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>pending</code></td><td>To do</td><td><code>CircleIcon</code></td><td>none</td>
+                    </tr>
+                    <tr>
+                        <td><code>in_progress</code></td><td>To do</td><td><code>CircleDotIcon</code></td>
+                        <td><code>"running"</code> while the chat streams</td>
+                    </tr>
+                    <tr>
+                        <td><code>completed</code></td><td>Completed</td><td><code>CircleCheckIcon</code></td><td>none</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h2 class="docs-h2" id="api-reference">API Reference</h2>
+        <p class="docs-section-text">
+            See <a href="/docs/components/trace#api-reference">Trace</a>.
+        </p>
+    </Sections>
 </AiElementPage>
 
 @code {
-    private const string Code = "";
+    private sealed record Todo(string Title, string? Description, bool Done);
+
+    private static readonly IReadOnlyList<Todo> Todos =
+    [
+        new("Write the migration guide", "Cover the renamed props and the new data attributes.", true),
+        new("Add a changeset", null, true),
+        new("Fix the focus ring on the select trigger", "It is clipped by overflow-hidden on the field.", false),
+        new("Update the registry snapshots", null, false),
+        new("Add tests for the combobox", "Typing, clearing and keyboard selection.", false),
+    ];
+
+    private static IEnumerable<Todo> PendingTodos => Todos.Where(todo => !todo.Done);
+
+    private static IEnumerable<Todo> CompletedTodos => Todos.Where(todo => todo.Done);
+
+    // LucideIcons in the demo does not carry these glyphs yet; the docs snippets keep the lucide names.
+    private RenderFragment CircleCheckGlyph => @<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+        focusable="false"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></svg>;
+
+    private RenderFragment ListTodoGlyph => @<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+        focusable="false"><rect x="3" y="5" width="6" height="6" rx="1" /><path d="m3 17 2 2 4-4" /><path d="M13 6h8" /><path d="M13 12h8" /><path d="M13 18h8" /></svg>;
+
+    private RenderFragment ListChecksGlyph => @<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+        focusable="false"><path d="m3 17 2 2 4-4" /><path d="m3 7 2 2 4-4" /><path d="M13 6h8" /><path d="M13 12h8" /><path d="M13 18h8" /></svg>;
+
+    private RenderFragment TodoRow(Todo todo)
+    {
+        RenderFragment line = @<TraceLine>
+            <TraceIcon>
+                @if (todo.Done)
+                {
+                    @CircleCheckGlyph
+                }
+                else
+                {
+                    <CircleIcon />
+                }
+            </TraceIcon>
+            <TraceTitle>@todo.Title</TraceTitle>
+        </TraceLine>;
+
+        if (todo.Description is null)
+        {
+            return line;
+        }
+
+        return @<TraceCollapsible>
+            <TraceCollapsibleTrigger>@line</TraceCollapsibleTrigger>
+            <TraceCollapsibleContent>@todo.Description</TraceCollapsibleContent>
+        </TraceCollapsible>;
+    }
+
+    private const string Usage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <Trace>
+            <TraceCollapsible DefaultOpen="true">
+                <TraceCollapsibleTrigger>
+                    <TraceLine>
+                        <TraceIcon>
+                            <LucideIcon Name="ListTodo" />
+                        </TraceIcon>
+                        <TraceTitle>2 to do</TraceTitle>
+                    </TraceLine>
+                </TraceCollapsibleTrigger>
+                <TraceCollapsibleContent>
+                    <Trace>
+                        <TraceLine>
+                            <TraceIcon>
+                                <LucideIcon Name="Circle" />
+                            </TraceIcon>
+                            <TraceTitle>Update the registry snapshots</TraceTitle>
+                        </TraceLine>
+                        <TraceLine>
+                            <TraceIcon>
+                                <LucideIcon Name="Circle" />
+                            </TraceIcon>
+                            <TraceTitle>Add tests for the combobox</TraceTitle>
+                        </TraceLine>
+                    </Trace>
+                </TraceCollapsibleContent>
+            </TraceCollapsible>
+            <TraceCollapsible>
+                <TraceCollapsibleTrigger>
+                    <TraceLine>
+                        <TraceIcon>
+                            <LucideIcon Name="ListChecks" />
+                        </TraceIcon>
+                        <TraceTitle>1 completed</TraceTitle>
+                    </TraceLine>
+                </TraceCollapsibleTrigger>
+                <TraceCollapsibleContent>
+                    <Trace>
+                        <TraceLine>
+                            <TraceIcon>
+                                <LucideIcon Name="CircleCheck" />
+                            </TraceIcon>
+                            <TraceTitle>Add a changeset</TraceTitle>
+                        </TraceLine>
+                    </Trace>
+                </TraceCollapsibleContent>
+            </TraceCollapsible>
+        </Trace>
+        """;
+
+    private const string Code =
+        """
+        <div class="flex min-h-72 w-full max-w-sm flex-col gap-4 py-6 text-sm">
+            <Message Align="MessageAlign.End">
+                <MessageContent>
+                    <Bubble Align="BubbleAlign.End" Variant="BubbleVariant.Muted">
+                        <BubbleContent>Add dark mode to the settings page.</BubbleContent>
+                    </Bubble>
+                </MessageContent>
+            </Message>
+            <Message>
+                <MessageContent Class="gap-4">
+                    <Trace>
+                        <TraceCollapsible DefaultOpen="true">
+                            <TraceCollapsibleTrigger>
+                                <TraceLine>
+                                    <TraceIcon><LucideIcon Name="ListChecks" /></TraceIcon>
+                                    <TraceTitle>4 completed</TraceTitle>
+                                </TraceLine>
+                            </TraceCollapsibleTrigger>
+                            <TraceCollapsibleContent>
+                                <Trace>
+                                    <TraceLine>
+                                        <TraceIcon><LucideIcon Name="CircleCheck" /></TraceIcon>
+                                        <TraceTitle>Add a dark variant to the theme tokens</TraceTitle>
+                                    </TraceLine>
+                                    <TraceLine>
+                                        <TraceIcon><LucideIcon Name="CircleCheck" /></TraceIcon>
+                                        <TraceTitle>Read the theme from a cookie</TraceTitle>
+                                    </TraceLine>
+                                    <TraceLine>
+                                        <TraceIcon><LucideIcon Name="CircleCheck" /></TraceIcon>
+                                        <TraceTitle>Add a toggle to the settings page</TraceTitle>
+                                    </TraceLine>
+                                    <TraceLine>
+                                        <TraceIcon><LucideIcon Name="CircleCheck" /></TraceIcon>
+                                        <TraceTitle>Check contrast on the charts</TraceTitle>
+                                    </TraceLine>
+                                </Trace>
+                            </TraceCollapsibleContent>
+                        </TraceCollapsible>
+                    </Trace>
+                    <p>Dark mode is in. The toggle is under Settings, Appearance.</p>
+                </MessageContent>
+            </Message>
+            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="mt-auto self-start">Replay</Button>
+        </div>
+        """;
+
+    private const string DescriptionSnippet =
+        """
+        <TraceCollapsible>
+            <TraceCollapsibleTrigger>
+                <TraceLine>
+                    <TraceIcon>
+                        <LucideIcon Name="Circle" />
+                    </TraceIcon>
+                    <TraceTitle>Fix the focus ring on the select trigger</TraceTitle>
+                </TraceLine>
+            </TraceCollapsibleTrigger>
+            <TraceCollapsibleContent>
+                It is clipped by overflow-hidden on the field.
+            </TraceCollapsibleContent>
+        </TraceCollapsible>
+        """;
+
+    private const string TodosSnippet =
+        """
+        @code {
+            private IReadOnlyList<Todo>? todos = message.Parts
+                .Where(part => part.Type == "tool-writeTodos")
+                .Where(part => part.State != "input-streaming")
+                .LastOrDefault()?.Input?.Todos;
+        }
+        """;
 }
