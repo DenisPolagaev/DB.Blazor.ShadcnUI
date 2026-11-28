@@ -3,15 +3,13 @@ import { firstPreviewBody, openDocs, watchErrors } from "./helpers";
 
 /**
  * The docs shell renders each example as an `<h3 class="docs-example-title">` followed by its
- * `.docs-preview` sibling (there is no `.docs-example` wrapper), so the helper pairs the title with
- * the next preview instead of relying on the old wrapper.
+ * `.docs-example` Preview/Code card; the helper pairs the title with the card.
  */
 function examplePreview(page: Page, title: string) {
   return page
     .locator(`h3.docs-example-title:text-is("${title}")`)
     .first()
-    .locator("xpath=following-sibling::div[contains(@class,'docs-preview')]")
-    .first();
+    .locator("xpath=following-sibling::div[contains(@class,'docs-example')][1]");
 }
 
 /**

@@ -1,0 +1,52 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@* A component example card: the upstream `<ComponentPreview>` — Preview/Code tabs over the live
+   example and the example's Razor source in a CodeBlock. *@
+
+<div class="docs-example">
+    <div class="docs-toolbar docs-example-toolbar">
+        <div class="docs-tabs" role="tablist">
+            <button type="button" role="tab" aria-selected="@(!_showCode)" class="@TabClass(!_showCode)"
+                    @onclick="() => _showCode = false">Preview</button>
+            <button type="button" role="tab" aria-selected="@_showCode" class="@TabClass(_showCode)"
+                    @onclick="() => _showCode = true">Code</button>
+        </div>
+    </div>
+
+    @if (_showCode)
+    {
+        <CodeBlock Class="docs-code-card">
+            <CodeBlockHeader>
+                <CodeBlockTitle>@Title</CodeBlockTitle>
+                <CodeBlockActions>
+                    <CodeBlockCopyButton Value="@Code" />
+                </CodeBlockActions>
+            </CodeBlockHeader>
+            <CodeBlockContent Code="@Code" Language="razor" />
+        </CodeBlock>
+    }
+    else
+    {
+        <div class="docs-preview"><div class="@BodyClass">@ChildContent</div></div>
+    }
+</div>
+
+@code {
+    /// <summary>The docs page file name (without extension), used to look the source up.</summary>
+    [Parameter, EditorRequired] public string Page { get; set; } = string.Empty;
+
+    /// <summary>The example title shown by the page.</summary>
+    [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
+
+    /// <summary>The body classes the original preview used (`docs-preview-body`, plus variants).</summary>
+    [Parameter] public string BodyClass { get; set; } = "docs-preview-body";
+
+    /// <summary>The live example.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private bool _showCode;
+
+    private string Code => ExampleCode.Get(Page, Title);
+
+    private static string TabClass(bool active) => active ? "docs-tab is-active" : "docs-tab";
+}

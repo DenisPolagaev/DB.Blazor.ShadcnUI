@@ -14,28 +14,28 @@
     </Preview>
     <Examples>
         <h3 class="docs-example-title">Plain</h3>
-        <div class="docs-preview"><div class="docs-preview-body">
+        <DocExample Page="CodeBlockDocs" Title="Plain" BodyClass="docs-preview-body">
             <CodeBlock>
                 <CodeBlockContent Code="@Build" />
             </CodeBlock>
-        </div></div>
+        </DocExample>
 
         <h3 class="docs-example-title">Wrap</h3>
-        <div class="docs-preview"><div class="docs-preview-body">
+        <DocExample Page="CodeBlockDocs" Title="Wrap" BodyClass="docs-preview-body">
             <CodeBlock>
                 <CodeBlockContent Code="@Error" Wrap />
             </CodeBlock>
-        </div></div>
+        </DocExample>
 
         <h3 class="docs-example-title">Line Numbers</h3>
-        <div class="docs-preview"><div class="docs-preview-body">
+        <DocExample Page="CodeBlockDocs" Title="Line Numbers" BodyClass="docs-preview-body">
             <CodeBlock>
                 <CodeBlockContent Code="@Source" Language="ts" LineNumbers />
             </CodeBlock>
-        </div></div>
+        </DocExample>
 
         <h3 class="docs-example-title">Header</h3>
-        <div class="docs-preview"><div class="docs-preview-body">
+        <DocExample Page="CodeBlockDocs" Title="Header" BodyClass="docs-preview-body">
             <CodeBlock>
                 <CodeBlockHeader>
                     <CodeBlockTitle><LucideIcon Name="Terminal" />Terminal</CodeBlockTitle>
@@ -43,10 +43,10 @@
                 </CodeBlockHeader>
                 <CodeBlockContent Code="@Install" />
             </CodeBlock>
-        </div></div>
+        </DocExample>
 
         <h3 class="docs-example-title">Destructive</h3>
-        <div class="docs-preview"><div class="docs-preview-body">
+        <DocExample Page="CodeBlockDocs" Title="Destructive" BodyClass="docs-preview-body">
             <CodeBlock Variant="CodeBlockVariant.Destructive">
                 <CodeBlockHeader>
                     <CodeBlockTitle>Error</CodeBlockTitle>
@@ -54,25 +54,25 @@
                 </CodeBlockHeader>
                 <CodeBlockContent Code="@Error" Wrap />
             </CodeBlock>
-        </div></div>
+        </DocExample>
 
         <h3 class="docs-example-title">Diff</h3>
-        <div class="docs-preview"><div class="docs-preview-body">
+        <DocExample Page="CodeBlockDocs" Title="Diff" BodyClass="docs-preview-body">
             <CodeBlock>
                 <CodeBlockHeader><CodeBlockTitle>components/greeting.tsx</CodeBlockTitle></CodeBlockHeader>
                 <CodeBlockContent Code="@Diff" Language="tsx" LineNumbers LineVariants="@DiffVariants" />
             </CodeBlock>
-        </div></div>
+        </DocExample>
 
         <h3 class="docs-example-title">Highlighted Lines</h3>
-        <div class="docs-preview"><div class="docs-preview-body">
+        <DocExample Page="CodeBlockDocs" Title="Highlighted Lines" BodyClass="docs-preview-body">
             <CodeBlock>
                 <CodeBlockContent Code="@Source" Language="ts" LineNumbers LineVariants="@HighlightVariants" />
             </CodeBlock>
-        </div></div>
+        </DocExample>
 
         <h3 class="docs-example-title">Height</h3>
-        <div class="docs-preview"><div class="docs-preview-body">
+        <DocExample Page="CodeBlockDocs" Title="Height" BodyClass="docs-preview-body">
             <CodeBlock>
                 <CodeBlockHeader>
                     <CodeBlockTitle>Logs</CodeBlockTitle>
@@ -80,7 +80,7 @@
                 </CodeBlockHeader>
                 <CodeBlockContent Code="@Log" Class="max-h-48 scroll-fade-y" />
             </CodeBlock>
-        </div></div>
+        </DocExample>
 
         <div class="docs-note" role="note">
             <p class="docs-note-title">Highlighting is opt-in</p>
@@ -98,7 +98,7 @@
         </div>
 
         <h3 class="docs-example-title">Syntax Highlighting</h3>
-        <div class="docs-preview"><div class="docs-preview-body">
+        <DocExample Page="CodeBlockDocs" Title="Syntax Highlighting" BodyClass="docs-preview-body">
             <CodeBlock>
                 <CodeBlockHeader>
                     <CodeBlockTitle><LucideIcon Name="FileCode" />app/api/chat/route.ts</CodeBlockTitle>
@@ -106,15 +106,15 @@
                 </CodeBlockHeader>
                 <CodeBlockContent Code="@Source" Language="ts" LineNumbers />
             </CodeBlock>
-        </div></div>
+        </DocExample>
 
         <h3 class="docs-example-title">Empty</h3>
-        <div class="docs-preview"><div class="docs-preview-body">
+        <DocExample Page="CodeBlockDocs" Title="Empty" BodyClass="docs-preview-body">
             <CodeBlock><CodeBlockContent Code="" /></CodeBlock>
-        </div></div>
+        </DocExample>
 
         <h3 class="docs-example-title">Small</h3>
-        <div class="docs-preview"><div class="docs-preview-body">
+        <DocExample Page="CodeBlockDocs" Title="Small" BodyClass="docs-preview-body">
             <CodeBlock Size="CodeBlockSize.Sm">
                 <CodeBlockHeader>
                     <CodeBlockTitle><LucideIcon Name="Terminal" />pnpm add ai @@ai-sdk/react zod</CodeBlockTitle>
@@ -122,17 +122,17 @@
                 </CodeBlockHeader>
                 <CodeBlockContent Code="@Install" Wrap />
             </CodeBlock>
-        </div></div>
+        </DocExample>
 
         <h3 class="docs-example-title">Small Destructive</h3>
-        <div class="docs-preview"><div class="docs-preview-body">
+        <DocExample Page="CodeBlockDocs" Title="Small Destructive" BodyClass="docs-preview-body">
             <CodeBlock Size="CodeBlockSize.Sm" Variant="CodeBlockVariant.Destructive">
                 <CodeBlockContent Code="@Error" Wrap />
             </CodeBlock>
-        </div></div>
+        </DocExample>
 
         <h3 class="docs-example-title">Trace</h3>
-        <div class="docs-preview"><div class="docs-preview-body">
+        <DocExample Page="CodeBlockDocs" Title="Trace" BodyClass="docs-preview-body">
             <Trace>
                 <TraceCollapsible DefaultOpen="true">
                     <TraceCollapsibleTrigger>
@@ -161,10 +161,10 @@
                     </TraceCollapsibleContent>
                 </TraceCollapsible>
             </Trace>
-        </div></div>
+        </DocExample>
 
         <h3 class="docs-example-title">Typeset</h3>
-        <div class="docs-preview"><div class="docs-preview-body">
+        <DocExample Page="CodeBlockDocs" Title="Typeset" BodyClass="docs-preview-body">
             <div class="typeset max-w-2xl">
                 <h3>Stream a response</h3>
                 <p>Create a route handler that calls <code>streamText</code> and returns the stream to the client. The <code>useChat</code> hook reads it on the other side.</p>
@@ -181,10 +181,10 @@
                 </CodeBlock>
                 <p>The model streams text parts as they arrive, so the answer renders while it is written.</p>
             </div>
-        </div></div>
+        </DocExample>
 
         <h3 class="docs-example-title">Actions</h3>
-        <div class="docs-preview"><div class="docs-preview-body">
+        <DocExample Page="CodeBlockDocs" Title="Actions" BodyClass="docs-preview-body">
             <CodeBlock>
                 <CodeBlockHeader>
                     <CodeBlockTitle>app/api/chat/route.ts</CodeBlockTitle>
@@ -199,10 +199,10 @@
                 </CodeBlockHeader>
                 <CodeBlockContent Code="@Source" Language="ts" Wrap="@_wrap" LineNumbers />
             </CodeBlock>
-        </div></div>
+        </DocExample>
 
         <h3 class="docs-example-title">Show More</h3>
-        <div class="docs-preview"><div class="docs-preview-body">
+        <DocExample Page="CodeBlockDocs" Title="Show More" BodyClass="docs-preview-body">
             <CodeBlock>
                 <CodeBlockHeader>
                     <CodeBlockTitle>components/chat.tsx</CodeBlockTitle>
@@ -219,10 +219,10 @@
                     </Button>
                 </CodeBlockFooter>
             </CodeBlock>
-        </div></div>
+        </DocExample>
 
         <h3 class="docs-example-title">Show More with Max Height</h3>
-        <div class="docs-preview"><div class="docs-preview-body">
+        <DocExample Page="CodeBlockDocs" Title="Show More with Max Height" BodyClass="docs-preview-body">
             <CodeBlock>
                 <CodeBlockHeader>
                     <CodeBlockTitle>components/chat.tsx</CodeBlockTitle>
@@ -240,35 +240,35 @@
                     </Button>
                 </CodeBlockFooter>
             </CodeBlock>
-        </div></div>
+        </DocExample>
 
         <h3 class="docs-example-title">Wrap and Line Numbers</h3>
-        <div class="docs-preview"><div class="docs-preview-body">
+        <DocExample Page="CodeBlockDocs" Title="Wrap and Line Numbers" BodyClass="docs-preview-body">
             <CodeBlock>
                 <CodeBlockHeader><CodeBlockTitle>components/chat.tsx</CodeBlockTitle></CodeBlockHeader>
                 <CodeBlockContent Code="@Chat" Language="tsx" Wrap LineNumbers />
             </CodeBlock>
-        </div></div>
+        </DocExample>
 
         <h3 class="docs-example-title">Start Line</h3>
-        <div class="docs-preview"><div class="docs-preview-body">
+        <DocExample Page="CodeBlockDocs" Title="Start Line" BodyClass="docs-preview-body">
             <CodeBlock>
                 <CodeBlockHeader><CodeBlockTitle>app/dashboard/page.tsx</CodeBlockTitle></CodeBlockHeader>
                 <CodeBlockContent Code="@Middle" Language="tsx" LineNumbers StartLine="995" />
             </CodeBlock>
-        </div></div>
+        </DocExample>
 
         <h3 class="docs-example-title">Diff, Wrap and Highlighting</h3>
-        <div class="docs-preview"><div class="docs-preview-body">
+        <DocExample Page="CodeBlockDocs" Title="Diff, Wrap and Highlighting" BodyClass="docs-preview-body">
             <CodeBlock>
                 <CodeBlockHeader><CodeBlockTitle>app/api/projects/route.ts</CodeBlockTitle></CodeBlockHeader>
                 <CodeBlockContent Code="@LongDiff" Language="ts" Wrap LineNumbers StartLine="12"
                                   LineVariants="@LongDiffVariants" />
             </CodeBlock>
-        </div></div>
+        </DocExample>
 
         <h3 class="docs-example-title">Header Edges</h3>
-        <div class="docs-preview"><div class="docs-preview-body">
+        <DocExample Page="CodeBlockDocs" Title="Header Edges" BodyClass="docs-preview-body">
             <div class="flex flex-col gap-4">
                 <CodeBlock>
                     <CodeBlockHeader><CodeBlockTitle>Title only</CodeBlockTitle></CodeBlockHeader>
@@ -286,10 +286,10 @@
                     <CodeBlockContent Code="export default function Page() {}" />
                 </CodeBlock>
             </div>
-        </div></div>
+        </DocExample>
 
         <h3 class="docs-example-title">Single Line and Empty</h3>
-        <div class="docs-preview"><div class="docs-preview-body">
+        <DocExample Page="CodeBlockDocs" Title="Single Line and Empty" BodyClass="docs-preview-body">
             <div class="flex flex-col gap-4">
                 <CodeBlock>
                     <CodeBlockHeader>
@@ -304,10 +304,10 @@
                 </CodeBlock>
                 <CodeBlock><CodeBlockContent Code="pnpm dev" Language="bash" /></CodeBlock>
             </div>
-        </div></div>
+        </DocExample>
 
         <h3 class="docs-example-title">Small Combinations</h3>
-        <div class="docs-preview"><div class="docs-preview-body">
+        <DocExample Page="CodeBlockDocs" Title="Small Combinations" BodyClass="docs-preview-body">
             <div class="flex flex-col gap-4">
                 <CodeBlock Size="CodeBlockSize.Sm">
                     <CodeBlockHeader>
@@ -320,10 +320,10 @@
                     <CodeBlockContent Code="@Source" Language="ts" LineNumbers StartLine="995" />
                 </CodeBlock>
             </div>
-        </div></div>
+        </DocExample>
 
         <h3 class="docs-example-title">Languages</h3>
-        <div class="docs-preview"><div class="docs-preview-body">
+        <DocExample Page="CodeBlockDocs" Title="Languages" BodyClass="docs-preview-body">
             <div class="flex flex-col gap-4">
                 @foreach (var sample in Samples)
                 {
@@ -333,10 +333,10 @@
                     </CodeBlock>
                 }
             </div>
-        </div></div>
+        </DocExample>
 
         <h3 class="docs-example-title">Streaming</h3>
-        <div class="docs-preview"><div class="docs-preview-body">
+        <DocExample Page="CodeBlockDocs" Title="Streaming" BodyClass="docs-preview-body">
             <div class="flex flex-col gap-4">
                 <CodeBlock>
                     <CodeBlockContent Code="@Source.Substring(0, Math.Min(_streamPosition, Source.Length))"
@@ -345,10 +345,10 @@
                 <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="self-start"
                         Disabled="@_streaming" OnClick="ReplayAsync">Replay</Button>
             </div>
-        </div></div>
+        </DocExample>
 
         <h3 class="docs-example-title">Markdown</h3>
-        <div class="docs-preview"><div class="docs-preview-body">
+        <DocExample Page="CodeBlockDocs" Title="Markdown" BodyClass="docs-preview-body">
             <div class="flex flex-col gap-4 text-sm">
                 <p>Wrap the input in a <code>useDebounce</code> hook:</p>
                 <CodeBlock>
@@ -359,10 +359,10 @@
                     <CodeBlockContent Code="pnpm dlx shadcn@@latest add use-debounce" Language="bash" />
                 </CodeBlock>
             </div>
-        </div></div>
+        </DocExample>
 
         <h3 class="docs-example-title">Card and Dialog</h3>
-        <div class="docs-preview"><div class="docs-preview-body">
+        <DocExample Page="CodeBlockDocs" Title="Card and Dialog" BodyClass="docs-preview-body">
             <div class="flex flex-col items-start gap-4">
                 <Card Class="w-full">
                     <CardHeader>
@@ -390,10 +390,10 @@
                     </DialogContent>
                 </Dialog>
             </div>
-        </div></div>
+        </DocExample>
 
         <h3 class="docs-example-title">Chat Answer</h3>
-        <div class="docs-preview"><div class="docs-preview-body">
+        <DocExample Page="CodeBlockDocs" Title="Chat Answer" BodyClass="docs-preview-body">
             <div class="flex flex-col gap-4 text-sm">
                 <Message Align="MessageAlign.End">
                     <MessageContent>
@@ -414,10 +414,10 @@
                     </MessageContent>
                 </Message>
             </div>
-        </div></div>
+        </DocExample>
 
         <h3 class="docs-example-title">Tabs</h3>
-        <div class="docs-preview"><div class="docs-preview-body">
+        <DocExample Page="CodeBlockDocs" Title="Tabs" BodyClass="docs-preview-body">
             <Tabs DefaultValue="route">
                 <TabsList>
                     @foreach (var file in Files)
@@ -438,10 +438,10 @@
                     </TabsContent>
                 }
             </Tabs>
-        </div></div>
+        </DocExample>
 
         <h3 class="docs-example-title">RTL</h3>
-        <div class="docs-preview"><div class="docs-preview-body">
+        <DocExample Page="CodeBlockDocs" Title="RTL" BodyClass="docs-preview-body">
             <div dir="rtl" class="flex flex-col gap-3 text-sm">
                 <p>أنشئ ملف المسار وأعد البث إلى العميل.</p>
                 <CodeBlock>
@@ -452,7 +452,7 @@
                     <CodeBlockContent Code="@Source" Language="ts" LineNumbers />
                 </CodeBlock>
             </div>
-        </div></div>
+        </DocExample>
     </Examples>
 </DocPage>
 }

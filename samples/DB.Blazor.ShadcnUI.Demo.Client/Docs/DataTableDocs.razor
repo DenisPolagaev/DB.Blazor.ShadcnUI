@@ -17,36 +17,36 @@
         </Preview>
         <Examples>
             <h3 class="docs-example-title">Basic</h3>
-            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+            <DocExample Page="DataTableDocs" Title="Basic" BodyClass="docs-preview-body docs-preview-block">
                 <DataTable TItem="PaymentRow" Items="_payments" Columns="_basicColumns"
                            ShowPagination="false" ShowToolbar="false" PageSize="5" Class="w-full" />
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Sorting and Filtering</h3>
-            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+            <DocExample Page="DataTableDocs" Title="Sorting and Filtering" BodyClass="docs-preview-body docs-preview-block">
                 <DataTable TItem="PaymentRow" Items="_payments" Columns="_sortableColumns"
                            FilterPlaceholder="Filter emails..." PageSize="5" ShowPagination="false"
                            Class="w-full" />
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Selection</h3>
-            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+            <DocExample Page="DataTableDocs" Title="Selection" BodyClass="docs-preview-body docs-preview-block">
                 <DataTable TItem="PaymentRow" Items="_payments" Columns="_basicColumns"
                            RowId="payment => payment.Id" @bind-SelectedIds="_exampleSelected"
                            PageSize="5" ShowToolbar="false" Class="w-full" />
                 <p class="text-sm text-muted-foreground">
                     Selected ids: @(_exampleSelected.Count == 0 ? "none" : string.Join(", ", _exampleSelected)).
                 </p>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Column Visibility</h3>
-            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+            <DocExample Page="DataTableDocs" Title="Column Visibility" BodyClass="docs-preview-body docs-preview-block">
                 <DataTable TItem="PaymentRow" Items="_payments" Columns="_visibilityColumns"
                            PageSize="5" ShowPagination="false" Class="w-full" />
                 <p class="text-sm text-muted-foreground">
                     The "View" menu hides any column marked <code>Hideable</code>.
                 </p>
-            </div></div>
+            </DocExample>
         </Examples>
     </DocPage>
 }

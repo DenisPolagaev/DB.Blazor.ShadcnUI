@@ -20,7 +20,7 @@
         </Preview>
         <Examples>
             <h3 class="docs-example-title">Basic</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="ComboboxDocs" Title="Basic" BodyClass="docs-preview-body">
                 <Combobox>
                     <ComboboxInput Placeholder="Select a framework" Class="w-full max-w-xs" />
                     <ComboboxContent>
@@ -33,10 +33,10 @@
                         </ComboboxList>
                     </ComboboxContent>
                 </Combobox>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Disabled</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="ComboboxDocs" Title="Disabled" BodyClass="docs-preview-body">
                 <Combobox>
                     <ComboboxInput Placeholder="Select a framework" Disabled="true" Class="w-full max-w-xs" />
                     <ComboboxContent>
@@ -49,10 +49,10 @@
                         </ComboboxList>
                     </ComboboxContent>
                 </Combobox>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Invalid</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="ComboboxDocs" Title="Invalid" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-xs flex-col gap-4">
                     <Combobox>
                         <ComboboxInput Placeholder="Select a framework" aria-invalid="true" Class="w-full" />
@@ -84,10 +84,10 @@
                         <FieldError>This field is required.</FieldError>
                     </Field>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Clear Button</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="ComboboxDocs" Title="With Clear Button" BodyClass="docs-preview-body">
                 <Combobox DefaultValue="@(_comboboxFrameworks[0])">
                     <ComboboxInput Placeholder="Select a framework" ShowClear="true" Class="w-full max-w-xs" />
                     <ComboboxContent>
@@ -100,10 +100,10 @@
                         </ComboboxList>
                     </ComboboxContent>
                 </Combobox>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Auto Highlight</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="ComboboxDocs" Title="With Auto Highlight" BodyClass="docs-preview-body">
                 <Combobox AutoHighlight="true">
                     <ComboboxInput Placeholder="Select a framework" Class="w-full max-w-xs" />
                     <ComboboxContent>
@@ -116,10 +116,10 @@
                         </ComboboxList>
                     </ComboboxContent>
                 </Combobox>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Groups</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="ComboboxDocs" Title="With Groups" BodyClass="docs-preview-body">
                 <Combobox>
                     <ComboboxInput Placeholder="Select a timezone" Class="w-full max-w-xs" />
                     <ComboboxContent>
@@ -140,10 +140,10 @@
                         </ComboboxList>
                     </ComboboxContent>
                 </Combobox>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Groups and Separator</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="ComboboxDocs" Title="With Groups and Separator" BodyClass="docs-preview-body">
                 <Combobox>
                     <ComboboxInput Placeholder="Select a timezone" Class="w-full max-w-xs" />
                     <ComboboxContent>
@@ -165,10 +165,10 @@
                         </ComboboxList>
                     </ComboboxContent>
                 </Combobox>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Large List (100 items)</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="ComboboxDocs" Title="Large List (100 items)" BodyClass="docs-preview-body">
                 <Combobox>
                     <ComboboxInput Placeholder="Search from 100 items" Class="w-full max-w-xs" />
                     <ComboboxContent>
@@ -181,10 +181,10 @@
                         </ComboboxList>
                     </ComboboxContent>
                 </Combobox>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Icon Addon</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="ComboboxDocs" Title="With Icon Addon" BodyClass="docs-preview-body">
                 <Combobox>
                     <ComboboxInput Placeholder="Select a timezone" Class="w-full max-w-xs">
                         <InputGroupAddon>
@@ -209,10 +209,10 @@
                         </ComboboxList>
                     </ComboboxContent>
                 </Combobox>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Combobox in Popup</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="ComboboxDocs" Title="Combobox in Popup" BodyClass="docs-preview-body">
                 <Combobox DefaultValue="@(_comboboxCountries[0].Code)">
                     <ComboboxTrigger Variant="ButtonVariant.Outline" Class="w-64 justify-between font-normal">
                         <ComboboxValue />
@@ -228,10 +228,10 @@
                         </ComboboxList>
                     </ComboboxContent>
                 </Combobox>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Form with Combobox</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="ComboboxDocs" Title="Form with Combobox" BodyClass="docs-preview-body">
                 <Card Class="w-full max-w-sm" Size="CardSize.Sm">
                     <CardContent>
                         <form id="form-with-combobox" class="w-full" @onsubmit="SubmitComboboxForm" @onsubmit:preventDefault>
@@ -262,10 +262,10 @@
                         <Button Type="submit" form="form-with-combobox">Submit</Button>
                     </CardFooter>
                 </Card>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Combobox Multiple</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="ComboboxDocs" Title="Combobox Multiple" BodyClass="docs-preview-body">
                 <Combobox Multiple="true" AutoHighlight="true" DefaultValues="@(new[] { _comboboxFrameworks[0] })">
                     <ComboboxChips Class="w-full max-w-xs">
                         <ComboboxValue />
@@ -281,10 +281,10 @@
                         </ComboboxList>
                     </ComboboxContent>
                 </Combobox>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Combobox Multiple Disabled</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="ComboboxDocs" Title="Combobox Multiple Disabled" BodyClass="docs-preview-body">
                 <Combobox Multiple="true" AutoHighlight="true" Disabled="true"
                           DefaultValues="@(new[] { _comboboxFrameworks[0], _comboboxFrameworks[1] })">
                     <ComboboxChips Class="w-full max-w-xs">
@@ -301,10 +301,10 @@
                         </ComboboxList>
                     </ComboboxContent>
                 </Combobox>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Combobox Multiple Invalid</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="ComboboxDocs" Title="Combobox Multiple Invalid" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-xs flex-col gap-4">
                     <Combobox Multiple="true" AutoHighlight="true"
                               DefaultValues="@(new[] { _comboboxFrameworks[0], _comboboxFrameworks[1] })">
@@ -344,10 +344,10 @@
                         <FieldError>This field is required.</FieldError>
                     </Field>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Combobox Multiple (No Remove)</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="ComboboxDocs" Title="Combobox Multiple (No Remove)" BodyClass="docs-preview-body">
                 <Combobox Multiple="true" AutoHighlight="true"
                           DefaultValues="@(new[] { _comboboxFrameworks[0], _comboboxFrameworks[1] })">
                     <ComboboxChips Class="w-full max-w-xs">
@@ -371,10 +371,10 @@
                         </ComboboxList>
                     </ComboboxContent>
                 </Combobox>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Custom Item Rendering</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="ComboboxDocs" Title="With Custom Item Rendering" BodyClass="docs-preview-body">
                 <Combobox>
                     <ComboboxInput Placeholder="Search countries..." Class="w-full max-w-xs" />
                     <ComboboxContent>
@@ -394,10 +394,10 @@
                         </ComboboxList>
                     </ComboboxContent>
                 </Combobox>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Combobox in Dialog</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="ComboboxDocs" Title="Combobox in Dialog" BodyClass="docs-preview-body">
                 <Dialog>
                     <DialogTrigger>
                         <Button Variant="ButtonVariant.Outline">Open Dialog</Button>
@@ -434,10 +434,10 @@
                         </DialogFooter>
                     </DialogContent>
                 </Dialog>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Other Inputs</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="ComboboxDocs" Title="With Other Inputs" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-sm flex-col gap-4">
                     <Combobox>
                         <ComboboxInput Placeholder="Select a framework" Class="w-52" />
@@ -476,10 +476,10 @@
                         </InputGroupAddon>
                     </InputGroup>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Disabled Items</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="ComboboxDocs" Title="Disabled Items" BodyClass="docs-preview-body">
                 <Combobox>
                     <ComboboxInput Placeholder="Select a framework" Class="w-full max-w-xs" />
                     <ComboboxContent>
@@ -493,7 +493,7 @@
                         </ComboboxList>
                     </ComboboxContent>
                 </Combobox>
-            </div></div>
+            </DocExample>
         </Examples>
     </DocPage>
 }

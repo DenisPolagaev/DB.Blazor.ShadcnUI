@@ -28,7 +28,7 @@
         </Preview>
         <Examples>
             <h3 class="docs-example-title">Basic</h3>
-            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+            <DocExample Page="MediaDocs" Title="Basic" BodyClass="docs-preview-body docs-preview-block">
                 <Carousel Class="mx-auto max-w-xs sm:max-w-sm">
                     <CarouselContent>
                         @for (var index = 1; index <= 5; index++)
@@ -47,10 +47,10 @@
                     <CarouselPrevious Class="hidden sm:inline-flex" />
                     <CarouselNext Class="hidden sm:inline-flex" />
                 </Carousel>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Multiple</h3>
-            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+            <DocExample Page="MediaDocs" Title="Multiple" BodyClass="docs-preview-body docs-preview-block">
                 <Carousel Align="CarouselAlign.Start" Class="mx-auto max-w-xs sm:max-w-sm">
                     <CarouselContent>
                         @for (var index = 1; index <= 5; index++)
@@ -69,10 +69,10 @@
                     <CarouselPrevious Class="hidden sm:inline-flex" />
                     <CarouselNext Class="hidden sm:inline-flex" />
                 </Carousel>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Gap</h3>
-            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+            <DocExample Page="MediaDocs" Title="With Gap" BodyClass="docs-preview-body docs-preview-block">
                 <Carousel Class="mx-auto max-w-xs sm:max-w-sm">
                     <CarouselContent Class="-ml-1">
                         @for (var index = 1; index <= 5; index++)
@@ -91,7 +91,7 @@
                     <CarouselPrevious Class="hidden sm:inline-flex" />
                     <CarouselNext Class="hidden sm:inline-flex" />
                 </Carousel>
-            </div></div>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -119,7 +119,7 @@ else if (Slug == "resizable")
         </Preview>
         <Examples>
             <h3 class="docs-example-title">Horizontal</h3>
-            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+            <DocExample Page="MediaDocs" Title="Horizontal" BodyClass="docs-preview-body docs-preview-block">
                 <ResizablePanelGroup Orientation="ShadcnOrientation.Horizontal"
                                      Class="min-h-[200px] rounded-lg border">
                     <ResizablePanel DefaultSize="25">
@@ -134,10 +134,10 @@ else if (Slug == "resizable")
                         </div>
                     </ResizablePanel>
                 </ResizablePanelGroup>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Vertical</h3>
-            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+            <DocExample Page="MediaDocs" Title="Vertical" BodyClass="docs-preview-body docs-preview-block">
                 <ResizablePanelGroup Orientation="ShadcnOrientation.Vertical"
                                      Class="min-h-[200px] rounded-lg border">
                     <ResizablePanel DefaultSize="25">
@@ -152,10 +152,10 @@ else if (Slug == "resizable")
                         </div>
                     </ResizablePanel>
                 </ResizablePanelGroup>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Handle</h3>
-            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+            <DocExample Page="MediaDocs" Title="With Handle" BodyClass="docs-preview-body docs-preview-block">
                 <ResizablePanelGroup Orientation="ShadcnOrientation.Horizontal"
                                      Class="min-h-[200px] rounded-lg border">
                     <ResizablePanel DefaultSize="25">
@@ -170,10 +170,10 @@ else if (Slug == "resizable")
                         </div>
                     </ResizablePanel>
                 </ResizablePanelGroup>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Nested</h3>
-            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+            <DocExample Page="MediaDocs" Title="Nested" BodyClass="docs-preview-body docs-preview-block">
                 <ResizablePanelGroup Orientation="ShadcnOrientation.Horizontal"
                                      Class="rounded-lg border">
                     <ResizablePanel DefaultSize="50">
@@ -198,10 +198,10 @@ else if (Slug == "resizable")
                         </ResizablePanelGroup>
                     </ResizablePanel>
                 </ResizablePanelGroup>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Controlled</h3>
-            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+            <DocExample Page="MediaDocs" Title="Controlled" BodyClass="docs-preview-body docs-preview-block">
                 <ResizablePanelGroup Orientation="ShadcnOrientation.Horizontal"
                                      Class="min-h-[200px] rounded-lg border"
                                      LayoutChanged="value => _layout = value">
@@ -217,7 +217,7 @@ else if (Slug == "resizable")
                         </div>
                     </ResizablePanel>
                 </ResizablePanelGroup>
-            </div></div>
+            </DocExample>
         </Examples>
     </DocPage>
 }

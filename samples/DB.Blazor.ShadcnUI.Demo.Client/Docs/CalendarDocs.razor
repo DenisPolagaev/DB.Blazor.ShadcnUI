@@ -12,7 +12,7 @@
         </Preview>
         <Examples>
             <h3 class="docs-example-title">Single</h3>
-            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+            <DocExample Page="CalendarDocs" Title="Single" BodyClass="docs-preview-body docs-preview-block">
                 <Card Class="mx-auto w-fit p-0">
                     <CardContent Class="p-0">
                         <Calendar Mode="CalendarMode.Single" Selected="_single"
@@ -20,29 +20,29 @@
                                   CaptionLayout="CalendarCaptionLayout.Dropdown" />
                     </CardContent>
                 </Card>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Multiple</h3>
-            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+            <DocExample Page="CalendarDocs" Title="Multiple" BodyClass="docs-preview-body docs-preview-block">
                 <Card Class="mx-auto w-fit p-0">
                     <CardContent Class="p-0">
                         <Calendar Mode="CalendarMode.Multiple" />
                     </CardContent>
                 </Card>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Week Numbers</h3>
-            <div class="docs-preview"><div class="docs-preview-body docs-preview-block justify-center">
+            <DocExample Page="CalendarDocs" Title="Week Numbers" BodyClass="docs-preview-body docs-preview-block justify-center">
                 <Card Class="mx-auto w-fit p-0">
                     <CardContent Class="p-0">
                         <Calendar Mode="CalendarMode.Single" DefaultMonth="_week" Selected="_week"
                                   SelectedChanged="value => _week = value" ShowWeekNumber="true" />
                     </CardContent>
                 </Card>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Booked Dates</h3>
-            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+            <DocExample Page="CalendarDocs" Title="Booked Dates" BodyClass="docs-preview-body docs-preview-block">
                 <Card Class="mx-auto w-fit p-0">
                     <CardContent Class="p-0">
                         <Calendar Mode="CalendarMode.Single" DefaultMonth="_booked" Selected="_booked"
@@ -51,10 +51,10 @@
                                   Class="[&_.rdp-disabled]:opacity-100 [&_.rdp-disabled_button]:line-through" />
                     </CardContent>
                 </Card>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Range</h3>
-            <div class="docs-preview"><div class="docs-preview-body docs-preview-block p-12">
+            <DocExample Page="CalendarDocs" Title="Range" BodyClass="docs-preview-body docs-preview-block p-12">
                 <Card Class="mx-auto w-fit p-0">
                     <CardContent Class="p-0">
                         <Calendar Mode="CalendarMode.Range" DefaultMonth="@_range.From" SelectedRange="_range"
@@ -62,10 +62,10 @@
                                   DisabledDays="@IsOutsideRangeWindow" />
                     </CardContent>
                 </Card>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Range Multiple Months</h3>
-            <div class="docs-preview"><div class="docs-preview-body docs-preview-block p-12">
+            <DocExample Page="CalendarDocs" Title="Range Multiple Months" BodyClass="docs-preview-body docs-preview-block p-12">
                 <Card Class="mx-auto w-fit p-0">
                     <CardContent Class="p-0">
                         <Calendar Mode="CalendarMode.Range" DefaultMonth="@_rangeMultiple.From"
@@ -73,10 +73,10 @@
                                   NumberOfMonths="3" Culture="@Spanish" FixedWeeks="true" />
                     </CardContent>
                 </Card>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Time</h3>
-            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+            <DocExample Page="CalendarDocs" Title="With Time" BodyClass="docs-preview-body docs-preview-block">
                 <Card Size="CardSize.Sm" Class="mx-auto w-fit">
                     <CardContent>
                         <Calendar Mode="CalendarMode.Single" Selected="_time" SelectedChanged="value => _time = value"
@@ -107,10 +107,10 @@
                         </FieldGroup>
                     </CardFooter>
                 </Card>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Presets</h3>
-            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+            <DocExample Page="CalendarDocs" Title="With Presets" BodyClass="docs-preview-body docs-preview-block">
                 <Card Class="mx-auto w-fit max-w-[300px]" Size="CardSize.Sm">
                     <CardContent Class="px-4">
                         <Calendar Mode="CalendarMode.Single" Selected="_preset" SelectedChanged="value => _preset = value"
@@ -127,10 +127,10 @@
                         }
                     </CardFooter>
                 </Card>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Custom Days</h3>
-            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+            <DocExample Page="CalendarDocs" Title="Custom Days" BodyClass="docs-preview-body docs-preview-block">
                 <Card Class="mx-auto w-fit p-0">
                     <CardContent Class="p-0">
                         <Calendar Mode="CalendarMode.Range" DefaultMonth="@_custom.From" SelectedRange="_custom"
@@ -141,10 +141,10 @@
                                   DayContent="@_dayPrice" />
                     </CardContent>
                 </Card>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Date Picker Simple</h3>
-            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+            <DocExample Page="CalendarDocs" Title="Date Picker Simple" BodyClass="docs-preview-body docs-preview-block">
                 <Field Class="mx-auto w-72">
                     <FieldLabel For="date-picker-simple">Date</FieldLabel>
                     <Popover>
@@ -168,10 +168,10 @@
                         </PopoverContent>
                     </Popover>
                 </Field>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Date Picker with Dropdowns</h3>
-            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+            <DocExample Page="CalendarDocs" Title="Date Picker with Dropdowns" BodyClass="docs-preview-body docs-preview-block">
                 <Field Class="mx-auto w-72">
                     <Popover Open="_dropdownOpen" OpenChanged="value => _dropdownOpen = value">
                         <FieldLabel For="date-picker-with-dropdowns-desktop">Date</FieldLabel>
@@ -202,10 +202,10 @@
                         </PopoverContent>
                     </Popover>
                 </Field>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Date Picker Range</h3>
-            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+            <DocExample Page="CalendarDocs" Title="Date Picker Range" BodyClass="docs-preview-body docs-preview-block">
                 <Field Class="mx-auto w-72">
                     <FieldLabel For="date-picker-range">Date Picker Range</FieldLabel>
                     <Popover>
@@ -237,19 +237,19 @@
                         </PopoverContent>
                     </Popover>
                 </Field>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">In Card</h3>
-            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+            <DocExample Page="CalendarDocs" Title="In Card" BodyClass="docs-preview-body docs-preview-block">
                 <Card Class="mx-auto w-fit p-0">
                     <CardContent Class="p-0">
                         <Calendar Mode="CalendarMode.Single" />
                     </CardContent>
                 </Card>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">In Popover</h3>
-            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+            <DocExample Page="CalendarDocs" Title="In Popover" BodyClass="docs-preview-body docs-preview-block">
                 <Popover>
                     <PopoverTrigger>
                         <Button Variant="ButtonVariant.Outline" Class="px-2.5 font-normal">
@@ -261,7 +261,7 @@
                         <Calendar Mode="CalendarMode.Single" />
                     </PopoverContent>
                 </Popover>
-            </div></div>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -287,7 +287,7 @@ else if (Slug == "date-picker")
         </Preview>
         <Examples>
             <h3 class="docs-example-title">Date Picker Simple</h3>
-            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+            <DocExample Page="CalendarDocs" Title="Date Picker Simple" BodyClass="docs-preview-body docs-preview-block">
                 <Field Class="mx-auto w-72">
                     <FieldLabel For="date-picker-simple">Date</FieldLabel>
                     <Popover>
@@ -311,10 +311,10 @@ else if (Slug == "date-picker")
                         </PopoverContent>
                     </Popover>
                 </Field>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Date Picker with Dropdowns</h3>
-            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+            <DocExample Page="CalendarDocs" Title="Date Picker with Dropdowns" BodyClass="docs-preview-body docs-preview-block">
                 <Field Class="mx-auto w-72">
                     <Popover Open="_dropdownOpen" OpenChanged="value => _dropdownOpen = value">
                         <FieldLabel For="date-picker-with-dropdowns-desktop">Date</FieldLabel>
@@ -345,10 +345,10 @@ else if (Slug == "date-picker")
                         </PopoverContent>
                     </Popover>
                 </Field>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Date Picker Range</h3>
-            <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+            <DocExample Page="CalendarDocs" Title="Date Picker Range" BodyClass="docs-preview-body docs-preview-block">
                 <Field Class="mx-auto w-72">
                     <FieldLabel For="date-picker-range">Date Picker Range</FieldLabel>
                     <Popover>
@@ -380,7 +380,7 @@ else if (Slug == "date-picker")
                         </PopoverContent>
                     </Popover>
                 </Field>
-            </div></div>
+            </DocExample>
         </Examples>
     </DocPage>
 }

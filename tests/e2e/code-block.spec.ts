@@ -5,7 +5,7 @@ function exampleBody(page: Page, title: string) {
   return page
     .locator("h3.docs-example-title", { hasText: title })
     .first()
-    .locator("xpath=following-sibling::div[contains(@class,'docs-preview')][1]");
+    .locator("xpath=following-sibling::div[contains(@class,'docs-example')][1]");
 }
 
 /** The demo serves a real shiki bridge; some tests need the no-highlighter contract. */

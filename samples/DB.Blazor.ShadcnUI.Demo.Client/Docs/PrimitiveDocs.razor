@@ -9,7 +9,7 @@
         </Preview>
         <Examples>
             <h3 class="docs-example-title">Variants & Sizes</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="Variants &amp; Sizes" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-md flex-col gap-2">
                     <div class="flex flex-wrap items-center gap-2">
                         <Button Size="ButtonSize.Xs">Default</Button>
@@ -44,10 +44,10 @@
                         <Button Size="ButtonSize.Lg" Variant="ButtonVariant.Link">Link</Button>
                     </div>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Icon Right</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="Icon Right" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-md flex-col gap-2">
                     <div class="flex flex-wrap items-center gap-2">
                         <Button Size="ButtonSize.Xs">
@@ -130,10 +130,10 @@
                         </Button>
                     </div>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Icon Left</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="Icon Left" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-md flex-col gap-2">
                     <div class="flex flex-wrap items-center gap-2">
                         <Button Size="ButtonSize.Xs">
@@ -216,10 +216,10 @@
                         </Button>
                     </div>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Icon Only</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="Icon Only" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-md flex-col gap-2">
                     <div class="flex flex-wrap items-center gap-2">
                         <Button Size="ButtonSize.IconXs"><LucideIcon Name="ArrowRight" /></Button>
@@ -254,10 +254,10 @@
                         <Button Size="ButtonSize.IconLg" Variant="ButtonVariant.Link"><LucideIcon Name="ArrowRight" /></Button>
                     </div>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Invalid States</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="Invalid States" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-md flex-col gap-2">
                     <div class="flex flex-wrap items-center gap-2">
                         <Button Size="ButtonSize.Xs" aria-invalid="true">Default</Button>
@@ -292,10 +292,10 @@
                         <Button Size="ButtonSize.Lg" Variant="ButtonVariant.Link" aria-invalid="true">Link</Button>
                     </div>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Examples</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="Examples" BodyClass="docs-preview-body">
                 <div class="flex flex-wrap items-center gap-4">
                     <div class="flex items-center gap-2">
                         <Button Variant="ButtonVariant.Outline">Cancel</Button>
@@ -310,7 +310,7 @@
                         </Button>
                     </div>
                 </div>
-            </div></div>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -323,7 +323,7 @@ else if (Slug == "badge")
         </Preview>
         <Examples>
             <h3 class="docs-example-title">Variants</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="Variants" BodyClass="docs-preview-body">
                 <div class="flex flex-wrap gap-2">
                     <Badge>Default</Badge>
                     <Badge Variant="BadgeVariant.Secondary">Secondary</Badge>
@@ -332,10 +332,10 @@ else if (Slug == "badge")
                     <Badge Variant="BadgeVariant.Ghost">Ghost</Badge>
                     <Badge Variant="BadgeVariant.Link">Link</Badge>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Icon Left</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="Icon Left" BodyClass="docs-preview-body">
                 <div class="flex flex-wrap gap-2">
                     <Badge>
                         <LucideIcon Name="BadgeCheck" data-icon="inline-start" />
@@ -362,10 +362,10 @@ else if (Slug == "badge")
                         Link
                     </Badge>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Icon Right</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="Icon Right" BodyClass="docs-preview-body">
                 <div class="flex flex-wrap gap-2">
                     <Badge>
                         Default
@@ -392,10 +392,10 @@ else if (Slug == "badge")
                         <LucideIcon Name="ArrowRight" data-icon="inline-end" />
                     </Badge>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Spinner</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="With Spinner" BodyClass="docs-preview-body">
                 <div class="flex flex-wrap gap-2">
                     <Badge>
                         <Spinner data-icon="inline-start" />
@@ -422,10 +422,10 @@ else if (Slug == "badge")
                         Link
                     </Badge>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">asChild</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="asChild" BodyClass="docs-preview-body">
                 <div class="flex flex-wrap gap-2">
                     <a href="#" class="@(BadgeVariants.Get())">
                         Link <LucideIcon Name="ArrowUpRight" data-icon="inline-end" />
@@ -446,17 +446,17 @@ else if (Slug == "badge")
                         Link <LucideIcon Name="ArrowUpRight" data-icon="inline-end" />
                     </a>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Long Text</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="Long Text" BodyClass="docs-preview-body">
                 <div class="flex flex-wrap gap-2">
                     <Badge Variant="BadgeVariant.Secondary">A badge with a lot of text to see how it wraps</Badge>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Custom Colors</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="Custom Colors" BodyClass="docs-preview-body">
                 <div class="flex flex-wrap gap-2">
                     <Badge Class="bg-blue-600 text-blue-50 dark:bg-blue-600 dark:text-blue-50">Blue</Badge>
                     <Badge Class="bg-green-600 text-green-50 dark:bg-green-600 dark:text-green-50">Green</Badge>
@@ -468,7 +468,7 @@ else if (Slug == "badge")
                     <Badge Class="bg-purple-50 text-purple-700 dark:bg-purple-950 dark:text-purple-300">Purple</Badge>
                     <Badge Class="bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300">Red</Badge>
                 </div>
-            </div></div>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -512,7 +512,7 @@ else if (Slug == "card")
         </Preview>
         <Examples>
             <h3 class="docs-example-title">Default Size</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="Default Size" BodyClass="docs-preview-body">
                 <Card Size="CardSize.Default" Class="mx-auto w-full max-w-sm">
                     <CardHeader>
                         <CardTitle>Default Card</CardTitle>
@@ -525,10 +525,10 @@ else if (Slug == "card")
                         <Button Variant="ButtonVariant.Outline" Class="w-full">Action</Button>
                     </CardFooter>
                 </Card>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Small Size</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="Small Size" BodyClass="docs-preview-body">
                 <Card Size="CardSize.Sm" Class="mx-auto w-full max-w-sm">
                     <CardHeader>
                         <CardTitle>Small Card</CardTitle>
@@ -541,10 +541,10 @@ else if (Slug == "card")
                         <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="w-full">Action</Button>
                     </CardFooter>
                 </Card>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Content Edge to Edge</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="Content Edge to Edge" BodyClass="docs-preview-body">
                 <Card Class="mx-auto w-full max-w-sm">
                     <CardHeader>
                         <CardTitle>Terms of Service</CardTitle>
@@ -576,10 +576,10 @@ else if (Slug == "card")
                         <Button>Accept</Button>
                     </CardFooter>
                 </Card>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Custom Spacing</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="Custom Spacing" BodyClass="docs-preview-body">
                 <div class="mx-auto grid w-full max-w-sm gap-4">
                     <ToggleGroup Type="ToggleGroupType.Single" Value="@_cardSpacing" ValueChanged="@OnCardSpacingChanged"
                                  Variant="ToggleVariant.Outline" Size="ToggleSize.Sm" Class="justify-center">
@@ -607,10 +607,10 @@ else if (Slug == "card")
                         </CardContent>
                     </Card>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Header with Border</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="Header with Border" BodyClass="docs-preview-body">
                 <Card Class="mx-auto w-full max-w-sm">
                     <CardHeader Class="border-b">
                         <CardTitle>Header with Border</CardTitle>
@@ -623,10 +623,10 @@ else if (Slug == "card")
                         </p>
                     </CardContent>
                 </Card>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Footer with Border</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="Footer with Border" BodyClass="docs-preview-body">
                 <Card Class="mx-auto w-full max-w-sm">
                     <CardContent>
                         <p>
@@ -638,10 +638,10 @@ else if (Slug == "card")
                         <Button Variant="ButtonVariant.Outline" Class="w-full">Footer with Border</Button>
                     </CardFooter>
                 </Card>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Header with Border (Small)</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="Header with Border (Small)" BodyClass="docs-preview-body">
                 <Card Size="CardSize.Sm" Class="mx-auto w-full max-w-sm">
                     <CardHeader Class="border-b">
                         <CardTitle>Header with Border</CardTitle>
@@ -654,10 +654,10 @@ else if (Slug == "card")
                         </p>
                     </CardContent>
                 </Card>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Footer with Border (Small)</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="Footer with Border (Small)" BodyClass="docs-preview-body">
                 <Card Size="CardSize.Sm" Class="mx-auto w-full max-w-sm">
                     <CardContent>
                         <p>
@@ -669,10 +669,10 @@ else if (Slug == "card")
                         <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="w-full">Footer with Border</Button>
                     </CardFooter>
                 </Card>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Image</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="With Image" BodyClass="docs-preview-body">
                 <Card Size="CardSize.Default" Class="relative mx-auto w-full max-w-sm pt-0">
                     <div class="absolute inset-0 z-30 aspect-video bg-primary opacity-50 mix-blend-color"></div>
                     <img src="https://images.unsplash.com/photo-1604076850742-4c7221f3101b?q=80&amp;w=1887&amp;auto=format&amp;fit=crop&amp;ixlib=rb-4.1.0&amp;ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
@@ -689,10 +689,10 @@ else if (Slug == "card")
                         </Button>
                     </CardFooter>
                 </Card>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Image (Small)</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="With Image (Small)" BodyClass="docs-preview-body">
                 <Card Size="CardSize.Sm" Class="relative mx-auto w-full max-w-sm pt-0">
                     <div class="absolute inset-0 z-30 aspect-video bg-primary opacity-50 mix-blend-color"></div>
                     <img src="https://images.unsplash.com/photo-1604076850742-4c7221f3101b?q=80&amp;w=1887&amp;auto=format&amp;fit=crop&amp;ixlib=rb-4.1.0&amp;ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
@@ -709,10 +709,10 @@ else if (Slug == "card")
                         </Button>
                     </CardFooter>
                 </Card>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Login</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="Login" BodyClass="docs-preview-body">
                 <Card Class="mx-auto w-full max-w-sm">
                     <CardHeader>
                         <CardTitle>Login to your account</CardTitle>
@@ -745,10 +745,10 @@ else if (Slug == "card")
                         </div>
                     </CardFooter>
                 </Card>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Meeting Notes</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="Meeting Notes" BodyClass="docs-preview-body">
                 <Card Class="mx-auto w-full max-w-sm">
                     <CardHeader>
                         <CardTitle>Meeting Notes</CardTitle>
@@ -791,7 +791,7 @@ else if (Slug == "card")
                         </AvatarGroup>
                     </CardFooter>
                 </Card>
-            </div></div>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -811,7 +811,7 @@ else if (Slug == "alert")
         </Preview>
         <Examples>
             <h3 class="docs-example-title">Basic</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="Basic" BodyClass="docs-preview-body">
                 <div class="mx-auto flex w-full max-w-md flex-col gap-4">
                     <Alert>
                         <AlertTitle>Success! Your changes have been saved.</AlertTitle>
@@ -824,10 +824,10 @@ else if (Slug == "alert")
                         <AlertDescription>This one has a description only. No title. No icon.</AlertDescription>
                     </Alert>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Icons</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="With Icons" BodyClass="docs-preview-body">
                 <div class="mx-auto flex w-full max-w-md flex-col gap-4">
                     <Alert>
                         <LucideIcon Name="CircleAlert" />
@@ -877,10 +877,10 @@ else if (Slug == "alert")
                         </AlertDescription>
                     </Alert>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Destructive</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="Destructive" BodyClass="docs-preview-body">
                 <div class="mx-auto flex w-full max-w-md flex-col gap-4">
                     <Alert Variant="AlertVariant.Destructive">
                         <LucideIcon Name="CircleAlert" />
@@ -900,10 +900,10 @@ else if (Slug == "alert")
                         </AlertDescription>
                     </Alert>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Actions</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="With Actions" BodyClass="docs-preview-body">
                 <div class="mx-auto flex w-full max-w-md flex-col gap-4">
                     <Alert>
                         <LucideIcon Name="CircleAlert" />
@@ -924,10 +924,10 @@ else if (Slug == "alert")
                         </AlertAction>
                     </Alert>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Inside Card</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="Inside Card" BodyClass="docs-preview-body">
                 <Card Class="mx-auto w-full max-w-md">
                     <CardHeader>
                         <CardTitle>Create project</CardTitle>
@@ -975,7 +975,7 @@ else if (Slug == "alert")
                         <Button Class="w-full">Create project</Button>
                     </CardFooter>
                 </Card>
-            </div></div>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -991,7 +991,7 @@ else if (Slug == "avatar")
         </Preview>
         <Examples>
             <h3 class="docs-example-title">Sizes</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="Sizes" BodyClass="docs-preview-body">
                 <div class="flex w-full flex-col items-center gap-2">
                     <div class="flex flex-wrap items-center gap-2">
                         <Avatar Size="AvatarSize.Sm">
@@ -1013,10 +1013,10 @@ else if (Slug == "avatar")
                         <Avatar Size="AvatarSize.Lg"><AvatarFallback>CN</AvatarFallback></Avatar>
                     </div>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Badge</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="Badge" BodyClass="docs-preview-body">
                 <div class="flex w-full flex-col items-center gap-2">
                     <div class="flex flex-wrap items-center gap-2">
                         <Avatar Size="AvatarSize.Sm">
@@ -1050,10 +1050,10 @@ else if (Slug == "avatar")
                         </Avatar>
                     </div>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Badge with Icon</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="Badge with Icon" BodyClass="docs-preview-body">
                 <div class="flex w-full flex-col items-center gap-2">
                     <div class="flex flex-wrap items-center gap-2">
                         <Avatar Size="AvatarSize.Sm">
@@ -1087,10 +1087,10 @@ else if (Slug == "avatar")
                         </Avatar>
                     </div>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Group</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="Group" BodyClass="docs-preview-body">
                 <div class="flex w-full flex-col items-center gap-2">
                     <AvatarGroup>
                         <Avatar Size="AvatarSize.Sm">
@@ -1135,10 +1135,10 @@ else if (Slug == "avatar")
                         </Avatar>
                     </AvatarGroup>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Group with Count</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="Group with Count" BodyClass="docs-preview-body">
                 <div class="flex w-full flex-col items-center gap-2">
                     <AvatarGroup>
                         <Avatar Size="AvatarSize.Sm">
@@ -1186,10 +1186,10 @@ else if (Slug == "avatar")
                         <AvatarGroupCount>+3</AvatarGroupCount>
                     </AvatarGroup>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Group with Icon Count</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="Group with Icon Count" BodyClass="docs-preview-body">
                 <div class="flex w-full flex-col items-center gap-2">
                     <AvatarGroup>
                         <Avatar Size="AvatarSize.Sm">
@@ -1237,10 +1237,10 @@ else if (Slug == "avatar")
                         <AvatarGroupCount><LucideIcon Name="Plus" /></AvatarGroupCount>
                     </AvatarGroup>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">In Empty</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="In Empty" BodyClass="docs-preview-body">
                 <div class="w-full max-w-md">
                     <Empty Class="w-full flex-none border">
                         <EmptyHeader>
@@ -1272,7 +1272,7 @@ else if (Slug == "avatar")
                         </EmptyContent>
                     </Empty>
                 </div>
-            </div></div>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -1298,7 +1298,7 @@ else if (Slug == "separator")
         </Preview>
         <Examples>
             <h3 class="docs-example-title">Horizontal</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="Horizontal" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-md flex-col gap-4 text-sm">
                     <div class="flex flex-col gap-1">
                         <div class="leading-none font-medium">shadcn/ui</div>
@@ -1310,10 +1310,10 @@ else if (Slug == "separator")
                         extend, and build on.
                     </div>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Vertical</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="Vertical" BodyClass="docs-preview-body">
                 <div class="flex h-5 items-center gap-4 text-sm">
                     <div>Blog</div>
                     <Separator Orientation="ShadcnOrientation.Vertical" />
@@ -1321,10 +1321,10 @@ else if (Slug == "separator")
                     <Separator Orientation="ShadcnOrientation.Vertical" />
                     <div>Source</div>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Vertical Menu</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="Vertical Menu" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-md items-center gap-2 text-sm md:gap-4">
                     <div class="flex flex-col gap-1">
                         <span class="font-medium">Settings</span>
@@ -1341,10 +1341,10 @@ else if (Slug == "separator")
                         <span class="text-xs text-muted-foreground">Support &amp; docs</span>
                     </div>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">In List</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="In List" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-md flex-col gap-2 text-sm">
                     <dl class="flex items-center justify-between">
                         <dt>Item 1</dt>
@@ -1361,7 +1361,7 @@ else if (Slug == "separator")
                         <dd class="text-muted-foreground">Value 3</dd>
                     </dl>
                 </div>
-            </div></div>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -1380,7 +1380,7 @@ else if (Slug == "skeleton")
         </Preview>
         <Examples>
             <h3 class="docs-example-title">Avatar</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="Avatar" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-sm items-center gap-4">
                     <Skeleton Class="size-10 shrink-0 rounded-full" />
                     <div class="grid gap-2">
@@ -1388,10 +1388,10 @@ else if (Slug == "skeleton")
                         <Skeleton Class="h-4 w-[100px]" />
                     </div>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Card</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="Card" BodyClass="docs-preview-body">
                 <div class="w-full max-w-xs">
                     <Card Class="w-full">
                         <CardHeader>
@@ -1403,19 +1403,19 @@ else if (Slug == "skeleton")
                         </CardContent>
                     </Card>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Text</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="Text" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-sm flex-col gap-2">
                     <Skeleton Class="h-4 w-full" />
                     <Skeleton Class="h-4 w-full" />
                     <Skeleton Class="h-4 w-3/4" />
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Form</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="Form" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-sm flex-col gap-7">
                     <div class="flex flex-col gap-3">
                         <Skeleton Class="h-4 w-20" />
@@ -1427,10 +1427,10 @@ else if (Slug == "skeleton")
                     </div>
                     <Skeleton Class="h-9 w-24" />
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Table</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="Table" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-sm flex-col gap-2">
                     <div class="flex gap-4">
                         <Skeleton Class="h-4 flex-1" />
@@ -1448,7 +1448,7 @@ else if (Slug == "skeleton")
                         <Skeleton Class="h-4 w-20" />
                     </div>
                 </div>
-            </div></div>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -1461,7 +1461,7 @@ else if (Slug == "progress")
         </Preview>
         <Examples>
             <h3 class="docs-example-title">Progress Bar</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="Progress Bar" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-md flex-col gap-4">
                     <Progress Value="0" />
                     <Progress Value="25" Class="w-full" />
@@ -1469,10 +1469,10 @@ else if (Slug == "progress")
                     <Progress Value="75" />
                     <Progress Value="100" />
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Label</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="With Label" BodyClass="docs-preview-body">
                 <div class="w-full max-w-md">
                     <Field>
                         <FieldLabel For="progress-upload">
@@ -1482,19 +1482,19 @@ else if (Slug == "progress")
                         <Progress Value="66" Class="w-full" id="progress-upload" />
                     </Field>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Controlled</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="Controlled" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-md flex-col gap-4">
                     <Progress Value="@_progressValue" Class="w-full" />
                     <Slider Value="@_progressValue" ValueChanged="@(value => _progressValue = value)"
                             Min="0" Max="100" Step="1" AriaLabel="Progress" />
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">File Upload List</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="File Upload List" BodyClass="docs-preview-body">
                 <div class="w-full max-w-md">
                     <ItemGroup>
                         <Item Size="ItemSize.Xs" Class="px-0">
@@ -1555,7 +1555,7 @@ else if (Slug == "progress")
                         </Item>
                     </ItemGroup>
                 </div>
-            </div></div>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -1568,15 +1568,15 @@ else if (Slug == "spinner")
         </Preview>
         <Examples>
             <h3 class="docs-example-title">Basic</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="Basic" BodyClass="docs-preview-body">
                 <div class="flex items-center gap-6">
                     <Spinner />
                     <Spinner Class="size-6" />
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">In Buttons</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="In Buttons" BodyClass="docs-preview-body">
                 <div class="flex flex-wrap items-center gap-4">
                     <Button>
                         <Spinner data-icon="inline-start" /> Submit
@@ -1592,10 +1592,10 @@ else if (Slug == "spinner")
                         <span class="sr-only">Loading...</span>
                     </Button>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">In Badges</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="In Badges" BodyClass="docs-preview-body">
                 <div class="flex flex-wrap items-center justify-center gap-4">
                     <Badge>
                         <Spinner data-icon="inline-start" />
@@ -1614,10 +1614,10 @@ else if (Slug == "spinner")
                         Badge
                     </Badge>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">In Input Group</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="In Input Group" BodyClass="docs-preview-body">
                 <div class="w-full max-w-sm">
                     <Field>
                         <FieldLabel For="input-group-spinner">Input Group</FieldLabel>
@@ -1629,10 +1629,10 @@ else if (Slug == "spinner")
                         </InputGroup>
                     </Field>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">In Empty State</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="In Empty State" BodyClass="docs-preview-body">
                 <div class="w-full max-w-md">
                     <Empty Class="min-h-[300px]">
                         <EmptyHeader>
@@ -1656,7 +1656,7 @@ else if (Slug == "spinner")
                         </EmptyContent>
                     </Empty>
                 </div>
-            </div></div>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -1672,52 +1672,52 @@ else if (Slug == "kbd")
         </Preview>
         <Examples>
             <h3 class="docs-example-title">Basic</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="Basic" BodyClass="docs-preview-body">
                 <div class="flex items-center gap-2">
                     <Kbd>Ctrl</Kbd>
                     <Kbd>⌘K</Kbd>
                     <Kbd>Ctrl + B</Kbd>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Modifier Keys</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="Modifier Keys" BodyClass="docs-preview-body">
                 <div class="flex items-center gap-2">
                     <Kbd>⌘</Kbd>
                     <Kbd>C</Kbd>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">KbdGroup</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="KbdGroup" BodyClass="docs-preview-body">
                 <KbdGroup>
                     <Kbd>Ctrl</Kbd>
                     <Kbd>Shift</Kbd>
                     <Kbd>P</Kbd>
                 </KbdGroup>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Arrow Keys</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="Arrow Keys" BodyClass="docs-preview-body">
                 <div class="flex items-center gap-2">
                     <Kbd>↑</Kbd>
                     <Kbd>↓</Kbd>
                     <Kbd>←</Kbd>
                     <Kbd>→</Kbd>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Icons</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="With Icons" BodyClass="docs-preview-body">
                 <KbdGroup>
                     <Kbd><LucideIcon Name="CircleDashed" /></Kbd>
                     <Kbd><LucideIcon Name="ArrowLeft" /></Kbd>
                     <Kbd><LucideIcon Name="ArrowRight" /></Kbd>
                 </KbdGroup>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Icons and Text</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="With Icons and Text" BodyClass="docs-preview-body">
                 <KbdGroup>
                     <Kbd>
                         <LucideIcon Name="ArrowLeft" />
@@ -1728,10 +1728,10 @@ else if (Slug == "kbd")
                         Voice Enabled
                     </Kbd>
                 </KbdGroup>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">InputGroup</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="InputGroup" BodyClass="docs-preview-body">
                 <div class="w-full max-w-sm">
                     <InputGroup>
                         <InputGroupInput />
@@ -1740,10 +1740,10 @@ else if (Slug == "kbd")
                         </InputGroupAddon>
                     </InputGroup>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Tooltip</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="Tooltip" BodyClass="docs-preview-body">
                 <TooltipProvider>
                     <Tooltip>
                         <TooltipTrigger>
@@ -1758,14 +1758,14 @@ else if (Slug == "kbd")
                         </TooltipContent>
                     </Tooltip>
                 </TooltipProvider>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With samp</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="PrimitiveDocs" Title="With samp" BodyClass="docs-preview-body">
                 <Kbd>
                     <samp>File</samp>
                 </Kbd>
-            </div></div>
+            </DocExample>
         </Examples>
     </DocPage>
 }

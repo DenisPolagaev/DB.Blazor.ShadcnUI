@@ -69,6 +69,8 @@ test.describe("data table gaps", () => {
     const checkboxItems = page.locator("[data-slot='dropdown-menu-checkbox-item']");
     const firstRowCells = table.locator("[data-slot='table-body'] [data-slot='table-row']").first()
       .locator("[data-slot='table-cell']");
+    // The table renders its rows after the circuit is up; wait for the first row before measuring.
+    await expect(firstRowCells.first()).toBeVisible();
     const before = await firstRowCells.count();
 
     await table.locator("[data-slot='dropdown-menu-trigger']").first().click();

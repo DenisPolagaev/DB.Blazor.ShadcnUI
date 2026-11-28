@@ -26,7 +26,7 @@
         </Preview>
         <Examples>
             <h3 class="docs-example-title">Inline</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="Inline" BodyClass="docs-preview-body">
                 <Card Class="w-full p-0">
                     <CardContent Class="p-0">
                         <DB.Blazor.ShadcnUI.Components.Command>
@@ -69,10 +69,10 @@
                         </DB.Blazor.ShadcnUI.Components.Command>
                     </CardContent>
                 </Card>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Basic</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="Basic" BodyClass="docs-preview-body">
                 <div class="flex flex-col gap-4">
                     <Button Variant="ButtonVariant.Outline" Class="w-fit" @onclick="() => _commandOpen = true">Open Menu</Button>
                     <CommandDialog @bind-Open="_commandOpen">
@@ -87,10 +87,10 @@
                         </CommandList>
                     </CommandDialog>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Shortcuts</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="With Shortcuts" BodyClass="docs-preview-body">
                 <div class="flex flex-col gap-4">
                     <Button Variant="ButtonVariant.Outline" Class="w-fit" @onclick="() => _commandShortcutsOpen = true">Open Menu</Button>
                     <CommandDialog @bind-Open="_commandShortcutsOpen">
@@ -117,10 +117,10 @@
                         </CommandList>
                     </CommandDialog>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Groups</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="With Groups" BodyClass="docs-preview-body">
                 <div class="flex flex-col gap-4">
                     <Button Variant="ButtonVariant.Outline" Class="w-fit" @onclick="() => _commandGroupsOpen = true">Open Menu</Button>
                     <CommandDialog @bind-Open="_commandGroupsOpen">
@@ -162,10 +162,10 @@
                         </CommandList>
                     </CommandDialog>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Many Groups & Items</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="Many Groups &amp; Items" BodyClass="docs-preview-body">
                 <div class="flex flex-col gap-4">
                     <Button Variant="ButtonVariant.Outline" Class="w-fit" @onclick="() => _commandManyOpen = true">Open Menu</Button>
                     <CommandDialog @bind-Open="_commandManyOpen">
@@ -296,7 +296,7 @@
                         </CommandList>
                     </CommandDialog>
                 </div>
-            </div></div>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -330,7 +330,7 @@ else if (Slug == "context-menu")
         </Preview>
         <Examples>
             <h3 class="docs-example-title">Basic</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="Basic" BodyClass="docs-preview-body">
                 <div class="w-full">
                     <ContextMenu>
                         <ContextMenuTrigger>
@@ -347,10 +347,10 @@ else if (Slug == "context-menu")
                         </ContextMenuContent>
                     </ContextMenu>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Sides</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="With Sides" BodyClass="docs-preview-body">
                 <div class="grid w-full grid-cols-2 gap-6">
                     <ContextMenu>
                         <ContextMenuTrigger>
@@ -409,10 +409,10 @@ else if (Slug == "context-menu")
                         </ContextMenuContent>
                     </ContextMenu>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Icons</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="With Icons" BodyClass="docs-preview-body">
                 <div class="w-full">
                     <ContextMenu>
                         <ContextMenuTrigger>
@@ -445,10 +445,10 @@ else if (Slug == "context-menu")
                         </ContextMenuContent>
                     </ContextMenu>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Shortcuts</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="With Shortcuts" BodyClass="docs-preview-body">
                 <div class="w-full">
                     <ContextMenu>
                         <ContextMenuTrigger>
@@ -485,10 +485,10 @@ else if (Slug == "context-menu")
                         </ContextMenuContent>
                     </ContextMenu>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Submenu</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="With Submenu" BodyClass="docs-preview-body">
                 <div class="w-full">
                     <ContextMenu>
                         <ContextMenuTrigger>
@@ -528,10 +528,10 @@ else if (Slug == "context-menu")
                         </ContextMenuContent>
                     </ContextMenu>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Groups, Labels & Separators</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="With Groups, Labels &amp; Separators" BodyClass="docs-preview-body">
                 <div class="w-full">
                     <ContextMenu>
                         <ContextMenuTrigger>
@@ -590,10 +590,10 @@ else if (Slug == "context-menu")
                         </ContextMenuContent>
                     </ContextMenu>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Checkboxes</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="With Checkboxes" BodyClass="docs-preview-body">
                 <div class="w-full">
                     <ContextMenu>
                         <ContextMenuTrigger>
@@ -616,10 +616,10 @@ else if (Slug == "context-menu")
                         </ContextMenuContent>
                     </ContextMenu>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Radio Group</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="With Radio Group" BodyClass="docs-preview-body">
                 <div class="w-full">
                     <ContextMenu>
                         <ContextMenuTrigger>
@@ -651,10 +651,10 @@ else if (Slug == "context-menu")
                         </ContextMenuContent>
                     </ContextMenu>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Destructive Items</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="With Destructive Items" BodyClass="docs-preview-body">
                 <div class="w-full">
                     <ContextMenu>
                         <ContextMenuTrigger>
@@ -687,10 +687,10 @@ else if (Slug == "context-menu")
                         </ContextMenuContent>
                     </ContextMenu>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">In Dialog</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="In Dialog" BodyClass="docs-preview-body">
                 <Dialog>
                     <DialogTrigger>
                         <Button Variant="ButtonVariant.Outline">Open Dialog</Button>
@@ -749,10 +749,10 @@ else if (Slug == "context-menu")
                         </ContextMenu>
                     </DialogContent>
                 </Dialog>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Inset</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="With Inset" BodyClass="docs-preview-body">
                 <div class="w-full">
                     <ContextMenu>
                         <ContextMenuTrigger>
@@ -811,7 +811,7 @@ else if (Slug == "context-menu")
                         </ContextMenuContent>
                     </ContextMenu>
                 </div>
-            </div></div>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -870,7 +870,7 @@ else if (Slug == "menubar")
         </Preview>
         <Examples>
             <h3 class="docs-example-title">Basic</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="Basic" BodyClass="docs-preview-body">
                 <Menubar>
                     <MenubarMenu>
                         <MenubarTrigger>File</MenubarTrigger>
@@ -902,10 +902,10 @@ else if (Slug == "menubar")
                         </MenubarContent>
                     </MenubarMenu>
                 </Menubar>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Submenu</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="With Submenu" BodyClass="docs-preview-body">
                 <Menubar>
                     <MenubarMenu>
                         <MenubarTrigger>File</MenubarTrigger>
@@ -953,10 +953,10 @@ else if (Slug == "menubar")
                         </MenubarContent>
                     </MenubarMenu>
                 </Menubar>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Checkboxes</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="With Checkboxes" BodyClass="docs-preview-body">
                 <Menubar>
                     <MenubarMenu>
                         <MenubarTrigger>View</MenubarTrigger>
@@ -989,10 +989,10 @@ else if (Slug == "menubar")
                         </MenubarContent>
                     </MenubarMenu>
                 </Menubar>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Radio</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="With Radio" BodyClass="docs-preview-body">
                 <Menubar>
                     <MenubarMenu>
                         <MenubarTrigger>Profiles</MenubarTrigger>
@@ -1020,10 +1020,10 @@ else if (Slug == "menubar")
                         </MenubarContent>
                     </MenubarMenu>
                 </Menubar>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Icons</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="With Icons" BodyClass="docs-preview-body">
                 <Menubar>
                     <MenubarMenu>
                         <MenubarTrigger>File</MenubarTrigger>
@@ -1068,10 +1068,10 @@ else if (Slug == "menubar")
                         </MenubarContent>
                     </MenubarMenu>
                 </Menubar>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Shortcuts</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="With Shortcuts" BodyClass="docs-preview-body">
                 <Menubar>
                     <MenubarMenu>
                         <MenubarTrigger>File</MenubarTrigger>
@@ -1099,10 +1099,10 @@ else if (Slug == "menubar")
                         </MenubarContent>
                     </MenubarMenu>
                 </Menubar>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Format</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="Format" BodyClass="docs-preview-body">
                 <Menubar>
                     <MenubarMenu>
                         <MenubarTrigger>Format</MenubarTrigger>
@@ -1141,10 +1141,10 @@ else if (Slug == "menubar")
                         </MenubarContent>
                     </MenubarMenu>
                 </Menubar>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Insert</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="Insert" BodyClass="docs-preview-body">
                 <Menubar>
                     <MenubarMenu>
                         <MenubarTrigger>Insert</MenubarTrigger>
@@ -1191,10 +1191,10 @@ else if (Slug == "menubar")
                         </MenubarContent>
                     </MenubarMenu>
                 </Menubar>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Destructive</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="Destructive" BodyClass="docs-preview-body">
                 <Menubar>
                     <MenubarMenu>
                         <MenubarTrigger>File</MenubarTrigger>
@@ -1248,10 +1248,10 @@ else if (Slug == "menubar")
                         </MenubarContent>
                     </MenubarMenu>
                 </Menubar>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">In Dialog</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="In Dialog" BodyClass="docs-preview-body">
                 <Dialog>
                     <DialogTrigger>
                         <Button Variant="ButtonVariant.Outline">Open Dialog</Button>
@@ -1317,10 +1317,10 @@ else if (Slug == "menubar")
                         </Menubar>
                     </DialogContent>
                 </Dialog>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Inset</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="With Inset" BodyClass="docs-preview-body">
                 <Menubar>
                     <MenubarMenu>
                         <MenubarTrigger>View</MenubarTrigger>
@@ -1369,7 +1369,7 @@ else if (Slug == "menubar")
                         </MenubarContent>
                     </MenubarMenu>
                 </Menubar>
-            </div></div>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -1407,7 +1407,7 @@ else if (Slug == "dialog")
         </Preview>
         <Examples>
             <h3 class="docs-example-title">With Form</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="With Form" BodyClass="docs-preview-body">
                 <Dialog>
                     <form>
                         <DialogTrigger>
@@ -1438,10 +1438,10 @@ else if (Slug == "dialog")
                         </DialogContent>
                     </form>
                 </Dialog>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Scrollable Content</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="Scrollable Content" BodyClass="docs-preview-body">
                 <Dialog>
                     <DialogTrigger>
                         <Button Variant="ButtonVariant.Outline">Scrollable Content</Button>
@@ -1466,10 +1466,10 @@ else if (Slug == "dialog")
                         </div>
                     </DialogContent>
                 </Dialog>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Sticky Footer</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="With Sticky Footer" BodyClass="docs-preview-body">
                 <Dialog>
                     <DialogTrigger>
                         <Button Variant="ButtonVariant.Outline">Sticky Footer</Button>
@@ -1497,10 +1497,10 @@ else if (Slug == "dialog")
                         </DialogFooter>
                     </DialogContent>
                 </Dialog>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">No Close Button</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="No Close Button" BodyClass="docs-preview-body">
                 <Dialog>
                     <DialogTrigger>
                         <Button Variant="ButtonVariant.Outline">No Close Button</Button>
@@ -1517,10 +1517,10 @@ else if (Slug == "dialog")
                         </DialogFooter>
                     </DialogContent>
                 </Dialog>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Chat Settings</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="Chat Settings" BodyClass="docs-preview-body">
                 <Dialog>
                     <DialogTrigger>
                         <Button Variant="ButtonVariant.Outline">Chat Settings</Button>
@@ -1803,7 +1803,7 @@ else if (Slug == "dialog")
                         </div>
                     </DialogContent>
                 </Dialog>
-            </div></div>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -1834,7 +1834,7 @@ else if (Slug == "alert-dialog")
         </Preview>
         <Examples>
             <h3 class="docs-example-title">Basic</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="Basic" BodyClass="docs-preview-body">
                 <AlertDialog>
                     <AlertDialogTrigger>
                         <Button Variant="ButtonVariant.Outline">Default</Button>
@@ -1853,10 +1853,10 @@ else if (Slug == "alert-dialog")
                         </AlertDialogFooter>
                     </AlertDialogContent>
                 </AlertDialog>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Small</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="Small" BodyClass="docs-preview-body">
                 <AlertDialog>
                     <AlertDialogTrigger>
                         <Button Variant="ButtonVariant.Outline">Small</Button>
@@ -1874,10 +1874,10 @@ else if (Slug == "alert-dialog")
                         </AlertDialogFooter>
                     </AlertDialogContent>
                 </AlertDialog>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Media</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="With Media" BodyClass="docs-preview-body">
                 <AlertDialog>
                     <AlertDialogTrigger>
                         <Button Variant="ButtonVariant.Outline">Default (Media)</Button>
@@ -1898,10 +1898,10 @@ else if (Slug == "alert-dialog")
                         </AlertDialogFooter>
                     </AlertDialogContent>
                 </AlertDialog>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Small With Media</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="Small With Media" BodyClass="docs-preview-body">
                 <AlertDialog>
                     <AlertDialogTrigger>
                         <Button Variant="ButtonVariant.Outline">Small (Media)</Button>
@@ -1922,10 +1922,10 @@ else if (Slug == "alert-dialog")
                         </AlertDialogFooter>
                     </AlertDialogContent>
                 </AlertDialog>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Destructive</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="Destructive" BodyClass="docs-preview-body">
                 <AlertDialog>
                     <AlertDialogTrigger>
                         <Button Variant="ButtonVariant.Destructive">Delete Chat</Button>
@@ -1947,10 +1947,10 @@ else if (Slug == "alert-dialog")
                         </AlertDialogFooter>
                     </AlertDialogContent>
                 </AlertDialog>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">In Dialog</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="In Dialog" BodyClass="docs-preview-body">
                 <Dialog>
                     <DialogTrigger>
                         <Button Variant="ButtonVariant.Outline">Open Dialog</Button>
@@ -1984,7 +1984,7 @@ else if (Slug == "alert-dialog")
                         </DialogFooter>
                     </DialogContent>
                 </Dialog>
-            </div></div>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -2023,7 +2023,7 @@ else if (Slug == "sheet")
         </Preview>
         <Examples>
             <h3 class="docs-example-title">With Form</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="With Form" BodyClass="docs-preview-body">
                 <Sheet>
                     <SheetTrigger>
                         <Button Variant="ButtonVariant.Outline">Open</Button>
@@ -2053,10 +2053,10 @@ else if (Slug == "sheet")
                         </SheetFooter>
                     </SheetContent>
                 </Sheet>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">No Close Button</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="No Close Button" BodyClass="docs-preview-body">
                 <Sheet>
                     <SheetTrigger>
                         <Button Variant="ButtonVariant.Outline">No Close Button</Button>
@@ -2071,10 +2071,10 @@ else if (Slug == "sheet")
                         </SheetHeader>
                     </SheetContent>
                 </Sheet>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Sides</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="Sides" BodyClass="docs-preview-body">
                 @foreach (var side in new[] { SheetSide.Top, SheetSide.Right, SheetSide.Bottom, SheetSide.Left })
                 {
                     <Sheet>
@@ -2111,7 +2111,7 @@ else if (Slug == "sheet")
                         </SheetContent>
                     </Sheet>
                 }
-            </div></div>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -2161,7 +2161,7 @@ else if (Slug == "dropdown-menu")
         </Preview>
         <Examples>
             <h3 class="docs-example-title">Basic</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="Basic" BodyClass="docs-preview-body">
                 <DropdownMenu>
                     <DropdownMenuTrigger>
                         <Button Variant="ButtonVariant.Outline" Class="w-fit">Open</Button>
@@ -2181,10 +2181,10 @@ else if (Slug == "dropdown-menu")
                         </DropdownMenuGroup>
                     </DropdownMenuContent>
                 </DropdownMenu>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Complex</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="Complex" BodyClass="docs-preview-body">
                 <DropdownMenu>
                     <DropdownMenuTrigger>
                         <Button Variant="ButtonVariant.Outline" Class="w-fit">Complex Menu</Button>
@@ -2262,10 +2262,10 @@ else if (Slug == "dropdown-menu")
                         </DropdownMenuGroup>
                     </DropdownMenuContent>
                 </DropdownMenu>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Icons</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="With Icons" BodyClass="docs-preview-body">
                 <DropdownMenu>
                     <DropdownMenuTrigger>
                         <Button Variant="ButtonVariant.Outline" Class="w-fit">Open</Button>
@@ -2294,10 +2294,10 @@ else if (Slug == "dropdown-menu")
                         </DropdownMenuGroup>
                     </DropdownMenuContent>
                 </DropdownMenu>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Shortcuts</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="With Shortcuts" BodyClass="docs-preview-body">
                 <DropdownMenu>
                     <DropdownMenuTrigger>
                         <Button Variant="ButtonVariant.Outline" Class="w-fit">Open</Button>
@@ -2331,10 +2331,10 @@ else if (Slug == "dropdown-menu")
                         </DropdownMenuGroup>
                     </DropdownMenuContent>
                 </DropdownMenu>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Submenu</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="With Submenu" BodyClass="docs-preview-body">
                 <DropdownMenu>
                     <DropdownMenuTrigger>
                         <Button Variant="ButtonVariant.Outline" Class="w-fit">Open</Button>
@@ -2362,10 +2362,10 @@ else if (Slug == "dropdown-menu")
                         </DropdownMenuGroup>
                     </DropdownMenuContent>
                 </DropdownMenu>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Checkboxes</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="With Checkboxes" BodyClass="docs-preview-body">
                 <DropdownMenu>
                     <DropdownMenuTrigger>
                         <Button Variant="ButtonVariant.Outline" Class="w-fit">Checkboxes</Button>
@@ -2388,10 +2388,10 @@ else if (Slug == "dropdown-menu")
                         </DropdownMenuGroup>
                     </DropdownMenuContent>
                 </DropdownMenu>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Checkboxes with Icons</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="Checkboxes with Icons" BodyClass="docs-preview-body">
                 <DropdownMenu>
                     <DropdownMenuTrigger>
                         <Button Variant="ButtonVariant.Outline" Class="w-fit">Notifications</Button>
@@ -2414,10 +2414,10 @@ else if (Slug == "dropdown-menu")
                         </DropdownMenuGroup>
                     </DropdownMenuContent>
                 </DropdownMenu>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Radio Group</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="With Radio Group" BodyClass="docs-preview-body">
                 <DropdownMenu>
                     <DropdownMenuTrigger>
                         <Button Variant="ButtonVariant.Outline" Class="w-fit">Radio Group</Button>
@@ -2442,10 +2442,10 @@ else if (Slug == "dropdown-menu")
                         </DropdownMenuGroup>
                     </DropdownMenuContent>
                 </DropdownMenu>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Radio with Icons</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="Radio with Icons" BodyClass="docs-preview-body">
                 <DropdownMenu>
                     <DropdownMenuTrigger>
                         <Button Variant="ButtonVariant.Outline">Payment Method</Button>
@@ -2470,10 +2470,10 @@ else if (Slug == "dropdown-menu")
                         </DropdownMenuGroup>
                     </DropdownMenuContent>
                 </DropdownMenu>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Destructive Items</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="With Destructive Items" BodyClass="docs-preview-body">
                 <DropdownMenu>
                     <DropdownMenuTrigger>
                         <Button Variant="ButtonVariant.Outline" Class="w-fit">Actions</Button>
@@ -2502,10 +2502,10 @@ else if (Slug == "dropdown-menu")
                         </DropdownMenuGroup>
                     </DropdownMenuContent>
                 </DropdownMenu>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Avatar</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="With Avatar" BodyClass="docs-preview-body">
                 <div class="flex items-center justify-between gap-4">
                     <DropdownMenu>
                         <DropdownMenuTrigger>
@@ -2579,10 +2579,10 @@ else if (Slug == "dropdown-menu")
                         </DropdownMenuContent>
                     </DropdownMenu>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">In Dialog</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="In Dialog" BodyClass="docs-preview-body">
                 <Dialog>
                     <DialogTrigger>
                         <Button Variant="ButtonVariant.Outline">Open Dialog</Button>
@@ -2639,10 +2639,10 @@ else if (Slug == "dropdown-menu")
                         </DropdownMenu>
                     </DialogContent>
                 </Dialog>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Inset</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="With Inset" BodyClass="docs-preview-body">
                 <DropdownMenu>
                     <DropdownMenuTrigger>
                         <Button Variant="ButtonVariant.Outline" Class="w-fit">Open</Button>
@@ -2691,7 +2691,7 @@ else if (Slug == "dropdown-menu")
                         </DropdownMenuSub>
                     </DropdownMenuContent>
                 </DropdownMenu>
-            </div></div>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -2726,7 +2726,7 @@ else if (Slug == "popover")
         </Preview>
         <Examples>
             <h3 class="docs-example-title">Basic</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="Basic" BodyClass="docs-preview-body">
                 <Popover>
                     <PopoverTrigger>
                         <Button Variant="ButtonVariant.Outline">Open Popover</Button>
@@ -2738,10 +2738,10 @@ else if (Slug == "popover")
                         </PopoverHeader>
                     </PopoverContent>
                 </Popover>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Form</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="With Form" BodyClass="docs-preview-body">
                 <Popover>
                     <PopoverTrigger>
                         <Button Variant="ButtonVariant.Outline">Open Popover</Button>
@@ -2763,10 +2763,10 @@ else if (Slug == "popover")
                         </FieldGroup>
                     </PopoverContent>
                 </Popover>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Alignments</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="Alignments" BodyClass="docs-preview-body">
                 <div class="flex gap-6">
                     <Popover>
                         <PopoverTrigger>
@@ -2793,10 +2793,10 @@ else if (Slug == "popover")
                         </PopoverContent>
                     </Popover>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">In Dialog</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="In Dialog" BodyClass="docs-preview-body">
                 <Dialog>
                     <DialogTrigger>
                         <Button Variant="ButtonVariant.Outline">Open Dialog</Button>
@@ -2823,7 +2823,7 @@ else if (Slug == "popover")
                         </Popover>
                     </DialogContent>
                 </Dialog>
-            </div></div>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -2844,7 +2844,7 @@ else if (Slug == "tooltip")
         </Preview>
         <Examples>
             <h3 class="docs-example-title">Basic</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="Basic" BodyClass="docs-preview-body">
                 <Tooltip>
                     <TooltipTrigger>
                         <Button Variant="ButtonVariant.Outline" Class="w-fit">Show Tooltip</Button>
@@ -2853,10 +2853,10 @@ else if (Slug == "tooltip")
                         <p>Add to library</p>
                     </TooltipContent>
                 </Tooltip>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Sides</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="Sides" BodyClass="docs-preview-body">
                 <div class="flex flex-wrap gap-2">
                     @foreach (var side in new[] { "top", "right", "bottom", "left" })
                     {
@@ -2870,10 +2870,10 @@ else if (Slug == "tooltip")
                         </Tooltip>
                     }
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Icon</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="With Icon" BodyClass="docs-preview-body">
                 <Tooltip>
                     <TooltipTrigger>
                         <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Icon">
@@ -2885,10 +2885,10 @@ else if (Slug == "tooltip")
                         <p>Additional information</p>
                     </TooltipContent>
                 </Tooltip>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Long Content</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="Long Content" BodyClass="docs-preview-body">
                 <Tooltip>
                     <TooltipTrigger>
                         <Button Variant="ButtonVariant.Outline" Class="w-fit">Show Tooltip</Button>
@@ -2898,10 +2898,10 @@ else if (Slug == "tooltip")
                         reach out to us.
                     </TooltipContent>
                 </Tooltip>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Disabled</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="Disabled" BodyClass="docs-preview-body">
                 <Tooltip>
                     <TooltipTrigger>
                         <span class="inline-block w-fit">
@@ -2912,10 +2912,10 @@ else if (Slug == "tooltip")
                         <p>This feature is currently unavailable</p>
                     </TooltipContent>
                 </Tooltip>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Keyboard Shortcut</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="With Keyboard Shortcut" BodyClass="docs-preview-body">
                 <Tooltip>
                     <TooltipTrigger>
                         <Button Variant="ButtonVariant.Outline" Size="ButtonSize.IconSm">
@@ -2926,10 +2926,10 @@ else if (Slug == "tooltip")
                         Save Changes <Kbd>S</Kbd>
                     </TooltipContent>
                 </Tooltip>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">On Link</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="On Link" BodyClass="docs-preview-body">
                 <Tooltip>
                     <TooltipTrigger>
                         <a href="#" class="w-fit text-sm text-primary underline-offset-4 hover:underline"
@@ -2939,10 +2939,10 @@ else if (Slug == "tooltip")
                         <p>Click to read the documentation</p>
                     </TooltipContent>
                 </Tooltip>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Formatted Content</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="Formatted Content" BodyClass="docs-preview-body">
                 <Tooltip>
                     <TooltipTrigger>
                         <Button Variant="ButtonVariant.Outline" Class="w-fit">Status</Button>
@@ -2954,7 +2954,7 @@ else if (Slug == "tooltip")
                         </div>
                     </TooltipContent>
                 </Tooltip>
-            </div></div>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -2984,7 +2984,7 @@ else if (Slug == "drawer")
         </Preview>
         <Examples>
             <h3 class="docs-example-title">Sides</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="Sides" BodyClass="docs-preview-body">
                 @foreach (var direction in new[] { DrawerDirection.Top, DrawerDirection.Right, DrawerDirection.Bottom, DrawerDirection.Left })
                 {
                     <Drawer Direction="@direction">
@@ -2997,10 +2997,10 @@ else if (Slug == "drawer")
                         </DrawerContent>
                     </Drawer>
                 }
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Scrollable Content</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="OverlayDocs" Title="Scrollable Content" BodyClass="docs-preview-body">
                 <Drawer>
                     <DrawerTrigger><Button Variant="ButtonVariant.Outline">Open drawer</Button></DrawerTrigger>
                     <DrawerContent>
@@ -3021,7 +3021,7 @@ else if (Slug == "drawer")
                         </DrawerFooter>
                     </DrawerContent>
                 </Drawer>
-            </div></div>
+            </DocExample>
         </Examples>
     </DocPage>
 }

@@ -273,9 +273,10 @@ What remains is a deliberate scope boundary rather than a missing behaviour:
   `scroll-fade`/`shimmer` utilities. The CLI/registry/changelog pages describe the Node distribution
   of shadcn/ui and are not part of this port.
 * The chart gallery (`registry/new-york-v4/charts`, 70 examples) is not ported: the `Chart`
-  component itself is, but the gallery page is the next dedicated work item. Component example
-  previews are ported; the per-example "Code" cards are not (code is shown in the page's Code and
-  Usage panels).
+  component itself is, but the gallery page is the next dedicated work item. Every component
+  example is a `DocExample` card with the upstream Preview/Code toggle; the shown code is the
+  example's own Razor markup (generated into `Docs/ExampleCode.cs` by
+  `scripts/port-example-cards.mjs`), highlighted by the same optional shiki bridge.
 * The third-party wrappers themselves (`react-day-picker`, `embla-carousel`, `react-resizable-panels`,
   `recharts`, `@tanstack/react-table`, `@shadcn/react/*`) are intentionally not shipped.
 

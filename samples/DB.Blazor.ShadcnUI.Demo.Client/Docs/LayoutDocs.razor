@@ -16,36 +16,36 @@
         </Preview>
         <Examples>
             <h3 class="docs-example-title">16:9</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="16:9" BodyClass="docs-preview-body">
                 <div style="width: 100%; max-width: 420px">
                     <AspectRatio Ratio="16.0 / 9.0" Class="rounded-lg bg-muted">
                         <img src="https://avatar.vercel.sh/shadcn1" alt="Photo" class="h-full w-full rounded-lg object-cover grayscale dark:brightness-20" />
                     </AspectRatio>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">21:9</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="21:9" BodyClass="docs-preview-body">
                 <div style="width: 100%; max-width: 420px">
                     <AspectRatio Ratio="21.0 / 9.0" Class="rounded-lg bg-muted">
                         <img src="https://avatar.vercel.sh/shadcn1" alt="Photo" class="h-full w-full rounded-lg object-cover grayscale dark:brightness-20" />
                     </AspectRatio>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">1:1</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="1:1" BodyClass="docs-preview-body">
                 <AspectRatio Ratio="1" Class="w-40 rounded-lg bg-muted">
                     <img src="https://avatar.vercel.sh/shadcn1" alt="Photo" class="h-full w-full rounded-lg object-cover grayscale dark:brightness-20" />
                 </AspectRatio>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">9:16</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="9:16" BodyClass="docs-preview-body">
                 <AspectRatio Ratio="9.0 / 16.0" Class="w-40 rounded-lg bg-muted">
                     <img src="https://avatar.vercel.sh/shadcn1" alt="Photo" class="h-full w-full rounded-lg object-cover grayscale dark:brightness-20" />
                 </AspectRatio>
-            </div></div>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -62,7 +62,7 @@ else if (Slug == "toggle")
         </Preview>
         <Examples>
             <h3 class="docs-example-title">Basic</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Basic" BodyClass="docs-preview-body">
                 <div class="flex flex-wrap items-center gap-2">
                     <Toggle Pressed="true" aria-label="Toggle bold">
                         <LucideIcon Name="Bold" />
@@ -74,10 +74,10 @@ else if (Slug == "toggle")
                         <LucideIcon Name="Underline" />
                     </Toggle>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Outline</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Outline" BodyClass="docs-preview-body">
                 <div class="flex flex-wrap items-center gap-2">
                     <Toggle Variant="ToggleVariant.Outline" aria-label="Toggle italic">
                         <LucideIcon Name="Italic" data-icon="inline-start" />
@@ -88,19 +88,19 @@ else if (Slug == "toggle")
                         Bold
                     </Toggle>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Sizes</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Sizes" BodyClass="docs-preview-body">
                 <div class="flex flex-wrap items-center gap-2">
                     <Toggle Variant="ToggleVariant.Outline" Size="ToggleSize.Sm" aria-label="Toggle small">Small</Toggle>
                     <Toggle Variant="ToggleVariant.Outline" Size="ToggleSize.Default" aria-label="Toggle default">Default</Toggle>
                     <Toggle Variant="ToggleVariant.Outline" Size="ToggleSize.Lg" aria-label="Toggle large">Large</Toggle>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Button Text</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="With Button Text" BodyClass="docs-preview-body">
                 <div class="flex flex-col gap-4">
                     <div class="flex items-center gap-2">
                         <Button Size="ButtonSize.Sm" Variant="ButtonVariant.Outline">Button</Button>
@@ -115,10 +115,10 @@ else if (Slug == "toggle")
                         <Toggle Variant="ToggleVariant.Outline" Size="ToggleSize.Lg" aria-label="Toggle lg">Toggle</Toggle>
                     </div>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Button Icon</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="With Button Icon" BodyClass="docs-preview-body">
                 <div class="flex flex-col gap-4">
                     <div class="flex items-center gap-2">
                         <Button Variant="ButtonVariant.Outline" Size="ButtonSize.IconSm" aria-label="Bold">
@@ -145,10 +145,10 @@ else if (Slug == "toggle")
                         </Toggle>
                     </div>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Button Icon + Text</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="With Button Icon + Text" BodyClass="docs-preview-body">
                 <div class="flex flex-col gap-4">
                     <div class="flex items-center gap-2">
                         <Button Size="ButtonSize.Sm" Variant="ButtonVariant.Outline">
@@ -181,18 +181,18 @@ else if (Slug == "toggle")
                         </Toggle>
                     </div>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Disabled</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Disabled" BodyClass="docs-preview-body">
                 <div class="flex flex-wrap items-center gap-2">
                     <Toggle Disabled="true" aria-label="Toggle disabled">Disabled</Toggle>
                     <Toggle Variant="ToggleVariant.Outline" Disabled="true" aria-label="Toggle disabled outline">Disabled</Toggle>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Icon</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="With Icon" BodyClass="docs-preview-body">
                 <div class="flex flex-wrap items-center gap-2">
                     <Toggle Pressed="true" aria-label="Toggle bookmark">
                         <LucideIcon Name="Bookmark" Class="group-data-[state=on]/toggle:fill-accent-foreground" />
@@ -202,7 +202,7 @@ else if (Slug == "toggle")
                         Bookmark
                     </Toggle>
                 </div>
-            </div></div>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -219,7 +219,7 @@ else if (Slug == "toggle-group")
         </Preview>
         <Examples>
             <h3 class="docs-example-title">Basic</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Basic" BodyClass="docs-preview-body">
                 <ToggleGroup Type="ToggleGroupType.Multiple" Spacing="1">
                     <ToggleGroupItem Value="bold" aria-label="Toggle bold">
                         <LucideIcon Name="Bold" />
@@ -231,18 +231,18 @@ else if (Slug == "toggle-group")
                         <LucideIcon Name="Underline" />
                     </ToggleGroupItem>
                 </ToggleGroup>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Outline</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Outline" BodyClass="docs-preview-body">
                 <ToggleGroup Variant="ToggleVariant.Outline" Type="ToggleGroupType.Single" DefaultValue="all">
                     <ToggleGroupItem Value="all" aria-label="Toggle all">All</ToggleGroupItem>
                     <ToggleGroupItem Value="missed" aria-label="Toggle missed">Missed</ToggleGroupItem>
                 </ToggleGroup>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Outline With Icons</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Outline With Icons" BodyClass="docs-preview-body">
                 <ToggleGroup Variant="ToggleVariant.Outline" Type="ToggleGroupType.Multiple" Size="ToggleSize.Sm">
                     <ToggleGroupItem Value="bold" aria-label="Toggle bold">
                         <LucideIcon Name="Bold" />
@@ -254,10 +254,10 @@ else if (Slug == "toggle-group")
                         <LucideIcon Name="Underline" />
                     </ToggleGroupItem>
                 </ToggleGroup>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Sizes</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Sizes" BodyClass="docs-preview-body">
                 <div class="flex flex-col gap-4">
                     <ToggleGroup Type="ToggleGroupType.Single" Size="ToggleSize.Sm" DefaultValue="top" Variant="ToggleVariant.Outline">
                         <ToggleGroupItem Value="top" aria-label="Toggle top">Top</ToggleGroupItem>
@@ -272,20 +272,20 @@ else if (Slug == "toggle-group")
                         <ToggleGroupItem Value="right" aria-label="Toggle right">Right</ToggleGroupItem>
                     </ToggleGroup>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Spacing</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="With Spacing" BodyClass="docs-preview-body">
                 <ToggleGroup Type="ToggleGroupType.Single" Size="ToggleSize.Sm" DefaultValue="top" Spacing="2">
                     <ToggleGroupItem Value="top" aria-label="Toggle top">Top</ToggleGroupItem>
                     <ToggleGroupItem Value="bottom" aria-label="Toggle bottom">Bottom</ToggleGroupItem>
                     <ToggleGroupItem Value="left" aria-label="Toggle left">Left</ToggleGroupItem>
                     <ToggleGroupItem Value="right" aria-label="Toggle right">Right</ToggleGroupItem>
                 </ToggleGroup>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Icons</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="With Icons" BodyClass="docs-preview-body">
                 <ToggleGroup Type="ToggleGroupType.Multiple" Variant="ToggleVariant.Outline" Spacing="1" Size="ToggleSize.Sm">
                     <ToggleGroupItem Value="star" aria-label="Toggle star"
                                      Class="aria-pressed:*:[svg]:stroke-foregfill-foreground aria-pressed:bg-transparent aria-pressed:*:[svg]:fill-foreground">
@@ -303,20 +303,20 @@ else if (Slug == "toggle-group")
                         Bookmark
                     </ToggleGroupItem>
                 </ToggleGroup>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Filter</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Filter" BodyClass="docs-preview-body">
                 <ToggleGroup Type="ToggleGroupType.Single" DefaultValue="all" Variant="ToggleVariant.Outline" Size="ToggleSize.Sm">
                     <ToggleGroupItem Value="all" aria-label="All">All</ToggleGroupItem>
                     <ToggleGroupItem Value="active" aria-label="Active">Active</ToggleGroupItem>
                     <ToggleGroupItem Value="completed" aria-label="Completed">Completed</ToggleGroupItem>
                     <ToggleGroupItem Value="archived" aria-label="Archived">Archived</ToggleGroupItem>
                 </ToggleGroup>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Date Range</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Date Range" BodyClass="docs-preview-body">
                 <ToggleGroup Type="ToggleGroupType.Single" DefaultValue="today" Variant="ToggleVariant.Outline"
                              Size="ToggleSize.Sm" Spacing="2">
                     <ToggleGroupItem Value="today" aria-label="Today">Today</ToggleGroupItem>
@@ -324,10 +324,10 @@ else if (Slug == "toggle-group")
                     <ToggleGroupItem Value="month" aria-label="This Month">This Month</ToggleGroupItem>
                     <ToggleGroupItem Value="year" aria-label="This Year">This Year</ToggleGroupItem>
                 </ToggleGroup>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Sort</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Sort" BodyClass="docs-preview-body">
                 <ToggleGroup Type="ToggleGroupType.Single" DefaultValue="newest" Variant="ToggleVariant.Outline" Size="ToggleSize.Sm">
                     <ToggleGroupItem Value="newest" aria-label="Newest">
                         <LucideIcon Name="ArrowDown" data-icon="inline-start" />
@@ -342,10 +342,10 @@ else if (Slug == "toggle-group")
                         Popular
                     </ToggleGroupItem>
                 </ToggleGroup>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Input and Select</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="With Input and Select" BodyClass="docs-preview-body">
                 <div class="flex items-center gap-2" style="width: 100%; max-width: 520px">
                     <Input Type="search" Placeholder="Search..." Class="flex-1" />
                     <Select DefaultValue="all">
@@ -363,10 +363,10 @@ else if (Slug == "toggle-group")
                         <ToggleGroupItem Value="list" aria-label="List view">List</ToggleGroupItem>
                     </ToggleGroup>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Vertical</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Vertical" BodyClass="docs-preview-body">
                 <ToggleGroup Type="ToggleGroupType.Multiple" Orientation="ShadcnOrientation.Vertical" Spacing="2">
                     <ToggleGroupItem Value="bold" aria-label="Toggle bold">
                         <LucideIcon Name="Bold" />
@@ -378,10 +378,10 @@ else if (Slug == "toggle-group")
                         <LucideIcon Name="Underline" />
                     </ToggleGroupItem>
                 </ToggleGroup>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Vertical Outline</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Vertical Outline" BodyClass="docs-preview-body">
                 <ToggleGroup Variant="ToggleVariant.Outline" Type="ToggleGroupType.Single" DefaultValue="all"
                              Orientation="ShadcnOrientation.Vertical" Size="ToggleSize.Sm">
                     <ToggleGroupItem Value="all" aria-label="Toggle all">All</ToggleGroupItem>
@@ -389,10 +389,10 @@ else if (Slug == "toggle-group")
                     <ToggleGroupItem Value="completed" aria-label="Toggle completed">Completed</ToggleGroupItem>
                     <ToggleGroupItem Value="archived" aria-label="Toggle archived">Archived</ToggleGroupItem>
                 </ToggleGroup>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Vertical Outline With Icons</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Vertical Outline With Icons" BodyClass="docs-preview-body">
                 <ToggleGroup Variant="ToggleVariant.Outline" Type="ToggleGroupType.Multiple"
                              Orientation="ShadcnOrientation.Vertical" Size="ToggleSize.Sm">
                     <ToggleGroupItem Value="bold" aria-label="Toggle bold">
@@ -405,10 +405,10 @@ else if (Slug == "toggle-group")
                         <LucideIcon Name="Underline" />
                     </ToggleGroupItem>
                 </ToggleGroup>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Vertical With Spacing</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Vertical With Spacing" BodyClass="docs-preview-body">
                 <ToggleGroup Type="ToggleGroupType.Single" Size="ToggleSize.Sm" DefaultValue="top"
                              Orientation="ShadcnOrientation.Vertical" Spacing="2">
                     <ToggleGroupItem Value="top" aria-label="Toggle top">Top</ToggleGroupItem>
@@ -416,10 +416,10 @@ else if (Slug == "toggle-group")
                     <ToggleGroupItem Value="left" aria-label="Toggle left">Left</ToggleGroupItem>
                     <ToggleGroupItem Value="right" aria-label="Toggle right">Right</ToggleGroupItem>
                 </ToggleGroup>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Font Weight Selector</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Font Weight Selector" BodyClass="docs-preview-body">
                 <Field Class="w-full max-w-sm">
                     <FieldLabel>Font Weight</FieldLabel>
                     <ToggleGroup Type="ToggleGroupType.Single" Value="@_toggleGroupFontWeight"
@@ -446,7 +446,7 @@ else if (Slug == "toggle-group")
                         Use <code class="rounded-md bg-muted px-1 py-0.5 font-mono">font-@_toggleGroupFontWeight</code> to set the font weight.
                     </FieldDescription>
                 </Field>
-            </div></div>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -476,7 +476,7 @@ else if (Slug == "collapsible")
         </Preview>
         <Examples>
             <h3 class="docs-example-title">File Tree</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="File Tree" BodyClass="docs-preview-body">
                 <Card Class="mx-auto w-full max-w-[16rem] gap-2" Size="CardSize.Sm">
                     <CardHeader>
                         <Tabs DefaultValue="explorer">
@@ -684,10 +684,10 @@ else if (Slug == "collapsible")
                         </div>
                     </CardContent>
                 </Card>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Settings</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Settings" BodyClass="docs-preview-body">
                 <Card Class="mx-auto w-full max-w-xs" Size="CardSize.Sm">
                     <CardHeader>
                         <CardTitle>Radius</CardTitle>
@@ -725,7 +725,7 @@ else if (Slug == "collapsible")
                         </Collapsible>
                     </CardContent>
                 </Card>
-            </div></div>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -748,7 +748,7 @@ else if (Slug == "scroll-area")
         </Preview>
         <Examples>
             <h3 class="docs-example-title">Vertical</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Vertical" BodyClass="docs-preview-body">
                 <ScrollArea Class="mx-auto h-72 w-48 overflow-hidden rounded-md border">
                     <div class="p-4">
                         <h4 class="mb-4 text-sm leading-none font-medium">Tags</h4>
@@ -759,10 +759,10 @@ else if (Slug == "scroll-area")
                         }
                     </div>
                 </ScrollArea>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Horizontal</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Horizontal" BodyClass="docs-preview-body">
                 <ScrollArea Orientation="ShadcnOrientation.Horizontal"
                             Class="mx-auto w-full max-w-96 overflow-hidden rounded-md border p-4">
                     <div class="flex gap-4">
@@ -795,7 +795,7 @@ else if (Slug == "scroll-area")
                         </figure>
                     </div>
                 </ScrollArea>
-            </div></div>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -830,7 +830,7 @@ else if (Slug == "empty")
         </Preview>
         <Examples>
             <h3 class="docs-example-title">Basic</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Basic" BodyClass="docs-preview-body">
                 <div style="width: 100%; max-width: 480px">
                     <Empty>
                         <EmptyHeader>
@@ -851,10 +851,10 @@ else if (Slug == "empty")
                         </EmptyContent>
                     </Empty>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Muted Background</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="With Muted Background" BodyClass="docs-preview-body">
                 <div style="width: 100%; max-width: 480px">
                     <Empty Class="bg-muted">
                         <EmptyHeader>
@@ -872,10 +872,10 @@ else if (Slug == "empty")
                         </EmptyContent>
                     </Empty>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Border</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="With Border" BodyClass="docs-preview-body">
                 <div style="width: 100%; max-width: 480px">
                     <Empty Class="border">
                         <EmptyHeader>
@@ -900,10 +900,10 @@ else if (Slug == "empty")
                         </EmptyContent>
                     </Empty>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Icon</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="With Icon" BodyClass="docs-preview-body">
                 <div style="width: 100%; max-width: 480px">
                     <Empty Class="border">
                         <EmptyHeader>
@@ -923,10 +923,10 @@ else if (Slug == "empty")
                         </EmptyContent>
                     </Empty>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Muted Background Alt</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="With Muted Background Alt" BodyClass="docs-preview-body">
                 <div style="width: 100%; max-width: 480px">
                     <Empty Class="bg-muted/50">
                         <EmptyHeader>
@@ -951,10 +951,10 @@ else if (Slug == "empty")
                         </EmptyContent>
                     </Empty>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">In Card</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="In Card" BodyClass="docs-preview-body">
                 <div style="width: 100%; max-width: 480px">
                     <Empty>
                         <EmptyHeader>
@@ -978,7 +978,7 @@ else if (Slug == "empty")
                         </EmptyContent>
                     </Empty>
                 </div>
-            </div></div>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -996,17 +996,17 @@ else if (Slug == "button-group")
         </Preview>
         <Examples>
             <h3 class="docs-example-title">Basic</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Basic" BodyClass="docs-preview-body">
                 <div class="flex flex-col gap-4">
                     <ButtonGroup>
                         <Button Variant="ButtonVariant.Outline">Button</Button>
                         <Button Variant="ButtonVariant.Outline">Another Button</Button>
                     </ButtonGroup>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Input</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="With Input" BodyClass="docs-preview-body">
                 <div class="flex flex-col gap-4" style="width: 100%; max-width: 420px">
                     <ButtonGroup>
                         <Button Variant="ButtonVariant.Outline">Button</Button>
@@ -1017,10 +1017,10 @@ else if (Slug == "button-group")
                         <Button Variant="ButtonVariant.Outline">Button</Button>
                     </ButtonGroup>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Text</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="With Text" BodyClass="docs-preview-body">
                 <div class="flex flex-col gap-4" style="width: 100%; max-width: 420px">
                     <ButtonGroup>
                         <ButtonGroupText>Text</ButtonGroupText>
@@ -1033,10 +1033,10 @@ else if (Slug == "button-group")
                         <Input id="input-text" Placeholder="Type something here..." />
                     </ButtonGroup>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Dropdown</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="With Dropdown" BodyClass="docs-preview-body">
                 <div class="flex flex-col gap-4" style="width: 100%; max-width: 420px">
                     <ButtonGroup>
                         <Button Variant="ButtonVariant.Outline">Update</Button>
@@ -1098,10 +1098,10 @@ else if (Slug == "button-group")
                         </DropdownMenu>
                     </ButtonGroup>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Select</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="With Select" BodyClass="docs-preview-body">
                 <Field Class="w-full max-w-sm">
                     <Label For="amount">Amount</Label>
                     <ButtonGroup>
@@ -1123,10 +1123,10 @@ else if (Slug == "button-group")
                         </Button>
                     </ButtonGroup>
                 </Field>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Icons</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="With Icons" BodyClass="docs-preview-body">
                 <div class="flex flex-col gap-4">
                     <ButtonGroup>
                         <Button Variant="ButtonVariant.Outline" aria-label="Flip horizontal">
@@ -1140,10 +1140,10 @@ else if (Slug == "button-group")
                         </Button>
                     </ButtonGroup>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Input Group</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="With Input Group" BodyClass="docs-preview-body">
                 <div class="flex flex-col gap-4" style="width: 100%; max-width: 420px">
                     <InputGroup>
                         <InputGroupInput Placeholder="Type to search..." />
@@ -1152,10 +1152,10 @@ else if (Slug == "button-group")
                         </InputGroupAddon>
                     </InputGroup>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Fields</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="With Fields" BodyClass="docs-preview-body">
                 <div style="width: 100%; max-width: 420px">
                     <FieldGroup Class="grid grid-cols-3 gap-4">
                         <Field Class="col-span-2">
@@ -1176,10 +1176,10 @@ else if (Slug == "button-group")
                         </Field>
                     </FieldGroup>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Like</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="With Like" BodyClass="docs-preview-body">
                 <ButtonGroup>
                     <Button Variant="ButtonVariant.Outline">
                         <LucideIcon Name="Heart" data-icon="inline-start" />
@@ -1187,10 +1187,10 @@ else if (Slug == "button-group")
                     </Button>
                     <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Icon" Class="w-12">1.2K</Button>
                 </ButtonGroup>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Select and Input</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="With Select and Input" BodyClass="docs-preview-body">
                 <div style="width: 100%; max-width: 420px">
                     <ButtonGroup>
                         <Select DefaultValue="hours">
@@ -1208,10 +1208,10 @@ else if (Slug == "button-group")
                         <Input />
                     </ButtonGroup>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Nested</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Nested" BodyClass="docs-preview-body">
                 <div style="width: 100%; max-width: 420px">
                     <ButtonGroup>
                         <ButtonGroup>
@@ -1236,10 +1236,10 @@ else if (Slug == "button-group")
                         </ButtonGroup>
                     </ButtonGroup>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Pagination</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Pagination" BodyClass="docs-preview-body">
                 <ButtonGroup>
                     <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm">
                         <LucideIcon Name="ArrowLeft" data-icon="inline-start" />
@@ -1255,10 +1255,10 @@ else if (Slug == "button-group")
                         <LucideIcon Name="ArrowRight" data-icon="inline-end" />
                     </Button>
                 </ButtonGroup>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Pagination Split</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Pagination Split" BodyClass="docs-preview-body">
                 <ButtonGroup>
                     <ButtonGroup>
                         <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm">1</Button>
@@ -1276,10 +1276,10 @@ else if (Slug == "button-group")
                         </Button>
                     </ButtonGroup>
                 </ButtonGroup>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Navigation</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Navigation" BodyClass="docs-preview-body">
                 <ButtonGroup>
                     <ButtonGroup>
                         <Button Variant="ButtonVariant.Outline" aria-label="Previous">
@@ -1295,10 +1295,10 @@ else if (Slug == "button-group")
                         </Button>
                     </ButtonGroup>
                 </ButtonGroup>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Text Alignment</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Text Alignment" BodyClass="docs-preview-body">
                 <Field Class="w-full max-w-sm">
                     <Label id="alignment-label">Text Alignment</Label>
                     <ButtonGroup aria-labelledby="alignment-label">
@@ -1308,10 +1308,10 @@ else if (Slug == "button-group")
                         <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm">Justify</Button>
                     </ButtonGroup>
                 </Field>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Vertical</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Vertical" BodyClass="docs-preview-body">
                 <div class="flex gap-6">
                     <ButtonGroup Orientation="ShadcnOrientation.Vertical" aria-label="Media controls" Class="h-fit">
                         <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Icon" aria-label="Volume up">
@@ -1322,10 +1322,10 @@ else if (Slug == "button-group")
                         </Button>
                     </ButtonGroup>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Vertical Nested</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Vertical Nested" BodyClass="docs-preview-body">
                 <ButtonGroup Orientation="ShadcnOrientation.Vertical" aria-label="Design tools palette">
                     <ButtonGroup Orientation="ShadcnOrientation.Vertical">
                         <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Icon" aria-label="Search">
@@ -1355,7 +1355,7 @@ else if (Slug == "button-group")
                         </Button>
                     </ButtonGroup>
                 </ButtonGroup>
-            </div></div>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -1382,7 +1382,7 @@ else if (Slug == "item")
         </Preview>
         <Examples>
             <h3 class="docs-example-title">Default</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Default" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-md flex-col gap-4">
                     <Item>
                         <ItemContent><ItemTitle>Title Only</ItemTitle></ItemContent>
@@ -1439,10 +1439,10 @@ else if (Slug == "item")
                         </ItemActions>
                     </Item>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Outline</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Outline" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-md flex-col gap-4">
                     <Item Variant="ItemVariant.Outline">
                         <ItemContent><ItemTitle>Title Only</ItemTitle></ItemContent>
@@ -1499,10 +1499,10 @@ else if (Slug == "item")
                         </ItemActions>
                     </Item>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Muted</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Muted" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-md flex-col gap-4">
                     <Item Variant="ItemVariant.Muted">
                         <ItemContent><ItemTitle>Title Only</ItemTitle></ItemContent>
@@ -1559,10 +1559,10 @@ else if (Slug == "item")
                         </ItemActions>
                     </Item>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Small</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Small" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-md flex-col gap-4">
                     <Item Size="ItemSize.Sm">
                         <ItemContent><ItemTitle>Title Only</ItemTitle></ItemContent>
@@ -1619,10 +1619,10 @@ else if (Slug == "item")
                         </ItemActions>
                     </Item>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Outline - Small</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Outline - Small" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-md flex-col gap-4">
                     <Item Variant="ItemVariant.Outline" Size="ItemSize.Sm">
                         <ItemContent><ItemTitle>Title Only</ItemTitle></ItemContent>
@@ -1679,10 +1679,10 @@ else if (Slug == "item")
                         </ItemActions>
                     </Item>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Muted - Small</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Muted - Small" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-md flex-col gap-4">
                     <Item Variant="ItemVariant.Muted" Size="ItemSize.Sm">
                         <ItemContent><ItemTitle>Title Only</ItemTitle></ItemContent>
@@ -1739,10 +1739,10 @@ else if (Slug == "item")
                         </ItemActions>
                     </Item>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Extra Small</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Extra Small" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-md flex-col gap-4">
                     <Item Size="ItemSize.Xs">
                         <ItemContent><ItemTitle>Title Only</ItemTitle></ItemContent>
@@ -1784,10 +1784,10 @@ else if (Slug == "item")
                         </ItemActions>
                     </Item>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Outline - Extra Small</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Outline - Extra Small" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-md flex-col gap-4">
                     <Item Variant="ItemVariant.Outline" Size="ItemSize.Xs">
                         <ItemContent><ItemTitle>Title Only</ItemTitle></ItemContent>
@@ -1829,10 +1829,10 @@ else if (Slug == "item")
                         </ItemActions>
                     </Item>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Muted - Extra Small</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Muted - Extra Small" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-md flex-col gap-4">
                     <Item Variant="ItemVariant.Muted" Size="ItemSize.Xs">
                         <ItemContent><ItemTitle>Title Only</ItemTitle></ItemContent>
@@ -1874,10 +1874,10 @@ else if (Slug == "item")
                         </ItemActions>
                     </Item>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">asChild</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="asChild" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-md flex-col gap-4">
                     <ItemGroup>
                         <a href="#" class="@(ItemVariants.Get())">
@@ -1909,10 +1909,10 @@ else if (Slug == "item")
                         </a>
                     </ItemGroup>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Outline - asChild</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Outline - asChild" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-md flex-col gap-4">
                     <ItemGroup>
                         <a href="#" class="@(ItemVariants.Get(ItemVariant.Outline))">
@@ -1944,10 +1944,10 @@ else if (Slug == "item")
                         </a>
                     </ItemGroup>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Muted - asChild</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Muted - asChild" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-md flex-col gap-4">
                     <ItemGroup>
                         <a href="#" class="@(ItemVariants.Get(ItemVariant.Muted))">
@@ -1979,10 +1979,10 @@ else if (Slug == "item")
                         </a>
                     </ItemGroup>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">ItemGroup</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="ItemGroup" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-md flex-col gap-4">
                     <ItemGroup>
                         <Item>
@@ -2005,10 +2005,10 @@ else if (Slug == "item")
                         </Item>
                     </ItemGroup>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Outline - ItemGroup</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Outline - ItemGroup" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-md flex-col gap-4">
                     <ItemGroup>
                         <Item Variant="ItemVariant.Outline">
@@ -2034,10 +2034,10 @@ else if (Slug == "item")
                         </Item>
                     </ItemGroup>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Muted - ItemGroup</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Muted - ItemGroup" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-md flex-col gap-4">
                     <ItemGroup>
                         <Item Variant="ItemVariant.Muted">
@@ -2063,10 +2063,10 @@ else if (Slug == "item")
                         </Item>
                     </ItemGroup>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">ItemSeparator</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="ItemSeparator" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-md flex-col gap-4">
                     <ItemGroup>
                         <Item Variant="ItemVariant.Outline">
@@ -2102,10 +2102,10 @@ else if (Slug == "item")
                         </Item>
                     </ItemGroup>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">ItemHeader</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="ItemHeader" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-md flex-col gap-4">
                     <Item>
                         <ItemHeader>
@@ -2141,10 +2141,10 @@ else if (Slug == "item")
                         </ItemContent>
                     </Item>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">ItemFooter</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="ItemFooter" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-md flex-col gap-4">
                     <Item>
                         <ItemContent>
@@ -2180,10 +2180,10 @@ else if (Slug == "item")
                         </ItemFooter>
                     </Item>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">ItemHeader + ItemFooter</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="ItemHeader + ItemFooter" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-md flex-col gap-4">
                     <Item>
                         <ItemHeader>
@@ -2228,10 +2228,10 @@ else if (Slug == "item")
                         </ItemFooter>
                     </Item>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Item with Drawer</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Item with Drawer" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-md flex-col gap-4">
                     <Drawer>
                         <Item Variant="ItemVariant.Outline">
@@ -2260,10 +2260,10 @@ else if (Slug == "item")
                         </DrawerContent>
                     </Drawer>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Default - ItemMedia image</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Default - ItemMedia image" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-md flex-col gap-4">
                     <Item>
                         <ItemMedia Variant="ItemMediaVariant.Image">
@@ -2295,10 +2295,10 @@ else if (Slug == "item")
                         <ItemActions><Button Size="ButtonSize.Sm">Download</Button></ItemActions>
                     </Item>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Outline - ItemMedia image</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Outline - ItemMedia image" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-md flex-col gap-4">
                     <Item Variant="ItemVariant.Outline">
                         <ItemMedia Variant="ItemMediaVariant.Image">
@@ -2330,10 +2330,10 @@ else if (Slug == "item")
                         <ItemActions><Button Size="ButtonSize.Sm">Download</Button></ItemActions>
                     </Item>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Outline - ItemMedia image - Small</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Outline - ItemMedia image - Small" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-md flex-col gap-4">
                     <Item Variant="ItemVariant.Outline" Size="ItemSize.Sm">
                         <ItemMedia Variant="ItemMediaVariant.Image">
@@ -2365,10 +2365,10 @@ else if (Slug == "item")
                         <ItemActions><Button Size="ButtonSize.Sm">Download</Button></ItemActions>
                     </Item>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Outline - ItemMedia image - Extra Small</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Outline - ItemMedia image - Extra Small" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-md flex-col gap-4">
                     <Item Variant="ItemVariant.Outline" Size="ItemSize.Xs">
                         <ItemMedia Variant="ItemMediaVariant.Image">
@@ -2391,10 +2391,10 @@ else if (Slug == "item")
                         <ItemActions><Button Size="ButtonSize.Sm">Download</Button></ItemActions>
                     </Item>
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Muted - ItemMedia image</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Muted - ItemMedia image" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-md flex-col gap-4">
                     <Item Variant="ItemVariant.Muted">
                         <ItemMedia Variant="ItemMediaVariant.Image">
@@ -2426,7 +2426,7 @@ else if (Slug == "item")
                         <ItemActions><Button Size="ButtonSize.Sm">Download</Button></ItemActions>
                     </Item>
                 </div>
-            </div></div>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -2449,7 +2449,7 @@ else if (Slug == "hover-card")
         </Preview>
         <Examples>
             <h3 class="docs-example-title">Sides</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Sides" BodyClass="docs-preview-body">
                 <div class="flex flex-wrap items-center justify-center gap-4">
                     @foreach (var side in new[] { "top", "right", "bottom", "left" })
                     {
@@ -2466,10 +2466,10 @@ else if (Slug == "hover-card")
                         </HoverCard>
                     }
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">In Dialog</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="In Dialog" BodyClass="docs-preview-body">
                 <Dialog>
                     <DialogTrigger>
                         <Button Variant="ButtonVariant.Outline">Open Dialog</Button>
@@ -2492,7 +2492,7 @@ else if (Slug == "hover-card")
                         </HoverCard>
                     </DialogContent>
                 </Dialog>
-            </div></div>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -2518,7 +2518,7 @@ else if (Slug == "input-group")
         </Preview>
         <Examples>
             <h3 class="docs-example-title">Basic</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Basic" BodyClass="docs-preview-body">
                 <FieldGroup Class="w-full max-w-md">
                     <Field>
                         <FieldLabel For="input-default-01">Default (No Input Group)</FieldLabel>
@@ -2543,10 +2543,10 @@ else if (Slug == "input-group")
                         </InputGroup>
                     </Field>
                 </FieldGroup>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Addons</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="With Addons" BodyClass="docs-preview-body">
                 <FieldGroup Class="w-full max-w-md">
                     <Field>
                         <FieldLabel For="input-icon-left-05">Addon (inline-start)</FieldLabel>
@@ -2640,10 +2640,10 @@ else if (Slug == "input-group")
                         </InputGroup>
                     </Field>
                 </FieldGroup>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Buttons</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="With Buttons" BodyClass="docs-preview-body">
                 <FieldGroup Class="w-full max-w-md">
                     <Field>
                         <FieldLabel For="input-button-13">Button</FieldLabel>
@@ -2689,10 +2689,10 @@ else if (Slug == "input-group")
                         </InputGroup>
                     </Field>
                 </FieldGroup>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Tooltip, Dropdown, Popover</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="With Tooltip, Dropdown, Popover" BodyClass="docs-preview-body">
                 <FieldGroup Class="w-full max-w-md">
                     <Field>
                         <FieldLabel For="input-tooltip-20">Tooltip</FieldLabel>
@@ -2767,10 +2767,10 @@ else if (Slug == "input-group")
                         <FieldDescription>This is a description of the input group.</FieldDescription>
                     </Field>
                 </FieldGroup>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Kbd</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="With Kbd" BodyClass="docs-preview-body">
                 <FieldGroup Class="w-full max-w-md">
                     <Field>
                         <FieldLabel For="input-kbd-22">Input Group with Kbd</FieldLabel>
@@ -2863,10 +2863,10 @@ else if (Slug == "input-group")
                         <FieldDescription>This is a description of the input group.</FieldDescription>
                     </Field>
                 </FieldGroup>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">In Card</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="In Card" BodyClass="docs-preview-body">
                 <Card Class="w-full max-w-md">
                     <CardHeader>
                         <CardTitle>Card with Input Group</CardTitle>
@@ -2911,10 +2911,10 @@ else if (Slug == "input-group")
                         <Button>Submit</Button>
                     </CardFooter>
                 </Card>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Textarea</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Textarea" BodyClass="docs-preview-body">
                 <FieldGroup Class="w-full max-w-md">
                     <Field>
                         <FieldLabel For="textarea-header-footer-12">Default Textarea (No Input Group)</FieldLabel>
@@ -2998,7 +2998,7 @@ else if (Slug == "input-group")
                         </InputGroup>
                     </Field>
                 </FieldGroup>
-            </div></div>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -3034,7 +3034,7 @@ else if (Slug == "field")
         </Preview>
         <Examples>
             <h3 class="docs-example-title">Input Fields</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Input Fields" BodyClass="docs-preview-body">
                 <FieldGroup Class="w-full max-w-md">
                     <Field>
                         <FieldLabel For="input-basic">Basic Input</FieldLabel>
@@ -3080,10 +3080,10 @@ else if (Slug == "field")
                         <FieldDescription>This field is currently disabled.</FieldDescription>
                     </Field>
                 </FieldGroup>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Textarea Fields</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Textarea Fields" BodyClass="docs-preview-body">
                 <FieldGroup Class="w-full max-w-md">
                     <Field>
                         <FieldLabel For="textarea-basic">Basic Textarea</FieldLabel>
@@ -3115,10 +3115,10 @@ else if (Slug == "field")
                         <FieldDescription>This field is currently disabled.</FieldDescription>
                     </Field>
                 </FieldGroup>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Select Fields</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Select Fields" BodyClass="docs-preview-body">
                 <FieldGroup Class="w-full max-w-md">
                     <Field>
                         <FieldLabel For="select-basic">Basic Select</FieldLabel>
@@ -3200,10 +3200,10 @@ else if (Slug == "field")
                         <FieldDescription>This field is currently disabled.</FieldDescription>
                     </Field>
                 </FieldGroup>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Checkbox Fields</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Checkbox Fields" BodyClass="docs-preview-body">
                 <FieldGroup Class="w-full max-w-md">
                     <Field Orientation="FieldOrientation.Horizontal">
                         <Checkbox id="checkbox-basic" Checked="true" />
@@ -3256,10 +3256,10 @@ else if (Slug == "field")
                         <FieldLabel For="checkbox-disabled-field">Disabled checkbox</FieldLabel>
                     </Field>
                 </FieldGroup>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Radio Fields</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Radio Fields" BodyClass="docs-preview-body">
                 <FieldGroup Class="w-full max-w-md">
                     <FieldSet>
                         <FieldLegend Variant="FieldLegendVariant.Label">Subscription Plan</FieldLegend>
@@ -3343,10 +3343,10 @@ else if (Slug == "field")
                         </RadioGroup>
                     </FieldSet>
                 </FieldGroup>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Switch Fields</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Switch Fields" BodyClass="docs-preview-body">
                 <FieldGroup Class="w-full max-w-md">
                     <Field Orientation="FieldOrientation.Horizontal">
                         <FieldContent>
@@ -3393,10 +3393,10 @@ else if (Slug == "field")
                         <Switch id="switch-disabled-field" Disabled="true" />
                     </Field>
                 </FieldGroup>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Slider Fields</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Slider Fields" BodyClass="docs-preview-body">
                 <FieldGroup Class="w-full max-w-md">
                     <Field>
                         <FieldLabel For="slider-volume">Volume</FieldLabel>
@@ -3439,10 +3439,10 @@ else if (Slug == "field")
                         <FieldDescription>This slider is currently disabled.</FieldDescription>
                     </Field>
                 </FieldGroup>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Native Select Fields</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Native Select Fields" BodyClass="docs-preview-body">
                 <FieldGroup Class="w-full max-w-md">
                     <Field>
                         <FieldLabel For="native-select-basic">Basic Native Select</FieldLabel>
@@ -3511,10 +3511,10 @@ else if (Slug == "field")
                         <FieldDescription>This field is currently disabled.</FieldDescription>
                     </Field>
                 </FieldGroup>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">OTP Input Fields</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="OTP Input Fields" BodyClass="docs-preview-body">
                 <FieldGroup Class="w-full max-w-md">
                     <Field>
                         <FieldLabel For="otp-basic">Verification Code</FieldLabel>
@@ -3580,10 +3580,10 @@ else if (Slug == "field")
                         <FieldDescription>This OTP field is currently disabled.</FieldDescription>
                     </Field>
                 </FieldGroup>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Horizontal Fields</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Horizontal Fields" BodyClass="docs-preview-body">
                 <FieldGroup Class="w-full max-w-md **:data-[slot=field-content]:min-w-48">
                     <Field Orientation="FieldOrientation.Horizontal">
                         <FieldContent>
@@ -3644,7 +3644,7 @@ else if (Slug == "field")
                         <Slider Value="50" Max="100" AriaLabel="Volume" />
                     </Field>
                 </FieldGroup>
-            </div></div>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -3665,7 +3665,7 @@ else if (Slug == "input-otp")
         </Preview>
         <Examples>
             <h3 class="docs-example-title">Form</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Form" BodyClass="docs-preview-body">
                 <Card Class="mx-auto max-w-md">
                     <CardHeader>
                         <CardTitle>Verify your login</CardTitle>
@@ -3707,10 +3707,10 @@ else if (Slug == "input-otp")
                         </div>
                     </CardFooter>
                 </Card>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Simple</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Simple" BodyClass="docs-preview-body">
                 <Field Class="w-full max-w-sm">
                     <FieldLabel For="simple">Simple</FieldLabel>
                     <InputOTP id="simple" Length="6">
@@ -3723,10 +3723,10 @@ else if (Slug == "input-otp")
                         </InputOTPGroup>
                     </InputOTP>
                 </Field>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Digits Only</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Digits Only" BodyClass="docs-preview-body">
                 <Field Class="w-full max-w-sm">
                     <FieldLabel For="digits-only">Digits Only</FieldLabel>
                     <InputOTP id="digits-only" Length="6" Pattern="^[0-9]$">
@@ -3736,10 +3736,10 @@ else if (Slug == "input-otp")
                         </InputOTPGroup>
                     </InputOTP>
                 </Field>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Separator</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="With Separator" BodyClass="docs-preview-body">
                 <Field Class="w-full max-w-sm">
                     <FieldLabel For="with-separator">With Separator</FieldLabel>
                     <InputOTP id="with-separator" Length="6" Value="123456">
@@ -3756,10 +3756,10 @@ else if (Slug == "input-otp")
                         </InputOTPGroup>
                     </InputOTP>
                 </Field>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Alphanumeric</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Alphanumeric" BodyClass="docs-preview-body">
                 <Field Class="w-full max-w-sm">
                     <FieldLabel For="alphanumeric">Alphanumeric</FieldLabel>
                     <FieldDescription>Accepts both letters and numbers.</FieldDescription>
@@ -3773,10 +3773,10 @@ else if (Slug == "input-otp")
                         </InputOTPGroup>
                     </InputOTP>
                 </Field>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Disabled</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Disabled" BodyClass="docs-preview-body">
                 <Field Class="w-full max-w-sm">
                     <FieldLabel For="disabled">Disabled</FieldLabel>
                     <InputOTP id="disabled" Length="6" Disabled="true" Value="123456">
@@ -3789,10 +3789,10 @@ else if (Slug == "input-otp")
                         </InputOTPGroup>
                     </InputOTP>
                 </Field>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">4 Digits</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="4 Digits" BodyClass="docs-preview-body">
                 <Field Class="w-full max-w-sm">
                     <FieldLabel For="four-digits">4 Digits</FieldLabel>
                     <FieldDescription>Common pattern for PIN codes.</FieldDescription>
@@ -3803,10 +3803,10 @@ else if (Slug == "input-otp")
                         </InputOTPGroup>
                     </InputOTP>
                 </Field>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Invalid State</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Invalid State" BodyClass="docs-preview-body">
                 <Field Class="w-full max-w-sm">
                     <FieldLabel For="invalid">Invalid State</FieldLabel>
                     <FieldDescription>Example showing the invalid error state.</FieldDescription>
@@ -3825,7 +3825,7 @@ else if (Slug == "input-otp")
                     </InputOTP>
                     <FieldError Errors="@(new[] { "Invalid code. Please try again." })" />
                 </Field>
-            </div></div>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -3840,39 +3840,39 @@ else if (Slug == "slider")
         </Preview>
         <Examples>
             <h3 class="docs-example-title">Basic</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Basic" BodyClass="docs-preview-body">
                 <div style="width: 100%; max-width: 360px">
                     <Slider Value="50" Max="100" Step="1" AriaLabel="Basic" />
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Range</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Range" BodyClass="docs-preview-body">
                 <div style="width: 100%; max-width: 360px">
                     <Slider Value="25" Max="100" Step="5" AriaLabel="Range" />
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Multiple Thumbs</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Multiple Thumbs" BodyClass="docs-preview-body">
                 <div style="width: 100%; max-width: 360px">
                     <Slider Values="@_sliderValues" ValuesChanged="@(values => _sliderValues = values)"
                             Max="100" Step="10" AriaLabel="Multiple Thumbs" />
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Vertical</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Vertical" BodyClass="docs-preview-body">
                 <div class="flex items-center gap-6">
                     <Slider Orientation="ShadcnOrientation.Vertical" Value="50" Max="100" Step="1"
                             Class="h-40" AriaLabel="Vertical" />
                     <Slider Orientation="ShadcnOrientation.Vertical" Value="25" Max="100" Step="1"
                             Class="h-40" AriaLabel="Vertical" />
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Controlled</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Controlled" BodyClass="docs-preview-body">
                 <div class="grid w-full gap-3" style="max-width: 360px">
                     <div class="flex items-center justify-between gap-2">
                         <Label For="slider-demo-temperature">Temperature</Label>
@@ -3882,14 +3882,14 @@ else if (Slug == "slider")
                             ValueChanged="@(value => _sliderTemperature = value)"
                             Min="0" Max="1" Step="0.1" AriaLabel="Temperature" />
                 </div>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">Disabled</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Disabled" BodyClass="docs-preview-body">
                 <div style="width: 100%; max-width: 360px">
                     <Slider Value="50" Max="100" Step="1" Disabled="true" AriaLabel="Disabled" />
                 </div>
-            </div></div>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -3902,20 +3902,20 @@ else if (Slug == "sonner")
         </Preview>
         <Examples>
             <h3 class="docs-example-title">Basic</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="Basic" BodyClass="docs-preview-body">
                 <Button Variant="ButtonVariant.Outline" Class="w-fit"
                         @onclick='() => Toasts.Show("Event has been created")'>
                     Show Toast
                 </Button>
-            </div></div>
+            </DocExample>
 
             <h3 class="docs-example-title">With Description</h3>
-            <div class="docs-preview"><div class="docs-preview-body">
+            <DocExample Page="LayoutDocs" Title="With Description" BodyClass="docs-preview-body">
                 <Button Variant="ButtonVariant.Outline" Class="w-fit"
                         @onclick='() => Toasts.Show("Event has been created", "Monday, January 3rd at 6:00pm")'>
                     Show Toast
                 </Button>
-            </div></div>
+            </DocExample>
         </Examples>
     </DocPage>
 }
