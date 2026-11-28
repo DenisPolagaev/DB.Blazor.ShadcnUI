@@ -1,0 +1,28 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+
+@* Port of `apps/v4/registry/bases/radix/components/example.tsx` as the preview-03 cards use it:
+   a muted caption above the card inside a transparent, padded-free frame
+   (`className="bg-transparent p-0"`, `containerClassName="flex-1"`). *@
+
+<div data-slot="example"
+     class="mx-auto flex w-full max-w-lg min-w-0 flex-col gap-1 self-stretch flex-1 lg:max-w-none">
+    @if (!string.IsNullOrEmpty(Title))
+    {
+        <div class="px-1.5 py-2 text-xs font-medium text-muted-foreground">@Title</div>
+    }
+    @* `Example` renders `bg-card p-12`; the preview-03 cards pass `bg-transparent p-0`, so the
+       merged (tailwind-merge) result is written directly: a raw `p-0 p-12` pair would depend on
+       the generated utility order instead of the intent. *@
+    <div data-slot="example-content"
+         class="flex min-w-0 flex-1 flex-col items-start gap-6 rounded-xl text-foreground bg-transparent p-0 *:[div:not([class*='w-'])]:w-full">
+        @ChildContent
+    </div>
+</div>
+
+@code {
+    /// <summary>The caption rendered above the card.</summary>
+    [Parameter] public string? Title { get; set; }
+
+    /// <summary>The card.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}
