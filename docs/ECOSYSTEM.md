@@ -224,3 +224,6 @@ npx shadcn@latest add https://ui.shadcn.com/r/styles/nova/button.json
 C# + маленький ES-модуль в `wwwroot` (как `dp-carousel.js`, `dp-resizable.js`).
 Внешние зависимости React-мира (`dnd-kit`, TanStack Virtual, Embla, Tiptap) не тянем —
 заменяем pointer-events/scroll-механикой и SVG.
+
+Пересечения библиотек, список уникальных компонентов, готовые блоки и выбор лучшей
+реализации для каждого дубля — в `docs/ECOSYSTEM-DIFF.md`.

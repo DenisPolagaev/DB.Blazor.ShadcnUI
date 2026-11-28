@@ -14,10 +14,11 @@ markup and semantic `cn-*` class names are copied from the preset's Registry sou
 * `styles/style-nova.css` is the complete upstream preset (all component families and the Base UI `-aria` variants included), not a trimmed slice.
 * The stylesheet is only active when the host marks the root element: `<html class="style-nova">`
   (the demo does this in `Components/App.razor`). Tokens are still overridable as before.
-* The same `cn-*` contract is shared by every shadcn/ui style (`nova`, `luma`, `lyra`, `maia`,
-  `mira`, `rhea`, `sera`, `vega`), so adding another preset means adding its stylesheet - no
-  component change. `new-york-v4` remains available in the upstream registry for legacy projects,
-  but this port ships `nova` only.
+* The same `cn-*` contract is shared by every shadcn/ui style, and **all eight presets ship**:
+  `styles/style-nova.css`, `style-luma.css`, `style-lyra.css`, `style-maia.css`, `style-mira.css`,
+  `style-rhea.css`, `style-sera.css` and `style-vega.css` (verbatim upstream sources, compiled into
+  `dp-shadcn.css`). Activate one by putting its class on the root element (`<html class="style-luma">`);
+  no component changes. `new-york-v4` remains available in the upstream registry for legacy projects.
 * Behaviour, parameters and `data-slot`/`data-state`/`data-variant` markup are unchanged from the
   earlier `new-york-v4` port; the migration is a class-name and stylesheet change.
 * The scoped preflight (`styles/dp-shadcn.css`) also zeroes UA margins on block text that components

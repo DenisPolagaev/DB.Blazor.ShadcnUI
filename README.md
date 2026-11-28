@@ -8,11 +8,12 @@ The port keeps the **component contract of shadcn/ui v4**: the same component na
 `Card`, `CardHeader`, `Dialog`, `DropdownMenuItem`, …), the same variant values
 (`default`/`destructive`/`outline`/`secondary`/`ghost`/`link`, `sm`/`lg`/`icon`), the same
 `data-slot` / `data-state` / `data-variant` markup and the same semantic `cn-*` class names of the
-**`nova` style preset** — only the React/Radix plumbing is replaced by Blazor parameters, cascading
-contexts and a few small JS modules. The visual half of those class names lives in
-`styles/style-nova.css` (the complete preset, every component and Base UI variant), scoped under
-`.style-nova`; animations come from the vendored `tw-animate-css` (`styles/tw-animate.css`), the
-same package the shadcn/ui class lists target.
+**shadcn/ui style presets** - all eight ship (`nova`, `luma`, `lyra`, `maia`, `mira`, `rhea`, `sera`,
+`vega`) - only the React/Radix plumbing is replaced by Blazor parameters, cascading contexts and a
+few small JS modules. The visual half of those class names lives in `styles/style-<preset>.css` (the
+complete upstream presets, every component and Base UI variant), scoped under `.style-<preset>`;
+animations come from the vendored `tw-animate-css` (`styles/tw-animate.css`), the same package the
+shadcn/ui class lists target.
 
 Authoring is one component per folder on a shared `ShadcnComponent` base (`Class`, `Style`, `Id`,
 `AdditionalAttributes`), C# variant tables instead of `cva`, cascading contexts instead of React
@@ -25,7 +26,8 @@ libs/DB.Blazor.ShadcnUI
 |-- tests/DB.Blazor.ShadcnUI.Tests  bUnit + xUnit v3 tests (534 tests)
 |-- tests/e2e                      Playwright browser tests (one suite per component family, 226 specs)
 |-- styles/dp-shadcn.css            Tailwind v4 source of the shipped stylesheet
-|-- styles/style-nova.css           the `nova` preset (semantic `cn-*` classes), scoped to `.style-nova`
+|-- styles/style-nova.css           the presets (semantic `cn-*` classes), scoped to `.style-<preset>`
+|-- styles/style-luma.css           … plus `lyra`, `maia`, `mira`, `rhea`, `sera`, `vega`
 |-- styles/tw-animate.css           vendored tw-animate-css (enter/exit, fade/zoom/slide utilities)
 |-- styles/shadcn-utilities.css     vendored shadcn shared utilities (`scroll-fade-*`, `shimmer-*`)
 `-- src/DB.Blazor.ShadcnUI/wwwroot   dp-shadcn.css + dp-shadcn.js (overlays/keyboard),
@@ -51,8 +53,9 @@ libs/DB.Blazor.ShadcnUI
 <html class="style-nova">
 ```
 
-The `style-nova` class on the root element is **required**: it activates the preset stylesheet
-(`.style-nova .cn-*`). Without it the components render unstyled markup.
+The `style-<preset>` class on the root element is **required**: it activates that preset's
+stylesheet (`.style-<preset> .cn-*`). Without it the components render unstyled markup. Pick any of
+`nova` (default), `luma`, `lyra`, `maia`, `mira`, `rhea`, `sera`, `vega`.
 
 ```razor
 <Button OnClick="SaveAsync">Save</Button>
@@ -61,7 +64,7 @@ The `style-nova` class on the root element is **required**: it activates the pre
 ```
 
 The stylesheet carries the shadcn **neutral** tokens (`--background`, `--primary`, … as `oklch()`),
-the `nova` preset (sizes, colors, spacing and states of every `cn-*` class), the utilities the
+all eight presets (sizes, colors, spacing and states of every `cn-*` class), the utilities the
 components use, and a scoped slice of Tailwind preflight. Dark mode is the shadcn convention: add
 `class="dark"` to `<html>`. RTL follows the platform `dir` attribute (`dir="rtl"` on `<html>` or any
 ancestor), exactly like shadcn/ui; `cn-rtl-flip` mirrors directional glyphs.
@@ -174,18 +177,19 @@ dotnet run --project samples/DB.Blazor.ShadcnUI.Demo   # http://localhost:5199
 ## Styling contract
 
 * Every component part renders its preset class (`cn-button`, `cn-card-header`, `cn-dialog-content`,
-  …). Sizes, colors, spacing and state styling come from `.style-nova .cn-*` in
-  `styles/style-nova.css`; the C# class list only adds the layout utilities the preset source names.
+  …). Sizes, colors, spacing and state styling come from the active `.style-<preset> .cn-*` block;
+  the C# class list only adds the layout utilities the preset source names. All eight presets ship
+  in `dp-shadcn.css`; `<html class="style-nova">` (or `style-luma`, `style-lyra`, `style-maia`,
+  `style-mira`, `style-rhea`, `style-sera`, `style-vega`) activates one. The class is required:
+  without it the components render unstyled markup.
 * `Class` is merged with `tailwind-merge`, so `Class="px-8"` removes a `px-…` in the component's own
   class list. Consumer utilities also win over the preset's `cn-*` CSS, because utilities are
-  emitted **unlayered** while the preset is imported into `layer(base)`.
-* The shipped `dp-shadcn.css` is Tailwind v4 output: tokens in `oklch`, the `nova` preset, only the
+  emitted **unlayered** while the presets are imported into `layer(base)`.
+* The shipped `dp-shadcn.css` is Tailwind v4 output: tokens in `oklch`, all eight presets, only the
   utilities the components use, **no preflight** (it would reset the host app). The slice of
   preflight the components need (`border-box`, `border: 0 solid`, form controls inheriting the page
   font, and zero margins on the block text components render — `ItemDescription`,
   `FieldDescription`, `DialogDescription` are real `<p>`s) is scoped to `[data-slot]` subtrees.
-* The `nova` markup contract is shared by every shadcn/ui style (`nova`, `luma`, `lyra`, `maia`,
-  `mira`, `rhea`, `sera`, `vega`), so another preset is a stylesheet swap — no component change.
 * A host that already runs Tailwind can skip `dp-shadcn.css` and point its own build at the library:
   `@source "…/libs/DB.Blazor.ShadcnUI/src/DB.Blazor.ShadcnUI/**/*.razor";` plus `styles/style-nova.css`
   and the tokens from `styles/dp-shadcn.css`.
