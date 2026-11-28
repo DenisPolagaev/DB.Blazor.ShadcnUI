@@ -25,7 +25,7 @@ test.describe("blocks section", () => {
     await openBlocks(page, "/blocks");
 
     await expect(page.locator(".site-nav a[href='/blocks']")).toHaveText("Blocks");
-    await expect(page.locator(".blocks-page h1")).toHaveText("Blocks");
+    await expect(page.locator(".blocks-page > h1")).toHaveText("Blocks");
     await expect(page.locator(".block-entry")).toHaveCount(FEATURED.length);
     for (const slug of FEATURED) {
       await expect(page.locator(`.block-entry#${slug}`)).toHaveCount(1);
@@ -43,7 +43,7 @@ test.describe("blocks section", () => {
 
     for (const category of CATEGORIES) {
       await openBlocks(page, `/blocks/${category.slug}`);
-      await expect(page.locator(".blocks-page h1")).toHaveText(category.name);
+      await expect(page.locator(".blocks-page > h1")).toHaveText(category.name);
       await expect(page.locator(".block-entry"), category.slug).toHaveCount(category.count);
       const hrefs = await page.locator(".block-entry .block-entry-link").evaluateAll((links) =>
         links.map((link) => link.getAttribute("href") ?? ""),
