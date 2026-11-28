@@ -1,0 +1,94 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+
+@* Routes a registry block slug to its ported page component
+   (`apps/v4/registry/bases/radix/blocks/<slug>`). *@
+
+@switch (Slug)
+{
+    case "sidebar-01":
+        <Sidebar01Block />
+        break;
+    case "sidebar-02":
+        <Sidebar02Block />
+        break;
+    case "sidebar-03":
+        <Sidebar03Block />
+        break;
+    case "sidebar-04":
+        <Sidebar04Block />
+        break;
+    case "sidebar-05":
+        <Sidebar05Block />
+        break;
+    case "sidebar-06":
+        <Sidebar06Block />
+        break;
+    case "sidebar-07":
+        <Sidebar07Block />
+        break;
+    case "sidebar-08":
+        <Sidebar08Block />
+        break;
+    case "sidebar-09":
+        <Sidebar09Block />
+        break;
+    case "sidebar-10":
+        <Sidebar10Block />
+        break;
+    case "sidebar-11":
+        <Sidebar11Block />
+        break;
+    case "sidebar-12":
+        <Sidebar12Block />
+        break;
+    case "sidebar-13":
+        <Sidebar13Block />
+        break;
+    case "sidebar-14":
+        <Sidebar14Block />
+        break;
+    case "sidebar-15":
+        <Sidebar15Block />
+        break;
+    case "sidebar-16":
+        <Sidebar16Block />
+        break;
+    case "login-01":
+        <Login01Block />
+        break;
+    case "login-02":
+        <Login02Block />
+        break;
+    case "login-03":
+        <Login03Block />
+        break;
+    case "login-04":
+        <Login04Block />
+        break;
+    case "login-05":
+        <Login05Block />
+        break;
+    case "signup-01":
+        <Signup01Block />
+        break;
+    case "signup-02":
+        <Signup02Block />
+        break;
+    case "signup-03":
+        <Signup03Block />
+        break;
+    case "signup-04":
+        <Signup04Block />
+        break;
+    case "signup-05":
+        <Signup05Block />
+        break;
+    case "dashboard-01":
+        <Dashboard01Block />
+        break;
+}
+
+@code {
+    /// <summary>The registry block slug.</summary>
+    [Parameter, EditorRequired] public string Slug { get; set; } = string.Empty;
+}

@@ -4,12 +4,12 @@
 
 <div class="site-shell">
     <AppHeader />
-    <div class="site-body @(IsHome ? "site-body-home" : null)">
-        @if (!IsHome)
+    <div class="site-body @(IsFullBleed ? "site-body-home" : null)">
+        @if (!IsFullBleed)
         {
             <DocsSidebar ActiveSlug="@Slug" />
         }
-        <main class="docs-main @(IsHome ? "docs-main-home" : null)">
+        <main class="docs-main @(IsFullBleed ? "docs-main-home" : null)">
             @Body
         </main>
         <Toaster />
@@ -20,13 +20,13 @@
     /// <summary>The component slug of the current page, for the sidebar highlight.</summary>
     private string? Slug { get; set; }
 
-    /// <summary>The landing page is full-bleed: ui.shadcn.com shows no docs sidebar there.</summary>
-    private bool IsHome { get; set; }
+    /// <summary>The landing page and the blocks section are full-bleed: no docs sidebar.</summary>
+    private bool IsFullBleed { get; set; }
 
     protected override void OnParametersSet()
     {
         var path = new Uri(Navigation.Uri).AbsolutePath.Trim('/');
-        IsHome = path.Length == 0;
+        IsFullBleed = path.Length == 0 || path == "blocks" || path.StartsWith("blocks/", StringComparison.Ordinal);
         Slug = ResolveSlug(path);
     }
 

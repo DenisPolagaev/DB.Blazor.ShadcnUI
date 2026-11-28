@@ -1,0 +1,85 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Pages
+@using DB.Blazor.ShadcnUI.Demo.Client.Docs
+@using DB.Blazor.ShadcnUI.Demo.Client.Blocks
+
+@page "/blocks"
+@page "/blocks/{Segment}"
+
+<PageTitle>@(PageTitleText) — shadcn/ui for Blazor</PageTitle>
+
+@if (Block is not null)
+{
+    <div class="blocks-standalone">
+        <div class="blocks-standalone-bar">
+            <div>
+                <p class="blocks-standalone-title">@Block.Name</p>
+                <p class="blocks-standalone-description">@Block.Description</p>
+            </div>
+            <a class="block-entry-link" href="/blocks">All blocks</a>
+        </div>
+        <div class="blocks-standalone-body">
+            <BlockRenderer Slug="@Block.Slug" />
+        </div>
+    </div>
+}
+else if (CategoryName is not null)
+{
+    <div class="blocks-page">
+        <nav class="docs-crumbs" aria-label="Breadcrumb">
+            <a href="/blocks">Blocks</a>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="m9 18 6-6-6-6" />
+            </svg>
+            <span>@CategoryName</span>
+        </nav>
+        <h1 class="docs-title">@CategoryName</h1>
+        <p class="docs-description">@CategoryEntries.Count() blocks in this category.</p>
+
+        @foreach (var entry in CategoryEntries)
+        {
+            <BlockPreview Block="@entry" />
+        }
+    </div>
+}
+else
+{
+    <div class="blocks-page">
+        <nav class="docs-crumbs" aria-label="Breadcrumb">
+            <a href="/">Home</a>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="m9 18 6-6-6-6" />
+            </svg>
+            <span>Blocks</span>
+        </nav>
+        <h1 class="docs-title">Blocks</h1>
+        <p class="docs-description">
+            Building blocks for your next project: full pages composed from the ported components.
+        </p>
+
+        @foreach (var entry in DocCatalog.FeaturedBlocks.Select(DocCatalog.FindBlock).OfType<BlockEntry>())
+        {
+            <BlockPreview Block="@entry" />
+        }
+
+        <div class="blocks-browse">
+            @foreach (var (slug, name) in DocCatalog.BlockCategories)
+            {
+                <a class="block-entry-link" href="@($"/blocks/{slug}")">Browse @name</a>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    /// <summary>The block name or category slug from the route; empty on `/blocks`.</summary>
+    [Parameter] public string? Segment { get; set; }
+
+    private BlockEntry? Block => DocCatalog.FindBlock(Segment);
+
+    private string? CategoryName => DocCatalog.BlockCategories
+        .FirstOrDefault(category => string.Equals(category.Slug, Segment, StringComparison.OrdinalIgnoreCase)).Name;
+
+    private IEnumerable<BlockEntry> CategoryEntries => DocCatalog.BlocksIn(Segment);
+
+    private string PageTitleText => Block?.Name ?? CategoryName ?? "Blocks";
+}

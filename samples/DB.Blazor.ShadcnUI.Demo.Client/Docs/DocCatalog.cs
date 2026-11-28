@@ -3,6 +3,9 @@ namespace DB.Blazor.ShadcnUI.Demo.Client.Docs;
 /// <summary>One entry of the docs sidebar: the same order and names as shadcn/ui's component list.</summary>
 public sealed record DocEntry(string Slug, string Name, string Description);
 
+/// <summary>A registry block: the page, its title/description and the category it is browsed under.</summary>
+public sealed record BlockEntry(string Slug, string Name, string Description, string Category);
+
 /// <summary>
 /// The catalogue the sidebar and the component index are generated from — only components that are
 /// actually ported, so the site never links to a page that does not exist.
@@ -35,6 +38,7 @@ public static class DocCatalog
         new("data-table", "Data Table", "Powerful table and datagrids built using the Table components."),
         new("date-picker", "Date Picker", "A date picker component with range and presets."),
         new("dialog", "Dialog", "A window overlaid on either the primary window or another dialog window."),
+        new("direction", "Direction", "A provider component that sets the text direction for your application."),
         new("dropdown-menu", "Dropdown Menu", "Displays a menu to the user — such as a set of actions or functions — triggered by a button."),
         new("drawer", "Drawer", "A drawer component for React."),
         new("empty", "Empty", "Use the Empty component to display an empty state."),
@@ -71,6 +75,7 @@ public static class DocCatalog
         new("table", "Table", "A responsive table component."),
         new("tabs", "Tabs", "A set of layered sections of content — known as tab panels — that are displayed one at a time."),
         new("textarea", "Textarea", "Displays a form textarea or a component that looks like a textarea."),
+        new("toast", "Toast", "A succinct message that is displayed temporarily."),
         new("toggle", "Toggle", "A two-state button that can be either on or off."),
         new("toggle-group", "Toggle Group", "A set of two-state buttons that can be toggled on or off."),
         new("tooltip", "Tooltip", "A popup that displays information related to an element when the element receives keyboard focus or the mouse hovers over it."),
@@ -108,9 +113,59 @@ public static class DocCatalog
         new("tool", "Tool", "Displays a tool call the agent makes, from input to output."),
     ];
 
+    /// <summary>
+    /// The registry blocks from `registry/bases/radix/blocks` that the site lists (its category
+    /// metadata hides the `preview-*` theme galleries and puts dashboard/authentication behind the
+    /// featured slots).
+    /// </summary>
+    public static readonly IReadOnlyList<BlockEntry> Blocks =
+    [
+        new("sidebar-01", "Sidebar 01", "A simple sidebar with navigation grouped by section.", "sidebar"),
+        new("sidebar-02", "Sidebar 02", "A sidebar with collapsible sections.", "sidebar"),
+        new("sidebar-03", "Sidebar 03", "A sidebar with submenus.", "sidebar"),
+        new("sidebar-04", "Sidebar 04", "A floating sidebar with submenus.", "sidebar"),
+        new("sidebar-05", "Sidebar 05", "A sidebar with collapsible submenus.", "sidebar"),
+        new("sidebar-06", "Sidebar 06", "A sidebar with submenus as dropdowns.", "sidebar"),
+        new("sidebar-07", "Sidebar 07", "A sidebar that collapses to icons.", "sidebar"),
+        new("sidebar-08", "Sidebar 08", "An inset sidebar with secondary navigation.", "sidebar"),
+        new("sidebar-09", "Sidebar 09", "Collapsible nested sidebars.", "sidebar"),
+        new("sidebar-10", "Sidebar 10", "A sidebar in a popover.", "sidebar"),
+        new("sidebar-11", "Sidebar 11", "A sidebar with a collapsible file tree.", "sidebar"),
+        new("sidebar-12", "Sidebar 12", "A sidebar with a calendar.", "sidebar"),
+        new("sidebar-13", "Sidebar 13", "A sidebar in a dialog.", "sidebar"),
+        new("sidebar-14", "Sidebar 14", "A sidebar on the right.", "sidebar"),
+        new("sidebar-15", "Sidebar 15", "A left and right sidebar.", "sidebar"),
+        new("sidebar-16", "Sidebar 16", "A sidebar with a sticky site header.", "sidebar"),
+        new("login-01", "Login 01", "A simple login form.", "login"),
+        new("login-02", "Login 02", "A two column login page with a cover image.", "login"),
+        new("login-03", "Login 03", "A login page with a muted background color.", "login"),
+        new("login-04", "Login 04", "A login page with form and image.", "login"),
+        new("login-05", "Login 05", "A simple email-only login page.", "login"),
+        new("signup-01", "Signup 01", "A simple signup form.", "signup"),
+        new("signup-02", "Signup 02", "A two column signup page with a cover image.", "signup"),
+        new("signup-03", "Signup 03", "A signup page with a muted background color.", "signup"),
+        new("signup-04", "Signup 04", "A signup page with form and image.", "signup"),
+        new("signup-05", "Signup 05", "A simple signup form with social providers.", "signup"),
+        new("dashboard-01", "Dashboard 01", "A dashboard with sidebar, charts and data table.", "dashboard"),
+    ];
+
+    /// <summary>The featured blocks on `/blocks`, in the upstream `FEATURED_BLOCKS` order.</summary>
+    public static readonly IReadOnlyList<string> FeaturedBlocks =
+        ["dashboard-01", "sidebar-07", "sidebar-03", "login-03", "login-04"];
+
+    /// <summary>The browse categories, in the upstream `registryCategories` order.</summary>
+    public static readonly IReadOnlyList<(string Slug, string Name)> BlockCategories =
+        [("sidebar", "Sidebar"), ("login", "Login"), ("signup", "Signup")];
+
     public static DocEntry? Find(string? slug) =>
         Components.FirstOrDefault(entry => string.Equals(entry.Slug, slug, StringComparison.OrdinalIgnoreCase));
 
     public static DocEntry? FindAiElement(string? slug) =>
         AiElements.FirstOrDefault(entry => string.Equals(entry.Slug, slug, StringComparison.OrdinalIgnoreCase));
+
+    public static BlockEntry? FindBlock(string? slug) =>
+        Blocks.FirstOrDefault(entry => string.Equals(entry.Slug, slug, StringComparison.OrdinalIgnoreCase));
+
+    public static IEnumerable<BlockEntry> BlocksIn(string? category) =>
+        Blocks.Where(entry => string.Equals(entry.Category, category, StringComparison.OrdinalIgnoreCase));
 }

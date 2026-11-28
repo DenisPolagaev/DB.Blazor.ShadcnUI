@@ -1,0 +1,79 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@if (Slug == "direction")
+{
+    <DocPage Title="Direction" Description="A provider component that sets the text direction for your application."
+             Code="@Code" Usage="@Usage">
+        <Preview>
+            <div class="docs-preview-block">
+                <DirectionProvider Direction="ShadcnDirection.Rtl">
+                    <Card Class="w-full max-w-sm">
+                        <CardHeader>
+                            <CardTitle>تسجيل الدخول إلى حسابك</CardTitle>
+                            <CardDescription>أدخل بريدك الإلكتروني أدناه لتسجيل الدخول إلى حسابك</CardDescription>
+                            <CardAction>
+                                <Button Variant="ButtonVariant.Link">إنشاء حساب</Button>
+                            </CardAction>
+                        </CardHeader>
+                        <CardContent>
+                            <form>
+                                <div class="flex flex-col gap-6">
+                                    <div class="grid gap-2">
+                                        <Label For="direction-email">البريد الإلكتروني</Label>
+                                        <Input Id="direction-email" Type="email" Placeholder="m@example.com" />
+                                    </div>
+                                    <div class="grid gap-2">
+                                        <div class="flex items-center">
+                                            <Label For="direction-password">كلمة المرور</Label>
+                                            <a href="#" class="ms-auto text-sm underline-offset-4 hover:underline">
+                                                هل نسيت كلمة المرور؟
+                                            </a>
+                                        </div>
+                                        <Input Id="direction-password" Type="password" />
+                                    </div>
+                                    <div class="grid gap-2">
+                                        <Button Type="submit">تسجيل الدخول</Button>
+                                        <Button Variant="ButtonVariant.Outline" Type="button">تسجيل الدخول باستخدام Google</Button>
+                                    </div>
+                                </div>
+                            </form>
+                        </CardContent>
+                        <CardFooter Class="justify-center">
+                            <p class="text-sm text-muted-foreground">
+                                ليس لديك حساب؟ <a href="#" class="underline underline-offset-4">إنشاء حساب</a>
+                            </p>
+                        </CardFooter>
+                    </Card>
+                </DirectionProvider>
+            </div>
+        </Preview>
+    </DocPage>
+}
+
+@code {
+    [Parameter] public string Slug { get; set; } = string.Empty;
+
+    private const string Code = """
+<DirectionProvider Direction="ShadcnDirection.Rtl">
+    <Card Class="w-full max-w-sm">
+        <CardHeader>
+            <CardTitle>تسجيل الدخول إلى حسابك</CardTitle>
+            <CardDescription>أدخل بريدك الإلكتروني أدناه لتسجيل الدخول إلى حسابك</CardDescription>
+        </CardHeader>
+        <CardContent>
+            <Input Id="email" Type="email" Placeholder="m@example.com" />
+            <Input Id="password" Type="password" />
+            <Button Type="submit">تسجيل الدخول</Button>
+        </CardContent>
+    </Card>
+</DirectionProvider>
+""";
+
+    private const string Usage = """
+@using DB.Blazor.ShadcnUI.Components
+
+<DirectionProvider Direction="ShadcnDirection.Rtl">
+    @* Your app content *@
+</DirectionProvider>
+""";
+}

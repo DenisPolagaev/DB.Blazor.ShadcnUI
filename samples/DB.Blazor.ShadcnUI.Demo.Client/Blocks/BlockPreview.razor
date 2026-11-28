@@ -1,0 +1,24 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+@using DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@* One block entry on `/blocks` or a category page: the title/description and a scaled live
+   preview, linking to the full block page. *@
+
+<section class="block-entry" id="@Block.Slug">
+    <div class="block-entry-head">
+        <div>
+            <h2 class="block-entry-title">@Block.Name</h2>
+            <p class="block-entry-description">@Block.Description</p>
+        </div>
+        <a class="block-entry-link" href="@($"/blocks/{Block.Slug}")">Open</a>
+    </div>
+    <a class="block-preview" href="@($"/blocks/{Block.Slug}")" aria-label="@($"Open {Block.Name}")">
+        <div class="block-preview-inner">
+            <BlockRenderer Slug="@Block.Slug" />
+        </div>
+    </a>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public BlockEntry Block { get; set; } = default!;
+}
