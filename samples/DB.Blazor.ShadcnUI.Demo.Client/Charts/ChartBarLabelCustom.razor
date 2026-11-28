@@ -2,30 +2,64 @@
 
 <Card>
     <CardHeader>
-        <CardTitle>chart-bar-label-custom</CardTitle>
-        <CardDescription>Porting in progress.</CardDescription>
+        <CardTitle>Bar Chart - Custom Label</CardTitle>
+        <CardDescription>January - June 2024</CardDescription>
     </CardHeader>
     <CardContent>
-        <ChartContainer Config="_config" Class="min-h-[200px]">
-            <Chart Data="_data" Series="_series" AriaLabel="chart-bar-label-custom" />
+        <ChartContainer Config="_config">
+            <Chart Data="_data" Series="_series" AriaLabel="Bar Chart - Custom Label"
+                   Layout="ChartLayout.Vertical" ShowXAxis="false" ShowYAxis="false"
+                   ShowGrid="false" ShowGridVertical="true" MarginRight="16">
+                <ChartTooltip Cursor="false" Indicator="ChartTooltipIndicator.Line" />
+            </Chart>
         </ChartContainer>
     </CardContent>
+    <ChartCartesianFooter Text="Showing total visitors for the last 6 months" Column="true" />
 </Card>
 
 @code {
     private readonly ChartConfig _config = new()
     {
-        ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+        ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-2)" },
+        ["mobile"] = new ChartConfigItem { Label = "Mobile", Color = "var(--chart-2)" },
+        ["label"] = new ChartConfigItem { Color = "var(--background)" },
     };
 
     private readonly IReadOnlyList<ChartDatum> _data =
     [
-        new("January", ("desktop", 186)),
-        new("February", ("desktop", 305)),
+        new("January", ("desktop", 186), ("mobile", 80)),
+        new("February", ("desktop", 305), ("mobile", 200)),
+        new("March", ("desktop", 237), ("mobile", 120)),
+        new("April", ("desktop", 73), ("mobile", 190)),
+        new("May", ("desktop", 209), ("mobile", 130)),
+        new("June", ("desktop", 214), ("mobile", 140)),
     ];
 
     private readonly IReadOnlyList<ChartSeries> _series =
     [
-        new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+        new()
+        {
+            DataKey = "desktop",
+            Type = ChartSeriesType.Bar,
+            Radius = 4,
+            Labels =
+            [
+                new ChartSeriesLabel
+                {
+                    TextKey = "label",
+                    Position = ChartLabelPosition.InsideLeft,
+                    Offset = 8,
+                    Fill = "var(--color-label)",
+                    FontSize = 12,
+                },
+                new ChartSeriesLabel
+                {
+                    Position = ChartLabelPosition.Right,
+                    Offset = 8,
+                    ClassName = "fill-foreground",
+                    FontSize = 12,
+                },
+            ],
+        },
     ];
 }

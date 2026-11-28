@@ -2,30 +2,56 @@
 
 <Card>
     <CardHeader>
-        <CardTitle>chart-area-stacked</CardTitle>
-        <CardDescription>Porting in progress.</CardDescription>
+        <CardTitle>Area Chart - Stacked</CardTitle>
+        <CardDescription>Showing total visitors for the last 6 months</CardDescription>
     </CardHeader>
     <CardContent>
-        <ChartContainer Config="_config" Class="min-h-[200px]">
-            <Chart Data="_data" Series="_series" AriaLabel="chart-area-stacked" />
+        <ChartContainer Config="_config">
+            <Chart Data="_data" Series="_series" AriaLabel="Area Chart - Stacked" ShowYAxis="false"
+                   XAxisTickFormatter="ShortMonth" MarginLeft="12" MarginRight="12">
+                <ChartTooltip Cursor="false" Indicator="ChartTooltipIndicator.Dot" />
+            </Chart>
         </ChartContainer>
     </CardContent>
+    <ChartCartesianFooter Text="January - June 2024" />
 </Card>
 
 @code {
     private readonly ChartConfig _config = new()
     {
         ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+        ["mobile"] = new ChartConfigItem { Label = "Mobile", Color = "var(--chart-2)" },
     };
 
     private readonly IReadOnlyList<ChartDatum> _data =
     [
-        new("January", ("desktop", 186)),
-        new("February", ("desktop", 305)),
+        new("January", ("desktop", 186), ("mobile", 80)),
+        new("February", ("desktop", 305), ("mobile", 200)),
+        new("March", ("desktop", 237), ("mobile", 120)),
+        new("April", ("desktop", 73), ("mobile", 190)),
+        new("May", ("desktop", 209), ("mobile", 130)),
+        new("June", ("desktop", 214), ("mobile", 140)),
     ];
 
     private readonly IReadOnlyList<ChartSeries> _series =
     [
-        new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+        new()
+        {
+            DataKey = "mobile",
+            Type = ChartSeriesType.Area,
+            Curve = ChartCurveType.Natural,
+            FillOpacity = 0.4,
+            StackId = "a",
+        },
+        new()
+        {
+            DataKey = "desktop",
+            Type = ChartSeriesType.Area,
+            Curve = ChartCurveType.Natural,
+            FillOpacity = 0.4,
+            StackId = "a",
+        },
     ];
+
+    private static string ShortMonth(string value) => value[..Math.Min(3, value.Length)];
 }

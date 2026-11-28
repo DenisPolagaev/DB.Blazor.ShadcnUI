@@ -2,30 +2,67 @@
 
 <Card>
     <CardHeader>
-        <CardTitle>chart-bar-negative</CardTitle>
-        <CardDescription>Porting in progress.</CardDescription>
+        <CardTitle>Bar Chart - Negative</CardTitle>
+        <CardDescription>January - June 2024</CardDescription>
     </CardHeader>
     <CardContent>
-        <ChartContainer Config="_config" Class="min-h-[200px]">
-            <Chart Data="_data" Series="_series" AriaLabel="chart-bar-negative" />
+        <ChartContainer Config="_config">
+            <Chart Data="_data" Series="_series" AriaLabel="Bar Chart - Negative"
+                   ShowXAxis="false" ShowYAxis="false" MarginLeft="12" MarginRight="12">
+                <ChartTooltip Cursor="false" HideLabel="true" HideIndicator="true" />
+            </Chart>
         </ChartContainer>
     </CardContent>
+    <ChartCartesianFooter Text="Showing total visitors for the last 6 months" Column="true" />
 </Card>
 
 @code {
     private readonly ChartConfig _config = new()
     {
-        ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+        ["visitors"] = new ChartConfigItem { Label = "Visitors" },
     };
 
-    private readonly IReadOnlyList<ChartDatum> _data =
-    [
-        new("January", ("desktop", 186)),
-        new("February", ("desktop", 305)),
-    ];
+    private readonly IReadOnlyList<ChartDatum> _data = BuildData();
 
     private readonly IReadOnlyList<ChartSeries> _series =
     [
-        new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+        new()
+        {
+            DataKey = "visitors",
+            Type = ChartSeriesType.Bar,
+            Radius = 0,
+            ColorKey = "fill",
+            Labels =
+            [
+                new ChartSeriesLabel
+                {
+                    TextKey = "label",
+                    Position = ChartLabelPosition.Top,
+                    ClassName = "fill-foreground",
+                },
+            ],
+        },
     ];
+
+    private static IReadOnlyList<ChartDatum> BuildData()
+    {
+        (string Month, double Value)[] values =
+        [
+            ("January", 186),
+            ("February", 205),
+            ("March", -207),
+            ("April", 173),
+            ("May", -209),
+            ("June", 214),
+        ];
+
+        return values
+            .Select(item => ChartDatum.Colored(
+                item.Month,
+                "visitors",
+                item.Value,
+                "fill",
+                item.Value > 0 ? "var(--chart-1)" : "var(--chart-2)"))
+            .ToArray();
+    }
 }

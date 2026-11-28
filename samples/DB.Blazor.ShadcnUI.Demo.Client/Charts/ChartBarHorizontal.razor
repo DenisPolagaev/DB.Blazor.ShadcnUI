@@ -2,14 +2,19 @@
 
 <Card>
     <CardHeader>
-        <CardTitle>chart-bar-horizontal</CardTitle>
-        <CardDescription>Porting in progress.</CardDescription>
+        <CardTitle>Bar Chart - Horizontal</CardTitle>
+        <CardDescription>January - June 2024</CardDescription>
     </CardHeader>
     <CardContent>
-        <ChartContainer Config="_config" Class="min-h-[200px]">
-            <Chart Data="_data" Series="_series" AriaLabel="chart-bar-horizontal" />
+        <ChartContainer Config="_config">
+            <Chart Data="_data" Series="_series" AriaLabel="Bar Chart - Horizontal"
+                   Layout="ChartLayout.Vertical" ShowXAxis="false" ShowGrid="false"
+                   YAxisTickFormatter="ShortMonth" MarginLeft="36">
+                <ChartTooltip Cursor="false" HideLabel="true" />
+            </Chart>
         </ChartContainer>
     </CardContent>
+    <ChartCartesianFooter Text="Showing total visitors for the last 6 months" Column="true" />
 </Card>
 
 @code {
@@ -22,10 +27,16 @@
     [
         new("January", ("desktop", 186)),
         new("February", ("desktop", 305)),
+        new("March", ("desktop", 237)),
+        new("April", ("desktop", 73)),
+        new("May", ("desktop", 209)),
+        new("June", ("desktop", 214)),
     ];
 
     private readonly IReadOnlyList<ChartSeries> _series =
     [
-        new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+        new() { DataKey = "desktop", Type = ChartSeriesType.Bar, Radius = 5 },
     ];
+
+    private static string ShortMonth(string value) => value[..Math.Min(3, value.Length)];
 }

@@ -4,6 +4,22 @@
 <div data-slot="chart-root" class="@RootClasses" style="@Style" @attributes="AdditionalAttributes">
     <svg data-slot="chart-svg" role="img" aria-label="@AriaLabel" viewBox="@ViewBox"
          class="min-h-0 w-full flex-1">
+        @if (Gradients.Count > 0)
+        {
+            <defs>
+                @foreach (var gradient in Gradients)
+                {
+                    <linearGradient data-slot="chart-gradient" id="@gradient.Id" x1="0" y1="0" x2="0" y2="1">
+                        @foreach (var stop in gradient.Stops)
+                        {
+                            <stop offset="@($"{N(stop.Offset)}%")" stop-color="@stop.Color"
+                                  stop-opacity="@N(stop.Opacity)" />
+                        }
+                    </linearGradient>
+                }
+            </defs>
+        }
+
         @if (ShowGrid)
         {
             @foreach (var tick in _ticks)
@@ -14,64 +30,192 @@
             }
         }
 
+        @if (ShowGridVertical)
+        {
+            if (Layout == ChartLayout.Vertical)
+            {
+                @foreach (var tick in _ticks)
+                {
+                    var x = X(tick);
+                    <line data-slot="chart-grid" x1="@N(x)" x2="@N(x)" y1="@N(PlotTop)" y2="@N(PlotBottom)"
+                          class="stroke-border/50" stroke-width="1" />
+                }
+            }
+            else
+            {
+                for (var i = 0; i < Data.Count; i++)
+                {
+                    var x = BandCenter(i);
+                    <line data-slot="chart-grid" x1="@N(x)" x2="@N(x)" y1="@N(PlotTop)" y2="@N(PlotBottom)"
+                          class="stroke-border/50" stroke-width="1" />
+                }
+            }
+        }
+
         @if (ShowYAxis)
         {
             <g data-slot="chart-y-axis">
-                @foreach (var tick in _ticks)
+                @if (Layout == ChartLayout.Vertical)
                 {
-                    @AxisText(ChartGeometry.TickLabel(tick), PlotLeft - 6, Y(tick) + 3, "end")
+                    for (var i = 0; i < Data.Count; i++)
+                    {
+                        var label = YAxisTickFormatter is { } formatter ? formatter(Data[i].Label) : Data[i].Label;
+                        @AxisText(label, PlotLeft - 6, BandCenter(i) + 3, "end")
+                    }
+                }
+                else
+                {
+                    @foreach (var tick in _ticks)
+                    {
+                        @AxisText(ChartGeometry.TickLabel(tick), PlotLeft - 6, Y(tick) + 3, "end")
+                    }
+                }
+            </g>
+        }
+
+        @if (ShowXAxis)
+        {
+            <g data-slot="chart-x-axis">
+                @if (Layout == ChartLayout.Vertical)
+                {
+                    @foreach (var tick in _ticks)
+                    {
+                        @AxisText(ChartGeometry.TickLabel(tick), X(tick), PlotBottom + 16, "middle")
+                    }
+                }
+                else
+                {
+                    for (var i = 0; i < Data.Count; i += LabelStep)
+                    {
+                        var label = XAxisTickFormatter is { } formatter ? formatter(Data[i].Label) : Data[i].Label;
+                        @AxisText(label, BandCenter(i), PlotBottom + 16, "middle")
+                    }
                 }
             </g>
         }
 
         @if (_activeIndex is int cursorIndex && Data.Count > 0 && ShowCursor)
         {
-            var cursorX = BandCenter(cursorIndex);
-            <line data-slot="chart-cursor" x1="@N(cursorX)" x2="@N(cursorX)" y1="@N(PlotTop)" y2="@N(PlotBottom)"
-                  class="stroke-border" stroke-dasharray="3 3" />
+            if (CursorIsVertical)
+            {
+                var cursorX = BandCenter(cursorIndex);
+                <line data-slot="chart-cursor" x1="@N(cursorX)" x2="@N(cursorX)" y1="@N(PlotTop)" y2="@N(PlotBottom)"
+                      class="stroke-border" stroke-dasharray="3 3" />
+            }
+            else
+            {
+                var cursorY = BandCenter(cursorIndex);
+                <line data-slot="chart-cursor" x1="@N(PlotLeft)" x2="@N(PlotRight)" y1="@N(cursorY)" y2="@N(cursorY)"
+                      class="stroke-border" stroke-dasharray="3 3" />
+            }
         }
 
         @foreach (var area in Areas)
         {
-            <path data-slot="chart-area" d="@area.Path" fill="@area.Color" fill-opacity="0.2"
-                  stroke="@area.Color" stroke-width="2" stroke-linejoin="round" />
+            <path data-slot="chart-area" d="@area.Path" fill="@area.Fill" fill-opacity="@N(area.FillOpacity)"
+                  stroke="@area.Stroke" stroke-width="@N(area.StrokeWidth)" stroke-linejoin="round" />
         }
 
         @foreach (var bar in Bars)
         {
-            <rect data-slot="chart-bar" x="@N(bar.X)" y="@N(bar.Y)" width="@N(bar.Width)" height="@N(bar.Height)"
-                  rx="@N(bar.Radius)" fill="@bar.Color" />
+            if (bar.Corners is { } corners)
+            {
+                var path = CornerPath(bar.X, bar.Y, bar.Width, bar.Height, corners);
+                <path data-slot="chart-bar" d="@path" fill="@bar.Color"
+                      fill-opacity="@NOrNull(ActiveBarOpacity(bar))" stroke="@ActiveBarStroke(bar)"
+                      stroke-width="@NOrNull(ActiveBarStrokeWidth(bar))" stroke-dasharray="@ActiveBarDashArray(bar)"
+                      stroke-dashoffset="@ActiveBarDashOffset(bar)" />
+            }
+            else
+            {
+                <rect data-slot="chart-bar" x="@N(bar.X)" y="@N(bar.Y)" width="@N(bar.Width)" height="@N(bar.Height)"
+                      rx="@N(bar.Radius)" fill="@bar.Color" fill-opacity="@NOrNull(ActiveBarOpacity(bar))"
+                      stroke="@ActiveBarStroke(bar)" stroke-width="@NOrNull(ActiveBarStrokeWidth(bar))"
+                      stroke-dasharray="@ActiveBarDashArray(bar)" stroke-dashoffset="@ActiveBarDashOffset(bar)" />
+            }
+
+            @if (bar.Series.Labels is { Count: > 0 } barLabels)
+            {
+                foreach (var label in barLabels)
+                {
+                    var point = LabelPoint(label.Position, bar.X, bar.Y, bar.Width, bar.Height, label);
+                    var text = LabelText(label, bar.Datum, bar.Value);
+                    @MarkLabel(label, text, point.X, point.Y, point.Anchor, point.Baseline, "chart-bar-label")
+                }
+            }
         }
 
         @foreach (var line in Lines)
         {
-            <polyline data-slot="chart-line" points="@line.Points" fill="none" stroke="@line.Color"
-                      stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+            if (line.IsCurved)
+            {
+                <path data-slot="chart-line" d="@line.Path" fill="none" stroke="@line.Color"
+                      stroke-width="@N(line.Series.StrokeWidth)" stroke-linejoin="round" stroke-linecap="round" />
+            }
+            else
+            {
+                <polyline data-slot="chart-line" points="@line.Points" fill="none" stroke="@line.Color"
+                          stroke-width="@N(line.Series.StrokeWidth)" stroke-linejoin="round" stroke-linecap="round" />
+            }
+
             @foreach (var dot in line.Dots)
             {
-                <circle data-slot="chart-line-dot" cx="@N(dot.X)" cy="@N(dot.Y)" r="2" fill="@line.Color" />
-            }
-        }
-
-        @if (ShowXAxis)
-        {
-            <g data-slot="chart-x-axis">
-                @for (var i = 0; i < Data.Count; i += LabelStep)
+                var active = _activeIndex == dot.Index;
+                if (ShowDot(line, dot, active))
                 {
-                    @AxisText(Data[i].Label, BandCenter(i), PlotBottom + 16, "middle")
+                    var radius = DotRadius(line, dot, active);
+                    var color = DotColor(line, dot);
+                    if (line.Series.DotShape == ChartLineDotShape.GitCommit)
+                    {
+                        var half = line.Series.DotSize / 2;
+                        var inner = Math.Max(2, line.Series.DotSize / 8);
+                        <g data-slot="chart-line-dot">
+                            <line x1="@N(dot.X)" x2="@N(dot.X)" y1="@N(dot.Y - half)" y2="@N(dot.Y - half + 6)"
+                                  stroke="@color" stroke-width="2" stroke-linecap="round" />
+                            <circle cx="@N(dot.X)" cy="@N(dot.Y)" r="@N(inner)"
+                                    fill="@(line.Series.DotFill ?? "hsl(var(--background))")" stroke="@color" stroke-width="2" />
+                            <line x1="@N(dot.X)" x2="@N(dot.X)" y1="@N(dot.Y + half - 6)" y2="@N(dot.Y + half)"
+                                  stroke="@color" stroke-width="2" stroke-linecap="round" />
+                        </g>
+                    }
+                    else
+                    {
+                        <circle data-slot="chart-line-dot" cx="@N(dot.X)" cy="@N(dot.Y)" r="@N(radius)" fill="@color" />
+                    }
                 }
-            </g>
+
+                @if (line.Series.Labels is { Count: > 0 } lineLabels)
+                {
+                    foreach (var label in lineLabels)
+                    {
+                        var point = LabelPoint(label.Position, dot.X, dot.Y, 0, 0, label);
+                        var text = LabelText(label, dot.Datum, dot.Value);
+                        @MarkLabel(label, text, point.X, point.Y, point.Anchor, point.Baseline, "chart-line-label")
+                    }
+                }
+            }
         }
 
         @for (var i = 0; i < Data.Count; i++)
         {
             var index = i;
-            var band = BandWidth;
-            var x = PlotLeft + band * index;
-            <rect data-slot="chart-hover" x="@N(x)" y="@N(PlotTop)" width="@N(band)" height="@N(PlotHeight)"
-                  fill="transparent" class="cursor-crosshair outline-none" tabindex="0"
-                  @onmouseover="() => Activate(index)" @onmouseout="Deactivate"
-                  @onfocus="() => Activate(index)" @onblur="Deactivate" />
+            if (Layout == ChartLayout.Vertical)
+            {
+                var y = PlotTop + BandHeight * index;
+                <rect data-slot="chart-hover" x="@N(PlotLeft)" y="@N(y)" width="@N(PlotWidth)" height="@N(BandHeight)"
+                      fill="transparent" class="cursor-crosshair outline-none" tabindex="0"
+                      @onmouseover="() => Activate(index)" @onmouseout="Deactivate"
+                      @onfocus="() => Activate(index)" @onblur="Deactivate" />
+            }
+            else
+            {
+                var band = BandWidth;
+                var x = PlotLeft + band * index;
+                <rect data-slot="chart-hover" x="@N(x)" y="@N(PlotTop)" width="@N(band)" height="@N(PlotHeight)"
+                      fill="transparent" class="cursor-crosshair outline-none" tabindex="0"
+                      @onmouseover="() => Activate(index)" @onmouseout="Deactivate"
+                      @onfocus="() => Activate(index)" @onblur="Deactivate" />
+            }
         }
     </svg>
 
