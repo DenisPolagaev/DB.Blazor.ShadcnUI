@@ -1,13 +1,392 @@
 ﻿@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
 
-<AiElementPage Title="Stack Trace" Description="Displays a failed tool call and its stack frames." Code="@Code">
+<AiElementPage Title="Stack Trace"
+               Description="Displays a failed tool call and its stack frames."
+               Code="@Code"
+               Usage="@Usage">
     <Preview>
         <div class="docs-preview-block">
-            <p class="docs-section-text">Porting in progress.</p>
+            <div class="flex min-h-72 w-full max-w-sm flex-col gap-4 py-6 text-sm" @key="_replay">
+                <Message Align="MessageAlign.End">
+                    <MessageContent>
+                        <Bubble Align="BubbleAlign.End" Variant="BubbleVariant.Muted">
+                            <BubbleContent>Reset the database and seed it.</BubbleContent>
+                        </Bubble>
+                    </MessageContent>
+                </Message>
+
+                <Message>
+                    <MessageContent Class="gap-4">
+                        <Trace>
+                            <TraceCollapsible>
+                                <TraceCollapsibleTrigger>
+                                    <TraceLine>
+                                        <TraceIcon><LucideIcon Name="Terminal" /></TraceIcon>
+                                        <TraceTitle>Ran pnpm prisma migrate reset --skip-seed</TraceTitle>
+                                    </TraceLine>
+                                </TraceCollapsibleTrigger>
+                                <TraceCollapsibleContent>
+                                    <CodeBlock Size="CodeBlockSize.Sm">
+                                        <CodeBlockContent Code="@ResetOutput" Wrap Class="max-h-64" />
+                                    </CodeBlock>
+                                </TraceCollapsibleContent>
+                            </TraceCollapsible>
+
+                            <TraceCollapsible DefaultOpen>
+                                <TraceCollapsibleTrigger>
+                                    <TraceLine Status="TraceStatus.Error">
+                                        <TraceIcon><LucideIcon Name="Terminal" /></TraceIcon>
+                                        <TraceTitle>Failed: @Error</TraceTitle>
+                                    </TraceLine>
+                                </TraceCollapsibleTrigger>
+                                <TraceCollapsibleContent Class="flex flex-col gap-2">
+                                    <p class="font-mono text-xs text-destructive">@Error</p>
+                                    <Trace>
+                                        @foreach (var frame in AppFrames)
+                                        {
+                                            <a href="@frame.Href">
+                                                <TraceLine>
+                                                    <TraceIcon><LucideIcon Name="FileCode" /></TraceIcon>
+                                                    <TraceTitle>@frame.Title</TraceTitle>
+                                                </TraceLine>
+                                            </a>
+                                        }
+                                        <TraceCollapsible>
+                                            <TraceCollapsibleTrigger>
+                                                <TraceLine>
+                                                    <TraceIcon><LucideIcon Name="Layout" /></TraceIcon>
+                                                    <TraceTitle>@FrameworkFrames.Length framework frames</TraceTitle>
+                                                </TraceLine>
+                                            </TraceCollapsibleTrigger>
+                                            <TraceCollapsibleContent>
+                                                <ol class="flex flex-col gap-1 overflow-x-auto rounded-md bg-muted p-3 font-mono text-xs">
+                                                    @foreach (var frame in FrameworkFrames)
+                                                    {
+                                                        <li class="whitespace-nowrap">@frame</li>
+                                                    }
+                                                </ol>
+                                            </TraceCollapsibleContent>
+                                        </TraceCollapsible>
+                                    </Trace>
+                                </TraceCollapsibleContent>
+                            </TraceCollapsible>
+                        </Trace>
+                        <p>The migrations ran, but the seed failed in seedUsers. One fixture has no profile, so profile.email is undefined.</p>
+                    </MessageContent>
+                </Message>
+
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="mt-auto self-start"
+                        OnClick="Replay">Replay</Button>
+            </div>
         </div>
     </Preview>
+
+    <Lead>
+        <p>
+            Stack Trace is a line for a tool call that failed. The error is the title, like "Failed:
+            TypeError". Open it for the stack frames, which can link to the file and line.
+        </p>
+        <p>Stack Trace is built with <code>Trace</code> with a <code>TraceCollapsible</code> for the frames.</p>
+    </Lead>
+
+    <Sections>
+        <p class="docs-section-text">
+            The title truncates, so repeat the full error at the top of the content. Frames from
+            <code>node_modules</code> stay muted, so your own frames stand out.
+        </p>
+
+        <h2 class="docs-h2" id="frame-links">Frame Links</h2>
+        <p class="docs-section-text">
+            Turn your own frames into links that open the file at the line. Fold the framework frames into a
+            collapsible line of their own, so the frames you can fix come first.
+        </p>
+
+        <div class="docs-preview">
+            <div class="docs-preview-body">
+                <Trace Class="max-w-sm">
+                    <TraceCollapsible DefaultOpen>
+                        <TraceCollapsibleTrigger>
+                            <TraceLine Status="TraceStatus.Error">
+                                <TraceIcon><LucideIcon Name="CircleAlert" /></TraceIcon>
+                                <TraceTitle>Failed: @FramesError</TraceTitle>
+                            </TraceLine>
+                        </TraceCollapsibleTrigger>
+                        <TraceCollapsibleContent Class="flex flex-col gap-2">
+                            <p class="font-mono text-xs text-destructive">@FramesError</p>
+                            <Trace>
+                                @foreach (var frame in FramesAppFrames)
+                                {
+                                    <a href="@frame.Href">
+                                        <TraceLine>
+                                            <TraceIcon><LucideIcon Name="FileCode" /></TraceIcon>
+                                            <TraceTitle>@frame.Title</TraceTitle>
+                                        </TraceLine>
+                                    </a>
+                                }
+                                <TraceCollapsible>
+                                    <TraceCollapsibleTrigger>
+                                        <TraceLine>
+                                            <TraceIcon><LucideIcon Name="Layout" /></TraceIcon>
+                                            <TraceTitle>@FramesFrameworkFrames.Length framework frames</TraceTitle>
+                                        </TraceLine>
+                                    </TraceCollapsibleTrigger>
+                                    <TraceCollapsibleContent>
+                                        <ol class="flex flex-col gap-1 overflow-x-auto rounded-md bg-muted p-3 font-mono text-xs">
+                                            @foreach (var frame in FramesFrameworkFrames)
+                                            {
+                                                <li class="whitespace-nowrap">@frame</li>
+                                            }
+                                        </ol>
+                                    </TraceCollapsibleContent>
+                                </TraceCollapsible>
+                            </Trace>
+                        </TraceCollapsibleContent>
+                    </TraceCollapsible>
+                </Trace>
+            </div>
+        </div>
+
+        <AiSnippet Code="@FramesSnippet" Language="razor" LineNumbers />
+
+        <h2 class="docs-h2" id="ai-sdk">AI SDK</h2>
+        <p class="docs-section-text">
+            When a tool throws, its part is <code>output-error</code>. By default <code>errorText</code> is only the
+            error message, with no frames. Return <code>error.stack</code> from <code>onError</code> in
+            <code>toUIMessageStreamResponse</code> to send them.
+        </p>
+
+        <AiSnippet Code="@ErrorStackSnippet" Language="ts" Title="app/api/chat/route.ts" LineNumbers />
+
+        <p class="docs-section-text">A stack shows file paths from your server, so only send it in development.</p>
+
+        <AiSnippet Code="@OutputErrorSnippet" Language="razor" LineNumbers />
+
+        <p class="docs-section-text">
+            Map the other tool states as in <a href="/docs/ai-elements/tool#states">Tool</a>.
+        </p>
+
+        <h2 class="docs-h2" id="api-reference">API Reference</h2>
+        <p class="docs-section-text">
+            See <a href="/docs/components/trace#api-reference">Trace</a>.
+        </p>
+    </Sections>
 </AiElementPage>
 
 @code {
-    private const string Code = "";
+    private int _replay;
+
+    private void Replay() => _replay++;
+
+    private sealed record StackFrame(string Title, string Href);
+
+    private const string Error = "TypeError: Cannot read properties of undefined (reading 'email')";
+
+    private const string ResetOutput =
+        """
+        Database reset successful
+
+        The following migrations have been applied:
+
+        migrations/
+          └─ 20260912_init/
+          └─ 20260920_add_profiles/
+        """;
+
+    private static readonly StackFrame[] AppFrames =
+    [
+        new("seedUsers in prisma/seed.ts:27", "#prisma/seed.ts:27"),
+        new("main in prisma/seed.ts:51", "#prisma/seed.ts:51"),
+    ];
+
+    private static readonly string[] FrameworkFrames =
+    [
+        "at Module._compile (node:internal/modules/cjs/loader:1554:14)",
+        "at Object.transformer (node_modules/tsx/dist/register.cjs:3:1104)",
+        "at Module.load (node:internal/modules/cjs/loader:1289:32)",
+        "at process.processTicksAndRejections (node:internal/process/task_queues:105:5)",
+    ];
+
+    private const string FramesError = "TypeError: Cannot read properties of undefined (reading 'total')";
+
+    private static readonly StackFrame[] FramesAppFrames =
+    [
+        new("formatInvoice in app/lib/billing.ts:42", "#app/lib/billing.ts:42"),
+        new("InvoiceRow in app/components/invoice-row.tsx:18", "#app/components/invoice-row.tsx:18"),
+    ];
+
+    private static readonly string[] FramesFrameworkFrames =
+    [
+        "at renderWithHooks (node_modules/react-dom/cjs/react-dom.development.js:14985:18)",
+        "at beginWork (node_modules/react-dom/cjs/react-dom.development.js:19049:16)",
+        "at performUnitOfWork (node_modules/react-dom/cjs/react-dom.development.js:22776:12)",
+        "at workLoopSync (node_modules/react-dom/cjs/react-dom.development.js:22707:5)",
+    ];
+
+    private const string Code =
+        """
+        <Message Align="MessageAlign.End">
+            <MessageContent>
+                <Bubble Align="BubbleAlign.End" Variant="BubbleVariant.Muted">
+                    <BubbleContent>Reset the database and seed it.</BubbleContent>
+                </Bubble>
+            </MessageContent>
+        </Message>
+
+        <Message>
+            <MessageContent Class="gap-4">
+                <Trace>
+                    <TraceCollapsible>
+                        <TraceCollapsibleTrigger>
+                            <TraceLine>
+                                <TraceIcon><LucideIcon Name="Terminal" /></TraceIcon>
+                                <TraceTitle>Ran pnpm prisma migrate reset --skip-seed</TraceTitle>
+                            </TraceLine>
+                        </TraceCollapsibleTrigger>
+                        <TraceCollapsibleContent>
+                            <CodeBlock Size="CodeBlockSize.Sm">
+                                <CodeBlockContent Code="@resetOutput" Wrap Class="max-h-64" />
+                            </CodeBlock>
+                        </TraceCollapsibleContent>
+                    </TraceCollapsible>
+
+                    <TraceCollapsible DefaultOpen>
+                        <TraceCollapsibleTrigger>
+                            <TraceLine Status="TraceStatus.Error">
+                                <TraceIcon><LucideIcon Name="Terminal" /></TraceIcon>
+                                <TraceTitle>Failed: @error</TraceTitle>
+                            </TraceLine>
+                        </TraceCollapsibleTrigger>
+                        <TraceCollapsibleContent Class="flex flex-col gap-2">
+                            <p class="font-mono text-xs text-destructive">@error</p>
+                            <Trace>
+                                @foreach (var frame in appFrames)
+                                {
+                                    <a href="@frame.Href">
+                                        <TraceLine>
+                                            <TraceIcon><LucideIcon Name="FileCode" /></TraceIcon>
+                                            <TraceTitle>@frame.Title</TraceTitle>
+                                        </TraceLine>
+                                    </a>
+                                }
+                                <TraceCollapsible>
+                                    <TraceCollapsibleTrigger>
+                                        <TraceLine>
+                                            <TraceIcon><LucideIcon Name="Layout" /></TraceIcon>
+                                            <TraceTitle>@frameworkFrames.Length framework frames</TraceTitle>
+                                        </TraceLine>
+                                    </TraceCollapsibleTrigger>
+                                    <TraceCollapsibleContent>
+                                        <ol class="flex flex-col gap-1 overflow-x-auto rounded-md bg-muted p-3 font-mono text-xs">
+                                            @foreach (var frame in frameworkFrames)
+                                            {
+                                                <li class="whitespace-nowrap">@frame</li>
+                                            }
+                                        </ol>
+                                    </TraceCollapsibleContent>
+                                </TraceCollapsible>
+                            </Trace>
+                        </TraceCollapsibleContent>
+                    </TraceCollapsible>
+                </Trace>
+                <p>The migrations ran, but the seed failed in seedUsers.</p>
+            </MessageContent>
+        </Message>
+        """;
+
+    private const string Usage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        @{
+            var lines = stack.Split('\n').Select((line) => line.Trim()).ToArray();
+            var error = lines[0];
+            var frames = lines.Skip(1);
+        }
+
+        <Trace>
+            <TraceCollapsible>
+                <TraceCollapsibleTrigger>
+                    <TraceLine Status="TraceStatus.Error">
+                        <TraceIcon><LucideIcon Name="CircleAlert" /></TraceIcon>
+                        <TraceTitle>Failed: @error</TraceTitle>
+                    </TraceLine>
+                </TraceCollapsibleTrigger>
+                <TraceCollapsibleContent>
+                    <div class="flex flex-col gap-2 rounded-md bg-muted p-3 font-mono text-xs">
+                        <p class="text-destructive">@error</p>
+                        <ol>
+                            @foreach (var frame in frames)
+                            {
+                                <li class="@(frame.Contains("node_modules") ? null : "text-foreground")">@frame</li>
+                            }
+                        </ol>
+                    </div>
+                </TraceCollapsibleContent>
+            </TraceCollapsible>
+        </Trace>
+        """;
+
+    private const string FramesSnippet =
+        """
+        <Trace Class="max-w-sm">
+            <TraceCollapsible DefaultOpen>
+                <TraceCollapsibleTrigger>
+                    <TraceLine Status="TraceStatus.Error">
+                        <TraceIcon><LucideIcon Name="CircleAlert" /></TraceIcon>
+                        <TraceTitle>Failed: @error</TraceTitle>
+                    </TraceLine>
+                </TraceCollapsibleTrigger>
+                <TraceCollapsibleContent Class="flex flex-col gap-2">
+                    <p class="font-mono text-xs text-destructive">@error</p>
+                    <Trace>
+                        @foreach (var frame in appFrames)
+                        {
+                            <a href="@frame.Href">
+                                <TraceLine>
+                                    <TraceIcon><LucideIcon Name="FileCode" /></TraceIcon>
+                                    <TraceTitle>@frame.Title</TraceTitle>
+                                </TraceLine>
+                            </a>
+                        }
+                        <TraceCollapsible>
+                            <TraceCollapsibleTrigger>
+                                <TraceLine>
+                                    <TraceIcon><LucideIcon Name="Layout" /></TraceIcon>
+                                    <TraceTitle>@internalFrames.Count framework frames</TraceTitle>
+                                </TraceLine>
+                            </TraceCollapsibleTrigger>
+                            <TraceCollapsibleContent>
+                                <ol class="flex flex-col gap-1 overflow-x-auto rounded-md bg-muted p-3 font-mono text-xs">
+                                    @foreach (var frame in internalFrames)
+                                    {
+                                        <li class="whitespace-nowrap">@frame.Line</li>
+                                    }
+                                </ol>
+                            </TraceCollapsibleContent>
+                        </TraceCollapsible>
+                    </Trace>
+                </TraceCollapsibleContent>
+            </TraceCollapsible>
+        </Trace>
+        """;
+
+    private const string ErrorStackSnippet =
+        """
+        return result.toUIMessageStreamResponse({
+          onError: (error) =>
+            error instanceof Error ? (error.stack ?? error.message) : String(error),
+        })
+        """;
+
+    private const string OutputErrorSnippet =
+        """
+        @if (part.State == "output-error")
+        {
+            var lines = part.ErrorText.Split('\n').Select((line) => line.Trim()).ToArray();
+            var error = lines[0];
+            var frames = lines.Skip(1);
+
+            <TraceCollapsible>…</TraceCollapsible>
+        }
+        """;
 }

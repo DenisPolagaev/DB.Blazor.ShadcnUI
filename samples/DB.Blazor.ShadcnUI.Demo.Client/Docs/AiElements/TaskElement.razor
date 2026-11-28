@@ -1,13 +1,263 @@
 ﻿@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
 
-<AiElementPage Title="Task" Description="Displays the steps the agent takes, as it takes them." Code="@Code">
+<AiElementPage Title="Task"
+               Description="Displays the steps the agent takes, as it takes them."
+               Code="@Code"
+               Usage="@Usage">
     <Preview>
         <div class="docs-preview-block">
-            <p class="docs-section-text">Porting in progress.</p>
+            <div class="flex min-h-72 w-full max-w-sm flex-col gap-4 py-6 text-sm" @key="_replay">
+                <Message Align="MessageAlign.End">
+                    <MessageContent>
+                        <Bubble Align="BubbleAlign.End" Variant="BubbleVariant.Muted">
+                            <BubbleContent>Add Open Graph metadata to the home page.</BubbleContent>
+                        </Bubble>
+                    </MessageContent>
+                </Message>
+
+                <Message>
+                    <MessageContent Class="gap-4">
+                        <Trace>
+                            @foreach (var task in Tasks)
+                            {
+                                <TraceCollapsible>
+                                    <TraceCollapsibleTrigger>
+                                        <TraceLine>
+                                            <TraceIcon><LucideIcon Name="Check" /></TraceIcon>
+                                            <TraceTitle>@task.Title</TraceTitle>
+                                        </TraceLine>
+                                    </TraceCollapsibleTrigger>
+                                    <TraceCollapsibleContent>
+                                        <Trace>
+                                            @foreach (var step in task.Steps)
+                                            {
+                                                <TraceLine><TraceTitle>@step</TraceTitle></TraceLine>
+                                            }
+                                        </Trace>
+                                    </TraceCollapsibleContent>
+                                </TraceCollapsible>
+                            }
+                        </Trace>
+                        <p>Added Open Graph defaults to app/layout.tsx and a title, description and image for the home page in app/page.tsx.</p>
+                    </MessageContent>
+                </Message>
+
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="mt-auto self-start"
+                        OnClick="Replay">Replay</Button>
+            </div>
         </div>
     </Preview>
+
+    <Lead>
+        <p>
+            Task is a piece of work the agent is doing, such as finding the project files or updating a page. Each step,
+            like a search, a read or an edit, appears under the task when the agent takes it.
+        </p>
+        <p>Task is built with <code>Trace</code> with a <code>TraceCollapsible</code> for each task.</p>
+    </Lead>
+
+    <Sections>
+        <h2 class="docs-h2" id="task-or-plan">Task or Plan</h2>
+        <p class="docs-section-text">
+            Both are a list of steps under a collapsible line. The difference is when the steps are known.
+        </p>
+        <p class="docs-section-text">
+            Use <a href="/docs/ai-elements/plan">Plan</a> when the agent decides the steps before it starts. Use Task
+            when the steps come from the work itself, and the agent only knows the next one once it has taken the last.
+        </p>
+
+        <div class="docs-table-wrap">
+            <table class="docs-table">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th>Plan</th>
+                        <th>Task</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Steps</td>
+                        <td>Every step, from the start</td>
+                        <td>Each step, once the agent takes it</td>
+                    </tr>
+                    <tr>
+                        <td>Pending steps</td>
+                        <td>Yes, waiting their turn</td>
+                        <td>None</td>
+                    </tr>
+                    <tr>
+                        <td>Title</td>
+                        <td>The goal, with progress: "2 of 4 done"</td>
+                        <td>What the agent is doing, then what it did</td>
+                    </tr>
+                    <tr>
+                        <td>Per reply</td>
+                        <td>One plan</td>
+                        <td>One or more tasks, each closing when it is done</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h2 class="docs-h2" id="status">Status</h2>
+        <p class="docs-section-text">
+            Set the task's status from its steps. Write the title in the present tense while the task runs, and in the
+            past tense once it is done.
+        </p>
+
+        <div class="docs-table-wrap">
+            <table class="docs-table">
+                <thead>
+                    <tr>
+                        <th>Steps</th>
+                        <th><code>status</code></th>
+                        <th>Title</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>A step is still running</td>
+                        <td><code>"running"</code></td>
+                        <td>Updating the page metadata</td>
+                    </tr>
+                    <tr>
+                        <td>A step failed</td>
+                        <td><code>"error"</code></td>
+                        <td>Failed to update the page metadata</td>
+                    </tr>
+                    <tr>
+                        <td>Every step is done</td>
+                        <td>none</td>
+                        <td>Updated the page metadata</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p class="docs-section-text">
+            Put several tasks in one <code>Trace</code>. Keep the running task open, and close each task once it is
+            done.
+        </p>
+
+        <h2 class="docs-h2" id="ai-sdk">AI SDK</h2>
+        <p class="docs-section-text">
+            Stream each task as a data part with its own <code>id</code>. The AI SDK replaces a data part with the same
+            <code>id</code>, so writing a task again with a new step updates it in place.
+        </p>
+
+        <AiSnippet Code="@StreamSnippet" Language="ts" Title="app/api/chat/route.ts" LineNumbers />
+        <AiSnippet Code="@TasksSnippet" Language="razor" LineNumbers />
+
+        <h2 class="docs-h2" id="api-reference">API Reference</h2>
+        <p class="docs-section-text">
+            See <a href="/docs/components/trace#api-reference">Trace</a>.
+        </p>
+    </Sections>
 </AiElementPage>
 
 @code {
-    private const string Code = "";
+    private int _replay;
+
+    private void Replay() => _replay++;
+
+    private sealed record TaskRun(string Title, IReadOnlyList<string> Steps);
+
+    private static readonly TaskRun[] Tasks =
+    [
+        new("Found the project files",
+        [
+            "Searched for generateMetadata",
+            "Read app/layout.tsx",
+            "Read app/page.tsx",
+        ]),
+        new("Updated the page metadata",
+        [
+            "Edited app/layout.tsx",
+            "Edited app/page.tsx",
+        ]),
+    ];
+
+    private const string Code =
+        """
+        <Message Align="MessageAlign.End">
+            <MessageContent>
+                <Bubble Align="BubbleAlign.End" Variant="BubbleVariant.Muted">
+                    <BubbleContent>Add Open Graph metadata to the home page.</BubbleContent>
+                </Bubble>
+            </MessageContent>
+        </Message>
+
+        <Message>
+            <MessageContent Class="gap-4">
+                <Trace>
+                    @foreach (var task in tasks)
+                    {
+                        <TraceCollapsible>
+                            <TraceCollapsibleTrigger>
+                                <TraceLine>
+                                    <TraceIcon><LucideIcon Name="Check" /></TraceIcon>
+                                    <TraceTitle>@task.Title</TraceTitle>
+                                </TraceLine>
+                            </TraceCollapsibleTrigger>
+                            <TraceCollapsibleContent>
+                                <Trace>
+                                    @foreach (var step in task.Steps)
+                                    {
+                                        <TraceLine><TraceTitle>@step</TraceTitle></TraceLine>
+                                    }
+                                </Trace>
+                            </TraceCollapsibleContent>
+                        </TraceCollapsible>
+                    }
+                </Trace>
+                <p>Added Open Graph defaults to app/layout.tsx.</p>
+            </MessageContent>
+        </Message>
+        """;
+
+    private const string Usage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <Trace>
+            <TraceCollapsible DefaultOpen>
+                <TraceCollapsibleTrigger>
+                    <TraceLine>
+                        <TraceTitle>Found the project files</TraceTitle>
+                    </TraceLine>
+                </TraceCollapsibleTrigger>
+                <TraceCollapsibleContent>
+                    <Trace>
+                        <TraceLine>
+                            <TraceIcon><LucideIcon Name="Search" /></TraceIcon>
+                            <TraceTitle>Searched for app/page.tsx</TraceTitle>
+                        </TraceLine>
+                        <a href="/files/app/page.tsx">
+                            <TraceLine>
+                                <TraceIcon><LucideIcon Name="FileText" /></TraceIcon>
+                                <TraceTitle>Read app/page.tsx</TraceTitle>
+                            </TraceLine>
+                        </a>
+                    </Trace>
+                </TraceCollapsibleContent>
+            </TraceCollapsible>
+        </Trace>
+        """;
+
+    private const string StreamSnippet =
+        """
+        const stream = createUIMessageStream({
+          execute: async ({ writer }) => {
+            writer.write({ type: "data-task", id: "update", data: { title, steps } })
+          },
+        })
+        """;
+
+    private const string TasksSnippet =
+        """
+        @{
+            var tasks = message.Parts.Where((part) => part.Type == "data-task");
+        }
+        """;
 }

@@ -1,13 +1,410 @@
 ﻿@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
 
-<AiElementPage Title="Test Results" Description="Displays a test run by the agent, with its suites and failures." Code="@Code">
+<AiElementPage Title="Test Results"
+               Description="Displays a test run by the agent, with its suites and failures."
+               Code="@Code"
+               Usage="@Usage">
     <Preview>
         <div class="docs-preview-block">
-            <p class="docs-section-text">Porting in progress.</p>
+            <div class="flex min-h-72 w-full max-w-sm flex-col gap-4 py-6 text-sm" @key="_replay">
+                <Message Align="MessageAlign.End">
+                    <MessageContent>
+                        <Bubble Align="BubbleAlign.End" Variant="BubbleVariant.Muted">
+                            <BubbleContent>Run the checkout tests.</BubbleContent>
+                        </Bubble>
+                    </MessageContent>
+                </Message>
+
+                <Message>
+                    <MessageContent Class="gap-4">
+                        <Trace>
+                            <TraceCollapsible DefaultOpen="@(DemoSummary.Failed > 0)">
+                                <TraceCollapsibleTrigger>
+                                    <TraceLine Status="@(DemoSummary.Failed > 0 ? TraceStatus.Error : (TraceStatus?)null)">
+                                        <TraceIcon><LucideIcon Name="Activity" /></TraceIcon>
+                                        <TraceTitle>Ran @FormatCounts(DemoSummary)</TraceTitle>
+                                    </TraceLine>
+                                </TraceCollapsibleTrigger>
+                                <TraceCollapsibleContent>
+                                    <Trace>
+                                        @foreach (var suite in DemoSuties)
+                                        {
+                                            var counts = CountTests(suite.Tests);
+                                            <TraceCollapsible DefaultOpen="@(counts.Failed > 0)">
+                                                <TraceCollapsibleTrigger>
+                                                    <TraceLine Status="@(counts.Failed > 0 ? TraceStatus.Error : (TraceStatus?)null)">
+                                                        <TraceIcon><LucideIcon Name="FileCode" /></TraceIcon>
+                                                        <TraceTitle>@suite.Name, @FormatCounts(counts)</TraceTitle>
+                                                    </TraceLine>
+                                                </TraceCollapsibleTrigger>
+                                                <TraceCollapsibleContent>
+                                                    <Trace>
+                                                        @foreach (var test in suite.Tests)
+                                                        {
+                                                            @if (test.Status == "failed")
+                                                            {
+                                                                <TraceCollapsible DefaultOpen>
+                                                                    <TraceCollapsibleTrigger>
+                                                                        <TraceLine Status="TraceStatus.Error">
+                                                                            <TraceIcon><LucideIcon Name="X" /></TraceIcon>
+                                                                            <TraceTitle>@test.Name</TraceTitle>
+                                                                        </TraceLine>
+                                                                    </TraceCollapsibleTrigger>
+                                                                    <TraceCollapsibleContent>
+                                                                        <CodeBlock Size="CodeBlockSize.Sm">
+                                                                            <CodeBlockContent Code="@test.Error" Wrap Class="max-h-64" />
+                                                                        </CodeBlock>
+                                                                    </TraceCollapsibleContent>
+                                                                </TraceCollapsible>
+                                                            }
+                                                            else
+                                                            {
+                                                                <TraceLine>
+                                                                    <TraceIcon>
+                                                                        @if (test.Status == "skipped")
+                                                                        {
+                                                                            <LucideIcon Name="CircleDashed" />
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <LucideIcon Name="Check" />
+                                                                        }
+                                                                    </TraceIcon>
+                                                                    <TraceTitle>@(test.Status == "skipped" ? $"Skipped {test.Name}" : test.Name)</TraceTitle>
+                                                                </TraceLine>
+                                                            }
+                                                        }
+                                                    </Trace>
+                                                </TraceCollapsibleContent>
+                                            </TraceCollapsible>
+                                        }
+                                    </Trace>
+                                </TraceCollapsibleContent>
+                            </TraceCollapsible>
+                        </Trace>
+                        <p>One test failed. The payment client does not retry a declined card, so the second charge attempt never happens.</p>
+                    </MessageContent>
+                </Message>
+
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="mt-auto self-start"
+                        OnClick="Replay">Replay</Button>
+            </div>
         </div>
     </Preview>
+
+    <Lead>
+        <p>
+            Test Results is a test run by the agent. The summary line counts what passed and failed. Open it to see each
+            suite, its tests, and the error for each failure.
+        </p>
+        <p>
+            Test Results is built with <code>Trace</code> with a <code>TraceCollapsible</code> for the run and for each
+            suite.
+        </p>
+    </Lead>
+
+    <Sections>
+        <h2 class="docs-h2" id="suites">Suites</h2>
+        <p class="docs-section-text">
+            Group tests by file. Each suite is a collapsible line with a <code>Trace</code> of its tests. Open the
+            suites that have a failure.
+        </p>
+
+        <div class="docs-preview">
+            <div class="docs-preview-body">
+                <Trace Class="max-w-sm">
+                    <TraceCollapsible DefaultOpen>
+                        <TraceCollapsibleTrigger>
+                            <TraceLine Status="@(SuitesSummary.Failed > 0 ? TraceStatus.Error : (TraceStatus?)null)">
+                                <TraceIcon><LucideIcon Name="Activity" /></TraceIcon>
+                                <TraceTitle>Ran @FormatCounts(SuitesSummary)</TraceTitle>
+                            </TraceLine>
+                        </TraceCollapsibleTrigger>
+                        <TraceCollapsibleContent>
+                            <Trace>
+                                @foreach (var suite in Suites)
+                                {
+                                    var counts = CountTests(suite.Tests);
+                                    <TraceCollapsible DefaultOpen="@(counts.Failed > 0)">
+                                        <TraceCollapsibleTrigger>
+                                            <TraceLine Status="@(counts.Failed > 0 ? TraceStatus.Error : (TraceStatus?)null)">
+                                                <TraceIcon><LucideIcon Name="FileCode" /></TraceIcon>
+                                                <TraceTitle>@suite.Name, @FormatCounts(counts)</TraceTitle>
+                                            </TraceLine>
+                                        </TraceCollapsibleTrigger>
+                                        <TraceCollapsibleContent>
+                                            <Trace>
+                                                @foreach (var test in suite.Tests)
+                                                {
+                                                    @if (test.Status == "failed")
+                                                    {
+                                                        <TraceCollapsible>
+                                                            <TraceCollapsibleTrigger>
+                                                                <TraceLine Status="TraceStatus.Error">
+                                                                    <TraceIcon><LucideIcon Name="X" /></TraceIcon>
+                                                                    <TraceTitle>@test.Name</TraceTitle>
+                                                                </TraceLine>
+                                                            </TraceCollapsibleTrigger>
+                                                            <TraceCollapsibleContent>
+                                                                <CodeBlock Size="CodeBlockSize.Sm">
+                                                                    <CodeBlockContent Code="@test.Error" Wrap Class="max-h-64" />
+                                                                </CodeBlock>
+                                                            </TraceCollapsibleContent>
+                                                        </TraceCollapsible>
+                                                    }
+                                                    else
+                                                    {
+                                                        <TraceLine>
+                                                            <TraceIcon>
+                                                                @if (test.Status == "skipped")
+                                                                {
+                                                                    <LucideIcon Name="CircleDashed" />
+                                                                }
+                                                                else
+                                                                {
+                                                                    <LucideIcon Name="Check" />
+                                                                }
+                                                            </TraceIcon>
+                                                            <TraceTitle>@(test.Status == "skipped" ? $"Skipped {test.Name}" : test.Name)</TraceTitle>
+                                                        </TraceLine>
+                                                    }
+                                                }
+                                            </Trace>
+                                        </TraceCollapsibleContent>
+                                    </TraceCollapsible>
+                                }
+                            </Trace>
+                        </TraceCollapsibleContent>
+                    </TraceCollapsible>
+                </Trace>
+            </div>
+        </div>
+
+        <AiSnippet Code="@SuitesSnippet" Language="razor" LineNumbers />
+
+        <h2 class="docs-h2" id="ai-sdk">AI SDK</h2>
+        <p class="docs-section-text">
+            Run the tests as a tool and render its output. The tool states map the same way as in
+            <a href="/docs/ai-elements/tool#states">Tool</a>.
+        </p>
+
+        <AiSnippet Code="@RunTestsSnippet" Language="razor" LineNumbers />
+
+        <h2 class="docs-h2" id="api-reference">API Reference</h2>
+        <p class="docs-section-text">
+            See <a href="/docs/components/trace#api-reference">Trace</a>.
+        </p>
+    </Sections>
 </AiElementPage>
 
 @code {
-    private const string Code = "";
+    private int _replay;
+
+    private void Replay() => _replay++;
+
+    private sealed record TestCase(string Name, string Status, string? Error = null);
+
+    private sealed record TestSuite(string Name, IReadOnlyList<TestCase> Tests);
+
+    private sealed record Counts(int Total, int Failed, int Skipped);
+
+    private static Counts CountTests(IEnumerable<TestCase> tests)
+    {
+        var list = tests.ToArray();
+        return new Counts(
+            list.Length,
+            list.Count(test => test.Status == "failed"),
+            list.Count(test => test.Status == "skipped"));
+    }
+
+    private static string FormatCounts(Counts counts)
+    {
+        var parts = new List<string> { $"{counts.Total} tests" };
+        if (counts.Failed > 0)
+        {
+            parts.Add($"{counts.Failed} failed");
+        }
+
+        if (counts.Skipped > 0)
+        {
+            parts.Add($"{counts.Skipped} skipped");
+        }
+
+        return string.Join(", ", parts);
+    }
+
+    private static readonly TestSuite[] DemoSuties =
+    [
+        new("cart.test.ts",
+        [
+            new("adds an item", "passed"),
+            new("removes an item", "passed"),
+            new("applies a discount code", "passed"),
+        ]),
+        new("payment.test.ts",
+        [
+            new("charges the saved card", "passed"),
+            new("retries a declined card", "failed",
+                """
+                Expected 2 charge attempts, received 1
+
+                  at Object.<anonymous> (src/payment.test.ts:58:22)
+                """),
+        ]),
+    ];
+
+    private static readonly Counts DemoSummary = CountTests(DemoSuties.SelectMany(suite => suite.Tests));
+
+    private static readonly TestSuite[] Suites =
+    [
+        new("auth.test.ts",
+        [
+            new("logs in with valid credentials", "passed"),
+            new("rejects an invalid password", "passed"),
+            new("refreshes an expired token", "passed"),
+        ]),
+        new("user-api.test.ts",
+        [
+            new("creates a user", "passed"),
+            new("updates a user profile", "failed",
+                """
+                Expected status 200, received 500
+
+                  at Object.<anonymous> (src/user-api.test.ts:45:12)
+                """),
+            new("deletes a user", "skipped"),
+        ]),
+        new("db.test.ts",
+        [
+            new("connects to the database", "passed"),
+            new("times out a slow query", "failed",
+                """
+                Exceeded timeout of 5000 ms for a test.
+
+                  at Object.<anonymous> (src/db.test.ts:22:3)
+                """),
+        ]),
+    ];
+
+    private static readonly Counts SuitesSummary = CountTests(Suites.SelectMany(suite => suite.Tests));
+
+    private const string Code =
+        """
+        <Message Align="MessageAlign.End">
+            <MessageContent>
+                <Bubble Align="BubbleAlign.End" Variant="BubbleVariant.Muted">
+                    <BubbleContent>Run the checkout tests.</BubbleContent>
+                </Bubble>
+            </MessageContent>
+        </Message>
+
+        <Message>
+            <MessageContent Class="gap-4">
+                <Trace>
+                    <TraceCollapsible DefaultOpen="@(summary.Failed > 0)">
+                        <TraceCollapsibleTrigger>
+                            <TraceLine Status="@(summary.Failed > 0 ? TraceStatus.Error : (TraceStatus?)null)">
+                                <TraceIcon><LucideIcon Name="Activity" /></TraceIcon>
+                                <TraceTitle>Ran @FormatCounts(summary)</TraceTitle>
+                            </TraceLine>
+                        </TraceCollapsibleTrigger>
+                        <TraceCollapsibleContent>
+                            <Trace>
+                                @foreach (var suite in suites)
+                                {
+                                    <TraceCollapsible DefaultOpen="@(suite.Failed > 0)">
+                                        <TraceCollapsibleTrigger>
+                                            <TraceLine Status="@(suite.Failed > 0 ? TraceStatus.Error : (TraceStatus?)null)">
+                                                <TraceIcon><LucideIcon Name="FileCode" /></TraceIcon>
+                                                <TraceTitle>@suite.Name, @FormatCounts(suite)</TraceTitle>
+                                            </TraceLine>
+                                        </TraceCollapsibleTrigger>
+                                        <TraceCollapsibleContent>
+                                            <Trace>
+                                                @foreach (var test in suite.Tests)
+                                                {
+                                                    <TestRow Test="test" />
+                                                }
+                                            </Trace>
+                                        </TraceCollapsibleContent>
+                                    </TraceCollapsible>
+                                }
+                            </Trace>
+                        </TraceCollapsibleContent>
+                    </TraceCollapsible>
+                </Trace>
+                <p>One test failed.</p>
+            </MessageContent>
+        </Message>
+        """;
+
+    private const string Usage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <Trace>
+            <TraceCollapsible>
+                <TraceCollapsibleTrigger>
+                    <TraceLine Status="TraceStatus.Error">
+                        <TraceIcon><LucideIcon Name="Activity" /></TraceIcon>
+                        <TraceTitle>Ran 2 tests, 1 failed</TraceTitle>
+                    </TraceLine>
+                </TraceCollapsibleTrigger>
+                <TraceCollapsibleContent>
+                    <Trace>
+                        <TraceLine>
+                            <TraceIcon><LucideIcon Name="Check" /></TraceIcon>
+                            <TraceTitle>creates a user</TraceTitle>
+                        </TraceLine>
+                        <TraceCollapsible>
+                            <TraceCollapsibleTrigger>
+                                <TraceLine Status="TraceStatus.Error">
+                                    <TraceIcon><LucideIcon Name="X" /></TraceIcon>
+                                    <TraceTitle>updates a user profile</TraceTitle>
+                                </TraceLine>
+                            </TraceCollapsibleTrigger>
+                            <TraceCollapsibleContent>
+                                <CodeBlock Size="CodeBlockSize.Sm">
+                                    <CodeBlockContent Code="Expected status 200, received 500" Wrap Class="max-h-64" />
+                                </CodeBlock>
+                            </TraceCollapsibleContent>
+                        </TraceCollapsible>
+                    </Trace>
+                </TraceCollapsibleContent>
+            </TraceCollapsible>
+        </Trace>
+        """;
+
+    private const string SuitesSnippet =
+        """
+        <TraceCollapsible DefaultOpen="@(failed > 0)">
+            <TraceCollapsibleTrigger>
+                <TraceLine Status="@(failed > 0 ? TraceStatus.Error : (TraceStatus?)null)">
+                    <TraceIcon><LucideIcon Name="FileCode" /></TraceIcon>
+                    <TraceTitle>user-api.test.ts, 14 tests, 2 failed</TraceTitle>
+                </TraceLine>
+            </TraceCollapsibleTrigger>
+            <TraceCollapsibleContent>
+                <Trace>…</Trace>
+            </TraceCollapsibleContent>
+        </TraceCollapsible>
+        """;
+
+    private const string RunTestsSnippet =
+        """
+        @{
+            var tests = part.Output.Suites.SelectMany((suite) => suite.Tests).ToArray();
+            var failed = tests.Count((test) => test.Status == "failed");
+        }
+
+        <TraceCollapsible DefaultOpen="@(failed > 0)">
+            <TraceCollapsibleTrigger>
+                <TraceLine Status="@(failed > 0 ? TraceStatus.Error : (TraceStatus?)null)">
+                    <TraceIcon><LucideIcon Name="Activity" /></TraceIcon>
+                    <TraceTitle>Ran @tests.Length tests@(failed > 0 ? $", {failed} failed" : "")</TraceTitle>
+                </TraceLine>
+            </TraceCollapsibleTrigger>
+            <TraceCollapsibleContent>…</TraceCollapsibleContent>
+        </TraceCollapsible>
+        """;
 }

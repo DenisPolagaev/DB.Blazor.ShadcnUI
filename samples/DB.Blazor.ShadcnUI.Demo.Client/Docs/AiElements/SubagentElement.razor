@@ -1,13 +1,359 @@
 ﻿@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
 
-<AiElementPage Title="Subagent" Description="Displays a subagent run, with its tool calls and result." Code="@Code">
+<AiElementPage Title="Subagent"
+               Description="Displays a subagent run, with its tool calls and result."
+               Code="@Code"
+               Usage="@Usage">
     <Preview>
         <div class="docs-preview-block">
-            <p class="docs-section-text">Porting in progress.</p>
+            <div class="flex min-h-72 w-full max-w-sm flex-col gap-4 py-6 text-sm" @key="_replay">
+                <Message Align="MessageAlign.End">
+                    <MessageContent>
+                        <Bubble Align="BubbleAlign.End" Variant="BubbleVariant.Muted">
+                            <BubbleContent>Why does image optimization rerun on every deploy?</BubbleContent>
+                        </Bubble>
+                    </MessageContent>
+                </Message>
+
+                <Message>
+                    <MessageContent Class="gap-4">
+                        <Trace>
+                            <TraceCollapsible DefaultOpen>
+                                <TraceCollapsibleTrigger>
+                                    <TraceLine>
+                                        <TraceIcon><LucideIcon Name="Check" /></TraceIcon>
+                                        <TraceTitle>Ran the research subagent</TraceTitle>
+                                    </TraceLine>
+                                </TraceCollapsibleTrigger>
+                                <TraceCollapsibleContent Class="flex flex-col gap-3">
+                                    <Trace>
+                                        @foreach (var step in Steps)
+                                        {
+                                            <TraceCollapsible>
+                                                <TraceCollapsibleTrigger>
+                                                    <TraceLine>
+                                                        <TraceIcon><LucideIcon Name="Check" /></TraceIcon>
+                                                        <TraceTitle>Ran @step.Command</TraceTitle>
+                                                    </TraceLine>
+                                                </TraceCollapsibleTrigger>
+                                                <TraceCollapsibleContent>
+                                                    <CodeBlock Size="CodeBlockSize.Sm">
+                                                        <CodeBlockContent Code="@step.Stdout" Wrap Class="max-h-64" />
+                                                    </CodeBlock>
+                                                </TraceCollapsibleContent>
+                                            </TraceCollapsible>
+                                        }
+                                    </Trace>
+                                    <p>@Report</p>
+                                </TraceCollapsibleContent>
+                            </TraceCollapsible>
+                        </Trace>
+                        <p>Image optimization reruns because its cache is keyed on the commit SHA, which changes on every deploy. Key the cache on a hash of public/images instead, and unchanged images will be skipped.</p>
+                    </MessageContent>
+                </Message>
+
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="mt-auto self-start"
+                        OnClick="Replay">Replay</Button>
+            </div>
         </div>
     </Preview>
+
+    <Lead>
+        <p>
+            Subagent is a line for work the agent hands to a subagent. The run is the title, like "Ran the research
+            agent". Open it for the tool calls the subagent made and what it found.
+        </p>
+        <p>
+            Subagent is built with <code>Trace</code> with a <code>TraceCollapsible</code> for the run and a nested
+            <code>Trace</code> for its tool calls.
+        </p>
+    </Lead>
+
+    <Sections>
+        <h2 class="docs-h2" id="running">Running</h2>
+        <p class="docs-section-text">
+            While the subagent runs, the line has <code>Status="TraceStatus.Running"</code> and its content shows the
+            tool calls so far. Add the result when the subagent finishes.
+        </p>
+
+        <div class="docs-preview">
+            <div class="docs-preview-body">
+                <Trace Class="max-w-sm">
+                    <TraceCollapsible DefaultOpen>
+                        <TraceCollapsibleTrigger>
+                            <TraceLine Status="TraceStatus.Running">
+                                <TraceIcon><LoaderIcon Class="animate-spin" /></TraceIcon>
+                                <TraceTitle>Running the research agent</TraceTitle>
+                            </TraceLine>
+                        </TraceCollapsibleTrigger>
+                        <TraceCollapsibleContent>
+                            <Trace>
+                                <TraceLine>
+                                    <TraceIcon><LucideIcon Name="Check" /></TraceIcon>
+                                    <TraceTitle>Ran grep -rn cacheKey scripts</TraceTitle>
+                                </TraceLine>
+                                <TraceLine Status="TraceStatus.Running">
+                                    <TraceIcon><LoaderIcon Class="animate-spin" /></TraceIcon>
+                                    <TraceTitle>Running sed -n 13,15p scripts/optimize-images.ts</TraceTitle>
+                                </TraceLine>
+                            </Trace>
+                        </TraceCollapsibleContent>
+                    </TraceCollapsible>
+                </Trace>
+            </div>
+        </div>
+
+        <AiSnippet Code="@RunningSnippet" Language="razor" LineNumbers />
+
+        <h2 class="docs-h2" id="details">Details</h2>
+        <p class="docs-section-text">
+            Put the task the subagent was given at the top of the content, with its model and tools as
+            <a href="/docs/components/badge">Badge</a> items. Show how long it ran in a
+            <code>TraceDescription</code> after the title.
+        </p>
+
+        <div class="docs-preview">
+            <div class="docs-preview-body">
+                <Trace Class="max-w-sm">
+                    <TraceCollapsible DefaultOpen>
+                        <TraceCollapsibleTrigger>
+                            <TraceLine>
+                                <TraceIcon><LucideIcon Name="Check" /></TraceIcon>
+                                <TraceTitle>Ran the research agent</TraceTitle>
+                                <TraceDescription>48s</TraceDescription>
+                            </TraceLine>
+                        </TraceCollapsibleTrigger>
+                        <TraceCollapsibleContent Class="flex flex-col gap-3">
+                            <div class="flex flex-wrap gap-1.5">
+                                <Badge Variant="BadgeVariant.Secondary">anthropic/claude-sonnet-4.5</Badge>
+                                <Badge Variant="BadgeVariant.Outline" Class="font-mono">runCommand</Badge>
+                            </div>
+                            <p>Find out why image optimization reruns on every deploy.</p>
+                            <Trace>
+                                <TraceLine>
+                                    <TraceIcon><LucideIcon Name="Check" /></TraceIcon>
+                                    <TraceTitle>Ran grep -rn cacheKey scripts</TraceTitle>
+                                </TraceLine>
+                                <TraceLine>
+                                    <TraceIcon><LucideIcon Name="Check" /></TraceIcon>
+                                    <TraceTitle>Ran sed -n 13,15p scripts/optimize-images.ts</TraceTitle>
+                                </TraceLine>
+                            </Trace>
+                            <p>The cache is keyed on the commit SHA.</p>
+                        </TraceCollapsibleContent>
+                    </TraceCollapsible>
+                </Trace>
+            </div>
+        </div>
+
+        <AiSnippet Code="@DetailsSnippet" Language="razor" LineNumbers />
+
+        <h2 class="docs-h2" id="ai-sdk">AI SDK</h2>
+        <p class="docs-section-text">
+            With the AI SDK, a subagent is a tool whose <code>execute</code> yields the subagent's
+            <code>UIMessage</code> as it streams. Render the tool part as the line and <code>part.output.parts</code>
+            as the nested <code>Trace</code>. Map each nested tool part as in
+            <a href="/docs/ai-elements/tool#states">Tool</a>.
+        </p>
+        <p class="docs-section-text">
+            Each yield is a preliminary output: the part is <code>output-available</code> with
+            <code>preliminary: true</code>. The final output replaces it, so check <code>preliminary</code> before you
+            show "Ran".
+        </p>
+
+        <div class="docs-table-wrap">
+            <table class="docs-table">
+                <thead>
+                    <tr>
+                        <th>Tool part state</th>
+                        <th><code>TraceLine</code> status</th>
+                        <th>Title</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>input-streaming</code>, <code>input-available</code></td>
+                        <td><code>"running"</code> while the chat streams</td>
+                        <td>Running …</td>
+                    </tr>
+                    <tr>
+                        <td><code>output-available</code> with <code>preliminary: true</code></td>
+                        <td><code>"running"</code> while the chat streams</td>
+                        <td>Running …</td>
+                    </tr>
+                    <tr>
+                        <td><code>output-available</code></td>
+                        <td>none</td>
+                        <td>Ran …</td>
+                    </tr>
+                    <tr>
+                        <td><code>output-error</code>, or a running state after the chat stops</td>
+                        <td><code>"error"</code></td>
+                        <td>Failed to run …</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h2 class="docs-h2" id="api-reference">API Reference</h2>
+        <p class="docs-section-text">
+            See <a href="/docs/components/trace#api-reference">Trace</a>.
+        </p>
+    </Sections>
 </AiElementPage>
 
 @code {
-    private const string Code = "";
+    private int _replay;
+
+    private void Replay() => _replay++;
+
+    private sealed record Step(string Command, string Stdout);
+
+    private const string Report =
+        "The cache is keyed on the commit SHA, so every deploy misses it and optimizes all 1,240 images again.";
+
+    private static readonly Step[] Steps =
+    [
+        new("grep -rn cacheKey scripts",
+            "scripts/optimize-images.ts:14:  const cacheKey = process.env.COMMIT_SHA"),
+        new("sed -n 13,15p scripts/optimize-images.ts",
+            """
+            const cacheDir = ".next/cache/images"
+            const cacheKey = process.env.COMMIT_SHA
+            const cached = await restoreCache(cacheDir, cacheKey)
+            """),
+        new("ls public/images | wc -l", "1240"),
+    ];
+
+    private const string Code =
+        """
+        <Message Align="MessageAlign.End">
+            <MessageContent>
+                <Bubble Align="BubbleAlign.End" Variant="BubbleVariant.Muted">
+                    <BubbleContent>Why does image optimization rerun on every deploy?</BubbleContent>
+                </Bubble>
+            </MessageContent>
+        </Message>
+
+        <Message>
+            <MessageContent Class="gap-4">
+                <Trace>
+                    <TraceCollapsible DefaultOpen>
+                        <TraceCollapsibleTrigger>
+                            <TraceLine>
+                                <TraceIcon><LucideIcon Name="Check" /></TraceIcon>
+                                <TraceTitle>Ran the research subagent</TraceTitle>
+                            </TraceLine>
+                        </TraceCollapsibleTrigger>
+                        <TraceCollapsibleContent Class="flex flex-col gap-3">
+                            <Trace>
+                                @foreach (var step in steps)
+                                {
+                                    <TraceCollapsible>
+                                        <TraceCollapsibleTrigger>
+                                            <TraceLine>
+                                                <TraceIcon><LucideIcon Name="Check" /></TraceIcon>
+                                                <TraceTitle>Ran @step.Command</TraceTitle>
+                                            </TraceLine>
+                                        </TraceCollapsibleTrigger>
+                                        <TraceCollapsibleContent>
+                                            <CodeBlock Size="CodeBlockSize.Sm">
+                                                <CodeBlockContent Code="@step.Stdout" Wrap Class="max-h-64" />
+                                            </CodeBlock>
+                                        </TraceCollapsibleContent>
+                                    </TraceCollapsible>
+                                }
+                            </Trace>
+                            <p>@report</p>
+                        </TraceCollapsibleContent>
+                    </TraceCollapsible>
+                </Trace>
+                <p>Image optimization reruns because its cache is keyed on the commit SHA.</p>
+            </MessageContent>
+        </Message>
+        """;
+
+    private const string Usage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <Trace>
+            <TraceCollapsible>
+                <TraceCollapsibleTrigger>
+                    <TraceLine>
+                        <TraceIcon><LucideIcon Name="Check" /></TraceIcon>
+                        <TraceTitle>Ran the research agent</TraceTitle>
+                    </TraceLine>
+                </TraceCollapsibleTrigger>
+                <TraceCollapsibleContent Class="flex flex-col gap-3">
+                    <Trace>
+                        <TraceLine>
+                            <TraceIcon><LucideIcon Name="Check" /></TraceIcon>
+                            <TraceTitle>Ran grep -rn cacheKey scripts</TraceTitle>
+                        </TraceLine>
+                    </Trace>
+                    <p>The cache is keyed on the commit SHA.</p>
+                </TraceCollapsibleContent>
+            </TraceCollapsible>
+        </Trace>
+        """;
+
+    private const string RunningSnippet =
+        """
+        <Trace Class="max-w-sm">
+            <TraceCollapsible DefaultOpen>
+                <TraceCollapsibleTrigger>
+                    <TraceLine Status="TraceStatus.Running">
+                        <TraceIcon><LoaderIcon Class="animate-spin" /></TraceIcon>
+                        <TraceTitle>Running the research agent</TraceTitle>
+                    </TraceLine>
+                </TraceCollapsibleTrigger>
+                <TraceCollapsibleContent>
+                    <Trace>
+                        <TraceLine>
+                            <TraceIcon><LucideIcon Name="Check" /></TraceIcon>
+                            <TraceTitle>Ran grep -rn cacheKey scripts</TraceTitle>
+                        </TraceLine>
+                        <TraceLine Status="TraceStatus.Running">
+                            <TraceIcon><LoaderIcon Class="animate-spin" /></TraceIcon>
+                            <TraceTitle>Running sed -n 13,15p scripts/optimize-images.ts</TraceTitle>
+                        </TraceLine>
+                    </Trace>
+                </TraceCollapsibleContent>
+            </TraceCollapsible>
+        </Trace>
+        """;
+
+    private const string DetailsSnippet =
+        """
+        <Trace Class="max-w-sm">
+            <TraceCollapsible DefaultOpen>
+                <TraceCollapsibleTrigger>
+                    <TraceLine>
+                        <TraceIcon><LucideIcon Name="Check" /></TraceIcon>
+                        <TraceTitle>Ran the research agent</TraceTitle>
+                        <TraceDescription>48s</TraceDescription>
+                    </TraceLine>
+                </TraceCollapsibleTrigger>
+                <TraceCollapsibleContent Class="flex flex-col gap-3">
+                    <div class="flex flex-wrap gap-1.5">
+                        <Badge Variant="BadgeVariant.Secondary">anthropic/claude-sonnet-4.5</Badge>
+                        <Badge Variant="BadgeVariant.Outline" Class="font-mono">runCommand</Badge>
+                    </div>
+                    <p>Find out why image optimization reruns on every deploy.</p>
+                    <Trace>
+                        <TraceLine>
+                            <TraceIcon><LucideIcon Name="Check" /></TraceIcon>
+                            <TraceTitle>Ran grep -rn cacheKey scripts</TraceTitle>
+                        </TraceLine>
+                        <TraceLine>
+                            <TraceIcon><LucideIcon Name="Check" /></TraceIcon>
+                            <TraceTitle>Ran sed -n 13,15p scripts/optimize-images.ts</TraceTitle>
+                        </TraceLine>
+                    </Trace>
+                    <p>The cache is keyed on the commit SHA.</p>
+                </TraceCollapsibleContent>
+            </TraceCollapsible>
+        </Trace>
+        """;
 }
