@@ -1,13 +1,156 @@
 ﻿@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
 
-<AiElementPage Title="Context" Description="How much of the context window the conversation has used." Code="@Code">
+@using System.Globalization
+
+@* Port of content/docs/ai-elements/radix/context.mdx and examples/radix/context-demo.tsx.
+   The numbers are the scripted usage of the upstream demo; the hover card is real. *@
+
+<AiElementPage Title="Context" Description="How much of the context window the conversation has used."
+               Code="@Code" Usage="@Usage">
     <Preview>
         <div class="docs-preview-block">
-            <p class="docs-section-text">Porting in progress.</p>
+            <div class="flex justify-center py-12">
+                <HoverCard OpenDelay="10" CloseDelay="100">
+                    <HoverCardTrigger>
+                        <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm">
+                            @(Percent)% context
+                        </Button>
+                    </HoverCardTrigger>
+                    <HoverCardContent Class="flex w-64 flex-col gap-3">
+                        <div class="flex items-center justify-between gap-3 text-sm">
+                            <span class="font-medium">Context</span>
+                            <span class="text-muted-foreground">
+                                @FormatTokens(UsedTokens) / @FormatTokens(Limit)
+                            </span>
+                        </div>
+                        <Progress Value="@Percent" aria-label="Context used" />
+                        <div class="flex flex-col gap-1 text-sm">
+                            @foreach (var row in Rows)
+                            {
+                                <div class="flex justify-between gap-3">
+                                    <span class="text-muted-foreground">@row.Label</span>
+                                    <span>@FormatTokens(row.Value)</span>
+                                </div>
+                            }
+                        </div>
+                    </HoverCardContent>
+                </HoverCard>
+            </div>
         </div>
     </Preview>
+
+    <Lead>
+        <p>
+            Context shows how much of the model's context window the conversation has used. It is a
+            <a href="/docs/components/hover-card">Hover Card</a> with a
+            <a href="/docs/components/progress">Progress</a> bar.
+        </p>
+    </Lead>
+
+    <Sections>
+        <h2 class="docs-h2" id="ai-sdk">AI SDK</h2>
+        <p class="docs-section-text">
+            Read usage from the metadata on the agent's message. In the AI SDK stream,
+            <code>messageMetadata</code> runs when the stream finishes; in Blazor the same usage is read from the
+            agent message once it has completed.
+        </p>
+        <AiSnippet Code="@AiSdkRoute" Language="razor" />
+        <AiSnippet Code="@AiSdkUsage" Language="razor" />
+
+        <p class="docs-section-text">
+            <code>limit</code> is the model's context window. The AI SDK does not send it, so set it from the
+            model you use.
+        </p>
+    </Sections>
 </AiElementPage>
 
 @code {
-    private const string Code = "";
+    private const int InputTokens = 8420;
+    private const int OutputTokens = 1260;
+    private const int ReasoningTokens = 980;
+    private const int Limit = 128000;
+
+    private static readonly (string Label, int Value)[] Rows =
+    [
+        ("Input", InputTokens),
+        ("Output", OutputTokens),
+        ("Reasoning", ReasoningTokens),
+    ];
+
+    private static int UsedTokens => InputTokens + OutputTokens + ReasoningTokens;
+
+    private static int Percent => (int)Math.Round(UsedTokens / (double)Limit * 100);
+
+    private static string FormatTokens(int value) =>
+        value < 1000
+            ? value.ToString(CultureInfo.InvariantCulture)
+            : (value / 1000d).ToString("0.0", CultureInfo.InvariantCulture).TrimEnd('0').TrimEnd('.') + "k";
+
+    private const string Usage =
+        """
+        <HoverCard OpenDelay="10" CloseDelay="100">
+            <HoverCardTrigger>
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm">
+                    @percent% context
+                </Button>
+            </HoverCardTrigger>
+            <HoverCardContent Class="flex w-64 flex-col gap-3">
+                <div class="flex items-center justify-between gap-3 text-sm">
+                    <span class="font-medium">Context</span>
+                    <span class="text-muted-foreground">
+                        @used / @limit
+                    </span>
+                </div>
+                <Progress Value="@percent" aria-label="Context used" />
+            </HoverCardContent>
+        </HoverCard>
+        """;
+
+    private const string AiSdkRoute =
+        """
+        return result.ToUIMessageStreamResponse(new UIMessageStreamOptions
+        {
+            MessageMetadata = part => part.Type == "finish"
+                ? new { Usage = part.TotalUsage }
+                : null,
+        });
+        """;
+
+    private const string AiSdkUsage =
+        """
+        var usage = message.Metadata?.Usage;
+        var used = (usage?.InputTokens ?? 0) + (usage?.OutputTokens ?? 0);
+        var percent = (int)Math.Round(used / (double)limit * 100);
+        """;
+
+    private const string Code =
+        """
+        <div class="flex justify-center py-12">
+            <HoverCard OpenDelay="10" CloseDelay="100">
+                <HoverCardTrigger>
+                    <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm">
+                        @Percent% context
+                    </Button>
+                </HoverCardTrigger>
+                <HoverCardContent Class="flex w-64 flex-col gap-3">
+                    <div class="flex items-center justify-between gap-3 text-sm">
+                        <span class="font-medium">Context</span>
+                        <span class="text-muted-foreground">
+                            @FormatTokens(UsedTokens) / @FormatTokens(Limit)
+                        </span>
+                    </div>
+                    <Progress Value="Percent" aria-label="Context used" />
+                    <div class="flex flex-col gap-1 text-sm">
+                        @foreach (var row in Rows)
+                        {
+                            <div class="flex justify-between gap-3">
+                                <span class="text-muted-foreground">@row.Label</span>
+                                <span>@FormatTokens(row.Value)</span>
+                            </div>
+                        }
+                    </div>
+                </HoverCardContent>
+            </HoverCard>
+        </div>
+        """;
 }

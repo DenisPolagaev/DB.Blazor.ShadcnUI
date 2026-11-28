@@ -1,13 +1,264 @@
 ﻿@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
 
-<AiElementPage Title="Sources" Description="Displays the links the agent used for a reply." Code="@Code">
+@* Port of content/docs/ai-elements/radix/sources.mdx with examples/radix/sources-demo.tsx and
+   examples/radix/sources-basic.tsx. Replay re-runs the scripted reply instead of streaming it. *@
+
+<AiElementPage Title="Sources" Description="Displays the links the agent used for a reply."
+               Code="@Code" Usage="@Usage">
     <Preview>
         <div class="docs-preview-block">
-            <p class="docs-section-text">Porting in progress.</p>
+            <div class="flex min-h-72 w-full max-w-sm flex-col gap-4 py-6 text-sm">
+                @if (!_replaying)
+                {
+                    <Message Align="MessageAlign.End">
+                        <MessageContent>
+                            <Bubble Align="BubbleAlign.End" Variant="BubbleVariant.Muted">
+                                <BubbleContent>How do I start an Astro project with pnpm?</BubbleContent>
+                            </Bubble>
+                        </MessageContent>
+                    </Message>
+                    <Message>
+                        <MessageContent Class="gap-4">
+                            <p>
+                                Run pnpm create astro@latest and follow the prompts. It scaffolds the project and
+                                installs the dependencies.
+                            </p>
+                            <Trace>
+                                <TraceCollapsible DefaultOpen="true">
+                                    <TraceCollapsibleTrigger>
+                                        <TraceLine>
+                                            <TraceIcon><LucideIcon Name="Globe" /></TraceIcon>
+                                            <TraceTitle>Used @Sources.Length sources</TraceTitle>
+                                        </TraceLine>
+                                    </TraceCollapsibleTrigger>
+                                    <TraceCollapsibleContent>
+                                        <Trace>
+                                            @foreach (var source in Sources)
+                                            {
+                                                <a href="@source.Url" target="_blank" rel="noreferrer">
+                                                    <TraceLine>
+                                                        <TraceTitle>
+                                                            @source.Title
+                                                            <span class="sr-only"> (opens in a new tab)</span>
+                                                        </TraceTitle>
+                                                        <TraceIcon><LucideIcon Name="ArrowUpRight" /></TraceIcon>
+                                                    </TraceLine>
+                                                </a>
+                                            }
+                                        </Trace>
+                                    </TraceCollapsibleContent>
+                                </TraceCollapsible>
+                            </Trace>
+                        </MessageContent>
+                    </Message>
+                }
+
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="mt-auto self-start"
+                        Disabled="@_replaying" OnClick="ReplayAsync">
+                    Replay
+                </Button>
+            </div>
         </div>
     </Preview>
+
+    <Lead>
+        <p>
+            Sources is a line that lists the links the agent used for a reply. It says how many there are, like
+            "Used 3 sources", and opens into a link for each one.
+        </p>
+        <p>
+            Sources is built with <code>Trace</code> with a <code>TraceCollapsible</code> for the list.
+        </p>
+    </Lead>
+
+    <Sections>
+        <h2 class="docs-h2" id="examples">Examples</h2>
+        <h3 class="docs-example-title">Basic</h3>
+        <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+            <Trace Class="max-w-sm">
+                <TraceCollapsible DefaultOpen="true">
+                    <TraceCollapsibleTrigger>
+                        <TraceLine>
+                            <TraceIcon><LucideIcon Name="Globe" /></TraceIcon>
+                            <TraceTitle>Used @Sources.Length sources</TraceTitle>
+                        </TraceLine>
+                    </TraceCollapsibleTrigger>
+                    <TraceCollapsibleContent>
+                        <Trace>
+                            @foreach (var source in Sources)
+                            {
+                                <a href="@source.Url" target="_blank" rel="noreferrer">
+                                    <TraceLine>
+                                        <TraceIcon><LucideIcon Name="Globe" /></TraceIcon>
+                                        <TraceTitle>
+                                            @source.Title
+                                            <span class="sr-only"> (opens in a new tab)</span>
+                                        </TraceTitle>
+                                        <TraceIcon><LucideIcon Name="ArrowUpRight" /></TraceIcon>
+                                    </TraceLine>
+                                </a>
+                            }
+                        </Trace>
+                    </TraceCollapsibleContent>
+                </TraceCollapsible>
+            </Trace>
+        </div></div>
+
+        <h2 class="docs-h2" id="ai-sdk">AI SDK</h2>
+        <p class="docs-section-text">
+            Collect the <code>source-url</code> parts of a message and render them after the text. The agent can
+            cite the same page more than once, so dedupe them by <code>url</code>.
+        </p>
+        <AiSnippet Code="@AiSdk" Language="razor" />
+
+        <p class="docs-section-text">
+            <code>title</code> is optional on a <code>source-url</code> part. Fall back to the hostname of the URL.
+        </p>
+
+        <h2 class="docs-h2" id="accessibility">Accessibility</h2>
+        <p class="docs-section-text">
+            Each source is a plain link inside the list.
+        </p>
+        <ul class="docs-section-text">
+            <li>
+                Links open in a new tab. Add <code>sr-only</code> text, like "(opens in a new tab)", so screen
+                readers announce it.
+            </li>
+            <li>
+                The arrow icon is decorative. The title is the name of the link.
+            </li>
+            <li>
+                The count in the trigger, like "Used 3 sources", tells the person what opens before they open it.
+            </li>
+        </ul>
+
+        <h2 class="docs-h2" id="api-reference">API Reference</h2>
+        <p class="docs-section-text">
+            See <a href="/docs/components/trace#api-reference">Trace</a>.
+        </p>
+    </Sections>
 </AiElementPage>
 
 @code {
-    private const string Code = "";
+    private static readonly (string Title, string Url)[] Sources =
+    [
+        ("Install Astro | docs.astro.build", "https://docs.astro.build/en/install-and-setup/"),
+        ("create-astro | npmjs.com", "https://www.npmjs.com/package/create-astro"),
+        ("pnpm create | pnpm.io", "https://pnpm.io/cli/create"),
+    ];
+
+    private bool _replaying;
+
+    private async Task ReplayAsync()
+    {
+        if (_replaying)
+        {
+            return;
+        }
+
+        // The upstream Replay clears the thread and streams the reply again; the completed state
+        // comes back after a short pause so the control does something visible.
+        _replaying = true;
+        StateHasChanged();
+        await Task.Delay(600);
+        _replaying = false;
+        StateHasChanged();
+    }
+
+    private const string Usage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <Trace>
+            <TraceCollapsible>
+                <TraceCollapsibleTrigger>
+                    <TraceLine>
+                        <TraceIcon>
+                            <LucideIcon Name="Globe" />
+                        </TraceIcon>
+                        <TraceTitle>Used @sources.Length sources</TraceTitle>
+                    </TraceLine>
+                </TraceCollapsibleTrigger>
+                <TraceCollapsibleContent>
+                    <Trace>
+                        @foreach (var source in sources)
+                        {
+                            <a href="@source.Url" target="_blank" rel="noreferrer">
+                                <TraceLine>
+                                    <TraceIcon>
+                                        <LucideIcon Name="Globe" />
+                                    </TraceIcon>
+                                    <TraceTitle>
+                                        @(source.Title ?? new Uri(source.Url).Host)
+                                        <span class="sr-only"> (opens in a new tab)</span>
+                                    </TraceTitle>
+                                    <TraceIcon>
+                                        <LucideIcon Name="ArrowUpRight" />
+                                    </TraceIcon>
+                                </TraceLine>
+                            </a>
+                        }
+                    </Trace>
+                </TraceCollapsibleContent>
+            </TraceCollapsible>
+        </Trace>
+        """;
+
+    private const string AiSdk =
+        """
+        var sources = message.Parts
+            .Where(part => part.Type == "source-url")
+            .DistinctBy(part => part.Url);
+        """;
+
+    private const string Code =
+        """
+        <div class="flex min-h-72 w-full max-w-sm flex-col gap-4 py-6 text-sm">
+            <Message Align="MessageAlign.End">
+                <MessageContent>
+                    <Bubble Align="BubbleAlign.End" Variant="BubbleVariant.Muted">
+                        <BubbleContent>How do I start an Astro project with pnpm?</BubbleContent>
+                    </Bubble>
+                </MessageContent>
+            </Message>
+            <Message>
+                <MessageContent Class="gap-4">
+                    <p>
+                        Run pnpm create astro@latest and follow the prompts. It scaffolds the project and
+                        installs the dependencies.
+                    </p>
+                    <Trace>
+                        <TraceCollapsible DefaultOpen="true">
+                            <TraceCollapsibleTrigger>
+                                <TraceLine>
+                                    <TraceIcon><LucideIcon Name="Globe" /></TraceIcon>
+                                    <TraceTitle>Used @sources.Length sources</TraceTitle>
+                                </TraceLine>
+                            </TraceCollapsibleTrigger>
+                            <TraceCollapsibleContent>
+                                <Trace>
+                                    @foreach (var source in sources)
+                                    {
+                                        <a href="@source.Url" target="_blank" rel="noreferrer">
+                                            <TraceLine>
+                                                <TraceTitle>
+                                                    @source.Title
+                                                    <span class="sr-only"> (opens in a new tab)</span>
+                                                </TraceTitle>
+                                                <TraceIcon><LucideIcon Name="ArrowUpRight" /></TraceIcon>
+                                            </TraceLine>
+                                        </a>
+                                    }
+                                </Trace>
+                            </TraceCollapsibleContent>
+                        </TraceCollapsible>
+                    </Trace>
+                </MessageContent>
+            </Message>
+            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="mt-auto self-start"
+                    OnClick="Replay">
+                Replay
+            </Button>
+        </div>
+        """;
 }
