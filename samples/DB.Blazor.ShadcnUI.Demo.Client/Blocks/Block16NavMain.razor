@@ -1,0 +1,92 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+
+@* registry/bases/radix/blocks/sidebar-16/components/nav-main.tsx *@
+
+<SidebarGroup>
+    <SidebarGroupLabel>Platform</SidebarGroupLabel>
+    <SidebarMenu>
+        @foreach (var item in Items)
+        {
+            var isOpen = _open.Contains(item.Title);
+            <Collapsible Open="@isOpen" OpenChanged="@(value => SetOpen(item.Title, value))">
+                <SidebarMenuItem>
+                    <SidebarMenuButton Href="@item.Url" Tooltip="@item.Title">
+                        <LucideIcon Name="@item.Icon" />
+                        <span>@item.Title</span>
+                    </SidebarMenuButton>
+                    @if (item.Items.Length > 0)
+                    {
+                        <CollapsibleTrigger>
+                            <SidebarMenuAction data-state="@(isOpen ? "open" : "closed")" Class="data-[state=open]:rotate-90">
+                                <LucideIcon Name="ChevronRight" />
+                                <span class="sr-only">Toggle</span>
+                            </SidebarMenuAction>
+                        </CollapsibleTrigger>
+                        <CollapsibleContent>
+                            <SidebarMenuSub>
+                                @foreach (var subItem in item.Items)
+                                {
+                                    <SidebarMenuSubItem>
+                                        <SidebarMenuSubButton Href="@subItem.Url">
+                                            <span>@subItem.Title</span>
+                                        </SidebarMenuSubButton>
+                                    </SidebarMenuSubItem>
+                                }
+                            </SidebarMenuSub>
+                        </CollapsibleContent>
+                    }
+                </SidebarMenuItem>
+            </Collapsible>
+        }
+    </SidebarMenu>
+</SidebarGroup>
+
+@code {
+    private sealed record SubItem(string Title, string Url);
+
+    private sealed record NavItem(string Title, string Url, string Icon, bool IsActive, SubItem[] Items);
+
+    private static readonly NavItem[] Items =
+    [
+        new("Playground", "#", "TerminalSquare", true,
+        [
+            new("History", "#"),
+            new("Starred", "#"),
+            new("Settings", "#"),
+        ]),
+        new("Models", "#", "Bot", false,
+        [
+            new("Genesis", "#"),
+            new("Explorer", "#"),
+            new("Quantum", "#"),
+        ]),
+        new("Documentation", "#", "BookOpen", false,
+        [
+            new("Introduction", "#"),
+            new("Get Started", "#"),
+            new("Tutorials", "#"),
+            new("Changelog", "#"),
+        ]),
+        new("Settings", "#", "Settings2", false,
+        [
+            new("General", "#"),
+            new("Team", "#"),
+            new("Billing", "#"),
+            new("Limits", "#"),
+        ]),
+    ];
+
+    private readonly HashSet<string> _open = ["Playground"];
+
+    private void SetOpen(string title, bool value)
+    {
+        if (value)
+        {
+            _open.Add(title);
+        }
+        else
+        {
+            _open.Remove(title);
+        }
+    }
+}
