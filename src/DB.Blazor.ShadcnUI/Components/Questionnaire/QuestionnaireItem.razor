@@ -24,5 +24,10 @@
 </fieldset>
 
 @code {
-    private string? Classes => MergeClass("cn-questionnaire-item min-w-0 border-0 p-0 outline-none");
+    /// <summary>
+    /// The native <c>hidden</c> attribute loses to the item's own display utility, so the inactive
+    /// item is also hidden through the class list (upstream's primitive removes it from layout).
+    /// </summary>
+    private string? Classes => MergeClass(
+        Cx("cn-questionnaire-item min-w-0 border-0 p-0 outline-none", IsActive ? null : "hidden"));
 }

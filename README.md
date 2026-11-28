@@ -23,7 +23,7 @@ libs/DB.Blazor.ShadcnUI
 |-- src/DB.Blazor.ShadcnUI          the library (Razor class library, net10.0 + net11.0)
 |-- samples/DB.Blazor.ShadcnUI.Demo Blazor Web App demo (InteractiveServer + InteractiveWebAssembly)
 |-- tests/DB.Blazor.ShadcnUI.Tests  bUnit + xUnit v3 tests (534 tests)
-|-- tests/e2e                      Playwright browser tests (one suite per component family, 222 specs)
+|-- tests/e2e                      Playwright browser tests (one suite per component family, 226 specs)
 |-- styles/dp-shadcn.css            Tailwind v4 source of the shipped stylesheet
 |-- styles/style-nova.css           the `nova` preset (semantic `cn-*` classes), scoped to `.style-nova`
 |-- styles/tw-animate.css           vendored tw-animate-css (enter/exit, fade/zoom/slide utilities)
@@ -160,7 +160,7 @@ sidebar keeps upstream's two documentation groups: **Components** (the registry
 families) and **AI Elements** (the 21 agentic-interface patterns from
 `content/docs/ai-elements`), plus the AI Elements index. `/blocks` lists the ported registry blocks
 (16 sidebars, 5 logins, 5 signups and the dashboard) with live previews, and `/docs` plus the guide
-pages cover Introduction, Theming, Typeset, Dark Mode, RTL, scroll-fade and shimmer. `/` is the
+pages cover Getting Started (Server/WASM/MAUI), Introduction, Theming, Typeset, Dark Mode, RTL, scroll-fade and shimmer. `/` is the
 ui.shadcn.com landing page - the hero and the five-column card collage (dashboard cards, charts,
 forms, menus) rebuilt from the ported components, with no docs sidebar.
 `samples/DB.Blazor.ShadcnUI.Demo/wwwroot/docs.css` is a demo-only Tailwind bundle
@@ -195,7 +195,7 @@ dotnet run --project samples/DB.Blazor.ShadcnUI.Demo   # http://localhost:5199
 ```powershell
 dotnet build DB.Blazor.ShadcnUI.slnx        # library for net10.0 + net11.0, demo, tests
 dotnet test tests/DB.Blazor.ShadcnUI.Tests  # 534 tests (bUnit + xUnit v3)
-npx playwright test                       # 222 browser tests (needs a Chromium/Edge channel)
+npx playwright test                       # 226 browser tests (needs a Chromium/Edge channel)
 dotnet run --project samples/DB.Blazor.ShadcnUI.Demo   # http://localhost:5199
 
 # Only after changing a component's class list, styles/dp-shadcn.css, styles/style-nova.css or a demo page:

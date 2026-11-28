@@ -121,6 +121,7 @@ public static class DocCatalog
     public static readonly IReadOnlyList<DocEntry> Guides =
     [
         new("introduction", "Introduction", "shadcn/ui is a set of beautifully-designed, accessible components and a code distribution platform. Works with your favorite frameworks and AI models. Open Source. Open Code."),
+        new("installation", "Getting Started", "Install DB.Blazor.ShadcnUI in a Blazor Server, WebAssembly or MAUI Blazor app."),
         new("theming", "Theming", "Using CSS variables and theme tokens."),
         new("typeset", "Typeset", "A styling system for HTML and rendered markdown, from blog posts to streaming chat. One CSS file you own."),
         new("dark-mode", "Dark Mode", "Adding dark mode to your site."),

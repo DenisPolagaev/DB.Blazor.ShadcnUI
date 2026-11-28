@@ -205,6 +205,10 @@ public class MessageTraceTests : BunitContext
         Assert.Contains("flex-col", root.ClassName);
 
         var trigger = cut.Find("[data-slot='trace-collapsible-trigger']");
+        // Upstream renders a real button, so the label and chevron share a row and the trigger is
+        // keyboard-operable (the port's renderless CollapsibleTrigger would stack them).
+        Assert.Equal("BUTTON", trigger.TagName);
+        Assert.False(trigger.HasAttribute("style"));
         Assert.Equal("false", trigger.GetAttribute("aria-expanded"));
         Assert.Contains("cn-trace-collapsible-trigger", trigger.ClassName);
         Assert.Contains("group/trace-collapsible-trigger", trigger.ClassName);

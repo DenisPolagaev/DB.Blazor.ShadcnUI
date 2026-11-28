@@ -503,3 +503,36 @@
 .dark .cn-code-block-token {
   color: var(--shiki-dark, var(--shiki-light, inherit));
 }
+
+/* ButtonGroup: renderless triggers wrap their control in a `display: contents` span, while
+   upstream's `asChild` keeps the button as a direct child. Mirror the group's adjacency rules onto
+   the element inside the wrapper so a dropdown/select segment joins the group like the original. */
+.cn-button-group > [style*="display: contents"]:not(:first-child) > * {
+  border-start-start-radius: 0 !important;
+  border-end-start-radius: 0 !important;
+}
+
+.cn-button-group > [style*="display: contents"]:not(:last-child) > * {
+  border-start-end-radius: 0 !important;
+  border-end-end-radius: 0 !important;
+}
+
+.cn-button-group-orientation-horizontal > [style*="display: contents"]:not(:first-child) > * {
+  border-inline-start-width: 0 !important;
+}
+
+.cn-button-group-orientation-vertical > [style*="display: contents"]:not(:first-child) > * {
+  border-start-start-radius: 0 !important;
+  border-start-end-radius: 0 !important;
+  border-block-start-width: 0 !important;
+}
+
+.cn-button-group-orientation-horizontal > [style*="display: contents"]:not(:has(~ *)) > * {
+  border-start-end-radius: var(--radius-lg) !important;
+  border-end-end-radius: var(--radius-lg) !important;
+}
+
+.cn-button-group-orientation-vertical > [style*="display: contents"]:not(:has(~ *)) > * {
+  border-end-start-radius: var(--radius-lg) !important;
+  border-end-end-radius: var(--radius-lg) !important;
+}

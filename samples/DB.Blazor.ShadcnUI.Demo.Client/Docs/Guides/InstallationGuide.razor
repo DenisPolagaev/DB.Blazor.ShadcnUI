@@ -1,0 +1,189 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@* Getting Started: adding DB.Blazor.ShadcnUI to Blazor Server, WebAssembly and MAUI Blazor and
+   using the components. Commands and asset paths are the ones this package actually ships. *@
+
+<article class="docs-article">
+    <nav class="docs-crumbs" aria-label="Breadcrumb">
+        <a href="/docs">Docs</a>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="m9 18 6-6-6-6" />
+        </svg>
+        <span>Getting Started</span>
+    </nav>
+
+    <h1 class="docs-title">Getting Started</h1>
+    <p class="docs-description">Add the components to a Blazor Server, WebAssembly or MAUI Blazor app.</p>
+
+    <div class="docs-lead">
+        <p>
+            <strong>DB.Blazor.ShadcnUI</strong> is a library of ready-to-use Blazor components: the shadcn/ui
+            families (buttons, forms, overlays, data display, charts, AI elements, blocks) with the same
+            <code>data-slot</code> markup, variants and <code>cn-*</code> themes as the original. The package
+            targets <code>net10.0</code> and <code>net11.0</code> and ships its compiled stylesheet and the
+            ES modules the interactive components import themselves.
+        </p>
+    </div>
+
+    <h2 class="docs-h2" id="install">Install the package</h2>
+    <p class="docs-section-text">Add the package to your Blazor project (NuGet, or a project reference to this repository):</p>
+    <AiSnippet Code="@InstallCommand" Language="bash" />
+
+    <h2 class="docs-h2" id="imports">Add the component namespace</h2>
+    <p class="docs-section-text">
+        In <code>_Imports.razor</code>, import the components once so every page and component can use them:
+    </p>
+    <AiSnippet Code="@Imports" Language="razor" />
+
+    <h2 class="docs-h2" id="stylesheet">Add the stylesheet</h2>
+    <p class="docs-section-text">
+        The package carries the compiled <code>nova</code> preset. Link it from the host page and mark the
+        root element with the preset class; the same link works in all three hosts because Razor class
+        library assets are served under <code>_content/DB.Blazor.ShadcnUI/</code>.
+    </p>
+    <AiSnippet Code="@Stylesheet" Language="html" />
+
+    <h3 class="docs-h3">Blazor Server / Blazor Web App</h3>
+    <p class="docs-section-text">
+        Put the link in <code>Components/App.razor</code>. Components need an interactive render mode; per
+        page, per component or globally:
+    </p>
+    <AiSnippet Code="@ServerSetup" Language="razor" />
+
+    <h3 class="docs-h3">Blazor WebAssembly</h3>
+    <p class="docs-section-text">
+        Put the link in <code>wwwroot/index.html</code>. With the standalone template the app is already
+        interactive; with the Web App template use <code>InteractiveWebAssembly</code>:
+    </p>
+    <AiSnippet Code="@WasmSetup" Language="html" />
+
+    <h3 class="docs-h3">.NET MAUI Blazor Hybrid</h3>
+    <p class="docs-section-text">
+        MAUI Blazor renders the same Razor components in a WebView. Put the link in
+        <code>wwwroot/index.html</code>; the project reference (or NuGet package) supplies the components
+        and the <code>_content</code> assets. Blazor Hybrid is interactive by default.
+    </p>
+    <AiSnippet Code="@MauiSetup" Language="html" />
+
+    <h2 class="docs-h2" id="use">Use the components</h2>
+    <p class="docs-section-text">
+        Components are ordinary Razor components with typed parameters and two-way binding. This card is all
+        it takes:
+    </p>
+    <AiSnippet Code="@Usage" Language="razor" />
+    <div class="docs-note" role="note">
+        <p class="docs-note-title">Interactive surfaces need interactivity</p>
+        <p>
+            Static server rendering (no render mode) still produces the markup and styles, but dialogs,
+            menus, popovers, the sidebar, the carousel and the other browser-driven components need an
+            interactive circuit (Server, WebAssembly/Auto, or MAUI Blazor Hybrid).
+        </p>
+    </div>
+
+    <h2 class="docs-h2" id="theming">Theme it</h2>
+    <p class="docs-section-text">
+        Every color, radius and spacing value is a CSS custom property. Override the tokens after the
+        package stylesheet; there is no build step and no Tailwind requirement for consumers:
+    </p>
+    <AiSnippet Code="@Theme" Language="css" />
+    <p class="docs-section-text">
+        The <a href="/docs/theming">Theming</a> guide covers tokens, dark mode and presets;
+        <a href="/docs/rtl">RTL</a> and <a href="/docs/dark-mode">Dark Mode</a> are separate guides.
+    </p>
+
+    <h2 class="docs-h2" id="highlighting">Optional: code highlighting</h2>
+    <p class="docs-section-text">
+        <code>CodeBlockContent</code> renders plain text until a highlighter is connected. Load
+        <code>_content/DB.Blazor.ShadcnUI/dp-shiki-highlighter.js</code> (bundle it with shiki or provide an
+        import map) or register <code>window.DPShadcnCodeBlockHighlighter</code>. Without it nothing breaks.
+    </p>
+
+    <h2 class="docs-h2" id="next">Next</h2>
+    <ul class="docs-section-text">
+        <li><a href="/docs/components">Browse the components</a> — 63 registry families with docs and examples.</li>
+        <li><a href="/docs/ai-elements">AI Elements</a> — the 21 agentic-interface patterns.</li>
+        <li><a href="/blocks">Blocks</a> — full pages (sidebars, logins, signups, dashboard) built from the components.</li>
+    </ul>
+</article>
+
+@code {
+    private const string InstallCommand = """
+dotnet add package DB.Blazor.ShadcnUI
+""";
+
+    private const string Imports = """
+@using DB.Blazor.ShadcnUI.Components
+""";
+
+    private const string Stylesheet = """
+<html lang="en" class="style-nova">
+<head>
+    <link rel="stylesheet" href="_content/DB.Blazor.ShadcnUI/dp-shadcn.css" />
+</head>
+""";
+
+    private const string ServerSetup = """
+@* Components/App.razor — the interactive render mode is required for the browser-driven parts. *@
+<Routes @rendermode="InteractiveServer" />
+""";
+
+    private const string WasmSetup = """
+@* wwwroot/index.html *@
+<!DOCTYPE html>
+<html lang="en" class="style-nova">
+<head>
+    <link rel="stylesheet" href="_content/DB.Blazor.ShadcnUI/dp-shadcn.css" />
+</head>
+<body>
+    <div id="app"></div>
+    <script src="_framework/blazor.webassembly.js"></script>
+</body>
+</html>
+""";
+
+    private const string MauiSetup = """
+@* wwwroot/index.html of the MAUI Blazor app *@
+<html lang="en" class="style-nova">
+<head>
+    <link rel="stylesheet" href="_content/DB.Blazor.ShadcnUI/dp-shadcn.css" />
+</head>
+<body>
+    <div id="app"></div>
+    <script src="_framework/blazor.webview.js"></script>
+</body>
+</html>
+""";
+
+    private const string Usage = """
+@using DB.Blazor.ShadcnUI.Components
+
+<Card Class="max-w-sm">
+    <CardHeader>
+        <CardTitle>Create project</CardTitle>
+        <CardDescription>Deploy your new project in one click.</CardDescription>
+        <CardAction>
+            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm">Docs</Button>
+        </CardAction>
+    </CardHeader>
+    <CardContent>
+        <Field>
+            <FieldLabel For="project-name">Name</FieldLabel>
+            <Input Id="project-name" Placeholder="my-app" />
+        </Field>
+    </CardContent>
+    <CardFooter>
+        <Button>Create</Button>
+    </CardFooter>
+</Card>
+""";
+
+    private const string Theme = """
+:root {
+    --radius: 0.625rem;
+    --background: oklch(1 0 0);
+    --foreground: oklch(0.145 0 0);
+    --primary: oklch(0.205 0 0);
+    --primary-foreground: oklch(0.985 0 0);
+}
+""";
+}

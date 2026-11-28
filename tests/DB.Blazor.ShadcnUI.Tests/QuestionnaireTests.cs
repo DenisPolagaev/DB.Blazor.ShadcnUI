@@ -419,6 +419,12 @@ public class QuestionnaireTests : BunitContext
 
         Assert.Equal("beta", ActiveTitle(cut));
 
+        // Inactive items are removed from layout with the class list, not only the `hidden` attribute
+        // (the item's own display utility would otherwise keep it visible).
+        var inactiveItem = cut.FindAll("[data-slot='questionnaire-item']").Single(item => !item.HasAttribute("data-active"));
+        Assert.True(inactiveItem.HasAttribute("hidden"));
+        Assert.Contains("hidden", inactiveItem.ClassList);
+
         cut.Find("input[data-slot='questionnaire-choice-input'][value='b']").Change(true);
         cut.Find("button[data-slot='questionnaire-next']").Click();
 

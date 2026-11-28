@@ -18,24 +18,18 @@
     </p>
 
     <div class="docs-lead">
-        <p><strong>This is not a component library. It is how you build your component library.</strong></p>
+        <p><strong>A library of ready-to-use components for Blazor.</strong></p>
         <p>
-            You know how most traditional component libraries work: you install a package from NPM,
-            import the components, and use them in your app.
+            DB.Blazor.ShadcnUI brings shadcn/ui to Blazor: accessible, composable components with the
+            <code>nova</code> preset styles, ready to drop into a Blazor Server, WebAssembly or MAUI Blazor
+            app. The component code is open in your solution, so you can adapt it to your design system
+            instead of working around a black box.
         </p>
-        <p>
-            This approach works well until you need to customize a component to fit your design system
-            or require one that isn’t included in the library.
-            <strong>
-                Often, you end up wrapping library components, writing workarounds to override styles,
-                or mixing components from different libraries with incompatible APIs.
-            </strong>
-        </p>
-        <p>This is what shadcn/ui aims to solve. It is built around the following principles:</p>
+        <p>The port follows the same principles as shadcn/ui:</p>
         <ul>
-            <li><strong>Open Code:</strong> The top layer of your component code is open for modification.</li>
+            <li><strong>Open Code:</strong> the component source is yours to read, change and extend.</li>
             <li><strong>Composition:</strong> Every component uses a common, composable interface, making them predictable.</li>
-            <li><strong>Distribution:</strong> A flat-file schema and command-line tool make it easy to distribute components.</li>
+            <li><strong>Distribution:</strong> one NuGet package ships both the components and the compiled <code>cn-*</code> themes.</li>
             <li><strong>Beautiful Defaults:</strong> Carefully chosen default styles, so you get great design out-of-the-box.</li>
             <li><strong>AI-Ready:</strong> Open code for LLMs to read, understand, and improve.</li>
         </ul>
@@ -59,8 +53,8 @@
     </ul>
     <p class="docs-section-text">
         <em>
-            In a typical library, if you need to change a button’s behavior, you have to override styles
-            or wrap the component. With shadcn/ui, you simply edit the button code directly.
+            The package gives you the components; the source is in your solution. If you need a different
+            button, edit the button component directly — no style overrides and no wrapper.
         </em>
     </p>
 
