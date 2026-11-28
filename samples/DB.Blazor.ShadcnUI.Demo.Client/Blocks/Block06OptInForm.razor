@@ -1,0 +1,22 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+
+@* Port of `apps/v4/registry/bases/radix/blocks/sidebar-06/components/sidebar-opt-in-form.tsx`. *@
+
+<Card Class="gap-2 py-4 shadow-none">
+    <CardHeader Class="px-4">
+        <CardTitle Class="text-sm">Subscribe to our newsletter</CardTitle>
+        <CardDescription>
+            Opt-in to receive updates and news about the sidebar.
+        </CardDescription>
+    </CardHeader>
+    <CardContent Class="px-4">
+        <form>
+            <div class="grid gap-2.5">
+                <SidebarInput Type="email" Placeholder="Email" />
+                <Button Class="w-full bg-sidebar-primary text-sidebar-primary-foreground shadow-none">
+                    Subscribe
+                </Button>
+            </div>
+        </form>
+    </CardContent>
+</Card>
