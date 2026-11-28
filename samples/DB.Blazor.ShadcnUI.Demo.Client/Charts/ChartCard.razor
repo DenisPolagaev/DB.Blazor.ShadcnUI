@@ -1,0 +1,46 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
+@using DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@* One chart-gallery card: the example (which is itself a Card, like upstream) plus the
+   Preview/Code toggle and the generated Razor source. *@
+
+<section class="chart-card @(Entry.FullWidth ? "chart-card-wide" : null)" id="@Entry.Slug">
+    <div class="chart-card-toolbar">
+        <p class="chart-card-name">@Entry.Name</p>
+        <div class="docs-tabs" role="tablist">
+            <button type="button" role="tab" aria-selected="@(!_showCode)" class="@TabClass(!_showCode)"
+                    @onclick="() => _showCode = false">Preview</button>
+            <button type="button" role="tab" aria-selected="@_showCode" class="@TabClass(_showCode)"
+                    @onclick="() => _showCode = true">Code</button>
+        </div>
+    </div>
+
+    @if (_showCode)
+    {
+        <CodeBlock Class="docs-code-card chart-card-code">
+            <CodeBlockHeader>
+                <CodeBlockTitle>@Entry.Component</CodeBlockTitle>
+                <CodeBlockActions>
+                    <CodeBlockCopyButton Value="@Code" />
+                </CodeBlockActions>
+            </CodeBlockHeader>
+            <CodeBlockContent Code="@Code" Language="razor" />
+        </CodeBlock>
+    }
+    else
+    {
+        <div class="chart-card-preview">
+            <ChartRenderer Slug="@Entry.Slug" />
+        </div>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public ChartEntry Entry { get; set; } = default!;
+
+    private bool _showCode;
+
+    private string Code => ChartExampleCode.Get(Entry.Component);
+
+    private static string TabClass(bool active) => active ? "docs-tab is-active" : "docs-tab";
+}

@@ -6,6 +6,9 @@ public sealed record DocEntry(string Slug, string Name, string Description);
 /// <summary>A registry block: the page, its title/description and the category it is browsed under.</summary>
 public sealed record BlockEntry(string Slug, string Name, string Description, string Category);
 
+/// <summary>A chart-gallery example (`registry/new-york-v4/charts`).</summary>
+public sealed record ChartEntry(string Slug, string Name, string Type, bool FullWidth, string Component);
+
 /// <summary>
 /// The catalogue the sidebar and the component index are generated from — only components that are
 /// actually ported, so the site never links to a page that does not exist.
@@ -164,6 +167,9 @@ public static class DocCatalog
         new("signup-04", "Signup 04", "A signup page with form and image.", "signup"),
         new("signup-05", "Signup 05", "A simple signup form with social providers.", "signup"),
         new("dashboard-01", "Dashboard 01", "A dashboard with sidebar, charts and data table.", "dashboard"),
+        new("preview", "Preview", "The UI-elements preview block used by the theme gallery.", "preview"),
+        new("preview-02", "Preview 02", "The commerce-dashboard preview block used by the theme gallery.", "preview"),
+        new("preview-03", "Preview 03", "The chat-workspace preview block used by the theme gallery.", "preview"),
     ];
 
     /// <summary>The featured blocks on `/blocks`, in the upstream `FEATURED_BLOCKS` order.</summary>
@@ -173,6 +179,87 @@ public static class DocCatalog
     /// <summary>The browse categories, in the upstream `registryCategories` order.</summary>
     public static readonly IReadOnlyList<(string Slug, string Name)> BlockCategories =
         [("sidebar", "Sidebar"), ("login", "Login"), ("signup", "Signup")];
+
+    /// <summary>The chart gallery examples, in the upstream `charts.tsx` order per type.</summary>
+    public static readonly IReadOnlyList<ChartEntry> Charts =
+    [
+        new("chart-area-interactive", "Area Interactive", "area", true, "ChartAreaInteractive"),
+        new("chart-area-default", "Area Default", "area", false, "ChartAreaDefault"),
+        new("chart-area-linear", "Area Linear", "area", false, "ChartAreaLinear"),
+        new("chart-area-step", "Area Step", "area", false, "ChartAreaStep"),
+        new("chart-area-legend", "Area Legend", "area", false, "ChartAreaLegend"),
+        new("chart-area-stacked", "Area Stacked", "area", false, "ChartAreaStacked"),
+        new("chart-area-stacked-expand", "Area Stacked Expand", "area", false, "ChartAreaStackedExpand"),
+        new("chart-area-icons", "Area Icons", "area", false, "ChartAreaIcons"),
+        new("chart-area-gradient", "Area Gradient", "area", false, "ChartAreaGradient"),
+        new("chart-area-axes", "Area Axes", "area", false, "ChartAreaAxes"),
+        new("chart-bar-interactive", "Bar Interactive", "bar", true, "ChartBarInteractive"),
+        new("chart-bar-default", "Bar Default", "bar", false, "ChartBarDefault"),
+        new("chart-bar-horizontal", "Bar Horizontal", "bar", false, "ChartBarHorizontal"),
+        new("chart-bar-multiple", "Bar Multiple", "bar", false, "ChartBarMultiple"),
+        new("chart-bar-stacked", "Bar Stacked", "bar", false, "ChartBarStacked"),
+        new("chart-bar-label", "Bar Label", "bar", false, "ChartBarLabel"),
+        new("chart-bar-label-custom", "Bar Label Custom", "bar", false, "ChartBarLabelCustom"),
+        new("chart-bar-mixed", "Bar Mixed", "bar", false, "ChartBarMixed"),
+        new("chart-bar-active", "Bar Active", "bar", false, "ChartBarActive"),
+        new("chart-bar-negative", "Bar Negative", "bar", false, "ChartBarNegative"),
+        new("chart-line-interactive", "Line Interactive", "line", true, "ChartLineInteractive"),
+        new("chart-line-default", "Line Default", "line", false, "ChartLineDefault"),
+        new("chart-line-linear", "Line Linear", "line", false, "ChartLineLinear"),
+        new("chart-line-step", "Line Step", "line", false, "ChartLineStep"),
+        new("chart-line-multiple", "Line Multiple", "line", false, "ChartLineMultiple"),
+        new("chart-line-dots", "Line Dots", "line", false, "ChartLineDots"),
+        new("chart-line-dots-custom", "Line Dots Custom", "line", false, "ChartLineDotsCustom"),
+        new("chart-line-dots-colors", "Line Dots Colors", "line", false, "ChartLineDotsColors"),
+        new("chart-line-label", "Line Label", "line", false, "ChartLineLabel"),
+        new("chart-line-label-custom", "Line Label Custom", "line", false, "ChartLineLabelCustom"),
+        new("chart-pie-simple", "Pie Simple", "pie", false, "ChartPieSimple"),
+        new("chart-pie-separator-none", "Pie Separator None", "pie", false, "ChartPieSeparatorNone"),
+        new("chart-pie-label", "Pie Label", "pie", false, "ChartPieLabel"),
+        new("chart-pie-label-custom", "Pie Label Custom", "pie", false, "ChartPieLabelCustom"),
+        new("chart-pie-label-list", "Pie Label List", "pie", false, "ChartPieLabelList"),
+        new("chart-pie-legend", "Pie Legend", "pie", false, "ChartPieLegend"),
+        new("chart-pie-donut", "Pie Donut", "pie", false, "ChartPieDonut"),
+        new("chart-pie-donut-active", "Pie Donut Active", "pie", false, "ChartPieDonutActive"),
+        new("chart-pie-donut-text", "Pie Donut Text", "pie", false, "ChartPieDonutText"),
+        new("chart-pie-stacked", "Pie Stacked", "pie", false, "ChartPieStacked"),
+        new("chart-pie-interactive", "Pie Interactive", "pie", false, "ChartPieInteractive"),
+        new("chart-radar-default", "Radar Default", "radar", false, "ChartRadarDefault"),
+        new("chart-radar-dots", "Radar Dots", "radar", false, "ChartRadarDots"),
+        new("chart-radar-lines-only", "Radar Lines Only", "radar", false, "ChartRadarLinesOnly"),
+        new("chart-radar-label-custom", "Radar Label Custom", "radar", false, "ChartRadarLabelCustom"),
+        new("chart-radar-grid-custom", "Radar Grid Custom", "radar", false, "ChartRadarGridCustom"),
+        new("chart-radar-grid-none", "Radar Grid None", "radar", false, "ChartRadarGridNone"),
+        new("chart-radar-grid-circle", "Radar Grid Circle", "radar", false, "ChartRadarGridCircle"),
+        new("chart-radar-grid-circle-no-lines", "Radar Grid Circle No Lines", "radar", false, "ChartRadarGridCircleNoLines"),
+        new("chart-radar-grid-circle-fill", "Radar Grid Circle Fill", "radar", false, "ChartRadarGridCircleFill"),
+        new("chart-radar-grid-fill", "Radar Grid Fill", "radar", false, "ChartRadarGridFill"),
+        new("chart-radar-multiple", "Radar Multiple", "radar", false, "ChartRadarMultiple"),
+        new("chart-radar-legend", "Radar Legend", "radar", false, "ChartRadarLegend"),
+        new("chart-radar-icons", "Radar Icons", "radar", false, "ChartRadarIcons"),
+        new("chart-radar-radius", "Radar Radius", "radar", false, "ChartRadarRadius"),
+        new("chart-radial-simple", "Radial Simple", "radial", false, "ChartRadialSimple"),
+        new("chart-radial-label", "Radial Label", "radial", false, "ChartRadialLabel"),
+        new("chart-radial-grid", "Radial Grid", "radial", false, "ChartRadialGrid"),
+        new("chart-radial-text", "Radial Text", "radial", false, "ChartRadialText"),
+        new("chart-radial-shape", "Radial Shape", "radial", false, "ChartRadialShape"),
+        new("chart-radial-stacked", "Radial Stacked", "radial", false, "ChartRadialStacked"),
+        new("chart-tooltip-default", "Tooltip Default", "tooltip", false, "ChartTooltipDefault"),
+        new("chart-tooltip-indicator-line", "Tooltip Indicator Line", "tooltip", false, "ChartTooltipIndicatorLine"),
+        new("chart-tooltip-indicator-none", "Tooltip Indicator None", "tooltip", false, "ChartTooltipIndicatorNone"),
+        new("chart-tooltip-label-custom", "Tooltip Label Custom", "tooltip", false, "ChartTooltipLabelCustom"),
+        new("chart-tooltip-label-formatter", "Tooltip Label Formatter", "tooltip", false, "ChartTooltipLabelFormatter"),
+        new("chart-tooltip-label-none", "Tooltip Label None", "tooltip", false, "ChartTooltipLabelNone"),
+        new("chart-tooltip-formatter", "Tooltip Formatter", "tooltip", false, "ChartTooltipFormatter"),
+        new("chart-tooltip-icons", "Tooltip Icons", "tooltip", false, "ChartTooltipIcons"),
+        new("chart-tooltip-advanced", "Tooltip Advanced", "tooltip", false, "ChartTooltipAdvanced"),
+    ];
+
+    public static IEnumerable<ChartEntry> ChartsOf(string? type) =>
+        Charts.Where(entry => string.Equals(entry.Type, type, StringComparison.OrdinalIgnoreCase));
+
+    public static ChartEntry? FindChart(string? slug) =>
+        Charts.FirstOrDefault(entry => string.Equals(entry.Slug, slug, StringComparison.OrdinalIgnoreCase));
 
     public static DocEntry? Find(string? slug) =>
         Components.FirstOrDefault(entry => string.Equals(entry.Slug, slug, StringComparison.OrdinalIgnoreCase));

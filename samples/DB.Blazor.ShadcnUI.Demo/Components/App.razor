@@ -7,6 +7,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>DB.Blazor.ShadcnUI — component demo</title>
     <base href="/" />
+    <script>
+        // Apply the saved preset/theme before first paint (the header switcher writes these keys).
+        try {
+            var root = document.documentElement;
+            root.className = localStorage.getItem("dp-style") || "style-nova";
+            if (localStorage.getItem("dp-dark") === "1") root.classList.add("dark");
+        } catch { }
+    </script>
     <link rel="stylesheet" href="docs.css" />
     <link rel="stylesheet" href="demo.css" />
     <HeadOutlet @rendermode="InteractiveAuto" />

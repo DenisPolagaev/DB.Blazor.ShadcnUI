@@ -18,9 +18,16 @@
             <a href="/docs" class="site-nav-link">Docs</a>
             <a href="/docs/components" class="site-nav-link">Components</a>
             <a href="/blocks" class="site-nav-link">Blocks</a>
+            <a href="/charts" class="site-nav-link">Charts</a>
         </nav>
 
         <div class="site-actions">
+            <select class="site-style-select" value="@_style" @onchange="SetStyleAsync" aria-label="Style preset">
+                @foreach (var style in Styles)
+                {
+                    <option value="@style">@char.ToUpperInvariant(style[0])@style[1..]</option>
+                }
+            </select>
             <a class="site-icon-button" href="https://github.com/DenisPolagaev/DB.Blazor.ShadcnUI" target="_blank"
                rel="noreferrer" aria-label="GitHub">
                 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -39,6 +46,29 @@
 @code {
     [Inject] private IJSRuntime Js { get; set; } = default!;
 
+    private static readonly string[] Styles = ["nova", "luma", "lyra", "maia", "mira", "rhea", "sera", "vega"];
+
+    private string _style = "nova";
+
     private async Task ToggleThemeAsync() =>
-        await Js.InvokeVoidAsync("eval", "document.documentElement.classList.toggle('dark')");
+        await Js.InvokeVoidAsync(
+            "eval",
+            "document.documentElement.classList.toggle('dark'); localStorage.setItem('dp-dark', document.documentElement.classList.contains('dark') ? '1' : '0');");
+
+    /// <summary>Switches the whole site to another shipped preset (`style-nova`, `style-luma`, …).</summary>
+    private async Task SetStyleAsync(ChangeEventArgs args)
+    {
+        var style = args.Value?.ToString();
+        if (string.IsNullOrEmpty(style))
+        {
+            return;
+        }
+
+        _style = style;
+        await Js.InvokeVoidAsync(
+            "eval",
+            "const root = document.documentElement; " +
+            "for (const name of ['nova','luma','lyra','maia','mira','rhea','sera','vega']) root.classList.remove('style-' + name); " +
+            $"root.classList.add('style-{style}'); localStorage.setItem('dp-style', 'style-{style}');");
+    }
 }

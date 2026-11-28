@@ -26,7 +26,8 @@
     protected override void OnParametersSet()
     {
         var path = new Uri(Navigation.Uri).AbsolutePath.Trim('/');
-        IsFullBleed = path.Length == 0 || path == "blocks" || path.StartsWith("blocks/", StringComparison.Ordinal);
+        IsFullBleed = path.Length == 0 || path == "blocks" || path.StartsWith("blocks/", StringComparison.Ordinal)
+            || path == "charts" || path.StartsWith("charts/", StringComparison.Ordinal);
         Slug = ResolveSlug(path);
     }
 

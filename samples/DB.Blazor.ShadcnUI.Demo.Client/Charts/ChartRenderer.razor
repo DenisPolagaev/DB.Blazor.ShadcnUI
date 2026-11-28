@@ -1,0 +1,221 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
+
+@* Routes a chart example id to its ported component (registry/new-york-v4/charts). *@
+
+@switch (Slug)
+{
+    case "chart-area-interactive":
+        <ChartAreaInteractive />
+        break;
+    case "chart-area-default":
+        <ChartAreaDefault />
+        break;
+    case "chart-area-linear":
+        <ChartAreaLinear />
+        break;
+    case "chart-area-step":
+        <ChartAreaStep />
+        break;
+    case "chart-area-legend":
+        <ChartAreaLegend />
+        break;
+    case "chart-area-stacked":
+        <ChartAreaStacked />
+        break;
+    case "chart-area-stacked-expand":
+        <ChartAreaStackedExpand />
+        break;
+    case "chart-area-icons":
+        <ChartAreaIcons />
+        break;
+    case "chart-area-gradient":
+        <ChartAreaGradient />
+        break;
+    case "chart-area-axes":
+        <ChartAreaAxes />
+        break;
+    case "chart-bar-interactive":
+        <ChartBarInteractive />
+        break;
+    case "chart-bar-default":
+        <ChartBarDefault />
+        break;
+    case "chart-bar-horizontal":
+        <ChartBarHorizontal />
+        break;
+    case "chart-bar-multiple":
+        <ChartBarMultiple />
+        break;
+    case "chart-bar-stacked":
+        <ChartBarStacked />
+        break;
+    case "chart-bar-label":
+        <ChartBarLabel />
+        break;
+    case "chart-bar-label-custom":
+        <ChartBarLabelCustom />
+        break;
+    case "chart-bar-mixed":
+        <ChartBarMixed />
+        break;
+    case "chart-bar-active":
+        <ChartBarActive />
+        break;
+    case "chart-bar-negative":
+        <ChartBarNegative />
+        break;
+    case "chart-line-interactive":
+        <ChartLineInteractive />
+        break;
+    case "chart-line-default":
+        <ChartLineDefault />
+        break;
+    case "chart-line-linear":
+        <ChartLineLinear />
+        break;
+    case "chart-line-step":
+        <ChartLineStep />
+        break;
+    case "chart-line-multiple":
+        <ChartLineMultiple />
+        break;
+    case "chart-line-dots":
+        <ChartLineDots />
+        break;
+    case "chart-line-dots-custom":
+        <ChartLineDotsCustom />
+        break;
+    case "chart-line-dots-colors":
+        <ChartLineDotsColors />
+        break;
+    case "chart-line-label":
+        <ChartLineLabel />
+        break;
+    case "chart-line-label-custom":
+        <ChartLineLabelCustom />
+        break;
+    case "chart-pie-simple":
+        <ChartPieSimple />
+        break;
+    case "chart-pie-separator-none":
+        <ChartPieSeparatorNone />
+        break;
+    case "chart-pie-label":
+        <ChartPieLabel />
+        break;
+    case "chart-pie-label-custom":
+        <ChartPieLabelCustom />
+        break;
+    case "chart-pie-label-list":
+        <ChartPieLabelList />
+        break;
+    case "chart-pie-legend":
+        <ChartPieLegend />
+        break;
+    case "chart-pie-donut":
+        <ChartPieDonut />
+        break;
+    case "chart-pie-donut-active":
+        <ChartPieDonutActive />
+        break;
+    case "chart-pie-donut-text":
+        <ChartPieDonutText />
+        break;
+    case "chart-pie-stacked":
+        <ChartPieStacked />
+        break;
+    case "chart-pie-interactive":
+        <ChartPieInteractive />
+        break;
+    case "chart-radar-default":
+        <ChartRadarDefault />
+        break;
+    case "chart-radar-dots":
+        <ChartRadarDots />
+        break;
+    case "chart-radar-lines-only":
+        <ChartRadarLinesOnly />
+        break;
+    case "chart-radar-label-custom":
+        <ChartRadarLabelCustom />
+        break;
+    case "chart-radar-grid-custom":
+        <ChartRadarGridCustom />
+        break;
+    case "chart-radar-grid-none":
+        <ChartRadarGridNone />
+        break;
+    case "chart-radar-grid-circle":
+        <ChartRadarGridCircle />
+        break;
+    case "chart-radar-grid-circle-no-lines":
+        <ChartRadarGridCircleNoLines />
+        break;
+    case "chart-radar-grid-circle-fill":
+        <ChartRadarGridCircleFill />
+        break;
+    case "chart-radar-grid-fill":
+        <ChartRadarGridFill />
+        break;
+    case "chart-radar-multiple":
+        <ChartRadarMultiple />
+        break;
+    case "chart-radar-legend":
+        <ChartRadarLegend />
+        break;
+    case "chart-radar-icons":
+        <ChartRadarIcons />
+        break;
+    case "chart-radar-radius":
+        <ChartRadarRadius />
+        break;
+    case "chart-radial-simple":
+        <ChartRadialSimple />
+        break;
+    case "chart-radial-label":
+        <ChartRadialLabel />
+        break;
+    case "chart-radial-grid":
+        <ChartRadialGrid />
+        break;
+    case "chart-radial-text":
+        <ChartRadialText />
+        break;
+    case "chart-radial-shape":
+        <ChartRadialShape />
+        break;
+    case "chart-radial-stacked":
+        <ChartRadialStacked />
+        break;
+    case "chart-tooltip-default":
+        <ChartTooltipDefault />
+        break;
+    case "chart-tooltip-indicator-line":
+        <ChartTooltipIndicatorLine />
+        break;
+    case "chart-tooltip-indicator-none":
+        <ChartTooltipIndicatorNone />
+        break;
+    case "chart-tooltip-label-custom":
+        <ChartTooltipLabelCustom />
+        break;
+    case "chart-tooltip-label-formatter":
+        <ChartTooltipLabelFormatter />
+        break;
+    case "chart-tooltip-label-none":
+        <ChartTooltipLabelNone />
+        break;
+    case "chart-tooltip-formatter":
+        <ChartTooltipFormatter />
+        break;
+    case "chart-tooltip-icons":
+        <ChartTooltipIcons />
+        break;
+    case "chart-tooltip-advanced":
+        <ChartTooltipAdvanced />
+        break;
+}
+
+@code {
+    [Parameter, EditorRequired] public string Slug { get; set; } = string.Empty;
+}

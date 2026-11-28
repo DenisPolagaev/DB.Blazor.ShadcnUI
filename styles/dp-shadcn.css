@@ -26,6 +26,13 @@
 @import "./tw-animate.css";
 @import "./shadcn-utilities.css";
 @import "./style-nova.css" layer(base);
+@import "./style-luma.css" layer(base);
+@import "./style-lyra.css" layer(base);
+@import "./style-maia.css" layer(base);
+@import "./style-mira.css" layer(base);
+@import "./style-rhea.css" layer(base);
+@import "./style-sera.css" layer(base);
+@import "./style-vega.css" layer(base);
 
 @source "../src/DB.Blazor.ShadcnUI/**/*.razor";
 @source "../src/DB.Blazor.ShadcnUI/**/*.cs";

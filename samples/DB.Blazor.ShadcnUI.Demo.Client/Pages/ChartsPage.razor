@@ -1,0 +1,61 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Pages
+@using DB.Blazor.ShadcnUI.Demo.Client.Docs
+@using DB.Blazor.ShadcnUI.Demo.Client.Charts
+
+@page "/charts"
+@page "/charts/{Type}"
+
+<PageTitle>@Title — shadcn/ui for Blazor</PageTitle>
+
+<div class="charts-page">
+    <header class="charts-header">
+        <p class="charts-eyebrow">Beautiful Charts &amp; Graphs</p>
+        <h1 class="charts-title">Beautiful Charts &amp; Graphs</h1>
+        <p class="charts-description">
+            A collection of ready-to-use chart components. From basic charts to rich data displays,
+            copy and paste into your apps.
+        </p>
+        <div class="charts-actions">
+            <a class="block-entry-link" href="#charts">Browse Charts</a>
+            <a class="block-entry-link" href="/docs/components/chart">Documentation</a>
+        </div>
+    </header>
+
+    <nav class="charts-nav" aria-label="Chart types">
+        @foreach (var (slug, name) in Types)
+        {
+            <a href="@($"/charts/{slug}")" class="charts-nav-link @(string.Equals(slug, ActiveType, StringComparison.OrdinalIgnoreCase) ? "is-active" : null)">
+                @name
+            </a>
+        }
+    </nav>
+
+    <div class="charts-grid" id="charts">
+        @foreach (var entry in Entries)
+        {
+            <ChartCard Entry="@entry" />
+        }
+    </div>
+</div>
+
+@code {
+    private static readonly (string Slug, string Name)[] Types =
+    [
+        ("area", "Area Charts"),
+        ("bar", "Bar Charts"),
+        ("line", "Line Charts"),
+        ("pie", "Pie Charts"),
+        ("radar", "Radar Charts"),
+        ("radial", "Radial Charts"),
+        ("tooltip", "Tooltips"),
+    ];
+
+    /// <summary>The chart type from the route; null on `/charts` (Area).</summary>
+    [Parameter] public string? Type { get; set; }
+
+    private string ActiveType => string.IsNullOrEmpty(Type) ? "area" : Type;
+
+    private string Title => $"{Types.FirstOrDefault(t => string.Equals(t.Slug, ActiveType, StringComparison.OrdinalIgnoreCase)).Name ?? "Charts"}";
+
+    private IEnumerable<ChartEntry> Entries => DocCatalog.ChartsOf(ActiveType);
+}

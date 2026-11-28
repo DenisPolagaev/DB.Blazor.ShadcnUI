@@ -1,0 +1,31 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
+
+<Card>
+    <CardHeader>
+        <CardTitle>chart-radar-lines-only</CardTitle>
+        <CardDescription>Porting in progress.</CardDescription>
+    </CardHeader>
+    <CardContent>
+        <ChartContainer Config="_config" Class="min-h-[200px]">
+            <Chart Data="_data" Series="_series" AriaLabel="chart-radar-lines-only" />
+        </ChartContainer>
+    </CardContent>
+</Card>
+
+@code {
+    private readonly ChartConfig _config = new()
+    {
+        ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+    };
+
+    private readonly IReadOnlyList<ChartDatum> _data =
+    [
+        new("January", ("desktop", 186)),
+        new("February", ("desktop", 305)),
+    ];
+
+    private readonly IReadOnlyList<ChartSeries> _series =
+    [
+        new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+    ];
+}
