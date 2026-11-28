@@ -1,5 +1,126 @@
 @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
 
-<div class="flex min-h-96 w-full items-center justify-center p-6 text-sm text-muted-foreground">
-    Porting in progress: sidebar-03
-</div>
+@* Port of `apps/v4/registry/bases/radix/blocks/sidebar-03`
+   (page.tsx + components/app-sidebar.tsx). *@
+
+<SidebarProvider>
+    <Sidebar>
+        <SidebarHeader>
+            <SidebarMenu>
+                <SidebarMenuItem>
+                    <SidebarMenuButton Size="SidebarMenuButtonSize.Lg" Href="#">
+                        <div class="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
+                            <LucideIcon Name="LayoutGrid" Class="size-4" />
+                        </div>
+                        <div class="flex flex-col gap-0.5 leading-none">
+                            <span class="font-medium">Documentation</span>
+                            <span class="">v1.0.0</span>
+                        </div>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
+            </SidebarMenu>
+        </SidebarHeader>
+        <SidebarContent>
+            <SidebarGroup>
+                <SidebarMenu>
+                    @foreach (var group in NavMain)
+                    {
+                        <SidebarMenuItem>
+                            <SidebarMenuButton Href="@group.Url" Class="font-medium">@group.Title</SidebarMenuButton>
+                            @if (group.Links.Count > 0)
+                            {
+                                <SidebarMenuSub>
+                                    @foreach (var link in group.Links)
+                                    {
+                                        <SidebarMenuSubItem>
+                                            <SidebarMenuSubButton Href="@link.Url" IsActive="@link.IsActive">@link.Title</SidebarMenuSubButton>
+                                        </SidebarMenuSubItem>
+                                    }
+                                </SidebarMenuSub>
+                            }
+                        </SidebarMenuItem>
+                    }
+                </SidebarMenu>
+            </SidebarGroup>
+        </SidebarContent>
+        <SidebarRail />
+    </Sidebar>
+    <SidebarInset>
+        <header class="flex h-16 shrink-0 items-center gap-2 border-b">
+            <div class="flex items-center gap-2 px-3">
+                <SidebarTrigger />
+                <Separator Orientation="ShadcnOrientation.Vertical" Class="mr-2 h-4" />
+                <Breadcrumb>
+                    <BreadcrumbList>
+                        <BreadcrumbItem Class="hidden md:block">
+                            <BreadcrumbLink Href="#">Build Your Application</BreadcrumbLink>
+                        </BreadcrumbItem>
+                        <BreadcrumbSeparator Class="hidden md:block" />
+                        <BreadcrumbItem>
+                            <BreadcrumbPage>Data Fetching</BreadcrumbPage>
+                        </BreadcrumbItem>
+                    </BreadcrumbList>
+                </Breadcrumb>
+            </div>
+        </header>
+        <div class="flex flex-1 flex-col gap-4 p-4">
+            <div class="grid auto-rows-min gap-4 md:grid-cols-3">
+                <div class="aspect-video rounded-xl bg-muted/50"></div>
+                <div class="aspect-video rounded-xl bg-muted/50"></div>
+                <div class="aspect-video rounded-xl bg-muted/50"></div>
+            </div>
+            <div class="min-h-screen flex-1 rounded-xl bg-muted/50 md:min-h-min"></div>
+        </div>
+    </SidebarInset>
+</SidebarProvider>
+
+@code {
+    private sealed record Link(string Title, string Url, bool IsActive = false);
+
+    private sealed record Group(string Title, string Url, IReadOnlyList<Link> Links);
+
+    private static readonly Group[] NavMain =
+    [
+        new("Getting Started", "#",
+        [
+            new("Installation", "#"),
+            new("Project Structure", "#"),
+        ]),
+        new("Build Your Application", "#",
+        [
+            new("Routing", "#"),
+            new("Data Fetching", "#", true),
+            new("Rendering", "#"),
+            new("Caching", "#"),
+            new("Styling", "#"),
+            new("Optimizing", "#"),
+            new("Configuring", "#"),
+            new("Testing", "#"),
+            new("Authentication", "#"),
+            new("Deploying", "#"),
+            new("Upgrading", "#"),
+            new("Examples", "#"),
+        ]),
+        new("API Reference", "#",
+        [
+            new("Components", "#"),
+            new("File Conventions", "#"),
+            new("Functions", "#"),
+            new("next.config.js Options", "#"),
+            new("CLI", "#"),
+            new("Edge Runtime", "#"),
+        ]),
+        new("Architecture", "#",
+        [
+            new("Accessibility", "#"),
+            new("Fast Refresh", "#"),
+            new("Next.js Compiler", "#"),
+            new("Supported Browsers", "#"),
+            new("Turbopack", "#"),
+        ]),
+        new("Community", "#",
+        [
+            new("Contribution Guide", "#"),
+        ]),
+    ];
+}

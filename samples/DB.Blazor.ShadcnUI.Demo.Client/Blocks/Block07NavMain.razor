@@ -1,0 +1,84 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+
+@* Port of `apps/v4/registry/bases/radix/blocks/sidebar-07/components/nav-main.tsx`:
+   collapsible platform items with their sub-pages. *@
+
+<SidebarGroup>
+    <SidebarGroupLabel>Platform</SidebarGroupLabel>
+    <SidebarMenu>
+        @foreach (var item in Items)
+        {
+            var title = item.Title;
+            <Collapsible Open="@IsOpen(title)" OpenChanged="@(open => SetOpen(title, open))">
+                <SidebarMenuItem>
+                    <CollapsibleTrigger>
+                        <SidebarMenuButton Tooltip="@item.Title">
+                            <LucideIcon Name="@item.Icon" />
+                            <span>@item.Title</span>
+                            <LucideIcon Name="ChevronRight"
+                                        Class="@(IsOpen(title) ? "ml-auto rotate-90 transition-transform duration-200" : "ml-auto transition-transform duration-200")" />
+                        </SidebarMenuButton>
+                    </CollapsibleTrigger>
+                    <CollapsibleContent>
+                        <SidebarMenuSub>
+                            @foreach (var link in item.Links)
+                            {
+                                <SidebarMenuSubItem>
+                                    <SidebarMenuSubButton Href="@link.Url">
+                                        <span>@link.Title</span>
+                                    </SidebarMenuSubButton>
+                                </SidebarMenuSubItem>
+                            }
+                        </SidebarMenuSub>
+                    </CollapsibleContent>
+                </SidebarMenuItem>
+            </Collapsible>
+        }
+    </SidebarMenu>
+</SidebarGroup>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<NavItem> Items { get; set; } = [];
+
+    /// <summary>Items the user opened; the active item starts open like the upstream `defaultOpen`.</summary>
+    private readonly HashSet<string> _open = new(StringComparer.Ordinal);
+
+    private bool _seeded;
+
+    protected override void OnParametersSet()
+    {
+        if (_seeded)
+        {
+            return;
+        }
+
+        _seeded = true;
+        foreach (var item in Items)
+        {
+            if (item.IsActive)
+            {
+                _open.Add(item.Title);
+            }
+        }
+    }
+
+    private bool IsOpen(string title) => _open.Contains(title);
+
+    private void SetOpen(string title, bool open)
+    {
+        if (open)
+        {
+            _open.Add(title);
+        }
+        else
+        {
+            _open.Remove(title);
+        }
+    }
+
+    /// <summary>A platform nav entry.</summary>
+    public sealed record NavItem(string Title, string Icon, bool IsActive, IReadOnlyList<NavLink> Links);
+
+    /// <summary>A sub-page link.</summary>
+    public sealed record NavLink(string Title, string Url);
+}

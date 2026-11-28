@@ -1,0 +1,66 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+
+@* Port of `apps/v4/registry/bases/radix/blocks/sidebar-06/components/nav-main.tsx`:
+   every nav item opens a dropdown with its sub-pages. *@
+
+<SidebarGroup>
+    <SidebarMenu>
+        @foreach (var item in Items)
+        {
+            var title = item.Title;
+            <DropdownMenu Open="@IsOpen(title)" OpenChanged="@(open => SetOpen(title, open))">
+                <SidebarMenuItem>
+                    <DropdownMenuTrigger>
+                        <SidebarMenuButton Class="@(IsOpen(title) ? "bg-sidebar-accent text-sidebar-accent-foreground" : null)">
+                            @item.Title
+                            <LucideIcon Name="MoreHorizontal" Class="ml-auto" />
+                        </SidebarMenuButton>
+                    </DropdownMenuTrigger>
+                    @if (item.Links.Count > 0)
+                    {
+                        <DropdownMenuContent Side="@Side" Align="@Align" Class="min-w-56 rounded-lg">
+                            @foreach (var link in item.Links)
+                            {
+                                <DropdownMenuItem>
+                                    <a href="@link.Url">@link.Title</a>
+                                </DropdownMenuItem>
+                            }
+                        </DropdownMenuContent>
+                    }
+                </SidebarMenuItem>
+            </DropdownMenu>
+        }
+    </SidebarMenu>
+</SidebarGroup>
+
+@code {
+    [CascadingParameter] private SidebarProvider? Root { get; set; }
+
+    [Parameter, EditorRequired] public IReadOnlyList<NavItem> Items { get; set; } = [];
+
+    private readonly HashSet<string> _open = new(StringComparer.Ordinal);
+
+    private bool IsOpen(string title) => _open.Contains(title);
+
+    private void SetOpen(string title, bool open)
+    {
+        if (open)
+        {
+            _open.Add(title);
+        }
+        else
+        {
+            _open.Remove(title);
+        }
+    }
+
+    private string Side => Root?.IsMobile == true ? "bottom" : "right";
+
+    private string Align => Root?.IsMobile == true ? "end" : "start";
+
+    /// <summary>A nav entry whose sub-pages live in a dropdown menu.</summary>
+    public sealed record NavItem(string Title, string Url, IReadOnlyList<NavLink> Links);
+
+    /// <summary>A sub-page link.</summary>
+    public sealed record NavLink(string Title, string Url);
+}
