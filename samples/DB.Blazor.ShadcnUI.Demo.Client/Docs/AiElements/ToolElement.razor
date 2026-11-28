@@ -1,13 +1,531 @@
 ﻿@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
 
-<AiElementPage Title="Tool" Description="Displays a tool call the agent makes, from input to output." Code="@Code">
+<AiElementPage Title="Tool"
+               Description="Displays a tool call the agent makes, from input to output."
+               Code="@Code"
+               Usage="@Usage">
     <Preview>
         <div class="docs-preview-block">
-            <p class="docs-section-text">Porting in progress.</p>
+            <div class="flex min-h-72 w-full max-w-sm flex-col gap-4 py-6 text-sm" @key="_replay">
+                <Message Align="MessageAlign.End">
+                    <MessageContent>
+                        <Bubble Align="BubbleAlign.End" Variant="BubbleVariant.Muted">
+                            <BubbleContent>Which package managers are installed?</BubbleContent>
+                        </Bubble>
+                    </MessageContent>
+                </Message>
+
+                <Message>
+                    <MessageContent Class="gap-4">
+                        <Trace>
+                            <TraceCollapsible>
+                                <TraceCollapsibleTrigger>
+                                    <TraceLine>
+                                        <TraceIcon><LucideIcon Name="Terminal" /></TraceIcon>
+                                        <TraceTitle>Ran node --version</TraceTitle>
+                                    </TraceLine>
+                                </TraceCollapsibleTrigger>
+                                <TraceCollapsibleContent>
+                                    <CodeBlock Size="CodeBlockSize.Sm">
+                                        <CodeBlockContent Code="v24.18.0" Wrap Class="max-h-64" />
+                                    </CodeBlock>
+                                </TraceCollapsibleContent>
+                            </TraceCollapsible>
+
+                            <TraceCollapsible>
+                                <TraceCollapsibleTrigger>
+                                    <TraceLine>
+                                        <TraceIcon><LucideIcon Name="Terminal" /></TraceIcon>
+                                        <TraceTitle>Ran npm --version</TraceTitle>
+                                    </TraceLine>
+                                </TraceCollapsibleTrigger>
+                                <TraceCollapsibleContent>
+                                    <CodeBlock Size="CodeBlockSize.Sm">
+                                        <CodeBlockContent Code="11.6.2" Wrap Class="max-h-64" />
+                                    </CodeBlock>
+                                </TraceCollapsibleContent>
+                            </TraceCollapsible>
+
+                            <TraceCollapsible DefaultOpen>
+                                <TraceCollapsibleTrigger>
+                                    <TraceLine Status="TraceStatus.Error">
+                                        <TraceIcon><LucideIcon Name="Terminal" /></TraceIcon>
+                                        <TraceTitle>Failed to run pnpm --version</TraceTitle>
+                                    </TraceLine>
+                                </TraceCollapsibleTrigger>
+                                <TraceCollapsibleContent>
+                                    <CodeBlock Size="CodeBlockSize.Sm">
+                                        <CodeBlockContent Code="command not found: pnpm" Wrap Class="max-h-64" />
+                                    </CodeBlock>
+                                </TraceCollapsibleContent>
+                            </TraceCollapsible>
+                        </Trace>
+                        <p>Node 24 and npm 11 are installed. pnpm is not.</p>
+                    </MessageContent>
+                </Message>
+
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="mt-auto self-start"
+                        OnClick="Replay">Replay</Button>
+            </div>
         </div>
     </Preview>
+
+    <Lead>
+        <p>
+            Tool is a tool call the agent makes, such as running a command or reading a file. The line follows the call
+            from input to output, including errors and calls that wait for approval.
+        </p>
+        <p>Tool is built with <code>Trace</code> with a <code>TraceCollapsible</code> for each call that has output.</p>
+    </Lead>
+
+    <Sections>
+        <h2 class="docs-h2" id="states">States</h2>
+        <p class="docs-section-text">
+            Trace does not read tool parts. Map each part's <code>state</code> to a <code>status</code> and a title.
+        </p>
+
+        <div class="docs-preview">
+            <div class="docs-preview-body">
+                <Trace Class="max-w-sm">
+                    <TraceCollapsible>
+                        <TraceCollapsibleTrigger>
+                            <TraceLine>
+                                <TraceIcon><LucideIcon Name="Terminal" /></TraceIcon>
+                                <TraceTitle>Ran git status --short</TraceTitle>
+                            </TraceLine>
+                        </TraceCollapsibleTrigger>
+                        <TraceCollapsibleContent>
+                            <CodeBlock Size="CodeBlockSize.Sm">
+                                <CodeBlockContent Code="@GitStatus" Wrap Class="max-h-64" />
+                            </CodeBlock>
+                        </TraceCollapsibleContent>
+                    </TraceCollapsible>
+                    <TraceCollapsible>
+                        <TraceCollapsibleTrigger>
+                            <TraceLine Status="TraceStatus.Error">
+                                <TraceIcon><LucideIcon Name="Terminal" /></TraceIcon>
+                                <TraceTitle>Failed to run pnpm dev</TraceTitle>
+                            </TraceLine>
+                        </TraceCollapsibleTrigger>
+                        <TraceCollapsibleContent>
+                            <CodeBlock Size="CodeBlockSize.Sm">
+                                <CodeBlockContent Code="@TimeoutOutput" Wrap Class="max-h-64" />
+                            </CodeBlock>
+                        </TraceCollapsibleContent>
+                    </TraceCollapsible>
+                    <TraceLine>
+                        <TraceIcon><LucideIcon Name="Terminal" /></TraceIcon>
+                        <TraceTitle>Denied rm -rf dist</TraceTitle>
+                    </TraceLine>
+                    <TraceLine Status="TraceStatus.Running">
+                        <TraceIcon><LucideIcon Name="Terminal" /></TraceIcon>
+                        <TraceTitle>Running pnpm test</TraceTitle>
+                    </TraceLine>
+                </Trace>
+            </div>
+        </div>
+
+        <div class="docs-table-wrap">
+            <table class="docs-table">
+                <thead>
+                    <tr>
+                        <th>Tool part state</th>
+                        <th><code>status</code></th>
+                        <th>Title</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>input-streaming</code>, <code>input-available</code></td>
+                        <td><code>"running"</code> while the chat streams</td>
+                        <td>Running …</td>
+                    </tr>
+                    <tr>
+                        <td><code>input-streaming</code>, <code>input-available</code> after the chat stops</td>
+                        <td><code>"error"</code></td>
+                        <td>Failed to run …</td>
+                    </tr>
+                    <tr>
+                        <td><code>approval-requested</code></td>
+                        <td>-</td>
+                        <td>Not a line. An <code>Item</code> outside <code>Trace</code> with Approve and Deny buttons.</td>
+                    </tr>
+                    <tr>
+                        <td><code>approval-responded</code></td>
+                        <td><code>"running"</code> if approved, none if not</td>
+                        <td>Running … if approved, Denied … if not</td>
+                    </tr>
+                    <tr>
+                        <td><code>output-available</code></td>
+                        <td>none</td>
+                        <td>Ran …</td>
+                    </tr>
+                    <tr>
+                        <td><code>output-error</code></td>
+                        <td><code>"error"</code></td>
+                        <td>Failed to run …</td>
+                    </tr>
+                    <tr>
+                        <td><code>output-denied</code></td>
+                        <td>none</td>
+                        <td>Denied …</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p class="docs-section-text">
+            A tool is a plain <code>TraceLine</code> while it runs, and a <code>TraceCollapsible</code> once its output
+            arrives.
+        </p>
+
+        <AiSnippet Code="@ToolLineSnippet" Language="razor" LineNumbers />
+        <AiSnippet Code="@ToolPartsSnippet" Language="razor" LineNumbers />
+
+        <p class="docs-section-text">
+            A tool that runs on the client stays <code>input-available</code> after the chat stops until you call
+            <code>addToolOutput</code>. Treat it as waiting, not failed.
+        </p>
+
+        <h2 class="docs-h2" id="output-in-a-sheet">Output in a Sheet</h2>
+        <p class="docs-section-text">
+            For long output, wrap the <code>TraceLine</code> in a <code>SheetTrigger</code> and show the output in the
+            sheet.
+        </p>
+
+        <div class="docs-preview">
+            <div class="docs-preview-body">
+                <div class="flex w-full max-w-sm flex-col gap-4 py-6 text-sm">
+                    <Message Align="MessageAlign.End">
+                        <MessageContent>
+                            <Bubble Align="BubbleAlign.End" Variant="BubbleVariant.Muted">
+                                <BubbleContent>Which AI SDK version does this app use?</BubbleContent>
+                            </Bubble>
+                        </MessageContent>
+                    </Message>
+
+                    <Message>
+                        <MessageContent Class="gap-4">
+                            <Trace>
+                                <Sheet>
+                                    <SheetTrigger>
+                                        <TraceLine>
+                                            <TraceIcon><LucideIcon Name="FileText" /></TraceIcon>
+                                            <TraceTitle>Read package.json</TraceTitle>
+                                            <TraceIcon><LucideIcon Name="ChevronRight" /></TraceIcon>
+                                        </TraceLine>
+                                    </SheetTrigger>
+                                    <SheetContent>
+                                        <SheetHeader>
+                                            <SheetTitle Class="font-mono">package.json</SheetTitle>
+                                            <SheetDescription>9 lines</SheetDescription>
+                                        </SheetHeader>
+                                        <CodeBlock Class="mx-6 mb-6 w-auto">
+                                            <CodeBlockContent Code="@PackageJson" LineNumbers />
+                                        </CodeBlock>
+                                    </SheetContent>
+                                </Sheet>
+                            </Trace>
+                            @if (_sheetSent)
+                            {
+                                <p>It uses ai 7 with <code>@("@ai-sdk/react")</code> 4.</p>
+                            }
+                        </MessageContent>
+                    </Message>
+
+                    @if (_sheetSent)
+                    {
+                        <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="mt-auto self-start"
+                                OnClick="ResetSheet">Reset</Button>
+                    }
+                    else
+                    {
+                        <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="mt-auto self-start"
+                                OnClick="SendSheet">Send message</Button>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <p class="docs-section-text">
+            See <a href="/docs/components/trace#dialog">Trace</a>.
+        </p>
+
+        <h2 class="docs-h2" id="approval">Approval</h2>
+        <p class="docs-section-text">
+            A pending approval is a question for the person, not a step the agent took, so it sits outside
+            <code>Trace</code> as an <code>Item</code>. Once the person answers, the tool goes back to being a line.
+            See <a href="/docs/ai-elements/confirmation">Confirmation</a>.
+        </p>
+
+        <div class="docs-preview">
+            <div class="docs-preview-body">
+                <div class="flex w-full max-w-sm flex-col gap-4 py-6 text-sm">
+                    <Message Align="MessageAlign.End">
+                        <MessageContent>
+                            <Bubble Align="BubbleAlign.End" Variant="BubbleVariant.Muted">
+                                <BubbleContent>Clean up the build folder.</BubbleContent>
+                            </Bubble>
+                        </MessageContent>
+                    </Message>
+
+                    <Message>
+                        <MessageContent Class="gap-4">
+                            <Trace>
+                                <TraceCollapsible>
+                                    <TraceCollapsibleTrigger>
+                                        <TraceLine>
+                                            <TraceIcon><LucideIcon Name="Check" /></TraceIcon>
+                                            <TraceTitle>Thought</TraceTitle>
+                                        </TraceLine>
+                                    </TraceCollapsibleTrigger>
+                                    <TraceCollapsibleContent Class="whitespace-pre-wrap">
+                                        The build output lives in dist. Deleting it cannot be undone, so I should ask
+                                        before I run the command.
+                                    </TraceCollapsibleContent>
+                                </TraceCollapsible>
+                            </Trace>
+
+                            @if (_approved is null)
+                            {
+                                <Item Variant="ItemVariant.Outline" Size="ItemSize.Sm">
+                                    <ItemMedia Variant="ItemMediaVariant.Icon">
+                                        <LucideIcon Name="Terminal" />
+                                    </ItemMedia>
+                                    <ItemContent>
+                                        <ItemTitle>Run rm -rf dist?</ItemTitle>
+                                        <ItemDescription>The command runs in this project.</ItemDescription>
+                                    </ItemContent>
+                                    <ItemActions>
+                                        <Button Size="ButtonSize.Sm" Variant="ButtonVariant.Outline"
+                                                OnClick="() => Answer(false)">Deny</Button>
+                                        <Button Size="ButtonSize.Sm" OnClick="() => Answer(true)">Approve</Button>
+                                    </ItemActions>
+                                </Item>
+                            }
+                            else
+                            {
+                                <Trace>
+                                    <TraceLine>
+                                        <TraceIcon><LucideIcon Name="Terminal" /></TraceIcon>
+                                        <TraceTitle>@(_approved == true ? "Ran" : "Denied") rm -rf dist</TraceTitle>
+                                    </TraceLine>
+                                </Trace>
+                            }
+
+                            @if (_approved is not null && _sent)
+                            {
+                                <p>@(_approved == true ? "Removed the dist folder." : "Okay, I left the dist folder in place.")</p>
+                            }
+                        </MessageContent>
+                    </Message>
+
+                    @if (_approved is not null && !_sent)
+                    {
+                        <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="mt-auto self-start"
+                                OnClick="SendAnswer">Send message</Button>
+                    }
+                    else if (_sent)
+                    {
+                        <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="mt-auto self-start"
+                                OnClick="ResetApproval">Reset</Button>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <AiSnippet Code="@ApprovalSnippet" Language="razor" LineNumbers />
+
+        <p class="docs-section-text">
+            Answering an approval updates the tool part in place. Once every approval in the last assistant message has
+            an answer, the chat continues — the job
+            <code>sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithApprovalResponses</code> does for
+            <code>useChat</code>.
+        </p>
+
+        <h2 class="docs-h2" id="api-reference">API Reference</h2>
+        <p class="docs-section-text">
+            See <a href="/docs/components/trace#api-reference">Trace</a>.
+        </p>
+    </Sections>
 </AiElementPage>
 
 @code {
-    private const string Code = "";
+    private int _replay;
+    private bool? _approved;
+    private bool _sent;
+    private bool _sheetSent;
+
+    private void Replay() => _replay++;
+
+    private void Answer(bool approved) => _approved = approved;
+
+    private void SendAnswer() => _sent = true;
+
+    private void ResetApproval()
+    {
+        _approved = null;
+        _sent = false;
+    }
+
+    private void SendSheet() => _sheetSent = true;
+
+    private void ResetSheet() => _sheetSent = false;
+
+    private const string GitStatus =
+        """
+         M app/api/chat/route.ts
+         M components/chat.tsx
+        """;
+
+    private const string TimeoutOutput = "Command timed out after 120 seconds.";
+
+    private const string PackageJson =
+        """
+        {
+          "name": "acme-chat",
+          "private": true,
+          "dependencies": {
+            "@ai-sdk/react": "^4.0.0",
+            "ai": "^7.0.0",
+            "next": "^16.3.0"
+          }
+        }
+        """;
+
+    private const string Code =
+        """
+        <Message Align="MessageAlign.End">
+            <MessageContent>
+                <Bubble Align="BubbleAlign.End" Variant="BubbleVariant.Muted">
+                    <BubbleContent>Which package managers are installed?</BubbleContent>
+                </Bubble>
+            </MessageContent>
+        </Message>
+
+        <Message>
+            <MessageContent Class="gap-4">
+                <Trace>
+                    <TraceCollapsible>
+                        <TraceCollapsibleTrigger>
+                            <TraceLine>
+                                <TraceIcon><LucideIcon Name="Terminal" /></TraceIcon>
+                                <TraceTitle>Ran node --version</TraceTitle>
+                            </TraceLine>
+                        </TraceCollapsibleTrigger>
+                        <TraceCollapsibleContent>
+                            <CodeBlock Size="CodeBlockSize.Sm">
+                                <CodeBlockContent Code="v24.18.0" Wrap Class="max-h-64" />
+                            </CodeBlock>
+                        </TraceCollapsibleContent>
+                    </TraceCollapsible>
+
+                    <TraceCollapsible DefaultOpen>
+                        <TraceCollapsibleTrigger>
+                            <TraceLine Status="TraceStatus.Error">
+                                <TraceIcon><LucideIcon Name="Terminal" /></TraceIcon>
+                                <TraceTitle>Failed to run pnpm --version</TraceTitle>
+                            </TraceLine>
+                        </TraceCollapsibleTrigger>
+                        <TraceCollapsibleContent>
+                            <CodeBlock Size="CodeBlockSize.Sm">
+                                <CodeBlockContent Code="command not found: pnpm" Wrap Class="max-h-64" />
+                            </CodeBlock>
+                        </TraceCollapsibleContent>
+                    </TraceCollapsible>
+                </Trace>
+                <p>Node 24 and npm 11 are installed. pnpm is not.</p>
+            </MessageContent>
+        </Message>
+        """;
+
+    private const string Usage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <Trace>
+            <TraceCollapsible>
+                <TraceCollapsibleTrigger>
+                    <TraceLine>
+                        <TraceIcon><LucideIcon Name="Terminal" /></TraceIcon>
+                        <TraceTitle>Ran git status --short</TraceTitle>
+                    </TraceLine>
+                </TraceCollapsibleTrigger>
+                <TraceCollapsibleContent>
+                    <CodeBlock Size="CodeBlockSize.Sm">
+                        <CodeBlockContent Code="@output" Wrap Class="max-h-64" />
+                    </CodeBlock>
+                </TraceCollapsibleContent>
+            </TraceCollapsible>
+        </Trace>
+        """;
+
+    private const string ToolLineSnippet =
+        """
+        @if (part.State == "output-denied" ||
+             (part.State == "approval-responded" && !part.Approval.Approved))
+        {
+            <TraceLine>
+                <TraceIcon><LucideIcon Name="Terminal" /></TraceIcon>
+                <TraceTitle>Denied @command</TraceTitle>
+            </TraceLine>
+        }
+        else if (part.State == "output-available" || part.State == "output-error")
+        {
+            var failed = part.State == "output-error";
+
+            <TraceCollapsible>
+                <TraceCollapsibleTrigger>
+                    <TraceLine Status="@(failed ? TraceStatus.Error : (TraceStatus?)null)">
+                        <TraceIcon><LucideIcon Name="Terminal" /></TraceIcon>
+                        <TraceTitle>@(failed ? "Failed to run" : "Ran") @command</TraceTitle>
+                    </TraceLine>
+                </TraceCollapsibleTrigger>
+                <TraceCollapsibleContent>
+                    <CodeBlock Size="CodeBlockSize.Sm">
+                        <CodeBlockContent Code="@(failed ? part.ErrorText : part.Output.Stdout)" Wrap Class="max-h-64" />
+                    </CodeBlock>
+                </TraceCollapsibleContent>
+            </TraceCollapsible>
+        }
+        else
+        {
+            <TraceLine Status="@(streaming ? TraceStatus.Running : TraceStatus.Error)">
+                <TraceIcon><LucideIcon Name="Terminal" /></TraceIcon>
+                <TraceTitle>@(streaming ? "Running" : "Failed to run") @command</TraceTitle>
+            </TraceLine>
+        }
+        """;
+
+    private const string ToolPartsSnippet =
+        """
+        <Trace>
+            @foreach (var part in message.Parts.Where((part) => part.Type == "tool-runCommand"))
+            {
+                <ToolLine Part="part" Streaming="streaming" />
+            }
+        </Trace>
+        """;
+
+    private const string ApprovalSnippet =
+        """
+        @if (part.State == "approval-requested")
+        {
+            <Item Variant="ItemVariant.Outline" Size="ItemSize.Sm">
+                <ItemMedia Variant="ItemMediaVariant.Icon">
+                    <LucideIcon Name="Terminal" />
+                </ItemMedia>
+                <ItemContent>
+                    <ItemTitle>Run @part.Input.Command?</ItemTitle>
+                    <ItemDescription>The command runs in this project.</ItemDescription>
+                </ItemContent>
+                <ItemActions>
+                    <Button Size="ButtonSize.Sm" Variant="ButtonVariant.Outline"
+                            OnClick="() => Respond(part.Approval.Id, approved: false)">Deny</Button>
+                    <Button Size="ButtonSize.Sm"
+                            OnClick="() => Respond(part.Approval.Id, approved: true)">Approve</Button>
+                </ItemActions>
+            </Item>
+        }
+        """;
 }
