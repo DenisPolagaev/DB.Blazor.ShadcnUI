@@ -1,13 +1,18 @@
 @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
+@using System.Globalization
 
 <Card>
     <CardHeader>
-        <CardTitle>chart-tooltip-icons</CardTitle>
-        <CardDescription>Porting in progress.</CardDescription>
+        <CardTitle>Tooltip - Icons</CardTitle>
+        <CardDescription>Tooltip with icons.</CardDescription>
     </CardHeader>
     <CardContent>
-        <ChartContainer Config="_config" Class="min-h-[200px]">
-            <Chart Data="_data" Series="_series" AriaLabel="chart-tooltip-icons" />
+        <ChartContainer Config="_config">
+            <Chart Data="_data" Series="_series" AriaLabel="Tooltip - Icons"
+                   ShowGrid="false" ShowYAxis="false" XAxisTickFormatter="Weekday"
+                   MarginLeft="12" MarginRight="12">
+                <ChartTooltip Cursor="false" DefaultIndex="1" HideLabel="true" />
+            </Chart>
         </ChartContainer>
     </CardContent>
 </Card>
@@ -15,17 +20,51 @@
 @code {
     private readonly ChartConfig _config = new()
     {
-        ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+        ["running"] = new ChartConfigItem
+        {
+            Label = "Running",
+            Color = "var(--chart-1)",
+            Icon = @<LucideIcon Name="Activity" />,
+        },
+        ["swimming"] = new ChartConfigItem
+        {
+            Label = "Swimming",
+            Color = "var(--chart-2)",
+            Icon = @<LucideIcon Name="Heart" />,
+        },
     };
 
     private readonly IReadOnlyList<ChartDatum> _data =
     [
-        new("January", ("desktop", 186)),
-        new("February", ("desktop", 305)),
+        new("2024-07-15", ("running", 450), ("swimming", 300)),
+        new("2024-07-16", ("running", 380), ("swimming", 420)),
+        new("2024-07-17", ("running", 520), ("swimming", 120)),
+        new("2024-07-18", ("running", 140), ("swimming", 550)),
+        new("2024-07-19", ("running", 600), ("swimming", 350)),
+        new("2024-07-20", ("running", 480), ("swimming", 400)),
     ];
 
     private readonly IReadOnlyList<ChartSeries> _series =
     [
-        new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+        new()
+        {
+            DataKey = "running",
+            Type = ChartSeriesType.Bar,
+            StackId = "a",
+            Corners = new ChartBarCorners(BottomRight: 4, BottomLeft: 4),
+        },
+        new()
+        {
+            DataKey = "swimming",
+            Type = ChartSeriesType.Bar,
+            StackId = "a",
+            Corners = new ChartBarCorners(TopLeft: 4, TopRight: 4),
+        },
     ];
+
+    private static string Weekday(string value)
+    {
+        var date = DateTime.ParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+        return date.ToString("ddd", CultureInfo.InvariantCulture);
+    }
 }

@@ -2,30 +2,66 @@
 
 <Card>
     <CardHeader>
-        <CardTitle>chart-area-stacked-expand</CardTitle>
-        <CardDescription>Porting in progress.</CardDescription>
+        <CardTitle>Area Chart - Stacked Expanded</CardTitle>
+        <CardDescription>Showing total visitors for the last 6months</CardDescription>
     </CardHeader>
     <CardContent>
-        <ChartContainer Config="_config" Class="min-h-[200px]">
-            <Chart Data="_data" Series="_series" AriaLabel="chart-area-stacked-expand" />
+        <ChartContainer Config="_config">
+            <Chart Data="_data" Series="_series" AriaLabel="Area Chart - Stacked Expanded"
+                   ShowYAxis="false" StackOffset="ChartStackOffset.Expand" MarginTop="12"
+                   XAxisTickFormatter="ShortMonth" MarginLeft="12" MarginRight="12">
+                <ChartTooltip Cursor="false" Indicator="ChartTooltipIndicator.Line" />
+            </Chart>
         </ChartContainer>
     </CardContent>
+    <ChartCartesianFooter Text="January - June 2024" />
 </Card>
 
 @code {
     private readonly ChartConfig _config = new()
     {
         ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+        ["mobile"] = new ChartConfigItem { Label = "Mobile", Color = "var(--chart-2)" },
+        ["other"] = new ChartConfigItem { Label = "Other", Color = "var(--chart-3)" },
     };
 
     private readonly IReadOnlyList<ChartDatum> _data =
     [
-        new("January", ("desktop", 186)),
-        new("February", ("desktop", 305)),
+        new("January", ("desktop", 186), ("mobile", 80), ("other", 45)),
+        new("February", ("desktop", 305), ("mobile", 200), ("other", 100)),
+        new("March", ("desktop", 237), ("mobile", 120), ("other", 150)),
+        new("April", ("desktop", 73), ("mobile", 190), ("other", 50)),
+        new("May", ("desktop", 209), ("mobile", 130), ("other", 100)),
+        new("June", ("desktop", 214), ("mobile", 140), ("other", 160)),
     ];
 
     private readonly IReadOnlyList<ChartSeries> _series =
     [
-        new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+        new()
+        {
+            DataKey = "other",
+            Type = ChartSeriesType.Area,
+            Curve = ChartCurveType.Natural,
+            FillOpacity = 0.1,
+            StackId = "a",
+        },
+        new()
+        {
+            DataKey = "mobile",
+            Type = ChartSeriesType.Area,
+            Curve = ChartCurveType.Natural,
+            FillOpacity = 0.4,
+            StackId = "a",
+        },
+        new()
+        {
+            DataKey = "desktop",
+            Type = ChartSeriesType.Area,
+            Curve = ChartCurveType.Natural,
+            FillOpacity = 0.4,
+            StackId = "a",
+        },
     ];
+
+    private static string ShortMonth(string value) => value[..Math.Min(3, value.Length)];
 }

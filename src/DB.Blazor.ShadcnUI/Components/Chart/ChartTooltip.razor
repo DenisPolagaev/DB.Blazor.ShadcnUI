@@ -54,6 +54,12 @@
     public string? LabelClassName { get; set; }
 
     /// <summary>
+    /// Extra classes merged with the default content's root, like the demos' <c>w-[150px]</c>.
+    /// </summary>
+    [Parameter]
+    public string? Class { get; set; }
+
+    /// <summary>
     /// Overrides the color of every indicator in the default content (Recharts'
     /// <c>ChartTooltipContent</c> <c>color</c> prop).
     /// </summary>

@@ -39,48 +39,90 @@ internal static class ChartGeometry
         return niceFraction * Math.Pow(10, exponent);
     }
 
-    /// <summary>An axis domain: the tick values and the nice maximum they end on.</summary>
-    internal readonly record struct Axis(double NiceMax, double Step, IReadOnlyList<double> Ticks);
+    /// <summary>An axis domain: the nice minimum and maximum, the step and the tick values.</summary>
+    internal readonly record struct Axis(
+        double NiceMin,
+        double NiceMax,
+        double Step,
+        IReadOnlyList<double> Ticks);
 
     /// <summary>
     /// Builds a linear <c>0..max</c> axis with four or five intervals of a nice step.
     /// </summary>
     /// <param name="max">The largest value the data produces; non-positive values give the <c>0..1</c> axis.</param>
-    public static Axis BuildAxis(double max)
+    public static Axis BuildAxis(double max) => BuildAxis(0, max, null);
+
+    /// <summary>
+    /// Builds a linear <paramref name="min"/>..<paramref name="max"/> axis with a nice step and a
+    /// tick per interval. A negative minimum (a bar chart of negative values) extends the domain
+    /// below zero and keeps zero on a tick.
+    /// </summary>
+    /// <param name="min">The smallest value the data produces; clamped to <c>0</c> when positive.</param>
+    /// <param name="max">The largest value the data produces.</param>
+    /// <param name="tickCount">Recharts' <c>tickCount</c>; <see langword="null"/> asks for four intervals.</param>
+    public static Axis BuildAxis(double min, double max, int? tickCount)
     {
-        if (!double.IsFinite(max) || max <= 0)
+        if (!double.IsFinite(min))
         {
-            return new Axis(1, 1, new double[] { 0, 1 });
+            min = 0;
         }
 
-        var step = NiceNum(max / 4, round: true);
+        if (!double.IsFinite(max))
+        {
+            max = 0;
+        }
+
+        if (min > 0)
+        {
+            min = 0;
+        }
+
+        if (max < 0)
+        {
+            max = 0;
+        }
+
+        if (min == 0 && max == 0)
+        {
+            return new Axis(0, 1, 1, new double[] { 0, 1 });
+        }
+
+        var intervalsRequest = tickCount is int count && count > 1 ? count - 1 : 4;
+        var range = max - min;
+        var step = NiceNum(range / intervalsRequest, round: true);
         if (!double.IsFinite(step) || step <= 0)
         {
             step = 1;
         }
 
+        var niceMin = Math.Round(Math.Floor(min / step) * step, 10);
         var niceMax = Math.Round(Math.Ceiling(max / step) * step, 10);
-        if (!double.IsFinite(niceMax) || niceMax <= 0)
+        if (!double.IsFinite(niceMin))
         {
-            // Overflow at the very top of the double range: keep the data domain, never divide by
-            // a non-finite maximum.
-            return new Axis(max, max, new double[] { 0, max });
+            niceMin = min;
         }
 
-        var intervals = (int)Math.Round(niceMax / step);
+        if (!double.IsFinite(niceMax) || niceMax <= niceMin)
+        {
+            // Overflow at the very top of the double range: keep the data domain, never divide by
+            // a non-finite range.
+            return new Axis(min, max, Math.Max(max - min, double.Epsilon), new double[] { min, max });
+        }
+
+        var intervals = (int)Math.Round((niceMax - niceMin) / step);
         if (intervals is < 1 or > 12)
         {
-            intervals = 4;
-            step = niceMax / intervals;
+            intervals = intervalsRequest;
+            step = (niceMax - niceMin) / intervals;
         }
 
         var ticks = new double[intervals + 1];
         for (var i = 0; i <= intervals; i++)
         {
-            ticks[i] = Math.Round(i * step, 10);
+            ticks[i] = Math.Round(niceMin + (i * step), 10);
         }
 
-        return new Axis(niceMax, step, ticks);
+        return new Axis(niceMin, niceMax, step, ticks);
     }
 
     /// <summary>Formats an axis tick label; small steps keep their significant digits.</summary>

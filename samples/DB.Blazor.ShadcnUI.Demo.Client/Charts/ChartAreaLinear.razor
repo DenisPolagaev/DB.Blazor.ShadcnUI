@@ -2,14 +2,18 @@
 
 <Card>
     <CardHeader>
-        <CardTitle>chart-area-linear</CardTitle>
-        <CardDescription>Porting in progress.</CardDescription>
+        <CardTitle>Area Chart - Linear</CardTitle>
+        <CardDescription>Showing total visitors for the last 6 months</CardDescription>
     </CardHeader>
     <CardContent>
-        <ChartContainer Config="_config" Class="min-h-[200px]">
-            <Chart Data="_data" Series="_series" AriaLabel="chart-area-linear" />
+        <ChartContainer Config="_config">
+            <Chart Data="_data" Series="_series" AriaLabel="Area Chart - Linear" ShowYAxis="false"
+                   XAxisTickFormatter="ShortMonth" MarginLeft="12" MarginRight="12">
+                <ChartTooltip Cursor="false" Indicator="ChartTooltipIndicator.Dot" HideLabel="true" />
+            </Chart>
         </ChartContainer>
     </CardContent>
+    <ChartCartesianFooter Text="January - June 2024" />
 </Card>
 
 @code {
@@ -22,10 +26,22 @@
     [
         new("January", ("desktop", 186)),
         new("February", ("desktop", 305)),
+        new("March", ("desktop", 237)),
+        new("April", ("desktop", 73)),
+        new("May", ("desktop", 209)),
+        new("June", ("desktop", 214)),
     ];
 
     private readonly IReadOnlyList<ChartSeries> _series =
     [
-        new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+        new()
+        {
+            DataKey = "desktop",
+            Type = ChartSeriesType.Area,
+            Curve = ChartCurveType.Linear,
+            FillOpacity = 0.4,
+        },
     ];
+
+    private static string ShortMonth(string value) => value[..Math.Min(3, value.Length)];
 }

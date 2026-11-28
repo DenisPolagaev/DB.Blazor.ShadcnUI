@@ -2,30 +2,50 @@
 
 <Card>
     <CardHeader>
-        <CardTitle>chart-line-dots-colors</CardTitle>
-        <CardDescription>Porting in progress.</CardDescription>
+        <CardTitle>Line Chart - Dots Colors</CardTitle>
+        <CardDescription>January - June 2024</CardDescription>
     </CardHeader>
     <CardContent>
-        <ChartContainer Config="_config" Class="min-h-[200px]">
-            <Chart Data="_data" Series="_series" AriaLabel="chart-line-dots-colors" />
+        <ChartContainer Config="_config">
+            <Chart Data="_data" Series="_series" AriaLabel="Line Chart - Dots Colors"
+                   ShowXAxis="false" ShowYAxis="false" MarginTop="24" MarginLeft="24" MarginRight="24">
+                <ChartTooltip Cursor="false" Indicator="ChartTooltipIndicator.Line"
+                              NameKey="visitors" HideLabel="true" />
+            </Chart>
         </ChartContainer>
     </CardContent>
+    <ChartCartesianFooter Text="Showing total visitors for the last 6 months" Column="true" />
 </Card>
 
 @code {
     private readonly ChartConfig _config = new()
     {
-        ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+        ["visitors"] = new ChartConfigItem { Label = "Visitors", Color = "var(--chart-2)" },
+        ["chrome"] = new ChartConfigItem { Label = "Chrome", Color = "var(--chart-1)" },
+        ["safari"] = new ChartConfigItem { Label = "Safari", Color = "var(--chart-2)" },
+        ["firefox"] = new ChartConfigItem { Label = "Firefox", Color = "var(--chart-3)" },
+        ["edge"] = new ChartConfigItem { Label = "Edge", Color = "var(--chart-4)" },
+        ["other"] = new ChartConfigItem { Label = "Other", Color = "var(--chart-5)" },
     };
 
     private readonly IReadOnlyList<ChartDatum> _data =
     [
-        new("January", ("desktop", 186)),
-        new("February", ("desktop", 305)),
+        ChartDatum.Colored("chrome", "visitors", 275, "fill", "var(--color-chrome)"),
+        ChartDatum.Colored("safari", "visitors", 200, "fill", "var(--color-safari)"),
+        ChartDatum.Colored("firefox", "visitors", 187, "fill", "var(--color-firefox)"),
+        ChartDatum.Colored("edge", "visitors", 173, "fill", "var(--color-edge)"),
+        ChartDatum.Colored("other", "visitors", 90, "fill", "var(--color-other)"),
     ];
 
     private readonly IReadOnlyList<ChartSeries> _series =
     [
-        new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+        new()
+        {
+            DataKey = "visitors",
+            Type = ChartSeriesType.Line,
+            Curve = ChartCurveType.Natural,
+            DotRadius = 5,
+            DotColorKey = "fill",
+        },
     ];
 }
