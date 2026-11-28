@@ -40,22 +40,34 @@ test.describe("chart gallery", () => {
   });
 
   test("each chart card toggles to its Razor source", async ({ page }) => {
-    test.setTimeout(240_000);
-    await openCharts(page, "/charts/area");
+    test.setTimeout(600_000);
 
-    const cards = page.locator(".chart-card");
-    const count = await cards.count();
-    expect(count).toBeGreaterThan(0);
+    for (const type of TYPES) {
+      await openCharts(page, `/charts/${type.slug}`);
+      const cards = page.locator(".chart-card");
+      const count = await cards.count();
+      expect(count, type.slug).toBe(type.count);
 
-    for (let index = 0; index < count; index++) {
-      const card = cards.nth(index);
-      await card.locator(":scope > .chart-card-toolbar").getByRole("tab", { name: "Code" }).click();
-      const pre = card.locator(":scope > [data-slot='code-block'] pre[data-slot='code-block-content']");
-      await expect(pre).toBeVisible();
-      await expect(pre).toHaveAttribute("data-highlighted", "true", { timeout: 20_000 });
-      expect((await pre.innerText()).trim().length).toBeGreaterThan(0);
-      await card.locator(":scope > .chart-card-toolbar").getByRole("tab", { name: "Preview" }).click();
-      await expect(card.locator(":scope > .chart-card-preview")).toBeVisible();
+      for (let index = 0; index < count; index++) {
+        const card = cards.nth(index);
+        const toolbar = card.locator(":scope > .chart-card-toolbar");
+        const label = `${type.slug} card #${index + 1}`;
+        const pre = card.locator(":scope > [data-slot='code-block'] pre[data-slot='code-block-content']");
+
+        // The first click can land before the circuit attaches its handlers; retry until the card
+        // actually switches to Code.
+        for (let attempt = 0; attempt < 40 && (await pre.count()) === 0; attempt++) {
+          await toolbar.getByRole("tab", { name: "Code" }).click().catch(() => undefined);
+          await page.waitForTimeout(100);
+        }
+
+        await expect(pre, label).toBeVisible();
+        await expect(pre, label).toHaveAttribute("data-highlighted", "true", { timeout: 20_000 });
+        expect((await pre.innerText()).trim().length, label).toBeGreaterThan(0);
+
+        await toolbar.getByRole("tab", { name: "Preview" }).click();
+        await expect(card.locator(":scope > .chart-card-preview"), label).toBeVisible();
+      }
     }
   });
 });

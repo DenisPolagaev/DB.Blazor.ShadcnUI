@@ -1092,3 +1092,8 @@ h1[tabindex='-1']:focus-visible {
 .chart-card-code [data-slot='code-block-content'] {
   max-height: 28rem;
 }
+
+/* A full-width gallery example (the interactive charts) keeps the wider upstream card. */
+.chart-card-wide .chart-card-preview > [data-slot='card'] {
+  max-width: 1100px;
+}

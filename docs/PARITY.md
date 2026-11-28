@@ -268,16 +268,25 @@ What remains is a deliberate scope boundary rather than a missing behaviour:
   Elements" sections are omitted, like the component pages.
 * The Blocks section ports the 27 catalogued blocks (`registry/bases/radix/blocks`): the 16 sidebars,
   5 logins, 5 signups and `dashboard-01`, each as a full-page composition at `/blocks/{slug}` with a
-  scaled live preview on `/blocks` and the category pages. The `preview-*` folders are the site's
-  internal theme galleries (they have no block category), so they are not listed as blocks.
-* The docs guides port Introduction (`/docs`), Theming, Typeset, Dark Mode, RTL, and the
-  `scroll-fade`/`shimmer` utilities. The CLI/registry/changelog pages describe the Node distribution
-  of shadcn/ui and are not part of this port.
-* The chart gallery (`registry/new-york-v4/charts`, 70 examples) is not ported: the `Chart`
-  component itself is, but the gallery page is the next dedicated work item. Every component
-  example is a `DocExample` card with the upstream Preview/Code toggle; the shown code is the
-  example's own Razor markup (generated into `Docs/ExampleCode.cs` by
-  `scripts/port-example-cards.mjs`), highlighted by the same optional shiki bridge.
+  scaled live preview on `/blocks` and the category pages. The three internal theme-gallery previews
+  (`preview`, `preview-02`, `preview-03`) are ported too and render at `/blocks/{slug}` (they are not
+  listed in the browse categories, matching their hidden upstream metadata). `preview-02` uses an
+  inline SVG QR code (no `react-qr-code`), and its six columns drop upstream's
+  `content-visibility`/`contain-intrinsic-size` perf hints because Blazor has no portal and those
+  hints made the fixed Select panels stack under later columns.
+* The docs guides port Introduction (`/docs`), Getting Started (`/docs/installation`), Theming,
+  Typeset, Dark Mode, RTL, and the `scroll-fade`/`shimmer` utilities. The CLI/registry/changelog pages
+  describe the Node distribution of shadcn/ui and are not part of this port.
+* The chart gallery (`registry/new-york-v4/charts`) is ported: 70 examples across area, bar, line,
+  pie, radar, radial and tooltip at `/charts/{type}`, each with upstream's Preview/Code toggle and the
+  example's Razor source. The SVG engine was extended to cover Recharts' gradients, stacking,
+  curves, dots/custom dots, per-datum colors, labels/label lists, active bar/pie shapes, horizontal
+  and negative bars, legends, tooltips, radar grids/radius axes and radial rings/text. Known deltas:
+  replaying Recharts' negative radar `margin`s and radial `cornerRadius` is not modelled; tooltip
+  `labelKey` is expressed through the payload label. Every component example is a `DocExample` card
+  with the upstream Preview/Code toggle; the shown code is the example's own Razor markup (generated
+  into `Docs/ExampleCode.cs` by `scripts/port-example-cards.mjs`), highlighted by the same optional
+  shiki bridge.
 * The third-party wrappers themselves (`react-day-picker`, `embla-carousel`, `react-resizable-panels`,
   `recharts`, `@tanstack/react-table`, `@shadcn/react/*`) are intentionally not shipped.
 

@@ -163,7 +163,20 @@ test.describe("calendar and chart gaps", () => {
     const sectors = container.locator("path[data-slot='chart-pie-sector']");
     await expect(sectors).toHaveCount(5);
 
-    await sectors.first().hover();
+    // The sector's bounding box also covers neighbouring slices; hover a point that actually hits
+    // this path (a real pointer move, so the component's mouseover runs).
+    await sectors.first().scrollIntoViewIfNeeded();
+    const point = await sectors.first().evaluate((element) => {
+      const rect = element.getBoundingClientRect();
+      for (let y = rect.top + 4; y < rect.bottom - 4; y += 4) {
+        for (let x = rect.left + 4; x < rect.right - 4; x += 4) {
+          if (document.elementFromPoint(x, y) === element) return { x, y };
+        }
+      }
+      return null;
+    });
+    expect(point).not.toBeNull();
+    await page.mouse.move(point!.x, point!.y);
     await expect(sectors.first()).toHaveAttribute("data-active", "true");
 
     const tooltip = container.locator("[data-slot='chart-tooltip']").first();
