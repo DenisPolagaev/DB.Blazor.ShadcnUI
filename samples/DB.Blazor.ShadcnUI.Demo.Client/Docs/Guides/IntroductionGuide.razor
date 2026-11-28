@@ -1,0 +1,165 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@* Port of content/docs/(root)/index.mdx: the Introduction page. *@
+
+<article class="docs-article">
+    <nav class="docs-crumbs" aria-label="Breadcrumb">
+        <a href="/docs">Docs</a>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="m9 18 6-6-6-6" />
+        </svg>
+        <span>Introduction</span>
+    </nav>
+
+    <h1 class="docs-title">Introduction</h1>
+    <p class="docs-description">
+        shadcn/ui is a set of beautifully-designed, accessible components and a code distribution
+        platform. Works with your favorite frameworks and AI models. Open Source. Open Code.
+    </p>
+
+    <div class="docs-lead">
+        <p><strong>This is not a component library. It is how you build your component library.</strong></p>
+        <p>
+            You know how most traditional component libraries work: you install a package from NPM,
+            import the components, and use them in your app.
+        </p>
+        <p>
+            This approach works well until you need to customize a component to fit your design system
+            or require one that isn’t included in the library.
+            <strong>
+                Often, you end up wrapping library components, writing workarounds to override styles,
+                or mixing components from different libraries with incompatible APIs.
+            </strong>
+        </p>
+        <p>This is what shadcn/ui aims to solve. It is built around the following principles:</p>
+        <ul>
+            <li><strong>Open Code:</strong> The top layer of your component code is open for modification.</li>
+            <li><strong>Composition:</strong> Every component uses a common, composable interface, making them predictable.</li>
+            <li><strong>Distribution:</strong> A flat-file schema and command-line tool make it easy to distribute components.</li>
+            <li><strong>Beautiful Defaults:</strong> Carefully chosen default styles, so you get great design out-of-the-box.</li>
+            <li><strong>AI-Ready:</strong> Open code for LLMs to read, understand, and improve.</li>
+        </ul>
+    </div>
+
+    <h2 class="docs-h2" id="open-code">Open Code</h2>
+    <p class="docs-section-text">
+        shadcn/ui hands you the actual component code. You have full control to customize and extend
+        the components to your needs. This means:
+    </p>
+    <ul class="docs-section-text">
+        <li><strong>Full Transparency:</strong> You see exactly how each component is built.</li>
+        <li>
+            <strong>Easy Customization:</strong> Modify any part of a component to fit your design and
+            functionality requirements.
+        </li>
+        <li>
+            <strong>AI Integration:</strong> Access to the code makes it straightforward for LLMs to
+            read, understand, and even improve your components.
+        </li>
+    </ul>
+    <p class="docs-section-text">
+        <em>
+            In a typical library, if you need to change a button’s behavior, you have to override styles
+            or wrap the component. With shadcn/ui, you simply edit the button code directly.
+        </em>
+    </p>
+
+    <div class="docs-preview-block" style="max-width: 68ch">
+        <Accordion Type="AccordionType.Single" Collapsible="true">
+            <AccordionItem Value="faq-1">
+                <AccordionTrigger>How do I pull upstream updates in an Open Code approach?</AccordionTrigger>
+                <AccordionContent>
+                    <p class="text-sm text-muted-foreground">
+                        shadcn/ui follows a headless component architecture. This means the core of your
+                        app can receive fixes by updating your dependencies, for instance,
+                        <code>@@base-ui/react</code> or <code>input-otp</code>.
+                    </p>
+                    <p class="mt-3 text-sm text-muted-foreground">
+                        The topmost layer, i.e., the one closest to your design system, is not coupled with
+                        the implementation of the library. It stays open for modification.
+                    </p>
+                </AccordionContent>
+            </AccordionItem>
+        </Accordion>
+    </div>
+
+    <h2 class="docs-h2" id="composition">Composition</h2>
+    <p class="docs-section-text">
+        Every component in shadcn/ui shares a common, composable interface.
+        <strong>
+            If a component does not exist, we bring it in, make it composable, and adjust its style to
+            match and work with the rest of the design system.
+        </strong>
+    </p>
+    <p class="docs-section-text">
+        <em>
+            A shared, composable interface means it’s predictable for both your team and LLMs. You are
+            not learning different APIs for every new component. Even for third-party ones.
+        </em>
+    </p>
+
+    <h2 class="docs-h2" id="distribution">Distribution</h2>
+    <p class="docs-section-text">
+        shadcn/ui is also a code distribution system. It defines a schema for components and a CLI to
+        distribute them.
+    </p>
+    <ul class="docs-section-text">
+        <li>
+            <strong>Schema:</strong> A flat-file structure that defines the components, their
+            dependencies, and properties.
+        </li>
+        <li>
+            <strong>CLI:</strong> A command-line tool to distribute and install components across
+            projects with cross-framework support.
+        </li>
+    </ul>
+    <p class="docs-section-text">
+        <em>
+            You can use the schema to distribute your components to other projects or have AI generate
+            completely new components based on existing schema.
+        </em>
+    </p>
+    <div class="docs-note" role="note">
+        <p class="docs-note-title">How this demo relates to the distribution model</p>
+        <p>
+            The Blazor port keeps the upstream schema and CLI for React projects. In
+            <code>DB.Blazor.ShadcnUI</code> the components ship as a Razor class library: you reference
+            <code>DB.Blazor.ShadcnUI</code> and use the components from
+            <code>DB.Blazor.ShadcnUI.Components</code>. The code in this repository is still open for
+            modification.
+        </p>
+    </div>
+
+    <h2 class="docs-h2" id="beautiful-defaults">Beautiful Defaults</h2>
+    <p class="docs-section-text">
+        shadcn/ui comes with a large collection of components that have carefully chosen default
+        styles. They are designed to look good on their own and to work well together as a consistent
+        system:
+    </p>
+    <ul class="docs-section-text">
+        <li>
+            <strong>Good Out-of-the-Box:</strong> Your UI has a clean and minimal look without extra
+            work.
+        </li>
+        <li>
+            <strong>Unified Design:</strong> Components naturally fit with one another. Each component
+            is built to match the others, keeping your UI consistent.
+        </li>
+        <li>
+            <strong>Easily Customizable:</strong> If you want to change something, it’s simple to
+            override and extend the defaults.
+        </li>
+    </ul>
+
+    <h2 class="docs-h2" id="ai-ready">AI-Ready</h2>
+    <p class="docs-section-text">
+        The design of shadcn/ui makes it easy for AI tools to work with your code. Its open code and
+        consistent API allow AI models to read, understand, and even generate new components.
+    </p>
+    <p class="docs-section-text">
+        <em>
+            An AI model can learn how your components work and suggest improvements or even create new
+            components that integrate with your existing design.
+        </em>
+    </p>
+</article>

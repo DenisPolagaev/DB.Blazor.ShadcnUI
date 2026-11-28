@@ -1,0 +1,286 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@* Port of content/docs/utils/shimmer.mdx: the shimmer utility. *@
+
+<article class="docs-article">
+    <nav class="docs-crumbs" aria-label="Breadcrumb">
+        <a href="/docs">Docs</a>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="m9 18 6-6-6-6" />
+        </svg>
+        <span>shimmer</span>
+    </nav>
+
+    <h1 class="docs-title">shimmer</h1>
+    <p class="docs-description">Utilities for adding a shimmer effect to text elements.</p>
+
+    <div class="docs-preview">
+        <div class="docs-preview-body">
+            <p class="shimmer text-sm font-medium text-muted-foreground">Generating response…</p>
+        </div>
+    </div>
+    <p class="docs-section-text">The shimmer on a text element.</p>
+
+    <h2 class="docs-h2" id="installation">Installation</h2>
+    <p class="docs-section-text">
+        If your project was set up with <code>npx shadcn@latest init</code>, you already have
+        <code>shimmer</code>. It ships with the <code>shadcn</code> package, which the CLI imports in
+        your global CSS file.
+    </p>
+    <p class="docs-section-text">Otherwise, install the <code>shadcn</code> package:</p>
+    <AiSnippet Language="bash" Code="@InstallCommand" />
+    <p class="docs-section-text">Then import the shared utilities in your global CSS file:</p>
+    <AiSnippet Language="css" Code="@ImportUtilities" />
+    <div class="docs-note" role="note">
+        <p class="docs-note-title">In this repository</p>
+        <p>
+            The Blazor port keeps the utilities in <code>styles/shadcn-utilities.css</code>, imported
+            by <code>styles/dp-shadcn.css</code>. The demo's compiled bundle emits only the classes its
+            own markup uses; add a class to your Razor markup and rebuild the stylesheet with
+            <code>npm run build:demo</code> to emit it.
+        </p>
+    </div>
+
+    <h2 class="docs-h2" id="usage">Usage</h2>
+    <div class="docs-table-wrap">
+        <table class="docs-table">
+            <thead>
+                <tr><th>Class</th><th>Styles</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>shimmer</code></td>
+                    <td>
+                        <code>background-clip: text;</code>
+                        <br />
+                        <code>animation: tw-shimmer var(--shimmer-duration, 2s) linear infinite;</code>
+                    </td>
+                </tr>
+                <tr>
+                    <td><code>shimmer-once</code></td>
+                    <td><code>animation-iteration-count: 1;</code></td>
+                </tr>
+                <tr>
+                    <td><code>shimmer-reverse</code></td>
+                    <td><code>animation-direction: reverse;</code></td>
+                </tr>
+                <tr>
+                    <td><code>shimmer-none</code></td>
+                    <td>
+                        <code>--shimmer-image: none;</code>
+                        <br />
+                        <code>--shimmer-text-fill: currentColor;</code>
+                    </td>
+                </tr>
+                <tr>
+                    <td><code>shimmer-color-&lt;color&gt;</code></td>
+                    <td><code>--shimmer-color: &lt;color&gt;;</code></td>
+                </tr>
+                <tr>
+                    <td><code>shimmer-color-[&lt;value&gt;]</code></td>
+                    <td><code>--shimmer-color: &lt;value&gt;;</code></td>
+                </tr>
+                <tr>
+                    <td><code>shimmer-color-&lt;color&gt;/&lt;pct&gt;</code></td>
+                    <td><code>--shimmer-color: color-mix(in oklch, &lt;color&gt; &lt;pct&gt;, transparent);</code></td>
+                </tr>
+                <tr>
+                    <td><code>shimmer-duration-&lt;number&gt;</code></td>
+                    <td><code>--shimmer-duration: calc(&lt;number&gt; * 1ms);</code></td>
+                </tr>
+                <tr>
+                    <td><code>shimmer-spread-&lt;number&gt;</code></td>
+                    <td><code>--shimmer-spread: calc(var(--spacing) * &lt;number&gt;);</code></td>
+                </tr>
+                <tr>
+                    <td><code>shimmer-spread-[&lt;value&gt;]</code></td>
+                    <td><code>--shimmer-spread: &lt;value&gt;;</code></td>
+                </tr>
+                <tr>
+                    <td><code>shimmer-angle-&lt;number&gt;</code></td>
+                    <td><code>--shimmer-angle: calc(&lt;number&gt; * 1deg);</code></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <p class="docs-section-text">Add <code>shimmer</code> to a text element.</p>
+    <AiSnippet Language="tsx" Code="@BasicUsage" />
+    <p class="docs-section-text">The shimmer is built on <code>currentColor</code>, so it adapts to the element:</p>
+    <ul class="docs-section-text">
+        <li>The highlight is derived from the text color, with no configuration needed.</li>
+        <li>It works on any color, from <code>text-muted-foreground</code> to brand colors.</li>
+        <li>In dark mode, the highlight automatically brightens to stay visible.</li>
+    </ul>
+    <p class="docs-section-text">
+        The effect is pure CSS. The text is painted with <code>background-clip: text</code>, and the
+        highlight sweeps across it in a seamless loop.
+    </p>
+
+    <h2 class="docs-h2" id="with-marker">With Marker</h2>
+    <p class="docs-section-text">
+        The shimmer composes with any component that renders text. A common pattern is a
+        <a href="/docs/components/marker">Marker</a> showing a live status while the assistant is
+        working:
+    </p>
+    <AiSnippet Language="tsx" Code="@MarkerUsage" />
+
+    <h2 class="docs-h2" id="color">Color</h2>
+    <p class="docs-section-text">
+        Use <code>shimmer-color-&lt;color&gt;</code> to set the highlight color explicitly. It accepts
+        theme colors with an optional opacity modifier, or any arbitrary color value.
+    </p>
+    <AiSnippet Language="tsx" Code="@ColorUsage" />
+
+    <h2 class="docs-h2" id="duration">Duration</h2>
+    <p class="docs-section-text">
+        Use <code>shimmer-duration-&lt;number&gt;</code> to set the duration of one sweep in
+        milliseconds. The default is <code>2000</code>, i.e. <code>2s</code>.
+    </p>
+    <AiSnippet Language="tsx" Code="@DurationUsage" />
+
+    <h2 class="docs-h2" id="spread">Spread</h2>
+    <p class="docs-section-text">
+        Use <code>shimmer-spread-&lt;number&gt;</code> to set the width of the highlight band using
+        the spacing scale. The default is <code>calc(3ch + 40px)</code>: a fixed base plus a
+        <code>3ch</code> term that scales with the font size.
+    </p>
+    <AiSnippet Language="tsx" Code="@SpreadUsage" />
+    <p class="docs-section-text">For one-off values, use an arbitrary length or percentage:</p>
+    <AiSnippet Language="tsx" Code="@ArbitrarySpread" />
+
+    <h2 class="docs-h2" id="angle">Angle</h2>
+    <p class="docs-section-text">
+        Use <code>shimmer-angle-&lt;number&gt;</code> to set the tilt of the highlight band in
+        degrees. The default is <code>20</code>.
+    </p>
+    <AiSnippet Language="tsx" Code="@AngleUsage" />
+
+    <h2 class="docs-h2" id="reverse">Reverse</h2>
+    <p class="docs-section-text">
+        Use <code>shimmer-reverse</code> to sweep the highlight in the opposite direction. In RTL
+        layouts the sweep already follows the reading direction. See <a href="#rtl">RTL</a>.
+    </p>
+    <AiSnippet Language="tsx" Code="@ReverseUsage" />
+
+    <h2 class="docs-h2" id="play-once">Play Once</h2>
+    <p class="docs-section-text">
+        Use <code>shimmer-once</code> to play a single sweep instead of looping, useful as a reveal
+        when streaming completes. Pair it with <code>shimmer-duration-&lt;number&gt;</code> to control
+        how long the sweep takes.
+    </p>
+    <AiSnippet Language="tsx" Code="@OnceUsage" />
+
+    <h2 class="docs-h2" id="disabling-the-shimmer">Disabling the Shimmer</h2>
+    <p class="docs-section-text">
+        Use <code>shimmer-none</code> to turn the effect off and render the text normally. It works in
+        any class order, so the typical use is responsive or stateful:
+    </p>
+    <AiSnippet Language="tsx" Code="@DisabledUsage" />
+
+    <h2 class="docs-h2" id="fallback">Fallback</h2>
+    <p class="docs-section-text">
+        The shimmer is built on modern color features,
+        <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_colors/Relative_colors">
+            relative color syntax
+        </a>
+        and <code>color-mix()</code>, which are available in all current browsers. In older browsers
+        without support, the highlight gradient is dropped and the text can render transparent. If you
+        target older browsers, apply <code>shimmer</code> conditionally with a
+        <code>supports-*</code> variant:
+    </p>
+    <AiSnippet Language="tsx" Code="@SupportsFallback" />
+
+    <h2 class="docs-h2" id="reduced-motion">Reduced Motion</h2>
+    <p class="docs-section-text">
+        When the user prefers reduced motion, the animation is disabled automatically and the text
+        renders normally. There is nothing to configure.
+    </p>
+
+    <h2 class="docs-h2" id="rtl">RTL</h2>
+    <p class="docs-section-text">
+        To enable RTL support in shadcn/ui, see the <a href="/docs/rtl">RTL configuration guide</a>.
+    </p>
+    <p class="docs-section-text">
+        The sweep follows the reading direction, left to right in LTR and right to left in RTL, with
+        no extra classes. Use <code>shimmer-reverse</code> to flip the direction manually.
+    </p>
+</article>
+
+@code {
+    private const string InstallCommand =
+        """
+        npm install shadcn
+        """;
+
+    private const string ImportUtilities =
+        """
+        @import "tailwindcss";
+        @import "shadcn/tailwind.css";
+        """;
+
+    private const string BasicUsage =
+        """
+        <p className="shimmer text-muted-foreground">Generating response&hellip;</p>
+        """;
+
+    private const string MarkerUsage =
+        """
+        <Marker role="status">
+          <MarkerIcon>
+            <Spinner />
+          </MarkerIcon>
+          <MarkerContent className="shimmer">Thinking&hellip;</MarkerContent>
+        </Marker>
+        """;
+
+    private const string ColorUsage =
+        """
+        <p className="shimmer shimmer-color-blue-500/60">Generating response&hellip;</p>
+        <p className="shimmer shimmer-color-[#378ADD]">Generating response&hellip;</p>
+        """;
+
+    private const string DurationUsage =
+        """
+        <p className="shimmer shimmer-duration-1000">Generating response&hellip;</p>
+        """;
+
+    private const string SpreadUsage =
+        """
+        <p className="shimmer shimmer-spread-24">Generating response&hellip;</p>
+        """;
+
+    private const string ArbitrarySpread =
+        """
+        <p className="shimmer shimmer-spread-[5rem]">Generating response&hellip;</p>
+        """;
+
+    private const string AngleUsage =
+        """
+        <p className="shimmer shimmer-angle-45">Generating response&hellip;</p>
+        """;
+
+    private const string ReverseUsage =
+        """
+        <p className="shimmer shimmer-reverse">Generating response&hellip;</p>
+        """;
+
+    private const string OnceUsage =
+        """
+        <p className="shimmer shimmer-duration-1100 shimmer-once">
+          Response generated.
+        </p>
+        """;
+
+    private const string DisabledUsage =
+        """
+        <p className="shimmer md:shimmer-none">Generating response&hellip;</p>
+        """;
+
+    private const string SupportsFallback =
+        """
+        <p className="supports-[color:oklch(from_white_l_c_h)]:shimmer">
+          Generating response&hellip;
+        </p>
+        """;
+}

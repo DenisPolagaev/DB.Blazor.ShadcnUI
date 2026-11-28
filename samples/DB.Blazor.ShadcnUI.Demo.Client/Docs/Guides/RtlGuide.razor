@@ -1,0 +1,228 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@* Port of content/docs/rtl/index.mdx: right-to-left support. *@
+
+<article class="docs-article">
+    <nav class="docs-crumbs" aria-label="Breadcrumb">
+        <a href="/docs">Docs</a>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="m9 18 6-6-6-6" />
+        </svg>
+        <span>RTL</span>
+    </nav>
+
+    <h1 class="docs-title">RTL</h1>
+    <p class="docs-description">Right-to-left support for shadcn/ui components.</p>
+
+    <p class="docs-lead">
+        shadcn/ui components have first-class support for right-to-left (RTL) layouts. Text alignment,
+        positioning, and directional styles automatically adapt for languages like Arabic, Hebrew, and
+        Persian.
+    </p>
+
+    <div class="docs-preview">
+        <div class="docs-preview-body">
+            <DirectionProvider Direction="ShadcnDirection.Rtl">
+                <Card Class="w-full max-w-sm">
+                    <CardHeader>
+                        <CardTitle>تسجيل الدخول إلى حسابك</CardTitle>
+                        <CardDescription>أدخل بريدك الإلكتروني أدناه لتسجيل الدخول إلى حسابك</CardDescription>
+                        <CardAction>
+                            <Button Variant="ButtonVariant.Link">إنشاء حساب</Button>
+                        </CardAction>
+                    </CardHeader>
+                    <CardContent>
+                        <div class="grid gap-2">
+                            <Label For="rtl-email">البريد الإلكتروني</Label>
+                            <Input Id="rtl-email" Type="email" Placeholder="m@example.com" />
+                        </div>
+                        <div class="mt-4 grid gap-2">
+                            <Button Type="button">تسجيل الدخول</Button>
+                            <Button Variant="ButtonVariant.Outline" Type="button">تسجيل الدخول باستخدام Google</Button>
+                        </div>
+                    </CardContent>
+                </Card>
+            </DirectionProvider>
+        </div>
+    </div>
+    <p class="docs-section-text">A card component in RTL mode.</p>
+
+    <p class="docs-section-text">
+        When you install components, the CLI automatically transforms physical positioning classes to
+        logical equivalents, so your components work seamlessly in both LTR and RTL contexts.
+    </p>
+    <div class="docs-note" role="note">
+        <p class="docs-note-title">In this port</p>
+        <p>
+            The components already use logical properties (<code>ms-*</code>, <code>me-*</code>,
+            <code>start-*</code>, <code>end-*</code>), so there is no transform step. Set the direction
+            with <code>DirectionProvider</code> or the <code>dir</code> attribute and the layout follows.
+        </p>
+    </div>
+
+    <h2 class="docs-h2" id="get-started">Get Started</h2>
+    <p class="docs-section-text">Select your framework to get started with RTL support.</p>
+    <p class="docs-section-text">
+        Upstream, this section links to a setup guide for Next.js, Vite and TanStack Start. In Blazor
+        the setup is the provider below: it mirrors the direction onto a wrapper's <code>dir</code>
+        attribute and exposes it to the components underneath.
+    </p>
+    <AiSnippet Language="razor" Code="@ProviderUsage" />
+    <p class="docs-section-text">
+        <code>DirectionProvider</code> cascades the direction to its children; nested providers
+        inherit it when the parameter is omitted. See
+        <a href="/docs/components/direction">Direction</a> for the full API.
+    </p>
+
+    <h2 class="docs-h2" id="how-it-works">How it works</h2>
+    <p class="docs-section-text">
+        When you add components with <code>rtl: true</code> set in your <code>components.json</code>,
+        the shadcn CLI automatically transforms classes and props to be RTL compatible:
+    </p>
+    <ul class="docs-section-text">
+        <li>
+            Physical positioning classes like <code>left-*</code> and <code>right-*</code> are converted
+            to logical equivalents like <code>start-*</code> and <code>end-*</code>.
+        </li>
+        <li>Directional props are updated to use logical values.</li>
+        <li>Text alignment and spacing classes are adjusted accordingly.</li>
+        <li>Supported icons are automatically flipped using <code>rtl:rotate-180</code>.</li>
+    </ul>
+
+    <h2 class="docs-h2" id="try-it-out">Try it out</h2>
+    <p class="docs-section-text">
+        The live preview above runs the Blazor <code>DirectionProvider</code>. Upstream, the same page
+        links to a Next.js project with RTL support in v0.
+    </p>
+
+    <h2 class="docs-h2" id="supported-styles">Supported Styles</h2>
+    <p class="docs-section-text">
+        Automatic RTL transformation via the CLI is only available for projects created using
+        <code>shadcn create</code> with the new styles (<code>base-nova</code>,
+        <code>radix-nova</code>, etc.).
+    </p>
+    <p class="docs-section-text">
+        For other styles, see the <a href="#migrating-existing-components">Migration Guide</a>.
+    </p>
+
+    <h2 class="docs-h2" id="font-recommendations">Font Recommendations</h2>
+    <p class="docs-section-text">
+        For the best RTL experience, we recommend using fonts that have proper support for your target
+        language. <a href="https://fonts.google.com/noto">Noto</a> is a great font family for this and
+        it pairs well with Inter and Geist.
+    </p>
+    <p class="docs-section-text">
+        See your framework’s RTL guide under <a href="#get-started">Get Started</a> for details on
+        installing and configuring RTL fonts.
+    </p>
+
+    <h2 class="docs-h2" id="animations">Animations</h2>
+    <p class="docs-section-text">
+        The CLI also handles animation classes, automatically transforming physical directional
+        animations to their logical equivalents. For example, <code>slide-in-from-right</code> becomes
+        <code>slide-in-from-end</code>.
+    </p>
+    <p class="docs-section-text">
+        This ensures animations like dropdowns, popovers, and tooltips animate in the correct
+        direction based on the document’s text direction.
+    </p>
+    <p class="docs-section-text"><strong>A note on tw-animate-css:</strong></p>
+    <p class="docs-section-text">
+        There is a
+        <a href="https://github.com/Wombosvideo/tw-animate-css/issues/67">known issue</a> with the
+        <code>tw-animate-css</code> library where the logical slide utilities are not working as
+        expected. For now, make sure you pass in the <code>dir</code> prop to portal elements.
+    </p>
+    <AiSnippet Language="tsx" Code="@PopoverRtl" />
+    <AiSnippet Language="tsx" Code="@TooltipRtl" />
+
+    <h2 class="docs-h2" id="migrating-existing-components">Migrating existing components</h2>
+    <p class="docs-section-text">
+        If you have existing components installed before enabling RTL, you can migrate them using the
+        CLI as follows:
+    </p>
+
+    <h3 class="docs-h3">Run the migrate command</h3>
+    <AiSnippet Language="bash" Code="@MigrateCommand" />
+    <p class="docs-section-text">
+        <code>[path]</code> accepts a path or glob pattern to migrate. If you don’t provide a path, it
+        will migrate all the files in the <code>ui</code> directory.
+    </p>
+
+    <h3 class="docs-h3">Manual Migration (Optional)</h3>
+    <p class="docs-section-text">
+        The following components are not automatically migrated by the CLI. Follow the RTL support
+        section for each component to manually migrate them.
+    </p>
+    <ul class="docs-section-text">
+        <li><a href="/docs/components/calendar">Calendar</a></li>
+        <li><a href="/docs/components/pagination">Pagination</a></li>
+        <li><a href="/docs/components/sidebar">Sidebar</a></li>
+    </ul>
+
+    <h3 class="docs-h3">Migrate Icons</h3>
+    <p class="docs-section-text">
+        Some icons like <code>ArrowRightIcon</code> or <code>ChevronLeftIcon</code> might need the
+        <code>rtl:rotate-180</code> class to be flipped correctly. Add the
+        <code>rtl:rotate-180</code> class to the icon component to flip it correctly.
+    </p>
+    <AiSnippet Language="tsx" Code="@IconRtl" />
+
+    <h3 class="docs-h3">Add direction component</h3>
+    <p class="docs-section-text">Add the direction component to your project.</p>
+    <AiSnippet Language="bash" Code="@AddDirection" />
+
+    <h3 class="docs-h3">Add DirectionProvider</h3>
+    <p class="docs-section-text">
+        Follow your framework’s documentation for details on how to add the
+        <code>DirectionProvider</code> component to your project.
+    </p>
+    <p class="docs-section-text">
+        See the <a href="#get-started">Get Started</a> section for details on how to add the
+        <code>DirectionProvider</code> component to your project.
+    </p>
+</article>
+
+@code {
+    private const string ProviderUsage =
+        """
+        <DirectionProvider Direction="ShadcnDirection.Rtl">
+            @* Your app content *@
+        </DirectionProvider>
+        """;
+
+    private const string PopoverRtl =
+        """
+        <Popover>
+          <PopoverTrigger>Open</PopoverTrigger>
+          <PopoverContent dir="rtl">
+            <div>Content</div>
+          </PopoverContent>
+        </Popover>
+        """;
+
+    private const string TooltipRtl =
+        """
+        <Tooltip>
+          <TooltipTrigger>Open</TooltipTrigger>
+          <TooltipContent dir="rtl">
+            <div>Content</div>
+          </TooltipContent>
+        </Tooltip>
+        """;
+
+    private const string MigrateCommand =
+        """
+        npx shadcn@latest migrate rtl [path]
+        """;
+
+    private const string IconRtl =
+        """
+        <ArrowRightIcon className="rtl:rotate-180" />
+        """;
+
+    private const string AddDirection =
+        """
+        npx shadcn@latest add direction
+        """;
+}

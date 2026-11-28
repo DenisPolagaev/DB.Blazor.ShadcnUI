@@ -343,6 +343,21 @@ body {
   text-underline-offset: 3px;
 }
 
+/* Guide prose lists: the Introduction, Theming, Typeset and RTL pages use bullets inside the
+   prose blocks, which carry the same rhythm as their paragraphs. */
+.docs-lead ul,
+.docs-lead ol,
+.docs-section-text ul,
+.docs-section-text ol {
+  margin: 0 0 12px;
+  padding-inline-start: 20px;
+}
+
+.docs-lead li,
+.docs-section-text li {
+  margin: 6px 0;
+}
+
 .docs-lead code,
 .docs-section-text code,
 .docs-table code {

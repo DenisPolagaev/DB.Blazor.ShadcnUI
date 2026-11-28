@@ -114,6 +114,22 @@ public static class DocCatalog
     ];
 
     /// <summary>
+    /// The top-level guides from `content/docs`: the introduction, theming, typeset, dark mode, RTL
+    /// and the CSS utilities. They are pages rather than registry families, so the sidebar lists them
+    /// in their own groups and the dispatcher routes them by slug.
+    /// </summary>
+    public static readonly IReadOnlyList<DocEntry> Guides =
+    [
+        new("introduction", "Introduction", "shadcn/ui is a set of beautifully-designed, accessible components and a code distribution platform. Works with your favorite frameworks and AI models. Open Source. Open Code."),
+        new("theming", "Theming", "Using CSS variables and theme tokens."),
+        new("typeset", "Typeset", "A styling system for HTML and rendered markdown, from blog posts to streaming chat. One CSS file you own."),
+        new("dark-mode", "Dark Mode", "Adding dark mode to your site."),
+        new("rtl", "RTL", "Right-to-left support for shadcn/ui components."),
+        new("utils/scroll-fade", "scroll-fade", "Utilities for adding a fade effect to the edges of a scroll container."),
+        new("utils/shimmer", "shimmer", "Utilities for adding a shimmer effect to text elements."),
+    ];
+
+    /// <summary>
     /// The registry blocks from `registry/bases/radix/blocks` that the site lists (its category
     /// metadata hides the `preview-*` theme galleries and puts dashboard/authentication behind the
     /// featured slots).
@@ -162,6 +178,22 @@ public static class DocCatalog
 
     public static DocEntry? FindAiElement(string? slug) =>
         AiElements.FirstOrDefault(entry => string.Equals(entry.Slug, slug, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>
+    /// A guide by slug. The utils routes pass the bare utility name (<c>scroll-fade</c>), so the
+    /// lookup falls back to the <c>utils/</c> prefix used by the catalogue.
+    /// </summary>
+    public static DocEntry? FindGuide(string? slug)
+    {
+        if (string.IsNullOrWhiteSpace(slug))
+        {
+            return Guides[0];
+        }
+
+        var match = Guides.FirstOrDefault(entry => string.Equals(entry.Slug, slug, StringComparison.OrdinalIgnoreCase));
+        return match ?? Guides.FirstOrDefault(entry =>
+            string.Equals(entry.Slug, $"utils/{slug}", StringComparison.OrdinalIgnoreCase));
+    }
 
     public static BlockEntry? FindBlock(string? slug) =>
         Blocks.FirstOrDefault(entry => string.Equals(entry.Slug, slug, StringComparison.OrdinalIgnoreCase));
