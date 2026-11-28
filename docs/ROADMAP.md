@@ -17,8 +17,9 @@
 3. страница в демо-доке (`Docs/*Docs.razor` + запись в `DocCatalog`);
 4. `scripts/check-parity.ps1 -ReferenceDir <tsx>` — ни одного пропущенного `cn-*`;
 5. `dotnet build DB.Blazor.ShadcnUI.slnx` (net10 + net11) и `dotnet test`;
-6. `npm run build` + `npm run build:demo` — Tailwind сканирует `.razor`/`.cs`, поэтому новые
-   утилиты из портированных классов попадают в закоммиченные CSS-бандлы;
+6. `npm run build` + `npm run build:demo` + `npm run build:highlight` — Tailwind сканирует
+   `.razor`/`.cs`, поэтому новые утилиты из портированных классов попадают в закоммиченные
+   CSS-бандлы, а shiki собирается в `dp-shiki-highlighter.js` для подсветки блоков кода в доке;
 7. коммит в `main` + обновление сабмодуля в `DP.Geoportal`.
 
 ## Стили

@@ -1,16 +1,26 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { firstPreviewBody, openDocs, watchErrors } from "./helpers";
 
-function exampleBody(page: import("@playwright/test").Page, title: string) {
+function exampleBody(page: Page, title: string) {
   return page
     .locator("h3.docs-example-title", { hasText: title })
     .first()
     .locator("xpath=following-sibling::div[contains(@class,'docs-preview')][1]");
 }
 
+/** The demo serves a real shiki bridge; some tests need the no-highlighter contract. */
+async function blockHighlighter(page: Page): Promise<void> {
+  // Fulfil with an empty module instead of aborting: no provider is registered and the page
+  // does not log a failed request (which `watchErrors` would report).
+  await page.route("**/dp-shiki-highlighter.js", (route) =>
+    route.fulfill({ status: 200, contentType: "text/javascript", body: "" }),
+  );
+}
+
 test.describe("code block", () => {
   test("renders plain text when no highlighter is connected", async ({ page }) => {
     const errors = watchErrors(page);
+    await blockHighlighter(page);
     await openDocs(page, "code-block", "code-block");
 
     await expect(firstPreviewBody(page).locator("pre[data-slot='code-block-content']")).toBeVisible();
@@ -23,6 +33,7 @@ test.describe("code block", () => {
   });
 
   test("uses the connected highlighter bridge and keeps line numbers", async ({ page }) => {
+    await blockHighlighter(page);
     await page.addInitScript(() => {
       (window as unknown as { DPShadcnCodeBlockHighlighter: unknown }).DPShadcnCodeBlockHighlighter =
         async (code: string) => ({
@@ -38,6 +49,7 @@ test.describe("code block", () => {
   });
 
   test("picks up a highlighter connected after the first render", async ({ page }) => {
+    await blockHighlighter(page);
     await openDocs(page, "code-block", "code-block");
     const pre = exampleBody(page, "Line Numbers").locator("pre");
     await expect(pre).not.toHaveAttribute("data-highlighted", "true");
@@ -51,6 +63,60 @@ test.describe("code block", () => {
     });
 
     await expect(pre).toHaveAttribute("data-highlighted", "true");
+  });
+
+  test("the demo ships a working shiki bridge for the Code and Usage panels", async ({ page }) => {
+    const errors = watchErrors(page);
+    await openDocs(page, "button", "button");
+
+    // Usage is a real CodeBlock with a language header and a copy action.
+    const usage = page.locator(".docs-article [data-slot='code-block'].docs-code-usage").first();
+    await expect(usage.locator("[data-slot='code-block-title']")).toHaveText("razor");
+    await expect(usage.locator("[data-slot='code-block-copy-button']")).toBeVisible();
+    const usagePre = usage.locator("pre[data-slot='code-block-content']");
+    await expect(usagePre).toHaveAttribute("data-highlighted", "true", { timeout: 20_000 });
+    await expect(usagePre.locator(".cn-code-block-token")).not.toHaveCount(0);
+    // Shiki paints token colours through the CSS variables the docs stylesheet consumes.
+    await expect(usagePre.locator(".cn-code-block-token").first()).toHaveAttribute("style", /--shiki-light:/);
+
+    // The Code tab of the preview card is the same block, capped like upstream.
+    await page.locator(".docs-tab", { hasText: "Code" }).first().click();
+    const code = page.locator(".docs-preview [data-slot='code-block'].docs-code-card").first();
+    await expect(code).toBeVisible();
+    await expect(code.locator("pre")).toHaveAttribute("data-highlighted", "true", { timeout: 20_000 });
+    await expect(code.locator(".cn-code-block-token")).not.toHaveCount(0);
+
+    // The AI component pages use the same shell, so their code is highlighted too.
+    await openDocs(page, "attachment", "attachment");
+    const aiUsage = page.locator(".docs-article [data-slot='code-block'].docs-code-usage").first();
+    await expect(aiUsage.locator("pre")).toHaveAttribute("data-highlighted", "true", { timeout: 20_000 });
+
+    expect(errors).toEqual([]);
+  });
+
+  test("the docs page documents the optional highlighter", async ({ page }) => {
+    await openDocs(page, "code-block", "code-block");
+    const note = page.locator(".docs-note");
+    await expect(note).toBeVisible();
+    await expect(note).toContainText("Highlighting is opt-in");
+    await expect(note).toContainText("window.DPShadcnCodeBlockHighlighter");
+    await expect(note).toContainText("dp-shiki-highlighter.js");
+  });
+
+  test("every AI component page highlights its Code and Usage panels", async ({ page }) => {
+    const slugs = ["attachment", "bubble", "marker", "message", "message-scroller", "questionnaire", "trace"];
+    for (const slug of slugs) {
+      await openDocs(page, slug, slug);
+
+      const usage = page.locator(".docs-article [data-slot='code-block'].docs-code-usage").first();
+      await expect(usage.locator("[data-slot='code-block-title']"), slug).toHaveText("razor");
+      await expect(usage.locator("pre"), slug).toHaveAttribute("data-highlighted", "true", { timeout: 20_000 });
+      await expect(usage.locator(".cn-code-block-token"), slug).not.toHaveCount(0);
+
+      await page.locator(".docs-tab", { hasText: "Code" }).first().click();
+      const code = page.locator(".docs-preview [data-slot='code-block'].docs-code-card").first();
+      await expect(code.locator("pre"), slug).toHaveAttribute("data-highlighted", "true", { timeout: 20_000 });
+    }
   });
 
   test("header, copy button and copied state", async ({ page }) => {

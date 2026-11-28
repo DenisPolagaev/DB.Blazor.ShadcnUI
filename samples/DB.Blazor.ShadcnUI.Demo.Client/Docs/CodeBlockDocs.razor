@@ -82,6 +82,21 @@
             </CodeBlock>
         </div></div>
 
+        <div class="docs-note" role="note">
+            <p class="docs-note-title">Highlighting is opt-in</p>
+            <p>
+                <code>CodeBlockContent</code> always renders the code as plain text. Syntax colours appear only when a
+                highlighter is connected: register <code>window.DPShadcnCodeBlockHighlighter(code, language)</code>,
+                or load the shiki bridge that ships with this library. The bridge imports <code>shiki</code>, so a host
+                either bundles it (this demo runs <code>npm run build:highlight</code> into
+                <code>wwwroot/dp-shiki-highlighter.js</code>) or maps the bare specifier with an import map. Without a
+                connected highlighter the block stays readable plain text — nothing breaks.
+            </p>
+            <CodeBlock Size="CodeBlockSize.Sm">
+                <CodeBlockContent Code="@HighlightSetup" Language="html" />
+            </CodeBlock>
+        </div>
+
         <h3 class="docs-example-title">Syntax Highlighting</h3>
         <div class="docs-preview"><div class="docs-preview-body">
             <CodeBlock>
@@ -448,6 +463,18 @@
 
     private const string Code = "code-block";
     private const string Usage = "<CodeBlock>\n  <CodeBlockContent Code=\"pnpm dev\" Language=\"bash\" />\n</CodeBlock>";
+
+    private const string HighlightSetup = """
+@* 1. The library ships the bridge source; bundle it (it imports shiki) and serve the file. *@
+<script type="module" src="_content/DB.Blazor.ShadcnUI/dp-shiki-highlighter.js"></script>
+
+@* 2. Or register any async highlighter yourself: lines of (already escaped) HTML. *@
+<script>
+  window.DPShadcnCodeBlockHighlighter = async (code, language) => ({
+    lines: code.split("\n"),
+  });
+</script>
+""";
 
     private const string Build = """
 $ pnpm build

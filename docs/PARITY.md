@@ -240,7 +240,9 @@ What remains is a deliberate scope boundary rather than a missing behaviour:
 * `CodeBlock` highlighting is an optional bridge. `CodeBlockContent Language="ts"` asks
   `window.DPShadcnCodeBlockHighlighter` (or the optional `wwwroot/dp-shiki-highlighter.js`, which
   imports the same **shiki** the React docs use); without a connected highlighter the block renders
-  the original plain text, exactly like a server-rendered `<pre>`.
+  the original plain text, exactly like a server-rendered `<pre>`. The demo bundles that bridge with
+  `npm run build:highlight` and loads it in `App.razor`, so every docs Code/Usage panel — including
+  the AI component pages — is tokenised; the Code Block page and the README document the setup.
 * `Carousel` is still scroll-snap driven rather than embla's pointer physics. The options and the
   autoplay plugin behave like upstream, and `Loop` clones a full slide set on both sides with a seam
   recentre, but a drag beyond a snap point feels like native scrolling, not embla's rubber band.

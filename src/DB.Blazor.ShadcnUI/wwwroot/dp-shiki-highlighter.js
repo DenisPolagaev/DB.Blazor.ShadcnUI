@@ -16,9 +16,16 @@
 let highlighterPromise;
 
 async function getHighlighter() {
-  highlighterPromise ??= import("shiki").then(async (shiki) => {
+  highlighterPromise ??= (async () => {
+    const [{ createHighlighterCore }, { createJavaScriptRegexEngine }, light, dark] = await Promise.all([
+      import("shiki/core"),
+      import("shiki/engine/javascript"),
+      import("shiki/themes/github-light.mjs"),
+      import("shiki/themes/github-dark.mjs"),
+    ]);
     const languages = {
       bash: () => import("shiki/langs/shellscript.mjs"),
+      csharp: () => import("shiki/langs/csharp.mjs"),
       css: () => import("shiki/langs/css.mjs"),
       diff: () => import("shiki/langs/diff.mjs"),
       html: () => import("shiki/langs/html.mjs"),
@@ -32,14 +39,14 @@ async function getHighlighter() {
       typescript: () => import("shiki/langs/typescript.mjs"),
       yaml: () => import("shiki/langs/yaml.mjs"),
     };
-    const aliases = { js: "javascript", md: "markdown", py: "python", sh: "bash", shell: "bash", shellscript: "bash", ts: "typescript", yml: "yaml", zsh: "bash" };
-    const core = await shiki.createHighlighter({
-      themes: ["github-light", "github-dark"],
+    const aliases = { cs: "csharp", js: "javascript", md: "markdown", py: "python", sh: "bash", shell: "bash", shellscript: "bash", ts: "typescript", yml: "yaml", zsh: "bash", razor: "html" };
+    const core = await createHighlighterCore({
+      themes: [light.default ?? light, dark.default ?? dark],
       langs: [],
-      engine: (await import("shiki/engine/javascript")).createJavaScriptRegexEngine({ forgiving: true }),
+      engine: createJavaScriptRegexEngine({ forgiving: true }),
     });
     return { core, languages, aliases };
-  });
+  })();
   return highlighterPromise;
 }
 
@@ -72,12 +79,27 @@ export async function highlight(code, language) {
       .replaceAll("<", "&lt;")
       .replaceAll(">", "&gt;");
 
+  // shiki 3 returns `htmlStyle` as a CSS-custom-property map for multiple themes and as a plain
+  // string for a single theme; both become the inline style the token class colours.
+  const styleOf = (token) => {
+    const htmlStyle = token.htmlStyle;
+    if (typeof htmlStyle === "string") {
+      return htmlStyle.replace(/(^|;)\s*color:/g, "$1--shiki-light:");
+    }
+    if (htmlStyle && typeof htmlStyle === "object") {
+      return Object.entries(htmlStyle)
+        .map(([name, value]) => `${name}:${value}`)
+        .join(";");
+    }
+    return "";
+  };
+
   return {
     lines: tokens.map((line) =>
       line
         .map((token) => {
-          const style = (token.htmlStyle || "").replace(/(^|;)\s*color:/g, "$1--shiki-light:");
-          return `<span class="cn-code-block-token" style="${style}">${escape(token.content)}</span>`;
+          const style = styleOf(token);
+          return `<span class="cn-code-block-token"${style ? ` style="${style}"` : ""}>${escape(token.content)}</span>`;
         })
         .join(""),
     ),

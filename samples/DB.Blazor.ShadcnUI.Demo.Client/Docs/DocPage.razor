@@ -27,7 +27,15 @@
     <div class="docs-preview">
         @if (_showCode)
         {
-            <pre class="docs-code docs-code-card"><code>@Code</code></pre>
+            <CodeBlock Class="docs-code-card">
+                <CodeBlockHeader>
+                    <CodeBlockTitle>@LanguageLabel</CodeBlockTitle>
+                    <CodeBlockActions>
+                        <CodeBlockCopyButton Value="@Code" />
+                    </CodeBlockActions>
+                </CodeBlockHeader>
+                <CodeBlockContent Code="@Code" Language="@HighlightLanguage" />
+            </CodeBlock>
         }
         else
         {
@@ -38,7 +46,15 @@
     </div>
 
     <h2 class="docs-h2" id="usage">Usage</h2>
-    <pre class="docs-code"><code>@Usage</code></pre>
+    <CodeBlock Class="docs-code-usage">
+        <CodeBlockHeader>
+            <CodeBlockTitle>@LanguageLabel</CodeBlockTitle>
+            <CodeBlockActions>
+                <CodeBlockCopyButton Value="@Usage" />
+            </CodeBlockActions>
+        </CodeBlockHeader>
+        <CodeBlockContent Code="@Usage" Language="@HighlightLanguage" />
+    </CodeBlock>
 
     @if (Examples is not null)
     {
@@ -67,6 +83,22 @@
 
     /// <summary>Additional named examples ("Size", "With icon", …).</summary>
     [Parameter] public RenderFragment? Examples { get; set; }
+
+    /// <summary>
+    /// Language shown in the code block header and passed to the optional highlighter. The demo
+    /// snippets are Razor, which shiki highlights through its HTML grammar.
+    /// </summary>
+    [Parameter] public string CodeLanguage { get; set; } = "razor";
+
+    private string LanguageLabel => CodeLanguage;
+
+    private string HighlightLanguage => CodeLanguage.ToLowerInvariant() switch
+    {
+        "ts" => "typescript",
+        "js" => "javascript",
+        "cs" => "csharp",
+        var value => value,
+    };
 
     private static string TabClass(bool active) => active ? "docs-tab is-active" : "docs-tab";
 }

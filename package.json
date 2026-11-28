@@ -5,6 +5,7 @@
   "scripts": {
     "build": "tailwindcss -i ./styles/dp-shadcn.css -o ./src/DB.Blazor.ShadcnUI/wwwroot/dp-shadcn.css --minify",
     "build:demo": "tailwindcss -i ./samples/DB.Blazor.ShadcnUI.Demo/styles/docs.css -o ./samples/DB.Blazor.ShadcnUI.Demo/wwwroot/docs.css --minify",
+    "build:highlight": "esbuild ./scripts/shiki-highlighter-entry.js --bundle --format=esm --minify --outfile=./samples/DB.Blazor.ShadcnUI.Demo/wwwroot/dp-shiki-highlighter.js",
     "watch": "tailwindcss -i ./styles/dp-shadcn.css -o ./src/DB.Blazor.ShadcnUI/wwwroot/dp-shadcn.css --watch",
     "watch:demo": "tailwindcss -i ./samples/DB.Blazor.ShadcnUI.Demo/styles/docs.css -o ./samples/DB.Blazor.ShadcnUI.Demo/wwwroot/docs.css --watch",
     "test:e2e": "playwright test",
@@ -13,6 +14,8 @@
   "devDependencies": {
     "@playwright/test": "^1.65.1",
     "@tailwindcss/cli": "4.3.5",
+    "esbuild": "^0.25.12",
+    "shiki": "^3.23.0",
     "tailwindcss": "4.3.5"
   }
 }

@@ -45,6 +45,12 @@ test.describe("overlays", () => {
     await firstPreviewBody(page).locator("[data-slot='dialog-trigger']").click();
     await expect(page.locator("[data-slot='dialog-content']")).toBeVisible();
 
+    // The Escape listener is attached by `dp-shadcn.js` after the panel renders; the focus trap
+    // moving focus inside the content is the signal that the binding is live.
+    await expect
+      .poll(() => page.evaluate(() => !!document.activeElement?.closest("[data-slot='dialog-content']")))
+      .toBe(true);
+
     await page.keyboard.press("Escape");
     await expect(page.locator("[data-slot='dialog-content']")).toHaveCount(0);
   });
