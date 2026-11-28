@@ -259,6 +259,12 @@ What remains is a deliberate scope boundary rather than a missing behaviour:
   registry is the C# equivalent of the primitive's context rather than a public API.
 * `MessageScroller` mirrors the primitive's documented contract (default position, autoscroll/release,
   spacer, prepend, queued jump, visibility store); the private store internals are not reproduced.
+* The AI Elements section ports the 21 upstream patterns (`content/docs/ai-elements/radix/*.mdx`) as
+  documentation built from the same components: prose, Usage, section previews and highlighted code
+  snippets. The upstream demo scripts simulate streaming through `useChat`; the port renders the
+  completed visible state and keeps the user-driven interactions (expand/collapse, tabs, menus, tool
+  approval, hover cards). The React-only "Installation" (`npx shadcn add`) and "Migrating from AI SDK
+  Elements" sections are omitted, like the component pages.
 * The third-party wrappers themselves (`react-day-picker`, `embla-carousel`, `react-resizable-panels`,
   `recharts`, `@tanstack/react-table`, `@shadcn/react/*`) are intentionally not shipped.
 

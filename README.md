@@ -154,8 +154,11 @@ semantic, and clicks/keyboard activation of the inner control bubble to the wrap
 
 `samples/DB.Blazor.ShadcnUI.Demo` is a copy of the ui.shadcn.com documentation site: the same header,
 sidebar, "Preview / Code" cards, component pages, examples and copy, built from the ported
-components. `/` is the ui.shadcn.com landing page — the hero and the five-column card collage
-(dashboard cards, charts, forms, menus) rebuilt from the ported components, with no docs sidebar.
+components. The sidebar keeps upstream's two documentation groups: **Components** (the registry
+families) and **AI Elements** (the 21 agentic-interface patterns from
+`content/docs/ai-elements`), plus the AI Elements index. `/` is the ui.shadcn.com landing page - the
+hero and the five-column card collage (dashboard cards, charts, forms, menus) rebuilt from the
+ported components, with no docs sidebar.
 `samples/DB.Blazor.ShadcnUI.Demo/wwwroot/docs.css` is a demo-only Tailwind bundle
 (`styles/docs.css` = the library source + the demo pages), because the docs examples use utilities
 (`w-56`, `max-w-sm`, `text-right`, …) that the library itself never emits.
