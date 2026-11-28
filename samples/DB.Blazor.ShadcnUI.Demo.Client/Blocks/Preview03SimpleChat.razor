@@ -1,0 +1,170 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+
+@* Port of `preview-03/cards/simple-chat.tsx`. The card opens on the completed scripted
+   conversation; the plus button starts it over from the first prompt. *@
+
+<Preview03Example Title="Simple Chat">
+    <Card Class="max-h-140 min-h-0 flex-1">
+        <CardHeader>
+            <CardTitle>What can I help you with today?</CardTitle>
+            <CardDescription>A simple chat example.</CardDescription>
+            <CardAction>
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Icon" OnClick="Reset">
+                    <LucideIcon Name="Plus" />
+                </Button>
+            </CardAction>
+        </CardHeader>
+        <CardContent Class="flex-1 overflow-hidden p-0">
+            <MessageScrollerProvider>
+                <MessageScroller>
+                    <MessageScrollerViewport>
+                        <MessageScrollerContent Class="p-(--card-spacing)">
+                            @foreach (var entry in _entries)
+                            {
+                                <MessageScrollerItem MessageId="@entry.Id"
+                                                     ScrollAnchor="@(entry.Role == EntryRole.User)">
+                                    <Message Align="@(entry.Role == EntryRole.User ? MessageAlign.End : MessageAlign.Start)"
+                                             data-role="@(entry.Role == EntryRole.User ? "user" : "assistant")">
+                                        <MessageContent>
+                                            @if (entry.Role == EntryRole.User)
+                                            {
+                                                <Bubble>
+                                                    <BubbleContent>@entry.Text</BubbleContent>
+                                                </Bubble>
+                                            }
+                                            else
+                                            {
+                                                <Bubble Variant="BubbleVariant.Ghost">
+                                                    <BubbleContent>
+                                                        @switch (entry.Script)
+                                                        {
+                                                            case 1:
+                                                                <p>
+                                                                    One box in the void / Twenty wrappers, still offset /
+                                                                    <code class="rounded bg-muted px-1 py-0.5 font-mono text-[0.85em]">margin: 0 auto</code>
+                                                                </p>
+                                                                break;
+                                                            case 2:
+                                                                <p>
+                                                                    You're in a preview block. I'm four hardcoded replies and a
+                                                                    transport. Real enough for the demo — philosophically, we're
+                                                                    both props.
+                                                                </p>
+                                                                break;
+                                                            case 3:
+                                                                <p>
+                                                                    Add text that says “Almost there…” and never update it. Users
+                                                                    assume progress. Ethically dubious. Statistically effective.
+                                                                </p>
+                                                                break;
+                                                            case 4:
+                                                                <p>😮 WOW! I had no idea you would ask that!</p>
+                                                                break;
+                                                            default:
+                                                                <p>@entry.Text</p>
+                                                                break;
+                                                        }
+                                                    </BubbleContent>
+                                                </Bubble>
+                                            }
+                                        </MessageContent>
+                                    </Message>
+                                </MessageScrollerItem>
+                            }
+                        </MessageScrollerContent>
+                    </MessageScrollerViewport>
+                    <MessageScrollerButton />
+                </MessageScroller>
+            </MessageScrollerProvider>
+        </CardContent>
+        <CardFooter>
+            <Preview03PromptInput Value="@_draft" ValueChanged="HandleDraftChangedAsync"
+                                  OnSubmit="SubmitAsync" />
+        </CardFooter>
+    </Card>
+</Preview03Example>
+
+@code {
+    private readonly List<Entry> _entries = [];
+
+    private string? _draft = string.Empty;
+    private int _scriptIndex;
+
+    private enum EntryRole
+    {
+        User,
+        Assistant,
+    }
+
+    /// <summary>One transcript row.</summary>
+    private sealed record Entry(string Id, EntryRole Role, string Text, int Script);
+
+    private static readonly (string Text, int Reply)[] Script =
+    [
+        ("Write me a haiku about centering a div and how it's done.", 1),
+        (
+            """
+            Is this conversation actually happening? I've been sitting here wondering if you're **really** reading this.
+
+            Every reply feels a little too convenient — like someone already wrote `chat.next(messages)` and I'm just clicking send on my own lines.
+            """,
+            2
+        ),
+        ("Okay, how do I make my loading spinner feel faster? Tell me in detail about the technique.", 3),
+        ("Can you at least pretend to be surprised?", 4),
+    ];
+
+    protected override void OnInitialized()
+    {
+        // `chat.get(...)`: the preview opens on the completed transcript of the script.
+        for (var index = 0; index < Script.Length; index++)
+        {
+            AppendTurn(index);
+        }
+
+        _scriptIndex = Script.Length;
+    }
+
+    private void Reset()
+    {
+        _entries.Clear();
+        _scriptIndex = 0;
+        _draft = Script[0].Text;
+    }
+
+    private async Task SubmitAsync(string input)
+    {
+        if (string.IsNullOrWhiteSpace(input))
+        {
+            return;
+        }
+
+        if (_scriptIndex < Script.Length && string.Equals(Script[_scriptIndex].Text, input, StringComparison.Ordinal))
+        {
+            AppendTurn(_scriptIndex);
+            _scriptIndex++;
+            _draft = _scriptIndex < Script.Length ? Script[_scriptIndex].Text : string.Empty;
+        }
+        else
+        {
+            // Past the script the upstream transport has no reply: the turn still lands.
+            _entries.Add(new Entry($"user-{Guid.NewGuid():N}", EntryRole.User, input, 0));
+            _draft = string.Empty;
+        }
+
+        await Task.CompletedTask;
+    }
+
+    private Task HandleDraftChangedAsync(string? value)
+    {
+        _draft = value;
+        return Task.CompletedTask;
+    }
+
+    private void AppendTurn(int index)
+    {
+        var (text, reply) = Script[index];
+        _entries.Add(new Entry($"user-{index}", EntryRole.User, text, 0));
+        _entries.Add(new Entry($"assistant-{index}", EntryRole.Assistant, string.Empty, reply));
+    }
+}
