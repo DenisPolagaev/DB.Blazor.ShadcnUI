@@ -1,13 +1,249 @@
 ﻿@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
 
-<AiElementPage Title="Confirmation" Description="Asks for approval before a tool runs." Code="@Code">
+@* Port of content/docs/ai-elements/radix/confirmation.mdx and examples/radix/confirmation-demo.tsx.
+   The upstream demo streams the reasoning and the tool call; the Blazor port starts on the
+   answered (approved) state and keeps Reset, Send message, Approve and Deny working. *@
+
+<AiElementPage Title="Confirmation" Description="Asks for approval before a tool runs."
+               Code="@Code" Usage="@Usage">
     <Preview>
         <div class="docs-preview-block">
-            <p class="docs-section-text">Porting in progress.</p>
+            <div class="flex min-h-72 w-full max-w-sm flex-col gap-4 py-6 text-sm">
+                <Message Align="MessageAlign.End">
+                    <MessageContent>
+                        <Bubble Align="BubbleAlign.End" Variant="BubbleVariant.Muted">
+                            <BubbleContent>Clean up the build folder.</BubbleContent>
+                        </Bubble>
+                    </MessageContent>
+                </Message>
+
+                @if (_phase != ApprovalPhase.Initial)
+                {
+                    <Message>
+                        <MessageContent Class="gap-4">
+                            <Trace>
+                                <TraceCollapsible>
+                                    <TraceCollapsibleTrigger>
+                                        <TraceLine>
+                                            <TraceIcon><LucideIcon Name="Check" /></TraceIcon>
+                                            <TraceTitle>Thought</TraceTitle>
+                                        </TraceLine>
+                                    </TraceCollapsibleTrigger>
+                                    <TraceCollapsibleContent Class="whitespace-pre-wrap">
+                                        The build output lives in dist. Deleting it cannot be undone, so I
+                                        should ask before I run the command.
+                                    </TraceCollapsibleContent>
+                                </TraceCollapsible>
+                            </Trace>
+
+                            @if (_phase == ApprovalPhase.Pending)
+                            {
+                                @* A pending approval is a prompt, not activity, so it sits outside Trace. *@
+                                <Item Variant="ItemVariant.Outline" Size="ItemSize.Sm">
+                                    <ItemMedia Variant="ItemMediaVariant.Icon">
+                                        <LucideIcon Name="Terminal" />
+                                    </ItemMedia>
+                                    <ItemContent>
+                                        <ItemTitle>Run rm -rf dist?</ItemTitle>
+                                        <ItemDescription>The command runs in this project.</ItemDescription>
+                                    </ItemContent>
+                                    <ItemActions>
+                                        <Button Size="ButtonSize.Sm" Variant="ButtonVariant.Outline"
+                                                OnClick="Deny">
+                                            Deny
+                                        </Button>
+                                        <Button Size="ButtonSize.Sm" OnClick="Approve">
+                                            Approve
+                                        </Button>
+                                    </ItemActions>
+                                </Item>
+                            }
+                            else
+                            {
+                                <Trace>
+                                    <TraceLine>
+                                        <TraceIcon><LucideIcon Name="Terminal" /></TraceIcon>
+                                        <TraceTitle>@(_phase == ApprovalPhase.Denied ? "Denied" : "Ran") rm -rf dist</TraceTitle>
+                                    </TraceLine>
+                                </Trace>
+                                <p>
+                                    @(_phase == ApprovalPhase.Denied
+                                        ? "Okay, I left the dist folder in place."
+                                        : "Removed the dist folder.")
+                                </p>
+                            }
+                        </MessageContent>
+                    </Message>
+                }
+
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="mt-auto self-start"
+                        OnClick="Next">
+                    @(_phase == ApprovalPhase.Initial ? "Send message" : "Reset")
+                </Button>
+            </div>
         </div>
     </Preview>
+
+    <Lead>
+        <p>
+            Confirmation asks the person for a yes or no before a tool runs. The question is an
+            <a href="/docs/components/item">Item</a> with Deny and Approve buttons. Once the person answers, the
+            call becomes a <a href="/docs/ai-elements/tool">Tool</a> line.
+        </p>
+    </Lead>
+
+    <Sections>
+        <h2 class="docs-h2" id="ai-sdk">AI SDK</h2>
+        <p class="docs-section-text">
+            While the part is <code>approval-requested</code>, answer with the approval id. Pass
+            <code>sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithApprovalResponses</code> so the chat
+            continues once every approval has an answer.
+        </p>
+        <AiSnippet Code="@AiSdkResponse" Language="razor" />
+        <AiSnippet Code="@AiSdkAutoContinue" Language="razor" />
+
+        <p class="docs-section-text">
+            Approve streams the tool output. Deny streams <code>output-denied</code>. Either way, the part becomes
+            a Tool line.
+        </p>
+        <p class="docs-section-text">
+            See <a href="/docs/ai-elements/tool#approval">Tool</a>.
+        </p>
+
+        <h2 class="docs-h2" id="ai-sdk-helper">AI SDK Helper</h2>
+        <p class="docs-section-text">
+            To script an approval with <code>createChat</code>, set <code>needsApproval</code> on the tool. The
+            <code>output</code> streams after approval, and the next agent turn reads <code>toolCall.approved</code>.
+        </p>
+        <AiSnippet Code="@AiSdkHelper" Language="razor" />
+    </Sections>
 </AiElementPage>
 
 @code {
-    private const string Code = "";
+    private enum ApprovalPhase
+    {
+        Initial,
+        Pending,
+        Approved,
+        Denied,
+    }
+
+    // The demo is rendered at its completed, approved state.
+    private ApprovalPhase _phase = ApprovalPhase.Approved;
+
+    private void Next()
+    {
+        _phase = _phase == ApprovalPhase.Initial ? ApprovalPhase.Pending : ApprovalPhase.Initial;
+    }
+
+    private void Approve()
+    {
+        _phase = ApprovalPhase.Approved;
+    }
+
+    private void Deny()
+    {
+        _phase = ApprovalPhase.Denied;
+    }
+
+    private const string Usage =
+        """
+        <Item Variant="ItemVariant.Outline" Size="ItemSize.Sm">
+            <ItemMedia Variant="ItemMediaVariant.Icon">
+                <LucideIcon Name="Terminal" />
+            </ItemMedia>
+            <ItemContent>
+                <ItemTitle>Run @part.Input.Command?</ItemTitle>
+                <ItemDescription>The command runs in this project.</ItemDescription>
+            </ItemContent>
+            <ItemActions>
+                <Button Size="ButtonSize.Sm" Variant="ButtonVariant.Outline" OnClick="Deny">
+                    Deny
+                </Button>
+                <Button Size="ButtonSize.Sm" OnClick="Approve">
+                    Approve
+                </Button>
+            </ItemActions>
+        </Item>
+        """;
+
+    private const string AiSdkResponse =
+        """
+        AddToolApprovalResponse(new ToolApprovalResponse
+        {
+            Id = part.Approval.Id,
+            Approved = true,
+        });
+        """;
+
+    private const string AiSdkAutoContinue =
+        """
+        var chat = new ChatState
+        {
+            SendAutomaticallyWhen = LastAssistantMessageIsCompleteWithApprovalResponses,
+        };
+        """;
+
+    private const string AiSdkHelper =
+        """
+        var chat = CreateChat<ChatMessage>()
+            .User("Clean up the build folder.")
+            .Assistant(writer =>
+            {
+                writer.Tool("runCommand", new
+                {
+                    Input = new { Command = "rm -rf dist" },
+                    NeedsApproval = true,
+                    Output = new { Stdout = "" },
+                });
+            })
+            .Assistant((writer, toolCall) =>
+            {
+                writer.Text(toolCall?.Approved == true
+                    ? "Removed the dist folder."
+                    : "Okay, I left the dist folder in place.");
+            });
+        """;
+
+    private const string Code =
+        """
+        <div class="flex min-h-72 w-full max-w-sm flex-col gap-4 py-6 text-sm">
+            <Message Align="MessageAlign.End">
+                <MessageContent>
+                    <Bubble Align="BubbleAlign.End" Variant="BubbleVariant.Muted">
+                        <BubbleContent>Clean up the build folder.</BubbleContent>
+                    </Bubble>
+                </MessageContent>
+            </Message>
+            <Message>
+                <MessageContent Class="gap-4">
+                    <Trace>
+                        <TraceCollapsible>
+                            <TraceCollapsibleTrigger>
+                                <TraceLine>
+                                    <TraceIcon><LucideIcon Name="Check" /></TraceIcon>
+                                    <TraceTitle>Thought</TraceTitle>
+                                </TraceLine>
+                            </TraceCollapsibleTrigger>
+                            <TraceCollapsibleContent Class="whitespace-pre-wrap">
+                                The build output lives in dist. Deleting it cannot be undone, so I
+                                should ask before I run the command.
+                            </TraceCollapsibleContent>
+                        </TraceCollapsible>
+                    </Trace>
+                    <Trace>
+                        <TraceLine>
+                            <TraceIcon><LucideIcon Name="Terminal" /></TraceIcon>
+                            <TraceTitle>Ran rm -rf dist</TraceTitle>
+                        </TraceLine>
+                    </Trace>
+                    <p>Removed the dist folder.</p>
+                </MessageContent>
+            </Message>
+            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="mt-auto self-start"
+                    OnClick="Reset">
+                Reset
+            </Button>
+        </div>
+        """;
 }

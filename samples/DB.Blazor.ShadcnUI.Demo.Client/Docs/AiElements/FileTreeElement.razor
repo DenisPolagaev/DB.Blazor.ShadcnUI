@@ -1,13 +1,231 @@
 ﻿@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
 
-<AiElementPage Title="File Tree" Description="The files the agent changed, as a folder tree." Code="@Code">
+@* Port of content/docs/ai-elements/radix/file-tree.mdx and examples/radix/file-tree-demo.tsx.
+   A folder is a Collapsible, a file is a Button; the demo starts with components/ui/button.tsx
+   selected, and clicking a file moves the selection. *@
+
+<AiElementPage Title="File Tree" Description="The files the agent changed, as a folder tree." Code="@Code"
+               Usage="@Usage">
     <Preview>
         <div class="docs-preview-block">
-            <p class="docs-section-text">Porting in progress.</p>
+            <div class="flex w-full max-w-xs flex-col py-6 text-sm">
+                <Collapsible Open="@_appOpen" OpenChanged="@(value => _appOpen = value)">
+                    <CollapsibleTrigger>
+                        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
+                                Class="w-full justify-start font-normal aria-expanded:bg-transparent aria-expanded:hover:bg-muted dark:aria-expanded:hover:bg-muted/50">
+                            <LucideIcon Name="ChevronRight" Class="@(ChevronClasses(_appOpen))" />
+                            <LucideIcon Name="Folder" />
+                            app
+                        </Button>
+                    </CollapsibleTrigger>
+                    <CollapsibleContent>
+                        <div class="ml-4 flex flex-col">
+                            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
+                                    Class="@FileClasses("app/layout.tsx")"
+                                    aria-current="@(_selected == "app/layout.tsx" ? "true" : null)"
+                                    OnClick="@(() => Select("app/layout.tsx"))">
+                                <LucideIcon Name="File" />
+                                layout.tsx
+                            </Button>
+                            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
+                                    Class="@FileClasses("app/page.tsx")"
+                                    aria-current="@(_selected == "app/page.tsx" ? "true" : null)"
+                                    OnClick="@(() => Select("app/page.tsx"))">
+                                <LucideIcon Name="File" />
+                                page.tsx
+                            </Button>
+                        </div>
+                    </CollapsibleContent>
+                </Collapsible>
+
+                <Collapsible Open="@_componentsOpen" OpenChanged="@(value => _componentsOpen = value)">
+                    <CollapsibleTrigger>
+                        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
+                                Class="w-full justify-start font-normal aria-expanded:bg-transparent aria-expanded:hover:bg-muted dark:aria-expanded:hover:bg-muted/50">
+                            <LucideIcon Name="ChevronRight" Class="@(ChevronClasses(_componentsOpen))" />
+                            <LucideIcon Name="Folder" />
+                            components
+                        </Button>
+                    </CollapsibleTrigger>
+                    <CollapsibleContent>
+                        <div class="ml-4 flex flex-col">
+                            <Collapsible Open="@_uiOpen" OpenChanged="@(value => _uiOpen = value)">
+                                <CollapsibleTrigger>
+                                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
+                                            Class="w-full justify-start font-normal aria-expanded:bg-transparent aria-expanded:hover:bg-muted dark:aria-expanded:hover:bg-muted/50">
+                                        <LucideIcon Name="ChevronRight" Class="@(ChevronClasses(_uiOpen))" />
+                                        <LucideIcon Name="Folder" />
+                                        ui
+                                    </Button>
+                                </CollapsibleTrigger>
+                                <CollapsibleContent>
+                                    <div class="ml-4 flex flex-col">
+                                        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
+                                                Class="@FileClasses("components/ui/button.tsx")"
+                                                aria-current="@(_selected == "components/ui/button.tsx" ? "true" : null)"
+                                                OnClick="@(() => Select("components/ui/button.tsx"))">
+                                            <LucideIcon Name="File" />
+                                            button.tsx
+                                        </Button>
+                                    </div>
+                                </CollapsibleContent>
+                            </Collapsible>
+                            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
+                                    Class="@FileClasses("components/login-form.tsx")"
+                                    aria-current="@(_selected == "components/login-form.tsx" ? "true" : null)"
+                                    OnClick="@(() => Select("components/login-form.tsx"))">
+                                <LucideIcon Name="File" />
+                                login-form.tsx
+                            </Button>
+                        </div>
+                    </CollapsibleContent>
+                </Collapsible>
+            </div>
         </div>
     </Preview>
+
+    <Lead>
+        <p>
+            File Tree is the files the agent changed, shown as folders you can open. A folder is a
+            <a href="/docs/components/collapsible">Collapsible</a>. A file is a
+            <a href="/docs/components/button">Button</a>. For a single file the agent read or edited, use a
+            <a href="/docs/ai-elements/tool">Tool</a> line instead.
+        </p>
+    </Lead>
+
+    <Sections>
+        <p class="docs-section-text">
+            Render nodes recursively. Nest each folder's children in its <code>CollapsibleContent</code>.
+        </p>
+        <p class="docs-section-text">
+            See <a href="/docs/components/collapsible#file-tree">Collapsible</a>.
+        </p>
+    </Sections>
 </AiElementPage>
 
 @code {
-    private const string Code = "";
+    private bool _appOpen = true;
+    private bool _componentsOpen = true;
+    private bool _uiOpen = true;
+    private string _selected = "components/ui/button.tsx";
+
+    private static string ChevronClasses(bool open) =>
+        open ? "rotate-90 transition-transform" : "transition-transform";
+
+    private string FileClasses(string path) =>
+        _selected == path
+            ? "w-full justify-start font-normal bg-accent text-accent-foreground"
+            : "w-full justify-start font-normal";
+
+    private void Select(string path)
+    {
+        _selected = path;
+    }
+
+    private const string Usage =
+        """
+        @* A folder: Collapsible + CollapsibleTrigger + Button, children in CollapsibleContent. *@
+        <Collapsible DefaultOpen="true" Class="group/folder">
+            <CollapsibleTrigger>
+                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="w-full justify-start">
+                    <LucideIcon Name="ChevronRight"
+                                Class="transition-transform group-data-[state=open]/folder:rotate-90" />
+                    <LucideIcon Name="Folder" />
+                    @node.Name
+                </Button>
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+                <div class="ml-4 flex flex-col">
+                    @foreach (var child in node.Children)
+                    {
+                        <FileTreeNode Node="child" Selected="@selected" OnSelect="Select" />
+                    }
+                </div>
+            </CollapsibleContent>
+        </Collapsible>
+
+        @* A file: Button with variant ghost and size sm. *@
+        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="w-full justify-start"
+                OnClick="@(() => OnSelect(node.Path))">
+            <LucideIcon Name="File" />
+            @node.Name
+        </Button>
+        """;
+
+    private const string Code =
+        """
+        <div class="flex w-full max-w-xs flex-col py-6 text-sm">
+            <Collapsible Open="@appOpen" OpenChanged="@(value => appOpen = value)">
+                <CollapsibleTrigger>
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
+                            Class="w-full justify-start font-normal aria-expanded:bg-transparent aria-expanded:hover:bg-muted dark:aria-expanded:hover:bg-muted/50">
+                        <LucideIcon Name="ChevronRight" Class="@(ChevronClasses(appOpen))" />
+                        <LucideIcon Name="Folder" />
+                        app
+                    </Button>
+                </CollapsibleTrigger>
+                <CollapsibleContent>
+                    <div class="ml-4 flex flex-col">
+                        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
+                                Class="@FileClasses("app/layout.tsx")"
+                                aria-current="@(selected == "app/layout.tsx" ? "true" : null)"
+                                OnClick="@(() => Select("app/layout.tsx"))">
+                            <LucideIcon Name="File" />
+                            layout.tsx
+                        </Button>
+                        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
+                                Class="@FileClasses("app/page.tsx")"
+                                aria-current="@(selected == "app/page.tsx" ? "true" : null)"
+                                OnClick="@(() => Select("app/page.tsx"))">
+                            <LucideIcon Name="File" />
+                            page.tsx
+                        </Button>
+                    </div>
+                </CollapsibleContent>
+            </Collapsible>
+
+            <Collapsible Open="@componentsOpen" OpenChanged="@(value => componentsOpen = value)">
+                <CollapsibleTrigger>
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
+                            Class="w-full justify-start font-normal aria-expanded:bg-transparent aria-expanded:hover:bg-muted dark:aria-expanded:hover:bg-muted/50">
+                        <LucideIcon Name="ChevronRight" Class="@(ChevronClasses(componentsOpen))" />
+                        <LucideIcon Name="Folder" />
+                        components
+                    </Button>
+                </CollapsibleTrigger>
+                <CollapsibleContent>
+                    <div class="ml-4 flex flex-col">
+                        <Collapsible Open="@uiOpen" OpenChanged="@(value => uiOpen = value)">
+                            <CollapsibleTrigger>
+                                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
+                                        Class="w-full justify-start font-normal aria-expanded:bg-transparent aria-expanded:hover:bg-muted dark:aria-expanded:hover:bg-muted/50">
+                                    <LucideIcon Name="ChevronRight" Class="@(ChevronClasses(uiOpen))" />
+                                    <LucideIcon Name="Folder" />
+                                    ui
+                                </Button>
+                            </CollapsibleTrigger>
+                            <CollapsibleContent>
+                                <div class="ml-4 flex flex-col">
+                                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
+                                            Class="@FileClasses("components/ui/button.tsx")"
+                                            aria-current="@(selected == "components/ui/button.tsx" ? "true" : null)"
+                                            OnClick="@(() => Select("components/ui/button.tsx"))">
+                                        <LucideIcon Name="File" />
+                                        button.tsx
+                                    </Button>
+                                </div>
+                            </CollapsibleContent>
+                        </Collapsible>
+                        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
+                                Class="@FileClasses("components/login-form.tsx")"
+                                aria-current="@(selected == "components/login-form.tsx" ? "true" : null)"
+                                OnClick="@(() => Select("components/login-form.tsx"))">
+                            <LucideIcon Name="File" />
+                            login-form.tsx
+                        </Button>
+                    </div>
+                </CollapsibleContent>
+            </Collapsible>
+        </div>
+        """;
 }

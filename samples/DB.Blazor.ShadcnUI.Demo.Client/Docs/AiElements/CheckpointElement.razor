@@ -1,13 +1,235 @@
 ﻿@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
 
-<AiElementPage Title="Checkpoint" Description="Marks a point in the conversation you can return to." Code="@Code">
+@* Port of content/docs/ai-elements/radix/checkpoint.mdx and examples/radix/checkpoint-demo.tsx.
+   The transcript is scripted upstream and streamed by the AI SDK; the Blazor port renders the
+   completed state and keeps Restore and Continue working on a local message list. *@
+
+<AiElementPage Title="Checkpoint" Description="Marks a point in the conversation you can return to."
+               Code="@Code" Usage="@Usage">
     <Preview>
         <div class="docs-preview-block">
-            <p class="docs-section-text">Porting in progress.</p>
+            <div class="flex min-h-72 w-full max-w-sm flex-col gap-4 py-6 text-sm">
+                @foreach (var (message, index) in _messages.Select((message, index) => (message, index)))
+                {
+                    @if (message.Role == MessageRole.User)
+                    {
+                        <Message Align="MessageAlign.End">
+                            <MessageContent>
+                                <Bubble Align="BubbleAlign.End" Variant="BubbleVariant.Muted">
+                                    <BubbleContent>@message.Text</BubbleContent>
+                                </Bubble>
+                            </MessageContent>
+                        </Message>
+                    }
+                    else
+                    {
+                        <Message>
+                            <MessageContent>
+                                <p>@message.Text</p>
+                            </MessageContent>
+                        </Message>
+                    }
+
+                    @if (message.Checkpoint is not null)
+                    {
+                        <Marker Variant="MarkerVariant.Separator">
+                            <MarkerContent Class="inline-flex items-center gap-2">
+                                @message.Checkpoint
+                                @if (index < _messages.Count - 1)
+                                {
+                                    <Button Size="ButtonSize.Xs" Variant="ButtonVariant.Outline"
+                                            aria-label="@($"Restore to {message.Checkpoint}")"
+                                            OnClick="@(() => Restore(index))">
+                                        Restore
+                                    </Button>
+                                }
+                            </MarkerContent>
+                        </Marker>
+                    }
+                }
+
+                @if (_messages.Count < _script.Count)
+                {
+                    <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="mt-auto self-start"
+                            OnClick="Continue">
+                        Continue
+                    </Button>
+                }
+            </div>
         </div>
     </Preview>
+
+    <Lead>
+        <p>
+            Checkpoint is a point in the conversation you can return to. It is a
+            <a href="/docs/components/marker">Marker</a> after a turn, with a Restore button. Restore keeps that
+            turn and drops every message after it.
+        </p>
+    </Lead>
+
+    <Sections>
+        <p class="docs-section-text">
+            See <a href="/docs/components/marker#separator">Marker</a>.
+        </p>
+
+        <h2 class="docs-h2" id="ai-sdk">AI SDK</h2>
+        <p class="docs-section-text">
+            Restore replaces the thread with the messages up to and including that turn. Every later turn is
+            removed. Send a new message to continue from there.
+        </p>
+        <AiSnippet Code="@AiSdk" Language="razor" />
+
+        <h2 class="docs-h2" id="ai-sdk-helper">AI SDK Helper</h2>
+        <p class="docs-section-text">
+            To script a checkpoint with <code>createChat</code>, write it as a data part on the agent's turn. Send
+            the same <code>id</code> again only when you mean to update that checkpoint.
+        </p>
+        <AiSnippet Code="@AiSdkHelper" Language="razor" />
+    </Sections>
 </AiElementPage>
 
 @code {
-    private const string Code = "";
+    private enum MessageRole
+    {
+        User,
+        Assistant,
+    }
+
+    private sealed record DemoMessage(MessageRole Role, string Text, string? Checkpoint = null);
+
+    // The scripted transcript of the upstream createChat() demo.
+    private static readonly List<DemoMessage> _script =
+    [
+        new(MessageRole.User, "Rename the button component to action."),
+        new(MessageRole.Assistant, "Renamed Button to Action in components/ui/button.tsx.", "Button renamed"),
+        new(MessageRole.User, "Update the docs to match."),
+        new(MessageRole.Assistant, "Updated the Button page to say Action."),
+    ];
+
+    // The demo is rendered at its completed state; Restore truncates this list.
+    private readonly List<DemoMessage> _messages = new(_script);
+
+    private void Restore(int index)
+    {
+        _messages.RemoveRange(index + 1, _messages.Count - index - 1);
+    }
+
+    private void Continue()
+    {
+        if (_messages.Count >= _script.Count)
+        {
+            return;
+        }
+
+        var next = _script.FindIndex(_messages.Count, message => message.Role == MessageRole.User);
+        if (next < 0)
+        {
+            return;
+        }
+
+        var end = next + 1;
+        while (end < _script.Count && _script[end].Role == MessageRole.Assistant)
+        {
+            end++;
+        }
+
+        _messages.AddRange(_script.GetRange(next, end - next));
+    }
+
+    private const string Usage =
+        """
+        <Marker Variant="MarkerVariant.Separator">
+            <MarkerContent Class="inline-flex items-center gap-2">
+                @Label
+                <Button Size="ButtonSize.Xs" Variant="ButtonVariant.Outline" OnClick="Restore">
+                    Restore
+                </Button>
+            </MarkerContent>
+        </Marker>
+        """;
+
+    private const string AiSdk =
+        """
+        var index = messages.FindIndex(message => message.Id == messageId);
+
+        if (index == -1)
+        {
+            return;
+        }
+
+        messages.RemoveRange(index + 1, messages.Count - index - 1);
+        """;
+
+    private const string AiSdkHelper =
+        """
+        var chat = CreateChat<ChatMessage>()
+            .User("Rename the button component to action.")
+            .Assistant(writer =>
+            {
+                writer.Text("Renamed Button to Action in components/ui/button.tsx.");
+                writer.Data(new
+                {
+                    Type = "data-checkpoint",
+                    Id = "rename",
+                    Data = new { Label = "Button renamed" },
+                });
+            })
+            .User("Update the docs to match.")
+            .Assistant(writer =>
+            {
+                writer.Text("Updated the Button page to say Action.");
+            });
+        """;
+
+    private const string Code =
+        """
+        <div class="flex min-h-72 w-full max-w-sm flex-col gap-4 py-6 text-sm">
+            @foreach (var (message, index) in messages.Select((message, index) => (message, index)))
+            {
+                @if (message.Role == MessageRole.User)
+                {
+                    <Message Align="MessageAlign.End">
+                        <MessageContent>
+                            <Bubble Align="BubbleAlign.End" Variant="BubbleVariant.Muted">
+                                <BubbleContent>@message.Text</BubbleContent>
+                            </Bubble>
+                        </MessageContent>
+                    </Message>
+                }
+                else
+                {
+                    <Message>
+                        <MessageContent>
+                            <p>@message.Text</p>
+                        </MessageContent>
+                    </Message>
+                }
+
+                @if (message.Checkpoint is not null)
+                {
+                    <Marker Variant="MarkerVariant.Separator">
+                        <MarkerContent Class="inline-flex items-center gap-2">
+                            @message.Checkpoint
+                            @if (index < messages.Count - 1)
+                            {
+                                <Button Size="ButtonSize.Xs" Variant="ButtonVariant.Outline"
+                                        aria-label="@($"Restore to {message.Checkpoint}")"
+                                        OnClick="@(() => Restore(index))">
+                                    Restore
+                                </Button>
+                            }
+                        </MarkerContent>
+                    </Marker>
+                }
+            }
+
+            @if (messages.Count < script.Count)
+            {
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="mt-auto self-start"
+                        OnClick="Continue">
+                    Continue
+                </Button>
+            }
+        </div>
+        """;
 }
