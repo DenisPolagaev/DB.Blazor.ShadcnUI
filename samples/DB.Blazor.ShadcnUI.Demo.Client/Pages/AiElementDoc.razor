@@ -1,0 +1,33 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Pages
+@using DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@page "/docs/ai-elements"
+@page "/docs/ai-elements/{Slug}"
+
+<PageTitle>@(Entry?.Name ?? "AI Elements") — shadcn/ui for Blazor</PageTitle>
+
+@if (string.IsNullOrEmpty(Slug))
+{
+    <AiElementsIndex />
+}
+else if (Entry is not null)
+{
+    <AiElementsDocs Slug="@Slug" />
+}
+else
+{
+    <article class="docs-article">
+        <h1 class="docs-title">Not found</h1>
+        <p class="docs-description">
+            The AI Element <code>@Slug</code> is not ported yet. See the
+            <a href="/docs/ai-elements">AI Elements index</a> for what is available.
+        </p>
+    </article>
+}
+
+@code {
+    /// <summary>The AI Elements slug from the route; empty on the section index.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private DocEntry? Entry => DocCatalog.FindAiElement(Slug);
+}

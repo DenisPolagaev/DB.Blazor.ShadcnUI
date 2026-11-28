@@ -1,0 +1,156 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@* Port of content/docs/ai-elements/index.mdx: the section introduction, the pattern cards and the
+   "Migrating from AI SDK Elements" tables. *@
+
+<article class="docs-article">
+    <nav class="docs-crumbs" aria-label="Breadcrumb">
+        <a href="/docs">Docs</a>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="m9 18 6-6-6-6" />
+        </svg>
+        <span>AI Elements</span>
+    </nav>
+
+    <h1 class="docs-title">AI Elements</h1>
+    <p class="docs-description">Patterns for agentic interfaces, built from shadcn/ui components.</p>
+
+    <div class="docs-lead">
+        <p>
+            AI Elements are patterns for building agentic interfaces. Each one is a composition of
+            shadcn/ui components that you copy into your project. There is no package to install. The
+            code is yours.
+        </p>
+        <p>
+            A <a href="/docs/ai-elements/chat">Chat</a> is a list of <a href="/docs/ai-elements/message">Message</a>
+            turns inside a <a href="/docs/components/message-scroller">Message Scroller</a>. The steps an agent
+            takes inside a turn, like <a href="/docs/ai-elements/reasoning">Reasoning</a>,
+            <a href="/docs/ai-elements/tool">Tool</a> and <a href="/docs/ai-elements/plan">Plan</a>, are built on
+            <a href="/docs/components/trace">Trace</a>, so every step has the same shape.
+        </p>
+        <p>
+            <strong>Building a chatbot?</strong> Start from the chatbot template, a Next.js app built with the AI
+            SDK and shadcn/ui, with streaming chat, tool calls, web search and clarifying questions.
+        </p>
+        <p>
+            <strong>Coming from elements.ai-sdk.dev?</strong> See
+            <a href="#migrating-from-ai-sdk-elements">Migrating from AI SDK Elements</a>.
+        </p>
+    </div>
+
+    <h2 class="docs-h2" id="patterns">Patterns</h2>
+    <div class="docs-card-grid">
+        @foreach (var entry in DocCatalog.AiElements)
+        {
+            <a class="docs-card" href="@($"/docs/ai-elements/{entry.Slug}")">
+                <span class="docs-card-title">@entry.Name</span>
+                <span class="docs-card-text">@entry.Description</span>
+            </a>
+        }
+    </div>
+
+    <h2 class="docs-h2" id="migrating-from-ai-sdk-elements">Migrating from AI SDK Elements</h2>
+    <p class="docs-section-text">
+        If you used AI SDK Elements from <a href="https://elements.ai-sdk.dev">elements.ai-sdk.dev</a>, here is what
+        changes.
+    </p>
+
+    <h3 class="docs-h3">Existing projects</h3>
+    <p class="docs-section-text">
+        You do not need to migrate. When you installed components from elements.ai-sdk.dev, the code was copied into
+        your project. It is yours, and it keeps working as is.
+    </p>
+    <p class="docs-section-text">
+        To move a wrapper onto shadcn/ui components, use the prompt in the <strong>Migrating from AI SDK Elements</strong>
+        section of its pattern page. Paste it into your coding agent. It rebuilds the file in
+        <code>components/ai-elements</code> on Trace, Code Block and the other shadcn/ui components, and keeps every
+        export and its props, so the code that uses it does not change.
+    </p>
+    <p class="docs-section-text">
+        For example, the <a href="/docs/ai-elements/queue#migrating-from-ai-sdk-elements">Queue</a> prompt rebuilds
+        <code>queue.tsx</code> on Trace, and the
+        <a href="/docs/ai-elements/inline-citation#migrating-from-ai-sdk-elements">Inline Citation</a> prompt rebuilds
+        <code>inline-citation.tsx</code> on Hover Card.
+    </p>
+
+    <h3 class="docs-h3">What replaces each element</h3>
+    <p class="docs-section-text">
+        Each file from AI SDK Elements, and the shadcn/ui pattern or component that replaces it.
+    </p>
+    <div class="docs-table-wrap">
+        <table class="docs-table">
+            <thead>
+                <tr><th>AI SDK Elements</th><th>shadcn/ui</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><code>agent.tsx</code></td><td><a href="/docs/ai-elements/subagent">Subagent</a></td></tr>
+                <tr><td><code>attachments.tsx</code></td><td><a href="/docs/components/attachment">Attachment</a></td></tr>
+                <tr><td><code>chain-of-thought.tsx</code></td><td><a href="/docs/ai-elements/chain-of-thought">Chain of Thought</a></td></tr>
+                <tr><td><code>checkpoint.tsx</code></td><td><a href="/docs/ai-elements/checkpoint">Checkpoint</a></td></tr>
+                <tr><td><code>code-block.tsx</code></td><td><a href="/docs/components/code-block">Code Block</a></td></tr>
+                <tr><td><code>commit.tsx</code></td><td><a href="/docs/components/trace">Trace</a></td></tr>
+                <tr><td><code>confirmation.tsx</code></td><td><a href="/docs/ai-elements/confirmation">Confirmation</a></td></tr>
+                <tr><td><code>context.tsx</code></td><td><a href="/docs/ai-elements/context">Context</a></td></tr>
+                <tr><td><code>conversation.tsx</code></td><td><a href="/docs/ai-elements/chat">Chat</a></td></tr>
+                <tr><td><code>file-tree.tsx</code></td><td><a href="/docs/ai-elements/file-tree">File Tree</a></td></tr>
+                <tr><td><code>inline-citation.tsx</code></td><td><a href="/docs/ai-elements/inline-citation">Inline Citation</a></td></tr>
+                <tr><td><code>message.tsx</code></td><td><a href="/docs/ai-elements/message">Message</a></td></tr>
+                <tr><td><code>model-selector.tsx</code></td><td><a href="/docs/ai-elements/model-selector">Model Selector</a></td></tr>
+                <tr><td><code>plan.tsx</code></td><td><a href="/docs/ai-elements/plan">Plan</a></td></tr>
+                <tr><td><code>prompt-input.tsx</code></td><td><a href="/docs/ai-elements/prompt-input">Prompt Input</a></td></tr>
+                <tr><td><code>question.tsx</code></td><td><a href="/docs/components/questionnaire">Questionnaire</a></td></tr>
+                <tr><td><code>queue.tsx</code></td><td><a href="/docs/ai-elements/queue">Queue</a></td></tr>
+                <tr><td><code>reasoning.tsx</code></td><td><a href="/docs/ai-elements/reasoning">Reasoning</a></td></tr>
+                <tr><td><code>shimmer.tsx</code></td><td>the <code>shimmer</code> utility</td></tr>
+                <tr><td><code>sources.tsx</code></td><td><a href="/docs/ai-elements/sources">Sources</a></td></tr>
+                <tr><td><code>stack-trace.tsx</code></td><td><a href="/docs/ai-elements/stack-trace">Stack Trace</a></td></tr>
+                <tr><td><code>suggestion.tsx</code></td><td><a href="/docs/ai-elements/suggestion">Suggestion</a></td></tr>
+                <tr><td><code>task.tsx</code></td><td><a href="/docs/ai-elements/task">Task</a></td></tr>
+                <tr><td><code>terminal.tsx</code></td><td><a href="/docs/ai-elements/terminal">Terminal</a></td></tr>
+                <tr><td><code>test-results.tsx</code></td><td><a href="/docs/ai-elements/test-results">Test Results</a></td></tr>
+                <tr><td><code>tool.tsx</code></td><td><a href="/docs/ai-elements/tool">Tool</a></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h3 class="docs-h3">Elements without a replacement</h3>
+    <p class="docs-section-text">
+        We did not rebuild these elements. We looked at how often each one is used, and the numbers are low. Each one
+        is also a small composition you can build from components shadcn/ui already has, listed below.
+    </p>
+    <p class="docs-section-text">
+        Your copy keeps working. If you still need one of these, open an issue and we will help you build it.
+    </p>
+    <div class="docs-table-wrap">
+        <table class="docs-table">
+            <thead>
+                <tr><th>AI SDK Elements</th><th>Build it with</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><code>artifact.tsx</code></td><td><a href="/docs/components/card">Card</a>, <a href="/docs/components/button">Button</a> and <a href="/docs/components/tooltip">Tooltip</a></td></tr>
+                <tr><td><code>audio-player.tsx</code></td><td>An <code>audio</code> element, with <a href="/docs/components/button-group">Button Group</a> and <a href="/docs/components/slider">Slider</a></td></tr>
+                <tr><td><code>canvas.tsx</code>, <code>connection.tsx</code>, <code>controls.tsx</code>, <code>edge.tsx</code>, <code>node.tsx</code>, <code>panel.tsx</code> and <code>toolbar.tsx</code></td><td>React Flow, with <a href="/docs/components/card">Card</a> and <a href="/docs/components/button-group">Button Group</a></td></tr>
+                <tr><td><code>environment-variables.tsx</code></td><td><a href="/docs/components/item">Item</a>, <a href="/docs/components/badge">Badge</a> and <a href="/docs/components/switch">Switch</a></td></tr>
+                <tr><td><code>image.tsx</code></td><td>An <code>img</code> element</td></tr>
+                <tr><td><code>jsx-preview.tsx</code></td><td>A JSX parser, like react-jsx-parser</td></tr>
+                <tr><td><code>mic-selector.tsx</code> and <code>voice-selector.tsx</code></td><td><a href="/docs/components/combobox">Combobox</a></td></tr>
+                <tr><td><code>open-in-chat.tsx</code></td><td><a href="/docs/components/dropdown-menu">Dropdown Menu</a></td></tr>
+                <tr><td><code>package-info.tsx</code></td><td><a href="/docs/components/item">Item</a> and <a href="/docs/components/badge">Badge</a></td></tr>
+                <tr><td><code>persona.tsx</code></td><td>A Rive animation</td></tr>
+                <tr><td><code>sandbox.tsx</code></td><td><a href="/docs/components/trace">Trace</a>, <a href="/docs/components/tabs">Tabs</a> and <a href="/docs/components/code-block">Code Block</a></td></tr>
+                <tr><td><code>schema-display.tsx</code></td><td><a href="/docs/components/collapsible">Collapsible</a>, <a href="/docs/components/badge">Badge</a> and <a href="/docs/components/code-block">Code Block</a></td></tr>
+                <tr><td><code>snippet.tsx</code></td><td><a href="/docs/components/input-group">Input Group</a></td></tr>
+                <tr><td><code>speech-input.tsx</code></td><td><a href="/docs/components/button">Button</a> and <a href="/docs/components/spinner">Spinner</a>, with the Web Speech API</td></tr>
+                <tr><td><code>transcription.tsx</code></td><td>A <a href="/docs/components/button">Button</a> for each segment, to seek to it</td></tr>
+                <tr><td><code>web-preview.tsx</code></td><td>An <code>iframe</code>, with <a href="/docs/components/input-group">Input Group</a> for the address bar</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h3 class="docs-h3">New projects</h3>
+    <p class="docs-section-text">
+        Build from shadcn/ui components instead. For a chatbot, start from the chatbot template. Add the components
+        with <code>npx shadcn@latest add trace code-block</code>, then copy a pattern's code into your project. Each
+        page lists any other components it needs.
+    </p>
+</article>

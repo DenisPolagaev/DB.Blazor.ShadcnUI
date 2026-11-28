@@ -1,0 +1,30 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@* A highlighted code snippet inside an AI Elements section (the upstream fenced code block). *@
+
+<CodeBlock Class="@Class">
+    <CodeBlockHeader>
+        <CodeBlockTitle>@(Title ?? Language)</CodeBlockTitle>
+        <CodeBlockActions>
+            <CodeBlockCopyButton Value="@Code" />
+        </CodeBlockActions>
+    </CodeBlockHeader>
+    <CodeBlockContent Code="@Code" Language="@Language" LineNumbers="@LineNumbers" />
+</CodeBlock>
+
+@code {
+    /// <summary>The snippet text.</summary>
+    [Parameter, EditorRequired] public string Code { get; set; } = string.Empty;
+
+    /// <summary>Highlighter language; the header label defaults to it.</summary>
+    [Parameter] public string Language { get; set; } = "razor";
+
+    /// <summary>Header label; defaults to <see cref="Language"/>.</summary>
+    [Parameter] public string? Title { get; set; }
+
+    /// <summary>Renders the upstream line-number grid.</summary>
+    [Parameter] public bool LineNumbers { get; set; }
+
+    /// <summary>Extra classes on the code block.</summary>
+    [Parameter] public string? Class { get; set; }
+}

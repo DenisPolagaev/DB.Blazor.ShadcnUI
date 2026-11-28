@@ -38,6 +38,16 @@
             return segments[2];
         }
 
-        return path == "docs/components" ? "components" : null;
+        if (segments.Length >= 3 && segments[0] == "docs" && segments[1] == "ai-elements")
+        {
+            return $"ai-elements/{segments[2]}";
+        }
+
+        return path switch
+        {
+            "docs/components" => "components",
+            "docs/ai-elements" => "ai-elements",
+            _ => null,
+        };
     }
 }

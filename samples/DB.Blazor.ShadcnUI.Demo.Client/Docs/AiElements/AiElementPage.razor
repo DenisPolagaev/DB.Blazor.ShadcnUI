@@ -1,0 +1,107 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@* AI Elements page shell: the upstream `content/docs/ai-elements` layout — breadcrumb, title,
+   description, the main preview with a Preview/Code toggle, the Usage snippet, then the page's
+   sections (prose, previews and code snippets). *@
+
+<article class="docs-article">
+    <nav class="docs-crumbs" aria-label="Breadcrumb">
+        <a href="/docs/ai-elements">AI Elements</a>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="m9 18 6-6-6-6" />
+        </svg>
+        <span>@Title</span>
+    </nav>
+
+    <h1 class="docs-title">@Title</h1>
+    <p class="docs-description">@Description</p>
+
+    <div class="docs-toolbar">
+        <div class="docs-tabs" role="tablist">
+            <button type="button" role="tab" aria-selected="@(!_showCode)" class="@TabClass(!_showCode)"
+                    @onclick="() => _showCode = false">Preview</button>
+            <button type="button" role="tab" aria-selected="@_showCode" class="@TabClass(_showCode)"
+                    @onclick="() => _showCode = true">Code</button>
+        </div>
+    </div>
+
+    <div class="docs-preview">
+        @if (_showCode)
+        {
+            <CodeBlock Class="docs-code-card">
+                <CodeBlockHeader>
+                    <CodeBlockTitle>@CodeLanguage</CodeBlockTitle>
+                    <CodeBlockActions>
+                        <CodeBlockCopyButton Value="@Code" />
+                    </CodeBlockActions>
+                </CodeBlockHeader>
+                <CodeBlockContent Code="@Code" Language="@HighlightLanguage" />
+            </CodeBlock>
+        }
+        else
+        {
+            <div class="docs-preview-body">
+                @Preview
+            </div>
+        }
+    </div>
+
+    @if (Lead is not null)
+    {
+        <div class="docs-lead">@Lead</div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Usage))
+    {
+        <h2 class="docs-h2" id="usage">Usage</h2>
+        <CodeBlock Class="docs-code-usage">
+            <CodeBlockHeader>
+                <CodeBlockTitle>@CodeLanguage</CodeBlockTitle>
+                <CodeBlockActions>
+                    <CodeBlockCopyButton Value="@Usage" />
+                </CodeBlockActions>
+            </CodeBlockHeader>
+            <CodeBlockContent Code="@Usage" Language="@HighlightLanguage" />
+        </CodeBlock>
+    }
+
+    @Sections
+</article>
+
+@code {
+    private bool _showCode;
+
+    /// <summary>Pattern name from the upstream frontmatter.</summary>
+    [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
+
+    /// <summary>One-line description from the upstream frontmatter.</summary>
+    [Parameter, EditorRequired] public string Description { get; set; } = string.Empty;
+
+    /// <summary>The main <c>ComponentPreview</c>.</summary>
+    [Parameter, EditorRequired] public RenderFragment Preview { get; set; } = default!;
+
+    /// <summary>Razor source of the main preview, shown behind the Code tab.</summary>
+    [Parameter, EditorRequired] public string Code { get; set; } = string.Empty;
+
+    /// <summary>The "Usage" snippet(s).</summary>
+    [Parameter] public string? Usage { get; set; }
+
+    /// <summary>Prose between the main preview and "Usage".</summary>
+    [Parameter] public RenderFragment? Lead { get; set; }
+
+    /// <summary>The rest of the page: h2 sections, prose, previews and snippets.</summary>
+    [Parameter] public RenderFragment? Sections { get; set; }
+
+    /// <summary>Language shown in the header and passed to the optional highlighter.</summary>
+    [Parameter] public string CodeLanguage { get; set; } = "razor";
+
+    private string HighlightLanguage => CodeLanguage.ToLowerInvariant() switch
+    {
+        "ts" => "typescript",
+        "js" => "javascript",
+        "cs" => "csharp",
+        var value => value,
+    };
+
+    private static string TabClass(bool active) => active ? "docs-tab is-active" : "docs-tab";
+}

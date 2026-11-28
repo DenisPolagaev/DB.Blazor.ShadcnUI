@@ -78,6 +78,39 @@ public static class DocCatalog
         new("typography", "Typography", "Styles for headings, paragraphs, lists, etc."),
     ];
 
+    /// <summary>
+    /// The AI Elements patterns, in the upstream <c>content/docs/ai-elements</c> meta order. They are
+    /// compositions of ported components, so they get their own docs section rather than a registry
+    /// family.
+    /// </summary>
+    public static readonly IReadOnlyList<DocEntry> AiElements =
+    [
+        new("chain-of-thought", "Chain of Thought", "Displays a summary that expands into the steps an agent took."),
+        new("chat", "Chat", "The thread. Message Scroller keeps your place while the reply streams."),
+        new("checkpoint", "Checkpoint", "Marks a point in the conversation you can return to."),
+        new("confirmation", "Confirmation", "Asks for approval before a tool runs."),
+        new("context", "Context", "How much of the context window the conversation has used."),
+        new("file-tree", "File Tree", "The files the agent changed, as a folder tree."),
+        new("inline-citation", "Inline Citation", "A source in the sentence that opens on hover."),
+        new("message", "Message", "One turn. The person's message, and the agent's reply with its actions."),
+        new("model-selector", "Model Selector", "Two menus. One picks the model the agent runs, the other picks how hard it thinks."),
+        new("plan", "Plan", "Displays the steps the agent plans to take, and how far it has got."),
+        new("prompt-input", "Prompt Input", "A message field with attachments and a send button."),
+        new("queue", "Queue", "Displays the agent's todo list, split into what is left and what is done."),
+        new("reasoning", "Reasoning", "Displays the agent's thinking as it streams."),
+        new("sources", "Sources", "Displays the links the agent used for a reply."),
+        new("stack-trace", "Stack Trace", "Displays a failed tool call and its stack frames."),
+        new("subagent", "Subagent", "Displays a subagent run, with its tool calls and result."),
+        new("suggestion", "Suggestion", "A short prompt you can send to the agent in one click."),
+        new("task", "Task", "Displays the steps the agent takes, as it takes them."),
+        new("terminal", "Terminal", "Displays a command the agent runs, with its output as it streams."),
+        new("test-results", "Test Results", "Displays a test run by the agent, with its suites and failures."),
+        new("tool", "Tool", "Displays a tool call the agent makes, from input to output."),
+    ];
+
     public static DocEntry? Find(string? slug) =>
         Components.FirstOrDefault(entry => string.Equals(entry.Slug, slug, StringComparison.OrdinalIgnoreCase));
+
+    public static DocEntry? FindAiElement(string? slug) =>
+        AiElements.FirstOrDefault(entry => string.Equals(entry.Slug, slug, StringComparison.OrdinalIgnoreCase));
 }

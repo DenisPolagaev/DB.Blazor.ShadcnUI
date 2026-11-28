@@ -7,6 +7,7 @@
         <ul class="docs-nav-list">
             <li><a href="/docs" class="@ItemClass("introduction")">Introduction</a></li>
             <li><a href="/docs/components" class="@ItemClass("components")">Components</a></li>
+            <li><a href="/docs/ai-elements" class="@SectionClass("ai-elements")">AI Elements</a></li>
         </ul>
 
         <p class="docs-nav-label">Components</p>
@@ -18,6 +19,17 @@
                 </li>
             }
         </ul>
+
+        <p class="docs-nav-label">AI Elements</p>
+        <ul class="docs-nav-list">
+            <li><a href="/docs/ai-elements" class="@ItemClass("ai-elements")">Introduction</a></li>
+            @foreach (var entry in DocCatalog.AiElements)
+            {
+                <li>
+                    <a href="@($"/docs/ai-elements/{entry.Slug}")" class="@ItemClass($"ai-elements/{entry.Slug}")">@entry.Name</a>
+                </li>
+            }
+        </ul>
     </nav>
 </aside>
 
@@ -26,4 +38,10 @@
 
     private string ItemClass(string? slug) =>
         string.Equals(slug, ActiveSlug, StringComparison.OrdinalIgnoreCase) ? "docs-nav-link is-active" : "docs-nav-link";
+
+    /// <summary>The section entry stays active on every page of that section.</summary>
+    private string SectionClass(string section) =>
+        ActiveSlug is not null && ActiveSlug.StartsWith(section, StringComparison.OrdinalIgnoreCase)
+            ? "docs-nav-link is-active"
+            : "docs-nav-link";
 }

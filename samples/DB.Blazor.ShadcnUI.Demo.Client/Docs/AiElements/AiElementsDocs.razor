@@ -1,0 +1,76 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@* Routes the AI Elements slug to its page component. The list and order come from
+   `DocCatalog.AiElements` (upstream content/docs/ai-elements/radix/meta.json). *@
+
+@switch (Slug)
+{
+    case "chain-of-thought":
+        <ChainOfThoughtElement />
+        break;
+    case "chat":
+        <ChatElement />
+        break;
+    case "checkpoint":
+        <CheckpointElement />
+        break;
+    case "confirmation":
+        <ConfirmationElement />
+        break;
+    case "context":
+        <ContextElement />
+        break;
+    case "file-tree":
+        <FileTreeElement />
+        break;
+    case "inline-citation":
+        <InlineCitationElement />
+        break;
+    case "message":
+        <MessageElement />
+        break;
+    case "model-selector":
+        <ModelSelectorElement />
+        break;
+    case "plan":
+        <PlanElement />
+        break;
+    case "prompt-input":
+        <PromptInputElement />
+        break;
+    case "queue":
+        <QueueElement />
+        break;
+    case "reasoning":
+        <ReasoningElement />
+        break;
+    case "sources":
+        <SourcesElement />
+        break;
+    case "stack-trace":
+        <StackTraceElement />
+        break;
+    case "subagent":
+        <SubagentElement />
+        break;
+    case "suggestion":
+        <SuggestionElement />
+        break;
+    case "task":
+        <TaskElement />
+        break;
+    case "terminal":
+        <TerminalElement />
+        break;
+    case "test-results":
+        <TestResultsElement />
+        break;
+    case "tool":
+        <ToolElement />
+        break;
+}
+
+@code {
+    /// <summary>The AI Elements slug from the route.</summary>
+    [Parameter, EditorRequired] public string Slug { get; set; } = string.Empty;
+}
