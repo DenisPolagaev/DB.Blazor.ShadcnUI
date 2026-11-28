@@ -7,6 +7,7 @@
     "build:demo": "tailwindcss -i ./samples/DB.Blazor.ShadcnUI.Demo/styles/docs.css -o ./samples/DB.Blazor.ShadcnUI.Demo/wwwroot/docs.css --minify",
     "build:highlight": "esbuild ./scripts/shiki-highlighter-entry.js --bundle --format=esm --minify --outfile=./samples/DB.Blazor.ShadcnUI.Demo/wwwroot/dp-shiki-highlighter.js",
     "build:examples": "node ./scripts/port-example-cards.mjs",
+    "build:chart-examples": "node ./scripts/port-chart-examples.mjs",
     "watch": "tailwindcss -i ./styles/dp-shadcn.css -o ./src/DB.Blazor.ShadcnUI/wwwroot/dp-shadcn.css --watch",
     "watch:demo": "tailwindcss -i ./samples/DB.Blazor.ShadcnUI.Demo/styles/docs.css -o ./samples/DB.Blazor.ShadcnUI.Demo/wwwroot/docs.css --watch",
     "test:e2e": "playwright test",

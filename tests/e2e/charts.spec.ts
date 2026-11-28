@@ -1,0 +1,61 @@
+import { expect, test, type Page } from "@playwright/test";
+import { waitForBlazor, watchErrors } from "./helpers";
+
+/**
+ * The upstream chart gallery (`app/(app)/charts`): seven type tabs, the per-type cards in
+ * `charts.tsx` order, and a Preview/Code card for every example.
+ */
+const TYPES = [
+  { slug: "area", name: "Area Charts", count: 10 },
+  { slug: "bar", name: "Bar Charts", count: 10 },
+  { slug: "line", name: "Line Charts", count: 10 },
+  { slug: "pie", name: "Pie Charts", count: 11 },
+  { slug: "radar", name: "Radar Charts", count: 14 },
+  { slug: "radial", name: "Radial Charts", count: 6 },
+  { slug: "tooltip", name: "Tooltips", count: 9 },
+] as const;
+
+async function openCharts(page: Page, path: string): Promise<void> {
+  const response = await page.goto(path, { waitUntil: "domcontentloaded" });
+  expect(response?.status(), path).toBeLessThan(400);
+  await expect(page.locator("h1.charts-title")).toBeVisible({ timeout: 20_000 });
+  await waitForBlazor(page);
+}
+
+test.describe("chart gallery", () => {
+  test("every type tab lists its charts in the upstream order", async ({ page }) => {
+    test.setTimeout(240_000);
+    const errors = watchErrors(page);
+
+    for (const type of TYPES) {
+      await openCharts(page, `/charts/${type.slug}`);
+      await expect(page.locator("h1.charts-title")).toHaveText("Beautiful Charts & Graphs");
+      await expect(page.locator(".charts-nav-link")).toHaveCount(TYPES.length);
+      await expect(page.locator(".charts-nav-link.is-active")).toHaveText(type.name);
+      await expect(page.locator(".chart-card"), type.slug).toHaveCount(type.count);
+      await expect(page.getByText("Porting in progress"), type.slug).toHaveCount(0);
+    }
+
+    expect(errors).toEqual([]);
+  });
+
+  test("each chart card toggles to its Razor source", async ({ page }) => {
+    test.setTimeout(240_000);
+    await openCharts(page, "/charts/area");
+
+    const cards = page.locator(".chart-card");
+    const count = await cards.count();
+    expect(count).toBeGreaterThan(0);
+
+    for (let index = 0; index < count; index++) {
+      const card = cards.nth(index);
+      await card.locator(":scope > .chart-card-toolbar").getByRole("tab", { name: "Code" }).click();
+      const pre = card.locator(":scope > [data-slot='code-block'] pre[data-slot='code-block-content']");
+      await expect(pre).toBeVisible();
+      await expect(pre).toHaveAttribute("data-highlighted", "true", { timeout: 20_000 });
+      expect((await pre.innerText()).trim().length).toBeGreaterThan(0);
+      await card.locator(":scope > .chart-card-toolbar").getByRole("tab", { name: "Preview" }).click();
+      await expect(card.locator(":scope > .chart-card-preview")).toBeVisible();
+    }
+  });
+});
