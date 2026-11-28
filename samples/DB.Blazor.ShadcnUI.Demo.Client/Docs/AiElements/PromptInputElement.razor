@@ -1,13 +1,343 @@
 ﻿@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
 
-<AiElementPage Title="Prompt Input" Description="A message field with attachments and a send button." Code="@Code">
+@* Port of content/docs/ai-elements/radix/prompt-input.mdx. The attach button is a label around
+   the framework's InputFile, so it opens the picker without an interop call; chosen files become
+   removable Attachment chips above the text. *@
+
+<AiElementPage Title="Prompt Input"
+               Description="A message field with attachments and a send button."
+               Code="@Code"
+               Usage="@Usage">
     <Preview>
         <div class="docs-preview-block">
-            <p class="docs-section-text">Porting in progress.</p>
+            <div class="mx-auto w-full max-w-lg py-6">
+                <form @onsubmit="SubmitAsync" @onsubmit:preventDefault>
+                    <InputGroup>
+                        @if (_files.Count > 0)
+                        {
+                            <InputGroupAddon Align="InputGroupAlign.BlockStart" Class="flex-wrap">
+                                @foreach (var file in _files)
+                                {
+                                    <Attachment Size="AttachmentSize.Sm">
+                                        <AttachmentMedia>
+                                            <LucideIcon Name="FileText" />
+                                        </AttachmentMedia>
+                                        <AttachmentContent>
+                                            <AttachmentTitle>@file.Name</AttachmentTitle>
+                                        </AttachmentContent>
+                                        <AttachmentActions>
+                                            <AttachmentAction aria-label="@($"Remove {file.Name}")"
+                                                              OnClick="@(() => RemoveFile(file.Id))">
+                                                <LucideIcon Name="X" />
+                                            </AttachmentAction>
+                                        </AttachmentActions>
+                                    </Attachment>
+                                }
+                            </InputGroupAddon>
+                        }
+                        <InputGroupTextarea @bind-Value="_text"
+                                            Placeholder="Ask the agent to change your code..."
+                                            Class="p-3" @onkeydown="HandleKeyDownAsync" />
+                        <InputGroupAddon Align="InputGroupAlign.BlockEnd">
+                            <label class="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-input bg-background text-sm shadow-xs transition-colors hover:bg-accent hover:text-accent-foreground"
+                                   aria-label="Attach files">
+                                <LucideIcon Name="Plus" />
+                                <InputFile OnChange="OnAttachAsync" multiple aria-label="Attach files"
+                                           class="sr-only" />
+                            </label>
+                            <DropdownMenu>
+                                <DropdownMenuTrigger>
+                                    <InputGroupButton Size="InputGroupButtonSize.Sm"
+                                                      Variant="ButtonVariant.Outline"
+                                                      aria-label="@($"Model: {CurrentModel.Name}")"
+                                                      Class="ml-auto">
+                                        @CurrentModel.Name
+                                        <LucideIcon Name="ChevronDown" />
+                                    </InputGroupButton>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent Align="start" Class="w-48">
+                                    <DropdownMenuRadioGroup Value="@_model" ValueChanged="@(value => _model = value ?? Models[0].Id)">
+                                        @for (var index = 0; index < Providers.Length; index++)
+                                        {
+                                            var provider = Providers[index];
+                                            if (index > 0)
+                                            {
+                                                <DropdownMenuSeparator />
+                                            }
+                                            <DropdownMenuGroup>
+                                                <DropdownMenuLabel>@provider</DropdownMenuLabel>
+                                                @foreach (var model in Models.Where(item => item.Provider == provider))
+                                                {
+                                                    <DropdownMenuRadioItem Value="@model.Id">@model.Name</DropdownMenuRadioItem>
+                                                }
+                                            </DropdownMenuGroup>
+                                        }
+                                    </DropdownMenuRadioGroup>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                            <DropdownMenu>
+                                <DropdownMenuTrigger>
+                                    <InputGroupButton Size="InputGroupButtonSize.Sm"
+                                                      Variant="ButtonVariant.Outline"
+                                                      aria-label="@($"Effort: {CurrentEffort.Name}")">
+                                        <span class="text-muted-foreground">Effort</span>
+                                        @CurrentEffort.Name
+                                        <LucideIcon Name="ChevronDown" />
+                                    </InputGroupButton>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent Align="start" Class="w-36">
+                                    <DropdownMenuGroup>
+                                        <DropdownMenuLabel>Effort</DropdownMenuLabel>
+                                        <DropdownMenuRadioGroup Value="@_effort" ValueChanged="@(value => _effort = value ?? Efforts[1].Id)">
+                                            @foreach (var effort in Efforts)
+                                            {
+                                                <DropdownMenuRadioItem Value="@effort.Id">@effort.Name</DropdownMenuRadioItem>
+                                            }
+                                        </DropdownMenuRadioGroup>
+                                    </DropdownMenuGroup>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                            <InputGroupButton Type="submit" Size="InputGroupButtonSize.IconSm"
+                                              Variant="ButtonVariant.Default" Class="rounded-full"
+                                              Disabled="@(!CanSend)" aria-label="Send">
+                                <LucideIcon Name="ArrowUp" />
+                            </InputGroupButton>
+                        </InputGroupAddon>
+                    </InputGroup>
+                </form>
+            </div>
         </div>
     </Preview>
+
+    <Lead>
+        <p>
+            Prompt Input is the field the person types into to message the agent. It is an
+            <a href="/docs/components/input-group">Input Group</a> with a textarea, an attach button, the
+            <a href="/docs/ai-elements/model-selector">Model Selector</a> menus and a send button. Attached
+            files show as <a href="/docs/components/attachment">Attachment</a> chips above the text.
+        </p>
+    </Lead>
+
+    <Sections>
+        <h2 class="docs-h2" id="attachments">Attachments</h2>
+        <p class="docs-section-text">
+            The attach button opens a hidden file input. Show each file as an
+            <a href="/docs/components/attachment">Attachment</a> in an addon with
+            <code>Align="InputGroupAlign.BlockStart"</code>, with a button to remove it.
+        </p>
+
+        <h2 class="docs-h2" id="model-and-effort">Model and Effort</h2>
+        <p class="docs-section-text">
+            Put the two <a href="/docs/ai-elements/model-selector">Model Selector</a> menus in the
+            <code>block-end</code> addon, between the attach and send buttons. Move <code>ml-auto</code> from
+            the send button to the first menu trigger, so both menus sit next to the send button.
+        </p>
+
+        <h2 class="docs-h2" id="keyboard">Keyboard</h2>
+        <p class="docs-section-text">Enter sends the message. Shift+Enter adds a new line.</p>
+        <AiSnippet Language="razor" LineNumbers="true" Class="my-4" Code="@KeyboardCode" />
+
+        <h2 class="docs-h2" id="ai-sdk">AI SDK</h2>
+        <p class="docs-section-text">Send the text and the files from the file input.</p>
+        <AiSnippet Language="razor" LineNumbers="true" Class="my-4" Code="@AiSdkCode" />
+        <p class="docs-section-text">The server streams the reply back to the thread.</p>
+    </Sections>
 </AiElementPage>
 
 @code {
-    private const string Code = "";
+    private const string Usage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <form @onsubmit="SubmitAsync" @onsubmit:preventDefault>
+            <InputGroup>
+                <InputGroupTextarea @bind-Value="_text"
+                                    Placeholder="Ask the agent to change your code..."
+                                    Class="p-3" />
+                <InputGroupAddon Align="InputGroupAlign.BlockEnd">
+                    <InputGroupButton Size="InputGroupButtonSize.IconSm"
+                                      Variant="ButtonVariant.Outline"
+                                      Class="rounded-full"
+                                      aria-label="Attach files">
+                        <PlusIcon />
+                    </InputGroupButton>
+                    <InputGroupButton Type="submit" Size="InputGroupButtonSize.IconSm"
+                                      Variant="ButtonVariant.Default"
+                                      Class="ml-auto rounded-full"
+                                      Disabled="@(!CanSend)" aria-label="Send">
+                        <ArrowUpIcon />
+                    </InputGroupButton>
+                </InputGroupAddon>
+            </InputGroup>
+        </form>
+        """;
+
+    private const string KeyboardCode =
+        """
+        <InputGroupTextarea @bind-Value="_text" @onkeydown="HandleKeyDownAsync" />
+
+        private async Task HandleKeyDownAsync(KeyboardEventArgs args)
+        {
+            if (args.Key == "Enter" && !args.ShiftKey)
+            {
+                await SubmitAsync();
+            }
+        }
+        """;
+
+    private const string AiSdkCode =
+        """
+        <InputGroupButton Type="submit" Size="InputGroupButtonSize.IconSm"
+                          Variant="ButtonVariant.Default"
+                          Class="ml-auto rounded-full" aria-label="Send"
+                          OnClick="@(() => SendAsync(text, files))">
+            <LucideIcon Name="ArrowUp" />
+        </InputGroupButton>
+        """;
+
+    private const string Code =
+        """
+        <form @onsubmit="SubmitAsync" @onsubmit:preventDefault>
+            <InputGroup>
+                @if (_files.Count > 0)
+                {
+                    <InputGroupAddon Align="InputGroupAlign.BlockStart" Class="flex-wrap">
+                        @foreach (var file in _files)
+                        {
+                            <Attachment Size="AttachmentSize.Sm">
+                                <AttachmentMedia><LucideIcon Name="FileText" /></AttachmentMedia>
+                                <AttachmentContent><AttachmentTitle>@file.Name</AttachmentTitle></AttachmentContent>
+                                <AttachmentActions>
+                                    <AttachmentAction aria-label="@($"Remove {file.Name}")"
+                                                      OnClick="@(() => RemoveFile(file.Id))">
+                                        <LucideIcon Name="X" />
+                                    </AttachmentAction>
+                                </AttachmentActions>
+                            </Attachment>
+                        }
+                    </InputGroupAddon>
+                }
+                <InputGroupTextarea @bind-Value="_text"
+                                    Placeholder="Ask the agent to change your code..."
+                                    Class="p-3" />
+                <InputGroupAddon Align="InputGroupAlign.BlockEnd">
+                    <InputGroupButton Size="InputGroupButtonSize.IconSm"
+                                      Variant="ButtonVariant.Outline"
+                                      Class="rounded-full" aria-label="Attach files">
+                        <LucideIcon Name="Plus" />
+                    </InputGroupButton>
+                    <DropdownMenu>
+                        <DropdownMenuTrigger>
+                            <InputGroupButton Size="InputGroupButtonSize.Sm"
+                                              Variant="ButtonVariant.Outline"
+                                              Class="ml-auto">
+                                GPT-5
+                                <LucideIcon Name="ChevronDown" />
+                            </InputGroupButton>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent Align="start" Class="w-48">
+                            <DropdownMenuRadioGroup Value="gpt-5">
+                                <DropdownMenuGroup>
+                                    <DropdownMenuLabel>OpenAI</DropdownMenuLabel>
+                                    <DropdownMenuRadioItem Value="gpt-5">GPT-5</DropdownMenuRadioItem>
+                                    <DropdownMenuRadioItem Value="gpt-5-mini">GPT-5 mini</DropdownMenuRadioItem>
+                                </DropdownMenuGroup>
+                            </DropdownMenuRadioGroup>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                    <DropdownMenu>
+                        <DropdownMenuTrigger>
+                            <InputGroupButton Size="InputGroupButtonSize.Sm"
+                                              Variant="ButtonVariant.Outline">
+                                <span class="text-muted-foreground">Effort</span>
+                                Medium
+                                <LucideIcon Name="ChevronDown" />
+                            </InputGroupButton>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent Align="start" Class="w-36">
+                            <DropdownMenuGroup>
+                                <DropdownMenuLabel>Effort</DropdownMenuLabel>
+                                <DropdownMenuRadioGroup Value="medium">
+                                    <DropdownMenuRadioItem Value="low">Low</DropdownMenuRadioItem>
+                                    <DropdownMenuRadioItem Value="medium">Medium</DropdownMenuRadioItem>
+                                    <DropdownMenuRadioItem Value="high">High</DropdownMenuRadioItem>
+                                </DropdownMenuRadioGroup>
+                            </DropdownMenuGroup>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                    <InputGroupButton Type="submit" Size="InputGroupButtonSize.IconSm"
+                                      Variant="ButtonVariant.Default" Class="rounded-full"
+                                      Disabled="@(!CanSend)" aria-label="Send">
+                        <LucideIcon Name="ArrowUp" />
+                    </InputGroupButton>
+                </InputGroupAddon>
+            </InputGroup>
+        </form>
+        """;
+
+    private static readonly string[] Providers = ["OpenAI", "Anthropic"];
+
+    private static readonly ModelOption[] Models =
+    [
+        new("gpt-5", "GPT-5", "OpenAI"),
+        new("gpt-5-mini", "GPT-5 mini", "OpenAI"),
+        new("claude-sonnet-4-5", "Claude Sonnet 4.5", "Anthropic"),
+        new("claude-haiku-4-5", "Claude Haiku 4.5", "Anthropic"),
+    ];
+
+    private static readonly EffortOption[] Efforts =
+    [
+        new("low", "Low"),
+        new("medium", "Medium"),
+        new("high", "High"),
+    ];
+
+    private readonly List<AttachedFile> _files = [];
+    private string _text = string.Empty;
+    private string _model = Models[0].Id;
+    private string _effort = Efforts[1].Id;
+
+    private bool CanSend => !string.IsNullOrWhiteSpace(_text);
+
+    private ModelOption CurrentModel => Models.FirstOrDefault(item => item.Id == _model) ?? Models[0];
+
+    private EffortOption CurrentEffort => Efforts.FirstOrDefault(item => item.Id == _effort) ?? Efforts[1];
+
+    private sealed record ModelOption(string Id, string Name, string Provider);
+
+    private sealed record EffortOption(string Id, string Name);
+
+    private sealed record AttachedFile(string Id, string Name);
+
+    private async Task OnAttachAsync(InputFileChangeEventArgs args)
+    {
+        foreach (var file in args.GetMultipleFiles(100))
+        {
+            _files.Add(new AttachedFile(Guid.NewGuid().ToString("N"), file.Name));
+        }
+
+        await Task.CompletedTask;
+    }
+
+    private void RemoveFile(string id) => _files.RemoveAll(file => file.Id == id);
+
+    private async Task SubmitAsync()
+    {
+        if (!CanSend)
+        {
+            return;
+        }
+
+        _text = string.Empty;
+        _files.Clear();
+        await Task.CompletedTask;
+    }
+
+    private async Task HandleKeyDownAsync(KeyboardEventArgs args)
+    {
+        if (args.Key == "Enter" && !args.ShiftKey)
+        {
+            await SubmitAsync();
+        }
+    }
 }

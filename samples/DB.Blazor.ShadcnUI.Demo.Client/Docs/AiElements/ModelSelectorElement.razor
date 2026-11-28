@@ -1,13 +1,295 @@
 ﻿@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
 
-<AiElementPage Title="Model Selector" Description="Two menus. One picks the model the agent runs, the other picks how hard it thinks." Code="@Code">
+@* Port of content/docs/ai-elements/radix/model-selector.mdx. Two radio menus inside the field's
+   block-end addon: one picks the model, the other picks the effort. *@
+
+<AiElementPage Title="Model Selector"
+               Description="Two menus. One picks the model the agent runs, the other picks how hard it thinks."
+               Code="@Code"
+               Usage="@Usage">
     <Preview>
         <div class="docs-preview-block">
-            <p class="docs-section-text">Porting in progress.</p>
+            <div class="mx-auto w-full max-w-lg py-6">
+                <form @onsubmit="SubmitAsync" @onsubmit:preventDefault>
+                    <InputGroup>
+                        <InputGroupTextarea @bind-Value="_text"
+                                            Placeholder="Ask the agent to change your code..."
+                                            Class="p-3" @onkeydown="HandleKeyDownAsync" />
+                        <InputGroupAddon Align="InputGroupAlign.BlockEnd">
+                            <InputGroupButton Type="button" Size="InputGroupButtonSize.IconSm"
+                                              Variant="ButtonVariant.Outline" Class="rounded-full"
+                                              aria-label="Attach">
+                                <LucideIcon Name="Plus" />
+                            </InputGroupButton>
+                            <DropdownMenu>
+                                <DropdownMenuTrigger>
+                                    <InputGroupButton Size="InputGroupButtonSize.Sm"
+                                                      Variant="ButtonVariant.Outline"
+                                                      aria-label="@($"Model: {CurrentModel.Name}")"
+                                                      Class="ml-auto">
+                                        @CurrentModel.Name
+                                        <LucideIcon Name="ChevronDown" />
+                                    </InputGroupButton>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent Align="start" Class="w-48">
+                                    <DropdownMenuRadioGroup Value="@_model" ValueChanged="@(value => _model = value ?? Models[0].Id)">
+                                        @for (var index = 0; index < Providers.Length; index++)
+                                        {
+                                            var provider = Providers[index];
+                                            if (index > 0)
+                                            {
+                                                <DropdownMenuSeparator />
+                                            }
+                                            <DropdownMenuGroup>
+                                                <DropdownMenuLabel>@provider</DropdownMenuLabel>
+                                                @foreach (var model in Models.Where(item => item.Provider == provider))
+                                                {
+                                                    <DropdownMenuRadioItem Value="@model.Id">@model.Name</DropdownMenuRadioItem>
+                                                }
+                                            </DropdownMenuGroup>
+                                        }
+                                    </DropdownMenuRadioGroup>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                            <DropdownMenu>
+                                <DropdownMenuTrigger>
+                                    <InputGroupButton Size="InputGroupButtonSize.Sm"
+                                                      Variant="ButtonVariant.Outline"
+                                                      aria-label="@($"Effort: {CurrentEffort.Name}")">
+                                        <span class="text-muted-foreground">Effort</span>
+                                        @CurrentEffort.Name
+                                        <LucideIcon Name="ChevronDown" />
+                                    </InputGroupButton>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent Align="start" Class="w-36">
+                                    <DropdownMenuGroup>
+                                        <DropdownMenuLabel>Effort</DropdownMenuLabel>
+                                        <DropdownMenuRadioGroup Value="@_effort" ValueChanged="@(value => _effort = value ?? Efforts[1].Id)">
+                                            @foreach (var effort in Efforts)
+                                            {
+                                                <DropdownMenuRadioItem Value="@effort.Id">@effort.Name</DropdownMenuRadioItem>
+                                            }
+                                        </DropdownMenuRadioGroup>
+                                    </DropdownMenuGroup>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                            <InputGroupButton Type="submit" Size="InputGroupButtonSize.IconSm"
+                                              Variant="ButtonVariant.Default" Class="rounded-full"
+                                              Disabled="@(!CanSend)" aria-label="Send">
+                                <LucideIcon Name="ArrowUp" />
+                            </InputGroupButton>
+                        </InputGroupAddon>
+                    </InputGroup>
+                </form>
+            </div>
         </div>
     </Preview>
+
+    <Sections>
+        <h2 class="docs-h2" id="ai-sdk">AI SDK</h2>
+        <p class="docs-section-text">
+            Send the model and the effort with the message. Map them to a model and provider options in the
+            route.
+        </p>
+        <AiSnippet Language="razor" LineNumbers="true" Class="my-4" Code="@SendCode" />
+        <AiSnippet Language="csharp" Title="ChatEndpoint.cs" LineNumbers="true" Class="my-4" Code="@RouteCode" />
+        <p class="docs-section-text">
+            Each provider reads its own key in <code>providerOptions</code> and ignores the rest.
+        </p>
+    </Sections>
 </AiElementPage>
 
 @code {
-    private const string Code = "";
+    private const string Usage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <InputGroup>
+            <InputGroupTextarea Placeholder="Ask the agent to change your code..." />
+            <InputGroupAddon Align="InputGroupAlign.BlockEnd">
+                <DropdownMenu>
+                    <DropdownMenuTrigger>
+                        <InputGroupButton Size="InputGroupButtonSize.Sm">
+                            GPT-5
+                            <ChevronDownIcon />
+                        </InputGroupButton>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent Align="start">
+                        <DropdownMenuRadioGroup Value="@model" ValueChanged="@(value => model = value)">
+                            <DropdownMenuGroup>
+                                <DropdownMenuLabel>OpenAI</DropdownMenuLabel>
+                                <DropdownMenuRadioItem Value="gpt-5">GPT-5</DropdownMenuRadioItem>
+                                <DropdownMenuRadioItem Value="gpt-5-mini">GPT-5 mini</DropdownMenuRadioItem>
+                            </DropdownMenuGroup>
+                        </DropdownMenuRadioGroup>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+                <DropdownMenu>
+                    <DropdownMenuTrigger>
+                        <InputGroupButton Size="InputGroupButtonSize.Sm">
+                            Medium
+                            <ChevronDownIcon />
+                        </InputGroupButton>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent Align="start">
+                        <DropdownMenuRadioGroup Value="@effort" ValueChanged="@(value => effort = value)">
+                            <DropdownMenuRadioItem Value="low">Low</DropdownMenuRadioItem>
+                            <DropdownMenuRadioItem Value="medium">Medium</DropdownMenuRadioItem>
+                            <DropdownMenuRadioItem Value="high">High</DropdownMenuRadioItem>
+                        </DropdownMenuRadioGroup>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+                <InputGroupButton Type="submit" Variant="ButtonVariant.Default" Class="ml-auto">
+                    <ArrowUpIcon />
+                </InputGroupButton>
+            </InputGroupAddon>
+        </InputGroup>
+        """;
+
+    private const string SendCode =
+        """
+        <InputGroupButton Type="submit" Size="InputGroupButtonSize.IconSm"
+                          Variant="ButtonVariant.Default"
+                          Class="rounded-full" aria-label="Send"
+                          OnClick="@(() => SendAsync(text, _model, _effort))">
+            <LucideIcon Name="ArrowUp" />
+        </InputGroupButton>
+        """;
+
+    private const string RouteCode =
+        """
+        private static readonly Dictionary<string, string> Models = new()
+        {
+            ["gpt-5"] = "openai:gpt-5",
+            ["gpt-5-mini"] = "openai:gpt-5-mini",
+            ["claude-sonnet-4-5"] = "anthropic:claude-sonnet-4-5",
+            ["claude-haiku-4-5"] = "anthropic:claude-haiku-4-5",
+        };
+
+        // POST /api/chat
+        private static async Task<IResult> PostAsync(ChatRequest request)
+        {
+            var model = Models.GetValueOrDefault(request.Model, Models["gpt-5"]);
+            var providerOptions = new Dictionary<string, Dictionary<string, string>>
+            {
+                ["openai"] = new() { ["reasoningEffort"] = request.Effort },
+                ["anthropic"] = new() { ["effort"] = request.Effort },
+            };
+
+            // Stream the reply back with the chosen provider.
+            return Results.Stream(await StreamTextAsync(model, request.Messages, providerOptions));
+        }
+        """;
+
+    private const string Code =
+        """
+        <InputGroup>
+            <InputGroupTextarea @bind-Value="_text"
+                                Placeholder="Ask the agent to change your code..."
+                                Class="p-3" />
+            <InputGroupAddon Align="InputGroupAlign.BlockEnd">
+                <InputGroupButton Type="button" Size="InputGroupButtonSize.IconSm"
+                                  Variant="ButtonVariant.Outline"
+                                  Class="rounded-full" aria-label="Attach">
+                    <LucideIcon Name="Plus" />
+                </InputGroupButton>
+                <DropdownMenu>
+                    <DropdownMenuTrigger>
+                        <InputGroupButton Size="InputGroupButtonSize.Sm"
+                                          Variant="ButtonVariant.Outline"
+                                          Class="ml-auto">
+                            @CurrentModel.Name
+                            <LucideIcon Name="ChevronDown" />
+                        </InputGroupButton>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent Align="start" Class="w-48">
+                        <DropdownMenuRadioGroup Value="@_model">
+                            <DropdownMenuGroup>
+                                <DropdownMenuLabel>OpenAI</DropdownMenuLabel>
+                                <DropdownMenuRadioItem Value="gpt-5">GPT-5</DropdownMenuRadioItem>
+                                <DropdownMenuRadioItem Value="gpt-5-mini">GPT-5 mini</DropdownMenuRadioItem>
+                            </DropdownMenuGroup>
+                        </DropdownMenuRadioGroup>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+                <DropdownMenu>
+                    <DropdownMenuTrigger>
+                        <InputGroupButton Size="InputGroupButtonSize.Sm"
+                                          Variant="ButtonVariant.Outline">
+                            <span class="text-muted-foreground">Effort</span>
+                            @CurrentEffort.Name
+                            <LucideIcon Name="ChevronDown" />
+                        </InputGroupButton>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent Align="start" Class="w-36">
+                        <DropdownMenuGroup>
+                            <DropdownMenuLabel>Effort</DropdownMenuLabel>
+                            <DropdownMenuRadioGroup Value="@_effort">
+                                <DropdownMenuRadioItem Value="low">Low</DropdownMenuRadioItem>
+                                <DropdownMenuRadioItem Value="medium">Medium</DropdownMenuRadioItem>
+                                <DropdownMenuRadioItem Value="high">High</DropdownMenuRadioItem>
+                            </DropdownMenuRadioGroup>
+                        </DropdownMenuGroup>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+                <InputGroupButton Type="submit" Size="InputGroupButtonSize.IconSm"
+                                  Variant="ButtonVariant.Default"
+                                  Class="rounded-full" Disabled="@(!CanSend)" aria-label="Send">
+                    <LucideIcon Name="ArrowUp" />
+                </InputGroupButton>
+            </InputGroupAddon>
+        </InputGroup>
+        """;
+
+    private static readonly string[] Providers = ["OpenAI", "Anthropic"];
+
+    private static readonly ModelOption[] Models =
+    [
+        new("gpt-5", "GPT-5", "OpenAI"),
+        new("gpt-5-mini", "GPT-5 mini", "OpenAI"),
+        new("claude-sonnet-4-5", "Claude Sonnet 4.5", "Anthropic"),
+        new("claude-haiku-4-5", "Claude Haiku 4.5", "Anthropic"),
+    ];
+
+    private static readonly EffortOption[] Efforts =
+    [
+        new("low", "Low"),
+        new("medium", "Medium"),
+        new("high", "High"),
+    ];
+
+    private string _text = string.Empty;
+    private string _model = Models[0].Id;
+    private string _effort = Efforts[1].Id;
+
+    private bool CanSend => !string.IsNullOrWhiteSpace(_text);
+
+    private ModelOption CurrentModel => Models.FirstOrDefault(item => item.Id == _model) ?? Models[0];
+
+    private EffortOption CurrentEffort => Efforts.FirstOrDefault(item => item.Id == _effort) ?? Efforts[1];
+
+    private sealed record ModelOption(string Id, string Name, string Provider);
+
+    private sealed record EffortOption(string Id, string Name);
+
+    private async Task SubmitAsync()
+    {
+        if (!CanSend)
+        {
+            return;
+        }
+
+        _text = string.Empty;
+        await Task.CompletedTask;
+    }
+
+    private Task HandleKeyDownAsync(KeyboardEventArgs args) => HandleSubmitAsync(args);
+
+    private async Task HandleSubmitAsync(KeyboardEventArgs args)
+    {
+        if (args.Key == "Enter" && !args.ShiftKey)
+        {
+            await SubmitAsync();
+        }
+    }
 }

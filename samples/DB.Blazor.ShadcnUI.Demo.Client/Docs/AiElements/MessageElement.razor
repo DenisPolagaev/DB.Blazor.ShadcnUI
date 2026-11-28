@@ -1,13 +1,283 @@
 ﻿@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
 
-<AiElementPage Title="Message" Description="One turn. The person''s message, and the agent''s reply with its actions." Code="@Code">
+@* Port of content/docs/ai-elements/radix/message.mdx. The preview is the message-pattern example:
+   the person's turn with Copy and Edit, the agent's reply with Copy, feedback toggles and Retry. *@
+
+<AiElementPage Title="Message"
+               Description="One turn. The person's message, and the agent's reply with its actions."
+               Code="@Code"
+               Usage="@Usage">
     <Preview>
         <div class="docs-preview-block">
-            <p class="docs-section-text">Porting in progress.</p>
+            <div class="mx-auto flex w-full max-w-md flex-col gap-8 py-6 text-sm">
+                <Message Align="MessageAlign.End">
+                    <MessageContent Class="gap-2">
+                        <Bubble Align="BubbleAlign.End" Variant="BubbleVariant.Muted">
+                            <BubbleContent>@UserText</BubbleContent>
+                        </Bubble>
+                        <MessageFooter>
+                            <Tooltip>
+                                <TooltipTrigger>
+                                    <CodeBlockCopyButton Value="@UserText" Variant="ButtonVariant.Ghost"
+                                                         Size="ButtonSize.IconSm" />
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p>Copy</p>
+                                </TooltipContent>
+                            </Tooltip>
+                            <Tooltip>
+                                <TooltipTrigger>
+                                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" aria-label="Edit">
+                                        <LucideIcon Name="Pencil" />
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p>Edit</p>
+                                </TooltipContent>
+                            </Tooltip>
+                        </MessageFooter>
+                    </MessageContent>
+                </Message>
+
+                <Message>
+                    <MessageContent Class="gap-2">
+                        <div class="flex flex-col gap-3">
+                            <p>
+                                Install Dialog, then open it from the gear button in
+                                <code class="rounded bg-muted px-1 py-0.5 font-mono text-[0.85em]">site-header.tsx</code>.
+                            </p>
+                            <CodeBlock Size="CodeBlockSize.Sm">
+                                <CodeBlockContent Code="npx shadcn@latest add dialog" Language="bash" LineNumbers />
+                            </CodeBlock>
+                            <p>
+                                Wrap the button in a
+                                <code class="rounded bg-muted px-1 py-0.5 font-mono text-[0.85em]">DialogTrigger</code>
+                                and put the settings form in
+                                <code class="rounded bg-muted px-1 py-0.5 font-mono text-[0.85em]">DialogContent</code>.
+                                Focus moves into the dialog when it opens, and
+                                <strong class="font-medium">Esc</strong> closes it.
+                            </p>
+                        </div>
+                        <MessageFooter Class="px-0">
+                            <Tooltip>
+                                <TooltipTrigger>
+                                    <CodeBlockCopyButton Value="@ReplyText" Variant="ButtonVariant.Ghost"
+                                                         Size="ButtonSize.IconSm" />
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p>Copy</p>
+                                </TooltipContent>
+                            </Tooltip>
+                            <Tooltip>
+                                <TooltipTrigger>
+                                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                                            aria-label="Good response"
+                                            aria-pressed="@(_feedback == "like" ? "true" : "false")"
+                                            OnClick="@(() => ToggleFeedback("like"))">
+                                        <LucideIcon Name="ThumbsUp"
+                                                    Class="@(_feedback == "like" ? "fill-current" : null)" />
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p>Good response</p>
+                                </TooltipContent>
+                            </Tooltip>
+                            <Tooltip>
+                                <TooltipTrigger>
+                                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                                            aria-label="Bad response"
+                                            aria-pressed="@(_feedback == "dislike" ? "true" : "false")"
+                                            OnClick="@(() => ToggleFeedback("dislike"))">
+                                        <LucideIcon Name="ThumbsDown"
+                                                    Class="@(_feedback == "dislike" ? "fill-current" : null)" />
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p>Bad response</p>
+                                </TooltipContent>
+                            </Tooltip>
+                            <Tooltip>
+                                <TooltipTrigger>
+                                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" aria-label="Retry">
+                                        <LucideIcon Name="RefreshCw" />
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p>Retry</p>
+                                </TooltipContent>
+                            </Tooltip>
+                        </MessageFooter>
+                    </MessageContent>
+                </Message>
+            </div>
         </div>
     </Preview>
+
+    <Lead>
+        <p>
+            Use Message for one turn in a thread. The person's text is a
+            <a href="/docs/components/bubble">Bubble</a> on a
+            <a href="/docs/components/message">Message</a> with <code>Align="MessageAlign.End"</code>. The
+            agent's reply is markdown on a Message, with actions under it. A thread of these turns is
+            <a href="/docs/ai-elements/chat">Chat</a>.
+        </p>
+    </Lead>
+
+    <Sections>
+        <p class="docs-section-text">
+            See <a href="/docs/components/message">Message</a>.
+        </p>
+
+        <h2 class="docs-h2" id="actions">Actions</h2>
+        <p class="docs-section-text">
+            Put actions in <code>MessageFooter</code>. It follows the message alignment, so on the person's
+            turn the actions sit on the right. Use ghost icon buttons with a tooltip for each.
+        </p>
+        <div class="docs-section-text">
+            <ul class="flex list-disc flex-col gap-1 pl-5">
+                <li><strong class="font-medium">Copy</strong> writes the reply to the clipboard and swaps to a check for two seconds.</li>
+                <li>
+                    <strong class="font-medium">Good response</strong> and <strong class="font-medium">Bad
+                    response</strong> are toggles. Set <code>aria-pressed</code> so screen readers announce the
+                    state.
+                </li>
+                <li><strong class="font-medium">Retry</strong> runs the turn again.</li>
+                <li><strong class="font-medium">Edit</strong> on the person's turn puts the text back in the field.</li>
+            </ul>
+        </div>
+
+        <h2 class="docs-h2" id="markdown">Markdown</h2>
+        <p class="docs-section-text">
+            The reply streams as markdown. Render it with
+            <a href="https://streamdown.ai">Streamdown</a> and route fenced code to a
+            <a href="/docs/components/code-block#markdown">Code Block</a>, so code in the reply gets line
+            numbers and a copy button.
+        </p>
+
+        <h2 class="docs-h2" id="ai-sdk">AI SDK</h2>
+        <p class="docs-section-text">
+            Branch on the message role. The person's turn is the bubble. The agent's turn is the reply, and a
+            regenerate callback with the message id runs it again.
+        </p>
+        <AiSnippet Language="razor" LineNumbers="true" Class="my-4" Code="@AiSdkCode" />
+    </Sections>
 </AiElementPage>
 
 @code {
-    private const string Code = "";
+    private const string UserText = "How do I add a settings dialog? It should open from the gear icon in the header.";
+
+    private const string ReplyText =
+        """
+        Install Dialog, then open it from the gear button in `site-header.tsx`.
+
+        ```bash
+        npx shadcn@latest add dialog
+        ```
+
+        Wrap the button in a `DialogTrigger` and put the settings form in `DialogContent`. Focus moves into the dialog when it opens, and **Esc** closes it.
+        """;
+
+    private string? _feedback;
+
+    private void ToggleFeedback(string value) =>
+        _feedback = _feedback == value ? null : value;
+
+    private const string Usage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <Message Align="MessageAlign.End">
+            <MessageContent>
+                <Bubble Align="BubbleAlign.End" Variant="BubbleVariant.Muted">
+                    <BubbleContent>How do I add a settings dialog?</BubbleContent>
+                </Bubble>
+            </MessageContent>
+        </Message>
+        <Message>
+            <MessageContent Class="gap-2">
+                <p>Install Dialog, then open it from the gear button.</p>
+                <MessageFooter>
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" aria-label="Copy">
+                        <CopyIcon />
+                    </Button>
+                </MessageFooter>
+            </MessageContent>
+        </Message>
+        """;
+
+    private const string AiSdkCode =
+        """
+        @* The thread's turns and a callback that runs a turn again. *@
+        @if (message.Role == "user")
+        {
+            <Message Align="MessageAlign.End">
+                <MessageContent>
+                    <Bubble Align="BubbleAlign.End" Variant="BubbleVariant.Muted">
+                        <BubbleContent>@text</BubbleContent>
+                    </Bubble>
+                </MessageContent>
+            </Message>
+        }
+        else
+        {
+            <Message>
+                <MessageContent Class="gap-2">
+                    @* The markdown reply goes here. *@
+                    <MessageFooter>
+                        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                                aria-label="Retry"
+                                OnClick="@(() => RegenerateAsync(message.Id))">
+                            <LucideIcon Name="RefreshCw" />
+                        </Button>
+                    </MessageFooter>
+                </MessageContent>
+            </Message>
+        }
+        """;
+
+    private const string Code =
+        """
+        <Message Align="MessageAlign.End">
+            <MessageContent Class="gap-2">
+                <Bubble Align="BubbleAlign.End" Variant="BubbleVariant.Muted">
+                    <BubbleContent>How do I add a settings dialog?</BubbleContent>
+                </Bubble>
+                <MessageFooter>
+                    <Tooltip>
+                        <TooltipTrigger>
+                            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" aria-label="Copy">
+                                <LucideIcon Name="Copy" />
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent><p>Copy</p></TooltipContent>
+                    </Tooltip>
+                    <Tooltip>
+                        <TooltipTrigger>
+                            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" aria-label="Edit">
+                                <LucideIcon Name="Pencil" />
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent><p>Edit</p></TooltipContent>
+                    </Tooltip>
+                </MessageFooter>
+            </MessageContent>
+        </Message>
+        <Message>
+            <MessageContent Class="gap-2">
+                <p>Install Dialog, then open it from the gear button.</p>
+                <MessageFooter Class="px-0">
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                            aria-label="Good response"
+                            aria-pressed="false">
+                        <LucideIcon Name="ThumbsUp" />
+                    </Button>
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                            aria-label="Bad response"
+                            aria-pressed="false">
+                        <LucideIcon Name="ThumbsDown" />
+                    </Button>
+                </MessageFooter>
+            </MessageContent>
+        </Message>
+        """;
 }
