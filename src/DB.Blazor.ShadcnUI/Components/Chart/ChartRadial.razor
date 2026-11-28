@@ -1,21 +1,96 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @inherits ShadcnComponent
 
-@* The port's replacement for a Recharts RadialBarChart with one RadialBar: a background ring, the
-   value arc and the centered label. *@
+@* The port's replacement for a Recharts RadialBarChart: a circular grid, one background and one
+   value arc per ring, optional labels along the rings and the centered label. *@
 <div data-slot="chart-radial" class="@RootClasses" style="@Style" @attributes="AdditionalAttributes">
     <div class="relative mx-auto aspect-square max-h-full min-h-0 max-w-full flex-1 self-center">
         <svg data-slot="chart-radial-svg" role="img" aria-label="@AriaLabel" viewBox="0 0 200 200"
              class="h-full w-full">
-            <path data-slot="chart-radial-background" d="@BackgroundPath" class="fill-muted" />
-            @if (ValuePath is { } valuePath)
+            @if (ShowGrid)
             {
-                <path data-slot="chart-radial-bar" d="@valuePath" fill="@Color" />
+                var radii = GridRingRadii;
+                @if (GridFilled && radii.Count >= 2)
+                {
+                    <circle data-slot="chart-radial-grid" cx="100" cy="100" r="@N(radii[0])"
+                            fill="var(--muted)" stroke="none" />
+                    <circle data-slot="chart-radial-grid" cx="100" cy="100" r="@N(radii[^1])"
+                            fill="var(--background)" stroke="none" />
+                }
+                else
+                {
+                    @foreach (var radius in radii)
+                    {
+                        <circle data-slot="chart-radial-grid" cx="100" cy="100" r="@N(radius)"
+                                fill="none" stroke="@GridStroke" stroke-width="@N(GridStrokeWidth)"
+                                class="@(GridStroke is null ? "stroke-border/50" : null)" />
+                    }
+                }
             }
+
+            @foreach (var ring in Rings)
+            {
+                @if (ShowBackground)
+                {
+                    <path data-slot="chart-radial-background" d="@ring.BackgroundPath" class="fill-muted" />
+                }
+
+                @for (var segmentIndex = 0; segmentIndex < ring.Segments.Count; segmentIndex++)
+                {
+                    var segment = ring.Segments[segmentIndex];
+                    var hoverRing = ring.Index;
+                    var hoverSegment = segmentIndex;
+                    <path data-slot="chart-radial-bar" d="@segment.Path" fill="@segment.Color"
+                          class="cursor-pointer outline-none"
+                          @onmouseover="() => Activate(hoverRing, hoverSegment)"
+                          @onmouseout="Deactivate" />
+                }
+
+                @if (ShowLabels)
+                {
+                    @foreach (var segment in ring.Segments)
+                    {
+                        @LabelMarkup(ring, segment)
+                    }
+                }
+            }
+
             @if (CenterLabelMarkup is { } centerLabel)
             {
                 @centerLabel
             }
         </svg>
+
+        @if (ShowTooltip && ActivePayload is { } payload)
+        {
+            var tooltip = TooltipSlot;
+            <div data-slot="chart-tooltip" class="pointer-events-none absolute z-10" style="@TooltipStyle">
+                @if (tooltip?.Content is { } content)
+                {
+                    @content(payload)
+                }
+                else
+                {
+                    <ChartTooltipContent Active="true" Payload="@payload" Label="@payload.Label"
+                                         Indicator="@(tooltip?.Indicator ?? ChartTooltipIndicator.Dot)"
+                                         HideLabel="@(tooltip?.HideLabel ?? false)"
+                                         HideIndicator="@(tooltip?.HideIndicator ?? false)"
+                                         LabelFormatter="@(tooltip?.LabelFormatter)"
+                                         NameKey="@(tooltip?.NameKey)"
+                                         LabelKey="@(tooltip?.LabelKey)"
+                                         LabelClassName="@(tooltip?.LabelClassName)"
+                                         Color="@(tooltip?.Color)"
+                                         Formatter="@(tooltip?.Formatter)" />
+                }
+            </div>
+        }
     </div>
+
+    <CascadingValue Value="this" IsFixed="true">
+        @ChildContent
+    </CascadingValue>
 </div>
+
+@code {
+    private static string N(double value) => ChartGeometry.Number(value);
+}

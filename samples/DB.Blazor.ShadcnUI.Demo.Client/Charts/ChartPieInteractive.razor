@@ -1,31 +1,94 @@
 @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
+@using System.Globalization
 
-<Card>
-    <CardHeader>
-        <CardTitle>chart-pie-interactive</CardTitle>
-        <CardDescription>Porting in progress.</CardDescription>
+@* Port of registry/new-york-v4/charts/chart-pie-interactive.tsx. *@
+<Card Class="flex flex-col">
+    <CardHeader Class="flex-row items-start space-y-0 pb-0">
+        <div class="grid gap-1">
+            <CardTitle>Pie Chart - Interactive</CardTitle>
+            <CardDescription>January - June 2024</CardDescription>
+        </div>
+        <Select Value="@_activeMonth" ValueChanged="OnMonthChanged">
+            <SelectTrigger Class="ml-auto h-7 w-[130px] rounded-lg pl-2.5" aria-label="Select a value">
+                <SelectValue Placeholder="Select month" />
+            </SelectTrigger>
+            <SelectContent Align="end" Class="rounded-xl">
+                @foreach (var month in Months)
+                {
+                    <SelectItem Value="@month" Class="rounded-lg [&_span]:flex">
+                        <div class="flex items-center gap-2 text-xs">
+                            <span class="flex h-3 w-3 shrink-0 rounded-xs"
+                                  style="@($"background-color: {_config[month].Color}")"></span>
+                            @_config[month].Label
+                        </div>
+                    </SelectItem>
+                }
+            </SelectContent>
+        </Select>
     </CardHeader>
-    <CardContent>
-        <ChartContainer Config="_config" Class="min-h-[200px]">
-            <Chart Data="_data" Series="_series" AriaLabel="chart-pie-interactive" />
+    <CardContent Class="flex flex-1 justify-center pb-0">
+        <ChartContainer Id="pie-interactive" Config="_config" Class="mx-auto aspect-square w-full max-w-[300px]">
+            <ChartPie Data="_data" InnerRadius="48" StrokeWidth="5" Stroke="transparent" ActiveIndex="@ActiveIndex"
+                      ActiveOuterRadiusOffset="8" ShowActiveHalo="true"
+                      CenterLabel="@ActiveValue" CenterDescription="Visitors"
+                      AriaLabel="An interactive pie chart">
+                <ChartTooltip Cursor="false" HideLabel="true" />
+            </ChartPie>
         </ChartContainer>
     </CardContent>
 </Card>
 
 @code {
+    private static readonly string[] Months = ["january", "february", "march", "april", "may"];
+
     private readonly ChartConfig _config = new()
     {
-        ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+        ["visitors"] = new ChartConfigItem { Label = "Visitors" },
+        ["desktop"] = new ChartConfigItem { Label = "Desktop" },
+        ["mobile"] = new ChartConfigItem { Label = "Mobile" },
+        ["january"] = new ChartConfigItem { Label = "January", Color = "var(--chart-1)" },
+        ["february"] = new ChartConfigItem { Label = "February", Color = "var(--chart-2)" },
+        ["march"] = new ChartConfigItem { Label = "March", Color = "var(--chart-3)" },
+        ["april"] = new ChartConfigItem { Label = "April", Color = "var(--chart-4)" },
+        ["may"] = new ChartConfigItem { Label = "May", Color = "var(--chart-5)" },
     };
 
-    private readonly IReadOnlyList<ChartDatum> _data =
+    private readonly IReadOnlyList<ChartPieDatum> _data =
     [
-        new("January", ("desktop", 186)),
-        new("February", ("desktop", 305)),
+        new("January", 186, "january"),
+        new("February", 305, "february"),
+        new("March", 237, "march"),
+        new("April", 173, "april"),
+        new("May", 209, "may"),
     ];
 
-    private readonly IReadOnlyList<ChartSeries> _series =
-    [
-        new() { DataKey = "desktop", Type = ChartSeriesType.Area },
-    ];
+    private string _activeMonth = Months[0];
+
+    private int ActiveIndex
+    {
+        get
+        {
+            for (var index = 0; index < _data.Count; index++)
+            {
+                if (_data[index].Key == _activeMonth)
+                {
+                    return index;
+                }
+            }
+
+            return 0;
+        }
+    }
+
+    private string ActiveValue =>
+        _data[ActiveIndex].Value.ToString("N0", CultureInfo.InvariantCulture);
+
+    private void OnMonthChanged(string? month)
+    {
+        if (!string.IsNullOrEmpty(month))
+        {
+            _activeMonth = month;
+        }
+    }
 }
+

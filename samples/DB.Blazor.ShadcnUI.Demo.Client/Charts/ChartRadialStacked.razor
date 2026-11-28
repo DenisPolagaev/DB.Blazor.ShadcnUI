@@ -1,31 +1,46 @@
 @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
 
-<Card>
-    <CardHeader>
-        <CardTitle>chart-radial-stacked</CardTitle>
-        <CardDescription>Porting in progress.</CardDescription>
+@* Port of registry/new-york-v4/charts/chart-radial-stacked.tsx. *@
+<Card Class="flex flex-col">
+    <CardHeader Class="items-center pb-0">
+        <CardTitle>Radial Chart - Stacked</CardTitle>
+        <CardDescription>January - June 2024</CardDescription>
     </CardHeader>
-    <CardContent>
-        <ChartContainer Config="_config" Class="min-h-[200px]">
-            <Chart Data="_data" Series="_series" AriaLabel="chart-radial-stacked" />
+    <CardContent Class="flex flex-1 items-center pb-0">
+        <ChartContainer Config="_config" Class="mx-auto aspect-square w-full max-w-[250px]">
+            <ChartRadial Data="_data" Series="_series" EndAngle="180" InnerRadius="64" OuterRadius="88"
+                         ShowBackground="false" CenterLabel="1,830" CenterDescription="Visitors"
+                         CenterLabelClassName="text-2xl" CenterLabelOffset="-16" CenterDescriptionOffset="4"
+                         AriaLabel="A radial chart with stacked sections">
+                <ChartTooltip Cursor="false" HideLabel="true" />
+            </ChartRadial>
         </ChartContainer>
     </CardContent>
+    <CardFooter Class="flex-col gap-2 text-sm">
+        <div class="flex items-center gap-2 leading-none font-medium">
+            Trending up by 5.2% this month <LucideIcon Name="TrendingUp" Class="h-4 w-4" />
+        </div>
+        <div class="leading-none text-muted-foreground">
+            Showing total visitors for the last 6 months
+        </div>
+    </CardFooter>
 </Card>
 
 @code {
     private readonly ChartConfig _config = new()
     {
         ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+        ["mobile"] = new ChartConfigItem { Label = "Mobile", Color = "var(--chart-2)" },
     };
 
-    private readonly IReadOnlyList<ChartDatum> _data =
+    private readonly IReadOnlyList<ChartRadialDatum> _data =
     [
-        new("January", ("desktop", 186)),
-        new("February", ("desktop", 305)),
+        new("january", ("mobile", 570), ("desktop", 1260)),
     ];
 
     private readonly IReadOnlyList<ChartSeries> _series =
     [
-        new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+        new() { DataKey = "mobile", StackId = "a" },
+        new() { DataKey = "desktop", StackId = "a" },
     ];
 }

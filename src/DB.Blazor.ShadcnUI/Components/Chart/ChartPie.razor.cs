@@ -21,7 +21,6 @@ public partial class ChartPie : IChartSlotOwner
 {
     private const double CenterX = 100;
     private const double CenterY = 100;
-    private const double OuterRadius = 96;
 
     private int? _activeIndex;
     private ChartTooltip? _tooltipSlot;
@@ -29,8 +28,16 @@ public partial class ChartPie : IChartSlotOwner
     private bool _tooltipDefaultsApplied;
 
     /// <summary>The slices, in drawing order.</summary>
-    [Parameter, EditorRequired]
+    [Parameter]
     public IReadOnlyList<ChartPieDatum> Data { get; set; } = Array.Empty<ChartPieDatum>();
+
+    /// <summary>
+    /// The concentric rings of the pie, in drawing order. When set this replaces <see cref="Data"/>
+    /// and the single ring of <see cref="InnerRadius"/>/<see cref="OuterRadius"/>, mirroring the
+    /// several <c>Pie</c> children of the upstream "stacked" examples.
+    /// </summary>
+    [Parameter]
+    public IReadOnlyList<ChartPieSeries>? Series { get; set; }
 
     /// <summary>
     /// The doughnut hole radius in the <c>200 × 200</c> coordinate system; <c>0</c> (the default)
@@ -38,6 +45,13 @@ public partial class ChartPie : IChartSlotOwner
     /// </summary>
     [Parameter]
     public double InnerRadius { get; set; }
+
+    /// <summary>
+    /// The outer radius of the single pie in the <c>200 × 200</c> coordinate system. <c>80</c> is
+    /// Recharts' default <c>outerRadius="80%"</c> of a <c>250 px</c> container.
+    /// </summary>
+    [Parameter]
+    public double OuterRadius { get; set; } = 80;
 
     /// <summary>Shows the tooltip of the hovered slice; <see langword="true"/> by default.</summary>
     [Parameter]
@@ -105,6 +119,73 @@ public partial class ChartPie : IChartSlotOwner
     [Parameter]
     public int? DefaultIndex { get; set; }
 
+    /// <summary>
+    /// The slice drawn in its active shape (Recharts' <c>activeIndex</c>/<c>shape</c> callback): it
+    /// grows by <see cref="ActiveOuterRadiusOffset"/> and can show a detached outer ring.
+    /// </summary>
+    [Parameter]
+    public int? ActiveIndex { get; set; }
+
+    /// <summary>How far the active slice grows outwards, in the <c>200 × 200</c> coordinate system.</summary>
+    [Parameter]
+    public double ActiveOuterRadiusOffset { get; set; }
+
+    /// <summary>Draws the thin detached ring around the active slice (the interactive pie's halo).</summary>
+    [Parameter]
+    public bool ShowActiveHalo { get; set; }
+
+    /// <summary>The inner gap between the active slice and its halo, in chart units.</summary>
+    [Parameter]
+    public double ActiveHaloInnerOffset { get; set; } = 12;
+
+    /// <summary>The outer radius of the halo, relative to the active slice's outer radius.</summary>
+    [Parameter]
+    public double ActiveHaloOuterOffset { get; set; } = 25;
+
+    /// <summary>
+    /// What the built-in slice labels print (Recharts' <c>label</c> and <c>LabelList</c> props);
+    /// <see cref="ChartPieLabelMode.None"/> by default.
+    /// </summary>
+    [Parameter]
+    public ChartPieLabelMode SliceLabels { get; set; }
+
+    /// <summary>Where the slice labels are drawn; outside with a connector line by default.</summary>
+    [Parameter]
+    public ChartPieLabelPosition SliceLabelPosition { get; set; } = ChartPieLabelPosition.Outside;
+
+    /// <summary>
+    /// Replaces the built-in slice label with the consumer's SVG markup, like Recharts' <c>label</c>
+    /// render prop. Rendered inside the pie's <c>svg</c>, so it must emit SVG elements.
+    /// </summary>
+    [Parameter]
+    public RenderFragment<ChartPieLabel>? SliceLabelContent { get; set; }
+
+    /// <summary>
+    /// Draws the connector line of an outside label (Recharts' <c>labelLine</c>); <see langword="null"/>
+    /// follows <see cref="SliceLabelPosition"/>, so only outside labels get a line.
+    /// </summary>
+    [Parameter]
+    public bool? SliceLabelLine { get; set; }
+
+    /// <summary>The distance between the sector and an outside label, in chart units.</summary>
+    [Parameter]
+    public double SliceLabelOffset { get; set; } = 16;
+
+    /// <summary>Extra classes of a built-in slice label (for example <c>fill-background</c>).</summary>
+    [Parameter]
+    public string? SliceLabelClassName { get; set; }
+
+    /// <summary>
+    /// The fill of a built-in slice label, <c>var(--foreground)</c> by default; an inside label list
+    /// passes <c>var(--background)</c> so the labels read on the colored slices.
+    /// </summary>
+    [Parameter]
+    public string SliceLabelFill { get; set; } = "var(--foreground)";
+
+    /// <summary>The font size of a built-in slice label in chart units, <c>12</c> by default.</summary>
+    [Parameter]
+    public double SliceLabelFontSize { get; set; } = 12;
+
     /// <summary>The tooltip slot supplied as a child, if any.</summary>
     internal ChartTooltip? TooltipSlot => _tooltipSlot;
 
@@ -152,7 +233,7 @@ public partial class ChartPie : IChartSlotOwner
         }
 
         _tooltipDefaultsApplied = true;
-        if (index >= 0 && index < Data.Count)
+        if (index >= 0 && index < Slices.Count)
         {
             _activeIndex = index;
         }
@@ -164,6 +245,22 @@ public partial class ChartPie : IChartSlotOwner
 
     private string? RootClasses => MergeClass("relative flex h-full w-full flex-col");
 
+    /// <summary>The rings of the pie: the explicit <see cref="Series"/>, or the single default ring.</summary>
+    private IReadOnlyList<PieRing> Rings => Series is { Count: > 0 } series
+        ? series
+            .Select((ring, index) => new PieRing(
+                index,
+                ring.Key,
+                ring.Data,
+                ring.InnerRadius,
+                ring.OuterRadius,
+                ring.PaddingAngle ?? 0))
+            .ToArray()
+        :
+        [
+            new PieRing(0, null, Data, InnerRadius, OuterRadius, PaddingAngle),
+        ];
+
     /// <summary>The sectors, each with its resolved color, label and SVG path.</summary>
     internal IReadOnlyList<PieSlice> Slices => BuildSlices();
 
@@ -173,7 +270,9 @@ public partial class ChartPie : IChartSlotOwner
 
     /// <summary>The tooltip payload of the active slice: that slice only.</summary>
     internal ChartTooltipPayload? ActivePayload => ActiveSlice is { } slice
-        ? new ChartTooltipPayload(slice.Label, new[] { new ChartTooltipItem(slice.Key, slice.Label, slice.Value, slice.Color) })
+        ? new ChartTooltipPayload(
+            slice.HeaderLabel ?? slice.Label,
+            new[] { new ChartTooltipItem(slice.Key, slice.Label, slice.Value, slice.Color) })
         : null;
 
     /// <summary>The legend rows built from the slices and the config labels.</summary>
@@ -181,11 +280,18 @@ public partial class ChartPie : IChartSlotOwner
     {
         get
         {
-            var items = new ChartLegendItem[Data.Count];
-            for (var i = 0; i < Data.Count; i++)
+            var items = new List<ChartLegendItem>();
+            foreach (var ring in Rings)
             {
-                var datum = Data[i];
-                items[i] = new ChartLegendItem(datum.Key, LabelFor(datum), ColorFor(datum, i), IconFor(datum));
+                for (var i = 0; i < ring.Data.Count; i++)
+                {
+                    var datum = ring.Data[i];
+                    items.Add(new ChartLegendItem(
+                        datum.Key,
+                        LabelFor(datum),
+                        ColorFor(datum, i),
+                        IconFor(datum)));
+                }
             }
 
             return items;
@@ -206,8 +312,9 @@ public partial class ChartPie : IChartSlotOwner
             }
 
             var mid = (slice.Start + slice.Sweep / 2 - 90) * Math.PI / 180;
-            var left = (CenterX + OuterRadius * 0.6 * Math.Cos(mid)) / (CenterX * 2) * 100;
-            var top = (CenterY + OuterRadius * 0.6 * Math.Sin(mid)) / (CenterY * 2) * 100;
+            var radius = (slice.InnerRadius + slice.OuterRadius) / 2;
+            var left = (CenterX + radius * Math.Cos(mid)) / (CenterX * 2) * 100;
+            var top = (CenterY + radius * Math.Sin(mid)) / (CenterY * 2) * 100;
             return $"--chart-tooltip-left: {ChartGeometry.Number(left)}%; " +
                    $"left: {ChartGeometry.Number(left)}%; top: {ChartGeometry.Number(top)}%; " +
                    "transform: translate(-50%, -50%)";
@@ -265,13 +372,13 @@ public partial class ChartPie : IChartSlotOwner
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
-        if (!_tooltipDefaultsApplied && DefaultIndex is int defaultIndex && defaultIndex >= 0 && defaultIndex < Data.Count)
+        if (!_tooltipDefaultsApplied && DefaultIndex is int defaultIndex && defaultIndex >= 0 && defaultIndex < Slices.Count)
         {
             _tooltipDefaultsApplied = true;
             _activeIndex = defaultIndex;
         }
 
-        if (_activeIndex is int index && (index < 0 || index >= Data.Count))
+        if (_activeIndex is int index && (index < 0 || index >= Slices.Count))
         {
             _activeIndex = null;
         }
@@ -291,49 +398,91 @@ public partial class ChartPie : IChartSlotOwner
 
     private IReadOnlyList<PieSlice> BuildSlices()
     {
-        var total = 0d;
-        foreach (var datum in Data)
+        var rings = Rings;
+        var slices = new List<PieSlice>();
+        var visualActive = ActiveIndex;
+        var index = 0;
+        for (var ringIndex = 0; ringIndex < rings.Count; ringIndex++)
         {
-            if (double.IsFinite(datum.Value) && datum.Value > 0)
+            var ring = rings[ringIndex];
+            var total = 0d;
+            foreach (var datum in ring.Data)
             {
-                total += datum.Value;
+                if (double.IsFinite(datum.Value) && datum.Value > 0)
+                {
+                    total += datum.Value;
+                }
             }
-        }
 
-        if (total <= 0)
-        {
-            return Array.Empty<PieSlice>();
-        }
-
-        var slices = new List<PieSlice>(Data.Count);
-        var gap = double.IsFinite(PaddingAngle) ? Math.Clamp(PaddingAngle, 0, 89) : 0;
-        var angle = 0d;
-        for (var i = 0; i < Data.Count; i++)
-        {
-            var datum = Data[i];
-            if (!double.IsFinite(datum.Value) || datum.Value <= 0)
+            if (total <= 0)
             {
                 continue;
             }
 
-            var sweep = datum.Value / total * 360;
-            var start = angle + gap / 2;
-            var paddedSweep = Math.Max(0, sweep - gap);
-            var path = ChartGeometry.Sector(CenterX, CenterY, OuterRadius, InnerRadius, start, paddedSweep);
-            if (path.Length > 0)
+            var gap = double.IsFinite(ring.PaddingAngle) ? Math.Clamp(ring.PaddingAngle, 0, 89) : 0;
+            var angle = 0d;
+            for (var datumIndex = 0; datumIndex < ring.Data.Count; datumIndex++)
             {
+                var datum = ring.Data[datumIndex];
+                if (!double.IsFinite(datum.Value) || datum.Value <= 0)
+                {
+                    continue;
+                }
+
+                var sweep = datum.Value / total * 360;
+                var start = angle + gap / 2;
+                var paddedSweep = Math.Max(0, sweep - gap);
+                var active = visualActive == index;
+                var outer = ring.OuterRadius + (active ? ActiveOuterRadiusOffset : 0);
+                var path = ChartGeometry.Sector(CenterX, CenterY, outer, ring.InnerRadius, start, paddedSweep);
+                if (path.Length == 0)
+                {
+                    angle += sweep;
+                    index++;
+                    continue;
+                }
+
+                var halo = active && ShowActiveHalo
+                    ? ChartGeometry.Sector(
+                        CenterX,
+                        CenterY,
+                        outer + ActiveHaloOuterOffset,
+                        outer + ActiveHaloInnerOffset,
+                        start,
+                        paddedSweep)
+                    : null;
+
+                var labelRadius = SliceLabelPosition == ChartPieLabelPosition.Inside
+                    ? (ring.InnerRadius + outer) / 2
+                    : outer + SliceLabelOffset;
+                var anchor = ChartGeometry.Polar(CenterX, CenterY, labelRadius, start + paddedSweep / 2);
+                var textAnchor = SliceLabelPosition == ChartPieLabelPosition.Inside
+                    ? "middle"
+                    : anchor.X < CenterX - 1 ? "end" : anchor.X > CenterX + 1 ? "start" : "middle";
+
                 slices.Add(new PieSlice(
-                    i,
+                    index,
+                    ringIndex,
                     datum.Key,
                     LabelFor(datum),
+                    RingLabel(ring),
                     datum.Value,
-                    ColorFor(datum, i),
+                    datum.Value / total,
+                    ColorFor(datum, datumIndex),
                     start,
                     paddedSweep,
-                    path));
-            }
+                    ring.InnerRadius,
+                    outer,
+                    path,
+                    active,
+                    halo,
+                    anchor.X,
+                    anchor.Y,
+                    textAnchor));
 
-            angle += sweep;
+                angle += sweep;
+                index++;
+            }
         }
 
         return slices;
@@ -341,19 +490,74 @@ public partial class ChartPie : IChartSlotOwner
 
     private string LabelFor(ChartPieDatum datum) => Context?.LabelFor(datum.Key, datum.Label) ?? datum.Label;
 
+    private string? RingLabel(PieRing ring) =>
+        ring.Key is { Length: > 0 } key ? Context?.LabelFor(key, key) ?? key : null;
+
     private string ColorFor(ChartPieDatum datum, int index) =>
         Context?.ResolveColor(null, datum.Key, index) ?? $"var(--chart-{index % 5 + 1})";
 
     private RenderFragment? IconFor(ChartPieDatum datum) => Context?.IconFor(datum.Key);
 
+    /// <summary>The public label model of a slice, handed to <see cref="SliceLabelContent"/>.</summary>
+    internal ChartPieLabel PublicLabel(PieSlice slice) =>
+        new(slice.Index, slice.Key, slice.Label, slice.Value, slice.Percent, slice.LabelX, slice.LabelY,
+            slice.TextAnchor, SliceLabelFontSize);
+
+    /// <summary>The text of a built-in slice label, per <see cref="SliceLabels"/>.</summary>
+    internal string SliceText(PieSlice slice) => SliceLabels switch
+    {
+        ChartPieLabelMode.Name => slice.Label,
+        ChartPieLabelMode.Percent => (slice.Percent * 100).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + "%",
+        _ => ChartGeometry.TickLabel(slice.Value),
+    };
+
+    /// <summary>True when an outside slice label gets its connector line.</summary>
+    internal bool ShowLabelLine =>
+        SliceLabelLine ?? SliceLabelPosition == ChartPieLabelPosition.Outside;
+
+    /// <summary>
+    /// The SVG <c>text</c> of a built-in slice label, built as markup because Razor reserves the
+    /// literal <c>text</c> tag.
+    /// </summary>
+    internal MarkupString SliceLabelMarkup(PieSlice slice)
+    {
+        var className = string.IsNullOrWhiteSpace(SliceLabelClassName) ? string.Empty : $" class=\"{SliceLabelClassName}\"";
+        return new MarkupString(
+            $"<text data-slot=\"chart-pie-slice-label\" x=\"{ChartGeometry.Number(slice.LabelX)}\" " +
+            $"y=\"{ChartGeometry.Number(slice.LabelY)}\" text-anchor=\"{slice.TextAnchor}\" " +
+            $"dominant-baseline=\"middle\" font-size=\"{ChartGeometry.Number(SliceLabelFontSize)}\" " +
+            $"fill=\"{SliceLabelFill}\"{className}>" +
+            System.Net.WebUtility.HtmlEncode(SliceText(slice)) +
+            "</text>");
+    }
+
+    /// <summary>One ring of the pie with its resolved geometry.</summary>
+    internal sealed record PieRing(
+        int Index,
+        string? Key,
+        IReadOnlyList<ChartPieDatum> Data,
+        double InnerRadius,
+        double OuterRadius,
+        double PaddingAngle);
+
     /// <summary>One drawn sector: its path, resolved colors/labels and the angle it covers.</summary>
     internal sealed record PieSlice(
         int Index,
+        int RingIndex,
         string Key,
         string Label,
+        string? HeaderLabel,
         double Value,
+        double Percent,
         string Color,
         double Start,
         double Sweep,
-        string Path);
+        double InnerRadius,
+        double OuterRadius,
+        string Path,
+        bool IsActive,
+        string? HaloPath,
+        double LabelX,
+        double LabelY,
+        string TextAnchor);
 }

@@ -954,11 +954,11 @@ public partial class Chart : IChartSlotOwner
 
     private static double DotRadius(LineGeometry line, LineDot dot, bool active) =>
         active
-            ? line.Series.ActiveDotRadius ?? (line.Series.ShowDots ? line.Series.DotRadius : 4)
-            : line.Series.DotRadius;
+            ? line.Series.ActiveDotRadius ?? ((line.Series.ShowDots ?? true) ? line.Series.DotRadius ?? 2 : 4)
+            : line.Series.DotRadius ?? 2;
 
     private static bool ShowDot(LineGeometry line, LineDot dot, bool active) =>
-        line.Series.ShowDots || active;
+        (line.Series.ShowDots ?? true) || active;
 
     /// <summary>The anchor and coordinates of a label around a bar or a dot.</summary>
     private static (double X, double Y, string Anchor, string Baseline) LabelPoint(

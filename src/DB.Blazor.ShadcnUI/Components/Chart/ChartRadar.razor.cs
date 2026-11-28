@@ -5,22 +5,28 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// <summary>
 /// The port's replacement for a Recharts <c>RadarChart</c> with <c>Radar</c> children: a real polar
 /// chart drawn from the same <see cref="ChartDatum"/> and <see cref="ChartSeries"/> models as
-/// <see cref="Chart"/>, with a polygonal grid, axis labels, per-angle hover and the shared tooltip.
+/// <see cref="Chart"/>, with a polygonal or circular grid, axis labels, per-angle hover and the
+/// shared tooltip.
 /// </summary>
 /// <remarks>
 /// The drawing uses a fixed <c>200 × 200</c> coordinate system that scales to the container, like
 /// <see cref="ChartPie"/>. Every series reads its data key from every datum; a missing or
 /// non-finite value is treated as zero so the polygon always closes.
 /// </remarks>
-public partial class ChartRadar : ShadcnComponent
+public partial class ChartRadar : ShadcnComponent, IChartSlotOwner
 {
     private const double CenterX = 100;
     private const double CenterY = 100;
     private const double Radius = 78;
     private const double LabelRadius = 92;
 
+    private static readonly double[] DefaultGridLevels = [0.25, 0.5, 0.75, 1];
+
     private int? _activeIndex;
     private double _niceMax = 1;
+    private ChartTooltip? _tooltipSlot;
+    private ChartLegend? _legendSlot;
+    private bool _tooltipDefaultsApplied;
 
     /// <summary>The angles of the radar, in order; each datum's label is an axis label.</summary>
     [Parameter, EditorRequired]
@@ -30,13 +36,51 @@ public partial class ChartRadar : ShadcnComponent
     [Parameter, EditorRequired]
     public IReadOnlyList<ChartSeries> Series { get; set; } = Array.Empty<ChartSeries>();
 
-    /// <summary>Renders the polygonal grid and the radial axes; <see langword="true"/> by default.</summary>
+    /// <summary>Renders the grid and the radial axes; <see langword="true"/> by default.</summary>
     [Parameter]
     public bool ShowGrid { get; set; } = true;
+
+    /// <summary>The shape of the grid rings (Recharts' <c>gridType</c>), polygons by default.</summary>
+    [Parameter]
+    public ChartRadarGridType GridType { get; set; } = ChartRadarGridType.Polygon;
+
+    /// <summary>Draws the spokes of the grid (Recharts' <c>radialLines</c>), <see langword="true"/> by default.</summary>
+    [Parameter]
+    public bool ShowRadialLines { get; set; } = true;
+
+    /// <summary>
+    /// The radii of the grid rings in chart units, outermost first. When omitted the four default
+    /// levels of <see cref="Radius"/> are used (Recharts' <c>polarRadius</c>).
+    /// </summary>
+    [Parameter]
+    public IReadOnlyList<double>? GridRadii { get; set; }
+
+    /// <summary>The fill of the grid rings (Recharts' <c>className="fill-…"</c>), none by default.</summary>
+    [Parameter]
+    public string? GridFill { get; set; }
+
+    /// <summary>The opacity of <see cref="GridFill"/>, <c>0.2</c> by default.</summary>
+    [Parameter]
+    public double GridFillOpacity { get; set; } = 0.2;
+
+    /// <summary>The stroke of the grid, <c>var(--border)</c> at half opacity by default.</summary>
+    [Parameter]
+    public string? GridStroke { get; set; }
+
+    /// <summary>The stroke width of the grid, <c>1</c> by default.</summary>
+    [Parameter]
+    public double GridStrokeWidth { get; set; } = 1;
 
     /// <summary>Renders the category labels around the grid; <see langword="true"/> by default.</summary>
     [Parameter]
     public bool ShowAxisLabels { get; set; } = true;
+
+    /// <summary>
+    /// Replaces the built-in axis label with the consumer's SVG markup, like Recharts'
+    /// <c>PolarAngleAxis</c> <c>tick</c> render prop.
+    /// </summary>
+    [Parameter]
+    public RenderFragment<ChartRadarAxisLabel>? AxisLabelContent { get; set; }
 
     /// <summary>Shows the tooltip of the hovered angle; <see langword="true"/> by default.</summary>
     [Parameter]
@@ -46,9 +90,35 @@ public partial class ChartRadar : ShadcnComponent
     [Parameter]
     public bool ShowLegend { get; set; }
 
+    /// <summary>
+    /// Draws a radius axis with its tick labels (Recharts' <c>PolarRadiusAxis</c>),
+    /// <see langword="false"/> by default.
+    /// </summary>
+    [Parameter]
+    public bool ShowRadiusAxis { get; set; }
+
+    /// <summary>The angle of the radius axis, in degrees clockwise from twelve o'clock.</summary>
+    [Parameter]
+    public double RadiusAxisAngle { get; set; }
+
+    /// <summary>Draws the radius axis line; <see langword="true"/> by default.</summary>
+    [Parameter]
+    public bool RadiusAxisShowLine { get; set; } = true;
+
+    /// <summary>The stroke of the radius axis, <c>var(--foreground)</c> by default.</summary>
+    [Parameter]
+    public string? RadiusAxisStroke { get; set; }
+
     /// <summary>The <c>aria-label</c> of the radar's <c>svg</c> (it always has <c>role="img"</c>).</summary>
     [Parameter]
     public string? AriaLabel { get; set; }
+
+    /// <summary>
+    /// The slots rendered inside the radar: a <see cref="ChartTooltip"/> configures the tooltip and
+    /// a <see cref="ChartLegend"/> renders the chart's own legend rows.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
 
     /// <summary>The config-plus-id context of the surrounding <see cref="ChartContainer"/>.</summary>
     [CascadingParameter]
@@ -56,15 +126,24 @@ public partial class ChartRadar : ShadcnComponent
 
     private string? RootClasses => MergeClass("relative flex h-full w-full flex-col");
 
-    /// <summary>The grid levels as radius fractions of the plot.</summary>
-    private static readonly double[] GridLevels = [0.25, 0.5, 0.75, 1];
+    /// <summary>The tooltip slot supplied as a child, if any.</summary>
+    internal ChartTooltip? TooltipSlot => _tooltipSlot;
+
+    /// <summary>True when a <see cref="ChartLegend"/> child already renders the legend.</summary>
+    internal bool HasLegendSlot => _legendSlot is not null;
+
+    /// <summary>The grid radii, explicit or the default levels of the plot.</summary>
+    private IEnumerable<double> GridRingRadii =>
+        GridRadii is { Count: > 0 } radii
+            ? radii.Where(radius => double.IsFinite(radius) && radius > 0)
+            : DefaultGridLevels.Select(level => Radius * level);
 
     /// <summary>The endpoint of every radial axis.</summary>
     private IEnumerable<ChartGeometry.Point> AxisLines =>
         Data.Select((_, index) => PointAt(index, 1));
 
     /// <summary>The category labels placed around the grid.</summary>
-    private IEnumerable<RadarLabel> AxisLabels
+    private IEnumerable<ChartRadarAxisLabel> AxisLabels
     {
         get
         {
@@ -72,16 +151,18 @@ public partial class ChartRadar : ShadcnComponent
             {
                 var point = PointAt(index, LabelRadius / Radius);
                 var anchor = point.X < CenterX - 1 ? "end" : point.X > CenterX + 1 ? "start" : "middle";
-                yield return new RadarLabel(Markup(
+                yield return new ChartRadarAxisLabel(
+                    index,
                     Data[index].Label,
+                    Data[index],
                     point.X,
                     point.Y + 3,
-                    anchor));
+                    anchor);
             }
         }
     }
 
-    /// <summary>The polygon of every series, with its resolved label and color.</summary>
+    /// <summary>The polygon of every series, with its resolved label, color and dots.</summary>
     private IEnumerable<SeriesPolygon> SeriesPolygons
     {
         get
@@ -90,6 +171,7 @@ public partial class ChartRadar : ShadcnComponent
             {
                 var series = Series[seriesIndex];
                 var points = new List<string>(Data.Count);
+                var dots = new List<ChartGeometry.Point>();
                 for (var index = 0; index < Data.Count; index++)
                 {
                     var value = Data[index][series.DataKey] ?? 0;
@@ -98,9 +180,40 @@ public partial class ChartRadar : ShadcnComponent
                         : 0;
                     var point = PointAt(index, fraction);
                     points.Add($"{N(point.X)},{N(point.Y)}");
+                    dots.Add(point);
                 }
 
-                yield return new SeriesPolygon(string.Join(" ", points), ResolveColor(series, seriesIndex));
+                var color = ResolveColor(series, seriesIndex);
+                yield return new SeriesPolygon(
+                    string.Join(" ", points),
+                    series.Fill ?? color,
+                    Math.Clamp(series.FillOpacity ?? 0.6, 0, 1),
+                    series.Stroke ?? color,
+                    double.IsFinite(series.StrokeWidth) && series.StrokeWidth >= 0 ? series.StrokeWidth : 2,
+                    series.ShowDots ?? false,
+                    series.DotRadius ?? 4,
+                    Math.Clamp(double.IsFinite(series.DotFillOpacity) ? series.DotFillOpacity : 1, 0, 1),
+                    dots);
+            }
+        }
+    }
+
+    /// <summary>The radius-axis ticks: the same "nice" values as the cartesian Y axis.</summary>
+    internal IEnumerable<RadiusTick> RadiusTicks
+    {
+        get
+        {
+            var axis = ChartGeometry.BuildAxis(_niceMax);
+            foreach (var value in axis.Ticks)
+            {
+                if (!double.IsFinite(value) || value <= 0)
+                {
+                    continue;
+                }
+
+                var fraction = Math.Min(1, value / _niceMax);
+                var point = ChartGeometry.Polar(CenterX, CenterY, Radius * fraction, RadiusAxisAngle);
+                yield return new RadiusTick(value, point);
             }
         }
     }
@@ -124,6 +237,36 @@ public partial class ChartRadar : ShadcnComponent
             return items;
         }
     }
+
+    IReadOnlyList<ChartLegendItem> IChartSlotOwner.LegendItems => LegendItems;
+
+    /// <summary>
+    /// True when the radar has no explicit <see cref="ChartTooltip"/> child: the default content is
+    /// rendered unchanged, which keeps the port's original tooltip.
+    /// </summary>
+    private ChartTooltipEffective Tooltip => TooltipSlot is { } slot
+        ? new ChartTooltipEffective(
+            slot.Indicator,
+            slot.HideLabel,
+            slot.HideIndicator,
+            slot.LabelFormatter,
+            slot.NameKey,
+            slot.LabelKey,
+            slot.LabelClassName,
+            slot.Color,
+            slot.Formatter,
+            slot.Content)
+        : new ChartTooltipEffective(
+            ChartTooltipIndicator.Dot,
+            false,
+            false,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null);
 
     /// <summary>The tooltip payload of the active angle: one row per series for that datum.</summary>
     internal ChartTooltipPayload? ActivePayload
@@ -171,6 +314,51 @@ public partial class ChartRadar : ShadcnComponent
         }
     }
 
+    /// <summary>Registers the custom tooltip slot rendered as a child of the radar.</summary>
+    /// <param name="tooltip">The tooltip slot that wants to render.</param>
+    internal void RegisterTooltip(ChartTooltip tooltip)
+    {
+        if (ReferenceEquals(_tooltipSlot, tooltip))
+        {
+            return;
+        }
+
+        _tooltipSlot = tooltip;
+        ApplyTooltipDefault(tooltip);
+        StateHasChanged();
+    }
+
+    /// <summary>Registers a <see cref="ChartLegend"/> supplied as a child of the radar.</summary>
+    /// <param name="legend">The legend slot.</param>
+    internal void RegisterLegend(ChartLegend legend)
+    {
+        if (ReferenceEquals(_legendSlot, legend))
+        {
+            return;
+        }
+
+        _legendSlot = legend;
+        StateHasChanged();
+    }
+
+    void IChartSlotOwner.RegisterTooltip(ChartTooltip tooltip) => RegisterTooltip(tooltip);
+
+    void IChartSlotOwner.RegisterLegend(ChartLegend legend) => RegisterLegend(legend);
+
+    private void ApplyTooltipDefault(ChartTooltip tooltip)
+    {
+        if (_tooltipDefaultsApplied || tooltip.DefaultIndex is not int index)
+        {
+            return;
+        }
+
+        _tooltipDefaultsApplied = true;
+        if (index >= 0 && index < Data.Count)
+        {
+            _activeIndex = index;
+        }
+    }
+
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
@@ -206,10 +394,10 @@ public partial class ChartRadar : ShadcnComponent
 
     private void Deactivate() => _activeIndex = null;
 
-    private string GridPoints(double fraction) =>
+    private string GridPoints(double radius) =>
         string.Join(" ", Enumerable.Range(0, Data.Count).Select(index =>
         {
-            var point = PointAt(index, fraction);
+            var point = ChartGeometry.Polar(CenterX, CenterY, radius, Angle(index));
             return $"{N(point.X)},{N(point.Y)}";
         }));
 
@@ -228,16 +416,46 @@ public partial class ChartRadar : ShadcnComponent
         ?? series.Color
         ?? $"var(--chart-{index % 5 + 1})";
 
-    private static MarkupString Markup(string label, double x, double y, string anchor) =>
+    private static MarkupString DefaultAxisLabelMarkup(ChartRadarAxisLabel label) =>
         new(
-            $"<text data-slot=\"chart-radar-label\" x=\"{N(x)}\" y=\"{N(y)}\" text-anchor=\"{anchor}\" " +
-            "class=\"fill-muted-foreground text-[10px]\">" +
-            System.Net.WebUtility.HtmlEncode(label) +
+            $"<text data-slot=\"chart-radar-label\" x=\"{N(label.X)}\" y=\"{N(label.Y)}\" " +
+            $"text-anchor=\"{label.TextAnchor}\" class=\"fill-muted-foreground text-[10px]\">" +
+            System.Net.WebUtility.HtmlEncode(label.Label) +
             "</text>");
 
-    private static string N(double value) => ChartGeometry.Number(value);
+    /// <summary>The SVG <c>text</c> of a radius-axis tick, built as markup because Razor reserves the tag.</summary>
+    internal static MarkupString RadiusTickMarkup(RadiusTick tick) =>
+        new(
+            $"<text data-slot=\"chart-radar-radius-tick\" x=\"{N(tick.Point.X)}\" y=\"{N(tick.Point.Y)}\" " +
+            "text-anchor=\"middle\" dominant-baseline=\"middle\" font-size=\"10\" " +
+            "class=\"fill-muted-foreground\">" + ChartGeometry.TickLabel(tick.Value) + "</text>");
 
-    private sealed record SeriesPolygon(string Points, string Color);
+    internal static string N(double value) => ChartGeometry.Number(value);
 
-    private readonly record struct RadarLabel(MarkupString Markup);
+    private sealed record SeriesPolygon(
+        string Points,
+        string Fill,
+        double FillOpacity,
+        string Stroke,
+        double StrokeWidth,
+        bool ShowDots,
+        double DotRadius,
+        double DotFillOpacity,
+        IReadOnlyList<ChartGeometry.Point> Dots);
+
+    /// <summary>One radius-axis tick: its value and the point on the axis.</summary>
+    internal sealed record RadiusTick(double Value, ChartGeometry.Point Point);
+
+    /// <summary>The resolved tooltip configuration of the radar.</summary>
+    internal sealed record ChartTooltipEffective(
+        ChartTooltipIndicator Indicator,
+        bool HideLabel,
+        bool HideIndicator,
+        Func<string, string>? LabelFormatter,
+        string? NameKey,
+        string? LabelKey,
+        string? LabelClassName,
+        string? Color,
+        RenderFragment<ChartTooltipItem>? Formatter,
+        RenderFragment<ChartTooltipPayload>? Content);
 }

@@ -14,32 +14,59 @@ public static class ChartExampleCode
 
         <Card>
             <CardHeader>
-                <CardTitle>chart-area-axes</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+                <CardTitle>Area Chart - Axes</CardTitle>
+                <CardDescription>Showing total visitors for the last 6 months</CardDescription>
             </CardHeader>
             <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-area-axes" />
+                <ChartContainer Config="_config">
+                    <Chart Data="_data" Series="_series" AriaLabel="Area Chart - Axes"
+                           YAxisTickCount="3" XAxisTickFormatter="ShortMonth"
+                           MarginLeft="36" MarginRight="12">
+                        <ChartTooltip Cursor="false" />
+                    </Chart>
                 </ChartContainer>
             </CardContent>
+            <ChartCartesianFooter Text="January - June 2024" />
         </Card>
 
         @code {
             private readonly ChartConfig _config = new()
             {
                 ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["mobile"] = new ChartConfigItem { Label = "Mobile", Color = "var(--chart-2)" },
             };
 
             private readonly IReadOnlyList<ChartDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
+                new("January", ("desktop", 186), ("mobile", 80)),
+                new("February", ("desktop", 305), ("mobile", 200)),
+                new("March", ("desktop", 237), ("mobile", 120)),
+                new("April", ("desktop", 73), ("mobile", 190)),
+                new("May", ("desktop", 209), ("mobile", 130)),
+                new("June", ("desktop", 214), ("mobile", 140)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new()
+                {
+                    DataKey = "mobile",
+                    Type = ChartSeriesType.Area,
+                    Curve = ChartCurveType.Natural,
+                    FillOpacity = 0.4,
+                    StackId = "a",
+                },
+                new()
+                {
+                    DataKey = "desktop",
+                    Type = ChartSeriesType.Area,
+                    Curve = ChartCurveType.Natural,
+                    FillOpacity = 0.4,
+                    StackId = "a",
+                },
             ];
+
+            private static string ShortMonth(string value) => value[..Math.Min(3, value.Length)];
         }
         """,
 
@@ -49,14 +76,18 @@ public static class ChartExampleCode
 
         <Card>
             <CardHeader>
-                <CardTitle>chart-area-default</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+                <CardTitle>Area Chart</CardTitle>
+                <CardDescription>Showing total visitors for the last 6 months</CardDescription>
             </CardHeader>
             <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-area-default" />
+                <ChartContainer Config="_config">
+                    <Chart Data="_data" Series="_series" AriaLabel="Area Chart" ShowYAxis="false"
+                           XAxisTickFormatter="ShortMonth" MarginLeft="12" MarginRight="12">
+                        <ChartTooltip Cursor="false" Indicator="ChartTooltipIndicator.Line" />
+                    </Chart>
                 </ChartContainer>
             </CardContent>
+            <ChartCartesianFooter Text="January - June 2024" />
         </Card>
 
         @code {
@@ -69,12 +100,24 @@ public static class ChartExampleCode
             [
                 new("January", ("desktop", 186)),
                 new("February", ("desktop", 305)),
+                new("March", ("desktop", 237)),
+                new("April", ("desktop", 73)),
+                new("May", ("desktop", 209)),
+                new("June", ("desktop", 214)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new()
+                {
+                    DataKey = "desktop",
+                    Type = ChartSeriesType.Area,
+                    Curve = ChartCurveType.Natural,
+                    FillOpacity = 0.4,
+                },
             ];
+
+            private static string ShortMonth(string value) => value[..Math.Min(3, value.Length)];
         }
         """,
 
@@ -84,32 +127,68 @@ public static class ChartExampleCode
 
         <Card>
             <CardHeader>
-                <CardTitle>chart-area-gradient</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+                <CardTitle>Area Chart - Gradient</CardTitle>
+                <CardDescription>Showing total visitors for the last 6 months</CardDescription>
             </CardHeader>
             <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-area-gradient" />
+                <ChartContainer Config="_config">
+                    <Chart Data="_data" Series="_series" AriaLabel="Area Chart - Gradient" ShowYAxis="false"
+                           XAxisTickFormatter="ShortMonth" MarginLeft="12" MarginRight="12">
+                        <ChartTooltip Cursor="false" />
+                    </Chart>
                 </ChartContainer>
             </CardContent>
+            <ChartCartesianFooter Text="January - June 2024" />
         </Card>
 
         @code {
             private readonly ChartConfig _config = new()
             {
                 ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["mobile"] = new ChartConfigItem { Label = "Mobile", Color = "var(--chart-2)" },
             };
 
             private readonly IReadOnlyList<ChartDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
+                new("January", ("desktop", 186), ("mobile", 80)),
+                new("February", ("desktop", 305), ("mobile", 200)),
+                new("March", ("desktop", 237), ("mobile", 120)),
+                new("April", ("desktop", 73), ("mobile", 190)),
+                new("May", ("desktop", 209), ("mobile", 130)),
+                new("June", ("desktop", 214), ("mobile", 140)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new()
+                {
+                    DataKey = "mobile",
+                    Type = ChartSeriesType.Area,
+                    Curve = ChartCurveType.Natural,
+                    FillOpacity = 0.4,
+                    StackId = "a",
+                    Gradient = new ChartGradient("fillMobile",
+                    [
+                        new ChartGradientStop(5, "var(--color-mobile)", 0.8),
+                        new ChartGradientStop(95, "var(--color-mobile)", 0.1),
+                    ]),
+                },
+                new()
+                {
+                    DataKey = "desktop",
+                    Type = ChartSeriesType.Area,
+                    Curve = ChartCurveType.Natural,
+                    FillOpacity = 0.4,
+                    StackId = "a",
+                    Gradient = new ChartGradient("fillDesktop",
+                    [
+                        new ChartGradientStop(5, "var(--color-desktop)", 0.8),
+                        new ChartGradientStop(95, "var(--color-desktop)", 0.1),
+                    ]),
+                },
             ];
+
+            private static string ShortMonth(string value) => value[..Math.Min(3, value.Length)];
         }
         """,
 
@@ -119,66 +198,268 @@ public static class ChartExampleCode
 
         <Card>
             <CardHeader>
-                <CardTitle>chart-area-icons</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+                <CardTitle>Area Chart - Icons</CardTitle>
+                <CardDescription>Showing total visitors for the last 6 months</CardDescription>
             </CardHeader>
             <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-area-icons" />
+                <ChartContainer Config="_config">
+                    <Chart Data="_data" Series="_series" AriaLabel="Area Chart - Icons" ShowYAxis="false"
+                           XAxisTickFormatter="ShortMonth" MarginLeft="12" MarginRight="12">
+                        <ChartTooltip Cursor="false" Indicator="ChartTooltipIndicator.Line" />
+                        <ChartLegend />
+                    </Chart>
                 </ChartContainer>
             </CardContent>
+            <ChartCartesianFooter Text="January - June 2024" />
         </Card>
 
         @code {
             private readonly ChartConfig _config = new()
             {
-                ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["desktop"] = new ChartConfigItem
+                {
+                    Label = "Desktop",
+                    Color = "var(--chart-1)",
+                    Icon = @<LucideIcon Name="ArrowDown" />,
+                },
+                ["mobile"] = new ChartConfigItem
+                {
+                    Label = "Mobile",
+                    Color = "var(--chart-2)",
+                    Icon = @<LucideIcon Name="TrendingUp" />,
+                },
             };
 
             private readonly IReadOnlyList<ChartDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
+                new("January", ("desktop", 186), ("mobile", 80)),
+                new("February", ("desktop", 305), ("mobile", 200)),
+                new("March", ("desktop", 237), ("mobile", 120)),
+                new("April", ("desktop", 73), ("mobile", 190)),
+                new("May", ("desktop", 209), ("mobile", 130)),
+                new("June", ("desktop", 214), ("mobile", 140)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new()
+                {
+                    DataKey = "mobile",
+                    Type = ChartSeriesType.Area,
+                    Curve = ChartCurveType.Natural,
+                    FillOpacity = 0.4,
+                    StackId = "a",
+                },
+                new()
+                {
+                    DataKey = "desktop",
+                    Type = ChartSeriesType.Area,
+                    Curve = ChartCurveType.Natural,
+                    FillOpacity = 0.4,
+                    StackId = "a",
+                },
             ];
+
+            private static string ShortMonth(string value) => value[..Math.Min(3, value.Length)];
         }
         """,
 
         ["ChartAreaInteractive"] =
             """
         @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
+        @using System.Globalization
 
-        <Card>
-            <CardHeader>
-                <CardTitle>chart-area-interactive</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+        <Card Class="pt-0">
+            <CardHeader Class="flex items-center gap-2 space-y-0 border-b py-5 sm:flex-row">
+                <div class="grid flex-1 gap-1">
+                    <CardTitle>Area Chart - Interactive</CardTitle>
+                    <CardDescription>Showing total visitors for the last 3 months</CardDescription>
+                </div>
+                <Select Value="@_timeRange" ValueChanged="OnTimeRangeChanged">
+                    <SelectTrigger Class="hidden w-[160px] rounded-lg sm:ml-auto sm:flex" aria-label="Select a value">
+                        <SelectValue Placeholder="Last 3 months" />
+                    </SelectTrigger>
+                    <SelectContent Class="rounded-xl">
+                        <SelectItem Value="90d" Class="rounded-lg">Last 3 months</SelectItem>
+                        <SelectItem Value="30d" Class="rounded-lg">Last 30 days</SelectItem>
+                        <SelectItem Value="7d" Class="rounded-lg">Last 7 days</SelectItem>
+                    </SelectContent>
+                </Select>
             </CardHeader>
-            <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-area-interactive" />
+            <CardContent Class="px-2 pt-4 sm:px-6 sm:pt-6">
+                <ChartContainer Config="_config" Class="aspect-auto h-[250px] w-full">
+                    <Chart Data="_filteredData" Series="_series" AriaLabel="Area Chart - Interactive"
+                           ShowYAxis="false" XAxisMinTickGap="32" XAxisTickFormatter="ShortDate">
+                        <ChartTooltip Cursor="false" Indicator="ChartTooltipIndicator.Dot"
+                                      LabelFormatter="ShortDate" />
+                        <ChartLegend />
+                    </Chart>
                 </ChartContainer>
             </CardContent>
         </Card>
 
         @code {
+            private const string ReferenceDate = "2024-06-30";
+
             private readonly ChartConfig _config = new()
             {
+                ["visitors"] = new ChartConfigItem { Label = "Visitors" },
                 ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["mobile"] = new ChartConfigItem { Label = "Mobile", Color = "var(--chart-2)" },
             };
 
-            private readonly IReadOnlyList<ChartDatum> _data =
-            [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
-            ];
+            private readonly IReadOnlyList<ChartDatum> _allData = BuildData();
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new()
+                {
+                    DataKey = "mobile",
+                    Type = ChartSeriesType.Area,
+                    Curve = ChartCurveType.Natural,
+                    StackId = "a",
+                    Gradient = new ChartGradient("fillMobile",
+                    [
+                        new ChartGradientStop(5, "var(--color-mobile)", 0.8),
+                        new ChartGradientStop(95, "var(--color-mobile)", 0.1),
+                    ]),
+                },
+                new()
+                {
+                    DataKey = "desktop",
+                    Type = ChartSeriesType.Area,
+                    Curve = ChartCurveType.Natural,
+                    StackId = "a",
+                    Gradient = new ChartGradient("fillDesktop",
+                    [
+                        new ChartGradientStop(5, "var(--color-desktop)", 0.8),
+                        new ChartGradientStop(95, "var(--color-desktop)", 0.1),
+                    ]),
+                },
+            ];
+
+            private string _timeRange = "90d";
+
+            private IReadOnlyList<ChartDatum> _filteredData
+            {
+                get
+                {
+                    var days = _timeRange switch { "30d" => 30, "7d" => 7, _ => 90 };
+                    var reference = DateTime.ParseExact(ReferenceDate, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+                    var start = reference.AddDays(-days);
+                    return _allData
+                        .Where(item => DateTime.ParseExact(item.Label, "yyyy-MM-dd", CultureInfo.InvariantCulture) >= start)
+                        .ToArray();
+                }
+            }
+
+            private void OnTimeRangeChanged(string? value)
+            {
+                if (!string.IsNullOrEmpty(value))
+                {
+                    _timeRange = value;
+                }
+            }
+
+            private static string ShortDate(string value)
+            {
+                var date = DateTime.ParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+                return date.ToString("MMM d", CultureInfo.InvariantCulture);
+            }
+
+            private static IReadOnlyList<ChartDatum> BuildData() =>
+            [
+                new("2024-04-01", ("desktop", 222), ("mobile", 150)),
+                new("2024-04-02", ("desktop", 97), ("mobile", 180)),
+                new("2024-04-03", ("desktop", 167), ("mobile", 120)),
+                new("2024-04-04", ("desktop", 242), ("mobile", 260)),
+                new("2024-04-05", ("desktop", 373), ("mobile", 290)),
+                new("2024-04-06", ("desktop", 301), ("mobile", 340)),
+                new("2024-04-07", ("desktop", 245), ("mobile", 180)),
+                new("2024-04-08", ("desktop", 409), ("mobile", 320)),
+                new("2024-04-09", ("desktop", 59), ("mobile", 110)),
+                new("2024-04-10", ("desktop", 261), ("mobile", 190)),
+                new("2024-04-11", ("desktop", 327), ("mobile", 350)),
+                new("2024-04-12", ("desktop", 292), ("mobile", 210)),
+                new("2024-04-13", ("desktop", 342), ("mobile", 380)),
+                new("2024-04-14", ("desktop", 137), ("mobile", 220)),
+                new("2024-04-15", ("desktop", 120), ("mobile", 170)),
+                new("2024-04-16", ("desktop", 138), ("mobile", 190)),
+                new("2024-04-17", ("desktop", 446), ("mobile", 360)),
+                new("2024-04-18", ("desktop", 364), ("mobile", 410)),
+                new("2024-04-19", ("desktop", 243), ("mobile", 180)),
+                new("2024-04-20", ("desktop", 89), ("mobile", 150)),
+                new("2024-04-21", ("desktop", 137), ("mobile", 200)),
+                new("2024-04-22", ("desktop", 224), ("mobile", 170)),
+                new("2024-04-23", ("desktop", 138), ("mobile", 230)),
+                new("2024-04-24", ("desktop", 387), ("mobile", 290)),
+                new("2024-04-25", ("desktop", 215), ("mobile", 250)),
+                new("2024-04-26", ("desktop", 75), ("mobile", 130)),
+                new("2024-04-27", ("desktop", 383), ("mobile", 420)),
+                new("2024-04-28", ("desktop", 122), ("mobile", 180)),
+                new("2024-04-29", ("desktop", 315), ("mobile", 240)),
+                new("2024-04-30", ("desktop", 454), ("mobile", 380)),
+                new("2024-05-01", ("desktop", 165), ("mobile", 220)),
+                new("2024-05-02", ("desktop", 293), ("mobile", 310)),
+                new("2024-05-03", ("desktop", 247), ("mobile", 190)),
+                new("2024-05-04", ("desktop", 385), ("mobile", 420)),
+                new("2024-05-05", ("desktop", 481), ("mobile", 390)),
+                new("2024-05-06", ("desktop", 498), ("mobile", 520)),
+                new("2024-05-07", ("desktop", 388), ("mobile", 300)),
+                new("2024-05-08", ("desktop", 149), ("mobile", 210)),
+                new("2024-05-09", ("desktop", 227), ("mobile", 180)),
+                new("2024-05-10", ("desktop", 293), ("mobile", 330)),
+                new("2024-05-11", ("desktop", 335), ("mobile", 270)),
+                new("2024-05-12", ("desktop", 197), ("mobile", 240)),
+                new("2024-05-13", ("desktop", 197), ("mobile", 160)),
+                new("2024-05-14", ("desktop", 448), ("mobile", 490)),
+                new("2024-05-15", ("desktop", 473), ("mobile", 380)),
+                new("2024-05-16", ("desktop", 338), ("mobile", 400)),
+                new("2024-05-17", ("desktop", 499), ("mobile", 420)),
+                new("2024-05-18", ("desktop", 315), ("mobile", 350)),
+                new("2024-05-19", ("desktop", 235), ("mobile", 180)),
+                new("2024-05-20", ("desktop", 177), ("mobile", 230)),
+                new("2024-05-21", ("desktop", 82), ("mobile", 140)),
+                new("2024-05-22", ("desktop", 81), ("mobile", 120)),
+                new("2024-05-23", ("desktop", 252), ("mobile", 290)),
+                new("2024-05-24", ("desktop", 294), ("mobile", 220)),
+                new("2024-05-25", ("desktop", 201), ("mobile", 250)),
+                new("2024-05-26", ("desktop", 213), ("mobile", 170)),
+                new("2024-05-27", ("desktop", 420), ("mobile", 460)),
+                new("2024-05-28", ("desktop", 233), ("mobile", 190)),
+                new("2024-05-29", ("desktop", 78), ("mobile", 130)),
+                new("2024-05-30", ("desktop", 340), ("mobile", 280)),
+                new("2024-05-31", ("desktop", 178), ("mobile", 230)),
+                new("2024-06-01", ("desktop", 178), ("mobile", 200)),
+                new("2024-06-02", ("desktop", 470), ("mobile", 410)),
+                new("2024-06-03", ("desktop", 103), ("mobile", 160)),
+                new("2024-06-04", ("desktop", 439), ("mobile", 380)),
+                new("2024-06-05", ("desktop", 88), ("mobile", 140)),
+                new("2024-06-06", ("desktop", 294), ("mobile", 250)),
+                new("2024-06-07", ("desktop", 323), ("mobile", 370)),
+                new("2024-06-08", ("desktop", 385), ("mobile", 320)),
+                new("2024-06-09", ("desktop", 438), ("mobile", 480)),
+                new("2024-06-10", ("desktop", 155), ("mobile", 200)),
+                new("2024-06-11", ("desktop", 92), ("mobile", 150)),
+                new("2024-06-12", ("desktop", 492), ("mobile", 420)),
+                new("2024-06-13", ("desktop", 81), ("mobile", 130)),
+                new("2024-06-14", ("desktop", 426), ("mobile", 380)),
+                new("2024-06-15", ("desktop", 307), ("mobile", 350)),
+                new("2024-06-16", ("desktop", 371), ("mobile", 310)),
+                new("2024-06-17", ("desktop", 475), ("mobile", 520)),
+                new("2024-06-18", ("desktop", 107), ("mobile", 170)),
+                new("2024-06-19", ("desktop", 341), ("mobile", 290)),
+                new("2024-06-20", ("desktop", 408), ("mobile", 450)),
+                new("2024-06-21", ("desktop", 169), ("mobile", 210)),
+                new("2024-06-22", ("desktop", 317), ("mobile", 270)),
+                new("2024-06-23", ("desktop", 480), ("mobile", 530)),
+                new("2024-06-24", ("desktop", 132), ("mobile", 180)),
+                new("2024-06-25", ("desktop", 141), ("mobile", 190)),
+                new("2024-06-26", ("desktop", 434), ("mobile", 380)),
+                new("2024-06-27", ("desktop", 448), ("mobile", 490)),
+                new("2024-06-28", ("desktop", 149), ("mobile", 200)),
+                new("2024-06-29", ("desktop", 103), ("mobile", 160)),
+                new("2024-06-30", ("desktop", 446), ("mobile", 400)),
             ];
         }
         """,
@@ -189,32 +470,59 @@ public static class ChartExampleCode
 
         <Card>
             <CardHeader>
-                <CardTitle>chart-area-legend</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+                <CardTitle>Area Chart - Legend</CardTitle>
+                <CardDescription>Showing total visitors for the last 6 months</CardDescription>
             </CardHeader>
             <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-area-legend" />
+                <ChartContainer Config="_config">
+                    <Chart Data="_data" Series="_series" AriaLabel="Area Chart - Legend" ShowYAxis="false"
+                           XAxisTickFormatter="ShortMonth" MarginLeft="12" MarginRight="12">
+                        <ChartTooltip Cursor="false" Indicator="ChartTooltipIndicator.Line" />
+                        <ChartLegend />
+                    </Chart>
                 </ChartContainer>
             </CardContent>
+            <ChartCartesianFooter Text="January - June 2024" />
         </Card>
 
         @code {
             private readonly ChartConfig _config = new()
             {
                 ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["mobile"] = new ChartConfigItem { Label = "Mobile", Color = "var(--chart-2)" },
             };
 
             private readonly IReadOnlyList<ChartDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
+                new("January", ("desktop", 186), ("mobile", 80)),
+                new("February", ("desktop", 305), ("mobile", 200)),
+                new("March", ("desktop", 237), ("mobile", 120)),
+                new("April", ("desktop", 73), ("mobile", 190)),
+                new("May", ("desktop", 209), ("mobile", 130)),
+                new("June", ("desktop", 214), ("mobile", 140)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new()
+                {
+                    DataKey = "mobile",
+                    Type = ChartSeriesType.Area,
+                    Curve = ChartCurveType.Natural,
+                    FillOpacity = 0.4,
+                    StackId = "a",
+                },
+                new()
+                {
+                    DataKey = "desktop",
+                    Type = ChartSeriesType.Area,
+                    Curve = ChartCurveType.Natural,
+                    FillOpacity = 0.4,
+                    StackId = "a",
+                },
             ];
+
+            private static string ShortMonth(string value) => value[..Math.Min(3, value.Length)];
         }
         """,
 
@@ -224,14 +532,18 @@ public static class ChartExampleCode
 
         <Card>
             <CardHeader>
-                <CardTitle>chart-area-linear</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+                <CardTitle>Area Chart - Linear</CardTitle>
+                <CardDescription>Showing total visitors for the last 6 months</CardDescription>
             </CardHeader>
             <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-area-linear" />
+                <ChartContainer Config="_config">
+                    <Chart Data="_data" Series="_series" AriaLabel="Area Chart - Linear" ShowYAxis="false"
+                           XAxisTickFormatter="ShortMonth" MarginLeft="12" MarginRight="12">
+                        <ChartTooltip Cursor="false" Indicator="ChartTooltipIndicator.Dot" HideLabel="true" />
+                    </Chart>
                 </ChartContainer>
             </CardContent>
+            <ChartCartesianFooter Text="January - June 2024" />
         </Card>
 
         @code {
@@ -244,12 +556,24 @@ public static class ChartExampleCode
             [
                 new("January", ("desktop", 186)),
                 new("February", ("desktop", 305)),
+                new("March", ("desktop", 237)),
+                new("April", ("desktop", 73)),
+                new("May", ("desktop", 209)),
+                new("June", ("desktop", 214)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new()
+                {
+                    DataKey = "desktop",
+                    Type = ChartSeriesType.Area,
+                    Curve = ChartCurveType.Linear,
+                    FillOpacity = 0.4,
+                },
             ];
+
+            private static string ShortMonth(string value) => value[..Math.Min(3, value.Length)];
         }
         """,
 
@@ -259,32 +583,58 @@ public static class ChartExampleCode
 
         <Card>
             <CardHeader>
-                <CardTitle>chart-area-stacked</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+                <CardTitle>Area Chart - Stacked</CardTitle>
+                <CardDescription>Showing total visitors for the last 6 months</CardDescription>
             </CardHeader>
             <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-area-stacked" />
+                <ChartContainer Config="_config">
+                    <Chart Data="_data" Series="_series" AriaLabel="Area Chart - Stacked" ShowYAxis="false"
+                           XAxisTickFormatter="ShortMonth" MarginLeft="12" MarginRight="12">
+                        <ChartTooltip Cursor="false" Indicator="ChartTooltipIndicator.Dot" />
+                    </Chart>
                 </ChartContainer>
             </CardContent>
+            <ChartCartesianFooter Text="January - June 2024" />
         </Card>
 
         @code {
             private readonly ChartConfig _config = new()
             {
                 ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["mobile"] = new ChartConfigItem { Label = "Mobile", Color = "var(--chart-2)" },
             };
 
             private readonly IReadOnlyList<ChartDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
+                new("January", ("desktop", 186), ("mobile", 80)),
+                new("February", ("desktop", 305), ("mobile", 200)),
+                new("March", ("desktop", 237), ("mobile", 120)),
+                new("April", ("desktop", 73), ("mobile", 190)),
+                new("May", ("desktop", 209), ("mobile", 130)),
+                new("June", ("desktop", 214), ("mobile", 140)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new()
+                {
+                    DataKey = "mobile",
+                    Type = ChartSeriesType.Area,
+                    Curve = ChartCurveType.Natural,
+                    FillOpacity = 0.4,
+                    StackId = "a",
+                },
+                new()
+                {
+                    DataKey = "desktop",
+                    Type = ChartSeriesType.Area,
+                    Curve = ChartCurveType.Natural,
+                    FillOpacity = 0.4,
+                    StackId = "a",
+                },
             ];
+
+            private static string ShortMonth(string value) => value[..Math.Min(3, value.Length)];
         }
         """,
 
@@ -294,32 +644,68 @@ public static class ChartExampleCode
 
         <Card>
             <CardHeader>
-                <CardTitle>chart-area-stacked-expand</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+                <CardTitle>Area Chart - Stacked Expanded</CardTitle>
+                <CardDescription>Showing total visitors for the last 6months</CardDescription>
             </CardHeader>
             <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-area-stacked-expand" />
+                <ChartContainer Config="_config">
+                    <Chart Data="_data" Series="_series" AriaLabel="Area Chart - Stacked Expanded"
+                           ShowYAxis="false" StackOffset="ChartStackOffset.Expand" MarginTop="12"
+                           XAxisTickFormatter="ShortMonth" MarginLeft="12" MarginRight="12">
+                        <ChartTooltip Cursor="false" Indicator="ChartTooltipIndicator.Line" />
+                    </Chart>
                 </ChartContainer>
             </CardContent>
+            <ChartCartesianFooter Text="January - June 2024" />
         </Card>
 
         @code {
             private readonly ChartConfig _config = new()
             {
                 ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["mobile"] = new ChartConfigItem { Label = "Mobile", Color = "var(--chart-2)" },
+                ["other"] = new ChartConfigItem { Label = "Other", Color = "var(--chart-3)" },
             };
 
             private readonly IReadOnlyList<ChartDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
+                new("January", ("desktop", 186), ("mobile", 80), ("other", 45)),
+                new("February", ("desktop", 305), ("mobile", 200), ("other", 100)),
+                new("March", ("desktop", 237), ("mobile", 120), ("other", 150)),
+                new("April", ("desktop", 73), ("mobile", 190), ("other", 50)),
+                new("May", ("desktop", 209), ("mobile", 130), ("other", 100)),
+                new("June", ("desktop", 214), ("mobile", 140), ("other", 160)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new()
+                {
+                    DataKey = "other",
+                    Type = ChartSeriesType.Area,
+                    Curve = ChartCurveType.Natural,
+                    FillOpacity = 0.1,
+                    StackId = "a",
+                },
+                new()
+                {
+                    DataKey = "mobile",
+                    Type = ChartSeriesType.Area,
+                    Curve = ChartCurveType.Natural,
+                    FillOpacity = 0.4,
+                    StackId = "a",
+                },
+                new()
+                {
+                    DataKey = "desktop",
+                    Type = ChartSeriesType.Area,
+                    Curve = ChartCurveType.Natural,
+                    FillOpacity = 0.4,
+                    StackId = "a",
+                },
             ];
+
+            private static string ShortMonth(string value) => value[..Math.Min(3, value.Length)];
         }
         """,
 
@@ -329,32 +715,53 @@ public static class ChartExampleCode
 
         <Card>
             <CardHeader>
-                <CardTitle>chart-area-step</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+                <CardTitle>Area Chart - Step</CardTitle>
+                <CardDescription>Showing total visitors for the last 6 months</CardDescription>
             </CardHeader>
             <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-area-step" />
+                <ChartContainer Config="_config">
+                    <Chart Data="_data" Series="_series" AriaLabel="Area Chart - Step" ShowYAxis="false"
+                           XAxisTickFormatter="ShortMonth" MarginLeft="12" MarginRight="12">
+                        <ChartTooltip Cursor="false" HideLabel="true" />
+                    </Chart>
                 </ChartContainer>
             </CardContent>
+            <ChartCartesianFooter Text="January - June 2024" />
         </Card>
 
         @code {
             private readonly ChartConfig _config = new()
             {
-                ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["desktop"] = new ChartConfigItem
+                {
+                    Label = "Desktop",
+                    Color = "var(--chart-1)",
+                    Icon = @<LucideIcon Name="Activity" />,
+                },
             };
 
             private readonly IReadOnlyList<ChartDatum> _data =
             [
                 new("January", ("desktop", 186)),
                 new("February", ("desktop", 305)),
+                new("March", ("desktop", 237)),
+                new("April", ("desktop", 73)),
+                new("May", ("desktop", 209)),
+                new("June", ("desktop", 214)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new()
+                {
+                    DataKey = "desktop",
+                    Type = ChartSeriesType.Area,
+                    Curve = ChartCurveType.Step,
+                    FillOpacity = 0.4,
+                },
             ];
+
+            private static string ShortMonth(string value) => value[..Math.Min(3, value.Length)];
         }
         """,
 
@@ -364,32 +771,61 @@ public static class ChartExampleCode
 
         <Card>
             <CardHeader>
-                <CardTitle>chart-bar-active</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+                <CardTitle>Bar Chart - Active</CardTitle>
+                <CardDescription>January - June 2024</CardDescription>
             </CardHeader>
             <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-bar-active" />
+                <ChartContainer Config="_config">
+                    <Chart Data="_data" Series="_series" AriaLabel="Bar Chart - Active" ShowYAxis="false"
+                           XAxisTickFormatter="BrowserLabel" MarginLeft="12" MarginRight="12">
+                        <ChartTooltip Cursor="false" HideLabel="true" />
+                    </Chart>
                 </ChartContainer>
             </CardContent>
+            <ChartCartesianFooter Text="Showing total visitors for the last 6 months" Column="true" />
         </Card>
 
         @code {
+            private const int ActiveIndex = 2;
+
             private readonly ChartConfig _config = new()
             {
-                ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["visitors"] = new ChartConfigItem { Label = "Visitors" },
+                ["chrome"] = new ChartConfigItem { Label = "Chrome", Color = "var(--chart-1)" },
+                ["safari"] = new ChartConfigItem { Label = "Safari", Color = "var(--chart-2)" },
+                ["firefox"] = new ChartConfigItem { Label = "Firefox", Color = "var(--chart-3)" },
+                ["edge"] = new ChartConfigItem { Label = "Edge", Color = "var(--chart-4)" },
+                ["other"] = new ChartConfigItem { Label = "Other", Color = "var(--chart-5)" },
             };
 
             private readonly IReadOnlyList<ChartDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
+                ChartDatum.Colored("chrome", "visitors", 187, "fill", "var(--color-chrome)"),
+                ChartDatum.Colored("safari", "visitors", 200, "fill", "var(--color-safari)"),
+                ChartDatum.Colored("firefox", "visitors", 275, "fill", "var(--color-firefox)"),
+                ChartDatum.Colored("edge", "visitors", 173, "fill", "var(--color-edge)"),
+                ChartDatum.Colored("other", "visitors", 90, "fill", "var(--color-other)"),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new()
+                {
+                    DataKey = "visitors",
+                    Type = ChartSeriesType.Bar,
+                    Radius = 8,
+                    ColorKey = "fill",
+                    ActiveShape = new ChartActiveBarShape(
+                        ActiveIndex,
+                        FillOpacity: 0.8,
+                        StrokeColorKey: "fill",
+                        StrokeWidth: 2,
+                        StrokeDashArray: 4,
+                        StrokeDashOffset: 4),
+                },
             ];
+
+            private string BrowserLabel(string value) => _config.Find(value)?.Label ?? value;
         }
         """,
 
@@ -399,14 +835,18 @@ public static class ChartExampleCode
 
         <Card>
             <CardHeader>
-                <CardTitle>chart-bar-default</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+                <CardTitle>Bar Chart</CardTitle>
+                <CardDescription>January - June 2024</CardDescription>
             </CardHeader>
             <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-bar-default" />
+                <ChartContainer Config="_config">
+                    <Chart Data="_data" Series="_series" AriaLabel="Bar Chart" ShowYAxis="false"
+                           XAxisTickFormatter="ShortMonth" MarginLeft="12" MarginRight="12">
+                        <ChartTooltip Cursor="false" HideLabel="true" />
+                    </Chart>
                 </ChartContainer>
             </CardContent>
+            <ChartCartesianFooter Text="Showing total visitors for the last 6 months" Column="true" />
         </Card>
 
         @code {
@@ -419,12 +859,18 @@ public static class ChartExampleCode
             [
                 new("January", ("desktop", 186)),
                 new("February", ("desktop", 305)),
+                new("March", ("desktop", 237)),
+                new("April", ("desktop", 73)),
+                new("May", ("desktop", 209)),
+                new("June", ("desktop", 214)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new() { DataKey = "desktop", Type = ChartSeriesType.Bar, Radius = 8 },
             ];
+
+            private static string ShortMonth(string value) => value[..Math.Min(3, value.Length)];
         }
         """,
 
@@ -434,14 +880,19 @@ public static class ChartExampleCode
 
         <Card>
             <CardHeader>
-                <CardTitle>chart-bar-horizontal</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+                <CardTitle>Bar Chart - Horizontal</CardTitle>
+                <CardDescription>January - June 2024</CardDescription>
             </CardHeader>
             <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-bar-horizontal" />
+                <ChartContainer Config="_config">
+                    <Chart Data="_data" Series="_series" AriaLabel="Bar Chart - Horizontal"
+                           Layout="ChartLayout.Vertical" ShowXAxis="false" ShowGrid="false"
+                           YAxisTickFormatter="ShortMonth" MarginLeft="36">
+                        <ChartTooltip Cursor="false" HideLabel="true" />
+                    </Chart>
                 </ChartContainer>
             </CardContent>
+            <ChartCartesianFooter Text="Showing total visitors for the last 6 months" Column="true" />
         </Card>
 
         @code {
@@ -454,47 +905,186 @@ public static class ChartExampleCode
             [
                 new("January", ("desktop", 186)),
                 new("February", ("desktop", 305)),
+                new("March", ("desktop", 237)),
+                new("April", ("desktop", 73)),
+                new("May", ("desktop", 209)),
+                new("June", ("desktop", 214)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new() { DataKey = "desktop", Type = ChartSeriesType.Bar, Radius = 5 },
             ];
+
+            private static string ShortMonth(string value) => value[..Math.Min(3, value.Length)];
         }
         """,
 
         ["ChartBarInteractive"] =
             """
         @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
+        @using System.Globalization
 
-        <Card>
-            <CardHeader>
-                <CardTitle>chart-bar-interactive</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+        <Card Class="py-0">
+            <CardHeader Class="flex flex-col items-stretch border-b p-0! sm:flex-row">
+                <div class="flex flex-1 flex-col justify-center gap-1 px-6 pt-4 pb-3 sm:py-0!">
+                    <CardTitle>Bar Chart - Interactive</CardTitle>
+                    <CardDescription>Showing total visitors for the last 3 months</CardDescription>
+                </div>
+                <div class="flex">
+                    @foreach (var key in _chartKeys)
+                    {
+                        var chart = key;
+                        <button data-active="@(ActiveChart == chart ? "true" : "false")"
+                                class="relative z-30 flex flex-1 flex-col justify-center gap-1 border-t px-6 py-4 text-left even:border-l data-[active=true]:bg-muted/50 sm:border-t-0 sm:border-l sm:px-8 sm:py-6"
+                                @onclick="() => ActiveChart = chart">
+                            <span class="text-xs text-muted-foreground">@_config[chart].Label</span>
+                            <span class="text-lg leading-none font-bold sm:text-3xl">@Total(chart).ToString("N0", CultureInfo.InvariantCulture)</span>
+                        </button>
+                    }
+                </div>
             </CardHeader>
-            <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-bar-interactive" />
+            <CardContent Class="px-2 sm:p-6">
+                <ChartContainer Config="_config" Class="aspect-auto h-[250px] w-full">
+                    <Chart Data="_data" Series="_series" AriaLabel="Bar Chart - Interactive" ShowYAxis="false"
+                           XAxisMinTickGap="32" XAxisTickFormatter="ShortDate" MarginLeft="12" MarginRight="12">
+                        <ChartTooltip NameKey="views" LabelFormatter="LongDate" Class="w-[150px]" />
+                    </Chart>
                 </ChartContainer>
             </CardContent>
         </Card>
 
         @code {
+            private readonly string[] _chartKeys = ["desktop", "mobile"];
+
             private readonly ChartConfig _config = new()
             {
-                ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["views"] = new ChartConfigItem { Label = "Page Views" },
+                ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-2)" },
+                ["mobile"] = new ChartConfigItem { Label = "Mobile", Color = "var(--chart-1)" },
             };
 
             private readonly IReadOnlyList<ChartDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
+                new("2024-04-01", ("desktop", 222), ("mobile", 150)),
+                new("2024-04-02", ("desktop", 97), ("mobile", 180)),
+                new("2024-04-03", ("desktop", 167), ("mobile", 120)),
+                new("2024-04-04", ("desktop", 242), ("mobile", 260)),
+                new("2024-04-05", ("desktop", 373), ("mobile", 290)),
+                new("2024-04-06", ("desktop", 301), ("mobile", 340)),
+                new("2024-04-07", ("desktop", 245), ("mobile", 180)),
+                new("2024-04-08", ("desktop", 409), ("mobile", 320)),
+                new("2024-04-09", ("desktop", 59), ("mobile", 110)),
+                new("2024-04-10", ("desktop", 261), ("mobile", 190)),
+                new("2024-04-11", ("desktop", 327), ("mobile", 350)),
+                new("2024-04-12", ("desktop", 292), ("mobile", 210)),
+                new("2024-04-13", ("desktop", 342), ("mobile", 380)),
+                new("2024-04-14", ("desktop", 137), ("mobile", 220)),
+                new("2024-04-15", ("desktop", 120), ("mobile", 170)),
+                new("2024-04-16", ("desktop", 138), ("mobile", 190)),
+                new("2024-04-17", ("desktop", 446), ("mobile", 360)),
+                new("2024-04-18", ("desktop", 364), ("mobile", 410)),
+                new("2024-04-19", ("desktop", 243), ("mobile", 180)),
+                new("2024-04-20", ("desktop", 89), ("mobile", 150)),
+                new("2024-04-21", ("desktop", 137), ("mobile", 200)),
+                new("2024-04-22", ("desktop", 224), ("mobile", 170)),
+                new("2024-04-23", ("desktop", 138), ("mobile", 230)),
+                new("2024-04-24", ("desktop", 387), ("mobile", 290)),
+                new("2024-04-25", ("desktop", 215), ("mobile", 250)),
+                new("2024-04-26", ("desktop", 75), ("mobile", 130)),
+                new("2024-04-27", ("desktop", 383), ("mobile", 420)),
+                new("2024-04-28", ("desktop", 122), ("mobile", 180)),
+                new("2024-04-29", ("desktop", 315), ("mobile", 240)),
+                new("2024-04-30", ("desktop", 454), ("mobile", 380)),
+                new("2024-05-01", ("desktop", 165), ("mobile", 220)),
+                new("2024-05-02", ("desktop", 293), ("mobile", 310)),
+                new("2024-05-03", ("desktop", 247), ("mobile", 190)),
+                new("2024-05-04", ("desktop", 385), ("mobile", 420)),
+                new("2024-05-05", ("desktop", 481), ("mobile", 390)),
+                new("2024-05-06", ("desktop", 498), ("mobile", 520)),
+                new("2024-05-07", ("desktop", 388), ("mobile", 300)),
+                new("2024-05-08", ("desktop", 149), ("mobile", 210)),
+                new("2024-05-09", ("desktop", 227), ("mobile", 180)),
+                new("2024-05-10", ("desktop", 293), ("mobile", 330)),
+                new("2024-05-11", ("desktop", 335), ("mobile", 270)),
+                new("2024-05-12", ("desktop", 197), ("mobile", 240)),
+                new("2024-05-13", ("desktop", 197), ("mobile", 160)),
+                new("2024-05-14", ("desktop", 448), ("mobile", 490)),
+                new("2024-05-15", ("desktop", 473), ("mobile", 380)),
+                new("2024-05-16", ("desktop", 338), ("mobile", 400)),
+                new("2024-05-17", ("desktop", 499), ("mobile", 420)),
+                new("2024-05-18", ("desktop", 315), ("mobile", 350)),
+                new("2024-05-19", ("desktop", 235), ("mobile", 180)),
+                new("2024-05-20", ("desktop", 177), ("mobile", 230)),
+                new("2024-05-21", ("desktop", 82), ("mobile", 140)),
+                new("2024-05-22", ("desktop", 81), ("mobile", 120)),
+                new("2024-05-23", ("desktop", 252), ("mobile", 290)),
+                new("2024-05-24", ("desktop", 294), ("mobile", 220)),
+                new("2024-05-25", ("desktop", 201), ("mobile", 250)),
+                new("2024-05-26", ("desktop", 213), ("mobile", 170)),
+                new("2024-05-27", ("desktop", 420), ("mobile", 460)),
+                new("2024-05-28", ("desktop", 233), ("mobile", 190)),
+                new("2024-05-29", ("desktop", 78), ("mobile", 130)),
+                new("2024-05-30", ("desktop", 340), ("mobile", 280)),
+                new("2024-05-31", ("desktop", 178), ("mobile", 230)),
+                new("2024-06-01", ("desktop", 178), ("mobile", 200)),
+                new("2024-06-02", ("desktop", 470), ("mobile", 410)),
+                new("2024-06-03", ("desktop", 103), ("mobile", 160)),
+                new("2024-06-04", ("desktop", 439), ("mobile", 380)),
+                new("2024-06-05", ("desktop", 88), ("mobile", 140)),
+                new("2024-06-06", ("desktop", 294), ("mobile", 250)),
+                new("2024-06-07", ("desktop", 323), ("mobile", 370)),
+                new("2024-06-08", ("desktop", 385), ("mobile", 320)),
+                new("2024-06-09", ("desktop", 438), ("mobile", 480)),
+                new("2024-06-10", ("desktop", 155), ("mobile", 200)),
+                new("2024-06-11", ("desktop", 92), ("mobile", 150)),
+                new("2024-06-12", ("desktop", 492), ("mobile", 420)),
+                new("2024-06-13", ("desktop", 81), ("mobile", 130)),
+                new("2024-06-14", ("desktop", 426), ("mobile", 380)),
+                new("2024-06-15", ("desktop", 307), ("mobile", 350)),
+                new("2024-06-16", ("desktop", 371), ("mobile", 310)),
+                new("2024-06-17", ("desktop", 475), ("mobile", 520)),
+                new("2024-06-18", ("desktop", 107), ("mobile", 170)),
+                new("2024-06-19", ("desktop", 341), ("mobile", 290)),
+                new("2024-06-20", ("desktop", 408), ("mobile", 450)),
+                new("2024-06-21", ("desktop", 169), ("mobile", 210)),
+                new("2024-06-22", ("desktop", 317), ("mobile", 270)),
+                new("2024-06-23", ("desktop", 480), ("mobile", 530)),
+                new("2024-06-24", ("desktop", 132), ("mobile", 180)),
+                new("2024-06-25", ("desktop", 141), ("mobile", 190)),
+                new("2024-06-26", ("desktop", 434), ("mobile", 380)),
+                new("2024-06-27", ("desktop", 448), ("mobile", 490)),
+                new("2024-06-28", ("desktop", 149), ("mobile", 200)),
+                new("2024-06-29", ("desktop", 103), ("mobile", 160)),
+                new("2024-06-30", ("desktop", 446), ("mobile", 400)),
             ];
 
-            private readonly IReadOnlyList<ChartSeries> _series =
+            private string _activeChart = "desktop";
+
+            private string ActiveChart
+            {
+                get => _activeChart;
+                set => _activeChart = value;
+            }
+
+            private IReadOnlyList<ChartSeries> _series =>
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new() { DataKey = ActiveChart, Type = ChartSeriesType.Bar, Radius = 0 },
             ];
+
+            private double Total(string key) => _data.Sum(datum => datum[key] ?? 0);
+
+            private static string ShortDate(string value)
+            {
+                var date = DateTime.ParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+                return date.ToString("MMM d", CultureInfo.InvariantCulture);
+            }
+
+            private static string LongDate(string value)
+            {
+                var date = DateTime.ParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+                return date.ToString("MMM d, yyyy", CultureInfo.InvariantCulture);
+            }
         }
         """,
 
@@ -504,14 +1094,18 @@ public static class ChartExampleCode
 
         <Card>
             <CardHeader>
-                <CardTitle>chart-bar-label</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+                <CardTitle>Bar Chart - Label</CardTitle>
+                <CardDescription>January - June 2024</CardDescription>
             </CardHeader>
             <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-bar-label" />
+                <ChartContainer Config="_config">
+                    <Chart Data="_data" Series="_series" AriaLabel="Bar Chart - Label" ShowYAxis="false"
+                           XAxisTickFormatter="ShortMonth" MarginTop="20" MarginLeft="12" MarginRight="12">
+                        <ChartTooltip Cursor="false" HideLabel="true" />
+                    </Chart>
                 </ChartContainer>
             </CardContent>
+            <ChartCartesianFooter Text="Showing total visitors for the last 6 months" Column="true" />
         </Card>
 
         @code {
@@ -524,12 +1118,33 @@ public static class ChartExampleCode
             [
                 new("January", ("desktop", 186)),
                 new("February", ("desktop", 305)),
+                new("March", ("desktop", 237)),
+                new("April", ("desktop", 73)),
+                new("May", ("desktop", 209)),
+                new("June", ("desktop", 214)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new()
+                {
+                    DataKey = "desktop",
+                    Type = ChartSeriesType.Bar,
+                    Radius = 8,
+                    Labels =
+                    [
+                        new ChartSeriesLabel
+                        {
+                            Position = ChartLabelPosition.Top,
+                            Offset = 12,
+                            ClassName = "fill-foreground",
+                            FontSize = 12,
+                        },
+                    ],
+                },
             ];
+
+            private static string ShortMonth(string value) => value[..Math.Min(3, value.Length)];
         }
         """,
 
@@ -539,31 +1154,65 @@ public static class ChartExampleCode
 
         <Card>
             <CardHeader>
-                <CardTitle>chart-bar-label-custom</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+                <CardTitle>Bar Chart - Custom Label</CardTitle>
+                <CardDescription>January - June 2024</CardDescription>
             </CardHeader>
             <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-bar-label-custom" />
+                <ChartContainer Config="_config">
+                    <Chart Data="_data" Series="_series" AriaLabel="Bar Chart - Custom Label"
+                           Layout="ChartLayout.Vertical" ShowXAxis="false" ShowYAxis="false"
+                           ShowGrid="false" ShowGridVertical="true" MarginRight="16">
+                        <ChartTooltip Cursor="false" Indicator="ChartTooltipIndicator.Line" />
+                    </Chart>
                 </ChartContainer>
             </CardContent>
+            <ChartCartesianFooter Text="Showing total visitors for the last 6 months" Column="true" />
         </Card>
 
         @code {
             private readonly ChartConfig _config = new()
             {
-                ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-2)" },
+                ["mobile"] = new ChartConfigItem { Label = "Mobile", Color = "var(--chart-2)" },
+                ["label"] = new ChartConfigItem { Color = "var(--background)" },
             };
 
             private readonly IReadOnlyList<ChartDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
+                new("January", ("desktop", 186), ("mobile", 80)),
+                new("February", ("desktop", 305), ("mobile", 200)),
+                new("March", ("desktop", 237), ("mobile", 120)),
+                new("April", ("desktop", 73), ("mobile", 190)),
+                new("May", ("desktop", 209), ("mobile", 130)),
+                new("June", ("desktop", 214), ("mobile", 140)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new()
+                {
+                    DataKey = "desktop",
+                    Type = ChartSeriesType.Bar,
+                    Radius = 4,
+                    Labels =
+                    [
+                        new ChartSeriesLabel
+                        {
+                            TextKey = "label",
+                            Position = ChartLabelPosition.InsideLeft,
+                            Offset = 8,
+                            Fill = "var(--color-label)",
+                            FontSize = 12,
+                        },
+                        new ChartSeriesLabel
+                        {
+                            Position = ChartLabelPosition.Right,
+                            Offset = 8,
+                            ClassName = "fill-foreground",
+                            FontSize = 12,
+                        },
+                    ],
+                },
             ];
         }
         """,
@@ -574,32 +1223,53 @@ public static class ChartExampleCode
 
         <Card>
             <CardHeader>
-                <CardTitle>chart-bar-mixed</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+                <CardTitle>Bar Chart - Mixed</CardTitle>
+                <CardDescription>January - June 2024</CardDescription>
             </CardHeader>
             <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-bar-mixed" />
+                <ChartContainer Config="_config">
+                    <Chart Data="_data" Series="_series" AriaLabel="Bar Chart - Mixed"
+                           Layout="ChartLayout.Vertical" ShowXAxis="false" ShowGrid="false"
+                           YAxisTickFormatter="BrowserLabel" MarginLeft="52">
+                        <ChartTooltip Cursor="false" HideLabel="true" />
+                    </Chart>
                 </ChartContainer>
             </CardContent>
+            <ChartCartesianFooter Text="Showing total visitors for the last 6 months" Column="true" />
         </Card>
 
         @code {
             private readonly ChartConfig _config = new()
             {
-                ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["visitors"] = new ChartConfigItem { Label = "Visitors" },
+                ["chrome"] = new ChartConfigItem { Label = "Chrome", Color = "var(--chart-1)" },
+                ["safari"] = new ChartConfigItem { Label = "Safari", Color = "var(--chart-2)" },
+                ["firefox"] = new ChartConfigItem { Label = "Firefox", Color = "var(--chart-3)" },
+                ["edge"] = new ChartConfigItem { Label = "Edge", Color = "var(--chart-4)" },
+                ["other"] = new ChartConfigItem { Label = "Other", Color = "var(--chart-5)" },
             };
 
             private readonly IReadOnlyList<ChartDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
+                ChartDatum.Colored("chrome", "visitors", 275, "fill", "var(--color-chrome)"),
+                ChartDatum.Colored("safari", "visitors", 200, "fill", "var(--color-safari)"),
+                ChartDatum.Colored("firefox", "visitors", 187, "fill", "var(--color-firefox)"),
+                ChartDatum.Colored("edge", "visitors", 173, "fill", "var(--color-edge)"),
+                ChartDatum.Colored("other", "visitors", 90, "fill", "var(--color-other)"),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new()
+                {
+                    DataKey = "visitors",
+                    Type = ChartSeriesType.Bar,
+                    Radius = 5,
+                    ColorKey = "fill",
+                },
             ];
+
+            private string BrowserLabel(string value) => _config.Find(value)?.Label ?? value;
         }
         """,
 
@@ -609,32 +1279,44 @@ public static class ChartExampleCode
 
         <Card>
             <CardHeader>
-                <CardTitle>chart-bar-multiple</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+                <CardTitle>Bar Chart - Multiple</CardTitle>
+                <CardDescription>January - June 2024</CardDescription>
             </CardHeader>
             <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-bar-multiple" />
+                <ChartContainer Config="_config">
+                    <Chart Data="_data" Series="_series" AriaLabel="Bar Chart - Multiple" ShowYAxis="false"
+                           XAxisTickFormatter="ShortMonth" MarginLeft="12" MarginRight="12">
+                        <ChartTooltip Cursor="false" Indicator="ChartTooltipIndicator.Dashed" />
+                    </Chart>
                 </ChartContainer>
             </CardContent>
+            <ChartCartesianFooter Text="Showing total visitors for the last 6 months" Column="true" />
         </Card>
 
         @code {
             private readonly ChartConfig _config = new()
             {
                 ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["mobile"] = new ChartConfigItem { Label = "Mobile", Color = "var(--chart-2)" },
             };
 
             private readonly IReadOnlyList<ChartDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
+                new("January", ("desktop", 186), ("mobile", 80)),
+                new("February", ("desktop", 305), ("mobile", 200)),
+                new("March", ("desktop", 237), ("mobile", 120)),
+                new("April", ("desktop", 73), ("mobile", 190)),
+                new("May", ("desktop", 209), ("mobile", 130)),
+                new("June", ("desktop", 214), ("mobile", 140)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new() { DataKey = "desktop", Type = ChartSeriesType.Bar, Radius = 4 },
+                new() { DataKey = "mobile", Type = ChartSeriesType.Bar, Radius = 4 },
             ];
+
+            private static string ShortMonth(string value) => value[..Math.Min(3, value.Length)];
         }
         """,
 
@@ -644,32 +1326,69 @@ public static class ChartExampleCode
 
         <Card>
             <CardHeader>
-                <CardTitle>chart-bar-negative</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+                <CardTitle>Bar Chart - Negative</CardTitle>
+                <CardDescription>January - June 2024</CardDescription>
             </CardHeader>
             <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-bar-negative" />
+                <ChartContainer Config="_config">
+                    <Chart Data="_data" Series="_series" AriaLabel="Bar Chart - Negative"
+                           ShowXAxis="false" ShowYAxis="false" MarginLeft="12" MarginRight="12">
+                        <ChartTooltip Cursor="false" HideLabel="true" HideIndicator="true" />
+                    </Chart>
                 </ChartContainer>
             </CardContent>
+            <ChartCartesianFooter Text="Showing total visitors for the last 6 months" Column="true" />
         </Card>
 
         @code {
             private readonly ChartConfig _config = new()
             {
-                ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["visitors"] = new ChartConfigItem { Label = "Visitors" },
             };
 
-            private readonly IReadOnlyList<ChartDatum> _data =
-            [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
-            ];
+            private readonly IReadOnlyList<ChartDatum> _data = BuildData();
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new()
+                {
+                    DataKey = "visitors",
+                    Type = ChartSeriesType.Bar,
+                    Radius = 0,
+                    ColorKey = "fill",
+                    Labels =
+                    [
+                        new ChartSeriesLabel
+                        {
+                            TextKey = "label",
+                            Position = ChartLabelPosition.Top,
+                            ClassName = "fill-foreground",
+                        },
+                    ],
+                },
             ];
+
+            private static IReadOnlyList<ChartDatum> BuildData()
+            {
+                (string Month, double Value)[] values =
+                [
+                    ("January", 186),
+                    ("February", 205),
+                    ("March", -207),
+                    ("April", 173),
+                    ("May", -209),
+                    ("June", 214),
+                ];
+
+                return values
+                    .Select(item => ChartDatum.Colored(
+                        item.Month,
+                        "visitors",
+                        item.Value,
+                        "fill",
+                        item.Value > 0 ? "var(--chart-1)" : "var(--chart-2)"))
+                    .ToArray();
+            }
         }
         """,
 
@@ -679,32 +1398,100 @@ public static class ChartExampleCode
 
         <Card>
             <CardHeader>
-                <CardTitle>chart-bar-stacked</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+                <CardTitle>Bar Chart - Stacked + Legend</CardTitle>
+                <CardDescription>January - June 2024</CardDescription>
             </CardHeader>
             <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-bar-stacked" />
+                <ChartContainer Config="_config">
+                    <Chart Data="_data" Series="_series" AriaLabel="Bar Chart - Stacked" ShowYAxis="false"
+                           XAxisTickFormatter="ShortMonth" MarginLeft="12" MarginRight="12">
+                        <ChartTooltip HideLabel="true" />
+                        <ChartLegend />
+                    </Chart>
                 </ChartContainer>
             </CardContent>
+            <ChartCartesianFooter Text="Showing total visitors for the last 6 months" Column="true" />
         </Card>
 
         @code {
             private readonly ChartConfig _config = new()
             {
                 ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["mobile"] = new ChartConfigItem { Label = "Mobile", Color = "var(--chart-2)" },
             };
 
             private readonly IReadOnlyList<ChartDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
+                new("January", ("desktop", 186), ("mobile", 80)),
+                new("February", ("desktop", 305), ("mobile", 200)),
+                new("March", ("desktop", 237), ("mobile", 120)),
+                new("April", ("desktop", 73), ("mobile", 190)),
+                new("May", ("desktop", 209), ("mobile", 130)),
+                new("June", ("desktop", 214), ("mobile", 140)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new()
+                {
+                    DataKey = "desktop",
+                    Type = ChartSeriesType.Bar,
+                    StackId = "a",
+                    Corners = new ChartBarCorners(BottomRight: 4, BottomLeft: 4),
+                },
+                new()
+                {
+                    DataKey = "mobile",
+                    Type = ChartSeriesType.Bar,
+                    StackId = "a",
+                    Corners = new ChartBarCorners(TopLeft: 4, TopRight: 4),
+                },
             ];
+
+            private static string ShortMonth(string value) => value[..Math.Min(3, value.Length)];
+        }
+        """,
+
+        ["ChartCartesianFooter"] =
+            """
+        @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
+
+        @* The "Trending up by 5.2% this month" footer shared by the cartesian chart examples. *@
+
+        @if (Column)
+        {
+            <CardFooter Class="flex-col items-start gap-2 text-sm">
+                <div class="flex gap-2 leading-none font-medium">
+                    Trending up by 5.2% this month <LucideIcon Name="TrendingUp" Class="h-4 w-4" />
+                </div>
+                <div class="leading-none text-muted-foreground">@Text</div>
+            </CardFooter>
+        }
+        else
+        {
+            <CardFooter>
+                <div class="flex w-full items-start gap-2 text-sm">
+                    <div class="grid gap-2">
+                        <div class="flex items-center gap-2 leading-none font-medium">
+                            Trending up by 5.2% this month <LucideIcon Name="TrendingUp" Class="h-4 w-4" />
+                        </div>
+                        <div class="flex items-center gap-2 leading-none text-muted-foreground">@Text</div>
+                    </div>
+                </div>
+            </CardFooter>
+        }
+
+        @code {
+            /// <summary>The second footer line, for example <c>January - June 2024</c>.</summary>
+            [Parameter, EditorRequired]
+            public string Text { get; set; } = string.Empty;
+
+            /// <summary>
+            /// <see langword="true"/> renders the bar-chart footer (a column), <see langword="false"/> the
+            /// area/line footer (a full-width row).
+            /// </summary>
+            [Parameter]
+            public bool Column { get; set; }
         }
         """,
 
@@ -714,14 +1501,18 @@ public static class ChartExampleCode
 
         <Card>
             <CardHeader>
-                <CardTitle>chart-line-default</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+                <CardTitle>Line Chart</CardTitle>
+                <CardDescription>January - June 2024</CardDescription>
             </CardHeader>
             <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-line-default" />
+                <ChartContainer Config="_config">
+                    <Chart Data="_data" Series="_series" AriaLabel="Line Chart" ShowYAxis="false"
+                           XAxisTickFormatter="ShortMonth" MarginLeft="12" MarginRight="12">
+                        <ChartTooltip Cursor="false" HideLabel="true" />
+                    </Chart>
                 </ChartContainer>
             </CardContent>
+            <ChartCartesianFooter Text="Showing total visitors for the last 6 months" Column="true" />
         </Card>
 
         @code {
@@ -734,12 +1525,24 @@ public static class ChartExampleCode
             [
                 new("January", ("desktop", 186)),
                 new("February", ("desktop", 305)),
+                new("March", ("desktop", 237)),
+                new("April", ("desktop", 73)),
+                new("May", ("desktop", 209)),
+                new("June", ("desktop", 214)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new()
+                {
+                    DataKey = "desktop",
+                    Type = ChartSeriesType.Line,
+                    Curve = ChartCurveType.Natural,
+                    ShowDots = false,
+                },
             ];
+
+            private static string ShortMonth(string value) => value[..Math.Min(3, value.Length)];
         }
         """,
 
@@ -749,32 +1552,51 @@ public static class ChartExampleCode
 
         <Card>
             <CardHeader>
-                <CardTitle>chart-line-dots</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+                <CardTitle>Line Chart - Dots</CardTitle>
+                <CardDescription>January - June 2024</CardDescription>
             </CardHeader>
             <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-line-dots" />
+                <ChartContainer Config="_config">
+                    <Chart Data="_data" Series="_series" AriaLabel="Line Chart - Dots"
+                           ShowXAxis="false" ShowYAxis="false" MarginLeft="12" MarginRight="12">
+                        <ChartTooltip Cursor="false" HideLabel="true" />
+                    </Chart>
                 </ChartContainer>
             </CardContent>
+            <ChartCartesianFooter Text="Showing total visitors for the last 6 months" Column="true" />
         </Card>
 
         @code {
             private readonly ChartConfig _config = new()
             {
                 ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["mobile"] = new ChartConfigItem { Label = "Mobile", Color = "var(--chart-2)" },
             };
 
             private readonly IReadOnlyList<ChartDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
+                new("January", ("desktop", 186), ("mobile", 80)),
+                new("February", ("desktop", 305), ("mobile", 200)),
+                new("March", ("desktop", 237), ("mobile", 120)),
+                new("April", ("desktop", 73), ("mobile", 190)),
+                new("May", ("desktop", 209), ("mobile", 130)),
+                new("June", ("desktop", 214), ("mobile", 140)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new()
+                {
+                    DataKey = "desktop",
+                    Type = ChartSeriesType.Line,
+                    Curve = ChartCurveType.Natural,
+                    DotRadius = 3,
+                    ActiveDotRadius = 6,
+                    DotFill = "var(--color-desktop)",
+                },
             ];
+
+            private static string ShortMonth(string value) => value[..Math.Min(3, value.Length)];
         }
         """,
 
@@ -784,31 +1606,51 @@ public static class ChartExampleCode
 
         <Card>
             <CardHeader>
-                <CardTitle>chart-line-dots-colors</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+                <CardTitle>Line Chart - Dots Colors</CardTitle>
+                <CardDescription>January - June 2024</CardDescription>
             </CardHeader>
             <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-line-dots-colors" />
+                <ChartContainer Config="_config">
+                    <Chart Data="_data" Series="_series" AriaLabel="Line Chart - Dots Colors"
+                           ShowXAxis="false" ShowYAxis="false" MarginTop="24" MarginLeft="24" MarginRight="24">
+                        <ChartTooltip Cursor="false" Indicator="ChartTooltipIndicator.Line"
+                                      NameKey="visitors" HideLabel="true" />
+                    </Chart>
                 </ChartContainer>
             </CardContent>
+            <ChartCartesianFooter Text="Showing total visitors for the last 6 months" Column="true" />
         </Card>
 
         @code {
             private readonly ChartConfig _config = new()
             {
-                ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["visitors"] = new ChartConfigItem { Label = "Visitors", Color = "var(--chart-2)" },
+                ["chrome"] = new ChartConfigItem { Label = "Chrome", Color = "var(--chart-1)" },
+                ["safari"] = new ChartConfigItem { Label = "Safari", Color = "var(--chart-2)" },
+                ["firefox"] = new ChartConfigItem { Label = "Firefox", Color = "var(--chart-3)" },
+                ["edge"] = new ChartConfigItem { Label = "Edge", Color = "var(--chart-4)" },
+                ["other"] = new ChartConfigItem { Label = "Other", Color = "var(--chart-5)" },
             };
 
             private readonly IReadOnlyList<ChartDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
+                ChartDatum.Colored("chrome", "visitors", 275, "fill", "var(--color-chrome)"),
+                ChartDatum.Colored("safari", "visitors", 200, "fill", "var(--color-safari)"),
+                ChartDatum.Colored("firefox", "visitors", 187, "fill", "var(--color-firefox)"),
+                ChartDatum.Colored("edge", "visitors", 173, "fill", "var(--color-edge)"),
+                ChartDatum.Colored("other", "visitors", 90, "fill", "var(--color-other)"),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new()
+                {
+                    DataKey = "visitors",
+                    Type = ChartSeriesType.Line,
+                    Curve = ChartCurveType.Natural,
+                    DotRadius = 5,
+                    DotColorKey = "fill",
+                },
             ];
         }
         """,
@@ -819,67 +1661,225 @@ public static class ChartExampleCode
 
         <Card>
             <CardHeader>
-                <CardTitle>chart-line-dots-custom</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+                <CardTitle>Line Chart - Custom Dots</CardTitle>
+                <CardDescription>January - June 2024</CardDescription>
             </CardHeader>
             <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-line-dots-custom" />
+                <ChartContainer Config="_config">
+                    <Chart Data="_data" Series="_series" AriaLabel="Line Chart - Custom Dots" ShowYAxis="false"
+                           XAxisTickFormatter="ShortMonth" MarginLeft="12" MarginRight="12">
+                        <ChartTooltip Cursor="false" HideLabel="true" />
+                    </Chart>
                 </ChartContainer>
             </CardContent>
+            <ChartCartesianFooter Text="Showing total visitors for the last 6 months" Column="true" />
         </Card>
 
         @code {
             private readonly ChartConfig _config = new()
             {
                 ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["mobile"] = new ChartConfigItem { Label = "Mobile", Color = "var(--chart-2)" },
             };
 
             private readonly IReadOnlyList<ChartDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
+                new("January", ("desktop", 186), ("mobile", 80)),
+                new("February", ("desktop", 305), ("mobile", 200)),
+                new("March", ("desktop", 237), ("mobile", 120)),
+                new("April", ("desktop", 73), ("mobile", 190)),
+                new("May", ("desktop", 209), ("mobile", 130)),
+                new("June", ("desktop", 214), ("mobile", 140)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new()
+                {
+                    DataKey = "desktop",
+                    Type = ChartSeriesType.Line,
+                    Curve = ChartCurveType.Natural,
+                    DotShape = ChartLineDotShape.GitCommit,
+                    DotSize = 24,
+                    DotFill = "hsl(var(--background))",
+                },
             ];
+
+            private static string ShortMonth(string value) => value[..Math.Min(3, value.Length)];
         }
         """,
 
         ["ChartLineInteractive"] =
             """
         @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
+        @using System.Globalization
 
-        <Card>
-            <CardHeader>
-                <CardTitle>chart-line-interactive</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+        <Card Class="py-4 sm:py-0">
+            <CardHeader Class="flex flex-col items-stretch border-b p-0! sm:flex-row">
+                <div class="flex flex-1 flex-col justify-center gap-1 px-6 pb-3 sm:pb-0">
+                    <CardTitle>Line Chart - Interactive</CardTitle>
+                    <CardDescription>Showing total visitors for the last 3 months</CardDescription>
+                </div>
+                <div class="flex">
+                    @foreach (var key in _chartKeys)
+                    {
+                        var chart = key;
+                        <button data-active="@(ActiveChart == chart ? "true" : "false")"
+                                class="flex flex-1 flex-col justify-center gap-1 border-t px-6 py-4 text-left even:border-l data-[active=true]:bg-muted/50 sm:border-t-0 sm:border-l sm:px-8 sm:py-6"
+                                @onclick="() => ActiveChart = chart">
+                            <span class="text-xs text-muted-foreground">@_config[chart].Label</span>
+                            <span class="text-lg leading-none font-bold sm:text-3xl">@Total(chart).ToString("N0", CultureInfo.InvariantCulture)</span>
+                        </button>
+                    }
+                </div>
             </CardHeader>
-            <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-line-interactive" />
+            <CardContent Class="px-2 sm:p-6">
+                <ChartContainer Config="_config" Class="aspect-auto h-[250px] w-full">
+                    <Chart Data="_data" Series="_series" AriaLabel="Line Chart - Interactive" ShowYAxis="false"
+                           XAxisMinTickGap="32" XAxisTickFormatter="ShortDate" MarginLeft="12" MarginRight="12">
+                        <ChartTooltip NameKey="views" LabelFormatter="LongDate" Class="w-[150px]" />
+                    </Chart>
                 </ChartContainer>
             </CardContent>
         </Card>
 
         @code {
+            private readonly string[] _chartKeys = ["desktop", "mobile"];
+
             private readonly ChartConfig _config = new()
             {
+                ["views"] = new ChartConfigItem { Label = "Page Views" },
                 ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["mobile"] = new ChartConfigItem { Label = "Mobile", Color = "var(--chart-2)" },
             };
 
             private readonly IReadOnlyList<ChartDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
+                new("2024-04-01", ("desktop", 222), ("mobile", 150)),
+                new("2024-04-02", ("desktop", 97), ("mobile", 180)),
+                new("2024-04-03", ("desktop", 167), ("mobile", 120)),
+                new("2024-04-04", ("desktop", 242), ("mobile", 260)),
+                new("2024-04-05", ("desktop", 373), ("mobile", 290)),
+                new("2024-04-06", ("desktop", 301), ("mobile", 340)),
+                new("2024-04-07", ("desktop", 245), ("mobile", 180)),
+                new("2024-04-08", ("desktop", 409), ("mobile", 320)),
+                new("2024-04-09", ("desktop", 59), ("mobile", 110)),
+                new("2024-04-10", ("desktop", 261), ("mobile", 190)),
+                new("2024-04-11", ("desktop", 327), ("mobile", 350)),
+                new("2024-04-12", ("desktop", 292), ("mobile", 210)),
+                new("2024-04-13", ("desktop", 342), ("mobile", 380)),
+                new("2024-04-14", ("desktop", 137), ("mobile", 220)),
+                new("2024-04-15", ("desktop", 120), ("mobile", 170)),
+                new("2024-04-16", ("desktop", 138), ("mobile", 190)),
+                new("2024-04-17", ("desktop", 446), ("mobile", 360)),
+                new("2024-04-18", ("desktop", 364), ("mobile", 410)),
+                new("2024-04-19", ("desktop", 243), ("mobile", 180)),
+                new("2024-04-20", ("desktop", 89), ("mobile", 150)),
+                new("2024-04-21", ("desktop", 137), ("mobile", 200)),
+                new("2024-04-22", ("desktop", 224), ("mobile", 170)),
+                new("2024-04-23", ("desktop", 138), ("mobile", 230)),
+                new("2024-04-24", ("desktop", 387), ("mobile", 290)),
+                new("2024-04-25", ("desktop", 215), ("mobile", 250)),
+                new("2024-04-26", ("desktop", 75), ("mobile", 130)),
+                new("2024-04-27", ("desktop", 383), ("mobile", 420)),
+                new("2024-04-28", ("desktop", 122), ("mobile", 180)),
+                new("2024-04-29", ("desktop", 315), ("mobile", 240)),
+                new("2024-04-30", ("desktop", 454), ("mobile", 380)),
+                new("2024-05-01", ("desktop", 165), ("mobile", 220)),
+                new("2024-05-02", ("desktop", 293), ("mobile", 310)),
+                new("2024-05-03", ("desktop", 247), ("mobile", 190)),
+                new("2024-05-04", ("desktop", 385), ("mobile", 420)),
+                new("2024-05-05", ("desktop", 481), ("mobile", 390)),
+                new("2024-05-06", ("desktop", 498), ("mobile", 520)),
+                new("2024-05-07", ("desktop", 388), ("mobile", 300)),
+                new("2024-05-08", ("desktop", 149), ("mobile", 210)),
+                new("2024-05-09", ("desktop", 227), ("mobile", 180)),
+                new("2024-05-10", ("desktop", 293), ("mobile", 330)),
+                new("2024-05-11", ("desktop", 335), ("mobile", 270)),
+                new("2024-05-12", ("desktop", 197), ("mobile", 240)),
+                new("2024-05-13", ("desktop", 197), ("mobile", 160)),
+                new("2024-05-14", ("desktop", 448), ("mobile", 490)),
+                new("2024-05-15", ("desktop", 473), ("mobile", 380)),
+                new("2024-05-16", ("desktop", 338), ("mobile", 400)),
+                new("2024-05-17", ("desktop", 499), ("mobile", 420)),
+                new("2024-05-18", ("desktop", 315), ("mobile", 350)),
+                new("2024-05-19", ("desktop", 235), ("mobile", 180)),
+                new("2024-05-20", ("desktop", 177), ("mobile", 230)),
+                new("2024-05-21", ("desktop", 82), ("mobile", 140)),
+                new("2024-05-22", ("desktop", 81), ("mobile", 120)),
+                new("2024-05-23", ("desktop", 252), ("mobile", 290)),
+                new("2024-05-24", ("desktop", 294), ("mobile", 220)),
+                new("2024-05-25", ("desktop", 201), ("mobile", 250)),
+                new("2024-05-26", ("desktop", 213), ("mobile", 170)),
+                new("2024-05-27", ("desktop", 420), ("mobile", 460)),
+                new("2024-05-28", ("desktop", 233), ("mobile", 190)),
+                new("2024-05-29", ("desktop", 78), ("mobile", 130)),
+                new("2024-05-30", ("desktop", 340), ("mobile", 280)),
+                new("2024-05-31", ("desktop", 178), ("mobile", 230)),
+                new("2024-06-01", ("desktop", 178), ("mobile", 200)),
+                new("2024-06-02", ("desktop", 470), ("mobile", 410)),
+                new("2024-06-03", ("desktop", 103), ("mobile", 160)),
+                new("2024-06-04", ("desktop", 439), ("mobile", 380)),
+                new("2024-06-05", ("desktop", 88), ("mobile", 140)),
+                new("2024-06-06", ("desktop", 294), ("mobile", 250)),
+                new("2024-06-07", ("desktop", 323), ("mobile", 370)),
+                new("2024-06-08", ("desktop", 385), ("mobile", 320)),
+                new("2024-06-09", ("desktop", 438), ("mobile", 480)),
+                new("2024-06-10", ("desktop", 155), ("mobile", 200)),
+                new("2024-06-11", ("desktop", 92), ("mobile", 150)),
+                new("2024-06-12", ("desktop", 492), ("mobile", 420)),
+                new("2024-06-13", ("desktop", 81), ("mobile", 130)),
+                new("2024-06-14", ("desktop", 426), ("mobile", 380)),
+                new("2024-06-15", ("desktop", 307), ("mobile", 350)),
+                new("2024-06-16", ("desktop", 371), ("mobile", 310)),
+                new("2024-06-17", ("desktop", 475), ("mobile", 520)),
+                new("2024-06-18", ("desktop", 107), ("mobile", 170)),
+                new("2024-06-19", ("desktop", 341), ("mobile", 290)),
+                new("2024-06-20", ("desktop", 408), ("mobile", 450)),
+                new("2024-06-21", ("desktop", 169), ("mobile", 210)),
+                new("2024-06-22", ("desktop", 317), ("mobile", 270)),
+                new("2024-06-23", ("desktop", 480), ("mobile", 530)),
+                new("2024-06-24", ("desktop", 132), ("mobile", 180)),
+                new("2024-06-25", ("desktop", 141), ("mobile", 190)),
+                new("2024-06-26", ("desktop", 434), ("mobile", 380)),
+                new("2024-06-27", ("desktop", 448), ("mobile", 490)),
+                new("2024-06-28", ("desktop", 149), ("mobile", 200)),
+                new("2024-06-29", ("desktop", 103), ("mobile", 160)),
+                new("2024-06-30", ("desktop", 446), ("mobile", 400)),
             ];
 
-            private readonly IReadOnlyList<ChartSeries> _series =
+            private string _activeChart = "desktop";
+
+            private string ActiveChart
+            {
+                get => _activeChart;
+                set => _activeChart = value;
+            }
+
+            private IReadOnlyList<ChartSeries> _series =>
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new()
+                {
+                    DataKey = ActiveChart,
+                    Type = ChartSeriesType.Line,
+                    Curve = ChartCurveType.Monotone,
+                    ShowDots = false,
+                },
             ];
+
+            private double Total(string key) => _data.Sum(datum => datum[key] ?? 0);
+
+            private static string ShortDate(string value)
+            {
+                var date = DateTime.ParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+                return date.ToString("MMM d", CultureInfo.InvariantCulture);
+            }
+
+            private static string LongDate(string value)
+            {
+                var date = DateTime.ParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+                return date.ToString("MMM d, yyyy", CultureInfo.InvariantCulture);
+            }
         }
         """,
 
@@ -889,32 +1889,60 @@ public static class ChartExampleCode
 
         <Card>
             <CardHeader>
-                <CardTitle>chart-line-label</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+                <CardTitle>Line Chart - Label</CardTitle>
+                <CardDescription>January - June 2024</CardDescription>
             </CardHeader>
             <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-line-label" />
+                <ChartContainer Config="_config">
+                    <Chart Data="_data" Series="_series" AriaLabel="Line Chart - Label" ShowYAxis="false"
+                           XAxisTickFormatter="ShortMonth" MarginTop="20" MarginLeft="12" MarginRight="12">
+                        <ChartTooltip Cursor="false" Indicator="ChartTooltipIndicator.Line" />
+                    </Chart>
                 </ChartContainer>
             </CardContent>
+            <ChartCartesianFooter Text="Showing total visitors for the last 6 months" Column="true" />
         </Card>
 
         @code {
             private readonly ChartConfig _config = new()
             {
                 ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["mobile"] = new ChartConfigItem { Label = "Mobile", Color = "var(--chart-2)" },
             };
 
             private readonly IReadOnlyList<ChartDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
+                new("January", ("desktop", 186), ("mobile", 80)),
+                new("February", ("desktop", 305), ("mobile", 200)),
+                new("March", ("desktop", 237), ("mobile", 120)),
+                new("April", ("desktop", 73), ("mobile", 190)),
+                new("May", ("desktop", 209), ("mobile", 130)),
+                new("June", ("desktop", 214), ("mobile", 140)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new()
+                {
+                    DataKey = "desktop",
+                    Type = ChartSeriesType.Line,
+                    Curve = ChartCurveType.Natural,
+                    DotRadius = 3,
+                    ActiveDotRadius = 6,
+                    Labels =
+                    [
+                        new ChartSeriesLabel
+                        {
+                            Position = ChartLabelPosition.Top,
+                            Offset = 12,
+                            ClassName = "fill-foreground",
+                            FontSize = 12,
+                        },
+                    ],
+                },
             ];
+
+            private static string ShortMonth(string value) => value[..Math.Min(3, value.Length)];
         }
         """,
 
@@ -924,32 +1952,74 @@ public static class ChartExampleCode
 
         <Card>
             <CardHeader>
-                <CardTitle>chart-line-label-custom</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+                <CardTitle>Line Chart - Custom Label</CardTitle>
+                <CardDescription>January - June 2024</CardDescription>
             </CardHeader>
             <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-line-label-custom" />
+                <ChartContainer Config="_config">
+                    <Chart Data="_data" Series="_series" AriaLabel="Line Chart - Custom Label"
+                           ShowXAxis="false" ShowYAxis="false" MarginTop="24" MarginLeft="24" MarginRight="24">
+                        <ChartTooltip Cursor="false" Indicator="ChartTooltipIndicator.Line"
+                                      NameKey="visitors" HideLabel="true" />
+                    </Chart>
                 </ChartContainer>
             </CardContent>
+            <ChartCartesianFooter Text="Showing total visitors for the last 6 months" Column="true" />
         </Card>
 
         @code {
             private readonly ChartConfig _config = new()
             {
-                ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["visitors"] = new ChartConfigItem { Label = "Visitors", Color = "var(--chart-2)" },
+                ["chrome"] = new ChartConfigItem { Label = "Chrome", Color = "var(--chart-1)" },
+                ["safari"] = new ChartConfigItem { Label = "Safari", Color = "var(--chart-2)" },
+                ["firefox"] = new ChartConfigItem { Label = "Firefox", Color = "var(--chart-3)" },
+                ["edge"] = new ChartConfigItem { Label = "Edge", Color = "var(--chart-4)" },
+                ["other"] = new ChartConfigItem { Label = "Other", Color = "var(--chart-5)" },
             };
 
             private readonly IReadOnlyList<ChartDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
+                ChartDatum.Colored("chrome", "visitors", 275, "fill", "var(--color-chrome)"),
+                ChartDatum.Colored("safari", "visitors", 200, "fill", "var(--color-safari)"),
+                ChartDatum.Colored("firefox", "visitors", 187, "fill", "var(--color-firefox)"),
+                ChartDatum.Colored("edge", "visitors", 173, "fill", "var(--color-edge)"),
+                ChartDatum.Colored("other", "visitors", 90, "fill", "var(--color-other)"),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new()
+                {
+                    DataKey = "visitors",
+                    Type = ChartSeriesType.Line,
+                    Curve = ChartCurveType.Natural,
+                    DotRadius = 3,
+                    ActiveDotRadius = 6,
+                    Labels =
+                    [
+                        new ChartSeriesLabel
+                        {
+                            TextKey = "label",
+                            Position = ChartLabelPosition.Top,
+                            Offset = 12,
+                            ClassName = "fill-foreground",
+                            FontSize = 12,
+                            Formatter = BrowserLabel,
+                        },
+                    ],
+                },
             ];
+
+            private static string BrowserLabel(string value) => value switch
+            {
+                "chrome" => "Chrome",
+                "safari" => "Safari",
+                "firefox" => "Firefox",
+                "edge" => "Edge",
+                "other" => "Other",
+                _ => value,
+            };
         }
         """,
 
@@ -959,14 +2029,18 @@ public static class ChartExampleCode
 
         <Card>
             <CardHeader>
-                <CardTitle>chart-line-linear</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+                <CardTitle>Line Chart - Linear</CardTitle>
+                <CardDescription>January - June 2024</CardDescription>
             </CardHeader>
             <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-line-linear" />
+                <ChartContainer Config="_config">
+                    <Chart Data="_data" Series="_series" AriaLabel="Line Chart - Linear" ShowYAxis="false"
+                           XAxisTickFormatter="ShortMonth" MarginLeft="12" MarginRight="12">
+                        <ChartTooltip Cursor="false" HideLabel="true" />
+                    </Chart>
                 </ChartContainer>
             </CardContent>
+            <ChartCartesianFooter Text="Showing total visitors for the last 6 months" Column="true" />
         </Card>
 
         @code {
@@ -979,12 +2053,24 @@ public static class ChartExampleCode
             [
                 new("January", ("desktop", 186)),
                 new("February", ("desktop", 305)),
+                new("March", ("desktop", 237)),
+                new("April", ("desktop", 73)),
+                new("May", ("desktop", 209)),
+                new("June", ("desktop", 214)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new()
+                {
+                    DataKey = "desktop",
+                    Type = ChartSeriesType.Line,
+                    Curve = ChartCurveType.Linear,
+                    ShowDots = false,
+                },
             ];
+
+            private static string ShortMonth(string value) => value[..Math.Min(3, value.Length)];
         }
         """,
 
@@ -994,32 +2080,56 @@ public static class ChartExampleCode
 
         <Card>
             <CardHeader>
-                <CardTitle>chart-line-multiple</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+                <CardTitle>Line Chart - Multiple</CardTitle>
+                <CardDescription>January - June 2024</CardDescription>
             </CardHeader>
             <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-line-multiple" />
+                <ChartContainer Config="_config">
+                    <Chart Data="_data" Series="_series" AriaLabel="Line Chart - Multiple" ShowYAxis="false"
+                           XAxisTickFormatter="ShortMonth" MarginLeft="12" MarginRight="12">
+                        <ChartTooltip Cursor="false" />
+                    </Chart>
                 </ChartContainer>
             </CardContent>
+            <ChartCartesianFooter Text="Showing total visitors for the last 6 months" />
         </Card>
 
         @code {
             private readonly ChartConfig _config = new()
             {
                 ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["mobile"] = new ChartConfigItem { Label = "Mobile", Color = "var(--chart-2)" },
             };
 
             private readonly IReadOnlyList<ChartDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
+                new("January", ("desktop", 186), ("mobile", 80)),
+                new("February", ("desktop", 305), ("mobile", 200)),
+                new("March", ("desktop", 237), ("mobile", 120)),
+                new("April", ("desktop", 73), ("mobile", 190)),
+                new("May", ("desktop", 209), ("mobile", 130)),
+                new("June", ("desktop", 214), ("mobile", 140)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new()
+                {
+                    DataKey = "desktop",
+                    Type = ChartSeriesType.Line,
+                    Curve = ChartCurveType.Monotone,
+                    ShowDots = false,
+                },
+                new()
+                {
+                    DataKey = "mobile",
+                    Type = ChartSeriesType.Line,
+                    Curve = ChartCurveType.Monotone,
+                    ShowDots = false,
+                },
             ];
+
+            private static string ShortMonth(string value) => value[..Math.Min(3, value.Length)];
         }
         """,
 
@@ -1029,14 +2139,18 @@ public static class ChartExampleCode
 
         <Card>
             <CardHeader>
-                <CardTitle>chart-line-step</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+                <CardTitle>Line Chart - Step</CardTitle>
+                <CardDescription>January - June 2024</CardDescription>
             </CardHeader>
             <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-line-step" />
+                <ChartContainer Config="_config">
+                    <Chart Data="_data" Series="_series" AriaLabel="Line Chart - Step" ShowYAxis="false"
+                           XAxisTickFormatter="ShortMonth" MarginLeft="12" MarginRight="12">
+                        <ChartTooltip Cursor="false" HideLabel="true" />
+                    </Chart>
                 </ChartContainer>
             </CardContent>
+            <ChartCartesianFooter Text="Showing total visitors for the last 6 months" Column="true" />
         </Card>
 
         @code {
@@ -1049,12 +2163,24 @@ public static class ChartExampleCode
             [
                 new("January", ("desktop", 186)),
                 new("February", ("desktop", 305)),
+                new("March", ("desktop", 237)),
+                new("April", ("desktop", 73)),
+                new("May", ("desktop", 209)),
+                new("June", ("desktop", 214)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new()
+                {
+                    DataKey = "desktop",
+                    Type = ChartSeriesType.Line,
+                    Curve = ChartCurveType.Step,
+                    ShowDots = false,
+                },
             ];
+
+            private static string ShortMonth(string value) => value[..Math.Min(3, value.Length)];
         }
         """,
 
@@ -1062,33 +2188,47 @@ public static class ChartExampleCode
             """
         @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
 
-        <Card>
-            <CardHeader>
-                <CardTitle>chart-pie-donut</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+        @* Port of registry/new-york-v4/charts/chart-pie-donut.tsx. *@
+        <Card Class="flex flex-col">
+            <CardHeader Class="items-center pb-0">
+                <CardTitle>Pie Chart - Donut</CardTitle>
+                <CardDescription>January - June 2024</CardDescription>
             </CardHeader>
-            <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-pie-donut" />
+            <CardContent Class="flex-1 pb-0">
+                <ChartContainer Config="_config" Class="mx-auto aspect-square max-h-[250px]">
+                    <ChartPie Data="_data" InnerRadius="48" AriaLabel="A donut chart">
+                        <ChartTooltip Cursor="false" HideLabel="true" />
+                    </ChartPie>
                 </ChartContainer>
             </CardContent>
+            <CardFooter Class="flex-col gap-2 text-sm">
+                <div class="flex items-center gap-2 leading-none font-medium">
+                    Trending up by 5.2% this month <LucideIcon Name="TrendingUp" Class="h-4 w-4" />
+                </div>
+                <div class="leading-none text-muted-foreground">
+                    Showing total visitors for the last 6 months
+                </div>
+            </CardFooter>
         </Card>
 
         @code {
             private readonly ChartConfig _config = new()
             {
-                ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["visitors"] = new ChartConfigItem { Label = "Visitors" },
+                ["chrome"] = new ChartConfigItem { Label = "Chrome", Color = "var(--chart-1)" },
+                ["safari"] = new ChartConfigItem { Label = "Safari", Color = "var(--chart-2)" },
+                ["firefox"] = new ChartConfigItem { Label = "Firefox", Color = "var(--chart-3)" },
+                ["edge"] = new ChartConfigItem { Label = "Edge", Color = "var(--chart-4)" },
+                ["other"] = new ChartConfigItem { Label = "Other", Color = "var(--chart-5)" },
             };
 
-            private readonly IReadOnlyList<ChartDatum> _data =
+            private readonly IReadOnlyList<ChartPieDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
-            ];
-
-            private readonly IReadOnlyList<ChartSeries> _series =
-            [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new("Chrome", 275, "chrome"),
+                new("Safari", 200, "safari"),
+                new("Firefox", 187, "firefox"),
+                new("Edge", 173, "edge"),
+                new("Other", 90, "other"),
             ];
         }
         """,
@@ -1097,33 +2237,48 @@ public static class ChartExampleCode
             """
         @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
 
-        <Card>
-            <CardHeader>
-                <CardTitle>chart-pie-donut-active</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+        @* Port of registry/new-york-v4/charts/chart-pie-donut-active.tsx. *@
+        <Card Class="flex flex-col">
+            <CardHeader Class="items-center pb-0">
+                <CardTitle>Pie Chart - Donut Active</CardTitle>
+                <CardDescription>January - June 2024</CardDescription>
             </CardHeader>
-            <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-pie-donut-active" />
+            <CardContent Class="flex-1 pb-0">
+                <ChartContainer Config="_config" Class="mx-auto aspect-square max-h-[250px]">
+                    <ChartPie Data="_data" InnerRadius="48" StrokeWidth="5" Stroke="transparent" ActiveIndex="0"
+                              ActiveOuterRadiusOffset="8" AriaLabel="A donut chart with an active sector">
+                        <ChartTooltip Cursor="false" HideLabel="true" />
+                    </ChartPie>
                 </ChartContainer>
             </CardContent>
+            <CardFooter Class="flex-col gap-2 text-sm">
+                <div class="flex items-center gap-2 leading-none font-medium">
+                    Trending up by 5.2% this month <LucideIcon Name="TrendingUp" Class="h-4 w-4" />
+                </div>
+                <div class="leading-none text-muted-foreground">
+                    Showing total visitors for the last 6 months
+                </div>
+            </CardFooter>
         </Card>
 
         @code {
             private readonly ChartConfig _config = new()
             {
-                ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["visitors"] = new ChartConfigItem { Label = "Visitors" },
+                ["chrome"] = new ChartConfigItem { Label = "Chrome", Color = "var(--chart-1)" },
+                ["safari"] = new ChartConfigItem { Label = "Safari", Color = "var(--chart-2)" },
+                ["firefox"] = new ChartConfigItem { Label = "Firefox", Color = "var(--chart-3)" },
+                ["edge"] = new ChartConfigItem { Label = "Edge", Color = "var(--chart-4)" },
+                ["other"] = new ChartConfigItem { Label = "Other", Color = "var(--chart-5)" },
             };
 
-            private readonly IReadOnlyList<ChartDatum> _data =
+            private readonly IReadOnlyList<ChartPieDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
-            ];
-
-            private readonly IReadOnlyList<ChartSeries> _series =
-            [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new("Chrome", 275, "chrome"),
+                new("Safari", 200, "safari"),
+                new("Firefox", 187, "firefox"),
+                new("Edge", 173, "edge"),
+                new("Other", 90, "other"),
             ];
         }
         """,
@@ -1132,69 +2287,148 @@ public static class ChartExampleCode
             """
         @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
 
-        <Card>
-            <CardHeader>
-                <CardTitle>chart-pie-donut-text</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+        @* Port of registry/new-york-v4/charts/chart-pie-donut-text.tsx. *@
+        <Card Class="flex flex-col">
+            <CardHeader Class="items-center pb-0">
+                <CardTitle>Pie Chart - Donut with Text</CardTitle>
+                <CardDescription>January - June 2024</CardDescription>
             </CardHeader>
-            <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-pie-donut-text" />
+            <CardContent Class="flex-1 pb-0">
+                <ChartContainer Config="_config" Class="mx-auto aspect-square max-h-[250px]">
+                    <ChartPie Data="_data" InnerRadius="48" StrokeWidth="5" Stroke="transparent" CenterLabel="@_total"
+                              CenterDescription="Visitors" AriaLabel="A donut chart with text">
+                        <ChartTooltip Cursor="false" HideLabel="true" />
+                    </ChartPie>
                 </ChartContainer>
             </CardContent>
+            <CardFooter Class="flex-col gap-2 text-sm">
+                <div class="flex items-center gap-2 leading-none font-medium">
+                    Trending up by 5.2% this month <LucideIcon Name="TrendingUp" Class="h-4 w-4" />
+                </div>
+                <div class="leading-none text-muted-foreground">
+                    Showing total visitors for the last 6 months
+                </div>
+            </CardFooter>
         </Card>
 
         @code {
             private readonly ChartConfig _config = new()
             {
-                ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["visitors"] = new ChartConfigItem { Label = "Visitors" },
+                ["chrome"] = new ChartConfigItem { Label = "Chrome", Color = "var(--chart-1)" },
+                ["safari"] = new ChartConfigItem { Label = "Safari", Color = "var(--chart-2)" },
+                ["firefox"] = new ChartConfigItem { Label = "Firefox", Color = "var(--chart-3)" },
+                ["edge"] = new ChartConfigItem { Label = "Edge", Color = "var(--chart-4)" },
+                ["other"] = new ChartConfigItem { Label = "Other", Color = "var(--chart-5)" },
             };
 
-            private readonly IReadOnlyList<ChartDatum> _data =
+            private readonly IReadOnlyList<ChartPieDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
+                new("Chrome", 275, "chrome"),
+                new("Safari", 200, "safari"),
+                new("Firefox", 287, "firefox"),
+                new("Edge", 173, "edge"),
+                new("Other", 190, "other"),
             ];
 
-            private readonly IReadOnlyList<ChartSeries> _series =
-            [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
-            ];
+            private readonly string _total = "1,325";
         }
         """,
 
         ["ChartPieInteractive"] =
             """
         @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
+        @using System.Globalization
 
-        <Card>
-            <CardHeader>
-                <CardTitle>chart-pie-interactive</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+        @* Port of registry/new-york-v4/charts/chart-pie-interactive.tsx. *@
+        <Card Class="flex flex-col">
+            <CardHeader Class="flex-row items-start space-y-0 pb-0">
+                <div class="grid gap-1">
+                    <CardTitle>Pie Chart - Interactive</CardTitle>
+                    <CardDescription>January - June 2024</CardDescription>
+                </div>
+                <Select Value="@_activeMonth" ValueChanged="OnMonthChanged">
+                    <SelectTrigger Class="ml-auto h-7 w-[130px] rounded-lg pl-2.5" aria-label="Select a value">
+                        <SelectValue Placeholder="Select month" />
+                    </SelectTrigger>
+                    <SelectContent Align="end" Class="rounded-xl">
+                        @foreach (var month in Months)
+                        {
+                            <SelectItem Value="@month" Class="rounded-lg [&_span]:flex">
+                                <div class="flex items-center gap-2 text-xs">
+                                    <span class="flex h-3 w-3 shrink-0 rounded-xs"
+                                          style="@($"background-color: {_config[month].Color}")"></span>
+                                    @_config[month].Label
+                                </div>
+                            </SelectItem>
+                        }
+                    </SelectContent>
+                </Select>
             </CardHeader>
-            <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-pie-interactive" />
+            <CardContent Class="flex flex-1 justify-center pb-0">
+                <ChartContainer Id="pie-interactive" Config="_config" Class="mx-auto aspect-square w-full max-w-[300px]">
+                    <ChartPie Data="_data" InnerRadius="48" StrokeWidth="5" Stroke="transparent" ActiveIndex="@ActiveIndex"
+                              ActiveOuterRadiusOffset="8" ShowActiveHalo="true"
+                              CenterLabel="@ActiveValue" CenterDescription="Visitors"
+                              AriaLabel="An interactive pie chart">
+                        <ChartTooltip Cursor="false" HideLabel="true" />
+                    </ChartPie>
                 </ChartContainer>
             </CardContent>
         </Card>
 
         @code {
+            private static readonly string[] Months = ["january", "february", "march", "april", "may"];
+
             private readonly ChartConfig _config = new()
             {
-                ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["visitors"] = new ChartConfigItem { Label = "Visitors" },
+                ["desktop"] = new ChartConfigItem { Label = "Desktop" },
+                ["mobile"] = new ChartConfigItem { Label = "Mobile" },
+                ["january"] = new ChartConfigItem { Label = "January", Color = "var(--chart-1)" },
+                ["february"] = new ChartConfigItem { Label = "February", Color = "var(--chart-2)" },
+                ["march"] = new ChartConfigItem { Label = "March", Color = "var(--chart-3)" },
+                ["april"] = new ChartConfigItem { Label = "April", Color = "var(--chart-4)" },
+                ["may"] = new ChartConfigItem { Label = "May", Color = "var(--chart-5)" },
             };
 
-            private readonly IReadOnlyList<ChartDatum> _data =
+            private readonly IReadOnlyList<ChartPieDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
+                new("January", 186, "january"),
+                new("February", 305, "february"),
+                new("March", 237, "march"),
+                new("April", 173, "april"),
+                new("May", 209, "may"),
             ];
 
-            private readonly IReadOnlyList<ChartSeries> _series =
-            [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
-            ];
+            private string _activeMonth = Months[0];
+
+            private int ActiveIndex
+            {
+                get
+                {
+                    for (var index = 0; index < _data.Count; index++)
+                    {
+                        if (_data[index].Key == _activeMonth)
+                        {
+                            return index;
+                        }
+                    }
+
+                    return 0;
+                }
+            }
+
+            private string ActiveValue =>
+                _data[ActiveIndex].Value.ToString("N0", CultureInfo.InvariantCulture);
+
+            private void OnMonthChanged(string? month)
+            {
+                if (!string.IsNullOrEmpty(month))
+                {
+                    _activeMonth = month;
+                }
+            }
         }
         """,
 
@@ -1202,33 +2436,47 @@ public static class ChartExampleCode
             """
         @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
 
-        <Card>
-            <CardHeader>
-                <CardTitle>chart-pie-label</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+        @* Port of registry/new-york-v4/charts/chart-pie-label.tsx. *@
+        <Card Class="flex flex-col">
+            <CardHeader Class="items-center pb-0">
+                <CardTitle>Pie Chart - Label</CardTitle>
+                <CardDescription>January - June 2024</CardDescription>
             </CardHeader>
-            <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-pie-label" />
+            <CardContent Class="flex-1 pb-0">
+                <ChartContainer Config="_config" Class="mx-auto aspect-square max-h-[250px] pb-0 [&_.recharts-pie-label-text]:fill-foreground">
+                    <ChartPie Data="_data" SliceLabels="ChartPieLabelMode.Value" AriaLabel="A pie chart with a label">
+                        <ChartTooltip HideLabel="true" />
+                    </ChartPie>
                 </ChartContainer>
             </CardContent>
+            <CardFooter Class="flex-col gap-2 text-sm">
+                <div class="flex items-center gap-2 leading-none font-medium">
+                    Trending up by 5.2% this month <LucideIcon Name="TrendingUp" Class="h-4 w-4" />
+                </div>
+                <div class="leading-none text-muted-foreground">
+                    Showing total visitors for the last 6 months
+                </div>
+            </CardFooter>
         </Card>
 
         @code {
             private readonly ChartConfig _config = new()
             {
-                ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["visitors"] = new ChartConfigItem { Label = "Visitors" },
+                ["chrome"] = new ChartConfigItem { Label = "Chrome", Color = "var(--chart-1)" },
+                ["safari"] = new ChartConfigItem { Label = "Safari", Color = "var(--chart-2)" },
+                ["firefox"] = new ChartConfigItem { Label = "Firefox", Color = "var(--chart-3)" },
+                ["edge"] = new ChartConfigItem { Label = "Edge", Color = "var(--chart-4)" },
+                ["other"] = new ChartConfigItem { Label = "Other", Color = "var(--chart-5)" },
             };
 
-            private readonly IReadOnlyList<ChartDatum> _data =
+            private readonly IReadOnlyList<ChartPieDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
-            ];
-
-            private readonly IReadOnlyList<ChartSeries> _series =
-            [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new("Chrome", 275, "chrome"),
+                new("Safari", 200, "safari"),
+                new("Firefox", 187, "firefox"),
+                new("Edge", 173, "edge"),
+                new("Other", 90, "other"),
             ];
         }
         """,
@@ -1237,33 +2485,48 @@ public static class ChartExampleCode
             """
         @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
 
-        <Card>
-            <CardHeader>
-                <CardTitle>chart-pie-label-custom</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+        @* Port of registry/new-york-v4/charts/chart-pie-label-custom.tsx. *@
+        <Card Class="flex flex-col">
+            <CardHeader Class="items-center pb-0">
+                <CardTitle>Pie Chart - Custom Label</CardTitle>
+                <CardDescription>January - June 2024</CardDescription>
             </CardHeader>
-            <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-pie-label-custom" />
+            <CardContent Class="flex-1 pb-0">
+                <ChartContainer Config="_config" Class="mx-auto aspect-square max-h-[250px] px-0">
+                    <ChartPie Data="_data" SliceLabels="ChartPieLabelMode.Value" SliceLabelLine="false"
+                              AriaLabel="A pie chart with a custom label">
+                        <ChartTooltip NameKey="visitors" HideLabel="true" />
+                    </ChartPie>
                 </ChartContainer>
             </CardContent>
+            <CardFooter Class="flex-col gap-2 text-sm">
+                <div class="flex items-center gap-2 leading-none font-medium">
+                    Trending up by 5.2% this month <LucideIcon Name="TrendingUp" Class="h-4 w-4" />
+                </div>
+                <div class="leading-none text-muted-foreground">
+                    Showing total visitors for the last 6 months
+                </div>
+            </CardFooter>
         </Card>
 
         @code {
             private readonly ChartConfig _config = new()
             {
-                ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["visitors"] = new ChartConfigItem { Label = "Visitors" },
+                ["chrome"] = new ChartConfigItem { Label = "Chrome", Color = "var(--chart-1)" },
+                ["safari"] = new ChartConfigItem { Label = "Safari", Color = "var(--chart-2)" },
+                ["firefox"] = new ChartConfigItem { Label = "Firefox", Color = "var(--chart-3)" },
+                ["edge"] = new ChartConfigItem { Label = "Edge", Color = "var(--chart-4)" },
+                ["other"] = new ChartConfigItem { Label = "Other", Color = "var(--chart-5)" },
             };
 
-            private readonly IReadOnlyList<ChartDatum> _data =
+            private readonly IReadOnlyList<ChartPieDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
-            ];
-
-            private readonly IReadOnlyList<ChartSeries> _series =
-            [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new("Chrome", 275, "chrome"),
+                new("Safari", 200, "safari"),
+                new("Firefox", 187, "firefox"),
+                new("Edge", 173, "edge"),
+                new("Other", 90, "other"),
             ];
         }
         """,
@@ -1272,33 +2535,50 @@ public static class ChartExampleCode
             """
         @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
 
-        <Card>
-            <CardHeader>
-                <CardTitle>chart-pie-label-list</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+        @* Port of registry/new-york-v4/charts/chart-pie-label-list.tsx. *@
+        <Card Class="flex flex-col">
+            <CardHeader Class="items-center pb-0">
+                <CardTitle>Pie Chart - Label List</CardTitle>
+                <CardDescription>January - June 2024</CardDescription>
             </CardHeader>
-            <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-pie-label-list" />
+            <CardContent Class="flex-1 pb-0">
+                <ChartContainer Config="_config" Class="mx-auto aspect-square max-h-[250px] [&_.recharts-text]:fill-background">
+                    <ChartPie Data="_data" SliceLabels="ChartPieLabelMode.Name"
+                              SliceLabelPosition="ChartPieLabelPosition.Inside" SliceLabelLine="false"
+                              SliceLabelFill="var(--background)" SliceLabelFontSize="12"
+                              AriaLabel="A pie chart with a label list">
+                        <ChartTooltip NameKey="visitors" HideLabel="true" />
+                    </ChartPie>
                 </ChartContainer>
             </CardContent>
+            <CardFooter Class="flex-col gap-2 text-sm">
+                <div class="flex items-center gap-2 leading-none font-medium">
+                    Trending up by 5.2% this month <LucideIcon Name="TrendingUp" Class="h-4 w-4" />
+                </div>
+                <div class="leading-none text-muted-foreground">
+                    Showing total visitors for the last 6 months
+                </div>
+            </CardFooter>
         </Card>
 
         @code {
             private readonly ChartConfig _config = new()
             {
-                ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["visitors"] = new ChartConfigItem { Label = "Visitors" },
+                ["chrome"] = new ChartConfigItem { Label = "Chrome", Color = "var(--chart-1)" },
+                ["safari"] = new ChartConfigItem { Label = "Safari", Color = "var(--chart-2)" },
+                ["firefox"] = new ChartConfigItem { Label = "Firefox", Color = "var(--chart-3)" },
+                ["edge"] = new ChartConfigItem { Label = "Edge", Color = "var(--chart-4)" },
+                ["other"] = new ChartConfigItem { Label = "Other", Color = "var(--chart-5)" },
             };
 
-            private readonly IReadOnlyList<ChartDatum> _data =
+            private readonly IReadOnlyList<ChartPieDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
-            ];
-
-            private readonly IReadOnlyList<ChartSeries> _series =
-            [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new("Chrome", 275, "chrome"),
+                new("Safari", 200, "safari"),
+                new("Firefox", 187, "firefox"),
+                new("Edge", 173, "edge"),
+                new("Other", 90, "other"),
             ];
         }
         """,
@@ -1307,14 +2587,18 @@ public static class ChartExampleCode
             """
         @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
 
-        <Card>
-            <CardHeader>
-                <CardTitle>chart-pie-legend</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+        @* Port of registry/new-york-v4/charts/chart-pie-legend.tsx. *@
+        <Card Class="flex flex-col">
+            <CardHeader Class="items-center pb-0">
+                <CardTitle>Pie Chart - Legend</CardTitle>
+                <CardDescription>January - June 2024</CardDescription>
             </CardHeader>
-            <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-pie-legend" />
+            <CardContent Class="flex-1 pb-0">
+                <ChartContainer Config="_config" Class="mx-auto aspect-square max-h-[300px]">
+                    <ChartPie Data="_data" AriaLabel="A pie chart with a legend">
+                        <ChartLegend Class="-translate-y-2 flex-wrap gap-2 *:basis-1/4 *:justify-center"
+                                     NameKey="browser" />
+                    </ChartPie>
                 </ChartContainer>
             </CardContent>
         </Card>
@@ -1322,18 +2606,21 @@ public static class ChartExampleCode
         @code {
             private readonly ChartConfig _config = new()
             {
-                ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["visitors"] = new ChartConfigItem { Label = "Visitors" },
+                ["chrome"] = new ChartConfigItem { Label = "Chrome", Color = "var(--chart-1)" },
+                ["safari"] = new ChartConfigItem { Label = "Safari", Color = "var(--chart-2)" },
+                ["firefox"] = new ChartConfigItem { Label = "Firefox", Color = "var(--chart-3)" },
+                ["edge"] = new ChartConfigItem { Label = "Edge", Color = "var(--chart-4)" },
+                ["other"] = new ChartConfigItem { Label = "Other", Color = "var(--chart-5)" },
             };
 
-            private readonly IReadOnlyList<ChartDatum> _data =
+            private readonly IReadOnlyList<ChartPieDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
-            ];
-
-            private readonly IReadOnlyList<ChartSeries> _series =
-            [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new("Chrome", 275, "chrome"),
+                new("Safari", 200, "safari"),
+                new("Firefox", 187, "firefox"),
+                new("Edge", 173, "edge"),
+                new("Other", 90, "other"),
             ];
         }
         """,
@@ -1342,33 +2629,47 @@ public static class ChartExampleCode
             """
         @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
 
-        <Card>
-            <CardHeader>
-                <CardTitle>chart-pie-separator-none</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+        @* Port of registry/new-york-v4/charts/chart-pie-separator-none.tsx. *@
+        <Card Class="flex flex-col">
+            <CardHeader Class="items-center pb-0">
+                <CardTitle>Pie Chart - Separator None</CardTitle>
+                <CardDescription>January - June 2024</CardDescription>
             </CardHeader>
-            <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-pie-separator-none" />
+            <CardContent Class="flex-1 pb-0">
+                <ChartContainer Config="_config" Class="mx-auto aspect-square max-h-[250px]">
+                    <ChartPie Data="_data" Stroke="none" AriaLabel="A pie chart with no separator">
+                        <ChartTooltip Cursor="false" HideLabel="true" />
+                    </ChartPie>
                 </ChartContainer>
             </CardContent>
+            <CardFooter Class="flex-col gap-2 text-sm">
+                <div class="flex items-center gap-2 leading-none font-medium">
+                    Trending up by 5.2% this month <LucideIcon Name="TrendingUp" Class="h-4 w-4" />
+                </div>
+                <div class="leading-none text-muted-foreground">
+                    Showing total visitors for the last 6 months
+                </div>
+            </CardFooter>
         </Card>
 
         @code {
             private readonly ChartConfig _config = new()
             {
-                ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["visitors"] = new ChartConfigItem { Label = "Visitors" },
+                ["chrome"] = new ChartConfigItem { Label = "Chrome", Color = "var(--chart-1)" },
+                ["safari"] = new ChartConfigItem { Label = "Safari", Color = "var(--chart-2)" },
+                ["firefox"] = new ChartConfigItem { Label = "Firefox", Color = "var(--chart-3)" },
+                ["edge"] = new ChartConfigItem { Label = "Edge", Color = "var(--chart-4)" },
+                ["other"] = new ChartConfigItem { Label = "Other", Color = "var(--chart-5)" },
             };
 
-            private readonly IReadOnlyList<ChartDatum> _data =
+            private readonly IReadOnlyList<ChartPieDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
-            ];
-
-            private readonly IReadOnlyList<ChartSeries> _series =
-            [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new("Chrome", 275, "chrome"),
+                new("Safari", 200, "safari"),
+                new("Firefox", 187, "firefox"),
+                new("Edge", 173, "edge"),
+                new("Other", 90, "other"),
             ];
         }
         """,
@@ -1377,33 +2678,47 @@ public static class ChartExampleCode
             """
         @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
 
-        <Card>
-            <CardHeader>
-                <CardTitle>chart-pie-simple</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+        @* Port of registry/new-york-v4/charts/chart-pie-simple.tsx. *@
+        <Card Class="flex flex-col">
+            <CardHeader Class="items-center pb-0">
+                <CardTitle>Pie Chart</CardTitle>
+                <CardDescription>January - June 2024</CardDescription>
             </CardHeader>
-            <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-pie-simple" />
+            <CardContent Class="flex-1 pb-0">
+                <ChartContainer Config="_config" Class="mx-auto aspect-square max-h-[250px]">
+                    <ChartPie Data="_data" AriaLabel="A simple pie chart">
+                        <ChartTooltip Cursor="false" HideLabel="true" />
+                    </ChartPie>
                 </ChartContainer>
             </CardContent>
+            <CardFooter Class="flex-col gap-2 text-sm">
+                <div class="flex items-center gap-2 leading-none font-medium">
+                    Trending up by 5.2% this month <LucideIcon Name="TrendingUp" Class="h-4 w-4" />
+                </div>
+                <div class="leading-none text-muted-foreground">
+                    Showing total visitors for the last 6 months
+                </div>
+            </CardFooter>
         </Card>
 
         @code {
             private readonly ChartConfig _config = new()
             {
-                ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["visitors"] = new ChartConfigItem { Label = "Visitors" },
+                ["chrome"] = new ChartConfigItem { Label = "Chrome", Color = "var(--chart-1)" },
+                ["safari"] = new ChartConfigItem { Label = "Safari", Color = "var(--chart-2)" },
+                ["firefox"] = new ChartConfigItem { Label = "Firefox", Color = "var(--chart-3)" },
+                ["edge"] = new ChartConfigItem { Label = "Edge", Color = "var(--chart-4)" },
+                ["other"] = new ChartConfigItem { Label = "Other", Color = "var(--chart-5)" },
             };
 
-            private readonly IReadOnlyList<ChartDatum> _data =
+            private readonly IReadOnlyList<ChartPieDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
-            ];
-
-            private readonly IReadOnlyList<ChartSeries> _series =
-            [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new("Chrome", 275, "chrome"),
+                new("Safari", 200, "safari"),
+                new("Firefox", 187, "firefox"),
+                new("Edge", 173, "edge"),
+                new("Other", 90, "other"),
             ];
         }
         """,
@@ -1412,33 +2727,64 @@ public static class ChartExampleCode
             """
         @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
 
-        <Card>
-            <CardHeader>
-                <CardTitle>chart-pie-stacked</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+        @* Port of registry/new-york-v4/charts/chart-pie-stacked.tsx. *@
+        <Card Class="flex flex-col">
+            <CardHeader Class="items-center pb-0">
+                <CardTitle>Pie Chart - Stacked</CardTitle>
+                <CardDescription>January - June 2024</CardDescription>
             </CardHeader>
-            <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-pie-stacked" />
+            <CardContent Class="flex-1 pb-0">
+                <ChartContainer Config="_config" Class="mx-auto aspect-square max-h-[250px]">
+                    <ChartPie Series="_series" AriaLabel="A pie chart with stacked sections">
+                        <ChartTooltip Indicator="ChartTooltipIndicator.Line" NameKey="month" />
+                    </ChartPie>
                 </ChartContainer>
             </CardContent>
+            <CardFooter Class="flex-col gap-2 text-sm">
+                <div class="flex items-center gap-2 leading-none font-medium">
+                    Trending up by 5.2% this month <LucideIcon Name="TrendingUp" Class="h-4 w-4" />
+                </div>
+                <div class="leading-none text-muted-foreground">
+                    Showing total visitors for the last 6 months
+                </div>
+            </CardFooter>
         </Card>
 
         @code {
-            private readonly ChartConfig _config = new()
-            {
-                ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
-            };
-
-            private readonly IReadOnlyList<ChartDatum> _data =
+            private static readonly IReadOnlyList<ChartPieDatum> DesktopData =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
+                new("January", 186, "january"),
+                new("February", 305, "february"),
+                new("March", 237, "march"),
+                new("April", 173, "april"),
+                new("May", 209, "may"),
             ];
 
-            private readonly IReadOnlyList<ChartSeries> _series =
+            private static readonly IReadOnlyList<ChartPieDatum> MobileData =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new("January", 80, "january"),
+                new("February", 200, "february"),
+                new("March", 120, "march"),
+                new("April", 190, "april"),
+                new("May", 130, "may"),
+            ];
+
+            private readonly ChartConfig _config = new()
+            {
+                ["visitors"] = new ChartConfigItem { Label = "Visitors" },
+                ["desktop"] = new ChartConfigItem { Label = "Desktop" },
+                ["mobile"] = new ChartConfigItem { Label = "Mobile" },
+                ["january"] = new ChartConfigItem { Label = "January", Color = "var(--chart-1)" },
+                ["february"] = new ChartConfigItem { Label = "February", Color = "var(--chart-2)" },
+                ["march"] = new ChartConfigItem { Label = "March", Color = "var(--chart-3)" },
+                ["april"] = new ChartConfigItem { Label = "April", Color = "var(--chart-4)" },
+                ["may"] = new ChartConfigItem { Label = "May", Color = "var(--chart-5)" },
+            };
+
+            private readonly IReadOnlyList<ChartPieSeries> _series =
+            [
+                new(DesktopData, 0, 48, "desktop"),
+                new(MobileData, 56, 72, "mobile"),
             ];
         }
         """,
@@ -1447,16 +2793,29 @@ public static class ChartExampleCode
             """
         @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
 
+        @* Port of registry/new-york-v4/charts/chart-radar-default.tsx. *@
         <Card>
-            <CardHeader>
-                <CardTitle>chart-radar-default</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+            <CardHeader Class="items-center pb-4">
+                <CardTitle>Radar Chart</CardTitle>
+                <CardDescription>
+                    Showing total visitors for the last 6 months
+                </CardDescription>
             </CardHeader>
-            <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-radar-default" />
+            <CardContent Class="pb-0">
+                <ChartContainer Config="_config" Class="mx-auto aspect-square max-h-[250px]">
+                    <ChartRadar Data="_data" Series="_series" AriaLabel="A radar chart">
+                        <ChartTooltip Cursor="false" />
+                    </ChartRadar>
                 </ChartContainer>
             </CardContent>
+            <CardFooter Class="flex-col gap-2 text-sm">
+                <div class="flex items-center gap-2 leading-none font-medium">
+                    Trending up by 5.2% this month <LucideIcon Name="TrendingUp" Class="h-4 w-4" />
+                </div>
+                <div class="flex items-center gap-2 leading-none text-muted-foreground">
+                    January - June 2024
+                </div>
+            </CardFooter>
         </Card>
 
         @code {
@@ -1469,11 +2828,15 @@ public static class ChartExampleCode
             [
                 new("January", ("desktop", 186)),
                 new("February", ("desktop", 305)),
+                new("March", ("desktop", 237)),
+                new("April", ("desktop", 273)),
+                new("May", ("desktop", 209)),
+                new("June", ("desktop", 214)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new() { DataKey = "desktop" },
             ];
         }
         """,
@@ -1482,16 +2845,29 @@ public static class ChartExampleCode
             """
         @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
 
+        @* Port of registry/new-york-v4/charts/chart-radar-dots.tsx. *@
         <Card>
-            <CardHeader>
-                <CardTitle>chart-radar-dots</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+            <CardHeader Class="items-center">
+                <CardTitle>Radar Chart - Dots</CardTitle>
+                <CardDescription>
+                    Showing total visitors for the last 6 months
+                </CardDescription>
             </CardHeader>
-            <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-radar-dots" />
+            <CardContent Class="pb-0">
+                <ChartContainer Config="_config" Class="mx-auto aspect-square max-h-[250px]">
+                    <ChartRadar Data="_data" Series="_series" AriaLabel="A radar chart with dots">
+                        <ChartTooltip Cursor="false" />
+                    </ChartRadar>
                 </ChartContainer>
             </CardContent>
+            <CardFooter Class="flex-col gap-2 text-sm">
+                <div class="flex items-center gap-2 leading-none font-medium">
+                    Trending up by 5.2% this month <LucideIcon Name="TrendingUp" Class="h-4 w-4" />
+                </div>
+                <div class="flex items-center gap-2 leading-none text-muted-foreground">
+                    January - June 2024
+                </div>
+            </CardFooter>
         </Card>
 
         @code {
@@ -1504,11 +2880,15 @@ public static class ChartExampleCode
             [
                 new("January", ("desktop", 186)),
                 new("February", ("desktop", 305)),
+                new("March", ("desktop", 237)),
+                new("April", ("desktop", 273)),
+                new("May", ("desktop", 209)),
+                new("June", ("desktop", 214)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new() { DataKey = "desktop", ShowDots = true, DotRadius = 4, DotFillOpacity = 1 },
             ];
         }
         """,
@@ -1517,16 +2897,30 @@ public static class ChartExampleCode
             """
         @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
 
+        @* Port of registry/new-york-v4/charts/chart-radar-grid-circle.tsx. *@
         <Card>
-            <CardHeader>
-                <CardTitle>chart-radar-grid-circle</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+            <CardHeader Class="items-center pb-4">
+                <CardTitle>Radar Chart - Grid Circle</CardTitle>
+                <CardDescription>
+                    Showing total visitors for the last 6 months
+                </CardDescription>
             </CardHeader>
-            <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-radar-grid-circle" />
+            <CardContent Class="pb-0">
+                <ChartContainer Config="_config" Class="mx-auto aspect-square max-h-[250px]">
+                    <ChartRadar Data="_data" Series="_series" GridType="ChartRadarGridType.Circle"
+                                AriaLabel="A radar chart with a grid and circle">
+                        <ChartTooltip Cursor="false" HideLabel="true" />
+                    </ChartRadar>
                 </ChartContainer>
             </CardContent>
+            <CardFooter Class="flex-col gap-2 text-sm">
+                <div class="flex items-center gap-2 leading-none font-medium">
+                    Trending up by 5.2% this month <LucideIcon Name="TrendingUp" Class="h-4 w-4" />
+                </div>
+                <div class="flex items-center gap-2 leading-none text-muted-foreground">
+                    January - June 2024
+                </div>
+            </CardFooter>
         </Card>
 
         @code {
@@ -1539,11 +2933,15 @@ public static class ChartExampleCode
             [
                 new("January", ("desktop", 186)),
                 new("February", ("desktop", 305)),
+                new("March", ("desktop", 237)),
+                new("April", ("desktop", 273)),
+                new("May", ("desktop", 209)),
+                new("June", ("desktop", 214)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new() { DataKey = "desktop", ShowDots = true, DotRadius = 4, DotFillOpacity = 1 },
             ];
         }
         """,
@@ -1552,16 +2950,31 @@ public static class ChartExampleCode
             """
         @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
 
+        @* Port of registry/new-york-v4/charts/chart-radar-grid-circle-fill.tsx. *@
         <Card>
-            <CardHeader>
-                <CardTitle>chart-radar-grid-circle-fill</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+            <CardHeader Class="items-center pb-4">
+                <CardTitle>Radar Chart - Grid Circle Filled</CardTitle>
+                <CardDescription>
+                    Showing total visitors for the last 6 months
+                </CardDescription>
             </CardHeader>
-            <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-radar-grid-circle-fill" />
+            <CardContent Class="pb-0">
+                <ChartContainer Config="_config" Class="mx-auto aspect-square max-h-[250px]">
+                    <ChartRadar Data="_data" Series="_series" GridType="ChartRadarGridType.Circle"
+                                GridFill="var(--color-desktop)" GridFillOpacity="0.2"
+                                AriaLabel="A radar chart with a grid and circle fill">
+                        <ChartTooltip Cursor="false" />
+                    </ChartRadar>
                 </ChartContainer>
             </CardContent>
+            <CardFooter Class="flex-col gap-2 text-sm">
+                <div class="flex items-center gap-2 leading-none font-medium">
+                    Trending up by 5.2% this month <LucideIcon Name="TrendingUp" Class="h-4 w-4" />
+                </div>
+                <div class="flex items-center gap-2 leading-none text-muted-foreground">
+                    January - June 2024
+                </div>
+            </CardFooter>
         </Card>
 
         @code {
@@ -1573,12 +2986,16 @@ public static class ChartExampleCode
             private readonly IReadOnlyList<ChartDatum> _data =
             [
                 new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
+                new("February", ("desktop", 285)),
+                new("March", ("desktop", 237)),
+                new("April", ("desktop", 203)),
+                new("May", ("desktop", 209)),
+                new("June", ("desktop", 264)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new() { DataKey = "desktop", FillOpacity = 0.5 },
             ];
         }
         """,
@@ -1587,16 +3004,30 @@ public static class ChartExampleCode
             """
         @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
 
+        @* Port of registry/new-york-v4/charts/chart-radar-grid-circle-no-lines.tsx. *@
         <Card>
-            <CardHeader>
-                <CardTitle>chart-radar-grid-circle-no-lines</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+            <CardHeader Class="items-center pb-4">
+                <CardTitle>Radar Chart - Grid Circle - No lines</CardTitle>
+                <CardDescription>
+                    Showing total visitors for the last 6 months
+                </CardDescription>
             </CardHeader>
-            <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-radar-grid-circle-no-lines" />
+            <CardContent Class="pb-0">
+                <ChartContainer Config="_config" Class="mx-auto aspect-square max-h-[250px]">
+                    <ChartRadar Data="_data" Series="_series" GridType="ChartRadarGridType.Circle"
+                                ShowRadialLines="false" AriaLabel="A radar chart with a grid and circle fill">
+                        <ChartTooltip Cursor="false" HideLabel="true" />
+                    </ChartRadar>
                 </ChartContainer>
             </CardContent>
+            <CardFooter Class="flex-col gap-2 text-sm">
+                <div class="flex items-center gap-2 leading-none font-medium">
+                    Trending up by 5.2% this month <LucideIcon Name="TrendingUp" Class="h-4 w-4" />
+                </div>
+                <div class="flex items-center gap-2 leading-none text-muted-foreground">
+                    January - June 2024
+                </div>
+            </CardFooter>
         </Card>
 
         @code {
@@ -1609,11 +3040,15 @@ public static class ChartExampleCode
             [
                 new("January", ("desktop", 186)),
                 new("February", ("desktop", 305)),
+                new("March", ("desktop", 237)),
+                new("April", ("desktop", 203)),
+                new("May", ("desktop", 209)),
+                new("June", ("desktop", 214)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new() { DataKey = "desktop", ShowDots = true, DotRadius = 4, DotFillOpacity = 1 },
             ];
         }
         """,
@@ -1622,16 +3057,30 @@ public static class ChartExampleCode
             """
         @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
 
+        @* Port of registry/new-york-v4/charts/chart-radar-grid-custom.tsx. *@
         <Card>
-            <CardHeader>
-                <CardTitle>chart-radar-grid-custom</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+            <CardHeader Class="items-center pb-4">
+                <CardTitle>Radar Chart - Grid Custom</CardTitle>
+                <CardDescription>
+                    Showing total visitors for the last 6 months
+                </CardDescription>
             </CardHeader>
-            <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-radar-grid-custom" />
+            <CardContent Class="pb-0">
+                <ChartContainer Config="_config" Class="mx-auto aspect-square max-h-[250px]">
+                    <ChartRadar Data="_data" Series="_series" GridRadii="_gridRadii" ShowRadialLines="false"
+                                GridStrokeWidth="1" AriaLabel="A radar chart with a custom grid">
+                        <ChartTooltip Cursor="false" HideLabel="true" />
+                    </ChartRadar>
                 </ChartContainer>
             </CardContent>
+            <CardFooter Class="flex-col gap-2 text-sm">
+                <div class="flex items-center gap-2 leading-none font-medium">
+                    Trending up by 5.2% this month <LucideIcon Name="TrendingUp" Class="h-4 w-4" />
+                </div>
+                <div class="flex items-center gap-2 leading-none text-muted-foreground">
+                    January - June 2024
+                </div>
+            </CardFooter>
         </Card>
 
         @code {
@@ -1644,12 +3093,18 @@ public static class ChartExampleCode
             [
                 new("January", ("desktop", 186)),
                 new("February", ("desktop", 305)),
+                new("March", ("desktop", 237)),
+                new("April", ("desktop", 273)),
+                new("May", ("desktop", 209)),
+                new("June", ("desktop", 214)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new() { DataKey = "desktop" },
             ];
+
+            private readonly IReadOnlyList<double> _gridRadii = [72];
         }
         """,
 
@@ -1657,16 +3112,30 @@ public static class ChartExampleCode
             """
         @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
 
+        @* Port of registry/new-york-v4/charts/chart-radar-grid-fill.tsx. *@
         <Card>
-            <CardHeader>
-                <CardTitle>chart-radar-grid-fill</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+            <CardHeader Class="items-center pb-4">
+                <CardTitle>Radar Chart - Grid Filled</CardTitle>
+                <CardDescription>
+                    Showing total visitors for the last 6 months
+                </CardDescription>
             </CardHeader>
-            <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-radar-grid-fill" />
+            <CardContent Class="pb-0">
+                <ChartContainer Config="_config" Class="mx-auto aspect-square max-h-[250px]">
+                    <ChartRadar Data="_data" Series="_series" GridFill="var(--color-desktop)"
+                                GridFillOpacity="0.2" AriaLabel="A radar chart with a grid filled">
+                        <ChartTooltip Cursor="false" HideLabel="true" />
+                    </ChartRadar>
                 </ChartContainer>
             </CardContent>
+            <CardFooter Class="flex-col gap-2 text-sm">
+                <div class="flex items-center gap-2 leading-none font-medium">
+                    Trending up by 5.2% this month <LucideIcon Name="TrendingUp" Class="h-4 w-4" />
+                </div>
+                <div class="flex items-center gap-2 leading-none text-muted-foreground">
+                    January - June 2024
+                </div>
+            </CardFooter>
         </Card>
 
         @code {
@@ -1678,12 +3147,16 @@ public static class ChartExampleCode
             private readonly IReadOnlyList<ChartDatum> _data =
             [
                 new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
+                new("February", ("desktop", 285)),
+                new("March", ("desktop", 237)),
+                new("April", ("desktop", 203)),
+                new("May", ("desktop", 209)),
+                new("June", ("desktop", 264)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new() { DataKey = "desktop", FillOpacity = 0.5 },
             ];
         }
         """,
@@ -1692,16 +3165,30 @@ public static class ChartExampleCode
             """
         @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
 
+        @* Port of registry/new-york-v4/charts/chart-radar-grid-none.tsx. *@
         <Card>
-            <CardHeader>
-                <CardTitle>chart-radar-grid-none</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+            <CardHeader Class="items-center pb-4">
+                <CardTitle>Radar Chart - Grid None</CardTitle>
+                <CardDescription>
+                    Showing total visitors for the last 6 months
+                </CardDescription>
             </CardHeader>
-            <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-radar-grid-none" />
+            <CardContent Class="pb-0">
+                <ChartContainer Config="_config" Class="mx-auto aspect-square max-h-[250px]">
+                    <ChartRadar Data="_data" Series="_series" ShowGrid="false"
+                                AriaLabel="A radar chart with no grid">
+                        <ChartTooltip Cursor="false" HideLabel="true" />
+                    </ChartRadar>
                 </ChartContainer>
             </CardContent>
+            <CardFooter Class="flex-col gap-2 text-sm">
+                <div class="flex items-center gap-2 leading-none font-medium">
+                    Trending up by 5.2% this month <LucideIcon Name="TrendingUp" Class="h-4 w-4" />
+                </div>
+                <div class="flex items-center gap-2 leading-none text-muted-foreground">
+                    January - June 2024
+                </div>
+            </CardFooter>
         </Card>
 
         @code {
@@ -1714,11 +3201,15 @@ public static class ChartExampleCode
             [
                 new("January", ("desktop", 186)),
                 new("February", ("desktop", 305)),
+                new("March", ("desktop", 237)),
+                new("April", ("desktop", 273)),
+                new("May", ("desktop", 209)),
+                new("June", ("desktop", 214)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new() { DataKey = "desktop", ShowDots = true, DotRadius = 4, DotFillOpacity = 1 },
             ];
         }
         """,
@@ -1727,33 +3218,63 @@ public static class ChartExampleCode
             """
         @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
 
+        @* Port of registry/new-york-v4/charts/chart-radar-icons.tsx. *@
         <Card>
-            <CardHeader>
-                <CardTitle>chart-radar-icons</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+            <CardHeader Class="items-center pb-4">
+                <CardTitle>Radar Chart - Icons</CardTitle>
+                <CardDescription>
+                    Showing total visitors for the last 6 months
+                </CardDescription>
             </CardHeader>
             <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-radar-icons" />
+                <ChartContainer Config="_config" Class="mx-auto aspect-square max-h-[250px]">
+                    <ChartRadar Data="_data" Series="_series" AriaLabel="A radar chart with icons">
+                        <ChartTooltip Cursor="false" Indicator="ChartTooltipIndicator.Line" />
+                        <ChartLegend Class="mt-8" />
+                    </ChartRadar>
                 </ChartContainer>
             </CardContent>
+            <CardFooter Class="flex-col gap-2 pt-4 text-sm">
+                <div class="flex items-center gap-2 leading-none font-medium">
+                    Trending up by 5.2% this month <LucideIcon Name="TrendingUp" Class="h-4 w-4" />
+                </div>
+                <div class="flex items-center gap-2 leading-none text-muted-foreground">
+                    January - June 2024
+                </div>
+            </CardFooter>
         </Card>
 
         @code {
             private readonly ChartConfig _config = new()
             {
-                ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["desktop"] = new ChartConfigItem
+                {
+                    Label = "Desktop",
+                    Color = "var(--chart-1)",
+                    Icon = @<LucideIcon Name="ArrowDown" />,
+                },
+                ["mobile"] = new ChartConfigItem
+                {
+                    Label = "Mobile",
+                    Color = "var(--chart-2)",
+                    Icon = @<LucideIcon Name="ArrowUp" />,
+                },
             };
 
             private readonly IReadOnlyList<ChartDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
+                new("January", ("desktop", 186), ("mobile", 80)),
+                new("February", ("desktop", 305), ("mobile", 200)),
+                new("March", ("desktop", 237), ("mobile", 120)),
+                new("April", ("desktop", 73), ("mobile", 190)),
+                new("May", ("desktop", 209), ("mobile", 130)),
+                new("June", ("desktop", 214), ("mobile", 140)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new() { DataKey = "desktop" },
+                new() { DataKey = "mobile", FillOpacity = 1 },
             ];
         }
         """,
@@ -1762,34 +3283,73 @@ public static class ChartExampleCode
             """
         @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
 
+        @* Port of registry/new-york-v4/charts/chart-radar-label-custom.tsx. *@
         <Card>
-            <CardHeader>
-                <CardTitle>chart-radar-label-custom</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+            <CardHeader Class="items-center pb-4">
+                <CardTitle>Radar Chart - Custom Label</CardTitle>
+                <CardDescription>
+                    Showing total visitors for the last 6 months
+                </CardDescription>
             </CardHeader>
-            <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-radar-label-custom" />
+            <CardContent Class="pb-0">
+                <ChartContainer Config="_config" Class="mx-auto aspect-square max-h-[250px]">
+                    <ChartRadar Data="_data" Series="_series" AriaLabel="A radar chart with a custom label">
+                        <AxisLabelContent Context="label">@CustomTick(label)</AxisLabelContent>
+                        <ChildContent>
+                            <ChartTooltip Cursor="false" Indicator="ChartTooltipIndicator.Line" />
+                        </ChildContent>
+                    </ChartRadar>
                 </ChartContainer>
             </CardContent>
+            <CardFooter Class="flex-col gap-2 text-sm">
+                <div class="flex items-center gap-2 leading-none font-medium">
+                    Trending up by 5.2% this month <LucideIcon Name="TrendingUp" Class="h-4 w-4" />
+                </div>
+                <div class="flex items-center gap-2 leading-none text-muted-foreground">
+                    January - June 2024
+                </div>
+            </CardFooter>
         </Card>
 
         @code {
             private readonly ChartConfig _config = new()
             {
                 ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["mobile"] = new ChartConfigItem { Label = "Mobile", Color = "var(--chart-2)" },
             };
 
             private readonly IReadOnlyList<ChartDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
+                new("January", ("desktop", 186), ("mobile", 80)),
+                new("February", ("desktop", 305), ("mobile", 200)),
+                new("March", ("desktop", 237), ("mobile", 120)),
+                new("April", ("desktop", 73), ("mobile", 190)),
+                new("May", ("desktop", 209), ("mobile", 130)),
+                new("June", ("desktop", 214), ("mobile", 140)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new() { DataKey = "desktop" },
+                new() { DataKey = "mobile", FillOpacity = 1 },
             ];
+
+            private static MarkupString CustomTick(ChartRadarAxisLabel label)
+            {
+                var desktop = label.Datum["desktop"]?.ToString("0", System.Globalization.CultureInfo.InvariantCulture) ?? "0";
+                var mobile = label.Datum["mobile"]?.ToString("0", System.Globalization.CultureInfo.InvariantCulture) ?? "0";
+                var x = ChartGeometryNumber(label.X);
+                var y = ChartGeometryNumber(label.Y + (label.Index == 0 ? -10 : 0));
+                return new MarkupString(
+                    $"<text x=\"{x}\" y=\"{y}\" text-anchor=\"{label.TextAnchor}\" font-size=\"13\" font-weight=\"500\">" +
+                    $"<tspan>{desktop}</tspan><tspan class=\"fill-muted-foreground\">/</tspan><tspan>{mobile}</tspan>" +
+                    $"<tspan x=\"{x}\" dy=\"1rem\" font-size=\"12\" class=\"fill-muted-foreground\">" +
+                    System.Net.WebUtility.HtmlEncode(label.Label) +
+                    "</tspan></text>");
+            }
+
+            private static string ChartGeometryNumber(double value) =>
+                double.IsFinite(value) ? value.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) : "0";
         }
         """,
 
@@ -1797,33 +3357,53 @@ public static class ChartExampleCode
             """
         @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
 
+        @* Port of registry/new-york-v4/charts/chart-radar-legend.tsx. *@
         <Card>
-            <CardHeader>
-                <CardTitle>chart-radar-legend</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+            <CardHeader Class="items-center">
+                <CardTitle>Radar Chart - Legend</CardTitle>
+                <CardDescription>
+                    Showing total visitors for the last 6 months
+                </CardDescription>
             </CardHeader>
             <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-radar-legend" />
+                <ChartContainer Config="_config" Class="mx-auto aspect-square max-h-[250px]">
+                    <ChartRadar Data="_data" Series="_series" AriaLabel="A radar chart with a legend">
+                        <ChartTooltip Cursor="false" Indicator="ChartTooltipIndicator.Line" />
+                        <ChartLegend Class="mt-8" />
+                    </ChartRadar>
                 </ChartContainer>
             </CardContent>
+            <CardFooter Class="flex-col gap-2 pt-4 text-sm">
+                <div class="flex items-center gap-2 leading-none font-medium">
+                    Trending up by 5.2% this month <LucideIcon Name="TrendingUp" Class="h-4 w-4" />
+                </div>
+                <div class="flex items-center gap-2 leading-none text-muted-foreground">
+                    January - June 2024
+                </div>
+            </CardFooter>
         </Card>
 
         @code {
             private readonly ChartConfig _config = new()
             {
                 ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["mobile"] = new ChartConfigItem { Label = "Mobile", Color = "var(--chart-2)" },
             };
 
             private readonly IReadOnlyList<ChartDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
+                new("January", ("desktop", 186), ("mobile", 80)),
+                new("February", ("desktop", 305), ("mobile", 200)),
+                new("March", ("desktop", 237), ("mobile", 120)),
+                new("April", ("desktop", 73), ("mobile", 190)),
+                new("May", ("desktop", 209), ("mobile", 130)),
+                new("June", ("desktop", 214), ("mobile", 140)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new() { DataKey = "desktop" },
+                new() { DataKey = "mobile", FillOpacity = 1 },
             ];
         }
         """,
@@ -1832,33 +3412,53 @@ public static class ChartExampleCode
             """
         @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
 
+        @* Port of registry/new-york-v4/charts/chart-radar-lines-only.tsx. *@
         <Card>
-            <CardHeader>
-                <CardTitle>chart-radar-lines-only</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+            <CardHeader Class="items-center pb-4">
+                <CardTitle>Radar Chart - Lines Only</CardTitle>
+                <CardDescription>
+                    Showing total visitors for the last 6 months
+                </CardDescription>
             </CardHeader>
-            <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-radar-lines-only" />
+            <CardContent Class="pb-0">
+                <ChartContainer Config="_config" Class="mx-auto aspect-square max-h-[250px]">
+                    <ChartRadar Data="_data" Series="_series" ShowRadialLines="false"
+                                AriaLabel="A radar chart with lines only">
+                        <ChartTooltip Cursor="false" Indicator="ChartTooltipIndicator.Line" />
+                    </ChartRadar>
                 </ChartContainer>
             </CardContent>
+            <CardFooter Class="flex-col gap-2 text-sm">
+                <div class="flex items-center gap-2 leading-none font-medium">
+                    Trending up by 5.2% this month <LucideIcon Name="TrendingUp" Class="h-4 w-4" />
+                </div>
+                <div class="flex items-center gap-2 leading-none text-muted-foreground">
+                    January - June 2024
+                </div>
+            </CardFooter>
         </Card>
 
         @code {
             private readonly ChartConfig _config = new()
             {
                 ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["mobile"] = new ChartConfigItem { Label = "Mobile", Color = "var(--chart-2)" },
             };
 
             private readonly IReadOnlyList<ChartDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
+                new("January", ("desktop", 186), ("mobile", 160)),
+                new("February", ("desktop", 185), ("mobile", 170)),
+                new("March", ("desktop", 207), ("mobile", 180)),
+                new("April", ("desktop", 173), ("mobile", 160)),
+                new("May", ("desktop", 160), ("mobile", 190)),
+                new("June", ("desktop", 174), ("mobile", 204)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new() { DataKey = "desktop", FillOpacity = 0, StrokeWidth = 2 },
+                new() { DataKey = "mobile", FillOpacity = 0, StrokeWidth = 2 },
             ];
         }
         """,
@@ -1867,33 +3467,52 @@ public static class ChartExampleCode
             """
         @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
 
+        @* Port of registry/new-york-v4/charts/chart-radar-multiple.tsx. *@
         <Card>
-            <CardHeader>
-                <CardTitle>chart-radar-multiple</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+            <CardHeader Class="items-center pb-4">
+                <CardTitle>Radar Chart - Multiple</CardTitle>
+                <CardDescription>
+                    Showing total visitors for the last 6 months
+                </CardDescription>
             </CardHeader>
-            <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-radar-multiple" />
+            <CardContent Class="pb-0">
+                <ChartContainer Config="_config" Class="mx-auto aspect-square max-h-[250px]">
+                    <ChartRadar Data="_data" Series="_series" AriaLabel="A radar chart with multiple data">
+                        <ChartTooltip Cursor="false" Indicator="ChartTooltipIndicator.Line" />
+                    </ChartRadar>
                 </ChartContainer>
             </CardContent>
+            <CardFooter Class="flex-col gap-2 text-sm">
+                <div class="flex items-center gap-2 leading-none font-medium">
+                    Trending up by 5.2% this month <LucideIcon Name="TrendingUp" Class="h-4 w-4" />
+                </div>
+                <div class="flex items-center gap-2 leading-none text-muted-foreground">
+                    January - June 2024
+                </div>
+            </CardFooter>
         </Card>
 
         @code {
             private readonly ChartConfig _config = new()
             {
                 ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["mobile"] = new ChartConfigItem { Label = "Mobile", Color = "var(--chart-2)" },
             };
 
             private readonly IReadOnlyList<ChartDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
+                new("January", ("desktop", 186), ("mobile", 80)),
+                new("February", ("desktop", 305), ("mobile", 200)),
+                new("March", ("desktop", 237), ("mobile", 120)),
+                new("April", ("desktop", 73), ("mobile", 190)),
+                new("May", ("desktop", 209), ("mobile", 130)),
+                new("June", ("desktop", 214), ("mobile", 140)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new() { DataKey = "desktop" },
+                new() { DataKey = "mobile", FillOpacity = 1 },
             ];
         }
         """,
@@ -1902,33 +3521,54 @@ public static class ChartExampleCode
             """
         @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
 
+        @* Port of registry/new-york-v4/charts/chart-radar-radius.tsx. *@
         <Card>
-            <CardHeader>
-                <CardTitle>chart-radar-radius</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+            <CardHeader Class="items-center pb-4">
+                <CardTitle>Radar Chart - Radius Axis</CardTitle>
+                <CardDescription>
+                    Showing total visitors for the last 6 months
+                </CardDescription>
             </CardHeader>
-            <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-radar-radius" />
+            <CardContent Class="pb-0">
+                <ChartContainer Config="_config" Class="mx-auto aspect-square max-h-[250px]">
+                    <ChartRadar Data="_data" Series="_series" ShowAxisLabels="false" ShowRadiusAxis="true"
+                                RadiusAxisAngle="60" RadiusAxisShowLine="false"
+                                AriaLabel="A radar chart with a radius axis">
+                        <ChartTooltip Cursor="false" Indicator="ChartTooltipIndicator.Line" />
+                    </ChartRadar>
                 </ChartContainer>
             </CardContent>
+            <CardFooter Class="flex-col gap-2 text-sm">
+                <div class="flex items-center gap-2 leading-none font-medium">
+                    Trending up by 5.2% this month <LucideIcon Name="TrendingUp" Class="h-4 w-4" />
+                </div>
+                <div class="flex items-center gap-2 leading-none text-muted-foreground">
+                    January - June 2024
+                </div>
+            </CardFooter>
         </Card>
 
         @code {
             private readonly ChartConfig _config = new()
             {
                 ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["mobile"] = new ChartConfigItem { Label = "Mobile", Color = "var(--chart-2)" },
             };
 
             private readonly IReadOnlyList<ChartDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
+                new("January", ("desktop", 186), ("mobile", 80)),
+                new("February", ("desktop", 305), ("mobile", 200)),
+                new("March", ("desktop", 237), ("mobile", 120)),
+                new("April", ("desktop", 73), ("mobile", 190)),
+                new("May", ("desktop", 209), ("mobile", 130)),
+                new("June", ("desktop", 214), ("mobile", 140)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new() { DataKey = "desktop" },
+                new() { DataKey = "mobile", FillOpacity = 1 },
             ];
         }
         """,
@@ -1937,33 +3577,48 @@ public static class ChartExampleCode
             """
         @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
 
-        <Card>
-            <CardHeader>
-                <CardTitle>chart-radial-grid</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+        @* Port of registry/new-york-v4/charts/chart-radial-grid.tsx. *@
+        <Card Class="flex flex-col">
+            <CardHeader Class="items-center pb-0">
+                <CardTitle>Radial Chart - Grid</CardTitle>
+                <CardDescription>January - June 2024</CardDescription>
             </CardHeader>
-            <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-radial-grid" />
+            <CardContent Class="flex-1 pb-0">
+                <ChartContainer Config="_config" Class="mx-auto aspect-square max-h-[250px]">
+                    <ChartRadial Data="_data" EndAngle="360" InnerRadius="24" OuterRadius="80"
+                                 ShowBackground="false" ShowGrid="true" AriaLabel="A radial chart with a grid">
+                        <ChartTooltip Cursor="false" HideLabel="true" NameKey="browser" />
+                    </ChartRadial>
                 </ChartContainer>
             </CardContent>
+            <CardFooter Class="flex-col gap-2 text-sm">
+                <div class="flex items-center gap-2 leading-none font-medium">
+                    Trending up by 5.2% this month <LucideIcon Name="TrendingUp" Class="h-4 w-4" />
+                </div>
+                <div class="leading-none text-muted-foreground">
+                    Showing total visitors for the last 6 months
+                </div>
+            </CardFooter>
         </Card>
 
         @code {
             private readonly ChartConfig _config = new()
             {
-                ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["visitors"] = new ChartConfigItem { Label = "Visitors" },
+                ["chrome"] = new ChartConfigItem { Label = "Chrome", Color = "var(--chart-1)" },
+                ["safari"] = new ChartConfigItem { Label = "Safari", Color = "var(--chart-2)" },
+                ["firefox"] = new ChartConfigItem { Label = "Firefox", Color = "var(--chart-3)" },
+                ["edge"] = new ChartConfigItem { Label = "Edge", Color = "var(--chart-4)" },
+                ["other"] = new ChartConfigItem { Label = "Other", Color = "var(--chart-5)" },
             };
 
-            private readonly IReadOnlyList<ChartDatum> _data =
+            private readonly IReadOnlyList<ChartRadialDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
-            ];
-
-            private readonly IReadOnlyList<ChartSeries> _series =
-            [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new("Chrome", 275, "chrome"),
+                new("Safari", 200, "safari"),
+                new("Firefox", 187, "firefox"),
+                new("Edge", 173, "edge"),
+                new("Other", 90, "other"),
             ];
         }
         """,
@@ -1972,33 +3627,48 @@ public static class ChartExampleCode
             """
         @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
 
-        <Card>
-            <CardHeader>
-                <CardTitle>chart-radial-label</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+        @* Port of registry/new-york-v4/charts/chart-radial-label.tsx. *@
+        <Card Class="flex flex-col">
+            <CardHeader Class="items-center pb-0">
+                <CardTitle>Radial Chart - Label</CardTitle>
+                <CardDescription>January - June 2024</CardDescription>
             </CardHeader>
-            <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-radial-label" />
+            <CardContent Class="flex-1 pb-0">
+                <ChartContainer Config="_config" Class="mx-auto aspect-square max-h-[250px]">
+                    <ChartRadial Data="_data" StartAngle="-90" EndAngle="380" InnerRadius="24" OuterRadius="88"
+                                 ShowLabels="true" LabelFontSize="11" AriaLabel="A radial chart with a label">
+                        <ChartTooltip Cursor="false" HideLabel="true" NameKey="browser" />
+                    </ChartRadial>
                 </ChartContainer>
             </CardContent>
+            <CardFooter Class="flex-col gap-2 text-sm">
+                <div class="flex items-center gap-2 leading-none font-medium">
+                    Trending up by 5.2% this month <LucideIcon Name="TrendingUp" Class="h-4 w-4" />
+                </div>
+                <div class="leading-none text-muted-foreground">
+                    Showing total visitors for the last 6 months
+                </div>
+            </CardFooter>
         </Card>
 
         @code {
             private readonly ChartConfig _config = new()
             {
-                ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["visitors"] = new ChartConfigItem { Label = "Visitors" },
+                ["chrome"] = new ChartConfigItem { Label = "Chrome", Color = "var(--chart-1)" },
+                ["safari"] = new ChartConfigItem { Label = "Safari", Color = "var(--chart-2)" },
+                ["firefox"] = new ChartConfigItem { Label = "Firefox", Color = "var(--chart-3)" },
+                ["edge"] = new ChartConfigItem { Label = "Edge", Color = "var(--chart-4)" },
+                ["other"] = new ChartConfigItem { Label = "Other", Color = "var(--chart-5)" },
             };
 
-            private readonly IReadOnlyList<ChartDatum> _data =
+            private readonly IReadOnlyList<ChartRadialDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
-            ];
-
-            private readonly IReadOnlyList<ChartSeries> _series =
-            [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new("Chrome", 275, "chrome"),
+                new("Safari", 200, "safari"),
+                new("Firefox", 187, "firefox"),
+                new("Edge", 173, "edge"),
+                new("Other", 90, "other"),
             ];
         }
         """,
@@ -2007,34 +3677,43 @@ public static class ChartExampleCode
             """
         @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
 
-        <Card>
-            <CardHeader>
-                <CardTitle>chart-radial-shape</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+        @* Port of registry/new-york-v4/charts/chart-radial-shape.tsx. *@
+        <Card Class="flex flex-col">
+            <CardHeader Class="items-center pb-0">
+                <CardTitle>Radial Chart - Shape</CardTitle>
+                <CardDescription>January - June 2024</CardDescription>
             </CardHeader>
-            <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-radial-shape" />
+            <CardContent Class="flex-1 pb-0">
+                <ChartContainer Config="_config" Class="mx-auto aspect-square max-h-[250px]">
+                    <ChartRadial Data="_data" EndAngle="100" InnerRadius="52" OuterRadius="76"
+                                 ShowGrid="true" GridFilled="true" GridRadii="_gridRadii"
+                                 CenterLabel="1,260" CenterDescription="Visitors" ShowTooltip="false"
+                                 AriaLabel="A radial chart with a custom shape" />
                 </ChartContainer>
             </CardContent>
+            <CardFooter Class="flex-col gap-2 text-sm">
+                <div class="flex items-center gap-2 leading-none font-medium">
+                    Trending up by 5.2% this month <LucideIcon Name="TrendingUp" Class="h-4 w-4" />
+                </div>
+                <div class="leading-none text-muted-foreground">
+                    Showing total visitors for the last 6 months
+                </div>
+            </CardFooter>
         </Card>
 
         @code {
             private readonly ChartConfig _config = new()
             {
-                ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["visitors"] = new ChartConfigItem { Label = "Visitors" },
+                ["safari"] = new ChartConfigItem { Label = "Safari", Color = "var(--chart-2)" },
             };
 
-            private readonly IReadOnlyList<ChartDatum> _data =
+            private readonly IReadOnlyList<ChartRadialDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
+                new("Safari", 1260, "safari"),
             ];
 
-            private readonly IReadOnlyList<ChartSeries> _series =
-            [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
-            ];
+            private readonly IReadOnlyList<double> _gridRadii = [68.8, 59.2];
         }
         """,
 
@@ -2042,33 +3721,48 @@ public static class ChartExampleCode
             """
         @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
 
-        <Card>
-            <CardHeader>
-                <CardTitle>chart-radial-simple</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+        @* Port of registry/new-york-v4/charts/chart-radial-simple.tsx. *@
+        <Card Class="flex flex-col">
+            <CardHeader Class="items-center pb-0">
+                <CardTitle>Radial Chart</CardTitle>
+                <CardDescription>January - June 2024</CardDescription>
             </CardHeader>
-            <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-radial-simple" />
+            <CardContent Class="flex-1 pb-0">
+                <ChartContainer Config="_config" Class="mx-auto aspect-square max-h-[250px]">
+                    <ChartRadial Data="_data" InnerRadius="24" OuterRadius="88" EndAngle="360"
+                                 AriaLabel="A radial chart">
+                        <ChartTooltip Cursor="false" HideLabel="true" NameKey="browser" />
+                    </ChartRadial>
                 </ChartContainer>
             </CardContent>
+            <CardFooter Class="flex-col gap-2 text-sm">
+                <div class="flex items-center gap-2 leading-none font-medium">
+                    Trending up by 5.2% this month <LucideIcon Name="TrendingUp" Class="h-4 w-4" />
+                </div>
+                <div class="leading-none text-muted-foreground">
+                    Showing total visitors for the last 6 months
+                </div>
+            </CardFooter>
         </Card>
 
         @code {
             private readonly ChartConfig _config = new()
             {
-                ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["visitors"] = new ChartConfigItem { Label = "Visitors" },
+                ["chrome"] = new ChartConfigItem { Label = "Chrome", Color = "var(--chart-1)" },
+                ["safari"] = new ChartConfigItem { Label = "Safari", Color = "var(--chart-2)" },
+                ["firefox"] = new ChartConfigItem { Label = "Firefox", Color = "var(--chart-3)" },
+                ["edge"] = new ChartConfigItem { Label = "Edge", Color = "var(--chart-4)" },
+                ["other"] = new ChartConfigItem { Label = "Other", Color = "var(--chart-5)" },
             };
 
-            private readonly IReadOnlyList<ChartDatum> _data =
+            private readonly IReadOnlyList<ChartRadialDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
-            ];
-
-            private readonly IReadOnlyList<ChartSeries> _series =
-            [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new("Chrome", 275, "chrome"),
+                new("Safari", 200, "safari"),
+                new("Firefox", 187, "firefox"),
+                new("Edge", 173, "edge"),
+                new("Other", 90, "other"),
             ];
         }
         """,
@@ -2077,33 +3771,48 @@ public static class ChartExampleCode
             """
         @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
 
-        <Card>
-            <CardHeader>
-                <CardTitle>chart-radial-stacked</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+        @* Port of registry/new-york-v4/charts/chart-radial-stacked.tsx. *@
+        <Card Class="flex flex-col">
+            <CardHeader Class="items-center pb-0">
+                <CardTitle>Radial Chart - Stacked</CardTitle>
+                <CardDescription>January - June 2024</CardDescription>
             </CardHeader>
-            <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-radial-stacked" />
+            <CardContent Class="flex flex-1 items-center pb-0">
+                <ChartContainer Config="_config" Class="mx-auto aspect-square w-full max-w-[250px]">
+                    <ChartRadial Data="_data" Series="_series" EndAngle="180" InnerRadius="64" OuterRadius="88"
+                                 ShowBackground="false" CenterLabel="1,830" CenterDescription="Visitors"
+                                 CenterLabelClassName="text-2xl" CenterLabelOffset="-16" CenterDescriptionOffset="4"
+                                 AriaLabel="A radial chart with stacked sections">
+                        <ChartTooltip Cursor="false" HideLabel="true" />
+                    </ChartRadial>
                 </ChartContainer>
             </CardContent>
+            <CardFooter Class="flex-col gap-2 text-sm">
+                <div class="flex items-center gap-2 leading-none font-medium">
+                    Trending up by 5.2% this month <LucideIcon Name="TrendingUp" Class="h-4 w-4" />
+                </div>
+                <div class="leading-none text-muted-foreground">
+                    Showing total visitors for the last 6 months
+                </div>
+            </CardFooter>
         </Card>
 
         @code {
             private readonly ChartConfig _config = new()
             {
                 ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["mobile"] = new ChartConfigItem { Label = "Mobile", Color = "var(--chart-2)" },
             };
 
-            private readonly IReadOnlyList<ChartDatum> _data =
+            private readonly IReadOnlyList<ChartRadialDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
+                new("january", ("mobile", 570), ("desktop", 1260)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new() { DataKey = "mobile", StackId = "a" },
+                new() { DataKey = "desktop", StackId = "a" },
             ];
         }
         """,
@@ -2112,49 +3821,83 @@ public static class ChartExampleCode
             """
         @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
 
-        <Card>
-            <CardHeader>
-                <CardTitle>chart-radial-text</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+        @* Port of registry/new-york-v4/charts/chart-radial-text.tsx. *@
+        <Card Class="flex flex-col">
+            <CardHeader Class="items-center pb-0">
+                <CardTitle>Radial Chart - Text</CardTitle>
+                <CardDescription>January - June 2024</CardDescription>
             </CardHeader>
-            <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-radial-text" />
+            <CardContent Class="flex-1 pb-0">
+                <ChartContainer Config="_config" Class="mx-auto aspect-square max-h-[250px]">
+                    <ChartRadial Data="_data" StartAngle="0" EndAngle="250" OuterRadius="72" InnerRadius="64"
+                                 ShowGrid="true" GridFilled="true" GridRadii="_gridRadii"
+                                 CenterLabel="200" CenterDescription="Visitors" ShowTooltip="false"
+                                 AriaLabel="A radial chart with text" />
                 </ChartContainer>
             </CardContent>
+            <CardFooter Class="flex-col gap-2 text-sm">
+                <div class="flex items-center gap-2 leading-none font-medium">
+                    Trending up by 5.2% this month <LucideIcon Name="TrendingUp" Class="h-4 w-4" />
+                </div>
+                <div class="leading-none text-muted-foreground">
+                    Showing total visitors for the last 6 months
+                </div>
+            </CardFooter>
         </Card>
 
         @code {
             private readonly ChartConfig _config = new()
             {
-                ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["visitors"] = new ChartConfigItem { Label = "Visitors" },
+                ["safari"] = new ChartConfigItem { Label = "Safari", Color = "var(--chart-2)" },
             };
 
-            private readonly IReadOnlyList<ChartDatum> _data =
+            private readonly IReadOnlyList<ChartRadialDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
+                new("Safari", 200, "safari"),
             ];
 
-            private readonly IReadOnlyList<ChartSeries> _series =
-            [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
-            ];
+            private readonly IReadOnlyList<double> _gridRadii = [72, 64];
         }
         """,
 
         ["ChartTooltipAdvanced"] =
             """
         @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
+        @using System.Globalization
 
         <Card>
             <CardHeader>
-                <CardTitle>chart-tooltip-advanced</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+                <CardTitle>Tooltip - Advanced</CardTitle>
+                <CardDescription>Tooltip with custom formatter and total.</CardDescription>
             </CardHeader>
             <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-tooltip-advanced" />
+                <ChartContainer Config="_config">
+                    <Chart Data="_data" Series="_series" AriaLabel="Tooltip - Advanced"
+                           ShowGrid="false" ShowYAxis="false" XAxisTickFormatter="Weekday"
+                           MarginLeft="12" MarginRight="12">
+                        <ChartTooltip Cursor="false" DefaultIndex="1" HideLabel="true" Class="w-[180px]">
+                            <Formatter Context="item">
+                                <div class="h-2.5 w-2.5 shrink-0 rounded-[2px] bg-(--color-bg)"
+                                     style="@($"--color-bg: var(--color-{item.Key})")"></div>
+                                @item.Label
+                                <div class="ml-auto flex items-baseline gap-0.5 font-mono font-medium text-foreground tabular-nums">
+                                    @item.Value.ToString("0.##", CultureInfo.CurrentCulture)
+                                    <span class="font-normal text-muted-foreground">kcal</span>
+                                </div>
+                                @if (item.Index == 1)
+                                {
+                                    <div class="mt-1.5 flex basis-full items-center border-t pt-1.5 text-xs font-medium text-foreground">
+                                        Total
+                                        <div class="ml-auto flex items-baseline gap-0.5 font-mono font-medium text-foreground tabular-nums">
+                                            @(((item.Datum?["running"] ?? 0) + (item.Datum?["swimming"] ?? 0)).ToString("0.##", CultureInfo.CurrentCulture))
+                                            <span class="font-normal text-muted-foreground">kcal</span>
+                                        </div>
+                                    </div>
+                                }
+                            </Formatter>
+                        </ChartTooltip>
+                    </Chart>
                 </ChartContainer>
             </CardContent>
         </Card>
@@ -2162,34 +3905,63 @@ public static class ChartExampleCode
         @code {
             private readonly ChartConfig _config = new()
             {
-                ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["running"] = new ChartConfigItem { Label = "Running", Color = "var(--chart-1)" },
+                ["swimming"] = new ChartConfigItem { Label = "Swimming", Color = "var(--chart-2)" },
             };
 
             private readonly IReadOnlyList<ChartDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
+                new("2024-07-15", ("running", 450), ("swimming", 300)),
+                new("2024-07-16", ("running", 380), ("swimming", 420)),
+                new("2024-07-17", ("running", 520), ("swimming", 120)),
+                new("2024-07-18", ("running", 140), ("swimming", 550)),
+                new("2024-07-19", ("running", 600), ("swimming", 350)),
+                new("2024-07-20", ("running", 480), ("swimming", 400)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new()
+                {
+                    DataKey = "running",
+                    Type = ChartSeriesType.Bar,
+                    StackId = "a",
+                    Corners = new ChartBarCorners(BottomRight: 4, BottomLeft: 4),
+                },
+                new()
+                {
+                    DataKey = "swimming",
+                    Type = ChartSeriesType.Bar,
+                    StackId = "a",
+                    Corners = new ChartBarCorners(TopLeft: 4, TopRight: 4),
+                },
             ];
+
+            private static string Weekday(string value)
+            {
+                var date = DateTime.ParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+                return date.ToString("ddd", CultureInfo.InvariantCulture);
+            }
         }
         """,
 
         ["ChartTooltipDefault"] =
             """
         @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
+        @using System.Globalization
 
         <Card>
             <CardHeader>
-                <CardTitle>chart-tooltip-default</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+                <CardTitle>Tooltip - Default</CardTitle>
+                <CardDescription>Default tooltip with ChartTooltipContent.</CardDescription>
             </CardHeader>
             <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-tooltip-default" />
+                <ChartContainer Config="_config">
+                    <Chart Data="_data" Series="_series" AriaLabel="Tooltip - Default"
+                           ShowGrid="false" ShowYAxis="false" XAxisTickFormatter="Weekday"
+                           MarginLeft="12" MarginRight="12">
+                        <ChartTooltip Cursor="false" DefaultIndex="1" />
+                    </Chart>
                 </ChartContainer>
             </CardContent>
         </Card>
@@ -2197,34 +3969,73 @@ public static class ChartExampleCode
         @code {
             private readonly ChartConfig _config = new()
             {
-                ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["running"] = new ChartConfigItem { Label = "Running", Color = "var(--chart-1)" },
+                ["swimming"] = new ChartConfigItem { Label = "Swimming", Color = "var(--chart-2)" },
             };
 
             private readonly IReadOnlyList<ChartDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
+                new("2024-07-15", ("running", 450), ("swimming", 300)),
+                new("2024-07-16", ("running", 380), ("swimming", 420)),
+                new("2024-07-17", ("running", 520), ("swimming", 120)),
+                new("2024-07-18", ("running", 140), ("swimming", 550)),
+                new("2024-07-19", ("running", 600), ("swimming", 350)),
+                new("2024-07-20", ("running", 480), ("swimming", 400)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new()
+                {
+                    DataKey = "running",
+                    Type = ChartSeriesType.Bar,
+                    StackId = "a",
+                    Corners = new ChartBarCorners(BottomRight: 4, BottomLeft: 4),
+                },
+                new()
+                {
+                    DataKey = "swimming",
+                    Type = ChartSeriesType.Bar,
+                    StackId = "a",
+                    Corners = new ChartBarCorners(TopLeft: 4, TopRight: 4),
+                },
             ];
+
+            private static string Weekday(string value)
+            {
+                var date = DateTime.ParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+                return date.ToString("ddd", CultureInfo.InvariantCulture);
+            }
         }
         """,
 
         ["ChartTooltipFormatter"] =
             """
         @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
+        @using System.Globalization
 
         <Card>
             <CardHeader>
-                <CardTitle>chart-tooltip-formatter</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+                <CardTitle>Tooltip - Formatter</CardTitle>
+                <CardDescription>Tooltip with custom formatter .</CardDescription>
             </CardHeader>
             <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-tooltip-formatter" />
+                <ChartContainer Config="_config">
+                    <Chart Data="_data" Series="_series" AriaLabel="Tooltip - Formatter"
+                           ShowGrid="false" ShowYAxis="false" XAxisTickFormatter="Weekday"
+                           MarginLeft="12" MarginRight="12">
+                        <ChartTooltip Cursor="false" DefaultIndex="1" HideLabel="true">
+                            <Formatter Context="item">
+                                <div class="flex min-w-[130px] items-center text-xs text-muted-foreground">
+                                    @item.Label
+                                    <div class="ml-auto flex items-baseline gap-0.5 font-mono font-medium text-foreground tabular-nums">
+                                        @item.Value.ToString("0.##", CultureInfo.CurrentCulture)
+                                        <span class="font-normal text-muted-foreground">kcal</span>
+                                    </div>
+                                </div>
+                            </Formatter>
+                        </ChartTooltip>
+                    </Chart>
                 </ChartContainer>
             </CardContent>
         </Card>
@@ -2232,34 +4043,63 @@ public static class ChartExampleCode
         @code {
             private readonly ChartConfig _config = new()
             {
-                ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["running"] = new ChartConfigItem { Label = "Running", Color = "var(--chart-1)" },
+                ["swimming"] = new ChartConfigItem { Label = "Swimming", Color = "var(--chart-2)" },
             };
 
             private readonly IReadOnlyList<ChartDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
+                new("2024-07-15", ("running", 450), ("swimming", 300)),
+                new("2024-07-16", ("running", 380), ("swimming", 420)),
+                new("2024-07-17", ("running", 520), ("swimming", 120)),
+                new("2024-07-18", ("running", 140), ("swimming", 550)),
+                new("2024-07-19", ("running", 600), ("swimming", 350)),
+                new("2024-07-20", ("running", 480), ("swimming", 400)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new()
+                {
+                    DataKey = "running",
+                    Type = ChartSeriesType.Bar,
+                    StackId = "a",
+                    Corners = new ChartBarCorners(BottomRight: 4, BottomLeft: 4),
+                },
+                new()
+                {
+                    DataKey = "swimming",
+                    Type = ChartSeriesType.Bar,
+                    StackId = "a",
+                    Corners = new ChartBarCorners(TopLeft: 4, TopRight: 4),
+                },
             ];
+
+            private static string Weekday(string value)
+            {
+                var date = DateTime.ParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+                return date.ToString("ddd", CultureInfo.InvariantCulture);
+            }
         }
         """,
 
         ["ChartTooltipIcons"] =
             """
         @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
+        @using System.Globalization
 
         <Card>
             <CardHeader>
-                <CardTitle>chart-tooltip-icons</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+                <CardTitle>Tooltip - Icons</CardTitle>
+                <CardDescription>Tooltip with icons.</CardDescription>
             </CardHeader>
             <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-tooltip-icons" />
+                <ChartContainer Config="_config">
+                    <Chart Data="_data" Series="_series" AriaLabel="Tooltip - Icons"
+                           ShowGrid="false" ShowYAxis="false" XAxisTickFormatter="Weekday"
+                           MarginLeft="12" MarginRight="12">
+                        <ChartTooltip Cursor="false" DefaultIndex="1" HideLabel="true" />
+                    </Chart>
                 </ChartContainer>
             </CardContent>
         </Card>
@@ -2267,34 +4107,73 @@ public static class ChartExampleCode
         @code {
             private readonly ChartConfig _config = new()
             {
-                ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["running"] = new ChartConfigItem
+                {
+                    Label = "Running",
+                    Color = "var(--chart-1)",
+                    Icon = @<LucideIcon Name="Activity" />,
+                },
+                ["swimming"] = new ChartConfigItem
+                {
+                    Label = "Swimming",
+                    Color = "var(--chart-2)",
+                    Icon = @<LucideIcon Name="Heart" />,
+                },
             };
 
             private readonly IReadOnlyList<ChartDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
+                new("2024-07-15", ("running", 450), ("swimming", 300)),
+                new("2024-07-16", ("running", 380), ("swimming", 420)),
+                new("2024-07-17", ("running", 520), ("swimming", 120)),
+                new("2024-07-18", ("running", 140), ("swimming", 550)),
+                new("2024-07-19", ("running", 600), ("swimming", 350)),
+                new("2024-07-20", ("running", 480), ("swimming", 400)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new()
+                {
+                    DataKey = "running",
+                    Type = ChartSeriesType.Bar,
+                    StackId = "a",
+                    Corners = new ChartBarCorners(BottomRight: 4, BottomLeft: 4),
+                },
+                new()
+                {
+                    DataKey = "swimming",
+                    Type = ChartSeriesType.Bar,
+                    StackId = "a",
+                    Corners = new ChartBarCorners(TopLeft: 4, TopRight: 4),
+                },
             ];
+
+            private static string Weekday(string value)
+            {
+                var date = DateTime.ParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+                return date.ToString("ddd", CultureInfo.InvariantCulture);
+            }
         }
         """,
 
         ["ChartTooltipIndicatorLine"] =
             """
         @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
+        @using System.Globalization
 
         <Card>
             <CardHeader>
-                <CardTitle>chart-tooltip-indicator-line</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+                <CardTitle>Tooltip - Line Indicator</CardTitle>
+                <CardDescription>Tooltip with line indicator.</CardDescription>
             </CardHeader>
             <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-tooltip-indicator-line" />
+                <ChartContainer Config="_config">
+                    <Chart Data="_data" Series="_series" AriaLabel="Tooltip - Line Indicator"
+                           ShowGrid="false" ShowYAxis="false" XAxisTickFormatter="Weekday"
+                           MarginLeft="12" MarginRight="12">
+                        <ChartTooltip Cursor="false" DefaultIndex="1" Indicator="ChartTooltipIndicator.Line" />
+                    </Chart>
                 </ChartContainer>
             </CardContent>
         </Card>
@@ -2302,34 +4181,63 @@ public static class ChartExampleCode
         @code {
             private readonly ChartConfig _config = new()
             {
-                ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["running"] = new ChartConfigItem { Label = "Running", Color = "var(--chart-1)" },
+                ["swimming"] = new ChartConfigItem { Label = "Swimming", Color = "var(--chart-2)" },
             };
 
             private readonly IReadOnlyList<ChartDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
+                new("2024-07-15", ("running", 450), ("swimming", 300)),
+                new("2024-07-16", ("running", 380), ("swimming", 420)),
+                new("2024-07-17", ("running", 520), ("swimming", 120)),
+                new("2024-07-18", ("running", 140), ("swimming", 550)),
+                new("2024-07-19", ("running", 600), ("swimming", 350)),
+                new("2024-07-20", ("running", 480), ("swimming", 400)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new()
+                {
+                    DataKey = "running",
+                    Type = ChartSeriesType.Bar,
+                    StackId = "a",
+                    Corners = new ChartBarCorners(BottomRight: 4, BottomLeft: 4),
+                },
+                new()
+                {
+                    DataKey = "swimming",
+                    Type = ChartSeriesType.Bar,
+                    StackId = "a",
+                    Corners = new ChartBarCorners(TopLeft: 4, TopRight: 4),
+                },
             ];
+
+            private static string Weekday(string value)
+            {
+                var date = DateTime.ParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+                return date.ToString("ddd", CultureInfo.InvariantCulture);
+            }
         }
         """,
 
         ["ChartTooltipIndicatorNone"] =
             """
         @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
+        @using System.Globalization
 
         <Card>
             <CardHeader>
-                <CardTitle>chart-tooltip-indicator-none</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+                <CardTitle>Tooltip - No Indicator</CardTitle>
+                <CardDescription>Tooltip with no indicator.</CardDescription>
             </CardHeader>
             <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-tooltip-indicator-none" />
+                <ChartContainer Config="_config">
+                    <Chart Data="_data" Series="_series" AriaLabel="Tooltip - No Indicator"
+                           ShowGrid="false" ShowYAxis="false" XAxisTickFormatter="Weekday"
+                           MarginLeft="12" MarginRight="12">
+                        <ChartTooltip Cursor="false" DefaultIndex="1" HideIndicator="true" />
+                    </Chart>
                 </ChartContainer>
             </CardContent>
         </Card>
@@ -2337,34 +4245,64 @@ public static class ChartExampleCode
         @code {
             private readonly ChartConfig _config = new()
             {
-                ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["running"] = new ChartConfigItem { Label = "Running", Color = "var(--chart-1)" },
+                ["swimming"] = new ChartConfigItem { Label = "Swimming", Color = "var(--chart-2)" },
             };
 
             private readonly IReadOnlyList<ChartDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
+                new("2024-07-15", ("running", 450), ("swimming", 300)),
+                new("2024-07-16", ("running", 380), ("swimming", 420)),
+                new("2024-07-17", ("running", 520), ("swimming", 120)),
+                new("2024-07-18", ("running", 140), ("swimming", 550)),
+                new("2024-07-19", ("running", 600), ("swimming", 350)),
+                new("2024-07-20", ("running", 480), ("swimming", 400)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new()
+                {
+                    DataKey = "running",
+                    Type = ChartSeriesType.Bar,
+                    StackId = "a",
+                    Corners = new ChartBarCorners(BottomRight: 4, BottomLeft: 4),
+                },
+                new()
+                {
+                    DataKey = "swimming",
+                    Type = ChartSeriesType.Bar,
+                    StackId = "a",
+                    Corners = new ChartBarCorners(TopLeft: 4, TopRight: 4),
+                },
             ];
+
+            private static string Weekday(string value)
+            {
+                var date = DateTime.ParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+                return date.ToString("ddd", CultureInfo.InvariantCulture);
+            }
         }
         """,
 
         ["ChartTooltipLabelCustom"] =
             """
         @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
+        @using System.Globalization
 
         <Card>
             <CardHeader>
-                <CardTitle>chart-tooltip-label-custom</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+                <CardTitle>Tooltip - Custom label</CardTitle>
+                <CardDescription>Tooltip with custom label from chartConfig.</CardDescription>
             </CardHeader>
             <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-tooltip-label-custom" />
+                <ChartContainer Config="_config">
+                    <Chart Data="_data" Series="_series" AriaLabel="Tooltip - Custom label"
+                           ShowGrid="false" ShowYAxis="false" XAxisTickFormatter="Weekday"
+                           MarginLeft="12" MarginRight="12">
+                        <ChartTooltip Cursor="false" DefaultIndex="1" LabelKey="activities"
+                                      Indicator="ChartTooltipIndicator.Line" />
+                    </Chart>
                 </ChartContainer>
             </CardContent>
         </Card>
@@ -2372,34 +4310,64 @@ public static class ChartExampleCode
         @code {
             private readonly ChartConfig _config = new()
             {
-                ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["activities"] = new ChartConfigItem { Label = "Activities" },
+                ["running"] = new ChartConfigItem { Label = "Running", Color = "var(--chart-1)" },
+                ["swimming"] = new ChartConfigItem { Label = "Swimming", Color = "var(--chart-2)" },
             };
 
             private readonly IReadOnlyList<ChartDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
+                new("2024-07-15", ("running", 450), ("swimming", 300)),
+                new("2024-07-16", ("running", 380), ("swimming", 420)),
+                new("2024-07-17", ("running", 520), ("swimming", 120)),
+                new("2024-07-18", ("running", 140), ("swimming", 550)),
+                new("2024-07-19", ("running", 600), ("swimming", 350)),
+                new("2024-07-20", ("running", 480), ("swimming", 400)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new()
+                {
+                    DataKey = "running",
+                    Type = ChartSeriesType.Bar,
+                    StackId = "a",
+                    Corners = new ChartBarCorners(BottomRight: 4, BottomLeft: 4),
+                },
+                new()
+                {
+                    DataKey = "swimming",
+                    Type = ChartSeriesType.Bar,
+                    StackId = "a",
+                    Corners = new ChartBarCorners(TopLeft: 4, TopRight: 4),
+                },
             ];
+
+            private static string Weekday(string value)
+            {
+                var date = DateTime.ParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+                return date.ToString("ddd", CultureInfo.InvariantCulture);
+            }
         }
         """,
 
         ["ChartTooltipLabelFormatter"] =
             """
         @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
+        @using System.Globalization
 
         <Card>
             <CardHeader>
-                <CardTitle>chart-tooltip-label-formatter</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+                <CardTitle>Tooltip - Label Formatter</CardTitle>
+                <CardDescription>Tooltip with label formatter.</CardDescription>
             </CardHeader>
             <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-tooltip-label-formatter" />
+                <ChartContainer Config="_config">
+                    <Chart Data="_data" Series="_series" AriaLabel="Tooltip - Label Formatter"
+                           ShowGrid="false" ShowYAxis="false" XAxisTickFormatter="Weekday"
+                           MarginLeft="12" MarginRight="12">
+                        <ChartTooltip Cursor="false" DefaultIndex="1" LabelFormatter="LongDate" />
+                    </Chart>
                 </ChartContainer>
             </CardContent>
         </Card>
@@ -2407,34 +4375,69 @@ public static class ChartExampleCode
         @code {
             private readonly ChartConfig _config = new()
             {
-                ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["running"] = new ChartConfigItem { Label = "Running", Color = "var(--chart-1)" },
+                ["swimming"] = new ChartConfigItem { Label = "Swimming", Color = "var(--chart-2)" },
             };
 
             private readonly IReadOnlyList<ChartDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
+                new("2024-07-15", ("running", 450), ("swimming", 300)),
+                new("2024-07-16", ("running", 380), ("swimming", 420)),
+                new("2024-07-17", ("running", 520), ("swimming", 120)),
+                new("2024-07-18", ("running", 140), ("swimming", 550)),
+                new("2024-07-19", ("running", 600), ("swimming", 350)),
+                new("2024-07-20", ("running", 480), ("swimming", 400)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new()
+                {
+                    DataKey = "running",
+                    Type = ChartSeriesType.Bar,
+                    StackId = "a",
+                    Corners = new ChartBarCorners(BottomRight: 4, BottomLeft: 4),
+                },
+                new()
+                {
+                    DataKey = "swimming",
+                    Type = ChartSeriesType.Bar,
+                    StackId = "a",
+                    Corners = new ChartBarCorners(TopLeft: 4, TopRight: 4),
+                },
             ];
+
+            private static string Weekday(string value)
+            {
+                var date = DateTime.ParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+                return date.ToString("ddd", CultureInfo.InvariantCulture);
+            }
+
+            private static string LongDate(string value)
+            {
+                var date = DateTime.ParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+                return date.ToString("MMMM d, yyyy", CultureInfo.InvariantCulture);
+            }
         }
         """,
 
         ["ChartTooltipLabelNone"] =
             """
         @namespace DB.Blazor.ShadcnUI.Demo.Client.Charts
+        @using System.Globalization
 
         <Card>
             <CardHeader>
-                <CardTitle>chart-tooltip-label-none</CardTitle>
-                <CardDescription>Porting in progress.</CardDescription>
+                <CardTitle>Tooltip - No Label</CardTitle>
+                <CardDescription>Tooltip with no label.</CardDescription>
             </CardHeader>
             <CardContent>
-                <ChartContainer Config="_config" Class="min-h-[200px]">
-                    <Chart Data="_data" Series="_series" AriaLabel="chart-tooltip-label-none" />
+                <ChartContainer Config="_config">
+                    <Chart Data="_data" Series="_series" AriaLabel="Tooltip - No Label"
+                           ShowGrid="false" ShowYAxis="false" XAxisTickFormatter="Weekday"
+                           MarginLeft="12" MarginRight="12">
+                        <ChartTooltip Cursor="false" DefaultIndex="1" HideIndicator="true" HideLabel="true" />
+                    </Chart>
                 </ChartContainer>
             </CardContent>
         </Card>
@@ -2442,19 +4445,43 @@ public static class ChartExampleCode
         @code {
             private readonly ChartConfig _config = new()
             {
-                ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+                ["running"] = new ChartConfigItem { Label = "Running", Color = "var(--chart-1)" },
+                ["swimming"] = new ChartConfigItem { Label = "Swimming", Color = "var(--chart-2)" },
             };
 
             private readonly IReadOnlyList<ChartDatum> _data =
             [
-                new("January", ("desktop", 186)),
-                new("February", ("desktop", 305)),
+                new("2024-07-15", ("running", 450), ("swimming", 300)),
+                new("2024-07-16", ("running", 380), ("swimming", 420)),
+                new("2024-07-17", ("running", 520), ("swimming", 120)),
+                new("2024-07-18", ("running", 140), ("swimming", 550)),
+                new("2024-07-19", ("running", 600), ("swimming", 350)),
+                new("2024-07-20", ("running", 480), ("swimming", 400)),
             ];
 
             private readonly IReadOnlyList<ChartSeries> _series =
             [
-                new() { DataKey = "desktop", Type = ChartSeriesType.Area },
+                new()
+                {
+                    DataKey = "running",
+                    Type = ChartSeriesType.Bar,
+                    StackId = "a",
+                    Corners = new ChartBarCorners(BottomRight: 4, BottomLeft: 4),
+                },
+                new()
+                {
+                    DataKey = "swimming",
+                    Type = ChartSeriesType.Bar,
+                    StackId = "a",
+                    Corners = new ChartBarCorners(TopLeft: 4, TopRight: 4),
+                },
             ];
+
+            private static string Weekday(string value)
+            {
+                var date = DateTime.ParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+                return date.ToString("ddd", CultureInfo.InvariantCulture);
+            }
         }
         """,
     };
