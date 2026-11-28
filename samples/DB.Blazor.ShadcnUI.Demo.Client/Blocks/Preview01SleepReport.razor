@@ -1,0 +1,74 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+
+@* Port of `blocks/preview/cards/sleep-report.tsx`: the stacked deep/light/REM bars without axes or
+   tooltip, plus the four summary cells. *@
+
+<Card>
+    <CardHeader>
+        <CardTitle>Sleep Report</CardTitle>
+        <CardDescription>Last night · 7h 24m</CardDescription>
+    </CardHeader>
+    <CardContent Class="flex flex-col gap-3">
+        <ChartContainer Config="_chartConfig" Class="h-32 w-full" InitialHeight="128">
+            <Chart Data="_data" Series="_series" Height="128" ShowXAxis="false" ShowYAxis="false"
+                   ShowGrid="false" ShowTooltip="false" AriaLabel="Sleep stages by hour">
+            </Chart>
+        </ChartContainer>
+        <div class="grid grid-cols-4 gap-2">
+            @foreach (var summary in Summary)
+            {
+                <div class="text-center">
+                    <div class="text-sm font-medium tabular-nums">@summary.Value</div>
+                    <div class="text-xs text-muted-foreground">@summary.Label</div>
+                </div>
+            }
+        </div>
+    </CardContent>
+    <CardFooter>
+        <Badge Variant="BadgeVariant.Outline">Good</Badge>
+        <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="ml-auto">
+            Details
+        </Button>
+    </CardFooter>
+</Card>
+
+@code {
+    private static readonly (string Hour, double Deep, double Light, double Rem)[] Rows =
+    [
+        ("10pm", 0, 30, 0),
+        ("11pm", 20, 10, 0),
+        ("12am", 40, 0, 10),
+        ("1am", 30, 5, 15),
+        ("2am", 10, 20, 30),
+        ("3am", 25, 10, 20),
+        ("4am", 15, 25, 10),
+        ("5am", 5, 35, 15),
+        ("6am", 0, 20, 25),
+    ];
+
+    private static readonly (string Label, string Value)[] Summary =
+    [
+        ("Deep", "2h 10m"),
+        ("Light", "3h 48m"),
+        ("REM", "1h 26m"),
+        ("Score", "84"),
+    ];
+
+    private readonly ChartConfig _chartConfig = new()
+    {
+        ["deep"] = new ChartConfigItem { Label = "Deep", Color = "var(--chart-1)" },
+        ["light"] = new ChartConfigItem { Label = "Light", Color = "var(--chart-2)" },
+        ["rem"] = new ChartConfigItem { Label = "REM", Color = "var(--chart-3)" },
+    };
+
+    private readonly ChartSeries[] _series =
+    [
+        new() { DataKey = "deep", StackId = "a", Radius = 0 },
+        new() { DataKey = "light", StackId = "a", Radius = 0 },
+        new() { DataKey = "rem", StackId = "a", Radius = 2 },
+    ];
+
+    private readonly ChartDatum[] _data = Rows
+        .Select(row => new ChartDatum(row.Hour, ("deep", row.Deep), ("light", row.Light), ("rem", row.Rem)))
+        .ToArray();
+}

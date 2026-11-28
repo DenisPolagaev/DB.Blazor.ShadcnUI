@@ -1,0 +1,130 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+
+@* Port of `blocks/preview/cards/ui-elements.tsx`: one card per component family; every control is
+   live (buttons, modal, menu, radio, checkbox, switch, slider). *@
+
+<Card Class="w-full">
+    <CardContent Class="flex flex-col gap-6">
+        <div class="flex flex-col gap-4">
+            <div class="flex flex-wrap gap-2">
+                <Button>Button</Button>
+                <Button Variant="ButtonVariant.Secondary">Secondary</Button>
+                <Button Variant="ButtonVariant.Outline">Outline</Button>
+                <Button Variant="ButtonVariant.Ghost">Ghost</Button>
+            </div>
+            <Item Variant="ItemVariant.Outline">
+                <ItemContent>
+                    <ItemTitle>Two-factor authentication</ItemTitle>
+                    <ItemDescription Class="text-pretty xl:hidden 2xl:block">
+                        Verify via email or phone number.
+                    </ItemDescription>
+                </ItemContent>
+                <ItemActions Class="hidden md:flex">
+                    <Button Size="ButtonSize.Sm" Variant="ButtonVariant.Secondary">
+                        Enable
+                    </Button>
+                </ItemActions>
+            </Item>
+        </div>
+        <Slider Value="_sliderValue" ValueChanged="OnSliderChanged" Max="1000" Min="0" Step="10"
+                Class="flex-1" AriaLabel="Slider" />
+        <FieldGroup>
+            <Field>
+                <InputGroup>
+                    <InputGroupInput Placeholder="Name" />
+                    <InputGroupAddon Align="InputGroupAlign.InlineEnd">
+                        <InputGroupText>
+                            <LucideIcon Name="Search" />
+                        </InputGroupText>
+                    </InputGroupAddon>
+                </InputGroup>
+            </Field>
+            <Field Class="flex-1">
+                <Textarea Placeholder="Message" Class="resize-none" />
+            </Field>
+        </FieldGroup>
+        <div class="flex items-center gap-2">
+            <div class="flex gap-2">
+                <Badge>Badge</Badge>
+                <Badge Variant="BadgeVariant.Secondary">Secondary</Badge>
+                <Badge Variant="BadgeVariant.Outline">Outline</Badge>
+            </div>
+            <RadioGroup DefaultValue="apple" Class="ml-auto flex w-fit gap-3">
+                <RadioGroupItem Value="apple" />
+                <RadioGroupItem Value="banana" />
+            </RadioGroup>
+            <div class="flex gap-3">
+                <Checkbox Checked="true" />
+                <Checkbox />
+            </div>
+        </div>
+        <div class="flex items-center gap-4">
+            <AlertDialog>
+                <AlertDialogTrigger>
+                    <Button Variant="ButtonVariant.Outline">
+                        <span class="hidden md:flex style-sera:md:hidden">
+                            Alert Dialog
+                        </span>
+                        <span class="flex md:hidden style-sera:md:flex">
+                            Dialog
+                        </span>
+                    </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent Size="AlertDialogContentSize.Small">
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Allow accessory to connect?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            Do you want to allow the USB accessory to connect to this
+                            device and your data?
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Don't allow</AlertDialogCancel>
+                        <AlertDialogAction>Allow</AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+            <ButtonGroup>
+                <Button Variant="ButtonVariant.Outline">
+                    <span class="style-sera:hidden">Button Group</span>
+                    <span class="hidden style-sera:block">Group</span>
+                </Button>
+                <DropdownMenu>
+                    <DropdownMenuTrigger>
+                        <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Icon">
+                            <LucideIcon Name="ChevronUp" />
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent Align="end" Side="top" Class="w-fit">
+                        <DropdownMenuGroup>
+                            <DropdownMenuLabel>Quick Actions</DropdownMenuLabel>
+                            <DropdownMenuItem>Mute Conversation</DropdownMenuItem>
+                            <DropdownMenuItem>Mark as Read</DropdownMenuItem>
+                            <DropdownMenuItem>Block User</DropdownMenuItem>
+                        </DropdownMenuGroup>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuGroup>
+                            <DropdownMenuLabel>Conversation</DropdownMenuLabel>
+                            <DropdownMenuItem>Share Conversation</DropdownMenuItem>
+                            <DropdownMenuItem>Copy Conversation</DropdownMenuItem>
+                            <DropdownMenuItem>Report Conversation</DropdownMenuItem>
+                        </DropdownMenuGroup>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuGroup>
+                            <DropdownMenuItem Variant="DropdownMenuItemVariant.Destructive">
+                                Delete Conversation
+                            </DropdownMenuItem>
+                        </DropdownMenuGroup>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            </ButtonGroup>
+            <Switch Checked="true" Class="ml-auto" />
+        </div>
+    </CardContent>
+</Card>
+
+@code {
+    private double _sliderValue = 500;
+
+    private void OnSliderChanged(double value) => _sliderValue = value;
+}

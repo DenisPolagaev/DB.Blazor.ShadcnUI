@@ -1,0 +1,40 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+
+@* Port of `blocks/preview/cards/icon-preview-grid.tsx`: the sixteen lucide glyphs the preview
+   grid shows, each in a ringed 8×8 tile. *@
+
+<Card>
+    <CardContent>
+        <div class="grid grid-cols-8 place-items-center gap-4">
+            @foreach (var icon in Icons)
+            {
+                <div class="flex size-8 items-center justify-center rounded-md ring ring-border style-sera:rounded-none *:[svg]:size-4">
+                    <LucideIcon Name="@icon" />
+                </div>
+            }
+        </div>
+    </CardContent>
+</Card>
+
+@code {
+    private static readonly string[] Icons =
+    [
+        "Copy",
+        "CircleAlert",
+        "Trash",
+        "Share",
+        "ShoppingBag",
+        "MoreHorizontal",
+        // Upstream: Loader2Icon. The demo map has no loader glyph; CircleDashed is the closest.
+        "CircleDashed",
+        "Plus",
+        "Minus",
+        "ArrowLeft",
+        "ArrowRight",
+        "Check",
+        "ChevronDown",
+        "ChevronRight",
+        "Search",
+        "Settings",
+    ];
+}

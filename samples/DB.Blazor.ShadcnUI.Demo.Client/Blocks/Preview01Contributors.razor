@@ -1,0 +1,50 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+
+@* Port of `blocks/preview/cards/contributors.tsx`: the grayscale avatar wall. GitHub profile images
+   are replaced with the demo's `/avatars` set. *@
+
+<Card Class="max-w-sm">
+    <CardHeader>
+        <CardTitle>
+            Contributors <Badge Variant="BadgeVariant.Secondary">312</Badge>
+        </CardTitle>
+    </CardHeader>
+    <CardContent>
+        <div class="flex flex-wrap gap-2">
+            @foreach (var contributor in Contributors)
+            {
+                <Avatar Class="grayscale">
+                    <AvatarImage Src="@contributor.Image" Alt="@contributor.Name" />
+                    <AvatarFallback>@contributor.Name.Substring(0, 1)</AvatarFallback>
+                </Avatar>
+            }
+        </div>
+    </CardContent>
+    <CardFooter>
+        <a href="#" class="text-sm underline underline-offset-4">
+            + 810 contributors
+        </a>
+    </CardFooter>
+</Card>
+
+@code {
+    private static readonly (string Name, string Image)[] Contributors =
+    [
+        ("shadcn", "/avatars/shadcn.jpg"),
+        ("vercel", "/avatars/01.png"),
+        ("nextjs", "/avatars/02.png"),
+        ("tailwindlabs", "/avatars/03.png"),
+        ("typescript-lang", "/avatars/04.png"),
+        ("eslint", "/avatars/05.png"),
+        ("prettier", "/avatars/06.png"),
+        ("babel", "/avatars/07.png"),
+        ("webpack", "/avatars/08.png"),
+        ("rollup", "/avatars/09.png"),
+        ("parcel", "/avatars/10.png"),
+        ("vite", "/avatars/01.png"),
+        ("react", "/avatars/02.png"),
+        ("vue", "/avatars/03.png"),
+        ("angular", "/avatars/04.png"),
+        ("solid", "/avatars/05.png"),
+    ];
+}

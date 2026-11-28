@@ -1,0 +1,63 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+
+@* Port of `blocks/preview/cards/feedback-form.tsx`. The form's submit is swallowed (upstream has no
+   submit handler either); the native select and the textarea keep their state. *@
+
+<Card>
+    <CardContent>
+        <form id="feedback-form" @onsubmit="OnSubmit" @onsubmit:preventDefault="true">
+            <FieldGroup>
+                <Field>
+                    <FieldLabel For="topic">Topic</FieldLabel>
+                    <NativeSelect Id="topic" Value="@_topic" ValueChanged="OnTopicChanged">
+                        <NativeSelectOption Value="">Select a topic</NativeSelectOption>
+                        <NativeSelectOption Value="ai">AI</NativeSelectOption>
+                        <NativeSelectOption Value="accounts-and-access-controls">
+                            Accounts and Access Controls
+                        </NativeSelectOption>
+                        <NativeSelectOption Value="billing">Billing</NativeSelectOption>
+                        <NativeSelectOption Value="cdn">
+                            CDN (Firewall, Caching)
+                        </NativeSelectOption>
+                        <NativeSelectOption Value="ci-cd">
+                            CI/CD (Builds, Deployments, Environment Variables)
+                        </NativeSelectOption>
+                        <NativeSelectOption Value="dashboard-interface">
+                            Dashboard Interface (Navigation, UI Issues)
+                        </NativeSelectOption>
+                        <NativeSelectOption Value="domains">Domains</NativeSelectOption>
+                        <NativeSelectOption Value="frameworks">
+                            Frameworks
+                        </NativeSelectOption>
+                        <NativeSelectOption Value="marketplace-and-integrations">
+                            Marketplace and Integrations
+                        </NativeSelectOption>
+                        <NativeSelectOption Value="observability">
+                            Observability (Observability, Logs, Monitoring)
+                        </NativeSelectOption>
+                        <NativeSelectOption Value="storage">Storage</NativeSelectOption>
+                    </NativeSelect>
+                </Field>
+                <Field>
+                    <FieldLabel For="feedback">Feedback</FieldLabel>
+                    <Textarea Id="feedback" Placeholder="Your feedback helps us improve..." />
+                </Field>
+            </FieldGroup>
+        </form>
+    </CardContent>
+    <CardFooter>
+        <Button Type="submit" Form="feedback-form" Class="style-sera:w-full">
+            Submit
+        </Button>
+    </CardFooter>
+</Card>
+
+@code {
+    private string? _topic = "";
+
+    private void OnTopicChanged(string? value) => _topic = value;
+
+    private void OnSubmit()
+    {
+    }
+}

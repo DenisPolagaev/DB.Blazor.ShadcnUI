@@ -1,0 +1,58 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+
+@* Port of `blocks/preview/cards/github-profile.tsx`. *@
+
+<Card Class="mx-auto w-full max-w-md">
+    <CardHeader>
+        <CardTitle>Profile</CardTitle>
+        <CardDescription>Manage your profile information.</CardDescription>
+    </CardHeader>
+    <CardContent>
+        <form id="profile" @onsubmit="OnSubmit" @onsubmit:preventDefault="true">
+            <FieldGroup>
+                <Field>
+                    <FieldLabel For="name">Name</FieldLabel>
+                    <Input Id="name" Placeholder="shadcn" />
+                    <FieldDescription>
+                        Your name may appear around GitHub where you contribute or are
+                        mentioned. You can remove it at any time.
+                    </FieldDescription>
+                </Field>
+                <Field>
+                    <FieldLabel For="email">Public Email</FieldLabel>
+                    <NativeSelect Id="email" Value="@_email" ValueChanged="OnEmailChanged">
+                        <NativeSelectOption Value="m@@shadcn.com">m@@shadcn.com</NativeSelectOption>
+                        <NativeSelectOption Value="m@@gmail.com">m@@gmail.com</NativeSelectOption>
+                    </NativeSelect>
+                    <FieldDescription>
+                        You can manage verified email addresses in your
+                        <a href="#email-settings">email settings</a>.
+                    </FieldDescription>
+                </Field>
+                <Field>
+                    <FieldLabel For="bio">Bio</FieldLabel>
+                    <Textarea Id="bio" Placeholder="Tell us a little bit about yourself" />
+                    <FieldDescription>
+                        You can <span>@@mention</span> other users and organizations to
+                        link to them.
+                    </FieldDescription>
+                </Field>
+            </FieldGroup>
+        </form>
+    </CardContent>
+    <CardFooter>
+        <Button Type="submit" Form="profile" Class="style-sera:w-full">
+            Save Profile
+        </Button>
+    </CardFooter>
+</Card>
+
+@code {
+    private string? _email = "m@shadcn.com";
+
+    private void OnEmailChanged(string? value) => _email = value;
+
+    private void OnSubmit()
+    {
+    }
+}
