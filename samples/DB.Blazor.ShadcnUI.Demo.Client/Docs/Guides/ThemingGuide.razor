@@ -1,0 +1,448 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@* Port of content/docs/(root)/theming.mdx: CSS variables and theme tokens. *@
+
+<article class="docs-article">
+    <nav class="docs-crumbs" aria-label="Breadcrumb">
+        <a href="/docs">Docs</a>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="m9 18 6-6-6-6" />
+        </svg>
+        <span>Theming</span>
+    </nav>
+
+    <h1 class="docs-title">Theming</h1>
+    <p class="docs-description">Using CSS variables and theme tokens.</p>
+
+    <div class="docs-note" role="note">
+        <p class="docs-note-title">Build your theme visually</p>
+        <p>
+            Want to build your theme visually? Use
+            <a href="https://ui.shadcn.com/create">shadcn/create</a> to preview colors, radius, fonts,
+            and icons, then generate a preset for your project.
+        </p>
+    </div>
+
+    <p class="docs-lead">
+        We use and recommend CSS variables for theming.
+    </p>
+    <p class="docs-section-text">
+        This gives you semantic theme tokens like <code>background</code>, <code>foreground</code>, and
+        <code>primary</code> that components use by default. Override those tokens in your CSS to change
+        the look of your app without rewriting component classes.
+    </p>
+    <AiSnippet Language="tsx" Code="@BackgroundForeground" />
+
+    <p class="docs-section-text">
+        To use CSS variables for theming, set <code>tailwind.cssVariables</code> to <code>true</code> in
+        your <code>components.json</code> file. This is the default.
+    </p>
+    <AiSnippet Language="json" Title="components.json" LineNumbers="true" Code="@ComponentsJson" />
+
+    <p class="docs-section-text">
+        Tailwind maps these tokens into utilities like <code>bg-background</code>,
+        <code>text-foreground</code>, <code>border-border</code>, and <code>ring-ring</code>.
+    </p>
+    <p class="docs-section-text">
+        Dark mode works by overriding the same tokens inside a <code>.dark</code> selector. See the
+        <a href="/docs/dark-mode">dark mode docs</a> for adding a theme provider and toggling the
+        <code>.dark</code> class.
+    </p>
+
+    <h2 class="docs-h2" id="token-convention">Token Convention</h2>
+    <p class="docs-section-text">
+        We use semantic background and foreground pairs. The base token controls the surface color and
+        the <code>-foreground</code> token controls the text and icon color that sits on that surface.
+    </p>
+    <div class="docs-note" role="note">
+        <p>
+            The background suffix is omitted for the surface token. For example, <code>primary</code>
+            pairs with <code>primary-foreground</code>.
+        </p>
+    </div>
+
+    <p class="docs-section-text">Given the following CSS variables:</p>
+    <AiSnippet Language="css" Code="@PrimaryPair" />
+
+    <p class="docs-section-text">
+        The <code>background</code> color of the following component will be
+        <code>var(--primary)</code> and the <code>foreground</code> color will be
+        <code>var(--primary-foreground)</code>.
+    </p>
+    <AiSnippet Language="tsx" Code="@PrimaryUtility" />
+
+    <h2 class="docs-h2" id="theme-tokens">Theme Tokens</h2>
+    <p class="docs-section-text">These tokens live in your CSS file under <code>:root</code> and <code>.dark</code>.</p>
+    <div class="docs-table-wrap">
+        <table class="docs-table">
+            <thead>
+                <tr><th>Token</th><th>What it controls</th><th>Used by</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>background</code> / <code>foreground</code></td>
+                    <td>The default app background and text color.</td>
+                    <td>The page shell, page sections, and default text.</td>
+                </tr>
+                <tr>
+                    <td><code>card</code> / <code>card-foreground</code></td>
+                    <td>Elevated surfaces and the content inside them.</td>
+                    <td><code>Card</code>, dashboard panels, settings panels.</td>
+                </tr>
+                <tr>
+                    <td><code>popover</code> / <code>popover-foreground</code></td>
+                    <td>Floating surfaces and the content inside them.</td>
+                    <td><code>Popover</code>, <code>DropdownMenu</code>, <code>ContextMenu</code>, and other overlays.</td>
+                </tr>
+                <tr>
+                    <td><code>primary</code> / <code>primary-foreground</code></td>
+                    <td>High-emphasis actions and brand surfaces.</td>
+                    <td>Default <code>Button</code>, selected states, badges, and active accents.</td>
+                </tr>
+                <tr>
+                    <td><code>secondary</code> / <code>secondary-foreground</code></td>
+                    <td>Lower-emphasis filled actions and supporting surfaces.</td>
+                    <td>Secondary buttons, secondary badges, and supporting UI.</td>
+                </tr>
+                <tr>
+                    <td><code>muted</code> / <code>muted-foreground</code></td>
+                    <td>Subtle surfaces and lower-emphasis content.</td>
+                    <td>Descriptions, placeholders, empty states, helper text, and subdued surfaces.</td>
+                </tr>
+                <tr>
+                    <td><code>accent</code> / <code>accent-foreground</code></td>
+                    <td>Interactive hover, focus, and active surfaces.</td>
+                    <td>Ghost buttons, menu highlight states, hovered rows, and selected items.</td>
+                </tr>
+                <tr>
+                    <td><code>destructive</code></td>
+                    <td>Destructive actions and error emphasis.</td>
+                    <td>Destructive buttons, invalid states, and destructive menu items.</td>
+                </tr>
+                <tr>
+                    <td><code>border</code></td>
+                    <td>Default borders and separators.</td>
+                    <td>Cards, menus, tables, separators, and layout dividers.</td>
+                </tr>
+                <tr>
+                    <td><code>input</code></td>
+                    <td>Form control borders and input surface treatment.</td>
+                    <td><code>Input</code>, <code>Textarea</code>, <code>Select</code>, and outline-style controls.</td>
+                </tr>
+                <tr>
+                    <td><code>ring</code></td>
+                    <td>Focus rings and outlines.</td>
+                    <td>Buttons, inputs, checkboxes, menus, and other focusable controls.</td>
+                </tr>
+                <tr>
+                    <td><code>chart-1</code> ... <code>chart-5</code></td>
+                    <td>The default chart palette.</td>
+                    <td>Charts and chart-driven dashboard blocks.</td>
+                </tr>
+                <tr>
+                    <td><code>sidebar</code> / <code>sidebar-foreground</code></td>
+                    <td>The base sidebar surface and default sidebar text.</td>
+                    <td>The <code>Sidebar</code> container and its default content.</td>
+                </tr>
+                <tr>
+                    <td><code>sidebar-primary</code> / <code>sidebar-primary-foreground</code></td>
+                    <td>High-emphasis actions inside the sidebar.</td>
+                    <td>Active items, icon tiles, badges, and sidebar CTAs.</td>
+                </tr>
+                <tr>
+                    <td><code>sidebar-accent</code> / <code>sidebar-accent-foreground</code></td>
+                    <td>Hover and selected states inside the sidebar.</td>
+                    <td>Sidebar menu hover states, open items, and interactive rows.</td>
+                </tr>
+                <tr>
+                    <td><code>sidebar-border</code></td>
+                    <td>Sidebar-specific borders and separators.</td>
+                    <td>Sidebar headers, groups, and internal dividers.</td>
+                </tr>
+                <tr>
+                    <td><code>sidebar-ring</code></td>
+                    <td>Sidebar-specific focus rings.</td>
+                    <td>Focused controls inside the sidebar.</td>
+                </tr>
+                <tr>
+                    <td><code>radius</code></td>
+                    <td>The base corner radius scale.</td>
+                    <td>Cards, inputs, buttons, popovers, and the derived <code>radius-*</code> tokens.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="docs-note" role="note">
+        <p>
+            The chart tokens are covered in more detail in the
+            <a href="/docs/components/chart#theming">Chart theming docs</a>.
+        </p>
+    </div>
+
+    <h2 class="docs-h2" id="radius-scale">Radius Scale</h2>
+    <p class="docs-section-text"><code>--radius</code> is the base radius token for your theme.</p>
+    <p class="docs-section-text">
+        We derive a small radius scale from it so components can use consistent corner sizes while
+        still sharing a single source of truth.
+    </p>
+    <AiSnippet Language="css" Title="app/globals.css" LineNumbers="true" Code="@RadiusScale" />
+
+    <p class="docs-section-text">This means:</p>
+    <ul class="docs-section-text">
+        <li><code>radius-lg</code> is the base value.</li>
+        <li>Smaller radii scale down from <code>--radius</code>.</li>
+        <li>Larger radii scale up from <code>--radius</code>.</li>
+        <li>Changing <code>--radius</code> updates the entire radius scale.</li>
+    </ul>
+
+    <h2 class="docs-h2" id="adding-new-tokens">Adding New Tokens</h2>
+    <p class="docs-section-text">
+        To add a new token, define it under <code>:root</code> and <code>.dark</code>, then expose it
+        to Tailwind with <code>@@theme inline</code>.
+    </p>
+    <AiSnippet Language="css" Title="app/globals.css" LineNumbers="true" Code="@WarningToken" />
+    <p class="docs-section-text">
+        You can now use <code>bg-warning</code> and <code>text-warning-foreground</code> in your
+        components.
+    </p>
+    <AiSnippet Language="tsx" Code="@WarningUtility" />
+
+    <h2 class="docs-h2" id="base-colors">Base Colors</h2>
+    <p class="docs-section-text">
+        <code>tailwind.baseColor</code> controls the default token values generated for your project
+        when you run <code>init</code> or use a preset.
+    </p>
+    <p class="docs-section-text">
+        The available base colors are: <strong>Neutral</strong>, <strong>Stone</strong>,
+        <strong>Zinc</strong>, <strong>Mauve</strong>, <strong>Olive</strong>, <strong>Mist</strong>, and
+        <strong>Taupe</strong>.
+    </p>
+
+    <h2 class="docs-h2" id="default-theme-css">Default Theme CSS</h2>
+    <p class="docs-section-text">
+        The following is the full default <code>neutral</code> theme scaffold. Copy it into your global
+        CSS file and adjust the tokens as needed.
+    </p>
+    <AiSnippet Language="css" Title="app/globals.css" LineNumbers="true" Code="@DefaultTheme" />
+
+    <h2 class="docs-h2" id="without-css-variables">Without CSS Variables</h2>
+    <p class="docs-section-text">
+        If you do not want to use CSS variables, the CLI can generate components with inline Tailwind
+        color utilities instead.
+    </p>
+    <AiSnippet Language="bash" Code="@NoCssVariablesCommand" />
+    <p class="docs-section-text">
+        This sets <code>tailwind.cssVariables</code> to <code>false</code> in your
+        <code>components.json</code> file.
+    </p>
+    <AiSnippet Language="tsx" Code="@InlineColors" />
+    <div class="docs-note" role="note">
+        <p>This is an installation-time choice. To switch an existing project, delete and re-install your components.</p>
+    </div>
+</article>
+
+@code {
+    private const string BackgroundForeground =
+        """
+        <div className="bg-background text-foreground" />
+        """;
+
+    private const string ComponentsJson =
+        """
+        {
+          "style": "base-nova",
+          "rsc": true,
+          "tailwind": {
+            "config": "",
+            "css": "app/globals.css",
+            "baseColor": "neutral",
+            "cssVariables": true
+          }
+        }
+        """;
+
+    private const string PrimaryPair =
+        """
+        --primary: oklch(0.205 0 0);
+        --primary-foreground: oklch(0.985 0 0);
+        """;
+
+    private const string PrimaryUtility =
+        """
+        <div className="bg-primary text-primary-foreground">Hello</div>
+        """;
+
+    private const string RadiusScale =
+        """
+        @theme inline {
+          --radius-sm: calc(var(--radius) * 0.6);
+          --radius-md: calc(var(--radius) * 0.8);
+          --radius-lg: var(--radius);
+          --radius-xl: calc(var(--radius) * 1.4);
+          --radius-2xl: calc(var(--radius) * 1.8);
+          --radius-3xl: calc(var(--radius) * 2.2);
+          --radius-4xl: calc(var(--radius) * 2.6);
+        }
+        """;
+
+    private const string WarningToken =
+        """
+        :root {
+          --warning: oklch(0.84 0.16 84);
+          --warning-foreground: oklch(0.28 0.07 46);
+        }
+
+        .dark {
+          --warning: oklch(0.41 0.11 46);
+          --warning-foreground: oklch(0.99 0.02 95);
+        }
+
+        @theme inline {
+          --color-warning: var(--warning);
+          --color-warning-foreground: var(--warning-foreground);
+        }
+        """;
+
+    private const string WarningUtility =
+        """
+        <div className="bg-warning text-warning-foreground" />
+        """;
+
+    private const string DefaultTheme =
+        """
+        @import "tailwindcss";
+        @import "shadcn/tailwind.css";
+
+        @custom-variant dark (&:is(.dark *));
+
+        @theme inline {
+          --color-background: var(--background);
+          --color-foreground: var(--foreground);
+          --color-card: var(--card);
+          --color-card-foreground: var(--card-foreground);
+          --color-popover: var(--popover);
+          --color-popover-foreground: var(--popover-foreground);
+          --color-primary: var(--primary);
+          --color-primary-foreground: var(--primary-foreground);
+          --color-secondary: var(--secondary);
+          --color-secondary-foreground: var(--secondary-foreground);
+          --color-muted: var(--muted);
+          --color-muted-foreground: var(--muted-foreground);
+          --color-accent: var(--accent);
+          --color-accent-foreground: var(--accent-foreground);
+          --color-destructive: var(--destructive);
+          --color-border: var(--border);
+          --color-input: var(--input);
+          --color-ring: var(--ring);
+          --color-chart-1: var(--chart-1);
+          --color-chart-2: var(--chart-2);
+          --color-chart-3: var(--chart-3);
+          --color-chart-4: var(--chart-4);
+          --color-chart-5: var(--chart-5);
+          --color-sidebar: var(--sidebar);
+          --color-sidebar-foreground: var(--sidebar-foreground);
+          --color-sidebar-primary: var(--sidebar-primary);
+          --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+          --color-sidebar-accent: var(--sidebar-accent);
+          --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+          --color-sidebar-border: var(--sidebar-border);
+          --color-sidebar-ring: var(--sidebar-ring);
+          --radius-sm: calc(var(--radius) * 0.6);
+          --radius-md: calc(var(--radius) * 0.8);
+          --radius-lg: var(--radius);
+          --radius-xl: calc(var(--radius) * 1.4);
+          --radius-2xl: calc(var(--radius) * 1.8);
+          --radius-3xl: calc(var(--radius) * 2.2);
+          --radius-4xl: calc(var(--radius) * 2.6);
+        }
+
+        :root {
+          --radius: 0.625rem;
+          --background: oklch(1 0 0);
+          --foreground: oklch(0.145 0 0);
+          --card: oklch(1 0 0);
+          --card-foreground: oklch(0.145 0 0);
+          --popover: oklch(1 0 0);
+          --popover-foreground: oklch(0.145 0 0);
+          --primary: oklch(0.205 0 0);
+          --primary-foreground: oklch(0.985 0 0);
+          --secondary: oklch(0.97 0 0);
+          --secondary-foreground: oklch(0.205 0 0);
+          --muted: oklch(0.97 0 0);
+          --muted-foreground: oklch(0.556 0 0);
+          --accent: oklch(0.97 0 0);
+          --accent-foreground: oklch(0.205 0 0);
+          --destructive: oklch(0.577 0.245 27.325);
+          --border: oklch(0.922 0 0);
+          --input: oklch(0.922 0 0);
+          --ring: oklch(0.708 0 0);
+          --chart-1: oklch(0.646 0.222 41.116);
+          --chart-2: oklch(0.6 0.118 184.704);
+          --chart-3: oklch(0.398 0.07 227.392);
+          --chart-4: oklch(0.828 0.189 84.429);
+          --chart-5: oklch(0.769 0.188 70.08);
+          --sidebar: oklch(0.985 0 0);
+          --sidebar-foreground: oklch(0.145 0 0);
+          --sidebar-primary: oklch(0.205 0 0);
+          --sidebar-primary-foreground: oklch(0.985 0 0);
+          --sidebar-accent: oklch(0.97 0 0);
+          --sidebar-accent-foreground: oklch(0.205 0 0);
+          --sidebar-border: oklch(0.922 0 0);
+          --sidebar-ring: oklch(0.708 0 0);
+        }
+
+        .dark {
+          --background: oklch(0.145 0 0);
+          --foreground: oklch(0.985 0 0);
+          --card: oklch(0.205 0 0);
+          --card-foreground: oklch(0.985 0 0);
+          --popover: oklch(0.205 0 0);
+          --popover-foreground: oklch(0.985 0 0);
+          --primary: oklch(0.922 0 0);
+          --primary-foreground: oklch(0.205 0 0);
+          --secondary: oklch(0.269 0 0);
+          --secondary-foreground: oklch(0.985 0 0);
+          --muted: oklch(0.269 0 0);
+          --muted-foreground: oklch(0.708 0 0);
+          --accent: oklch(0.269 0 0);
+          --accent-foreground: oklch(0.985 0 0);
+          --destructive: oklch(0.704 0.191 22.216);
+          --border: oklch(1 0 0 / 10%);
+          --input: oklch(1 0 0 / 15%);
+          --ring: oklch(0.556 0 0);
+          --chart-1: oklch(0.488 0.243 264.376);
+          --chart-2: oklch(0.696 0.17 162.48);
+          --chart-3: oklch(0.769 0.188 70.08);
+          --chart-4: oklch(0.627 0.265 303.9);
+          --chart-5: oklch(0.645 0.246 16.439);
+          --sidebar: oklch(0.205 0 0);
+          --sidebar-foreground: oklch(0.985 0 0);
+          --sidebar-primary: oklch(0.488 0.243 264.376);
+          --sidebar-primary-foreground: oklch(0.985 0 0);
+          --sidebar-accent: oklch(0.269 0 0);
+          --sidebar-accent-foreground: oklch(0.985 0 0);
+          --sidebar-border: oklch(1 0 0 / 10%);
+          --sidebar-ring: oklch(0.556 0 0);
+        }
+
+        @layer base {
+          * {
+            @apply border-border outline-ring/50;
+          }
+
+          body {
+            @apply bg-background text-foreground;
+          }
+        }
+        """;
+
+    private const string NoCssVariablesCommand =
+        """
+        npx shadcn@latest init --no-css-variables
+        """;
+
+    private const string InlineColors =
+        """
+        <div className="bg-zinc-950 text-zinc-50 dark:bg-white dark:text-zinc-950" />
+        """;
+}

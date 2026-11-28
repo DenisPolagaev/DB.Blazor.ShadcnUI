@@ -1,0 +1,50 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@* Dispatches the guide routes to the page components under Docs/Guides. The slug is the route
+   parameter, or null on `/docs` where the Introduction lives. *@
+
+@if (Entry is null)
+{
+    <article class="docs-article">
+        <h1 class="docs-title">Not found</h1>
+        <p class="docs-description">
+            The guide <code>@Slug</code> is not ported yet. See the
+            <a href="/docs">Introduction</a> for the list of guides.
+        </p>
+    </article>
+}
+else if (Entry.Slug == "introduction")
+{
+    <IntroductionGuide />
+}
+else if (Entry.Slug == "theming")
+{
+    <ThemingGuide />
+}
+else if (Entry.Slug == "typeset")
+{
+    <TypesetGuide />
+}
+else if (Entry.Slug == "dark-mode")
+{
+    <DarkModeGuide />
+}
+else if (Entry.Slug == "rtl")
+{
+    <RtlGuide />
+}
+else if (Entry.Slug == "utils/scroll-fade")
+{
+    <ScrollFadeGuide />
+}
+else if (Entry.Slug == "utils/shimmer")
+{
+    <ShimmerGuide />
+}
+
+@code {
+    /// <summary>The guide slug from the route; null on the Introduction.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private DocEntry? Entry => DocCatalog.FindGuide(Slug);
+}

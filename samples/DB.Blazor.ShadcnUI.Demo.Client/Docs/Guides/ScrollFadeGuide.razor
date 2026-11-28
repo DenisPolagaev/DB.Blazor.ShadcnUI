@@ -1,0 +1,341 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@* Port of content/docs/utils/scroll-fade.mdx: the scroll-fade utility. *@
+
+<article class="docs-article">
+    <nav class="docs-crumbs" aria-label="Breadcrumb">
+        <a href="/docs">Docs</a>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="m9 18 6-6-6-6" />
+        </svg>
+        <span>scroll-fade</span>
+    </nav>
+
+    <h1 class="docs-title">scroll-fade</h1>
+    <p class="docs-description">Utilities for adding a fade effect to the edges of a scroll container.</p>
+
+    <div class="docs-preview">
+        <div class="docs-preview-body">
+            <div class="scroll-fade-y max-h-48 w-full overflow-y-auto rounded-md border border-border p-4">
+                <p class="text-sm text-muted-foreground">
+                    At rest, the top edge is crisp and the bottom edge fades to hint at more content.
+                </p>
+                <p class="mt-3 text-sm text-muted-foreground">
+                    As you scroll, a fade appears at the top and both edges stay faded mid-scroll.
+                </p>
+                <p class="mt-3 text-sm text-muted-foreground">
+                    At the end, the bottom edge sharpens to show you have reached the last item.
+                </p>
+                <p class="mt-3 text-sm text-muted-foreground">
+                    The mask dissolves the content itself, so it adapts to any background.
+                </p>
+                <p class="mt-3 text-sm text-muted-foreground">
+                    A visible scrollbar fades with the content at the edges; pair it with
+                    <code>no-scrollbar</code> to hide it.
+                </p>
+                <p class="mt-3 text-sm text-muted-foreground">
+                    Edge utilities fade one edge while the others stay crisp.
+                </p>
+            </div>
+        </div>
+    </div>
+    <p class="docs-section-text">A scroll container with the fade on both vertical edges.</p>
+
+    <h2 class="docs-h2" id="installation">Installation</h2>
+    <p class="docs-section-text">
+        If your project was set up with <code>npx shadcn@latest init</code>, you already have
+        <code>scroll-fade</code>. It ships with the <code>shadcn</code> package, which the CLI imports
+        in your global CSS file.
+    </p>
+    <p class="docs-section-text">Otherwise, install the <code>shadcn</code> package:</p>
+    <AiSnippet Language="bash" Code="@InstallCommand" />
+    <p class="docs-section-text">Then import the shared utilities in your global CSS file:</p>
+    <AiSnippet Language="css" Code="@ImportUtilities" />
+    <div class="docs-note" role="note">
+        <p class="docs-note-title">In this repository</p>
+        <p>
+            The Blazor port keeps the utilities in <code>styles/shadcn-utilities.css</code>, imported
+            by <code>styles/dp-shadcn.css</code>. The demo's compiled bundle emits only the classes its
+            own markup uses; add a class to your Razor markup and rebuild the stylesheet with
+            <code>npm run build:demo</code> to emit it.
+        </p>
+    </div>
+
+    <h2 class="docs-h2" id="usage">Usage</h2>
+    <div class="docs-table-wrap">
+        <table class="docs-table">
+            <thead>
+                <tr><th>Class</th><th>Styles</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>scroll-fade</code></td>
+                    <td>
+                        <code>mask-image: var(--scroll-fade-mask, var(--scroll-fade-block));</code>
+                        <br />
+                        <code>animation-timeline: scroll(self y);</code>
+                    </td>
+                </tr>
+                <tr>
+                    <td><code>scroll-fade-y</code></td>
+                    <td>
+                        <code>mask-image: var(--scroll-fade-mask, var(--scroll-fade-block));</code>
+                        <br />
+                        <code>animation-timeline: scroll(self y);</code>
+                    </td>
+                </tr>
+                <tr>
+                    <td><code>scroll-fade-x</code></td>
+                    <td>
+                        <code>mask-image: var(--scroll-fade-mask, var(--scroll-fade-inline));</code>
+                        <br />
+                        <code>animation-timeline: scroll(self inline);</code>
+                    </td>
+                </tr>
+                <tr>
+                    <td><code>scroll-fade-t</code></td>
+                    <td>
+                        Fade mask on the top edge.
+                        <br />
+                        <code>animation-timeline: scroll(self y);</code>
+                    </td>
+                </tr>
+                <tr>
+                    <td><code>scroll-fade-b</code></td>
+                    <td>
+                        Fade mask on the bottom edge.
+                        <br />
+                        <code>animation-timeline: scroll(self y);</code>
+                    </td>
+                </tr>
+                <tr>
+                    <td><code>scroll-fade-l</code></td>
+                    <td>
+                        Fade mask on the left edge.
+                        <br />
+                        <code>animation-timeline: scroll(self x);</code>
+                    </td>
+                </tr>
+                <tr>
+                    <td><code>scroll-fade-r</code></td>
+                    <td>
+                        Fade mask on the right edge.
+                        <br />
+                        <code>animation-timeline: scroll(self x);</code>
+                    </td>
+                </tr>
+                <tr>
+                    <td><code>scroll-fade-s</code></td>
+                    <td>
+                        Fade mask on the start edge, mirrors in RTL.
+                        <br />
+                        <code>animation-timeline: scroll(self inline);</code>
+                    </td>
+                </tr>
+                <tr>
+                    <td><code>scroll-fade-e</code></td>
+                    <td>
+                        Fade mask on the end edge, mirrors in RTL.
+                        <br />
+                        <code>animation-timeline: scroll(self inline);</code>
+                    </td>
+                </tr>
+                <tr>
+                    <td><code>scroll-fade-&lt;number&gt;</code></td>
+                    <td><code>--scroll-fade-size: calc(var(--spacing) * &lt;number&gt;);</code></td>
+                </tr>
+                <tr>
+                    <td><code>scroll-fade-[&lt;value&gt;]</code></td>
+                    <td><code>--scroll-fade-size: &lt;value&gt;;</code></td>
+                </tr>
+                <tr>
+                    <td><code>scroll-fade-{t,b,s,e}-&lt;number&gt;</code></td>
+                    <td><code>--scroll-fade-{t,b,s,e}-size: calc(var(--spacing) * &lt;number&gt;);</code></td>
+                </tr>
+                <tr>
+                    <td><code>scroll-fade-{t,b,s,e}-[&lt;value&gt;]</code></td>
+                    <td><code>--scroll-fade-{t,b,s,e}-size: &lt;value&gt;;</code></td>
+                </tr>
+                <tr>
+                    <td><code>scroll-fade-none</code></td>
+                    <td><code>--scroll-fade-mask: none;</code></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <p class="docs-section-text">
+        Add <code>scroll-fade</code> or <code>scroll-fade-y</code> to the scroll container, i.e. the
+        element that has <code>overflow-y-auto</code>.
+    </p>
+    <AiSnippet Language="tsx" Code="@VerticalUsage" />
+    <p class="docs-section-text">The fade is scroll-aware and tracks the scroll position:</p>
+    <ul class="docs-section-text">
+        <li>At rest, the top edge is crisp and the bottom edge fades to hint at more content.</li>
+        <li>As you scroll, a fade appears at the top and both edges stay faded mid-scroll.</li>
+        <li>At the end, the bottom edge sharpens to show you have reached the last item.</li>
+    </ul>
+    <p class="docs-section-text">
+        The fade is applied with <code>mask-image</code>, so it dissolves the content itself rather
+        than overlaying a color. The mask uses a linear fade from transparent to black, so it adapts to
+        any background without configuration. If your scroll area sits inside a card, put the
+        background and border on a wrapper and <code>scroll-fade</code> on the inner scroller, so the
+        fade dissolves the content and not the card.
+    </p>
+    <p class="docs-section-text">
+        The <a href="/docs/components/scroll-area">ScrollArea</a> and
+        <a href="/docs/components/message-scroller">MessageScroller</a> components can use
+        <code>scroll-fade</code> on their scrollable viewport.
+    </p>
+
+    <h2 class="docs-h2" id="no-overflow-no-fade">No Overflow, No Fade</h2>
+    <p class="docs-section-text">
+        If the content does not overflow, no fade is shown. You can apply <code>scroll-fade</code> to
+        any list without checking whether it scrolls.
+    </p>
+
+    <h2 class="docs-h2" id="horizontal-scrolling">Horizontal Scrolling</h2>
+    <p class="docs-section-text">
+        Use <code>scroll-fade-x</code> on containers that scroll horizontally, i.e. the element that
+        has <code>overflow-x-auto</code>.
+    </p>
+    <AiSnippet Language="tsx" Code="@HorizontalUsage" />
+    <p class="docs-section-text">
+        The horizontal fade is direction-aware. In RTL layouts, the crisp edge and the fade follow the
+        reading direction with no extra classes needed. <code>scroll-fade-&lt;number&gt;</code> and
+        <code>scroll-fade-none</code> work the same for both axes.
+    </p>
+
+    <h2 class="docs-h2" id="edge-fades">Edge Fades</h2>
+    <p class="docs-section-text">
+        Use edge utilities when only one edge should track the scroll position.
+    </p>
+    <AiSnippet Language="tsx" Code="@EdgeUsage" />
+    <p class="docs-section-text">
+        The edge utilities are scroll-aware. Start edges fade in after you scroll away from the start,
+        and end edges fade out when you reach the end. Use <code>scroll-fade-t</code>,
+        <code>scroll-fade-b</code>, <code>scroll-fade-l</code>, and <code>scroll-fade-r</code> for
+        physical edges. Use <code>scroll-fade-s</code> and <code>scroll-fade-e</code> for logical
+        inline edges that mirror in RTL.
+    </p>
+
+    <h2 class="docs-h2" id="fade-size">Fade Size</h2>
+    <p class="docs-section-text">
+        The fade depth defaults to <code>12%</code> of the container, capped at <code>40px</code> so
+        tall scrollers stay subtle. Use <code>scroll-fade-&lt;number&gt;</code> to set a fixed size on
+        the spacing scale instead, the same way <code>scroll-mt-&lt;number&gt;</code> works.
+    </p>
+    <AiSnippet Language="tsx" Code="@SizeUsage" />
+    <p class="docs-section-text">For one-off values, use an arbitrary length or percentage:</p>
+    <AiSnippet Language="tsx" Code="@ArbitrarySize" />
+    <p class="docs-section-text">
+        To fade opposite edges by different amounts, use the per-edge modifiers
+        <code>scroll-fade-t-&lt;number&gt;</code>, <code>scroll-fade-b-&lt;number&gt;</code>,
+        <code>scroll-fade-s-&lt;number&gt;</code>, and <code>scroll-fade-e-&lt;number&gt;</code>. They
+        override <code>scroll-fade-&lt;number&gt;</code> on the edge they target and accept arbitrary
+        values too.
+    </p>
+    <AiSnippet Language="tsx" Code="@PerEdgeSize" />
+    <p class="docs-section-text">
+        Use the logical <code>s</code>/<code>e</code> modifiers for horizontal scrollers so the sizes
+        mirror in RTL.
+    </p>
+    <p class="docs-section-text">
+        The fade eases in and out over a fixed scroll distance rather than appearing instantly. That
+        distance is the <code>--scroll-fade-reveal</code> variable, <code>96px</code> by default and
+        independent of the fade depth. Lower it for a snappier reveal or raise it for a more gradual
+        one:
+    </p>
+    <AiSnippet Language="tsx" Code="@RevealUsage" />
+
+    <h2 class="docs-h2" id="disabling-the-fade">Disabling the Fade</h2>
+    <p class="docs-section-text">
+        Use <code>scroll-fade-none</code> to remove the fade. It works in any class order, so the
+        typical use is responsive or stateful:
+    </p>
+    <AiSnippet Language="tsx" Code="@DisabledUsage" />
+
+    <h2 class="docs-h2" id="fallback">Fallback</h2>
+    <p class="docs-section-text">
+        The scroll-aware behavior is implemented with
+        <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll-driven_animations">
+            CSS scroll-driven animations
+        </a>, with no JavaScript and no scroll listeners. In browsers that do not support
+        scroll-driven animations, <code>scroll-fade</code> falls back to a static fade on both edges,
+        and edge utilities fall back to a static fade on the selected edge.
+    </p>
+    <p class="docs-section-text">
+        Since the mask is applied to the scroll container itself, a visible scrollbar fades with the
+        content at the edges. Pair <code>scroll-fade</code> with <code>no-scrollbar</code>, which ships
+        in the same package, if you want to hide the scrollbar entirely.
+    </p>
+
+    <h2 class="docs-h2" id="rtl">RTL</h2>
+    <p class="docs-section-text">
+        To enable RTL support in shadcn/ui, see the <a href="/docs/rtl">RTL configuration guide</a>.
+    </p>
+    <p class="docs-section-text">
+        <code>scroll-fade-x</code> follows the reading direction. At rest, the start edge is crisp and
+        the end edge fades. In RTL layouts that means a crisp right edge and a fade on the left,
+        mirrored from LTR.
+    </p>
+</article>
+
+@code {
+    private const string InstallCommand =
+        """
+        npm install shadcn
+        """;
+
+    private const string ImportUtilities =
+        """
+        @import "tailwindcss";
+        @import "shadcn/tailwind.css";
+        """;
+
+    private const string VerticalUsage =
+        """
+        <div className="scroll-fade overflow-y-auto">{/* ... */}</div>
+        """;
+
+    private const string HorizontalUsage =
+        """
+        <div className="flex scroll-fade-x overflow-x-auto">{/* ... */}</div>
+        """;
+
+    private const string EdgeUsage =
+        """
+        <div className="scroll-fade-b overflow-y-auto">{/* ... */}</div>
+        """;
+
+    private const string SizeUsage =
+        """
+        <div className="scroll-fade overflow-y-auto scroll-fade-24">{/* ... */}</div>
+        """;
+
+    private const string ArbitrarySize =
+        """
+        <div className="scroll-fade overflow-y-auto scroll-fade-[15%]">{/* ... */}</div>
+        """;
+
+    private const string PerEdgeSize =
+        """
+        <div className="scroll-fade overflow-y-auto scroll-fade-b-8 scroll-fade-t-2">
+          {/* ... */}
+        </div>
+        """;
+
+    private const string RevealUsage =
+        """
+        <div className="scroll-fade overflow-y-auto [--scroll-fade-reveal:64px]">
+          {/* ... */}
+        </div>
+        """;
+
+    private const string DisabledUsage =
+        """
+        <div className="scroll-fade overflow-y-auto md:scroll-fade-none">
+          {/* ... */}
+        </div>
+        """;
+}

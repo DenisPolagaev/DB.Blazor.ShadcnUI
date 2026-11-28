@@ -1,0 +1,17 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Pages
+@using DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@page "/docs"
+@page "/docs/{Slug}"
+@page "/docs/utils/{Slug}"
+
+<PageTitle>@(Entry?.Name ?? "Not found") — shadcn/ui for Blazor</PageTitle>
+
+<GuideRenderer Slug="@Slug" />
+
+@code {
+    /// <summary>The guide slug from the route; null on `/docs` (Introduction).</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private DocEntry? Entry => DocCatalog.FindGuide(Slug);
+}

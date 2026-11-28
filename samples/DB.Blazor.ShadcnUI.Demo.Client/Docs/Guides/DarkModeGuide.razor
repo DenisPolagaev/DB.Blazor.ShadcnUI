@@ -1,0 +1,111 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@* Port of content/docs/dark-mode/index.mdx. The upstream index is a set of framework cards
+   (Next.js, Vite, Astro, Remix, TanStack Start); this port keeps the same subject and the
+   framework note, and shows the class-and-tokens mechanism in Blazor terms. *@
+
+<article class="docs-article">
+    <nav class="docs-crumbs" aria-label="Breadcrumb">
+        <a href="/docs">Docs</a>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="m9 18 6-6-6-6" />
+        </svg>
+        <span>Dark Mode</span>
+    </nav>
+
+    <h1 class="docs-title">Dark Mode</h1>
+    <p class="docs-description">Adding dark mode to your site.</p>
+
+    <div class="docs-lead">
+        <p>
+            Dark mode is a class and a second set of token values. Components already read the
+            semantic tokens, so flipping the tokens is all it takes: no component classes change and
+            no second palette is needed.
+        </p>
+        <p>
+            The <code>.dark</code> class goes on the element that owns the theme. This demo puts it on
+            <code>&lt;html&gt;</code> from the header's mode toggle, which is why the page background,
+            the cards and the sidebar all flip together.
+        </p>
+    </div>
+
+    <h2 class="docs-h2" id="how-it-works">How it works</h2>
+    <p class="docs-section-text">
+        The default theme defines the light values under <code>:root</code> and the dark values under
+        <code>.dark</code>. The library's <code>dark</code> variant matches any element inside
+        <code>.dark</code>, so the same utility means a different token in dark mode.
+    </p>
+    <AiSnippet Language="css" Title="app/globals.css" LineNumbers="true" Code="@DarkTokens" />
+    <p class="docs-section-text">
+        The complete token list is on the <a href="/docs/theming">theming page</a>. Any token you add
+        there works in dark mode the same way.
+    </p>
+
+    <h2 class="docs-h2" id="add-a-theme-toggle">Add a theme toggle</h2>
+    <p class="docs-section-text">
+        A toggle only has to switch a boolean and put <code>dark</code> on the theme owner. In Blazor
+        the state lives in a field and the class is rendered with the markup, so there is no
+        post-render script to wait for.
+    </p>
+    <AiSnippet Language="razor" Title="ThemeToggle.razor" Code="@Toggle" />
+    <p class="docs-section-text">
+        Put the toggle where the rest of the site chrome lives, next to the header actions. To keep
+        the choice across reloads, read the stored value when the component initialises and write it
+        back when the toggle changes.
+    </p>
+
+    <h2 class="docs-h2" id="framework-guides">Framework guides</h2>
+    <p class="docs-section-text">
+        Upstream, this page links to a setup guide for each React framework: Next.js, Vite, Astro,
+        Remix and TanStack Start. Each one installs a theme provider and wraps the root layout so the
+        provider can set the class before the page paints.
+    </p>
+    <div class="docs-note" role="note">
+        <p class="docs-note-title">In Blazor</p>
+        <p>
+            There is no provider to install. The mechanism is the same three steps: own the
+            <code>dark</code> class on the root element, define the tokens under <code>.dark</code>,
+            and persist the choice. The demo's <code>AppHeader</code> does exactly this, and the
+            components in this library need no changes to follow it.
+        </p>
+    </div>
+</article>
+
+@code {
+    private const string DarkTokens =
+        """
+        @custom-variant dark (&:is(.dark *));
+
+        :root {
+          --background: oklch(1 0 0);
+          --foreground: oklch(0.145 0 0);
+          --card: oklch(1 0 0);
+          --primary: oklch(0.205 0 0);
+        }
+
+        .dark {
+          --background: oklch(0.145 0 0);
+          --foreground: oklch(0.985 0 0);
+          --card: oklch(0.205 0 0);
+          --primary: oklch(0.922 0 0);
+        }
+        """;
+
+    private const string Toggle =
+        """
+        @* ThemeToggle.razor. The wrapper owns the class, the surface owns the tokens. *@
+        <div class="@(_dark ? "dark" : null)">
+            <div class="min-h-screen bg-background text-foreground">
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Icon"
+                        aria-label="Toggle theme"
+                        @onclick="() => _dark = !_dark">
+                    <LucideIcon Name="Moon" />
+                </Button>
+            </div>
+        </div>
+
+        @code {
+            private bool _dark;
+        }
+        """;
+}
