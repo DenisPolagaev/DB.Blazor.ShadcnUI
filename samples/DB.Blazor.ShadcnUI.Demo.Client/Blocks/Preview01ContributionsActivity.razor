@@ -1,0 +1,49 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+
+@* Port of `blocks/preview/cards/contributions-activity.tsx`. *@
+
+<Card>
+    <CardHeader>
+        <CardTitle>Contributions &amp; Activity</CardTitle>
+        <CardDescription>
+            Manage your contributions and activity visibility.
+        </CardDescription>
+    </CardHeader>
+    <CardContent>
+        <form id="contributions-activity" @onsubmit="OnSubmit" @onsubmit:preventDefault="true">
+            <FieldGroup>
+                <FieldSet>
+                    <FieldLegend Class="sr-only">
+                        Contributions &amp; activity
+                    </FieldLegend>
+                    <FieldGroup>
+                        <Field Orientation="FieldOrientation.Horizontal">
+                            <Checkbox Id="activity-private-profile" />
+                            <FieldContent>
+                                <FieldLabel For="activity-private-profile">
+                                    Make profile private and hide activity
+                                </FieldLabel>
+                                <FieldDescription>
+                                    Enabling this will hide your contributions and activity
+                                    from your GitHub profile and from social features like
+                                    followers, stars, feeds, leaderboards and releases.
+                                </FieldDescription>
+                            </FieldContent>
+                        </Field>
+                    </FieldGroup>
+                </FieldSet>
+            </FieldGroup>
+        </form>
+    </CardContent>
+    <CardFooter>
+        <Button Type="submit" Form="contributions-activity" Class="style-sera:w-full">
+            Save Changes
+        </Button>
+    </CardFooter>
+</Card>
+
+@code {
+    private void OnSubmit()
+    {
+    }
+}
