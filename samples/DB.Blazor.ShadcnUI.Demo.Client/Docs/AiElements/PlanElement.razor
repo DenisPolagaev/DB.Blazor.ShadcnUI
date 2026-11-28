@@ -1,13 +1,243 @@
 ﻿@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
 
-<AiElementPage Title="Plan" Description="Displays the steps the agent plans to take, and how far it has got." Code="@Code">
+@* Port of content/docs/ai-elements/radix/plan.mdx and examples/radix/plan-demo.tsx plus
+   plan-description.tsx. The upstream plan streams in place; the preview renders its completed state. *@
+
+<AiElementPage Title="Plan" Description="Displays the steps the agent plans to take, and how far it has got."
+               Code="@Code" Usage="@Usage">
     <Preview>
         <div class="docs-preview-block">
-            <p class="docs-section-text">Porting in progress.</p>
+            <div class="flex min-h-72 w-full max-w-sm flex-col gap-4 py-6 text-sm">
+                <Message Align="MessageAlign.End">
+                    <MessageContent>
+                        <Bubble Align="BubbleAlign.End" Variant="BubbleVariant.Muted">
+                            <BubbleContent>Migrate the dialog components to Base UI.</BubbleContent>
+                        </Bubble>
+                    </MessageContent>
+                </Message>
+                <Message>
+                    <MessageContent Class="gap-4">
+                        <Trace>
+                            <TraceCollapsible DefaultOpen="true">
+                                <TraceCollapsibleTrigger>
+                                    <TraceLine>
+                                        <TraceIcon>@RouteGlyph</TraceIcon>
+                                        <TraceTitle>Plan: migrate to Base UI</TraceTitle>
+                                        <TraceDescription>4 of 4 done</TraceDescription>
+                                    </TraceLine>
+                                </TraceCollapsibleTrigger>
+                                <TraceCollapsibleContent>
+                                    <Trace>
+                                        <TraceLine>
+                                            <TraceIcon>@CircleCheckGlyph</TraceIcon>
+                                            <TraceTitle>Install @@base-ui/react</TraceTitle>
+                                        </TraceLine>
+                                        <TraceLine>
+                                            <TraceIcon>@CircleCheckGlyph</TraceIcon>
+                                            <TraceTitle>Replace the Radix imports</TraceTitle>
+                                        </TraceLine>
+                                        <TraceLine>
+                                            <TraceIcon>@CircleCheckGlyph</TraceIcon>
+                                            <TraceTitle>Rename asChild to render</TraceTitle>
+                                        </TraceLine>
+                                        <TraceLine>
+                                            <TraceIcon>@CircleCheckGlyph</TraceIcon>
+                                            <TraceTitle>Run the type checker</TraceTitle>
+                                        </TraceLine>
+                                    </Trace>
+                                </TraceCollapsibleContent>
+                            </TraceCollapsible>
+                        </Trace>
+                        <p>Migrated Dialog and AlertDialog. The type checker passes.</p>
+                    </MessageContent>
+                </Message>
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="mt-auto self-start">Replay</Button>
+            </div>
         </div>
     </Preview>
+    <Lead>
+        <p>
+            Plan is the list of steps the agent decides on before it starts, such as the steps of a migration. Each step
+            is done, running or pending, and the title counts how many are done.
+        </p>
+        <p>
+            Plan is built with <code>Trace</code> with a <code>TraceCollapsible</code> for the plan.
+        </p>
+        <p>
+            When the steps are not known up front, use <a href="/docs/ai-elements/task#task-or-plan">Task</a> instead.
+        </p>
+    </Lead>
+    <Sections>
+        <h2 class="docs-h2" id="details">Details</h2>
+        <p class="docs-section-text">
+            Put a description above the steps, inside <code>TraceCollapsibleContent</code>.
+        </p>
+        <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+            <Trace Class="max-w-sm">
+                <TraceCollapsible DefaultOpen="true">
+                    <TraceCollapsibleTrigger>
+                        <TraceLine>
+                            <TraceIcon>@RouteGlyph</TraceIcon>
+                            <TraceTitle>Plan: add dark mode</TraceTitle>
+                            <TraceDescription>1 of 4 done</TraceDescription>
+                        </TraceLine>
+                    </TraceCollapsibleTrigger>
+                    <TraceCollapsibleContent Class="flex flex-col gap-3">
+                        <p>
+                            Store the theme in a cookie so the server renders the right one and the page does not flash
+                            on load.
+                        </p>
+                        <Trace>
+                            <TraceLine>
+                                <TraceIcon>@CircleCheckGlyph</TraceIcon>
+                                <TraceTitle>Add a dark variant to the theme tokens</TraceTitle>
+                            </TraceLine>
+                            <TraceLine Status="TraceStatus.Pending">
+                                <TraceIcon><CircleIcon /></TraceIcon>
+                                <TraceTitle>Read the theme from a cookie on the server</TraceTitle>
+                            </TraceLine>
+                            <TraceLine Status="TraceStatus.Pending">
+                                <TraceIcon><CircleIcon /></TraceIcon>
+                                <TraceTitle>Add a toggle to the settings page</TraceTitle>
+                            </TraceLine>
+                            <TraceLine Status="TraceStatus.Pending">
+                                <TraceIcon><CircleIcon /></TraceIcon>
+                                <TraceTitle>Check contrast on the charts</TraceTitle>
+                            </TraceLine>
+                        </Trace>
+                    </TraceCollapsibleContent>
+                </TraceCollapsible>
+            </Trace>
+        </div></div>
+
+        <h2 class="docs-h2" id="ai-sdk">AI SDK</h2>
+        <p class="docs-section-text">
+            Stream the plan as a data part with a fixed <code>id</code>. The AI SDK replaces a data part with the same
+            <code>id</code>, so it updates in place. On the client, find the data part with that id.
+        </p>
+        <AiSnippet Language="csharp" Title="ChatEndpoint.cs" LineNumbers="true" Class="my-4" Code="@StreamSnippet" />
+        <AiSnippet Language="razor" LineNumbers="true" Class="my-4" Code="@PlanPartSnippet" />
+
+        <h2 class="docs-h2" id="api-reference">API Reference</h2>
+        <p class="docs-section-text">
+            See <a href="/docs/components/trace#api-reference">Trace</a>.
+        </p>
+    </Sections>
 </AiElementPage>
 
 @code {
-    private const string Code = "";
+    // LucideIcons in the demo does not carry these glyphs yet; the docs snippets keep the lucide names.
+    private RenderFragment CircleCheckGlyph => @<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+        focusable="false"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></svg>;
+
+    private RenderFragment RouteGlyph => @<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+        focusable="false"><circle cx="6" cy="19" r="3" /><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" /><circle cx="18" cy="5" r="3" /></svg>;
+
+    private const string Usage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <Trace>
+            <TraceCollapsible DefaultOpen="true">
+                <TraceCollapsibleTrigger>
+                    <TraceLine Status="TraceStatus.Running">
+                        <TraceIcon>
+                            <LucideIcon Name="Route" />
+                        </TraceIcon>
+                        <TraceTitle>Plan: migrate to Base UI</TraceTitle>
+                        <TraceDescription>2 of 5 done</TraceDescription>
+                    </TraceLine>
+                </TraceCollapsibleTrigger>
+                <TraceCollapsibleContent>
+                    <Trace>
+                        <TraceLine>
+                            <TraceIcon>
+                                <LucideIcon Name="CircleCheck" />
+                            </TraceIcon>
+                            <TraceTitle>Replace the Radix imports</TraceTitle>
+                        </TraceLine>
+                        <TraceLine Status="TraceStatus.Running">
+                            <TraceIcon>
+                                <LucideIcon Name="CircleDot" />
+                            </TraceIcon>
+                            <TraceTitle>Rename asChild to render</TraceTitle>
+                        </TraceLine>
+                        <TraceLine Status="TraceStatus.Pending">
+                            <TraceIcon>
+                                <LucideIcon Name="Circle" />
+                            </TraceIcon>
+                            <TraceTitle>Run the type checker</TraceTitle>
+                        </TraceLine>
+                    </Trace>
+                </TraceCollapsibleContent>
+            </TraceCollapsible>
+        </Trace>
+        """;
+
+    private const string Code =
+        """
+        <div class="flex min-h-72 w-full max-w-sm flex-col gap-4 py-6 text-sm">
+            <Message Align="MessageAlign.End">
+                <MessageContent>
+                    <Bubble Align="BubbleAlign.End" Variant="BubbleVariant.Muted">
+                        <BubbleContent>Migrate the dialog components to Base UI.</BubbleContent>
+                    </Bubble>
+                </MessageContent>
+            </Message>
+            <Message>
+                <MessageContent Class="gap-4">
+                    <Trace>
+                        <TraceCollapsible DefaultOpen="true">
+                            <TraceCollapsibleTrigger>
+                                <TraceLine>
+                                    <TraceIcon><LucideIcon Name="Route" /></TraceIcon>
+                                    <TraceTitle>Plan: migrate to Base UI</TraceTitle>
+                                    <TraceDescription>4 of 4 done</TraceDescription>
+                                </TraceLine>
+                            </TraceCollapsibleTrigger>
+                            <TraceCollapsibleContent>
+                                <Trace>
+                                    <TraceLine>
+                                        <TraceIcon><LucideIcon Name="CircleCheck" /></TraceIcon>
+                                        <TraceTitle>Install @@base-ui/react</TraceTitle>
+                                    </TraceLine>
+                                    <TraceLine>
+                                        <TraceIcon><LucideIcon Name="CircleCheck" /></TraceIcon>
+                                        <TraceTitle>Replace the Radix imports</TraceTitle>
+                                    </TraceLine>
+                                    <TraceLine>
+                                        <TraceIcon><LucideIcon Name="CircleCheck" /></TraceIcon>
+                                        <TraceTitle>Rename asChild to render</TraceTitle>
+                                    </TraceLine>
+                                    <TraceLine>
+                                        <TraceIcon><LucideIcon Name="CircleCheck" /></TraceIcon>
+                                        <TraceTitle>Run the type checker</TraceTitle>
+                                    </TraceLine>
+                                </Trace>
+                            </TraceCollapsibleContent>
+                        </TraceCollapsible>
+                    </Trace>
+                    <p>Migrated Dialog and AlertDialog. The type checker passes.</p>
+                </MessageContent>
+            </Message>
+            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="mt-auto self-start">Replay</Button>
+        </div>
+        """;
+
+    private const string StreamSnippet =
+        """
+        var stream = CreateUIMessageStream(async writer =>
+        {
+            writer.Write(new { Type = "data-plan", Id = "plan", Data = new { Title, Steps } });
+        });
+        """;
+
+    private const string PlanPartSnippet =
+        """
+        @code {
+            private PlanPart? plan = message.Parts.FirstOrDefault(part => part.Type == "data-plan");
+        }
+        """;
 }

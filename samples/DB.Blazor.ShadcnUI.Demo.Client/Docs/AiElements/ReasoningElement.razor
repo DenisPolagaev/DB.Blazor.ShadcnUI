@@ -1,13 +1,226 @@
 ﻿@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
 
-<AiElementPage Title="Reasoning" Description="Displays the agent''s thinking as it streams." Code="@Code">
+@* Port of content/docs/ai-elements/radix/reasoning.mdx and examples/radix/reasoning-demo.tsx plus
+   reasoning-duration.tsx. The upstream transcript streams; the preview renders its completed state
+   with the thinking line open, as the demo leaves it when the reply is done. *@
+
+<AiElementPage Title="Reasoning" Description="Displays the agent's thinking as it streams."
+               Code="@Code" Usage="@Usage">
     <Preview>
         <div class="docs-preview-block">
-            <p class="docs-section-text">Porting in progress.</p>
+            <div class="flex min-h-72 w-full max-w-sm flex-col gap-4 py-6 text-sm">
+                <Message Align="MessageAlign.End">
+                    <MessageContent>
+                        <Bubble Align="BubbleAlign.End" Variant="BubbleVariant.Muted">
+                            <BubbleContent>Why is the checkout deploy so slow?</BubbleContent>
+                        </Bubble>
+                    </MessageContent>
+                </Message>
+                <Message>
+                    <MessageContent Class="gap-4">
+                        <Trace>
+                            <TraceCollapsible DefaultOpen="true">
+                                <TraceCollapsibleTrigger>
+                                    <TraceLine>
+                                        <TraceTitle>Thought for 5s</TraceTitle>
+                                    </TraceLine>
+                                </TraceCollapsibleTrigger>
+                                <TraceCollapsibleContent Class="whitespace-pre-wrap">
+                                    @ReasoningText
+                                </TraceCollapsibleContent>
+                            </TraceCollapsible>
+                        </Trace>
+                        <p>
+                            Image optimization is the bottleneck. Key its cache on the lockfile and the image directory
+                            instead of the commit hash, and the deploy should take under two minutes.
+                        </p>
+                    </MessageContent>
+                </Message>
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="mt-auto self-start">Replay</Button>
+            </div>
         </div>
     </Preview>
+    <Lead>
+        <p>
+            Reasoning is a line for the agent's thinking. It reads "Thinking" and opens while the model thinks, then reads
+            "Thought" and closes when it is done. The thinking itself sits inside, and the line can show how long it took.
+        </p>
+        <p>
+            Reasoning is built with <code>Trace</code> with a <code>TraceCollapsible</code> for the thinking.
+        </p>
+    </Lead>
+    <Sections>
+        <h2 class="docs-h2" id="duration">Duration</h2>
+        <p class="docs-section-text">
+            The AI SDK does not time reasoning. Measure it on the server, send it as message metadata, and show it in a
+            <code>TraceDescription</code> after the title.
+        </p>
+        <div class="docs-preview"><div class="docs-preview-body docs-preview-block">
+            <Trace Class="max-w-sm">
+                <TraceCollapsible>
+                    <TraceCollapsibleTrigger>
+                        <TraceLine>
+                            <TraceIcon>@CircleCheckGlyph</TraceIcon>
+                            <TraceTitle>Thought</TraceTitle>
+                            <TraceDescription>12s</TraceDescription>
+                        </TraceLine>
+                    </TraceCollapsibleTrigger>
+                    <TraceCollapsibleContent Class="whitespace-pre-wrap">
+                        The build log shows install and compile finish in under a minute. Image optimization takes
+                        almost four, and it reruns on every deploy because the cache key includes the commit hash.
+                    </TraceCollapsibleContent>
+                </TraceCollapsible>
+            </Trace>
+        </div></div>
+        <AiSnippet Language="razor" LineNumbers="true" Class="my-4" Code="@DurationSnippet" />
+
+        <h2 class="docs-h2" id="ai-sdk">AI SDK</h2>
+        <p class="docs-section-text">
+            Render each <code>reasoning</code> part as a line. It starts as a plain <code>TraceLine</code> and becomes a
+            <code>TraceCollapsible</code> once text arrives, so there is nothing to open before the model has written
+            anything. It opens while the model thinks and closes when it finishes. If the person opens or closes it, their
+            choice wins: keep it in a <code>bool?</code> field, so <code>open ?? running</code> follows the stream until the
+            reader touches it. See <a href="/docs/components/trace#open-state">Open State</a>.
+        </p>
+        <AiSnippet Language="razor" LineNumbers="true" Class="my-4" Code="@ReasoningLineSnippet" />
+        <AiSnippet Language="razor" LineNumbers="true" Class="my-4" Code="@ReasoningUsageSnippet" />
+        <p class="docs-section-text">
+            Some models send several reasoning parts in one message. Each one is a line in the same <code>Trace</code>.
+        </p>
+
+        <h2 class="docs-h2" id="api-reference">API Reference</h2>
+        <p class="docs-section-text">
+            See <a href="/docs/components/trace#api-reference">Trace</a>.
+        </p>
+    </Sections>
 </AiElementPage>
 
 @code {
-    private const string Code = "";
+    private const string ReasoningText =
+        """
+        The deploy log has three phases. Install takes 38s and next build takes 52s, both normal for this repo.
+
+        Image optimization takes 3m 50s. It reruns on every deploy because its cache key includes the commit hash, so the cache never hits.
+        """;
+
+    // LucideIcons in the demo does not carry this glyph yet; the docs snippets keep the lucide name.
+    private RenderFragment CircleCheckGlyph => @<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+        focusable="false"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></svg>;
+
+    private const string Usage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <Trace>
+            <TraceCollapsible>
+                <TraceCollapsibleTrigger>
+                    <TraceLine>
+                        <TraceIcon>
+                            <LucideIcon Name="CircleCheck" />
+                        </TraceIcon>
+                        <TraceTitle>Thought</TraceTitle>
+                    </TraceLine>
+                </TraceCollapsibleTrigger>
+                <TraceCollapsibleContent Class="whitespace-pre-wrap">
+                    @text
+                </TraceCollapsibleContent>
+            </TraceCollapsible>
+        </Trace>
+        """;
+
+    private const string Code =
+        """
+        <div class="flex min-h-72 w-full max-w-sm flex-col gap-4 py-6 text-sm">
+            <Message Align="MessageAlign.End">
+                <MessageContent>
+                    <Bubble Align="BubbleAlign.End" Variant="BubbleVariant.Muted">
+                        <BubbleContent>Why is the checkout deploy so slow?</BubbleContent>
+                    </Bubble>
+                </MessageContent>
+            </Message>
+            <Message>
+                <MessageContent Class="gap-4">
+                    <Trace>
+                        <TraceCollapsible DefaultOpen="true">
+                            <TraceCollapsibleTrigger>
+                                <TraceLine>
+                                    <TraceTitle>Thought for 5s</TraceTitle>
+                                </TraceLine>
+                            </TraceCollapsibleTrigger>
+                            <TraceCollapsibleContent Class="whitespace-pre-wrap">
+                                @ReasoningText
+                            </TraceCollapsibleContent>
+                        </TraceCollapsible>
+                    </Trace>
+                    <p>
+                        Image optimization is the bottleneck. Key its cache on the lockfile and the image directory
+                        instead of the commit hash, and the deploy should take under two minutes.
+                    </p>
+                </MessageContent>
+            </Message>
+            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="mt-auto self-start">Replay</Button>
+        </div>
+        """;
+
+    private const string DurationSnippet =
+        """
+        <TraceLine>
+            <TraceIcon>
+                <LucideIcon Name="CircleCheck" />
+            </TraceIcon>
+            <TraceTitle>Thought</TraceTitle>
+            <TraceDescription>@(seconds)s</TraceDescription>
+        </TraceLine>
+        """;
+
+    private const string ReasoningLineSnippet =
+        """
+        @* ReasoningLine.razor *@
+        @if (Text.Length == 0)
+        {
+            @Line
+        }
+        else
+        {
+            <TraceCollapsible Open="@(open ?? Running)" OpenChanged="value => open = value">
+                <TraceCollapsibleTrigger>@Line</TraceCollapsibleTrigger>
+                <TraceCollapsibleContent Class="whitespace-pre-wrap">@Text</TraceCollapsibleContent>
+            </TraceCollapsible>
+        }
+
+        @code {
+            private bool? open;
+
+            [Parameter, EditorRequired] public string Text { get; set; } = string.Empty;
+
+            [Parameter] public bool Running { get; set; }
+
+            private RenderFragment Line => @<TraceLine Status="@(Running ? TraceStatus.Running : null)">
+                <TraceIcon>
+                    @if (Running)
+                    {
+                        <LucideIcon Name="LoaderCircle" Class="animate-spin" />
+                    }
+                    else
+                    {
+                        <LucideIcon Name="CircleCheck" />
+                    }
+                </TraceIcon>
+                <TraceTitle>@(Running ? "Thinking" : "Thought")</TraceTitle>
+            </TraceLine>;
+        }
+        """;
+
+    private const string ReasoningUsageSnippet =
+        """
+        <Trace>
+            @foreach (var (part, index) in message.Parts
+                .Where(part => part.Type == "reasoning")
+                .Select((part, index) => (part, index)))
+            {
+                <ReasoningLine @key="index" Text="part.Text" Running="IsStreaming(part)" />
+            }
+        </Trace>
+        """;
 }
