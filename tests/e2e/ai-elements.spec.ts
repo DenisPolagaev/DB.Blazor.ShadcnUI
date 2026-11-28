@@ -84,17 +84,16 @@ test.describe("AI Elements docs section", () => {
       await openAiElement(page, slug);
       const article = page.locator(".docs-article");
       await expect(article.locator("h1"), slug).not.toHaveText("Not found");
-      await expect(article.locator("[data-slot='code-block']").first(), slug).toBeVisible();
+
+      const usage = article.locator("[data-slot='code-block'].docs-code-usage").first();
+      await expect(usage, slug).toBeVisible();
       await expect
         .poll(
-          () =>
-            article
-              .locator("[data-slot='code-block'] pre[data-slot='code-block-content']")
-              .first()
-              .getAttribute("data-highlighted"),
+          () => usage.locator("pre[data-slot='code-block-content']").getAttribute("data-highlighted"),
           { timeout: 20_000, message: `${slug} usage code should be highlighted` },
         )
         .toBe("true");
+      await expect(usage.locator(".cn-code-block-token"), slug).not.toHaveCount(0);
     }
 
     expect(errors).toEqual([]);

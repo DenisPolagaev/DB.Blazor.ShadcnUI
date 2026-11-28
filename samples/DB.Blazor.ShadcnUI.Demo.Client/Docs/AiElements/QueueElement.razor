@@ -22,26 +22,26 @@
                             <TraceCollapsible DefaultOpen="true">
                                 <TraceCollapsibleTrigger>
                                     <TraceLine>
-                                        <TraceIcon>@ListChecksGlyph</TraceIcon>
+                                        <TraceIcon><LucideIcon Name="ListChecks" /></TraceIcon>
                                         <TraceTitle>4 completed</TraceTitle>
                                     </TraceLine>
                                 </TraceCollapsibleTrigger>
                                 <TraceCollapsibleContent>
                                     <Trace>
                                         <TraceLine>
-                                            <TraceIcon>@CircleCheckGlyph</TraceIcon>
+                                            <TraceIcon><LucideIcon Name="CircleCheck" /></TraceIcon>
                                             <TraceTitle>Add a dark variant to the theme tokens</TraceTitle>
                                         </TraceLine>
                                         <TraceLine>
-                                            <TraceIcon>@CircleCheckGlyph</TraceIcon>
+                                            <TraceIcon><LucideIcon Name="CircleCheck" /></TraceIcon>
                                             <TraceTitle>Read the theme from a cookie</TraceTitle>
                                         </TraceLine>
                                         <TraceLine>
-                                            <TraceIcon>@CircleCheckGlyph</TraceIcon>
+                                            <TraceIcon><LucideIcon Name="CircleCheck" /></TraceIcon>
                                             <TraceTitle>Add a toggle to the settings page</TraceTitle>
                                         </TraceLine>
                                         <TraceLine>
-                                            <TraceIcon>@CircleCheckGlyph</TraceIcon>
+                                            <TraceIcon><LucideIcon Name="CircleCheck" /></TraceIcon>
                                             <TraceTitle>Check contrast on the charts</TraceTitle>
                                         </TraceLine>
                                     </Trace>
@@ -76,7 +76,7 @@
                 <TraceCollapsible DefaultOpen="true">
                     <TraceCollapsibleTrigger>
                         <TraceLine>
-                            <TraceIcon>@ListTodoGlyph</TraceIcon>
+                            <TraceIcon><LucideIcon Name="ListTodo" /></TraceIcon>
                             <TraceTitle>3 to do</TraceTitle>
                         </TraceLine>
                     </TraceCollapsibleTrigger>
@@ -92,7 +92,7 @@
                 <TraceCollapsible>
                     <TraceCollapsibleTrigger>
                         <TraceLine>
-                            <TraceIcon>@ListChecksGlyph</TraceIcon>
+                            <TraceIcon><LucideIcon Name="ListChecks" /></TraceIcon>
                             <TraceTitle>2 completed</TraceTitle>
                         </TraceLine>
                     </TraceCollapsibleTrigger>
@@ -164,26 +164,13 @@
 
     private static IEnumerable<Todo> CompletedTodos => Todos.Where(todo => todo.Done);
 
-    // LucideIcons in the demo does not carry these glyphs yet; the docs snippets keep the lucide names.
-    private RenderFragment CircleCheckGlyph => @<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
-        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
-        focusable="false"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></svg>;
-
-    private RenderFragment ListTodoGlyph => @<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
-        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
-        focusable="false"><rect x="3" y="5" width="6" height="6" rx="1" /><path d="m3 17 2 2 4-4" /><path d="M13 6h8" /><path d="M13 12h8" /><path d="M13 18h8" /></svg>;
-
-    private RenderFragment ListChecksGlyph => @<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
-        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
-        focusable="false"><path d="m3 17 2 2 4-4" /><path d="m3 7 2 2 4-4" /><path d="M13 6h8" /><path d="M13 12h8" /><path d="M13 18h8" /></svg>;
-
     private RenderFragment TodoRow(Todo todo)
     {
         RenderFragment line = @<TraceLine>
             <TraceIcon>
                 @if (todo.Done)
                 {
-                    @CircleCheckGlyph
+                    <LucideIcon Name="CircleCheck" />
                 }
                 else
                 {

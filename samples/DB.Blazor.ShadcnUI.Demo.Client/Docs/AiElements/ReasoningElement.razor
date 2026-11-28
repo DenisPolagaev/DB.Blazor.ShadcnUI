@@ -60,7 +60,7 @@
                 <TraceCollapsible>
                     <TraceCollapsibleTrigger>
                         <TraceLine>
-                            <TraceIcon>@CircleCheckGlyph</TraceIcon>
+                            <TraceIcon><LucideIcon Name="CircleCheck" /></TraceIcon>
                             <TraceTitle>Thought</TraceTitle>
                             <TraceDescription>12s</TraceDescription>
                         </TraceLine>
@@ -102,11 +102,6 @@
 
         Image optimization takes 3m 50s. It reruns on every deploy because its cache key includes the commit hash, so the cache never hits.
         """;
-
-    // LucideIcons in the demo does not carry this glyph yet; the docs snippets keep the lucide name.
-    private RenderFragment CircleCheckGlyph => @<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
-        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
-        focusable="false"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></svg>;
 
     private const string Usage =
         """
