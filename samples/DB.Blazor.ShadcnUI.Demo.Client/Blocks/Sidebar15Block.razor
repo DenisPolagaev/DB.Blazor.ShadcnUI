@@ -1,5 +1,27 @@
 @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
 
-<div class="flex min-h-96 w-full items-center justify-center p-6 text-sm text-muted-foreground">
-    Porting in progress: sidebar-15
-</div>
+@* registry/bases/radix/blocks/sidebar-15: a left and right sidebar. *@
+
+<SidebarProvider>
+    <Block15SidebarLeft />
+    <SidebarInset>
+        <header class="sticky top-0 flex h-14 shrink-0 items-center gap-2 bg-background">
+            <div class="flex flex-1 items-center gap-2 px-3">
+                <SidebarTrigger />
+                <Separator Orientation="ShadcnOrientation.Vertical" Class="mr-2 data-vertical:h-4 data-vertical:self-auto" />
+                <Breadcrumb>
+                    <BreadcrumbList>
+                        <BreadcrumbItem>
+                            <BreadcrumbPage Class="line-clamp-1">Project Management &amp; Task Tracking</BreadcrumbPage>
+                        </BreadcrumbItem>
+                    </BreadcrumbList>
+                </Breadcrumb>
+            </div>
+        </header>
+        <div class="flex flex-1 flex-col gap-4 p-4">
+            <div class="mx-auto h-24 w-full max-w-3xl rounded-xl bg-muted/50"></div>
+            <div class="mx-auto h-screen w-full max-w-3xl rounded-xl bg-muted/50"></div>
+        </div>
+    </SidebarInset>
+    <Block15SidebarRight />
+</SidebarProvider>

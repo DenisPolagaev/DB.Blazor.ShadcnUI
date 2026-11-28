@@ -1,5 +1,112 @@
 @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
 
-<div class="flex min-h-96 w-full items-center justify-center p-6 text-sm text-muted-foreground">
-    Porting in progress: sidebar-14
-</div>
+@* registry/bases/radix/blocks/sidebar-14: a sidebar on the right. *@
+
+<SidebarProvider>
+    <SidebarInset>
+        <header class="flex h-16 shrink-0 items-center gap-2 border-b px-4">
+            <Breadcrumb>
+                <BreadcrumbList>
+                    <BreadcrumbItem Class="hidden md:block">
+                        <BreadcrumbLink Href="#">Build Your Application</BreadcrumbLink>
+                    </BreadcrumbItem>
+                    <BreadcrumbSeparator Class="hidden md:block" />
+                    <BreadcrumbItem>
+                        <BreadcrumbPage>Data Fetching</BreadcrumbPage>
+                    </BreadcrumbItem>
+                </BreadcrumbList>
+            </Breadcrumb>
+            <SidebarTrigger Class="-mr-1 ml-auto rotate-180" />
+        </header>
+        <div class="flex flex-1 flex-col gap-4 p-4">
+            <div class="grid auto-rows-min gap-4 md:grid-cols-3">
+                <div class="aspect-video rounded-xl bg-muted/50"></div>
+                <div class="aspect-video rounded-xl bg-muted/50"></div>
+                <div class="aspect-video rounded-xl bg-muted/50"></div>
+            </div>
+            <div class="min-h-screen flex-1 rounded-xl bg-muted/50 md:min-h-min"></div>
+        </div>
+    </SidebarInset>
+    <Sidebar Side="SidebarSide.Right">
+        <SidebarContent>
+            <SidebarGroup>
+                <SidebarGroupLabel>Table of Contents</SidebarGroupLabel>
+                <SidebarGroupContent>
+                    <SidebarMenu>
+                        @foreach (var item in NavMain)
+                        {
+                            <SidebarMenuItem>
+                                <SidebarMenuButton Href="@item.Url" Class="font-medium">@item.Title</SidebarMenuButton>
+                                @if (item.Items.Length > 0)
+                                {
+                                    <SidebarMenuSub>
+                                        @foreach (var subItem in item.Items)
+                                        {
+                                            <SidebarMenuSubItem>
+                                                <SidebarMenuSubButton Href="@subItem.Url" IsActive="@subItem.IsActive">
+                                                    @subItem.Title
+                                                </SidebarMenuSubButton>
+                                            </SidebarMenuSubItem>
+                                        }
+                                    </SidebarMenuSub>
+                                }
+                            </SidebarMenuItem>
+                        }
+                    </SidebarMenu>
+                </SidebarGroupContent>
+            </SidebarGroup>
+        </SidebarContent>
+        <SidebarRail />
+    </Sidebar>
+</SidebarProvider>
+
+@code {
+    private sealed record SubItem(string Title, string Url, bool IsActive = false);
+
+    private sealed record NavItem(string Title, string Url, SubItem[] Items);
+
+    private static readonly NavItem[] NavMain =
+    [
+        new("Getting Started", "#",
+        [
+            new("Installation", "#"),
+            new("Project Structure", "#"),
+        ]),
+        new("Build Your Application", "#",
+        [
+            new("Routing", "#"),
+            new("Data Fetching", "#", true),
+            new("Rendering", "#"),
+            new("Caching", "#"),
+            new("Styling", "#"),
+            new("Optimizing", "#"),
+            new("Configuring", "#"),
+            new("Testing", "#"),
+            new("Authentication", "#"),
+            new("Deploying", "#"),
+            new("Upgrading", "#"),
+            new("Examples", "#"),
+        ]),
+        new("API Reference", "#",
+        [
+            new("Components", "#"),
+            new("File Conventions", "#"),
+            new("Functions", "#"),
+            new("next.config.js Options", "#"),
+            new("CLI", "#"),
+            new("Edge Runtime", "#"),
+        ]),
+        new("Architecture", "#",
+        [
+            new("Accessibility", "#"),
+            new("Fast Refresh", "#"),
+            new("Next.js Compiler", "#"),
+            new("Supported Browsers", "#"),
+            new("Turbopack", "#"),
+        ]),
+        new("Community", "#",
+        [
+            new("Contribution Guide", "#"),
+        ]),
+    ];
+}

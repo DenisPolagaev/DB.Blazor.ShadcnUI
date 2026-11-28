@@ -1,0 +1,74 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+
+@* registry/bases/radix/blocks/sidebar-15/components/nav-favorites.tsx *@
+
+<SidebarGroup Class="group-data-[collapsible=icon]:hidden">
+    <SidebarGroupLabel>Favorites</SidebarGroupLabel>
+    <SidebarMenu>
+        @foreach (var item in Favorites)
+        {
+            <SidebarMenuItem>
+                <SidebarMenuButton Href="@item.Url" title="@item.Name">
+                    <span>@item.Emoji</span>
+                    <span>@item.Name</span>
+                </SidebarMenuButton>
+                <DropdownMenu>
+                    <DropdownMenuTrigger>
+                        <SidebarMenuAction ShowOnHover="true" Class="aria-expanded:bg-muted">
+                            <LucideIcon Name="MoreHorizontal" />
+                            <span class="sr-only">More</span>
+                        </SidebarMenuAction>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent Class="w-56 rounded-lg"
+                                        Side="@(_root?.IsMobile == true ? "bottom" : "right")"
+                                        Align="@(_root?.IsMobile == true ? "end" : "start")">
+                        <DropdownMenuItem>
+                            <LucideIcon Name="Star" Class="text-muted-foreground" />
+                            <span>Remove from Favorites</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem>
+                            <LucideIcon Name="Link" Class="text-muted-foreground" />
+                            <span>Copy Link</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem>
+                            <LucideIcon Name="ArrowUpRight" Class="text-muted-foreground" />
+                            <span>Open in New Tab</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem>
+                            <LucideIcon Name="Trash2" Class="text-muted-foreground" />
+                            <span>Delete</span>
+                        </DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            </SidebarMenuItem>
+        }
+        <SidebarMenuItem>
+            <SidebarMenuButton Class="text-sidebar-foreground/70">
+                <LucideIcon Name="MoreHorizontal" />
+                <span>More</span>
+            </SidebarMenuButton>
+        </SidebarMenuItem>
+    </SidebarMenu>
+</SidebarGroup>
+
+@code {
+    [CascadingParameter] private SidebarProvider? _root { get; set; }
+
+    private sealed record Favorite(string Name, string Url, string Emoji);
+
+    private static readonly Favorite[] Favorites =
+    [
+        new("Project Management & Task Tracking", "#", "📊"),
+        new("Family Recipe Collection & Meal Planning", "#", "🍳"),
+        new("Fitness Tracker & Workout Routines", "#", "💪"),
+        new("Book Notes & Reading List", "#", "📚"),
+        new("Sustainable Gardening Tips & Plant Care", "#", "🌱"),
+        new("Language Learning Progress & Resources", "#", "🗣️"),
+        new("Home Renovation Ideas & Budget Tracker", "#", "🏠"),
+        new("Personal Finance & Investment Portfolio", "#", "💰"),
+        new("Movie & TV Show Watchlist with Reviews", "#", "🎬"),
+        new("Daily Habit Tracker & Goal Setting", "#", "✅"),
+    ];
+}
