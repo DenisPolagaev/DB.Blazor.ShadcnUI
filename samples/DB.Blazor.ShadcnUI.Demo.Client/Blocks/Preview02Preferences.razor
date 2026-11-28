@@ -1,0 +1,82 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+
+@* Port of `blocks/preview-02/cards/preferences.tsx`. *@
+
+<Card>
+    <CardHeader>
+        <CardTitle>Preferences</CardTitle>
+        <CardDescription>
+            Manage your account settings and notifications.
+        </CardDescription>
+        <CardAction>
+            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" Class="bg-muted">
+                <LucideIcon Name="X" />
+            </Button>
+        </CardAction>
+    </CardHeader>
+    <CardContent>
+        <FieldGroup>
+            <Field>
+                <FieldLabel For="@_currency?.TriggerId">Default Currency</FieldLabel>
+                <Select @ref="_currency" DefaultValue="usd">
+                    <SelectTrigger Class="w-full">
+                        <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectGroup>
+                            <SelectItem Value="usd">USD — United States Dollar</SelectItem>
+                            <SelectItem Value="eur">EUR — Euro</SelectItem>
+                            <SelectItem Value="gbp">GBP — British Pound</SelectItem>
+                            <SelectItem Value="jpy">JPY — Japanese Yen</SelectItem>
+                        </SelectGroup>
+                    </SelectContent>
+                </Select>
+            </Field>
+            <FieldSeparator Class="-my-4 style-sera:hidden" />
+            <Field Orientation="FieldOrientation.Horizontal">
+                <FieldContent>
+                    <FieldLabel For="public-statistics">Public Statistics</FieldLabel>
+                    <FieldDescription>
+                        Allow others to see your total stream count and listening
+                        activity
+                    </FieldDescription>
+                </FieldContent>
+                <Switch id="public-statistics" Checked="_publicStatistics"
+                        CheckedChanged="OnPublicStatisticsChanged" />
+            </Field>
+            <FieldSeparator Class="-my-4 style-sera:hidden" />
+            <Field Orientation="FieldOrientation.Horizontal">
+                <FieldContent>
+                    <FieldLabel For="email-notifications">Email Notifications</FieldLabel>
+                    <FieldDescription>
+                        Monthly royalty reports and distribution updates
+                    </FieldDescription>
+                </FieldContent>
+                <Switch id="email-notifications" Checked="_emailNotifications"
+                        CheckedChanged="OnEmailNotificationsChanged" />
+            </Field>
+        </FieldGroup>
+    </CardContent>
+    <CardFooter>
+        <Button Variant="ButtonVariant.Outline">Reset</Button>
+        <Button Class="ml-auto">Save Preferences</Button>
+    </CardFooter>
+</Card>
+
+@code {
+    private bool _publicStatistics = true;
+    private bool _emailNotifications = true;
+    private Select? _currency;
+
+    private void OnPublicStatisticsChanged(bool value) => _publicStatistics = value;
+
+    private void OnEmailNotificationsChanged(bool value) => _emailNotifications = value;
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            StateHasChanged();
+        }
+    }
+}

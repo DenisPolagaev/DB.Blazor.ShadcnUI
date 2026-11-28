@@ -1,0 +1,83 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+
+@* Port of `blocks/preview-02/cards/dividend-income.tsx`. *@
+
+<Card>
+    <CardHeader>
+        <CardTitle>Q2 Dividend Income</CardTitle>
+        <CardDescription>
+            Quarterly dividend payouts across your portfolio holdings.
+        </CardDescription>
+        <CardAction>
+            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" Class="bg-muted">
+                <LucideIcon Name="X" />
+            </Button>
+        </CardAction>
+    </CardHeader>
+    <CardContent>
+        <ItemGroup>
+            @foreach (var holding in Holdings)
+            {
+                <Item Variant="ItemVariant.Muted">
+                    <ItemContent>
+                        <ItemTitle>@holding.Name</ItemTitle>
+                        <ItemDescription>@holding.Shares</ItemDescription>
+                    </ItemContent>
+                    <ChartContainer Config="_miniConfig" Class="hidden h-12 w-24 md:block">
+                        <Chart Data="holding.Data" Series="_miniSeries"
+                               ShowXAxis="false" ShowYAxis="false" ShowGrid="false">
+                            <ChartTooltip HideLabel="true" Cursor="false" />
+                        </Chart>
+                    </ChartContainer>
+                    <span class="hidden text-sm font-semibold tabular-nums md:block">@holding.Amount</span>
+                </Item>
+            }
+        </ItemGroup>
+    </CardContent>
+</Card>
+
+@code {
+    private static readonly ChartConfig _miniConfig = new()
+    {
+        ["value"] = new ChartConfigItem { Label = "Dividend", Color = "var(--chart-2)" },
+    };
+
+    private static readonly IReadOnlyList<ChartSeries> _miniSeries =
+    [
+        new() { DataKey = "value", Radius = 3 },
+    ];
+
+    private static readonly IReadOnlyList<Holding> Holdings =
+    [
+        new("Vanguard VIG", "450 Shares", "$1,842.10",
+        [
+            new("Q1", ("value", 380)),
+            new("Q2", ("value", 420)),
+            new("Q3", ("value", 390)),
+            new("Q4", ("value", 652)),
+        ]),
+        new("S&P 500 VOO", "112 Shares", "$928.40",
+        [
+            new("Q1", ("value", 180)),
+            new("Q2", ("value", 210)),
+            new("Q3", ("value", 320)),
+            new("Q4", ("value", 218)),
+        ]),
+        new("Apple AAPL", "85 Shares", "$340.00",
+        [
+            new("Q1", ("value", 60)),
+            new("Q2", ("value", 70)),
+            new("Q3", ("value", 120)),
+            new("Q4", ("value", 90)),
+        ]),
+        new("Realty Income", "320 Shares", "$1,139.50",
+        [
+            new("Q1", ("value", 240)),
+            new("Q2", ("value", 260)),
+            new("Q3", ("value", 280)),
+            new("Q4", ("value", 360)),
+        ]),
+    ];
+
+    private sealed record Holding(string Name, string Shares, string Amount, IReadOnlyList<ChartDatum> Data);
+}
