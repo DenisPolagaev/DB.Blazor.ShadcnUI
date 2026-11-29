@@ -267,11 +267,12 @@ What remains is a deliberate scope boundary rather than a missing behaviour:
   approval, hover cards). The React-only "Installation" (`npx shadcn add`) and "Migrating from AI SDK
   Elements" sections are omitted, like the component pages.
 * The Blocks section ports the 27 catalogued blocks (`registry/bases/radix/blocks`): the 16 sidebars,
-  5 logins, 5 signups and `dashboard-01`, each as a full-page composition at `/blocks/{slug}` with a
-  scaled live preview on `/blocks` and the category pages. The three internal theme-gallery previews
-  (`preview`, `preview-02`, `preview-03`) are ported too and render at `/blocks/{slug}` (they are not
-  listed in the browse categories, matching their hidden upstream metadata). `preview-02` uses an
-  inline SVG QR code (no `react-qr-code`), and its six columns drop upstream's
+  5 logins, 5 signups and `dashboard-01`, plus the three internal theme-gallery previews
+  (`preview`, `preview-02`, `preview-03`). Each block is a full-page composition at
+  `/blocks/{slug}`; the gallery uses the upstream BlockViewer: a live, interactive iframe of the
+  block page, Preview/Code tabs over a file list with the ported Razor source, the
+  100 %/60 %/30 % device widths, open-in-new-tab, refresh and the copy-command action.
+  `preview-02` uses an inline SVG QR code (no `react-qr-code`), and its six columns drop upstream's
   `content-visibility`/`contain-intrinsic-size` perf hints because Blazor has no portal and those
   hints made the fixed Select panels stack under later columns.
 * The docs guides port Introduction (`/docs`), Getting Started (`/docs/installation`), Theming,

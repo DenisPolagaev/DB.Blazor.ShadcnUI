@@ -1,0 +1,149 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+@using DB.Blazor.ShadcnUI.Demo.Client.Docs
+@inject IJSRuntime Js
+
+@* The upstream BlockViewer: Preview/Code tabs, device widths, open in a new tab, refresh and the
+   copy-command action over a live iframe of the block page. *@
+
+<section id="@Entry.Slug" class="block-viewer" data-view="@(_view == BlockView.Preview ? "preview" : "code")">
+    <div class="block-viewer-toolbar">
+        <div class="docs-tabs" role="tablist">
+            <button type="button" role="tab" aria-selected="@((_view == BlockView.Preview) ? "true" : "false")"
+                    class="@TabClass(_view == BlockView.Preview)" @onclick="() => _view = BlockView.Preview">Preview</button>
+            <button type="button" role="tab" aria-selected="@((_view == BlockView.Code) ? "true" : "false")"
+                    class="@TabClass(_view == BlockView.Code)" @onclick="() => _view = BlockView.Code">Code</button>
+        </div>
+
+        <a class="block-viewer-description" href="@($"#{Entry.Slug}")">
+            @Entry.Description.TrimEnd('.')
+        </a>
+
+        <div class="block-viewer-actions">
+            <div class="block-viewer-devices" role="group" aria-label="Preview width">
+                <button type="button" class="@DeviceClass("100")" title="Desktop"
+                        aria-label="Desktop" @onclick='() => SetWidth("100")'>
+                    <LucideIcon Name="Monitor" />
+                </button>
+                <button type="button" class="@DeviceClass("60")" title="Tablet"
+                        aria-label="Tablet" @onclick='() => SetWidth("60")'>
+                    <LucideIcon Name="Tablet" />
+                </button>
+                <button type="button" class="@DeviceClass("30")" title="Mobile"
+                        aria-label="Mobile" @onclick='() => SetWidth("30")'>
+                    <LucideIcon Name="Smartphone" />
+                </button>
+            </div>
+
+            <a class="block-viewer-icon" href="@($"/blocks/{Entry.Slug}")" target="_blank" rel="noreferrer"
+               title="Open in New Tab" aria-label="Open in New Tab">
+                <LucideIcon Name="Maximize" />
+            </a>
+            <button type="button" class="block-viewer-icon" title="Refresh Preview"
+                    aria-label="Refresh Preview" @onclick="Refresh">
+                <LucideIcon Name="RotateCw" />
+            </button>
+
+            <button type="button" class="block-viewer-command" @onclick="CopyCommandAsync">
+                <LucideIcon Name="@(_copied ? "Check" : "Terminal")" />
+                <span>npx shadcn add @Entry.Slug</span>
+            </button>
+        </div>
+    </div>
+
+    @if (_view == BlockView.Preview)
+    {
+        <div class="block-viewer-stage">
+            <div class="block-viewer-frame" style="@($"width:{_width}%;height:{FrameHeight}px")">
+                <iframe @key="_reload" src="@($"/blocks/{Entry.Slug}?reload={_reload}")"
+                        title="@($"{Entry.Name} preview")" loading="lazy"
+                        height="@FrameHeight" class="block-viewer-iframe"></iframe>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="block-viewer-code">
+            <nav class="block-viewer-files" aria-label="Block files">
+                <p class="block-viewer-files-title">Files</p>
+                @foreach (var file in Files)
+                {
+                    <button type="button" class="@FileClass(file)"
+                            @onclick="() => _activeFile = file.Name">
+                        <LucideIcon Name="File" />
+                        <span>@file.Name</span>
+                    </button>
+                }
+            </nav>
+            <div class="block-viewer-source">
+                <CodeBlock Class="docs-code-card">
+                    <CodeBlockHeader>
+                        <CodeBlockTitle>@ActiveFile?.Name</CodeBlockTitle>
+                        <CodeBlockActions>
+                            <CodeBlockCopyButton Value="@(ActiveFile?.Code ?? string.Empty)" />
+                        </CodeBlockActions>
+                    </CodeBlockHeader>
+                    <CodeBlockContent Code="@(ActiveFile?.Code ?? string.Empty)" Language="razor" />
+                </CodeBlock>
+            </div>
+        </div>
+    }
+</section>
+
+@code {
+    private enum BlockView
+    {
+        Preview,
+        Code,
+    }
+
+    [Parameter, EditorRequired] public BlockEntry Entry { get; set; } = default!;
+
+    private BlockView _view = BlockView.Preview;
+    private string _width = "100";
+    private int _reload;
+    private string? _activeFile;
+    private bool _copied;
+
+    private string FrameHeight => Entry.Slug == "dashboard-01" ? "1000" : "930";
+
+    private IReadOnlyList<BlockFile> Files => BlockCode.Get(Entry.Slug);
+
+    private BlockFile? ActiveFile =>
+        Files.FirstOrDefault(file => string.Equals(file.Name, _activeFile, StringComparison.Ordinal))
+        ?? Files.FirstOrDefault();
+
+    private void SetWidth(string width)
+    {
+        _width = width;
+        _view = BlockView.Preview;
+    }
+
+    private void Refresh() => _reload++;
+
+    private async Task CopyCommandAsync()
+    {
+        try
+        {
+            await Js.InvokeVoidAsync("navigator.clipboard.writeText", $"npx shadcn add {Entry.Slug}");
+            _copied = true;
+            StateHasChanged();
+            await Task.Delay(2000);
+            _copied = false;
+            StateHasChanged();
+        }
+        catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException)
+        {
+            // Clipboard denied: the command stays selectable on screen.
+        }
+    }
+
+    private static string TabClass(bool active) => active ? "docs-tab is-active" : "docs-tab";
+
+    private string DeviceClass(string width) =>
+        string.Equals(_width, width, StringComparison.Ordinal) ? "block-viewer-device is-active" : "block-viewer-device";
+
+    private string FileClass(BlockFile file) =>
+        string.Equals(file.Name, ActiveFile?.Name, StringComparison.Ordinal)
+            ? "block-viewer-file is-active"
+            : "block-viewer-file";
+}

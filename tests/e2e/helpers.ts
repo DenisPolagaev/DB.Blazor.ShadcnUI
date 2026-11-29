@@ -56,9 +56,10 @@ export function watchErrors(page: Page): string[] {
     if (message.type() === "error") {
       const text = message.text();
       // Dev-only noise: the dotnet hot-reload sidecar is not published by `dotnet run --no-build`
-      // in every environment, and favicon/websocket failures are unrelated to the components.
+      // in every environment, favicon/websocket failures are unrelated to the components, and a
+      // lazy block iframe aborts its runtime download when the page navigates away.
       const source = message.location().url ?? "";
-      if (/hot-reload-settings\.json|favicon|WebSocket.*failed/i.test(text + source)) {
+      if (/hot-reload-settings\.json|favicon|WebSocket.*failed|Fetch API cannot load .*\.wasm/i.test(text + source)) {
         return;
       }
       errors.push(`console: ${text}`);

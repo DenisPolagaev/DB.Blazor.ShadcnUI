@@ -28,7 +28,7 @@ else if (CategoryName is not null)
 
         @foreach (var entry in CategoryEntries)
         {
-            <BlockPreview Block="@entry" />
+            <BlockViewer Entry="@entry" />
         }
     </div>
 }
@@ -49,7 +49,7 @@ else
 
         @foreach (var entry in DocCatalog.FeaturedBlocks.Select(DocCatalog.FindBlock).OfType<BlockEntry>())
         {
-            <BlockPreview Block="@entry" />
+            <BlockViewer Entry="@entry" />
         }
 
         <div class="blocks-browse">
