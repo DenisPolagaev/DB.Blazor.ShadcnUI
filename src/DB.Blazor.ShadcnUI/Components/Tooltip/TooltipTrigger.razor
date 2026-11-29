@@ -6,7 +6,7 @@
 @* Radix opens on the first pointer move over the trigger, closes on blur/click, and keeps the
    content hoverable: dp-shadcn.js owns the grace area between the trigger and the panel. *@
 <span @ref="_trigger" id="@Root?.TriggerId" data-slot="tooltip-trigger" data-state="@(Root?.IsOpen == true ? "open" : "closed")"
-      style="display: contents" @attributes="AdditionalAttributes">@ChildContent</span>
+      class="contents" @attributes="AdditionalAttributes">@ChildContent</span>
 
 @code {
     [CascadingParameter] private Tooltip? Root { get; set; }

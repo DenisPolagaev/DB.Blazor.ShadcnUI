@@ -23,6 +23,12 @@ public partial class ChartRadar : ShadcnComponent, IChartSlotOwner
     private static readonly double[] DefaultGridLevels = [0.25, 0.5, 0.75, 1];
 
     private int? _activeIndex;
+
+    private readonly IndexedHandlers _activateHandlers = new();
+    private Action<int>? _activate;
+
+    /// <summary>The hover/focus handlers of the hover circles, one cached delegate per datum.</summary>
+    private Action[] ActivateHandlers => _activateHandlers.For(Data.Count, _activate ??= Activate);
     private double _niceMax = 1;
     private ChartTooltip? _tooltipSlot;
     private ChartLegend? _legendSlot;
@@ -206,7 +212,7 @@ public partial class ChartRadar : ShadcnComponent, IChartSlotOwner
             var axis = ChartGeometry.BuildAxis(_niceMax);
             foreach (var value in axis.Ticks)
             {
-                if (!double.IsFinite(value) || value <= 0)
+                if (!double.IsFinite(value))
                 {
                     continue;
                 }

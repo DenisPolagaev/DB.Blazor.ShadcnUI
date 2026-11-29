@@ -12,6 +12,9 @@ markup and semantic `cn-*` class names are copied from the preset's Registry sou
   utilities the preset source names; sizes, colors, spacing and states live in
   `styles/style-nova.css`, scoped under `.style-nova`.
 * `styles/style-nova.css` is the complete upstream preset (all component families and the Base UI `-aria` variants included), not a trimmed slice.
+* All eight `styles/style-<preset>.css` files are **byte-identical to their upstream counterparts**.
+  They are never edited: no rule is reordered, added or removed, so the cascade (including the order
+  in which two semantic tokens on one element win) is exactly the one shadcn/ui ships.
 * The stylesheet is only active when the host marks the root element: `<html class="style-nova">`
   (the demo does this in `Components/App.razor`). Tokens are still overridable as before.
 * The same `cn-*` contract is shared by every shadcn/ui style, and **all eight presets ship**:
@@ -25,10 +28,6 @@ markup and semantic `cn-*` class names are copied from the preset's Registry sou
   render as real paragraphs (`ItemDescription`, `FieldDescription`, `DialogDescription`,
   `SheetDescription`, …). Upstream depends on Tailwind preflight for this; without it every
   description silently gained `1em` above and below and the form spacing drifted.
-* Token order matters where one component renders two tokens. `FieldLabel` renders `cn-label` plus
-  `cn-field-label`; upstream's class merge drops `leading-none` in favour of `leading-snug`, so
-  `.cn-label` is emitted before `.cn-field-label` in `styles/style-nova.css`. Source order is the
-  CSS-selector equivalent of that merge; do not move the Label block below Field.
 * The style preset is not the only stylesheet the class lists need. `shadcn/ui` also ships the
   shared `scroll-fade-*` and `shimmer-*` utilities (`packages/shadcn/src/tailwind.css`); the AI
   elements (`Attachment`, `Marker`, `Trace`, `MessageScroller`) and their `@apply` rules use them.
@@ -45,7 +44,7 @@ caret blink. `animate-spin` and `animate-pulse` come from Tailwind. There are no
 animation utilities in the port, so `duration-*`, `ease-*`, `delay-*` and the fill-mode utilities
 behave exactly as in the shadcn/ui source.
 
-Three behaviours are added on top of the preset so its animation classes actually run:
+Four runtime behaviours make the preset's animation classes run in a Blazor render pipeline:
 
 * **Two-phase closing.** A panel stays mounted with `data-state="closed"` for one animation
   window, then is removed - Radix's Presence. Without it `data-closed:animate-out` never applied:
@@ -72,12 +71,14 @@ Three behaviours are added on top of the preset so its animation classes actuall
   Base UI render every popup in a Portal, outside the app layout. The floating slots are
   `position: fixed` from the first render now, so the app never reflows and the trigger never
   moves.
-* **Menus animate.** `.cn-menu-translucent` carries `animate-none!` in the preset, which cancelled
-  the `data-open:animate-in` / `data-closed:animate-out` classes of the dropdown, context, menubar
-  and select panels. The port drops that declaration; item-aligned Select still opts out with
-  `data-[align-trigger=true]:animate-none`, exactly like Radix (no animation in aligned mode).
 
-Animated components: Accordion (height), AlertDialog, Dialog, Sheet, Drawer (overlay plus a
+`.cn-menu-translucent` carries `animate-none!` in the upstream preset, which cancels the
+`data-open:animate-in` / `data-closed:animate-out` declarations of the dropdown, context, menubar,
+combobox and select panels. The port keeps the declaration verbatim - menus behave exactly like
+the source; item-aligned Select additionally opts out with
+`data-[align-trigger=true]:animate-none`, as in Radix.
+
+Animated components (where the preset does not opt out through `animate-none!`): Accordion (height),
 slide-in/out content the vaul port has to animate itself), Popover, Tooltip, HoverCard,
 DropdownMenu, ContextMenu, Menubar (fields), Select (popper mode), CommandDialog, Sonner toasts
 (enter and exit), InputOTP caret, Spinner and Skeleton, NavigationMenu (viewport zoom + the
@@ -168,6 +169,50 @@ through `AdditionalAttributes` for a local subtree. The stylesheet keys its RTL 
 `[dir="rtl"]`, and `cn-rtl-flip` mirrors the directional glyphs (breadcrumb separator, submenu
 chevrons, pagination arrows).
 
+## Icon libraries
+
+shadcn/ui can generate components for Lucide, Tabler, Hugeicons, Phosphor and Remixicon. The port
+ships the same five sets for every glyph its components render and switches them with a provider,
+mirroring the generated `IconPlaceholder`:
+
+```razor
+<IconLibraryProvider Library="ShadcnIconLibrary.Tabler">
+    <Select>…</Select>
+</IconLibraryProvider>
+```
+
+`ShadcnGlyph` names the glyph slots; `ShadcnIconData.g.cs` holds the verbatim SVG viewport,
+attributes and inner markup for each `(library, glyph)` pair. The table is regenerated with
+`scripts/download-icons.ps1` (pinned upstream package versions) and
+`scripts/build-icon-data.mjs`; no component hard-codes a library. The pins are the versions the v4
+`pnpm-lock.yaml` resolves - `lucide-react` 0.474.0, `@tabler/icons-react` 3.34.1,
+`@hugeicons/core-free-icons` 1.2.1, `@phosphor-icons/react` 2.1.10, `@remixicon/react` 4.7.0 -
+via the wrapper-free packages that carry the same assets (`lucide-static` 0.473.0, whose SVGs are
+identical to 0.474.0 for every glyph the port renders, `@tabler/icons` 3.34.1,
+`remixicon` 4.7.0, `@phosphor-icons/core` 2.1.1). The generated attributes match each upstream
+renderer: Lucide/Tabler/Hugeicons at `stroke-width="2"` (shadcn's Hugeicons usage template passes
+`strokeWidth={2}` over every glyph, so the baked-in 1.5 is overridden), with Hugeicons carrying its
+linecap/linejoin on the glyphs rather than on the `<svg>`; Phosphor/Remixicon are filled at
+`fill="currentColor"`.
+
+## Designer pages (demo)
+
+The demo ports the two upstream builders as real pages, not mockups:
+
+* `/typeset` - the typeset builder: the five content fixtures (docs/chat/article/changelog/notes),
+  body/heading/mono pickers, measure, size, leading and flow, a live iframe preview,
+  history/undo/redo, shuffle, reset, keyboard shortcuts, URL state, the `typeset.css`
+  download/copy endpoint and the Blazor install prompt.
+* `/create` - the design-system builder: style, base color, theme, chart color, fonts, icon library,
+  radius, menu color and accent, live preview (three preview compositions, light/dark), undo/redo,
+  random, reset, share, open/copy preset codes, and a real Blazor output (preset code, CSS tokens,
+  `App.razor`/`index.html`/MAUI snippets). The preset codec is `PresetCodec` in the library and is
+  byte-compatible with the upstream `@shadcn/registry` wire format.
+
+Both pages generate Blazor-usable output (there is no React scaffolding command in the port); the
+future WASM template can reuse `PresetCodec`, `DesignSystemCss`, `CreateCustomizer`,
+`CreatePreviewHost` and the icon provider directly from the library.
+
 ## Behaviour
 
 | Behaviour | Radix | DB.Blazor.ShadcnUI |
@@ -182,7 +227,7 @@ chevrons, pagination arrows).
 | Submenu keyboard | ArrowRight opens and focuses the submenu, ArrowLeft returns | yes, for dropdown, context-menu and menubar submenus |
 | Context menu placement | at the pointer, clamped to the viewport | yes (`position: fixed`, clamped by `clampFixedPanel`) |
 | Menubar | one menu open at a time; moving across triggers switches it | yes, plus ArrowLeft/ArrowRight between triggers |
-| Hover triggers | tooltip/hover card open from the real control | yes, JS binds pointer/focus on the child because the trigger wrapper is `display: contents` |
+| Hover triggers | tooltip/hover card open from the real control | yes, JS binds pointer/focus on the child because the trigger wrapper is a `contents` box |
 | Select listbox | Arrow/Home/End, typeahead, selected item focused on open, Escape/Tab handling | yes (the same keys plus closed-trigger typeahead; Tab is kept inside the open list like Radix) |
 | InputGroup addon click | focuses the group's input/textarea unless a nested button was clicked | yes (`dp-shadcn.js` `bindInputGroupAddon`) |
 | Select placement | `item-aligned` (default) or `popper` | both; item-aligned overlays the list on the trigger so the checked item lines up with it |
@@ -220,7 +265,7 @@ in a dedicated ES module next to `dp-shadcn.js`).
 | `MessageScroller` | `@shadcn/react/message-scroller` | C# + `dp-message-scroller.js`: open at end/anchor/start, autoscroll only while at the bottom, release on scroll-up, the tail spacer reserved by anchored jumps, first-visible-row preservation on prepend, queued `scrollToMessage` until the row mounts, visibility store (`CurrentAnchorId`/`VisibleMessageIds`), `data-active` button, `data-autoscrolling`/`data-pending-scroll` |
 | `Questionnaire` | `@shadcn/react/questionnaire` | C# form state machine: declarative children or the `Items` collection, item registry, current/first/last, answered/skipped/invalid, radio/checkbox choices, freeform input, shortcuts, validation, progress, arrow-key roving focus across the actions, `Submitted` answers |
 | `Typography` | — (classes only) | `TypographyVariants` with the verbatim class strings; no components, exactly like upstream |
-| `Direction` | `radix-ui` | `DirectionProvider`: cascading `ShadcnDirection` + `dir` on a `display: contents` wrapper |
+| `Direction` | `radix-ui` | `DirectionProvider`: cascading `ShadcnDirection` + `dir` on a `contents` wrapper |
 
 `dp-carousel.js`, `dp-resizable.js` and `dp-message-scroller.js` are separate modules imported by
 their own components; `dp-shadcn.js` remains the single overlay/keyboard module and also carries
@@ -282,9 +327,12 @@ What remains is a deliberate scope boundary rather than a missing behaviour:
   pie, radar, radial and tooltip at `/charts/{type}`, each with upstream's Preview/Code toggle and the
   example's Razor source. The SVG engine was extended to cover Recharts' gradients, stacking,
   curves, dots/custom dots, per-datum colors, labels/label lists, active bar/pie shapes, horizontal
-  and negative bars, legends, tooltips, radar grids/radius axes and radial rings/text. Known deltas:
-  replaying Recharts' negative radar `margin`s and radial `cornerRadius` is not modelled; tooltip
-  `labelKey` is expressed through the payload label. Every component example is a `DocExample` card
+  and negative bars, legends, tooltips, radar grids/radius axes and radial rings/text. Pie and radial
+  angles use Recharts' convention (`startAngle` 0 at three o'clock, counter-clockwise), radial data
+  rows start at the innermost ring, the bars use Recharts' 10 % category gap / four-pixel bar gap,
+  the value axis mirrors `getNiceTickValues`, and the docs bundle uses the upstream blue chart
+  palette. Known deltas: replaying Recharts' negative radar `margin`s and radial `cornerRadius` is
+  not modelled; tooltip `labelKey` is expressed through the payload label. Every component example is a `DocExample` card
   with the upstream Preview/Code toggle; the shown code is the example's own Razor markup (generated
   into `Docs/ExampleCode.cs` by `scripts/port-example-cards.mjs`), highlighted by the same optional
   shiki bridge.

@@ -2,7 +2,7 @@
 
 @inherits ShadcnComponent
 
-<span id="@Root?.TriggerId" data-slot="alert-dialog-trigger" style="display: contents" aria-haspopup="dialog"
+<span id="@Root?.TriggerId" data-slot="alert-dialog-trigger" class="contents" aria-haspopup="dialog"
       aria-expanded="@(Root?.IsOpen == true ? "true" : "false")" @onclick="OpenAsync"
       @attributes="AdditionalAttributes">@ChildContent</span>
 

@@ -1,0 +1,131 @@
+@page "/preview/create/{Item}"
+@layout DB.Blazor.ShadcnUI.Demo.Client.Layout.PreviewLayout
+@using DB.Blazor.ShadcnUI.Create
+@using DB.Blazor.ShadcnUI.Demo.Client.Blocks
+@inject NavigationManager Navigation
+@inject IJSRuntime Js
+@implements IAsyncDisposable
+
+@* The design-system preview document, loaded inside the Create page's iframe. It mirrors
+   upstream's `app/(view)/preview/[base]/[name]/page.tsx` + `design-system-provider.tsx`:
+   the style/base-color classes, the injected CSS variables, the fonts, the icon library and the
+   menu-color behaviour. *@
+
+<link rel="stylesheet" href="@FontsLink" />
+<style>@((MarkupString)Css)</style>
+
+<div data-slot="create-preview-root" class="@RootClasses" dir="@(State.Rtl ? "rtl" : null)">
+    <IconLibraryProvider Library="@Library">
+        <BlockRenderer Slug="@Item" />
+    </IconLibraryProvider>
+</div>
+
+@code {
+    private static readonly IReadOnlyList<CreateFontOption> FontOptions = TypesetFontDefinitions.All
+        .Select(font => new CreateFontOption(font.Name, font.Title, font.Type, font.Family)
+        {
+            GoogleFamily = font.GoogleFamily(),
+            Weight = font.Weight,
+        })
+        .ToList();
+
+    private CreateState _state = CreateState.Default;
+    private bool _dark;
+    private IJSObjectReference? _module;
+
+    /// <summary>The preview composition from the route.</summary>
+    [Parameter]
+    public string Item { get; set; } = "preview-02";
+
+    private CreateState State => _state;
+
+    private ShadcnIconLibrary Library => CreateOptions.ToIconLibrary(_state.IconLibrary);
+
+    private string RootClasses =>
+        $"create-preview-root bg-background text-foreground {_state.StyleClass} {_state.BaseColorClass}{(_dark ? " dark" : string.Empty)}";
+
+    private string FontsLink => CreateSnippets.GoogleFontsLink(_state, FontOptions);
+
+    private string Css
+    {
+        get
+        {
+            var css = DesignSystemCss.BuildPreviewCss(_state, ResolveTheme, FontOptions);
+            if (_state.Pointer)
+            {
+                css += "\n" + DesignSystemCss.PreviewRootSelector
+                    + " button:not(:disabled), "
+                    + DesignSystemCss.PreviewRootSelector
+                    + " [role=\"button\"]:not(:disabled) {\n  cursor: pointer;\n}\n";
+            }
+
+            return css;
+        }
+    }
+
+    private static CreateThemeVars? ResolveTheme(string name)
+    {
+        var theme = DesignSystemThemes.Find(name);
+        return theme is null ? null : new CreateThemeVars(theme.Light, theme.Dark);
+    }
+
+    /// <inheritdoc />
+    protected override void OnInitialized()
+    {
+        var query = new Uri(Navigation.Uri).Query;
+        _state = CreateState.Parse(query) with { Item = string.IsNullOrWhiteSpace(Item) ? "preview-02" : Item };
+        _dark = IsDark(query);
+    }
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        try
+        {
+            _module = await Js.InvokeAsync<IJSObjectReference>("import", "/_content/DB.Blazor.ShadcnUI/dp-create.js");
+            await _module.InvokeVoidAsync("initMenuColor", _state.MenuColor);
+        }
+        catch (Exception)
+        {
+            // The preview is fully styled without the menu-color observer.
+        }
+    }
+
+    private static bool IsDark(string? queryString)
+    {
+        foreach (var pair in (queryString ?? string.Empty).TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var parts = pair.Split('=', 2);
+            if (parts.Length == 2 && string.Equals(parts[0], "dark", StringComparison.Ordinal))
+            {
+                return parts[1] is "true" or "1";
+            }
+        }
+
+        return false;
+    }
+
+    /// <inheritdoc />
+    public async ValueTask DisposeAsync()
+    {
+        if (_module is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await _module.InvokeVoidAsync("disposeMenuColor");
+            await _module.DisposeAsync();
+        }
+        catch (Exception)
+        {
+            // The iframe document is being torn down.
+        }
+    }
+}

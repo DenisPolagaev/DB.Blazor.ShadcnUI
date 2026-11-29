@@ -1,3 +1,4 @@
+using System.Text;
 using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI;
@@ -39,26 +40,50 @@ public abstract class ShadcnComponent : ComponentBase
     protected static string? Cx(params string?[] values) => Cn.Join(values);
 
     /// <summary>Merges the component's shadcn class list with the consumer's <see cref="Class"/>.</summary>
+    /// <remarks>
+    /// Called from the <c>Classes</c> property of every component on every render; the join and the
+    /// tailwind-merge pass are memoized in <see cref="Cn.Merge(string?, string?)"/>, so a repeat
+    /// render costs a dictionary probe and allocates nothing.
+    /// </remarks>
     protected string? MergeClass(string? baseClasses) => Cn.Merge(baseClasses, Class);
 
     /// <summary>Joins the consumer's <see cref="Style"/> with component-computed declarations.</summary>
+    /// <remarks>
+    /// Runs on every render, so it appends straight into a <see cref="System.Text.StringBuilder"/>
+    /// (the previous version materialized a list and re-trimmed it with LINQ).
+    /// </remarks>
     protected string? StyleWith(params string?[] values)
     {
-        var parts = new List<string>(values.Length + 1);
-        if (!string.IsNullOrWhiteSpace(Style))
-        {
-            parts.Add(Style);
-        }
-
+        StringBuilder? builder = null;
+        Append(ref builder, Style);
         foreach (var value in values)
         {
-            if (!string.IsNullOrWhiteSpace(value))
-            {
-                parts.Add(value);
-            }
+            Append(ref builder, value);
         }
 
-        return parts.Count == 0 ? null : string.Join("; ", parts.Select(part => part.Trim().TrimEnd(' ', ';')));
+        return builder?.ToString();
+
+        static void Append(ref StringBuilder? builder, string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return;
+            }
+
+            var trimmed = value.AsSpan().Trim().TrimEnd(" ;");
+            if (trimmed.IsEmpty)
+            {
+                return;
+            }
+
+            builder ??= new StringBuilder(trimmed.Length);
+            if (builder.Length > 0)
+            {
+                builder.Append("; ");
+            }
+
+            builder.Append(trimmed);
+        }
     }
 }
 

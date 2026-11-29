@@ -18,7 +18,7 @@ public class DirectionTests : BunitContext
 
         var wrapper = cut.Find("[data-slot='direction-provider']");
         Assert.Equal("rtl", wrapper.GetAttribute("dir"));
-        Assert.Equal("display: contents", wrapper.GetAttribute("style"));
+        Assert.Contains("contents", wrapper.ClassName);
     }
 
     [Fact]

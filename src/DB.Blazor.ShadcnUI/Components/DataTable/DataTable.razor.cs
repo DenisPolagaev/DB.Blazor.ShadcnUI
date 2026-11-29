@@ -272,43 +272,47 @@ public partial class DataTable<TItem> : ShadcnComponent
     /// Visible columns in render order: start-pinned columns first, then the unpinned columns, then
     /// the end-pinned columns (the same split TanStack's <c>columnPinning</c> state produces).
     /// </summary>
-    private IReadOnlyList<DataTableColumn<TItem>> VisibleColumns
+    /// <remarks>
+    /// Memoized for the same reason as the facet lists: the row template asks for the list once per
+    /// row, so the unmemoized property rebuilt three lists and re-walked every column of every row
+    /// on each render.
+    /// </remarks>
+    private IReadOnlyList<DataTableColumn<TItem>> VisibleColumns => _visibleColumns ??= BuildVisibleColumns();
+
+    private IReadOnlyList<DataTableColumn<TItem>> BuildVisibleColumns()
     {
-        get
+        var visible = new List<DataTableColumn<TItem>>(Columns.Count);
+        var pinnedStart = new List<DataTableColumn<TItem>>();
+        var pinnedEnd = new List<DataTableColumn<TItem>>();
+        foreach (var column in OrderedColumns)
         {
-            var visible = new List<DataTableColumn<TItem>>(Columns.Count);
-            var pinnedStart = new List<DataTableColumn<TItem>>();
-            var pinnedEnd = new List<DataTableColumn<TItem>>();
-            foreach (var column in OrderedColumns)
+            if (_hiddenColumns.Contains(column.Id))
             {
-                if (_hiddenColumns.Contains(column.Id))
-                {
-                    continue;
-                }
-
-                switch (column.Pinning)
-                {
-                    case DataTableColumnPinning.Start:
-                        pinnedStart.Add(column);
-                        break;
-                    case DataTableColumnPinning.End:
-                        pinnedEnd.Add(column);
-                        break;
-                    default:
-                        visible.Add(column);
-                        break;
-                }
+                continue;
             }
 
-            if (pinnedStart.Count == 0 && pinnedEnd.Count == 0)
+            switch (column.Pinning)
             {
-                return visible;
+                case DataTableColumnPinning.Start:
+                    pinnedStart.Add(column);
+                    break;
+                case DataTableColumnPinning.End:
+                    pinnedEnd.Add(column);
+                    break;
+                default:
+                    visible.Add(column);
+                    break;
             }
-
-            pinnedStart.AddRange(visible);
-            pinnedStart.AddRange(pinnedEnd);
-            return pinnedStart;
         }
+
+        if (pinnedStart.Count == 0 && pinnedEnd.Count == 0)
+        {
+            return visible;
+        }
+
+        pinnedStart.AddRange(visible);
+        pinnedStart.AddRange(pinnedEnd);
+        return pinnedStart;
     }
 
     private IReadOnlyList<DataTableColumn<TItem>> HideableColumns
@@ -388,7 +392,7 @@ public partial class DataTable<TItem> : ShadcnComponent
     protected override void OnParametersSet()
     {
         // A parent render can hand over a new (or mutated) Items list, so never reuse the view.
-        _view = null;
+        Invalidate();
 
         if (!ReferenceEquals(_columnsSnapshot, Columns))
         {
@@ -880,7 +884,7 @@ public partial class DataTable<TItem> : ShadcnComponent
         }
 
         _lastSortColumnId = column.Id;
-        _view = null;
+        Invalidate();
         await ResetPageAsync();
         await SortingChanged.InvokeAsync(SnapshotSorting());
     }
@@ -898,7 +902,7 @@ public partial class DataTable<TItem> : ShadcnComponent
         }
 
         _page = 1;
-        _view = null;
+        Invalidate();
         await PaginationChanged.InvokeAsync(new DataTablePaginationState(0, _pageSize));
     }
 
@@ -911,7 +915,7 @@ public partial class DataTable<TItem> : ShadcnComponent
         }
 
         _filter = next;
-        _view = null;
+        Invalidate();
         await ResetPageAsync();
         await GlobalFilterChanged.InvokeAsync(_filter);
     }
@@ -930,7 +934,7 @@ public partial class DataTable<TItem> : ShadcnComponent
 
         _pageSize = size;
         _page = 1;
-        _view = null;
+        Invalidate();
         await PaginationChanged.InvokeAsync(new DataTablePaginationState(0, _pageSize));
     }
 
@@ -943,7 +947,7 @@ public partial class DataTable<TItem> : ShadcnComponent
         }
 
         _page = next;
-        _view = null;
+        Invalidate();
         await PaginationChanged.InvokeAsync(new DataTablePaginationState(next - 1, _pageSize));
     }
 
@@ -963,7 +967,7 @@ public partial class DataTable<TItem> : ShadcnComponent
             _hiddenColumns.Add(column.Id);
         }
 
-        _view = null;
+        Invalidate();
     }
 
     private bool CanExpandRow(TItem item) => CanExpand && (RowCanExpand?.Invoke(item) ?? true);
@@ -980,7 +984,7 @@ public partial class DataTable<TItem> : ShadcnComponent
             _expandedRows.Remove(key);
         }
 
-        _view = null;
+        Invalidate();
         await ExpandedRowIdsChanged.InvokeAsync(new HashSet<string>(_expandedRows, StringComparer.Ordinal));
     }
 
@@ -991,7 +995,7 @@ public partial class DataTable<TItem> : ShadcnComponent
             _collapsedGroups.Remove(groupKey);
         }
 
-        _view = null;
+        Invalidate();
     }
 
     private void OnColumnDragStart(DataTableColumn<TItem> column) => _dragColumnId = column.Id;
@@ -1018,7 +1022,7 @@ public partial class DataTable<TItem> : ShadcnComponent
         var targetIndex = order.IndexOf(target.Id);
         order.Insert(targetIndex, sourceId);
         _columnOrder = order;
-        _view = null;
+        Invalidate();
         await ColumnOrderChanged.InvokeAsync(order);
     }
 
@@ -1050,7 +1054,7 @@ public partial class DataTable<TItem> : ShadcnComponent
             return;
         }
 
-        _view = null;
+        Invalidate();
         await SelectedIdsChanged.InvokeAsync(new HashSet<string>(_selected, StringComparer.Ordinal));
     }
 
@@ -1075,7 +1079,7 @@ public partial class DataTable<TItem> : ShadcnComponent
             }
         }
 
-        _view = null;
+        Invalidate();
         await SelectedIdsChanged.InvokeAsync(new HashSet<string>(_selected, StringComparer.Ordinal));
     }
 

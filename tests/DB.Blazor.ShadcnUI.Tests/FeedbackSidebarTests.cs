@@ -224,6 +224,23 @@ public class FeedbackSidebarTests : BunitContext
     }
 
     [Fact]
+    public void Toaster_RendersTheStatusIcon()
+    {
+        var cut = Render<Toaster>();
+        var service = Services.GetRequiredService<ToastService>();
+
+        service.Show("Saved", ToastType.Success);
+        service.Show("Uploading", ToastType.Loading);
+
+        cut.WaitForAssertion(() => Assert.Equal(2, cut.FindAll("[data-slot='sonner-toast']").Count));
+        var success = cut.FindAll("[data-slot='sonner-toast']").Single(toast => toast.GetAttribute("data-type") == "success");
+        Assert.NotNull(success.QuerySelector("[data-icon] svg"));
+
+        var loading = cut.FindAll("[data-slot='sonner-toast']").Single(toast => toast.GetAttribute("data-type") == "loading");
+        Assert.Contains("animate-spin", loading.QuerySelector("[data-icon] svg")!.ClassName);
+    }
+
+    [Fact]
     public async Task Toaster_CloseButtonPlaysTheExitAnimation()
     {
         var cut = Render<Toaster>();

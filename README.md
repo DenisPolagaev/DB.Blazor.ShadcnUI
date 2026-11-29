@@ -23,8 +23,8 @@ context, and explicit two-way parameters instead of React state.
 libs/DB.Blazor.ShadcnUI
 |-- src/DB.Blazor.ShadcnUI          the library (Razor class library, net10.0 + net11.0)
 |-- samples/DB.Blazor.ShadcnUI.Demo Blazor Web App demo (InteractiveServer + InteractiveWebAssembly)
-|-- tests/DB.Blazor.ShadcnUI.Tests  bUnit + xUnit v3 tests (534 tests)
-|-- tests/e2e                      Playwright browser tests (one suite per component family, 234 specs)
+|-- tests/DB.Blazor.ShadcnUI.Tests  bUnit + xUnit v3 tests (590 tests)
+|-- tests/e2e                      Playwright browser tests (one suite per component family, 254 specs)
 |-- styles/dp-shadcn.css            Tailwind v4 source of the shipped stylesheet
 |-- styles/style-nova.css           the presets (semantic `cn-*` classes), scoped to `.style-<preset>`
 |-- styles/style-luma.css           … plus `lyra`, `maia`, `mira`, `rhea`, `sera`, `vega`
@@ -83,7 +83,7 @@ To re-theme, override the tokens — no rebuild of the library is needed:
 
 | Group | Components |
 | --- | --- |
-| Primitives | `Button`, `Badge`, `Card` (+ `CardHeader`/`CardTitle`/`CardDescription`/`CardAction`/`CardContent`/`CardFooter`, `Size`), `Alert` (+ `AlertTitle`/`AlertDescription`/`AlertAction`), `Avatar` (+ `AvatarImage`/`AvatarFallback`/`AvatarBadge`/`AvatarGroup`/`AvatarGroupCount`), `Separator`, `Skeleton`, `Progress`, `Spinner`, `Kbd`/`KbdGroup`, `AspectRatio`, `DirectionProvider` |
+| Primitives | `Button`, `Badge`, `Card` (+ `CardHeader`/`CardTitle`/`CardDescription`/`CardAction`/`CardContent`/`CardFooter`, `Size`), `Alert` (+ `AlertTitle`/`AlertDescription`/`AlertAction`), `Avatar` (+ `AvatarImage`/`AvatarFallback`/`AvatarBadge`/`AvatarGroup`/`AvatarGroupCount`), `Separator`, `Skeleton`, `Progress`, `Spinner`, `Kbd`/`KbdGroup`, `AspectRatio`, `DirectionProvider`, `IconLibraryProvider` |
 | Forms | `Input`, `Textarea`, `Label`, `Checkbox` (incl. `Indeterminate`), `Switch`, `RadioGroup`/`RadioGroupItem`, `NativeSelect`/`NativeSelectOption`/`NativeSelectOptGroup`, `Select` (+8), `InputOTP` (+3), `Combobox` (+16), `Field` (+9), `InputGroup` (+5), `ButtonGroup` (+2), `Calendar`, `Questionnaire` (+16) |
 | Data & navigation | `Table` + 8 slots, `DataTable<TItem>`, `Tabs`/`TabsList`/`TabsTrigger`/`TabsContent`, `Accordion`, `Breadcrumb` + 6 slots, `Pagination` + 5 slots, `Menubar` (+15), `NavigationMenu` (+7), `Sidebar` (+22), `Chart` (+7) / `ChartPie`, `Typography` |
 | Overlays | `Dialog` (+7), `AlertDialog` (+8), `Sheet` (+6), `Drawer` (+7), `DropdownMenu` (+13), `Popover` (+6), `Tooltip`/`TooltipProvider`/`TooltipTrigger`/`TooltipContent`, `Command` (+8, including `CommandDialog`), `ContextMenu` (+14), `HoverCard` |
@@ -97,6 +97,23 @@ them — see `docs/PARITY.md` for the replacement of each.
 
 Together that is every component a site needs to ship: layout, forms, data display, charts,
 navigation, modals and menus.
+
+### Icon libraries
+
+shadcn/ui can generate a component for five icon libraries. The port ships the same five sets —
+Lucide, Tabler, Hugeicons, Phosphor and Remixicon — for every glyph its components render. Wrap a
+subtree in a provider to switch:
+
+```razor
+<IconLibraryProvider Library="ShadcnIconLibrary.Phosphor">
+    <Select>…</Select>
+</IconLibraryProvider>
+```
+
+`ShadcnIconData.g.cs` is generated from the upstream packages by `scripts/download-icons.ps1` (the
+exact versions are pinned there) and `scripts/build-icon-data.mjs`; the glyph slots are
+`ShadcnGlyph` (chevrons, check, x, search, status icons, …), so a component never hard-codes a
+library. The Create builder's icon picker switches the same provider in its preview.
 
 ## How the React contract maps to Blazor
 
@@ -114,8 +131,8 @@ navigation, modals and menus.
 ### Triggers are renderless
 
 React's `<DialogTrigger asChild>` clones the child and attaches the handler. Blazor cannot attach a
-handler to a child's root element, so a trigger renders a wrapper with `style="display: contents"`
-and forwards the event:
+handler to a child's root element, so a trigger renders a wrapper with the `contents` utility and
+forwards the event:
 
 ```razor
 <Dialog>
@@ -141,10 +158,11 @@ semantic, and clicks/keyboard activation of the inner control bubble to the wrap
 3. **`asChild` has no equivalent.** `Button` always renders a native `<button>` (as it does in
    React without `asChild`); for a link, put `ButtonVariants.Get(...)` on an `<a>`, which is what
    the shadcn docs recommend for `<a>` elements. Triggers are the one place where the child element
-   needs the handler, so they render a `display: contents` wrapper instead of cloning it.
+   needs the handler, so they render a `contents` wrapper instead of cloning it.
 4. **Accordion height** is measured by the same mechanism Radix uses
    (`--radix-accordion-content-height`), so the CSS transition and the class list are identical.
-5. **Tooltip arrow** is a rotated square positioned by CSS on `data-side`, not an SVG arrow.
+5. **Tooltip arrow** is the same SVG triangle Radix renders; its tip is anchored with `data-side`
+   instead of Radix's popper transform.
 6. **`Command` collides with a deprecated HTML element.** `<command>` is a void element in Razor's
    parser, so the root must be written fully qualified:
    `<DB.Blazor.ShadcnUI.Components.Command>` (the other `Command*` components need no prefix).
@@ -164,7 +182,11 @@ families) and **AI Elements** (the 21 agentic-interface patterns from
 `content/docs/ai-elements`), plus the AI Elements index. `/blocks` lists the ported registry blocks
 (16 sidebars, 5 logins, 5 signups and the dashboard) in the upstream interactive BlockViewer (live
 iframe, Preview/Code, device widths, open/refresh, copy command) and the three internal preview
-compositions; `/charts/{type}` is the chart gallery with all 70 upstream examples; and
+compositions; `/charts/{type}` is the chart gallery with all 70 upstream examples; `/typeset` is the
+upstream typeset builder (five content fixtures, font/rhythm pickers, live iframe preview, history,
+shuffle, preset CSS and the Blazor install prompt); `/create` is the design-system builder (style,
+base color, theme, chart color, fonts, icon library, radius, menu color/accent, live preview,
+undo/redo, random/reset, preset codes and a real Blazor preset/CSS/Razor output); and
 `/docs` plus the guide pages cover Getting Started (Server/WASM/MAUI), Introduction, Theming, Typeset,
 Dark Mode, RTL, scroll-fade and shimmer. `/` is the
 ui.shadcn.com landing page - the hero and the five-column card collage (dashboard cards, charts,
@@ -201,8 +223,8 @@ dotnet run --project samples/DB.Blazor.ShadcnUI.Demo   # http://localhost:5199
 
 ```powershell
 dotnet build DB.Blazor.ShadcnUI.slnx        # library for net10.0 + net11.0, demo, tests
-dotnet test tests/DB.Blazor.ShadcnUI.Tests  # 534 tests (bUnit + xUnit v3)
-npx playwright test                       # 234 browser tests (needs a Chromium/Edge channel)
+dotnet test tests/DB.Blazor.ShadcnUI.Tests  # 590 tests (bUnit + xUnit v3)
+npx playwright test                       # 254 browser tests (needs a Chromium/Edge channel)
 dotnet run --project samples/DB.Blazor.ShadcnUI.Demo   # http://localhost:5199
 
 # Only after changing a component's class list, styles/dp-shadcn.css, styles/style-nova.css or a demo page:

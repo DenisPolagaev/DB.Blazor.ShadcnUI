@@ -86,14 +86,17 @@
                 }
             }
 
+            @{
+                var activate = ActivateHandlers;
+            }
             @for (var index = 0; index < Data.Count; index++)
             {
                 var point = PointAt(index, 1);
                 var hoverIndex = index;
                 <circle data-slot="chart-radar-hover" cx="@N(point.X)" cy="@N(point.Y)" r="14"
                         fill="transparent" class="cursor-pointer outline-none" tabindex="0"
-                        @onmouseover="() => Activate(hoverIndex)" @onmouseout="Deactivate"
-                        @onfocus="() => Activate(hoverIndex)" @onblur="Deactivate" />
+                        @onmouseover="activate[hoverIndex]" @onmouseout="Deactivate"
+                        @onfocus="activate[hoverIndex]" @onblur="Deactivate" />
             }
         </svg>
 

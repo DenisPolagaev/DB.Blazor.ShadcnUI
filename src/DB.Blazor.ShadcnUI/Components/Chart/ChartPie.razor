@@ -5,15 +5,20 @@
     <div class="relative mx-auto aspect-square max-h-full min-h-0 max-w-full flex-1 self-center">
         <svg data-slot="chart-pie-svg" role="img" aria-label="@AriaLabel" viewBox="0 0 200 200"
              class="h-full w-full overflow-visible">
-            @foreach (var slice in Slices)
+            @{
+                var slices = Slices;
+                var activeSlice = ActiveSlice;
+                var activate = ActivateHandlers;
+            }
+            @foreach (var slice in slices)
             {
-                var active = ActiveSlice?.Index == slice.Index;
+                var active = activeSlice?.Index == slice.Index;
                 <path data-slot="chart-pie-sector" data-active="@(active ? "true" : null)"
                       d="@slice.Path" fill="@slice.Color" stroke="@Stroke" stroke-width="@N(StrokeWidth)"
                       stroke-linejoin="round" class="cursor-pointer outline-none"
                       tabindex="0"
-                      @onmouseover="() => Activate(slice.Index)" @onmouseout="Deactivate"
-                      @onfocus="() => Activate(slice.Index)" @onblur="Deactivate" />
+                      @onmouseover="activate[slice.Index]" @onmouseout="Deactivate"
+                      @onfocus="activate[slice.Index]" @onblur="Deactivate" />
                 @if (slice.HaloPath is { } halo)
                 {
                     <path data-slot="chart-pie-halo" d="@halo" fill="@slice.Color" />
@@ -21,7 +26,7 @@
             }
             @if (SliceLabels != ChartPieLabelMode.None || SliceLabelContent is not null)
             {
-                @foreach (var slice in Slices)
+                @foreach (var slice in slices)
                 {
                     @if (SliceLabelContent is { } content)
                     {
@@ -32,8 +37,8 @@
                         @if (ShowLabelLine)
                         {
                             <line data-slot="chart-pie-label-line"
-                                  x1="@N(ChartGeometry.Polar(100, 100, slice.OuterRadius, slice.Start + slice.Sweep / 2).X)"
-                                  y1="@N(ChartGeometry.Polar(100, 100, slice.OuterRadius, slice.Start + slice.Sweep / 2).Y)"
+                                  x1="@N(ChartGeometry.PolarRecharts(100, 100, slice.OuterRadius, slice.Start + slice.Sweep / 2).X)"
+                                  y1="@N(ChartGeometry.PolarRecharts(100, 100, slice.OuterRadius, slice.Start + slice.Sweep / 2).Y)"
                                   x2="@N(slice.LabelX)" y2="@N(slice.LabelY)"
                                   stroke="@slice.Color" stroke-width="1" />
                         }

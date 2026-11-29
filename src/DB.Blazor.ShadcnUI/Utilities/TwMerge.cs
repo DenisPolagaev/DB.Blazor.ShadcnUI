@@ -76,8 +76,17 @@ public static class TwMerge
         return (string.Empty, token);
     }
 
-    private static bool HasPrefix(string value, string prefix) =>
-        value.Equals(prefix, StringComparison.Ordinal) || value.StartsWith(prefix + "-", StringComparison.Ordinal);
+    /// <summary>
+    /// Matches <c>prefix</c> or <c>prefix-…</c> without allocating: the previous implementation
+    /// built <c>prefix + "-"</c> for every probe, which is the single largest source of garbage in
+    /// the merge (a component class list probes this method dozens of times per token).
+    /// </summary>
+    private static bool HasPrefix(string value, string prefix)
+    {
+        var span = value.AsSpan();
+        return span.StartsWith(prefix.AsSpan(), StringComparison.Ordinal)
+            && (span.Length == prefix.Length || span[prefix.Length] == '-');
+    }
 
     private static string Classify(string utility, out string[]? conflicts)
     {

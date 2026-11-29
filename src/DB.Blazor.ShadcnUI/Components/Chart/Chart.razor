@@ -199,13 +199,14 @@
         @for (var i = 0; i < Data.Count; i++)
         {
             var index = i;
+            var activate = ActivateHandlers[index];
             if (Layout == ChartLayout.Vertical)
             {
                 var y = PlotTop + BandHeight * index;
                 <rect data-slot="chart-hover" x="@N(PlotLeft)" y="@N(y)" width="@N(PlotWidth)" height="@N(BandHeight)"
                       fill="transparent" class="cursor-crosshair outline-none" tabindex="0"
-                      @onmouseover="() => Activate(index)" @onmouseout="Deactivate"
-                      @onfocus="() => Activate(index)" @onblur="Deactivate" />
+                      @onmouseover="activate" @onmouseout="Deactivate"
+                      @onfocus="activate" @onblur="Deactivate" />
             }
             else
             {
@@ -213,8 +214,8 @@
                 var x = PlotLeft + band * index;
                 <rect data-slot="chart-hover" x="@N(x)" y="@N(PlotTop)" width="@N(band)" height="@N(PlotHeight)"
                       fill="transparent" class="cursor-crosshair outline-none" tabindex="0"
-                      @onmouseover="() => Activate(index)" @onmouseout="Deactivate"
-                      @onfocus="() => Activate(index)" @onblur="Deactivate" />
+                      @onmouseover="activate" @onmouseout="Deactivate"
+                      @onfocus="activate" @onblur="Deactivate" />
             }
         }
     </svg>

@@ -15,5 +15,13 @@ public static class TabsListVariants
             : "cn-tabs-list-variant-default bg-muted";
 
     /// <summary><c>tabsListVariants({ variant })</c>.</summary>
-    public static string Get(TabsListVariant variant = TabsListVariant.Default) => Cn.Join(Base, Variant(variant))!;
+    /// <remarks>The class lists are precomputed; the property is read on every render.</remarks>
+    public static string Get(TabsListVariant variant = TabsListVariant.Default)
+    {
+        var table = Classes;
+        return table[VariantTable.Index((int)variant, table.Length)];
+    }
+
+    private static readonly string[] Classes = VariantTable.Create<TabsListVariant>(
+        static variant => Cn.Join(Base, Variant(variant))!);
 }

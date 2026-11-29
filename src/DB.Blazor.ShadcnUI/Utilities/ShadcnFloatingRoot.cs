@@ -46,6 +46,12 @@ public abstract class ShadcnFloatingRoot : ShadcnComponent
     /// <summary>The id of the panel.</summary>
     public string ContentId { get; private set; } = string.Empty;
 
+    /// <summary>
+    /// The id of an explicit anchor element (<see cref="Components.PopoverAnchor"/>). When set the
+    /// panel is positioned against it instead of the trigger, like Radix's <c>Popover.Anchor</c>.
+    /// </summary>
+    public string? AnchorId { get; set; }
+
     /// <inheritdoc />
     protected override void OnInitialized()
     {

@@ -1,0 +1,68 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Typeset
+
+@* One dropdown picker of the customizer: the label and current value sit on the trigger, the
+   active item carries the radio check, and every choice reports back to the page. *@
+<div class="relative">
+    <DropdownMenu>
+        <DropdownMenuTrigger>
+            <button type="button" data-slot="typeset-picker" data-param="@Param"
+                    class="flex w-full items-center justify-between gap-2 rounded-lg px-1.5 py-1 text-left transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+                <span class="flex min-w-0 flex-col items-start justify-start text-left">
+                    <span class="text-xs text-muted-foreground">@Label</span>
+                    <span class="w-full truncate text-sm font-medium text-foreground">@CurrentLabel</span>
+                </span>
+                <ChevronDownIcon Class="size-4 shrink-0 text-muted-foreground" />
+            </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent Side="bottom" Align="start" Class="max-h-96 w-56 overflow-y-auto">
+            <DropdownMenuRadioGroup Value="@Value" ValueChanged="@HandleValueChangedAsync">
+                @foreach (var group in Groups)
+                {
+                    @if (group.Label is not null)
+                    {
+                        <DropdownMenuLabel>@group.Label</DropdownMenuLabel>
+                    }
+                    @foreach (var option in group.Items)
+                    {
+                        <DropdownMenuRadioItem Value="@option.Value">@option.Label</DropdownMenuRadioItem>
+                    }
+                }
+            </DropdownMenuRadioGroup>
+        </DropdownMenuContent>
+    </DropdownMenu>
+</div>
+
+@code {
+    /// <summary>The param this picker edits (<c>measure</c>, <c>body</c>, …), exposed as a data attribute.</summary>
+    [Parameter, EditorRequired]
+    public string Param { get; set; } = string.Empty;
+
+    /// <summary>The label shown above the current value.</summary>
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = string.Empty;
+
+    /// <summary>The current value.</summary>
+    [Parameter, EditorRequired]
+    public string Value { get; set; } = string.Empty;
+
+    /// <summary>The selectable values, optionally grouped.</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<TypesetOption> Options { get; set; } = [];
+
+    /// <summary>Overrides the value label on the trigger (the heading picker shows the body font instead of "Inherit body").</summary>
+    [Parameter]
+    public string? DisplayValue { get; set; }
+
+    /// <summary>Reports the picked value.</summary>
+    [Parameter]
+    public EventCallback<string> OnChange { get; set; }
+
+    private string CurrentLabel =>
+        DisplayValue ?? Options.FirstOrDefault(option => option.Value == Value)?.Label ?? Value;
+
+    private IEnumerable<(string? Label, IEnumerable<TypesetOption> Items)> Groups =>
+        Options.GroupBy(option => option.Group).Select(group => (group.Key, group.AsEnumerable()));
+
+    private Task HandleValueChangedAsync(string? value) =>
+        value is null ? Task.CompletedTask : OnChange.InvokeAsync(value);
+}

@@ -1,0 +1,10 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Typeset
+
+@* The muted paragraph the docs steps use. *@
+<p class="text-sm leading-relaxed text-muted-foreground">@ChildContent</p>
+
+@code {
+    /// <summary>The paragraph content.</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}

@@ -12,5 +12,13 @@ public static class AlertVariants
         : "cn-alert-variant-default";
 
     /// <summary><c>alertVariants({ variant })</c>.</summary>
-    public static string Get(AlertVariant variant = AlertVariant.Default) => Cn.Join(Base, Variant(variant))!;
+    /// <remarks>The class lists are precomputed; the property is read on every render.</remarks>
+    public static string Get(AlertVariant variant = AlertVariant.Default)
+    {
+        var table = Classes;
+        return table[VariantTable.Index((int)variant, table.Length)];
+    }
+
+    private static readonly string[] Classes = VariantTable.Create<AlertVariant>(
+        static variant => Cn.Join(Base, Variant(variant))!);
 }

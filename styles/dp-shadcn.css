@@ -356,7 +356,6 @@
      (`syncAccordion`), and the `animate-accordion-*` utilities run the height animation. */
   [data-slot="accordion-content"] {
     height: 0;
-    overflow: hidden;
   }
 
   /* The port positions a floating panel from JS after the Blazor render; until the placement has
@@ -382,21 +381,8 @@
     [data-slot="sheet-content"], [data-slot="drawer-content"]) {
     transition-property: none;
   }
-  /* A floating panel is rendered in place (the port has no portal), so between the render and the
-     `dp-shadcn.js` measurement it is a normal-flow block: its height grows the container, the
-     container re-centres its content, the trigger visibly jumps and the panel is then measured
-     against the moved trigger. Radix/Base UI render every popup in a Portal, outside the app
-     layout, so the trigger never moves. Take the panel out of flow from the first render; the JS
-     only writes its coordinates. The preset class list may carry `relative`, hence `!important`. */
-  :where([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"],
-    [data-slot="context-menu-content"], [data-slot="context-menu-sub-content"],
-    [data-slot="menubar-content"], [data-slot="menubar-sub-content"],
-    [data-slot="select-content"], [data-slot="combobox-content"], [data-slot="popover-content"],
-    [data-slot="hover-card-content"], [data-slot="tooltip-content"]) {
-    position: fixed !important;
-  }
   /* React removes a closed panel in the same frame its `animate-out` ends, so `fill-mode: none`
-     is never visible. The port unmounts it after a JS → .NET round-trip, one frame later: with the
+     is never visible. The port unmounts it after a JS -> .NET round-trip, one frame later: with the
      default fill mode the panel snaps back to opacity 1 for that frame and visibly blinks before
      it disappears. Hold the exit end-state until the render drops the element. */
   :is([data-slot="dialog-content"], [data-slot="dialog-overlay"],
@@ -432,53 +418,39 @@
     display: none;
   }
 
-  /* ToggleGroup spacing: Radix writes `--gap` inline and the class list uses
-     `gap-[--spacing(var(--gap))]`; this keeps the fallback arithmetic explicit. */
-  [data-slot="toggle-group"] {
-    gap: calc(var(--spacing) * var(--gap, 0));
-  }
   [data-slot="accordion-content"][data-state="open"] {
     height: var(--radix-accordion-content-height);
   }
 
-  /* Radix exposes --radix-*-content-available-height for the max-height utilities; the Blazor
-     overlay sets the same variable from JavaScript so the class list stays identical. */
-  [data-slot="dropdown-menu-content"],
-  [data-slot="dropdown-menu-sub-content"] {
-    max-height: var(--radix-dropdown-menu-content-available-height, none);
-  }
-
-  /* Tooltip arrow: Radix renders an SVG arrow and positions it from the popper. The Blazor port
-     draws the arrow as a rotated square inside the panel, so its edge follows `data-side`; the
-     preset's translate utility is neutralized here and each side places the tip half outside. */
+  /* Tooltip arrow: Radix renders the arrow itself and translates it against the content edge; the
+     port renders the same SVG triangle and anchors it with `data-side` (the preset's translate
+     utility assumes the Radix transform, so it is neutralized here). */
   [data-slot="tooltip-content"] [data-slot="tooltip-arrow"] {
     position: absolute;
-    translate: 0 0;
-    rotate: 45deg;
   }
 
   [data-slot="tooltip-content"][data-side="top"] [data-slot="tooltip-arrow"] {
     bottom: -5px;
     left: 50%;
-    translate: -50% 0;
+    transform: translateX(-50%);
   }
 
   [data-slot="tooltip-content"][data-side="bottom"] [data-slot="tooltip-arrow"] {
     top: -5px;
     left: 50%;
-    translate: -50% 0;
+    transform: translateX(-50%) rotate(180deg);
   }
 
   [data-slot="tooltip-content"][data-side="left"] [data-slot="tooltip-arrow"] {
     right: -5px;
     top: 50%;
-    translate: 0 -50%;
+    transform: translateY(-50%) rotate(-90deg);
   }
 
   [data-slot="tooltip-content"][data-side="right"] [data-slot="tooltip-arrow"] {
     left: -5px;
     top: 50%;
-    translate: 0 -50%;
+    transform: translateY(-50%) rotate(90deg);
   }
 }
 
@@ -509,37 +481,4 @@
 }
 .dark .cn-code-block-token {
   color: var(--shiki-dark, var(--shiki-light, inherit));
-}
-
-/* ButtonGroup: renderless triggers wrap their control in a `display: contents` span, while
-   upstream's `asChild` keeps the button as a direct child. Mirror the group's adjacency rules onto
-   the element inside the wrapper so a dropdown/select segment joins the group like the original. */
-.cn-button-group > [style*="display: contents"]:not(:first-child) > * {
-  border-start-start-radius: 0 !important;
-  border-end-start-radius: 0 !important;
-}
-
-.cn-button-group > [style*="display: contents"]:not(:last-child) > * {
-  border-start-end-radius: 0 !important;
-  border-end-end-radius: 0 !important;
-}
-
-.cn-button-group-orientation-horizontal > [style*="display: contents"]:not(:first-child) > * {
-  border-inline-start-width: 0 !important;
-}
-
-.cn-button-group-orientation-vertical > [style*="display: contents"]:not(:first-child) > * {
-  border-start-start-radius: 0 !important;
-  border-start-end-radius: 0 !important;
-  border-block-start-width: 0 !important;
-}
-
-.cn-button-group-orientation-horizontal > [style*="display: contents"]:not(:has(~ *)) > * {
-  border-start-end-radius: var(--radius-lg) !important;
-  border-end-end-radius: var(--radius-lg) !important;
-}
-
-.cn-button-group-orientation-vertical > [style*="display: contents"]:not(:has(~ *)) > * {
-  border-end-start-radius: var(--radius-lg) !important;
-  border-end-end-radius: var(--radius-lg) !important;
 }

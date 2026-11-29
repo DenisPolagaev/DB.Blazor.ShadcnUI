@@ -1,9 +1,5 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @inherits ShadcnComponent
 
-<Separator DataSlot="item-separator" Orientation="ShadcnOrientation.Horizontal" Class="cn-item-separator" />
-
-@code {
-    private string? Classes => Cx("my-0", Class);
-}
+<Separator DataSlot="item-separator" Orientation="ShadcnOrientation.Horizontal" Class="@Cn.Merge("cn-item-separator", Class)" />
 

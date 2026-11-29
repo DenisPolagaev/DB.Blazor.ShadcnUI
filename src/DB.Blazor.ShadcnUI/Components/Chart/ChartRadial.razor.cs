@@ -21,6 +21,7 @@ public partial class ChartRadial : ShadcnComponent, IChartSlotOwner
     private int? _activeRing;
     private int? _activeSegment;
     private ChartTooltip? _tooltipSlot;
+    private IReadOnlyList<RadialRing>? _rings;
 
     /// <summary>The value the arc represents.</summary>
     [Parameter]
@@ -42,11 +43,11 @@ public partial class ChartRadial : ShadcnComponent, IChartSlotOwner
     [Parameter]
     public double OuterRadius { get; set; } = 94;
 
-    /// <summary>The sweep of a full value, in degrees clockwise from twelve o'clock (Recharts' <c>endAngle</c>).</summary>
+    /// <summary>The sweep of a full value, in degrees counter-clockwise from three o'clock (Recharts' <c>endAngle</c>).</summary>
     [Parameter]
     public double EndAngle { get; set; } = 100;
 
-    /// <summary>The angle the arc starts at, in degrees clockwise from twelve o'clock.</summary>
+    /// <summary>The angle the arc starts at, in degrees counter-clockwise from three o'clock (Recharts' <c>startAngle</c>).</summary>
     [Parameter]
     public double StartAngle { get; set; }
 
@@ -173,8 +174,15 @@ public partial class ChartRadial : ShadcnComponent, IChartSlotOwner
         // The radial chart has no series legend in the upstream examples.
     }
 
-    /// <summary>The rings of the chart, outermost first.</summary>
-    internal IReadOnlyList<RadialRing> Rings => BuildRings();
+    /// <summary>
+    /// The rings of the chart in Recharts' draw order: the first data row is the innermost ring and
+    /// the last one the outermost.
+    /// </summary>
+    /// <remarks>
+    /// Memoized: the tooltip resolves the active ring through this list, so without the memo a
+    /// hovered radial chart rebuilt every ring, segment and SVG arc on each pointer move.
+    /// </remarks>
+    internal IReadOnlyList<RadialRing> Rings => _rings ??= BuildRings();
 
     /// <summary>The grid rings: the explicit radii or the default levels of the outer radius.</summary>
     internal IReadOnlyList<double> GridRingRadii =>
@@ -208,7 +216,7 @@ public partial class ChartRadial : ShadcnComponent, IChartSlotOwner
                 return null;
             }
 
-            var point = ChartGeometry.Polar(
+            var point = ChartGeometry.PolarRecharts(
                 CenterX,
                 CenterY,
                 (ring.Inner + ring.Outer) / 2,
@@ -276,8 +284,8 @@ public partial class ChartRadial : ShadcnComponent, IChartSlotOwner
     internal MarkupString LabelMarkup(RadialRing ring, RadialSegment segment)
     {
         var radius = (ring.Inner + ring.Outer) / 2;
-        var start = ChartGeometry.Polar(CenterX, CenterY, radius, segment.Start + 5);
-        var end = ChartGeometry.Polar(CenterX, CenterY, radius, segment.Start + 5 - 359);
+        var start = ChartGeometry.PolarRecharts(CenterX, CenterY, radius, segment.Start + 5);
+        var end = ChartGeometry.PolarRecharts(CenterX, CenterY, radius, segment.Start + 5 + 359);
         var id = $"{ElementId}-label-{ring.Index}-{segment.Start.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)}";
         var label = System.Net.WebUtility.HtmlEncode(segment.Label);
         return new MarkupString(
@@ -285,7 +293,7 @@ public partial class ChartRadial : ShadcnComponent, IChartSlotOwner
             $"font-size=\"{ChartGeometry.Number(LabelFontSize)}\" fill=\"{LabelFill}\" " +
             $"class=\"capitalize {LabelClassName}\">" +
             $"<defs><path id=\"{id}\" d=\"M{ChartGeometry.Number(start.X)},{ChartGeometry.Number(start.Y)} " +
-            $"A{ChartGeometry.Number(radius)},{ChartGeometry.Number(radius)},0,1,1," +
+            $"A{ChartGeometry.Number(radius)},{ChartGeometry.Number(radius)},0,1,0," +
             $"{ChartGeometry.Number(end.X)},{ChartGeometry.Number(end.Y)}\" fill=\"none\" /></defs>" +
             $"<textPath href=\"#{id}\">{label}</textPath></text>");
     }
@@ -301,6 +309,7 @@ public partial class ChartRadial : ShadcnComponent, IChartSlotOwner
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
+        _rings = null;
         var rings = Rings;
         if (_activeRing is int ring && (ring < 0 || ring >= rings.Count))
         {
@@ -343,7 +352,7 @@ public partial class ChartRadial : ShadcnComponent, IChartSlotOwner
     {
         var background = ChartGeometry.Sector(CenterX, CenterY, OuterRadius, InnerRadius, StartAngle, sweepRange);
         var sweep = Maximum > 0
-            ? Math.Clamp(Value / Maximum, 0, 1) * Math.Clamp(EndAngle, 0, 360)
+            ? Math.Clamp(Value / Maximum, 0, 1) * sweepRange
             : 0;
         var path = ChartGeometry.Sector(CenterX, CenterY, OuterRadius, InnerRadius, StartAngle, sweep);
         var segments = path.Length == 0
@@ -369,8 +378,10 @@ public partial class ChartRadial : ShadcnComponent, IChartSlotOwner
         for (var index = 0; index < count; index++)
         {
             var datum = data[index];
-            var outer = OuterRadius - index * band - gap;
-            var inner = OuterRadius - (index + 1) * band + gap;
+
+            // Recharts gives the first data row the innermost ring; the last row is the outermost.
+            var outer = OuterRadius - ((count - 1 - index) * band) - gap;
+            var inner = OuterRadius - ((count - index) * band) + gap;
             if (!double.IsFinite(inner) || !double.IsFinite(outer) || inner >= outer || outer <= 0)
             {
                 continue;

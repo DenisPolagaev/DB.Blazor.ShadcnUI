@@ -136,12 +136,11 @@ public class FormControlTests : BunitContext
         Assert.Equal("checked", button.QuerySelector("[data-slot='switch-thumb']")!.GetAttribute("data-state"));
 
         var thumb = button.QuerySelector("[data-slot='switch-thumb']")!;
-        Assert.Contains("transition-transform", thumb.ClassName);
-        // The size/translation utilities must be separate classes, not glued to the previous token.
-        Assert.Contains("group-data-[size=default]/switch:size-4", thumb.ClassName!.Split(' '));
-        Assert.DoesNotContain(
-            thumb.ClassName!.Split(' '),
-            token => token.Contains("transition-transformgroup-data"));
+        // The thumb class list is the shadcn/ui source list; the size and translation rules live in
+        // the preset stylesheet (`.cn-switch-thumb`), exactly like upstream.
+        Assert.Equal(
+            ["cn-switch-thumb", "pointer-events-none", "block", "ring-0", "transition-transform"],
+            thumb.ClassName!.Split(' ', StringSplitOptions.RemoveEmptyEntries));
     }
 
     [Fact]

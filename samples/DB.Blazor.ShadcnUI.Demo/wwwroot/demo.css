@@ -1,4 +1,4 @@
-/* Documentation site scaffolding for the demo Р Р†Р вЂљРІР‚Сњ a plain-CSS port of the ui.shadcn.com docs layout.
+/* Documentation site scaffolding for the demo Р В Р вЂ Р В РІР‚С™Р Р†Р вЂљРЎСљ a plain-CSS port of the ui.shadcn.com docs layout.
    Component appearance comes from the library stylesheet; this file only builds the shell:
    header, sidebar, article, preview card and code block, all on the shadcn tokens. */
 
@@ -966,7 +966,7 @@ h1[tabindex='-1']:focus-visible {
   cursor: pointer;
 }
 
-/* Chart gallery (/charts and /charts/{type}) � the upstream chart gallery shell. */
+/* Chart gallery (/charts and /charts/{type}) — the upstream chart gallery shell. */
 .charts-page {
   max-width: 1440px;
   margin: 0 auto;
@@ -1301,4 +1301,551 @@ h1[tabindex='-1']:focus-visible {
   .block-viewer-frame {
     width: 100% !important;
   }
+}
+
+/* Typeset designer (the /typeset page). The page has no docs article around it, so these few rules
+   give it the viewport height the shell does not provide and pin the three columns; everything
+   inside uses the library's Tailwind utilities. */
+.typeset-page {
+  --customizer-width: 12rem;
+  height: calc(100dvh - 56px);
+  min-height: 560px;
+  background: var(--background);
+  outline: none;
+}
+
+.typeset-designer {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  height: 100%;
+  min-height: 0;
+  padding: 0.25rem 1rem 1rem;
+}
+
+.typeset-customizer {
+  width: 100%;
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.typeset-preview-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--background);
+}
+
+@media (min-width: 768px) {
+  .typeset-designer {
+    flex-direction: row-reverse;
+    align-items: stretch;
+    gap: 1.5rem;
+    padding: 0.375rem 1.5rem 1.5rem;
+    overflow: hidden;
+  }
+
+  .typeset-customizer {
+    width: var(--customizer-width);
+    align-self: flex-start;
+  }
+}
+
+@media (min-width: 1536px) {
+  .typeset-page {
+    --customizer-width: 14rem;
+  }
+}
+/* ===================== Create (design-system builder) ===================== */
+
+.create-page {
+  min-height: calc(100vh - 57px);
+  min-height: calc(100dvh - 57px);
+}
+
+.create-designer {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 12px;
+  min-height: inherit;
+}
+
+@media (min-width: 768px) {
+  .create-designer {
+    flex-direction: row-reverse;
+    gap: 24px;
+    padding: 16px;
+    height: calc(100vh - 57px);
+    height: calc(100dvh - 57px);
+    min-height: 0;
+  }
+}
+
+.create-preview {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 60vh;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--muted);
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--foreground) 10%, transparent);
+}
+
+@media (min-width: 768px) {
+  .create-preview {
+    min-height: 0;
+    height: 100%;
+  }
+}
+
+.create-preview-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 60vh;
+  border: 0;
+  background: var(--background);
+}
+
+@media (min-width: 768px) {
+  .create-preview-frame {
+    min-height: 0;
+  }
+}
+
+.create-preview-switcher,
+.create-preview-mode {
+  position: absolute;
+  bottom: 12px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: color-mix(in oklch, var(--card) 92%, transparent);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.25), 0 0 0 1px color-mix(in oklch, var(--foreground) 10%, transparent);
+}
+
+.create-preview-switcher {
+  left: 12px;
+}
+
+.create-preview-mode {
+  right: 12px;
+}
+
+.create-preview-switch[data-active='true'] {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.create-customizer {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: none;
+  border-radius: 16px;
+  background: transparent !important;
+  overflow: visible;
+}
+
+.create-customizer::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: color-mix(in oklch, var(--card) 90%, transparent);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--foreground) 10%, transparent);
+}
+
+@media (min-width: 768px) {
+  .create-customizer {
+    position: sticky;
+    top: 73px;
+    align-self: flex-start;
+    width: 260px;
+    flex: none;
+    max-height: calc(100vh - 89px);
+    max-height: calc(100dvh - 89px);
+  }
+}
+
+.create-customizer-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.create-customizer-name {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+
+.create-menu-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.create-menu-trigger:hover,
+.create-menu-trigger:focus-visible {
+  background: color-mix(in oklch, var(--foreground) 10%, transparent);
+  outline: none;
+}
+
+.create-customizer-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.create-customizer-body::-webkit-scrollbar {
+  display: none;
+}
+
+.create-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 4px;
+}
+
+.create-separator {
+  margin: 6px 0;
+}
+
+.create-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 100%;
+  padding: 7px 9px;
+  border-radius: 9px;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--foreground) 12%, transparent);
+}
+
+.create-picker:hover,
+.create-picker:focus-visible {
+  background: color-mix(in oklch, var(--foreground) 8%, transparent);
+  outline: none;
+}
+
+.create-picker-locked {
+  cursor: default;
+  opacity: 0.65;
+}
+
+.create-picker-label {
+  display: block;
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--muted-foreground);
+}
+
+.create-picker-value {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--foreground);
+}
+
+.create-picker-ellipsis {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.create-dot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-left: auto;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--foreground) 25%, transparent);
+}
+
+.create-picker-popover {
+  width: 13rem;
+  max-height: 22rem;
+  overflow-y: auto;
+  padding: 6px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: 0 18px 40px rgb(0 0 0 / 0.35), 0 0 0 1px color-mix(in oklch, var(--foreground) 15%, transparent);
+  scrollbar-width: none;
+}
+
+.create-picker-popover::-webkit-scrollbar {
+  display: none;
+}
+
+.create-customizer-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 6px;
+}
+
+.create-customizer-actions-secondary {
+  padding-top: 0;
+}
+
+.create-customizer-actions [data-slot='button'] {
+  width: 100%;
+  justify-content: center;
+}
+
+.create-action {
+  font-size: 14px;
+}
+
+.create-code-action {
+  justify-content: flex-start !important;
+}
+
+.create-code {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 12px;
+}
+
+.create-dialog {
+  display: flex;
+  flex-direction: column;
+  width: calc(100vw - 2rem);
+  max-width: 34rem;
+  max-height: 86vh;
+  max-height: 86dvh;
+  overflow: hidden;
+  border-radius: 16px;
+}
+
+.create-dialog-body {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.create-code-dialog {
+  max-width: 52rem;
+}
+
+.create-code-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-right: 4px;
+}
+
+.create-code-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.create-code-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+
+.create-code-block {
+  margin: 0;
+  padding: 12px;
+  max-height: 15rem;
+  overflow: auto;
+  border-radius: 10px;
+  background: color-mix(in oklch, var(--foreground) 8%, transparent);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 12px;
+  line-height: 1.55;
+  white-space: pre;
+  tab-size: 2;
+}
+
+.create-template-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.create-template-button[data-active='true'] {
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+
+.create-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.create-welcome {
+  max-width: 26rem;
+  gap: 0;
+  padding: 0;
+}
+
+.create-welcome-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 2 / 1;
+  border-radius: 16px 16px 0 0;
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.create-welcome-art svg {
+  width: 48px;
+  height: 48px;
+}
+
+.create-welcome-body {
+  gap: 6px;
+  padding: 16px;
+}
+
+.create-welcome [data-slot='dialog-footer'] {
+  margin: 0;
+  padding: 0 16px 16px;
+}
+
+.create-welcome [data-slot='dialog-footer'] [data-slot='button'] {
+  width: 100%;
+}
+
+.create-preview-root {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+@media (max-width: 767px) {
+  .create-preview-switcher {
+    left: 8px;
+    bottom: 8px;
+  }
+
+  .create-preview-mode {
+    right: 8px;
+    bottom: 8px;
+  }
+}
+
+/* The designer columns, expressed here so the page keeps its shape even before a Tailwind rebuild.
+   The docs rail and the customizer are fixed columns; the preview takes the rest of the row. */
+.typeset-docs-rail {
+  display: none;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.typeset-docs-rail pre {
+  overflow-x: auto;
+}
+
+.typeset-preview-shell {
+  flex: 1 1 0%;
+  min-width: 0;
+}
+
+@media (min-width: 1280px) {
+  .typeset-docs-rail {
+    display: flex;
+    flex-shrink: 0;
+    width: 22rem;
+  }
+}
+
+@media (min-width: 1536px) {
+  .typeset-docs-rail {
+    width: 26rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .typeset-customizer [data-slot='field-group'] {
+    flex-direction: column;
+  }
+
+  .typeset-customizer [data-slot='card-footer'] {
+    flex-direction: column;
+  }
+
+  .typeset-customizer [data-slot='card-footer'] > button {
+    width: 100%;
+  }
+}
+/* The docs rail is the only code surface at xl and up; below it, the customizer's Get Code
+   dialog takes over. This mirrors the rail breakpoint above. */
+@media (min-width: 1280px) {
+  .typeset-customizer [data-slot='typeset-get-code'] {
+    display: none;
+  }
+}
+/* The docs layout's wide-screen rule re-applies padding to .docs-main after .docs-main-home;
+   the Create page owns the full viewport, so the full-bleed variant wins here. */
+.docs-main.docs-main-home {
+  padding: 0;
+}
+
+.site-body.site-body-home {
+  max-width: none;
+  width: 100%;
+}
+
+/* The host page does not load the preset font variables; the Create chrome keeps the sans stack
+   so dialog titles do not fall back to the browser serif. */
+.create-customizer,
+.create-dialog {
+  --font-heading: var(--font-sans);
+}
+
+/* The pickers are real buttons so they are keyboard operable; reset the UA button chrome. */
+.create-picker {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
 }

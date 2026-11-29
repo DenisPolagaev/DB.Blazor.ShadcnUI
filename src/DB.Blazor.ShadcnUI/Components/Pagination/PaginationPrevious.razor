@@ -4,16 +4,19 @@
 
 <PaginationLink Href="@Href" OnClick="OnClick" Size="ButtonSize.Default" aria-label="Go to previous page"
                 Class="@Classes">
-    <ChevronLeftIcon Class="cn-rtl-flip" />
-    <span class="cn-pagination-previous-text hidden sm:block">Previous</span>
+    <ChevronLeftIcon Class="cn-rtl-flip" data-icon="inline-start" />
+    <span class="cn-pagination-previous-text hidden sm:block">@Text</span>
 </PaginationLink>
 
 @code {
+    /// <summary>The label, <c>Previous</c> by default.</summary>
+    [Parameter] public string Text { get; set; } = "Previous";
+
     [Parameter] public string? Href { get; set; }
 
     [Parameter] public EventCallback<Microsoft.AspNetCore.Components.Web.MouseEventArgs> OnClick { get; set; }
 
-    private string? Classes => Cx("cn-pagination-previous", "gap-1 px-2.5 sm:pl-2.5", Class);
+    private string? Classes => Cx("cn-pagination-previous", Class);
 }
 
 

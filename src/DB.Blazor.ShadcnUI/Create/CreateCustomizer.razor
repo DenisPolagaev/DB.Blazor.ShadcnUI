@@ -1,0 +1,422 @@
+﻿@namespace DB.Blazor.ShadcnUI.Create
+@using DB.Blazor.ShadcnUI.Components
+@inject IJSRuntime Js
+@inject NavigationManager Navigation
+
+@* The design-system customizer card: the upstream `customizer.tsx`. Every row is a working
+   dropdown picker that commits a normalized state through StateChanged. *@
+
+<Card Class="create-customizer dark" Size="CardSize.Sm">
+    <CardHeader Class="create-customizer-header">
+        <DropdownMenu>
+            <DropdownMenuTrigger>
+                <button type="button" class="create-menu-trigger" data-slot="create-menu-trigger">
+                    <span>Menu</span>
+                    <MoreHorizontalIcon Class="size-4" />
+                </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent Side="right" Align="start" Class="create-picker-popover">
+                <DropdownMenuItem OnClick="CopyPresetAsync">Copy preset</DropdownMenuItem>
+                <DropdownMenuItem OnClick="OpenPresetAsync">Open preset...</DropdownMenuItem>
+                <DropdownMenuItem OnClick="RandomizeAsync">Random</DropdownMenuItem>
+                <DropdownMenuItem OnClick="ResetAsync">Reset</DropdownMenuItem>
+                <DropdownMenuItem OnClick="ShareAsync">Share URL</DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem Disabled="@(!CanUndo)" OnClick="UndoAsync">Undo</DropdownMenuItem>
+                <DropdownMenuItem Disabled="@(!CanRedo)" OnClick="RedoAsync">Redo</DropdownMenuItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
+        <span class="create-customizer-name">Design</span>
+    </CardHeader>
+
+    <CardContent Class="create-customizer-body">
+        <FieldGroup Class="create-fields">
+            <DropdownMenu>
+                <DropdownMenuTrigger>
+                    <button type="button" class="create-picker" data-slot="create-picker" data-field="style">
+                        <span class="create-picker-label">Style</span>
+                        <span class="create-picker-value">@CreateOptions.StyleTitle(State.Style)</span>
+                    </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent Side="right" Align="start" Class="create-picker-popover">
+                    <DropdownMenuRadioGroup Value="@State.Style" ValueChanged="OnStyleAsync">
+                        <DropdownMenuGroup>
+                            @foreach (var option in CreateOptions.Styles)
+                            {
+                                <DropdownMenuRadioItem Value="@option.Value">@option.Label</DropdownMenuRadioItem>
+                            }
+                        </DropdownMenuGroup>
+                    </DropdownMenuRadioGroup>
+                </DropdownMenuContent>
+            </DropdownMenu>
+
+            <FieldSeparator Class="create-separator" />
+
+            <DropdownMenu>
+                <DropdownMenuTrigger>
+                    <button type="button" class="create-picker" data-slot="create-picker" data-field="baseColor">
+                        <span class="create-picker-label">Base Color</span>
+                        <span class="create-picker-value">
+                            @CreateOptions.BaseColorTitle(State.BaseColor)
+                            <span class="create-dot" style="@DotStyle(State.BaseColor)"></span>
+                        </span>
+                    </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent Side="right" Align="start" Class="create-picker-popover">
+                    <DropdownMenuRadioGroup Value="@State.BaseColor" ValueChanged="OnBaseColorAsync">
+                        <DropdownMenuGroup>
+                            @foreach (var option in CreateOptions.BaseColors)
+                            {
+                                <DropdownMenuRadioItem Value="@option.Value">@option.Label</DropdownMenuRadioItem>
+                            }
+                        </DropdownMenuGroup>
+                    </DropdownMenuRadioGroup>
+                </DropdownMenuContent>
+            </DropdownMenu>
+
+            <DropdownMenu>
+                <DropdownMenuTrigger>
+                    <button type="button" class="create-picker" data-slot="create-picker" data-field="theme">
+                        <span class="create-picker-label">Theme</span>
+                        <span class="create-picker-value">
+                            @ThemeTitle(State.Theme)
+                            <span class="create-dot" style="@DotStyle(State.Theme)"></span>
+                        </span>
+                    </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent Side="right" Align="start" Class="create-picker-popover create-picker-scroll">
+                    <DropdownMenuRadioGroup Value="@State.Theme" ValueChanged="OnThemeAsync">
+                        <DropdownMenuGroup>
+                            @foreach (var option in AvailableThemes.Where(theme => IsBaseColor(theme.Name)))
+                            {
+                                <DropdownMenuRadioItem Value="@option.Name">@option.Title</DropdownMenuRadioItem>
+                            }
+                        </DropdownMenuGroup>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuGroup>
+                            @foreach (var option in AvailableThemes.Where(theme => !IsBaseColor(theme.Name)))
+                            {
+                                <DropdownMenuRadioItem Value="@option.Name">@option.Title</DropdownMenuRadioItem>
+                            }
+                        </DropdownMenuGroup>
+                    </DropdownMenuRadioGroup>
+                </DropdownMenuContent>
+            </DropdownMenu>
+
+            <DropdownMenu>
+                <DropdownMenuTrigger>
+                    <button type="button" class="create-picker" data-slot="create-picker" data-field="chartColor">
+                        <span class="create-picker-label">Chart Color</span>
+                        <span class="create-picker-value">
+                            @ThemeTitle(State.ChartColor)
+                            <span class="create-dot" style="@DotStyle(State.ChartColor)"></span>
+                        </span>
+                    </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent Side="right" Align="start" Class="create-picker-popover create-picker-scroll">
+                    <DropdownMenuRadioGroup Value="@State.ChartColor" ValueChanged="OnChartColorAsync">
+                        <DropdownMenuGroup>
+                            @foreach (var option in AvailableThemes.Where(theme => IsBaseColor(theme.Name)))
+                            {
+                                <DropdownMenuRadioItem Value="@option.Name">@option.Title</DropdownMenuRadioItem>
+                            }
+                        </DropdownMenuGroup>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuGroup>
+                            @foreach (var option in AvailableThemes.Where(theme => !IsBaseColor(theme.Name)))
+                            {
+                                <DropdownMenuRadioItem Value="@option.Name">@option.Title</DropdownMenuRadioItem>
+                            }
+                        </DropdownMenuGroup>
+                    </DropdownMenuRadioGroup>
+                </DropdownMenuContent>
+            </DropdownMenu>
+
+            <FieldSeparator Class="create-separator" />
+
+            <DropdownMenu>
+                <DropdownMenuTrigger>
+                    <button type="button" class="create-picker" data-slot="create-picker" data-field="fontHeading">
+                        <span class="create-picker-label">Heading Font</span>
+                        <span class="create-picker-value create-picker-ellipsis">@HeadingTitle</span>
+                    </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent Side="right" Align="start" Class="create-picker-popover create-picker-scroll">
+                    <DropdownMenuRadioGroup Value="@State.FontHeading" ValueChanged="OnFontHeadingAsync">
+                        <DropdownMenuGroup>
+                            <DropdownMenuRadioItem Value="inherit">Inherit - @BodyTitle</DropdownMenuRadioItem>
+                        </DropdownMenuGroup>
+                        <DropdownMenuSeparator />
+                        @foreach (var group in FontGroups)
+                        {
+                            <DropdownMenuGroup>
+                                <DropdownMenuLabel>@group.Label</DropdownMenuLabel>
+                                @foreach (var font in group.Items)
+                                {
+                                    <DropdownMenuRadioItem Value="@font.Value">@font.Title</DropdownMenuRadioItem>
+                                }
+                            </DropdownMenuGroup>
+                        }
+                    </DropdownMenuRadioGroup>
+                </DropdownMenuContent>
+            </DropdownMenu>
+
+            <DropdownMenu>
+                <DropdownMenuTrigger>
+                    <button type="button" class="create-picker" data-slot="create-picker" data-field="font">
+                        <span class="create-picker-label">Font</span>
+                        <span class="create-picker-value create-picker-ellipsis">@BodyTitle</span>
+                    </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent Side="right" Align="start" Class="create-picker-popover create-picker-scroll">
+                    <DropdownMenuRadioGroup Value="@State.Font" ValueChanged="OnFontAsync">
+                        @foreach (var group in FontGroups)
+                        {
+                            <DropdownMenuGroup>
+                                <DropdownMenuLabel>@group.Label</DropdownMenuLabel>
+                                @foreach (var font in group.Items)
+                                {
+                                    <DropdownMenuRadioItem Value="@font.Value">@font.Title</DropdownMenuRadioItem>
+                                }
+                            </DropdownMenuGroup>
+                        }
+                    </DropdownMenuRadioGroup>
+                </DropdownMenuContent>
+            </DropdownMenu>
+
+            <FieldSeparator Class="create-separator" />
+
+            <DropdownMenu>
+                <DropdownMenuTrigger>
+                    <button type="button" class="create-picker" data-slot="create-picker" data-field="iconLibrary">
+                        <span class="create-picker-label">Icon Library</span>
+                        <span class="create-picker-value">@CreateOptions.IconLibraryTitle(State.IconLibrary)</span>
+                    </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent Side="right" Align="start" Class="create-picker-popover">
+                    <DropdownMenuRadioGroup Value="@State.IconLibrary" ValueChanged="OnIconLibraryAsync">
+                        <DropdownMenuGroup>
+                            @foreach (var option in CreateOptions.IconLibraries)
+                            {
+                                <DropdownMenuRadioItem Value="@option.Value">@option.Label</DropdownMenuRadioItem>
+                            }
+                        </DropdownMenuGroup>
+                    </DropdownMenuRadioGroup>
+                </DropdownMenuContent>
+            </DropdownMenu>
+
+            @if (IsRadiusLocked)
+            {
+                <div class="create-picker create-picker-locked" data-slot="create-picker" data-field="radius"
+                     title="The @State.Style style fixes the radius.">
+                    <span class="create-picker-label">Radius</span>
+                    <span class="create-picker-value">None</span>
+                </div>
+            }
+            else
+            {
+                <DropdownMenu>
+                    <DropdownMenuTrigger>
+                        <button type="button" class="create-picker" data-slot="create-picker" data-field="radius">
+                            <span class="create-picker-label">Radius</span>
+                            <span class="create-picker-value">@CreateOptions.RadiusLabel(State.Radius)</span>
+                        </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent Side="right" Align="start" Class="create-picker-popover">
+                        <DropdownMenuRadioGroup Value="@State.Radius" ValueChanged="OnRadiusAsync">
+                            <DropdownMenuGroup>
+                                @foreach (var option in CreateOptions.Radii.Where(option => option.Value == "default"))
+                                {
+                                    <DropdownMenuRadioItem Value="@option.Value">@option.Label</DropdownMenuRadioItem>
+                                }
+                            </DropdownMenuGroup>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuGroup>
+                                @foreach (var option in CreateOptions.Radii.Where(option => option.Value != "default"))
+                                {
+                                    <DropdownMenuRadioItem Value="@option.Value"
+                                                           Disabled="@(State.Style == "rhea" && option.Value == "large")">
+                                        @option.Label
+                                    </DropdownMenuRadioItem>
+                                }
+                            </DropdownMenuGroup>
+                        </DropdownMenuRadioGroup>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            }
+
+            <FieldSeparator Class="create-separator" />
+
+            <DropdownMenu>
+                <DropdownMenuTrigger>
+                    <button type="button" class="create-picker" data-slot="create-picker" data-field="menuColor">
+                        <span class="create-picker-label">Menu Color</span>
+                        <span class="create-picker-value create-picker-ellipsis">@CreateOptions.MenuColorLabel(State.MenuColor)</span>
+                    </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent Side="right" Align="start" Class="create-picker-popover">
+                    <DropdownMenuGroup>
+                        <DropdownMenuLabel>Color</DropdownMenuLabel>
+                        <DropdownMenuRadioGroup Value="@MenuColorChoice" ValueChanged="OnMenuColorChoiceAsync">
+                            <DropdownMenuRadioItem Value="default">Default</DropdownMenuRadioItem>
+                            <DropdownMenuRadioItem Value="inverted">Inverted</DropdownMenuRadioItem>
+                        </DropdownMenuRadioGroup>
+                    </DropdownMenuGroup>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuGroup>
+                        <DropdownMenuLabel>Appearance</DropdownMenuLabel>
+                        <DropdownMenuRadioGroup Value="@MenuSurfaceChoice" ValueChanged="OnMenuSurfaceAsync">
+                            <DropdownMenuRadioItem Value="solid">Solid</DropdownMenuRadioItem>
+                            <DropdownMenuRadioItem Value="translucent">Translucent</DropdownMenuRadioItem>
+                        </DropdownMenuRadioGroup>
+                    </DropdownMenuGroup>
+                </DropdownMenuContent>
+            </DropdownMenu>
+
+            <DropdownMenu>
+                <DropdownMenuTrigger>
+                    <button type="button" class="create-picker" data-slot="create-picker" data-field="menuAccent">
+                        <span class="create-picker-label">Menu Accent</span>
+                        <span class="create-picker-value">@CreateOptions.MenuAccentLabel(State.MenuAccent)</span>
+                    </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent Side="right" Align="start" Class="create-picker-popover">
+                    <DropdownMenuRadioGroup Value="@State.MenuAccent" ValueChanged="OnMenuAccentAsync">
+                        <DropdownMenuGroup>
+                            @foreach (var option in CreateOptions.MenuAccents)
+                            {
+                                <DropdownMenuRadioItem Value="@option.Value"
+                                                       Disabled="@(option.Value == "bold" && CreateState.IsTranslucentMenu(State.MenuColor))">
+                                    @option.Label
+                                </DropdownMenuRadioItem>
+                            }
+                        </DropdownMenuGroup>
+                    </DropdownMenuRadioGroup>
+                </DropdownMenuContent>
+            </DropdownMenu>
+        </FieldGroup>
+    </CardContent>
+
+    <CardFooter Class="create-customizer-actions">
+        <Button Variant="ButtonVariant.Outline" Class="create-action create-code-action" OnClick="CopyPresetAsync"
+                title="Copy the preset code">
+            <span class="create-code" data-slot="create-preset-code">--preset @State.Preset</span>
+        </Button>
+        <Button Variant="ButtonVariant.Outline" Class="create-action" OnClick="OpenPresetAsync">Open Preset</Button>
+        <Button Variant="ButtonVariant.Outline" Class="create-action" OnClick="RandomizeAsync">Random</Button>
+        <Button Variant="ButtonVariant.Outline" Class="create-action" OnClick="ResetAsync">Reset</Button>
+    </CardFooter>
+    <CardFooter Class="create-customizer-actions create-customizer-actions-secondary">
+        <Button Class="create-action create-get-code" OnClick="OpenGetCodeAsync">Get Code</Button>
+    </CardFooter>
+</Card>
+
+<Dialog @bind-Open="_openPresetOpen">
+    <DialogContent Class="dark create-dialog">
+        <DialogHeader>
+            <DialogTitle>Open Preset</DialogTitle>
+            <DialogDescription>Paste a preset code to load a saved configuration.</DialogDescription>
+        </DialogHeader>
+        <FieldGroup Class="create-dialog-body">
+            <Field>
+                <FieldLabel For="create-preset-input" Class="sr-only">Preset code</FieldLabel>
+                <FieldContent>
+                    <Input Id="create-preset-input" @bind-Value="_presetInput"
+                           Placeholder="b2D0wqNxT or --preset b2D0wqNxT"
+                           data-invalid="@(IsPresetInputInvalid ? "true" : null)" />
+                </FieldContent>
+                @if (IsPresetInputInvalid)
+                {
+                    <FieldError>That is not a valid preset code.</FieldError>
+                }
+            </Field>
+        </FieldGroup>
+        <DialogFooter>
+            <Button Variant="ButtonVariant.Outline" OnClick="CloseOpenPresetAsync">Cancel</Button>
+            <Button Disabled="@(!IsPresetInputValid)" OnClick="ApplyPresetAsync">Apply</Button>
+        </DialogFooter>
+    </DialogContent>
+</Dialog>
+
+<Dialog @bind-Open="_getCodeOpen">
+    <DialogContent Class="dark create-dialog create-code-dialog">
+        <DialogHeader>
+            <DialogTitle>Get Code</DialogTitle>
+            <DialogDescription>Copy the preset, the CSS tokens and a ready-to-paste Blazor document.</DialogDescription>
+        </DialogHeader>
+        <div class="create-dialog-body create-code-body">
+            <div class="create-code-section">
+                <div class="create-code-heading">
+                    <span>Preset</span>
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" OnClick="CopyPresetAsync">Copy</Button>
+                </div>
+                <pre class="create-code-block"><code id="create-preset-code">--preset @State.Preset</code></pre>
+            </div>
+
+            <div class="create-code-section">
+                <div class="create-code-heading">
+                    <span>CSS tokens</span>
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" OnClick="CopyCssAsync">Copy</Button>
+                </div>
+                <pre class="create-code-block" id="create-css-code"><code>@PresetCss</code></pre>
+            </div>
+
+            <div class="create-code-section">
+                <div class="create-code-heading">
+                    <span>Blazor usage</span>
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" OnClick="CopyUsageAsync">Copy</Button>
+                </div>
+                <pre class="create-code-block" id="create-usage-code"><code>@UsageSnippet</code></pre>
+            </div>
+
+            <div class="create-code-section">
+                <div class="create-code-heading"><span>Template</span></div>
+                <div class="create-template-list">
+                    @foreach (var template in CreateTemplates.All)
+                    {
+                        <Button Variant="@(State.Template == template.Value ? ButtonVariant.Default : ButtonVariant.Outline)"
+                                Class="create-template-button" data-active="@(State.Template == template.Value ? "true" : "false")"
+                                OnClick="() => OnTemplateAsync(template.Value)">
+                            @template.Label
+                        </Button>
+                    }
+                </div>
+            </div>
+
+            <div class="create-code-section">
+                <div class="create-code-heading">
+                    <span>@CreateSnippets.FileNameFor(State.Template)</span>
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" OnClick="CopyTemplateAsync">Copy</Button>
+                </div>
+                <pre class="create-code-block" id="create-template-code"><code>@TemplateSnippet</code></pre>
+            </div>
+
+            <FieldSet Class="create-options">
+                <FieldLegend Variant="FieldLegendVariant.Label">Options</FieldLegend>
+                <Field Orientation="FieldOrientation.Horizontal">
+                    <FieldLabel For="create-rtl">Enable RTL support</FieldLabel>
+                    <Switch Id="create-rtl" Checked="@State.Rtl" CheckedChanged="OnRtlAsync" />
+                </Field>
+                <Field Orientation="FieldOrientation.Horizontal">
+                    <FieldLabel For="create-pointer">Use pointer cursor on buttons</FieldLabel>
+                    <Switch Id="create-pointer" Checked="@State.Pointer" CheckedChanged="OnPointerAsync" />
+                </Field>
+            </FieldSet>
+        </div>
+        <DialogFooter>
+            <Button Variant="ButtonVariant.Outline" OnClick="CloseGetCodeAsync">Close</Button>
+        </DialogFooter>
+    </DialogContent>
+</Dialog>
+
+@code {
+    private bool _openPresetOpen;
+    private bool _getCodeOpen;
+    private string _presetInput = string.Empty;
+
+    private bool IsPresetInputInvalid =>
+        _presetInput.Trim().Length > 0 && CreateState.ParsePresetInput(_presetInput) is null;
+
+    private bool IsPresetInputValid => CreateState.ParsePresetInput(_presetInput) is not null;
+}
+

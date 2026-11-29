@@ -22,10 +22,18 @@ public partial class ChartPie : IChartSlotOwner
     private const double CenterX = 100;
     private const double CenterY = 100;
 
+    private IReadOnlyList<PieRing>? _rings;
+    private IReadOnlyList<PieSlice>? _slices;
     private int? _activeIndex;
     private ChartTooltip? _tooltipSlot;
     private ChartLegend? _legendSlot;
     private bool _tooltipDefaultsApplied;
+
+    private readonly IndexedHandlers _activateHandlers = new();
+    private Action<int>? _activate;
+
+    /// <summary>The hover/focus handlers of the sectors, one cached delegate per slice.</summary>
+    private Action[] ActivateHandlers => _activateHandlers.For(Slices.Count, _activate ??= Activate);
 
     /// <summary>The slices, in drawing order.</summary>
     [Parameter]
@@ -136,11 +144,11 @@ public partial class ChartPie : IChartSlotOwner
 
     /// <summary>The inner gap between the active slice and its halo, in chart units.</summary>
     [Parameter]
-    public double ActiveHaloInnerOffset { get; set; } = 12;
+    public double ActiveHaloInnerOffset { get; set; } = 9.6;
 
     /// <summary>The outer radius of the halo, relative to the active slice's outer radius.</summary>
     [Parameter]
-    public double ActiveHaloOuterOffset { get; set; } = 25;
+    public double ActiveHaloOuterOffset { get; set; } = 20;
 
     /// <summary>
     /// What the built-in slice labels print (Recharts' <c>label</c> and <c>LabelList</c> props);
@@ -246,7 +254,12 @@ public partial class ChartPie : IChartSlotOwner
     private string? RootClasses => MergeClass("relative flex h-full w-full flex-col");
 
     /// <summary>The rings of the pie: the explicit <see cref="Series"/>, or the single default ring.</summary>
-    private IReadOnlyList<PieRing> Rings => Series is { Count: > 0 } series
+    private IReadOnlyList<PieRing> Rings => _rings ??= BuildRings();
+
+    /// <summary>The sectors, each with its resolved color, label and SVG path.</summary>
+    internal IReadOnlyList<PieSlice> Slices => _slices ??= BuildSlices();
+
+    private IReadOnlyList<PieRing> BuildRings() => Series is { Count: > 0 } series
         ? series
             .Select((ring, index) => new PieRing(
                 index,
@@ -260,9 +273,6 @@ public partial class ChartPie : IChartSlotOwner
         [
             new PieRing(0, null, Data, InnerRadius, OuterRadius, PaddingAngle),
         ];
-
-    /// <summary>The sectors, each with its resolved color, label and SVG path.</summary>
-    internal IReadOnlyList<PieSlice> Slices => BuildSlices();
 
     /// <summary>The slice under the pointer or focus, if any.</summary>
     internal PieSlice? ActiveSlice =>
@@ -311,10 +321,13 @@ public partial class ChartPie : IChartSlotOwner
                 return null;
             }
 
-            var mid = (slice.Start + slice.Sweep / 2 - 90) * Math.PI / 180;
-            var radius = (slice.InnerRadius + slice.OuterRadius) / 2;
-            var left = (CenterX + radius * Math.Cos(mid)) / (CenterX * 2) * 100;
-            var top = (CenterY + radius * Math.Sin(mid)) / (CenterY * 2) * 100;
+            var point = ChartGeometry.PolarRecharts(
+                CenterX,
+                CenterY,
+                (slice.InnerRadius + slice.OuterRadius) / 2,
+                slice.Start + slice.Sweep / 2);
+            var left = point.X / (CenterX * 2) * 100;
+            var top = point.Y / (CenterY * 2) * 100;
             return $"--chart-tooltip-left: {ChartGeometry.Number(left)}%; " +
                    $"left: {ChartGeometry.Number(left)}%; top: {ChartGeometry.Number(top)}%; " +
                    "transform: translate(-50%, -50%)";
@@ -372,6 +385,11 @@ public partial class ChartPie : IChartSlotOwner
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
+        // Parameters (data, series, radii) changed: rebuild the rings/slices on next access. Hover
+        // only touches _activeIndex, so the geometry survives a pointer move.
+        _rings = null;
+        _slices = null;
+
         if (!_tooltipDefaultsApplied && DefaultIndex is int defaultIndex && defaultIndex >= 0 && defaultIndex < Slices.Count)
         {
             _tooltipDefaultsApplied = true;
@@ -455,7 +473,7 @@ public partial class ChartPie : IChartSlotOwner
                 var labelRadius = SliceLabelPosition == ChartPieLabelPosition.Inside
                     ? (ring.InnerRadius + outer) / 2
                     : outer + SliceLabelOffset;
-                var anchor = ChartGeometry.Polar(CenterX, CenterY, labelRadius, start + paddedSweep / 2);
+                var anchor = ChartGeometry.PolarRecharts(CenterX, CenterY, labelRadius, start + paddedSweep / 2);
                 var textAnchor = SliceLabelPosition == ChartPieLabelPosition.Inside
                     ? "middle"
                     : anchor.X < CenterX - 1 ? "end" : anchor.X > CenterX + 1 ? "start" : "middle";

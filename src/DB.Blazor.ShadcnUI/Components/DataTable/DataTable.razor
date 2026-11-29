@@ -53,7 +53,7 @@
                                             {
                                                 @foreach (var option in FacetOptions(column).Where(option => selectedFacetValues.Contains(option.Value)))
                                                 {
-                                                    <Badge Variant="BadgeVariant.Secondary" Class="rounded-sm px-1 font-normal">
+                                                    <Badge @key="option.Value" Variant="BadgeVariant.Secondary" Class="rounded-sm px-1 font-normal">
                                                         @option.DisplayLabel
                                                     </Badge>
                                                 }
@@ -72,7 +72,7 @@
                                             {
                                                 var isSelected = selectedFacetValues.Contains(option.Value);
                                                 var count = FacetCount(column, option.Value);
-                                                <CommandItem Value="@option.Value" data-facet-value="@option.Value"
+                                                <CommandItem @key="option.Value" Value="@option.Value" data-facet-value="@option.Value"
                                                              OnSelect="@(() => ToggleFacetAsync(column, option.Value))">
                                                     <div class="@(isSelected
                                                                       ? "flex size-4 items-center justify-center rounded-[4px] border border-primary bg-primary text-primary-foreground"
@@ -170,7 +170,7 @@
                     }
                     @foreach (var column in VisibleColumns)
                     {
-                        <TableHead @key="column.Id" scope="col" Class="@Cx(column.HeaderClass, PinnedClass(column))"
+                        <TableHead @key="column.Id" scope="col" Class="@HeaderClasses(column)"
                                    aria-sort="@AriaSortFor(column)" data-column-id="@column.Id"
                                    data-pinned="@PinnedPosition(column)">
                             @if (EnableColumnReorder)
@@ -248,7 +248,7 @@
                             }
                             @foreach (var column in VisibleColumns)
                             {
-                                <TableCell @key="column.Id" Class="@Cx(column.Class, PinnedClass(column))"
+                                <TableCell @key="column.Id" Class="@CellClasses(column)"
                                            data-pinned="@PinnedPosition(column)">@CellContent(column, item)</TableCell>
                             }
                         </TableRow>
@@ -279,7 +279,7 @@
                               aria-label="Rows per page">
                     @foreach (var size in PageSizeOptions)
                     {
-                        <NativeSelectOption Value="@SizeValue(size)">@size</NativeSelectOption>
+                        <NativeSelectOption @key="size" Value="@SizeValue(size)">@size</NativeSelectOption>
                     }
                 </NativeSelect>
             </div>

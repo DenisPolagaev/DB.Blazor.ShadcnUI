@@ -59,10 +59,18 @@ public static class AttachmentVariants
             : "cn-attachment-orientation-horizontal items-center";
 
     /// <summary><c>attachmentVariants({ size, orientation })</c>.</summary>
+    /// <remarks>The class lists are precomputed; the property is read on every render.</remarks>
     public static string Get(
         AttachmentSize size = AttachmentSize.Default,
-        ShadcnOrientation orientation = ShadcnOrientation.Horizontal) =>
-        Cn.Join(Base, Size(size), Orientation(orientation))!;
+        ShadcnOrientation orientation = ShadcnOrientation.Horizontal)
+    {
+        var table = Classes;
+        return table[VariantTable.Index((int)size, table.GetLength(0)),
+                     VariantTable.Index((int)orientation, table.GetLength(1))];
+    }
+
+    private static readonly string[,] Classes = VariantTable.Create<AttachmentSize, ShadcnOrientation>(
+        static (size, orientation) => Cn.Join(Base, Size(size), Orientation(orientation))!);
 }
 
 /// <summary>The C# port of <c>attachmentMediaVariants</c> for the <c>nova</c> style.</summary>
@@ -83,6 +91,13 @@ public static class AttachmentMediaVariants
     };
 
     /// <summary><c>attachmentMediaVariants({ variant })</c>.</summary>
-    public static string Get(AttachmentMediaVariant variant = AttachmentMediaVariant.Icon) =>
-        Cn.Join(Base, Variant(variant))!;
+    /// <remarks>The class lists are precomputed; the property is read on every render.</remarks>
+    public static string Get(AttachmentMediaVariant variant = AttachmentMediaVariant.Icon)
+    {
+        var table = Classes;
+        return table[VariantTable.Index((int)variant, table.Length)];
+    }
+
+    private static readonly string[] Classes = VariantTable.Create<AttachmentMediaVariant>(
+        static variant => Cn.Join(Base, Variant(variant))!);
 }

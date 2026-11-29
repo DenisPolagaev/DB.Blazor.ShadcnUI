@@ -38,6 +38,14 @@ public static class ButtonVariants
     };
 
     /// <summary><c>buttonVariants({ variant, size })</c>.</summary>
-    public static string Get(ButtonVariant variant = ButtonVariant.Default, ButtonSize size = ButtonSize.Default) =>
-        Cn.Join(Base, Variant(variant), Size(size))!;
+    /// <remarks>The class lists are precomputed; the property is read on every render.</remarks>
+    public static string Get(ButtonVariant variant = ButtonVariant.Default, ButtonSize size = ButtonSize.Default)
+    {
+        var table = Classes;
+        return table[VariantTable.Index((int)variant, table.GetLength(0)),
+                     VariantTable.Index((int)size, table.GetLength(1))];
+    }
+
+    private static readonly string[,] Classes = VariantTable.Create<ButtonVariant, ButtonSize>(
+        static (variant, size) => Cn.Join(Base, Variant(variant), Size(size))!);
 }

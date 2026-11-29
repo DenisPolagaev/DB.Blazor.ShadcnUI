@@ -56,7 +56,15 @@ public static class BubbleVariants
     };
 
     /// <summary><c>bubbleVariants({ variant })</c>.</summary>
-    public static string Get(BubbleVariant variant = BubbleVariant.Default) => Cn.Join(Base, Variant(variant))!;
+    /// <remarks>The class lists are precomputed; the property is read on every render.</remarks>
+    public static string Get(BubbleVariant variant = BubbleVariant.Default)
+    {
+        var table = Classes;
+        return table[VariantTable.Index((int)variant, table.Length)];
+    }
+
+    private static readonly string[] Classes = VariantTable.Create<BubbleVariant>(
+        static variant => Cn.Join(Base, Variant(variant))!);
 }
 
 /// <summary>The C# port of <c>bubbleReactionsVariants</c> from the <c>nova</c> style's <c>bubble.tsx</c>.</summary>
@@ -80,8 +88,16 @@ public static class BubbleReactionsVariants
     };
 
     /// <summary><c>bubbleReactionsVariants({ side, align })</c>.</summary>
-    public static string Get(BubbleSide side = BubbleSide.Bottom, BubbleAlign align = BubbleAlign.End) =>
-        Cn.Join(Base, Side(side), Align(align))!;
+    /// <remarks>The class lists are precomputed; the property is read on every render.</remarks>
+    public static string Get(BubbleSide side = BubbleSide.Bottom, BubbleAlign align = BubbleAlign.End)
+    {
+        var table = Classes;
+        return table[VariantTable.Index((int)side, table.GetLength(0)),
+                     VariantTable.Index((int)align, table.GetLength(1))];
+    }
+
+    private static readonly string[,] Classes = VariantTable.Create<BubbleSide, BubbleAlign>(
+        static (side, align) => Cn.Join(Base, Side(side), Align(align))!);
 }
 
 /// <summary>Maps the Bubble enums onto the exact strings shadcn/ui renders into <c>data-*</c> attributes.</summary>

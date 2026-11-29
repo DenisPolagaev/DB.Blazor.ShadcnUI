@@ -17,28 +17,6 @@ internal static class ChartGeometry
     public static string Number(double value) =>
         double.IsFinite(value) ? value.ToString("0.###", CultureInfo.InvariantCulture) : "0";
 
-    /// <summary>
-    /// The classic "nice numbers" helper (Graphics Gems / d3-style): rounds a rough range up to
-    /// 1, 2, 5 or 10 times a power of ten.
-    /// </summary>
-    /// <param name="range">A rough value, typically <c>max / tickCount</c>.</param>
-    /// <param name="round"><see langword="true"/> to round to the nearest nice number; otherwise round up.</param>
-    public static double NiceNum(double range, bool round)
-    {
-        if (!double.IsFinite(range) || range <= 0)
-        {
-            return 1;
-        }
-
-        var exponent = Math.Floor(Math.Log10(range));
-        var fraction = range / Math.Pow(10, exponent);
-        var niceFraction = round
-            ? fraction < 1.5 ? 1 : fraction < 3 ? 2 : fraction < 7 ? 5 : 10
-            : fraction <= 1 ? 1 : fraction <= 2 ? 2 : fraction <= 5 ? 5 : 10;
-
-        return niceFraction * Math.Pow(10, exponent);
-    }
-
     /// <summary>An axis domain: the nice minimum and maximum, the step and the tick values.</summary>
     internal readonly record struct Axis(
         double NiceMin,
@@ -47,19 +25,20 @@ internal static class ChartGeometry
         IReadOnlyList<double> Ticks);
 
     /// <summary>
-    /// Builds a linear <c>0..max</c> axis with four or five intervals of a nice step.
+    /// Builds a linear <c>0..max</c> axis with Recharts' nice tick selection.
     /// </summary>
-    /// <param name="max">The largest value the data produces; non-positive values give the <c>0..1</c> axis.</param>
+    /// <param name="max">The largest value the data produces.</param>
     public static Axis BuildAxis(double max) => BuildAxis(0, max, null);
 
     /// <summary>
-    /// Builds a linear <paramref name="min"/>..<paramref name="max"/> axis with a nice step and a
-    /// tick per interval. A negative minimum (a bar chart of negative values) extends the domain
-    /// below zero and keeps zero on a tick.
+    /// Builds a linear <paramref name="min"/>..<paramref name="max"/> axis with the same adaptive
+    /// nice-tick algorithm Recharts uses (<c>getNiceTickValues</c> / <c>getAdaptiveStep</c>). A
+    /// negative minimum (a bar chart of negative values) extends the domain below zero and keeps
+    /// zero on a tick.
     /// </summary>
     /// <param name="min">The smallest value the data produces; clamped to <c>0</c> when positive.</param>
     /// <param name="max">The largest value the data produces.</param>
-    /// <param name="tickCount">Recharts' <c>tickCount</c>; <see langword="null"/> asks for four intervals.</param>
+    /// <param name="tickCount">Recharts' <c>tickCount</c>; <see langword="null"/> uses Recharts' default of five.</param>
     public static Axis BuildAxis(double min, double max, int? tickCount)
     {
         if (!double.IsFinite(min))
@@ -82,47 +61,126 @@ internal static class ChartGeometry
             max = 0;
         }
 
+        var count = tickCount is int requested && requested > 1 ? requested : 5;
+
         if (min == 0 && max == 0)
         {
-            return new Axis(0, 1, 1, new double[] { 0, 1 });
+            // getTickOfSingleValue(0, count): a unit step from zero.
+            var zeros = new double[count];
+            for (var i = 0; i < count; i++)
+            {
+                zeros[i] = i;
+            }
+
+            return new Axis(0, count - 1, 1, zeros);
         }
 
-        var intervalsRequest = tickCount is int count && count > 1 ? count - 1 : 4;
-        var range = max - min;
-        var step = NiceNum(range / intervalsRequest, round: true);
-        if (!double.IsFinite(step) || step <= 0)
-        {
-            step = 1;
-        }
-
-        var niceMin = Math.Round(Math.Floor(min / step) * step, 10);
-        var niceMax = Math.Round(Math.Ceiling(max / step) * step, 10);
-        if (!double.IsFinite(niceMin))
-        {
-            niceMin = min;
-        }
-
-        if (!double.IsFinite(niceMax) || niceMax <= niceMin)
+        var (step, tickMin, tickMax) = CalculateStep(min, max, count, allowDecimals: true, correctionFactor: 0);
+        if (!double.IsFinite(step) || step <= 0 || !double.IsFinite(tickMin) || !double.IsFinite(tickMax) || tickMax <= tickMin)
         {
             // Overflow at the very top of the double range: keep the data domain, never divide by
             // a non-finite range.
             return new Axis(min, max, Math.Max(max - min, double.Epsilon), new double[] { min, max });
         }
 
-        var intervals = (int)Math.Round((niceMax - niceMin) / step);
-        if (intervals is < 1 or > 12)
+        var intervals = (int)Math.Round((tickMax - tickMin) / step, MidpointRounding.AwayFromZero);
+        if (intervals is < 1 or > 10_000)
         {
-            intervals = intervalsRequest;
-            step = (niceMax - niceMin) / intervals;
+            intervals = Math.Max(1, count - 1);
+            step = (tickMax - tickMin) / intervals;
         }
 
         var ticks = new double[intervals + 1];
         for (var i = 0; i <= intervals; i++)
         {
-            ticks[i] = Math.Round(niceMin + (i * step), 10);
+            ticks[i] = Math.Round(tickMin + (i * step), 10);
         }
 
-        return new Axis(niceMin, niceMax, step, ticks);
+        if (ticks[^1] != Math.Round(tickMax, 10))
+        {
+            ticks[^1] = Math.Round(tickMax, 10);
+        }
+
+        return new Axis(ticks[0], ticks[^1], Math.Round(step, 10), ticks);
+    }
+
+    /// <summary>Recharts' <c>getDigitCount</c>: the decimal order of a number.</summary>
+    private static int GetDigitCount(double value) =>
+        value == 0 ? 1 : (int)Math.Floor(Math.Log10(Math.Abs(value))) + 1;
+
+    /// <summary>
+    /// Recharts' <c>getAdaptiveStep</c>: rounds the rough step up to a human-friendly interval
+    /// (0.1, 0.15, 0.2, 0.25, … of the next power of ten).
+    /// </summary>
+    private static double AdaptiveStep(double roughStep, bool allowDecimals, int correctionFactor)
+    {
+        if (!double.IsFinite(roughStep) || roughStep <= 0)
+        {
+            return 0;
+        }
+
+        var digitCount = GetDigitCount(roughStep);
+        var digitCountValue = Math.Pow(10, digitCount);
+        var stepRatio = roughStep / digitCountValue;
+        var stepRatioScale = digitCount != 1 ? 0.05 : 0.1;
+        var amendStepRatio = (Math.Ceiling(stepRatio / stepRatioScale) + correctionFactor) * stepRatioScale;
+        var formatStep = amendStepRatio * digitCountValue;
+        return allowDecimals ? formatStep : Math.Ceiling(formatStep);
+    }
+
+    /// <summary>
+    /// Recharts' <c>calculateStep</c>: the adaptive step and the nice bounds whose tick count is
+    /// <paramref name="tickCount"/>.
+    /// </summary>
+    private static (double Step, double TickMin, double TickMax) CalculateStep(
+        double min,
+        double max,
+        int tickCount,
+        bool allowDecimals,
+        int correctionFactor)
+    {
+        if (!double.IsFinite((max - min) / (tickCount - 1)))
+        {
+            return (0, 0, 0);
+        }
+
+        // An interval with 0 strictly inside it gets a tick at 0 plus one on either side, so fewer
+        // than three ticks never fit and the correction below would recurse forever.
+        var count = min < 0 && max > 0 ? Math.Max(tickCount, 3) : tickCount;
+        var step = AdaptiveStep((max - min) / (count - 1), allowDecimals, correctionFactor);
+        if (step <= 0)
+        {
+            return (0, 0, 0);
+        }
+
+        var middle = min <= 0 && max >= 0 ? 0 : (min + max) / 2;
+        if (!(min <= 0 && max >= 0))
+        {
+            middle -= middle % step;
+        }
+
+        var belowCount = (int)Math.Ceiling((middle - min) / step);
+        var upCount = (int)Math.Ceiling((max - middle) / step);
+        var scaleCount = belowCount + upCount + 1;
+
+        if (scaleCount > count)
+        {
+            return CalculateStep(min, max, count, allowDecimals, correctionFactor + 1);
+        }
+
+        if (scaleCount < count)
+        {
+            if (max > 0)
+            {
+                upCount += count - scaleCount;
+            }
+            else
+            {
+                belowCount += count - scaleCount;
+            }
+        }
+
+        return (step, middle - (belowCount * step), middle + (upCount * step));
     }
 
     /// <summary>Formats an axis tick label; small steps keep their significant digits.</summary>
@@ -131,15 +189,16 @@ internal static class ChartGeometry
 
     /// <summary>
     /// Builds an SVG sector path: an outer arc, an optional inner arc (a doughnut hole) and the two
-    /// radial edges. Angles are degrees clockwise from twelve o'clock; a full circle is emitted as
-    /// two 180° arcs so a single 100 % slice still renders.
+    /// radial edges. Angles follow Recharts' polar convention — degrees counter-clockwise from three
+    /// o'clock — which is also what <c>Pie</c> and <c>RadialBarChart</c> use; a full circle is emitted
+    /// as two 180° arcs so a single 100 % slice still renders.
     /// </summary>
     /// <param name="cx">The center X.</param>
     /// <param name="cy">The center Y.</param>
     /// <param name="outerRadius">The outer radius.</param>
     /// <param name="innerRadius">The inner radius; <c>0</c> gives a pie, a positive value a doughnut.</param>
-    /// <param name="startDegrees">The start angle, clockwise from twelve o'clock.</param>
-    /// <param name="sweepDegrees">The sweep; clamped to <c>0..360</c>.</param>
+    /// <param name="startDegrees">The start angle, counter-clockwise from three o'clock.</param>
+    /// <param name="sweepDegrees">The sweep, counter-clockwise; clamped to <c>0..360</c>.</param>
     public static string Sector(double cx, double cy, double outerRadius, double innerRadius, double startDegrees, double sweepDegrees)
     {
         var sweep = Math.Clamp(sweepDegrees, 0, 360);
@@ -155,32 +214,34 @@ internal static class ChartGeometry
 
         if (sweep >= 359.9999)
         {
-            var outerStart = Polar(cx, cy, outer, startDegrees);
-            var outerHalf = Polar(cx, cy, outer, startDegrees + 180);
+            var outerStart = PolarRecharts(cx, cy, outer, startDegrees);
+            var outerHalf = PolarRecharts(cx, cy, outer, startDegrees + 180);
             var outerText = $"{Number(outerStart.X)},{Number(outerStart.Y)}";
             var outerHalfText = $"{Number(outerHalf.X)},{Number(outerHalf.Y)}";
             var outerRadiusText = Number(outer);
 
             if (inner <= 0)
             {
-                return $"M {outerText} A {outerRadiusText} {outerRadiusText} 0 1 1 {outerHalfText} " +
-                       $"A {outerRadiusText} {outerRadiusText} 0 1 1 {outerText} Z";
+                // Sweep flag 0 draws counter-clockwise, like Recharts' full-circle sector.
+                return $"M {outerText} A {outerRadiusText} {outerRadiusText} 0 1 0 {outerHalfText} " +
+                       $"A {outerRadiusText} {outerRadiusText} 0 1 0 {outerText} Z";
             }
 
-            var innerStart = Polar(cx, cy, inner, startDegrees);
-            var innerHalf = Polar(cx, cy, inner, startDegrees + 180);
+            var innerStart = PolarRecharts(cx, cy, inner, startDegrees);
+            var innerHalf = PolarRecharts(cx, cy, inner, startDegrees + 180);
             var innerText = $"{Number(innerStart.X)},{Number(innerStart.Y)}";
             var innerHalfText = $"{Number(innerHalf.X)},{Number(innerHalf.Y)}";
             var innerRadiusText = Number(inner);
 
-            return $"M {outerText} A {outerRadiusText} {outerRadiusText} 0 1 1 {outerHalfText} " +
-                   $"A {outerRadiusText} {outerRadiusText} 0 1 1 {outerText} " +
-                   $"L {innerText} A {innerRadiusText} {innerRadiusText} 0 1 0 {innerHalfText} " +
-                   $"A {innerRadiusText} {innerRadiusText} 0 1 0 {innerText} Z";
+            // The hole is wound the other way (sweep flag 1) so nonzero fill cuts it out.
+            return $"M {outerText} A {outerRadiusText} {outerRadiusText} 0 1 0 {outerHalfText} " +
+                   $"A {outerRadiusText} {outerRadiusText} 0 1 0 {outerText} " +
+                   $"L {innerText} A {innerRadiusText} {innerRadiusText} 0 1 1 {innerHalfText} " +
+                   $"A {innerRadiusText} {innerRadiusText} 0 1 1 {innerText} Z";
         }
 
-        var startOuter = Polar(cx, cy, outer, startDegrees);
-        var endOuter = Polar(cx, cy, outer, startDegrees + sweep);
+        var startOuter = PolarRecharts(cx, cy, outer, startDegrees);
+        var endOuter = PolarRecharts(cx, cy, outer, startDegrees + sweep);
         var largeArc = sweep > 180 ? 1 : 0;
         var radiusText = Number(outer);
         var startOuterText = $"{Number(startOuter.X)},{Number(startOuter.Y)}";
@@ -189,16 +250,16 @@ internal static class ChartGeometry
         if (inner <= 0)
         {
             return $"M {Number(cx)},{Number(cy)} L {startOuterText} " +
-                   $"A {radiusText} {radiusText} 0 {largeArc} 1 {endOuterText} Z";
+                   $"A {radiusText} {radiusText} 0 {largeArc} 0 {endOuterText} Z";
         }
 
-        var startInner = Polar(cx, cy, inner, startDegrees);
-        var endInner = Polar(cx, cy, inner, startDegrees + sweep);
+        var startInner = PolarRecharts(cx, cy, inner, startDegrees);
+        var endInner = PolarRecharts(cx, cy, inner, startDegrees + sweep);
         var innerRadiusText2 = Number(inner);
 
-        return $"M {startOuterText} A {radiusText} {radiusText} 0 {largeArc} 1 {endOuterText} " +
+        return $"M {startOuterText} A {radiusText} {radiusText} 0 {largeArc} 0 {endOuterText} " +
                $"L {Number(endInner.X)},{Number(endInner.Y)} " +
-               $"A {innerRadiusText2} {innerRadiusText2} 0 {largeArc} 0 " +
+               $"A {innerRadiusText2} {innerRadiusText2} 0 {largeArc} 1 " +
                $"{Number(startInner.X)},{Number(startInner.Y)} Z";
     }
 
@@ -210,5 +271,15 @@ internal static class ChartGeometry
     {
         var radians = (degrees - 90) * Math.PI / 180;
         return new Point(cx + radius * Math.Cos(radians), cy + radius * Math.Sin(radians));
+    }
+
+    /// <summary>
+    /// A point on a circle in Recharts' polar convention: <paramref name="degrees"/> runs
+    /// counter-clockwise from three o'clock, so <c>0</c> is the right edge, <c>90</c> the top.
+    /// </summary>
+    public static Point PolarRecharts(double cx, double cy, double radius, double degrees)
+    {
+        var radians = degrees * Math.PI / 180;
+        return new Point(cx + radius * Math.Cos(radians), cy - radius * Math.Sin(radians));
     }
 }

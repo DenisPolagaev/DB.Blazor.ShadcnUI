@@ -1,0 +1,19 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Typeset
+
+@* The docs rail: the Docs/Prompt panel, hidden below xl where the customizer's Get Code dialog
+   takes over. *@
+<div class="typeset-docs-rail">
+    <div class="flex min-h-0 w-full flex-1 flex-col overflow-hidden rounded-2xl bg-background ring-1 ring-foreground/10">
+        <TypesetDocsContent Params="@Params" />
+    </div>
+    <a href="/docs/typeset"
+       class="inline-flex h-8 items-center px-2.5 text-sm text-muted-foreground transition-colors hover:text-foreground">
+        Read the docs
+    </a>
+</div>
+
+@code {
+    /// <summary>The picks the generated docs code is based on.</summary>
+    [Parameter, EditorRequired]
+    public TypesetSearchParams Params { get; set; } = TypesetSearchParams.Default;
+}

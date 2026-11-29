@@ -1,0 +1,159 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Typeset
+
+@* The customizer card: dark like the upstream one, a horizontal strip below md and a column
+   beside the preview from md up. Every picker writes through OnChange, so the preview and the
+   page URL stay in sync. *@
+<Card Size="CardSize.Sm"
+      Class="dark isolate z-10 max-h-full min-h-0 w-full self-start rounded-2xl bg-card/90 md:w-(--customizer-width)">
+    <CardHeader Class="hidden items-center justify-between gap-2 border-b md:flex">
+        <DropdownMenu>
+            <DropdownMenuTrigger>
+                <button type="button" data-slot="typeset-menu"
+                        class="flex w-full items-center justify-between gap-2 rounded-lg px-1.5 py-1 text-sm font-medium ring-1 ring-foreground/10 transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+                    <span>Menu</span>
+                    <LucideIcon Name="Settings2" Class="size-4" />
+                </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent Side="bottom" Align="start" Class="w-52">
+                <DropdownMenuGroup>
+                    <DropdownMenuItem OnClick="OnShuffle">
+                        Shuffle
+                        <DropdownMenuShortcut>R</DropdownMenuShortcut>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem OnClick="OnToggleTheme">
+                        Light/Dark
+                        <DropdownMenuShortcut>D</DropdownMenuShortcut>
+                    </DropdownMenuItem>
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+                <DropdownMenuGroup>
+                    <DropdownMenuItem OnClick="OnUndo" Disabled="@(!State.CanUndo)">
+                        Undo
+                        <DropdownMenuShortcut>Ctrl+Z</DropdownMenuShortcut>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem OnClick="OnRedo" Disabled="@(!State.CanRedo)">
+                        Redo
+                        <DropdownMenuShortcut>Ctrl+Shift+Z</DropdownMenuShortcut>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem OnClick="OnReset">
+                        Reset
+                        <DropdownMenuShortcut>Shift+R</DropdownMenuShortcut>
+                    </DropdownMenuItem>
+                </DropdownMenuGroup>
+            </DropdownMenuContent>
+        </DropdownMenu>
+    </CardHeader>
+    <CardContent Class="no-scrollbar min-h-0 flex-1 overflow-x-auto overflow-y-hidden max-md:px-0 md:overflow-y-auto">
+        <FieldGroup Class="flex-row gap-2.5 py-px max-md:px-3 md:flex-col md:gap-3">
+            @* Below 28rem the viewport already constrains the width, so measure does nothing. *@
+            <div class="max-[28rem]:hidden">
+                <TypesetOptionPicker Param="measure" Label="Measure" Value="@State.Current.Measure"
+                                     Options="@TypesetSearchParams.Measures" OnChange="SetMeasureAsync" />
+            </div>
+            <FieldSeparator Class="hidden md:block" />
+            <TypesetOptionPicker Param="heading" Label="Heading" Value="@State.Current.Heading"
+                                 DisplayValue="@HeadingDisplay" Options="@TypesetSearchParams.HeadingOptions"
+                                 OnChange="SetHeadingAsync" />
+            <TypesetOptionPicker Param="body" Label="Body" Value="@State.Current.Body"
+                                 Options="@TypesetSearchParams.FontOptions" OnChange="SetBodyAsync" />
+            <TypesetOptionPicker Param="mono" Label="Mono" Value="@State.Current.Mono"
+                                 Options="@TypesetSearchParams.FontOptions" OnChange="SetMonoAsync" />
+            <FieldSeparator Class="hidden md:block" />
+            <TypesetOptionPicker Param="scale" Label="Size" Value="@State.Current.Scale"
+                                 Options="@TypesetSearchParams.Sizes" OnChange="SetScaleAsync" />
+            <TypesetOptionPicker Param="leading" Label="Leading" Value="@State.Current.Leading"
+                                 Options="@TypesetSearchParams.Leadings" OnChange="SetLeadingAsync" />
+            <TypesetOptionPicker Param="flow" Label="Flow" Value="@State.Current.Flow"
+                                 Options="@TypesetSearchParams.Flows" OnChange="SetFlowAsync" />
+            <div class="hidden px-1 pt-0.5 text-center font-mono text-xs text-muted-foreground tabular-nums md:block">
+                @SizePx px / @LeadingPx px / @FlowPx px
+            </div>
+            @* Scroll-end spacer: the group is a container, so trailing padding cannot grow it. *@
+            <div aria-hidden="true" class="w-0.5 shrink-0 md:hidden"></div>
+        </FieldGroup>
+    </CardContent>
+    <CardFooter Class="flex min-w-0 flex-row-reverse gap-2 border-t md:flex-col">
+        <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="min-w-0 flex-1 md:w-full md:flex-none"
+                OnClick="OnShuffle">
+            <LucideIcon Name="Sparkles" Class="size-3.5" />
+            Random
+        </Button>
+        <Dialog>
+            <DialogTrigger>
+                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
+                        Class="min-w-0 flex-1 md:w-full md:flex-none xl:hidden" DataSlot="typeset-get-code">
+                    Get Code
+                </Button>
+            </DialogTrigger>
+            <DialogContent Style="width: calc(100% - 2rem); max-width: 40rem;">
+                <div class="flex min-h-0 w-full min-w-0 flex-col" style="max-height: 70vh">
+                    <DialogHeader>
+                        <DialogTitle>Get the code</DialogTitle>
+                        <DialogDescription>
+                            The stylesheet, fonts, preset and Razor usage for the current picks.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <div class="min-h-0 min-w-0 flex-1 overflow-hidden">
+                        <TypesetDocsContent Params="@State.Current" Compact="true" />
+                    </div>
+                </div>
+            </DialogContent>
+        </Dialog>
+    </CardFooter>
+</Card>
+
+@code {
+    /// <summary>The designer history; the card reads the current params from it.</summary>
+    [Parameter, EditorRequired]
+    public TypesetState State { get; set; } = new();
+
+    /// <summary>Commits a full state (the page records it in history, updates the URL and reloads the preview).</summary>
+    [Parameter]
+    public EventCallback<TypesetSearchParams> OnChange { get; set; }
+
+    /// <summary>Randomizes the type design.</summary>
+    [Parameter]
+    public EventCallback OnShuffle { get; set; }
+
+    /// <summary>Clears every param back to its default.</summary>
+    [Parameter]
+    public EventCallback OnReset { get; set; }
+
+    /// <summary>Steps back one history entry.</summary>
+    [Parameter]
+    public EventCallback OnUndo { get; set; }
+
+    /// <summary>Steps forward one history entry.</summary>
+    [Parameter]
+    public EventCallback OnRedo { get; set; }
+
+    /// <summary>Flips the preview theme.</summary>
+    [Parameter]
+    public EventCallback OnToggleTheme { get; set; }
+
+    private int SizePx => int.TryParse(State.Current.Scale, out var size) ? size : 15;
+
+    private int LeadingPx => (int)Math.Round(SizePx * double.Parse(State.Current.Leading, System.Globalization.CultureInfo.InvariantCulture));
+
+    private int FlowPx => (int)Math.Round(SizePx * double.Parse(State.Current.Flow.Replace("em", string.Empty, StringComparison.Ordinal), System.Globalization.CultureInfo.InvariantCulture));
+
+    /// <summary>The heading picker shows the inherited body font's name, not "Inherit body".</summary>
+    private string HeadingDisplay => State.Current.Heading == TypesetSearchParams.Inherit
+        ? TypesetSearchParams.FindFont(State.Current.Body)?.Title ?? State.Current.Body
+        : TypesetSearchParams.FindFont(State.Current.Heading)?.Title ?? State.Current.Heading;
+
+    private Task SetMeasureAsync(string value) => OnChange.InvokeAsync(State.Current with { Measure = value });
+
+    private Task SetHeadingAsync(string value) => OnChange.InvokeAsync(State.Current with { Heading = value });
+
+    private Task SetBodyAsync(string value) => OnChange.InvokeAsync(State.Current with { Body = value });
+
+    private Task SetMonoAsync(string value) => OnChange.InvokeAsync(State.Current with { Mono = value });
+
+    private Task SetScaleAsync(string value) => OnChange.InvokeAsync(State.Current with { Scale = value });
+
+    private Task SetLeadingAsync(string value) => OnChange.InvokeAsync(State.Current with { Leading = value });
+
+    private Task SetFlowAsync(string value) => OnChange.InvokeAsync(State.Current with { Flow = value });
+}

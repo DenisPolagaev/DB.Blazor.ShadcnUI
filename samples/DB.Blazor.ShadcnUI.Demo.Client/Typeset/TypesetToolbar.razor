@@ -1,0 +1,162 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Typeset
+
+@* The floating toolbar over the preview: content switcher plus the theme, shuffle, history and
+   reset actions. Everything is a real action; the keyboard shortcuts on the page call the same
+   handlers. *@
+<div data-slot="typeset-toolbar"
+     class="absolute top-3 right-3 z-20 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center justify-end gap-1.5">
+    <div class="dark flex items-center gap-1 rounded-xl bg-card p-1 shadow-xl">
+        @foreach (var content in TypesetSearchParams.Contents)
+        {
+            <Tooltip>
+                <TooltipTrigger>
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" DataSlot="typeset-item"
+                            data-item="@content.Value" data-active="@(Params.Item == content.Value ? "true" : null)"
+                            Class="h-7 cursor-pointer rounded-lg px-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground data-[active=true]:bg-accent data-[active=true]:text-accent-foreground"
+                            OnClick="() => OnSelectItem.InvokeAsync(content.Value)">
+                        @content.Label
+                    </Button>
+                </TooltipTrigger>
+                <TooltipContent Side="bottom" SideOffset="8">@content.Label</TooltipContent>
+            </Tooltip>
+        }
+    </div>
+    <div class="dark flex items-center gap-1 rounded-xl bg-card p-1 shadow-xl">
+        <Tooltip>
+            <TooltipTrigger>
+                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" DataSlot="typeset-action"
+                        data-action="theme" Class="cursor-pointer rounded-lg text-muted-foreground hover:text-foreground"
+                        aria-label="Toggle theme" OnClick="OnToggleTheme">
+                    @if (Params.Dark)
+                    {
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                             stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="4" />
+                            <path d="M12 2v2" />
+                            <path d="M12 20v2" />
+                            <path d="m4.93 4.93 1.41 1.41" />
+                            <path d="m17.66 17.66 1.41 1.41" />
+                            <path d="M2 12h2" />
+                            <path d="M20 12h2" />
+                            <path d="m6.34 17.66-1.41 1.41" />
+                            <path d="m19.07 4.93-1.41 1.41" />
+                        </svg>
+                    }
+                    else
+                    {
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                             stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                        </svg>
+                    }
+                </Button>
+            </TooltipTrigger>
+            <TooltipContent Side="bottom" SideOffset="8">Light/Dark (D)</TooltipContent>
+        </Tooltip>
+        <Tooltip>
+            <TooltipTrigger>
+                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" DataSlot="typeset-action"
+                        data-action="shuffle" Class="cursor-pointer rounded-lg text-muted-foreground hover:text-foreground"
+                        aria-label="Shuffle" OnClick="OnShuffle">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                         stroke-linejoin="round" aria-hidden="true">
+                        <path d="m18 14 4 4-4 4" />
+                        <path d="m18 2 4 4-4 4" />
+                        <path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22" />
+                        <path d="M2 6h1.972a4 4 0 0 1 3.6 2.2" />
+                        <path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45" />
+                    </svg>
+                </Button>
+            </TooltipTrigger>
+            <TooltipContent Side="bottom" SideOffset="8">Shuffle (R)</TooltipContent>
+        </Tooltip>
+        <Tooltip>
+            <TooltipTrigger>
+                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" DataSlot="typeset-action"
+                        data-action="undo" Disabled="@(!CanUndo)"
+                        Class="cursor-pointer rounded-lg text-muted-foreground hover:text-foreground"
+                        aria-label="Undo" OnClick="OnUndo">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                         stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 14 4 9l5-5" />
+                        <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" />
+                    </svg>
+                </Button>
+            </TooltipTrigger>
+            <TooltipContent Side="bottom" SideOffset="8">Undo (Ctrl+Z)</TooltipContent>
+        </Tooltip>
+        <Tooltip>
+            <TooltipTrigger>
+                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" DataSlot="typeset-action"
+                        data-action="redo" Disabled="@(!CanRedo)"
+                        Class="cursor-pointer rounded-lg text-muted-foreground hover:text-foreground"
+                        aria-label="Redo" OnClick="OnRedo">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                         stroke-linejoin="round" aria-hidden="true">
+                        <path d="m15 14 5-5-5-5" />
+                        <path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13" />
+                    </svg>
+                </Button>
+            </TooltipTrigger>
+            <TooltipContent Side="bottom" SideOffset="8">Redo (Ctrl+Shift+Z)</TooltipContent>
+        </Tooltip>
+        <Tooltip>
+            <TooltipTrigger>
+                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" DataSlot="typeset-action"
+                        data-action="reset" Class="cursor-pointer rounded-lg text-muted-foreground hover:text-foreground"
+                        aria-label="Reset" OnClick="OnReset">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                         stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                        <path d="M3 3v5h5" />
+                    </svg>
+                </Button>
+            </TooltipTrigger>
+            <TooltipContent Side="bottom" SideOffset="8">Reset (Shift+R)</TooltipContent>
+        </Tooltip>
+    </div>
+</div>
+
+@code {
+    /// <summary>The current state; drives the active item and the theme glyph.</summary>
+    [Parameter, EditorRequired]
+    public TypesetSearchParams Params { get; set; } = TypesetSearchParams.Default;
+
+    /// <summary>True when the history has an older snapshot.</summary>
+    [Parameter]
+    public bool CanUndo { get; set; }
+
+    /// <summary>True when the history has a newer snapshot.</summary>
+    [Parameter]
+    public bool CanRedo { get; set; }
+
+    /// <summary>Switches the rendered fixture.</summary>
+    [Parameter]
+    public EventCallback<string> OnSelectItem { get; set; }
+
+    /// <summary>Flips the preview theme.</summary>
+    [Parameter]
+    public EventCallback OnToggleTheme { get; set; }
+
+    /// <summary>Randomizes the type design.</summary>
+    [Parameter]
+    public EventCallback OnShuffle { get; set; }
+
+    /// <summary>Steps back one history entry.</summary>
+    [Parameter]
+    public EventCallback OnUndo { get; set; }
+
+    /// <summary>Steps forward one history entry.</summary>
+    [Parameter]
+    public EventCallback OnRedo { get; set; }
+
+    /// <summary>Clears every param back to its default.</summary>
+    [Parameter]
+    public EventCallback OnReset { get; set; }
+}

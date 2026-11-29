@@ -33,7 +33,7 @@ public partial class PopoverContent : ShadcnDismissableBase
         if (Root is not null)
         {
             ConfigurePosition(
-                Root.TriggerId,
+                Root.AnchorId ?? Root.TriggerId,
                 Side,
                 Align,
                 SideOffset,

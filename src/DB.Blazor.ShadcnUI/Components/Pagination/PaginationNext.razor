@@ -4,16 +4,19 @@
 
 <PaginationLink Href="@Href" OnClick="OnClick" Size="ButtonSize.Default" aria-label="Go to next page"
                 Class="@Classes">
-    <span class="cn-pagination-next-text hidden sm:block">Next</span>
-    <ChevronRightIcon Class="cn-rtl-flip" />
+    <span class="cn-pagination-next-text hidden sm:block">@Text</span>
+    <ChevronRightIcon Class="cn-rtl-flip" data-icon="inline-end" />
 </PaginationLink>
 
 @code {
+    /// <summary>The label, <c>Next</c> by default.</summary>
+    [Parameter] public string Text { get; set; } = "Next";
+
     [Parameter] public string? Href { get; set; }
 
     [Parameter] public EventCallback<Microsoft.AspNetCore.Components.Web.MouseEventArgs> OnClick { get; set; }
 
-    private string? Classes => Cx("cn-pagination-next", "gap-1 px-2.5 sm:pr-2.5", Class);
+    private string? Classes => Cx("cn-pagination-next", Class);
 }
 
 

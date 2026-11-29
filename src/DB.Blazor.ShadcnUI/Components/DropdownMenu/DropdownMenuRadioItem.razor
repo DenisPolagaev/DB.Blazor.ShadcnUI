@@ -6,10 +6,10 @@
      aria-checked="@(Selected ? "true" : "false")" data-disabled="@(Disabled ? "true" : null)" tabindex="-1"
      class="@Classes" style="@Style" @onclick="HandleClickAsync" @keydown="HandleKeyDownAsync"
      @attributes="AdditionalAttributes">
-    <span class="cn-dropdown-menu-item-indicator pointer-events-none">
+    <span class="cn-dropdown-menu-item-indicator pointer-events-none" data-slot="dropdown-menu-radio-item-indicator">
         @if (Selected)
         {
-            <CircleIcon Class="size-2 fill-current" />
+            <CheckIcon />
         }
     </span>
     @ChildContent

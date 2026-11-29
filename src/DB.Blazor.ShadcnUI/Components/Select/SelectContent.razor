@@ -21,11 +21,14 @@
             ? "display: flex; flex-direction: column; outline: none; position: fixed; left: 0; top: 0; visibility: hidden;"
             : "display: none; flex-direction: column; outline: none;");
 
-    private string? Classes => MergeClass(
+    private string? Classes => MergeClass(Cx(
         "cn-select-content cn-menu-target cn-menu-translucent relative z-50 " +
         "max-h-(--radix-select-content-available-height) " +
         "origin-(--radix-select-content-transform-origin) overflow-x-hidden overflow-y-auto " +
-        "data-[align-trigger=true]:animate-none");
+        "data-[align-trigger=true]:animate-none",
+        Position == SelectPosition.Popper
+            ? "data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1"
+            : null));
 
     private string? ViewportClasses => Cx(
         "cn-select-viewport data-[position=popper]:h-(--radix-select-trigger-height) " +

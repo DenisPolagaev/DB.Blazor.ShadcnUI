@@ -8,8 +8,8 @@
    `dir` attribute (the wrapper is `display: contents`, so it never takes part in the layout) so the
    CSS hooks (`[dir="rtl"]`) keep working exactly as they do upstream. *@
 <CascadingValue Value="Effective" IsFixed="true">
-    <div dir="@Effective.ToDataValue()" data-slot="direction-provider" class="@Class"
-         style="@StyleWith("display: contents")" @attributes="AdditionalAttributes">
+    <div dir="@Effective.ToDataValue()" data-slot="direction-provider" class="@Cn.Merge("contents", Class)"
+         style="@Style" @attributes="AdditionalAttributes">
         @ChildContent
     </div>
 </CascadingValue>

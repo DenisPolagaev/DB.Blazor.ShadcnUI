@@ -6,13 +6,7 @@
         data-state="@(Indeterminate ? "indeterminate" : Checked ? "checked" : "unchecked")"
         aria-checked="@(Indeterminate ? "mixed" : Checked ? "true" : "false")" disabled="@Disabled" class="@Classes" style="@Style"
         @onclick="ToggleAsync" @attributes="AdditionalAttributes">
-    @if (Indeterminate)
-    {
-        <span data-slot="checkbox-indicator" class="cn-checkbox-indicator grid place-content-center text-current transition-none">
-            <MinusIcon />
-        </span>
-    }
-    else if (Checked)
+    @if (Indeterminate || Checked)
     {
         <span data-slot="checkbox-indicator" class="cn-checkbox-indicator grid place-content-center text-current transition-none">
             <CheckIcon />
@@ -31,7 +25,7 @@
     [Parameter] public System.Linq.Expressions.Expression<Func<bool>>? CheckedExpression { get; set; }
 
     /// <summary>
-    /// The mixed state (Radix <c>checked="indeterminate"</c>): renders the dash indicator and
+    /// The mixed state (Radix <c>checked="indeterminate"</c>): renders the indicator and
     /// <c>aria-checked="mixed"</c>. Clicking clears it and checks the box, like Radix.
     /// </summary>
     [Parameter] public bool Indeterminate { get; set; }

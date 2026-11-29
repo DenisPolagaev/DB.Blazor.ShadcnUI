@@ -2,7 +2,7 @@
 
 @inherits ShadcnComponent
 
-<span id="@Root?.TriggerId" data-slot="dropdown-menu-trigger" style="display: contents"
+<span id="@Root?.TriggerId" data-slot="dropdown-menu-trigger" class="contents"
       aria-haspopup="menu" aria-expanded="@(Root?.IsOpen == true ? "true" : "false")"
       aria-controls="@Root?.ContentId" @onclick="ToggleAsync" @attributes="AdditionalAttributes">@ChildContent</span>
 

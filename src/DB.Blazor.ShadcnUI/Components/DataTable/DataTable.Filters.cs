@@ -11,6 +11,67 @@ public partial class DataTable<TItem>
 {
     private static readonly IReadOnlySet<string> EmptyFacetValues = new HashSet<string>(StringComparer.Ordinal);
 
+    private static readonly IReadOnlyDictionary<string, int> EmptyFacetCounts =
+        new Dictionary<string, int>(StringComparer.Ordinal);
+
+    /// <summary>Per-view memo of <see cref="FacetCounts"/> - one pass over the rows per column.</summary>
+    private Dictionary<string, IReadOnlyDictionary<string, int>>? _facetCounts;
+
+    /// <summary>Per-view memo of <see cref="FacetOptions"/> - the facet list is asked for twice per render.</summary>
+    private Dictionary<string, IReadOnlyList<DataTableFacetOption>>? _facetOptions;
+
+    /// <summary>Per-view memo of <see cref="VisibleColumns"/> - the row template asks for it per row.</summary>
+    private IReadOnlyList<DataTableColumn<TItem>>? _visibleColumns;
+
+    /// <summary>Per-view memo of the joined cell class list - it used to be joined once per cell.</summary>
+    private Dictionary<string, string?>? _cellClasses;
+
+    /// <summary>Per-view memo of the joined header class list.</summary>
+    private Dictionary<string, string?>? _headerClasses;
+
+    /// <summary>
+    /// Drops the memoized view model together with the facet caches. Every state change funnels
+    /// through here (and through <c>OnParametersSet</c>), so the caches can never outlive the rows
+    /// they were computed from.
+    /// </summary>
+    private void Invalidate()
+    {
+        _view = null;
+        _facetCounts = null;
+        _facetOptions = null;
+        _visibleColumns = null;
+        _cellClasses = null;
+        _headerClasses = null;
+    }
+
+    /// <summary>The cell class list of <paramref name="column"/>, joined and cached per column.</summary>
+    private string? CellClasses(DataTableColumn<TItem> column)
+    {
+        _cellClasses ??= new Dictionary<string, string?>(StringComparer.Ordinal);
+        if (_cellClasses.TryGetValue(column.Id, out var cached))
+        {
+            return cached;
+        }
+
+        var classes = Cx(column.Class, PinnedClass(column));
+        _cellClasses[column.Id] = classes;
+        return classes;
+    }
+
+    /// <summary>The header class list of <paramref name="column"/>, joined and cached per column.</summary>
+    private string? HeaderClasses(DataTableColumn<TItem> column)
+    {
+        _headerClasses ??= new Dictionary<string, string?>(StringComparer.Ordinal);
+        if (_headerClasses.TryGetValue(column.Id, out var cached))
+        {
+            return cached;
+        }
+
+        var classes = Cx(column.HeaderClass, PinnedClass(column));
+        _headerClasses[column.Id] = classes;
+        return classes;
+    }
+
     private bool HasColumnFilters =>
         _columnFilterText.Count > 0 || _facetFilters.Any(entry => entry.Value.Count > 0);
 
@@ -42,11 +103,20 @@ public partial class DataTable<TItem>
             return column.Facets;
         }
 
-        return FacetCounts(column).Keys
+        var cache = _facetOptions ??= new Dictionary<string, IReadOnlyList<DataTableFacetOption>>(StringComparer.Ordinal);
+        if (cache.TryGetValue(column.Id, out var cached))
+        {
+            return cached;
+        }
+
+        var options = FacetCounts(column).Keys
             .OrderBy(value => value, StringComparer.OrdinalIgnoreCase)
             .ThenBy(value => value, StringComparer.Ordinal)
             .Select(value => new DataTableFacetOption { Value = value, Label = value })
             .ToList();
+
+        cache[column.Id] = options;
+        return options;
     }
 
     /// <summary>
@@ -54,14 +124,25 @@ public partial class DataTable<TItem>
     /// globally filtered rows with every column filter applied except this column's own — the
     /// faceted row model's contract.
     /// </summary>
+    /// <remarks>
+    /// Memoized per view: the popover asks for every option's count while it renders, so the
+    /// unmemoized version re-scanned the whole row set once per option (and again through
+    /// <see cref="FacetOptions"/>) on every render.
+    /// </remarks>
     private IReadOnlyDictionary<string, int> FacetCounts(DataTableColumn<TItem> column)
     {
-        var counts = new Dictionary<string, int>(StringComparer.Ordinal);
         if (column.FacetKey is null)
         {
-            return counts;
+            return EmptyFacetCounts;
         }
 
+        var cache = _facetCounts ??= new Dictionary<string, IReadOnlyDictionary<string, int>>(StringComparer.Ordinal);
+        if (cache.TryGetValue(column.Id, out var cached))
+        {
+            return cached;
+        }
+
+        var counts = new Dictionary<string, int>(StringComparer.Ordinal);
         foreach (var item in FacetRows(column))
         {
             var value = column.FacetKey(item);
@@ -73,6 +154,7 @@ public partial class DataTable<TItem>
             counts[value] = counts.TryGetValue(value, out var count) ? count + 1 : 1;
         }
 
+        cache[column.Id] = counts;
         return counts;
     }
 
@@ -177,7 +259,7 @@ public partial class DataTable<TItem>
         // The upstream input keeps an empty string in the filter state; "Reset" therefore stays
         // visible until the filter is cleared, exactly like `columnFilters.length > 0`.
         _columnFilterText[column.Id] = next;
-        _view = null;
+        Invalidate();
         await ResetPageAsync();
         await ColumnFiltersChanged.InvokeAsync(SnapshotColumnFilters());
     }
@@ -200,7 +282,7 @@ public partial class DataTable<TItem>
             _facetFilters.Remove(column.Id);
         }
 
-        _view = null;
+        Invalidate();
         await ResetPageAsync();
         await ColumnFiltersChanged.InvokeAsync(SnapshotColumnFilters());
     }
@@ -212,7 +294,7 @@ public partial class DataTable<TItem>
             return;
         }
 
-        _view = null;
+        Invalidate();
         await ResetPageAsync();
         await ColumnFiltersChanged.InvokeAsync(SnapshotColumnFilters());
     }
@@ -226,7 +308,7 @@ public partial class DataTable<TItem>
 
         _columnFilterText.Clear();
         _facetFilters.Clear();
-        _view = null;
+        Invalidate();
         await ResetPageAsync();
         await ColumnFiltersChanged.InvokeAsync(Array.Empty<DataTableColumnFilter>());
     }

@@ -40,6 +40,20 @@ public partial class Chart : IChartSlotOwner
     private ChartLegend? _legendSlot;
     private bool _tooltipDefaultsApplied;
 
+    // Geometry memo: the SVG paths are rebuilt from Data/Series and the container size only. A
+    // hover/focus re-render changes nothing but _activeIndex, so without the memo every pointer
+    // move re-generated every bar/line/area path (thousands of strings for a dense chart).
+    private IReadOnlyList<GradientGeometry>? _gradients;
+    private IReadOnlyList<BarGeometry>? _bars;
+    private IReadOnlyList<LineGeometry>? _lines;
+    private IReadOnlyList<AreaGeometry>? _areas;
+
+    private readonly IndexedHandlers _activateHandlers = new();
+    private Action<int>? _activate;
+
+    /// <summary>The hover/focus handlers of the cursor bands, one cached delegate per datum.</summary>
+    private Action[] ActivateHandlers => _activateHandlers.For(Data.Count, _activate ??= Activate);
+
     /// <summary>
     /// The categories, in band order. A datum's <see cref="ChartDatum.Label"/> becomes an X axis
     /// tick and the tooltip header.
@@ -296,6 +310,11 @@ public partial class Chart : IChartSlotOwner
     {
         get
         {
+            if (_gradients is not null)
+            {
+                return _gradients;
+            }
+
             var gradients = new List<GradientGeometry>();
             foreach (var series in Series)
             {
@@ -305,7 +324,7 @@ public partial class Chart : IChartSlotOwner
                 }
             }
 
-            return gradients;
+            return _gradients = gradients;
         }
     }
 
@@ -313,12 +332,17 @@ public partial class Chart : IChartSlotOwner
     {
         get
         {
-            if (Data.Count == 0 || _barGroups.Count == 0 || PlotWidth <= 0 || PlotHeight <= 0)
+            if (_bars is not null)
             {
-                return Array.Empty<BarGeometry>();
+                return _bars;
             }
 
-            return Layout == ChartLayout.Vertical ? VerticalBars() : HorizontalBars();
+            if (Data.Count == 0 || _barGroups.Count == 0 || PlotWidth <= 0 || PlotHeight <= 0)
+            {
+                return _bars = Array.Empty<BarGeometry>();
+            }
+
+            return _bars = Layout == ChartLayout.Vertical ? VerticalBars() : HorizontalBars();
         }
     }
 
@@ -326,10 +350,15 @@ public partial class Chart : IChartSlotOwner
     {
         get
         {
+            if (_lines is not null)
+            {
+                return _lines;
+            }
+
             var lines = new List<LineGeometry>();
             if (Data.Count == 0 || PlotWidth <= 0)
             {
-                return lines;
+                return _lines = lines;
             }
 
             for (var i = 0; i < Series.Count; i++)
@@ -371,7 +400,7 @@ public partial class Chart : IChartSlotOwner
                     series));
             }
 
-            return lines;
+            return _lines = lines;
         }
     }
 
@@ -379,10 +408,15 @@ public partial class Chart : IChartSlotOwner
     {
         get
         {
+            if (_areas is not null)
+            {
+                return _areas;
+            }
+
             var areas = new List<AreaGeometry>();
             if (Data.Count == 0 || PlotWidth <= 0)
             {
-                return areas;
+                return _areas = areas;
             }
 
             var areaSeries = new List<AreaSeriesEntry>();
@@ -396,7 +430,7 @@ public partial class Chart : IChartSlotOwner
 
             if (areaSeries.Count == 0)
             {
-                return areas;
+                return _areas = areas;
             }
 
             var totals = StackOffset == ChartStackOffset.Expand
@@ -464,13 +498,20 @@ public partial class Chart : IChartSlotOwner
                 areas.Add(new AreaGeometry(path, fill, stroke, opacity, series.StrokeWidth));
             }
 
-            return areas;
+            return _areas = areas;
         }
     }
 
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
+        // New parameters or a new container size invalidate the memoized SVG geometry; a hover
+        // (StateHasChanged only) does not.
+        _gradients = null;
+        _bars = null;
+        _lines = null;
+        _areas = null;
+
         BuildBarGroups();
 
         var (min, max) = ValueRange();
@@ -592,23 +633,46 @@ public partial class Chart : IChartSlotOwner
         }
     }
 
+    /// <summary>
+    /// Recharts' default bar layout: a 10 % category gap on both sides of the group, a four-pixel
+    /// gap between the bars of one category, and the remainder split evenly between the stacks.
+    /// </summary>
+    private static (double Offset, double Size, double Gap) BarLayout(double bandSize, int barCount)
+    {
+        if (barCount <= 0 || !double.IsFinite(bandSize) || bandSize <= 0)
+        {
+            return (0, 0, 0);
+        }
+
+        var gap = 4d;
+        var offset = bandSize * 0.1;
+        if (bandSize - (2 * offset) - ((barCount - 1) * gap) <= 0)
+        {
+            gap = 0;
+        }
+
+        var originalSize = (bandSize - (2 * offset) - ((barCount - 1) * gap)) / barCount;
+        var size = originalSize > 1
+            ? Math.Round(originalSize, MidpointRounding.AwayFromZero)
+            : originalSize;
+        return (offset, Math.Max(0, size), gap);
+    }
+
     private IReadOnlyList<BarGeometry> HorizontalBars()
     {
         var bars = new List<BarGeometry>();
         var band = BandWidth;
-        var usable = band * 0.8;
-        var slot = usable / _barGroups.Count;
-        var width = Math.Max(0, slot * 0.9);
+        var (offset, width, gap) = BarLayout(band, _barGroups.Count);
 
         for (var i = 0; i < Data.Count; i++)
         {
             var datum = Data[i];
-            var groupLeft = PlotLeft + band * i + (band - usable) / 2;
+            var groupLeft = PlotLeft + (band * i) + offset;
 
             for (var groupIndex = 0; groupIndex < _barGroups.Count; groupIndex++)
             {
                 var group = _barGroups[groupIndex];
-                var x = groupLeft + slot * groupIndex + (slot - width) / 2;
+                var x = groupLeft + ((width + gap) * groupIndex);
                 var positive = 0d;
                 var negative = 0d;
 
@@ -661,19 +725,17 @@ public partial class Chart : IChartSlotOwner
     {
         var bars = new List<BarGeometry>();
         var band = BandHeight;
-        var usable = band * 0.8;
-        var slot = usable / _barGroups.Count;
-        var height = Math.Max(0, slot * 0.9);
+        var (offset, height, gap) = BarLayout(band, _barGroups.Count);
 
         for (var i = 0; i < Data.Count; i++)
         {
             var datum = Data[i];
-            var groupTop = PlotTop + band * i + (band - usable) / 2;
+            var groupTop = PlotTop + (band * i) + offset;
 
             for (var groupIndex = 0; groupIndex < _barGroups.Count; groupIndex++)
             {
                 var group = _barGroups[groupIndex];
-                var y = groupTop + slot * groupIndex + (slot - height) / 2;
+                var y = groupTop + ((height + gap) * groupIndex);
                 var positive = 0d;
                 var negative = 0d;
 

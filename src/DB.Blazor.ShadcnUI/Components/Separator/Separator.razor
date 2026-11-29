@@ -15,7 +15,8 @@
     /// <summary>Radix's <c>decorative</c>: a decorative separator is hidden from assistive technology.</summary>
     [Parameter] public bool Decorative { get; set; } = true;
 
-    private string? Classes => MergeClass(Cx("cn-separator", Orientation == ShadcnOrientation.Vertical ? "cn-separator-vertical" : "cn-separator-horizontal"));
+    private string? Classes => MergeClass(
+        "shrink-0 bg-border data-horizontal:h-px data-horizontal:w-full data-vertical:w-px data-vertical:self-stretch");
 }
 
 

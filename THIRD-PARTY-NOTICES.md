@@ -66,3 +66,23 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Icon sets
+
+`Utilities/ShadcnIconData.g.cs` embeds the SVG paths of the five icon libraries shadcn/ui can
+generate components for. They are redistributed under their own licenses:
+
+* **Lucide** - ISC, Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part
+  of Feather (MIT), all other copyright (c) Lucide Contributors 2022.
+  <https://lucide.dev/license>
+* **Tabler Icons** - MIT, Copyright (c) 2020-2024 Paweł Kuna. <https://tabler.io/icons>
+* **Hugeicons** (`@hugeicons/core-free-icons`) - MIT, Copyright (c) Hugeicons.
+  <https://hugeicons.com>
+* **Phosphor Icons** - MIT, Copyright (c) 2020 Phosphor Icons.
+  <https://phosphoricons.com>
+* **Remix Icon** - Apache License 2.0, Copyright Remix Icon.
+  <https://remixicon.com> - the full license text ships with the `remixicon` package and at
+  <https://www.apache.org/licenses/LICENSE-2.0>.
+
+The MIT permission text above applies to the MIT-licensed sets; the Apache-2.0 terms apply to
+Remix Icon.

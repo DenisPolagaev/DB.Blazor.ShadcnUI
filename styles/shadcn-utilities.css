@@ -1,12 +1,36 @@
 /*
  * shadcn/ui shared Tailwind utilities (MIT), vendored verbatim.
- * Source: packages/shadcn/src/tailwind.css -> the scroll-fade-* and shimmer-* utilities that
- * style-nova.css and the component class lists use. 
-o-scrollbar, the data-* custom variants
- * and the accordion keyframes live in dp-shadcn.css / 	w-animate.css and are not repeated here.
- * Keep this file byte-identical to the upstream slice (line 123 to the end) so the utilities behave
- * exactly as they do in the React original.
+ * Source: packages/shadcn/src/tailwind.css, from the "scroll-fade" section to the end of the
+ * file (the scroll-fade-* and shimmer-* utilities).
+ * The accordion keyframes, the data-* custom variants and no-scrollbar live in
+ * dp-shadcn.css / tw-animate.css and are not repeated here.
  */
+/* scroll-fade */
+@property --scroll-fade-t {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --scroll-fade-b {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --scroll-fade-s {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --scroll-fade-e {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --scroll-fade-mask {
+  syntax: "*";
+  inherits: false;
+}
+
 @theme inline {
   @keyframes scroll-fade-reveal-t {
     from {

@@ -475,7 +475,7 @@ public class MenuSelectCommandTests : BunitContext
 
         Assert.True(cut.Find("input[role='combobox']").HasAttribute("disabled"));
         Assert.Equal("list", cut.Find("input[role='combobox']").GetAttribute("aria-autocomplete"));
-        Assert.NotNull(cut.Find("[data-slot='input-group-button']"));
+        Assert.NotNull(cut.Find("[data-slot='combobox-trigger']"));
     }
 
     private IRenderedComponent<DropdownMenu> RenderDropdownMenu(Action? onItem = null)

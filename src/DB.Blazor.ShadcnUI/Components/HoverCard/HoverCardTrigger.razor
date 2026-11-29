@@ -2,7 +2,7 @@
 @inherits ShadcnComponent
 @implements IDisposable
 
-<span @ref="_trigger" id="@Root?.TriggerId" data-slot="hover-card-trigger" style="display: contents"
+<span @ref="_trigger" id="@Root?.TriggerId" data-slot="hover-card-trigger" class="contents"
       aria-expanded="@(Root?.IsOpen == true ? "true" : "false")" aria-controls="@Root?.ContentId"
       @attributes="AdditionalAttributes">@ChildContent</span>
 

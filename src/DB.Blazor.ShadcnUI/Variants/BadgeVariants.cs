@@ -22,5 +22,13 @@ public static class BadgeVariants
     };
 
     /// <summary><c>badgeVariants({ variant })</c>.</summary>
-    public static string Get(BadgeVariant variant = BadgeVariant.Default) => Cn.Join(Base, Variant(variant))!;
+    /// <remarks>The class lists are precomputed; the property is read on every render.</remarks>
+    public static string Get(BadgeVariant variant = BadgeVariant.Default)
+    {
+        var table = Classes;
+        return table[VariantTable.Index((int)variant, table.Length)];
+    }
+
+    private static readonly string[] Classes = VariantTable.Create<BadgeVariant>(
+        static variant => Cn.Join(Base, Variant(variant))!);
 }

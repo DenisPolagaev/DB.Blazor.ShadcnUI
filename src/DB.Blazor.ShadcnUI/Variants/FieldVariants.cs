@@ -46,8 +46,15 @@ public static class FieldVariants
     };
 
     /// <summary><c>fieldVariants({ orientation })</c>.</summary>
-    public static string Get(FieldOrientation orientation = FieldOrientation.Vertical) =>
-        Cn.Join(Base, Orientation(orientation))!;
+    /// <remarks>The class lists are precomputed; the property is read on every render.</remarks>
+    public static string Get(FieldOrientation orientation = FieldOrientation.Vertical)
+    {
+        var table = Classes;
+        return table[VariantTable.Index((int)orientation, table.Length)];
+    }
+
+    private static readonly string[] Classes = VariantTable.Create<FieldOrientation>(
+        static orientation => Cn.Join(Base, Orientation(orientation))!);
 
     /// <summary><c>data-orientation</c> value.</summary>
     public static string OrientationValue(FieldOrientation orientation) => orientation switch

@@ -209,7 +209,9 @@ public class PrimitiveComponentTests : BunitContext
         var second = semantic.Find("[data-slot='separator']");
         Assert.Equal("separator", second.GetAttribute("role"));
         Assert.Equal("vertical", second.GetAttribute("aria-orientation"));
-        Assert.Contains("cn-separator-vertical", second.ClassName);
+        Assert.Contains("bg-border", second.ClassName);
+        Assert.Contains("data-vertical:w-px", second.ClassName);
+        Assert.Contains("data-vertical:self-stretch", second.ClassName);
     }
 
     [Fact]

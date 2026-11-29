@@ -3,7 +3,7 @@
 
 <span data-slot="collapsible-trigger" data-state="@(Owner?.IsOpen == true ? "open" : "closed")"
       aria-expanded="@(Owner?.IsOpen == true ? "true" : "false")"
-      aria-controls="@Owner?.ContentId" style="display: contents" @onclick="ToggleAsync"
+      aria-controls="@Owner?.ContentId" class="contents" @onclick="ToggleAsync"
       @attributes="AdditionalAttributes">@ChildContent</span>
 
 @code {

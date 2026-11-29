@@ -8,6 +8,26 @@
  */
 
 @import "../../../styles/dp-shadcn.css";
+@import "./typeset.css";
+
+/* ui.shadcn.com paints its chart examples with the Tailwind blue scale while the rest of the docs
+   stays neutral. Mirror that here so the ported gallery reads exactly like the upstream pages; the
+   shipped library stylesheet keeps the neutral `--chart-*` tokens from the preset. */
+:root {
+  --chart-1: var(--color-blue-300);
+  --chart-2: var(--color-blue-500);
+  --chart-3: var(--color-blue-600);
+  --chart-4: var(--color-blue-700);
+  --chart-5: var(--color-blue-800);
+}
+
+.dark {
+  --chart-1: var(--color-blue-300);
+  --chart-2: var(--color-blue-500);
+  --chart-3: var(--color-blue-600);
+  --chart-4: var(--color-blue-700);
+  --chart-5: var(--color-blue-800);
+}
 
 /* The upstream demo's custom breakpoints: the UI-elements card keeps its Outline badge, second
    checkbox and second switch for ≥2000px and hides them below, exactly like ui.shadcn.com. */

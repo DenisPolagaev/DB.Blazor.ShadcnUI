@@ -1,0 +1,52 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Typeset
+
+@* The preview surface: an iframe of the /preview/typeset route plus the floating toolbar. A param
+   change rewrites src, which reloads the iframe; that is the simplest way to apply the same
+   stylesheet and fonts the user would ship. *@
+<div data-slot="typeset-preview"
+     class="typeset-preview-shell relative isolate flex size-full min-h-0 flex-1 overflow-hidden rounded-2xl bg-background ring-1 ring-foreground/10">
+    <iframe data-slot="typeset-preview-frame" src="@PreviewUrl" title="typeset preview" class="typeset-preview-frame"></iframe>
+    <TypesetToolbar Params="@Params" CanUndo="@CanUndo" CanRedo="@CanRedo"
+                    OnSelectItem="OnSelectItem" OnToggleTheme="OnToggleTheme" OnShuffle="OnShuffle"
+                    OnUndo="OnUndo" OnRedo="OnRedo" OnReset="OnReset" />
+</div>
+
+@code {
+    /// <summary>The committed state the iframe renders.</summary>
+    [Parameter, EditorRequired]
+    public TypesetSearchParams Params { get; set; } = TypesetSearchParams.Default;
+
+    /// <summary>True when the history has an older snapshot.</summary>
+    [Parameter]
+    public bool CanUndo { get; set; }
+
+    /// <summary>True when the history has a newer snapshot.</summary>
+    [Parameter]
+    public bool CanRedo { get; set; }
+
+    /// <summary>Switches the rendered fixture.</summary>
+    [Parameter]
+    public EventCallback<string> OnSelectItem { get; set; }
+
+    /// <summary>Flips the preview theme.</summary>
+    [Parameter]
+    public EventCallback OnToggleTheme { get; set; }
+
+    /// <summary>Randomizes the type design.</summary>
+    [Parameter]
+    public EventCallback OnShuffle { get; set; }
+
+    /// <summary>Steps back one history entry.</summary>
+    [Parameter]
+    public EventCallback OnUndo { get; set; }
+
+    /// <summary>Steps forward one history entry.</summary>
+    [Parameter]
+    public EventCallback OnRedo { get; set; }
+
+    /// <summary>Clears every param back to its default.</summary>
+    [Parameter]
+    public EventCallback OnReset { get; set; }
+
+    private string PreviewUrl => Params.ToPreviewUrl();
+}

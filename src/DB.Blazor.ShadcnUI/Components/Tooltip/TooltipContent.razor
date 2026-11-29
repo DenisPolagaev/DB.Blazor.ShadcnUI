@@ -5,10 +5,12 @@
 @if (Root is { IsVisible: true })
 {
     <div @ref="_panel" data-slot="tooltip-content" data-state="@(Root.IsOpen ? "open" : "closed")" role="tooltip" id="@Root.ContentId"
-         class="@Classes" style="@StyleWith("visibility: hidden")" @attributes="AdditionalAttributes">
+         class="@Classes" style="@StyleWith("position: fixed", "left: 0", "top: 0", "visibility: hidden")" @attributes="AdditionalAttributes">
         @ChildContent
-        <span data-slot="tooltip-arrow"
-              class="cn-tooltip-arrow z-50 bg-foreground fill-foreground"></span>
+        <svg data-slot="tooltip-arrow" aria-hidden="true" width="10" height="5" viewBox="0 0 10 5"
+             class="cn-tooltip-arrow z-50 bg-foreground fill-foreground">
+            <polygon points="0,0 10,0 5,5" />
+        </svg>
     </div>
 }
 

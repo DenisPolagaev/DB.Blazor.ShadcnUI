@@ -1,0 +1,16 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Typeset
+
+@* A scrollable code block with the shadcn muted surface. *@
+<div class="relative rounded-lg bg-muted/60">
+    <pre class="scrollbar-none overflow-x-auto p-3 font-mono text-sm leading-relaxed @(Wrap ? "max-h-96 overflow-y-auto whitespace-pre-wrap" : null)">@Text</pre>
+</div>
+
+@code {
+    /// <summary>The code (or prompt) to render verbatim.</summary>
+    [Parameter, EditorRequired]
+    public string Text { get; set; } = string.Empty;
+
+    /// <summary>Wraps long lines and caps the height, for the prompt block.</summary>
+    [Parameter]
+    public bool Wrap { get; set; }
+}

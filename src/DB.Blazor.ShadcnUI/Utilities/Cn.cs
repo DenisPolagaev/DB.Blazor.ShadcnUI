@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Text;
 
 namespace DB.Blazor.ShadcnUI;
@@ -13,6 +14,16 @@ namespace DB.Blazor.ShadcnUI;
 /// </remarks>
 public static class Cn
 {
+    /// <summary>
+    /// Upper bound of the merge memo. A component's own class list is a compile-time constant and
+    /// the consumer's <c>Class</c> is either <see langword="null"/> or one of a handful of literals,
+    /// so the working set is tiny; the cap only guards against a caller that builds a unique class
+    /// string per row.
+    /// </summary>
+    private const int MergeCacheLimit = 4096;
+
+    private static readonly ConcurrentDictionary<(string? Base, string? Class), string?> MergeCache = new();
+
     /// <summary>Joins the non-empty values with a single space (clsx semantics).</summary>
     public static string? Join(params string?[] values)
     {
@@ -41,6 +52,36 @@ public static class Cn
     /// <summary>Joins and then resolves Tailwind conflicts, last declaration wins.</summary>
     public static string? Merge(params string?[] values) => TwMerge.Merge(Join(values));
 
-    /// <summary>Joins the base class list with the consumer's <paramref name="className"/>.</summary>
-    public static string? Merge(string? baseClasses, string? className) => TwMerge.Merge(Join(baseClasses, className));
+    /// <summary>
+    /// Joins the base class list with the consumer's <paramref name="className"/> and resolves the
+    /// conflicts.
+    /// </summary>
+    /// <remarks>
+    /// The join + tailwind-merge pair is memoized: a component recomputes its class list on every
+    /// render (the <c>Classes</c> property in the markup), while the input is stable for the
+    /// lifetime of the app. Without the memo the table/svg internals spend microseconds and tens of
+    /// kilobytes of garbage per instance per render; with it a repeat render costs a dictionary
+    /// probe and allocates nothing.
+    /// </remarks>
+    public static string? Merge(string? baseClasses, string? className)
+    {
+        if (baseClasses is null && className is null)
+        {
+            return null;
+        }
+
+        if (MergeCache.TryGetValue((baseClasses, className), out var cached))
+        {
+            return cached;
+        }
+
+        if (MergeCache.Count >= MergeCacheLimit)
+        {
+            MergeCache.Clear();
+        }
+
+        var merged = TwMerge.Merge(Join(baseClasses, className));
+        MergeCache[(baseClasses, className)] = merged;
+        return merged;
+    }
 }

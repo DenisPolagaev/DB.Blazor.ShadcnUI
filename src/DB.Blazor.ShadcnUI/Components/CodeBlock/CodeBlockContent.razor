@@ -37,6 +37,17 @@
     private ElementReference _pre;
     private IJSObjectReference? _module;
     private bool _disposed;
+    private IReadOnlyList<string>? _lines;
+
+    private const string LineBase =
+        "cn-code-block-line relative block min-h-lh after:absolute after:top-0 after:select-none " +
+        "in-data-numbered:col-span-2 in-data-numbered:grid in-data-numbered:grid-cols-subgrid " +
+        "in-data-numbered:[counter-increment:line] in-data-numbered:before:content-[counter(line)] " +
+        "in-data-numbered:before:select-none " +
+        "in-data-numbered:supports-[content:counter(line)_/_'']:before:content-[counter(line)_/_'']";
+
+    private static readonly string[] LineClassByVariant = VariantTable.Create<CodeBlockLineVariant>(
+        static variant => Cn.Join(LineBase, CodeBlockVariants.Line(variant))!);
 
     /// <summary>Code as plain text. When set, the content is split into the upstream line spans.</summary>
     [Parameter] public string? Code { get; set; }
@@ -65,19 +76,26 @@
     private bool HasLines => ChildContent is null && Code is not null &&
         (LineNumbers || LineVariants is not null || !string.IsNullOrEmpty(Language));
 
-    private IReadOnlyList<string> SplitLines
-    {
-        get
-        {
-            if (Code is null)
-            {
-                return [];
-            }
+    /// <summary>The code split into lines; rebuilt only when <see cref="Code"/> changes.</summary>
+    /// <remarks>
+    /// The markup asks for the list once per line (<c>SplitLines[index]</c>), so recomputing it per
+    /// access re-normalized and re-split the whole snippet for every line of every render.
+    /// </remarks>
+    private IReadOnlyList<string> SplitLines => _lines ??= BuildLines();
 
-            var normalized = Code.Replace("\r\n", "\n", StringComparison.Ordinal).TrimEnd('\n');
-            return normalized.Length == 0 ? [string.Empty] : normalized.Split('\n');
+    private IReadOnlyList<string> BuildLines()
+    {
+        if (Code is null)
+        {
+            return [];
         }
+
+        var normalized = Code.Replace("\r\n", "\n", StringComparison.Ordinal).TrimEnd('\n');
+        return normalized.Length == 0 ? [string.Empty] : normalized.Split('\n');
     }
+
+    /// <inheritdoc />
+    protected override void OnParametersSet() => _lines = null;
 
     private string CounterReset => $"counter-reset: line {StartLine - 1}";
 
@@ -85,9 +103,7 @@
         LineVariants is not null && index < LineVariants.Count ? LineVariants[index] : CodeBlockLineVariant.Default;
 
     private string LineClasses(int index) =>
-        Cx(
-            "cn-code-block-line relative block min-h-lh after:absolute after:top-0 after:select-none in-data-numbered:col-span-2 in-data-numbered:grid in-data-numbered:grid-cols-subgrid in-data-numbered:[counter-increment:line] in-data-numbered:before:content-[counter(line)] in-data-numbered:before:select-none in-data-numbered:supports-[content:counter(line)_/_'']:before:content-[counter(line)_/_'']",
-            CodeBlockVariants.Line(LineVariantAt(index)))!;
+        LineClassByVariant[VariantTable.Index((int)LineVariantAt(index), LineClassByVariant.Length)];
 
     private string? Classes => MergeClass(
         "cn-code-block-content min-h-0 min-w-0 scroll-fade-x scrollbar-thin overflow-auto text-start font-mono outline-none data-wrap:scroll-fade-y data-wrap:wrap-break-word data-wrap:whitespace-pre-wrap");

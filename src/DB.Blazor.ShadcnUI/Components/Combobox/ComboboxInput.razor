@@ -14,20 +14,18 @@
         @if (ShowTrigger)
         {
             <InputGroupButton Size="InputGroupButtonSize.IconXs" Variant="ButtonVariant.Ghost"
-                              DataSlot="input-group-button"
-                              aria-label="Open list"
-                              Class="group-has-data-[slot=combobox-clear]/input-group:hidden"
+                              DataSlot="combobox-trigger"
+                              aria-label="Open list" aria-haspopup="listbox"
+                              aria-expanded="@(Root?.IsOpen == true ? "true" : "false")"
+                              aria-controls="@Root?.ContentId"
+                              Class="group-has-data-[slot=combobox-clear]/input-group:hidden data-pressed:bg-transparent"
                               OnClick="ToggleAsync">
                 <ChevronDownIcon Class="cn-combobox-trigger-icon pointer-events-none" />
             </InputGroupButton>
         }
-        @if (ShowClear && Root is not null && (Root.HasSelection || !string.IsNullOrEmpty(Root.SearchValue)))
+        @if (ShowClear && Root is not null)
         {
-            <InputGroupButton Size="InputGroupButtonSize.IconXs" Variant="ButtonVariant.Ghost"
-                              DataSlot="combobox-clear" aria-label="Clear" Class="cn-combobox-clear"
-                              OnClick="ClearAsync">
-                <XIcon Class="cn-combobox-clear-icon pointer-events-none" />
-            </InputGroupButton>
+            <ComboboxClear disabled="@Root.Disabled" />
         }
     </InputGroupAddon>
     @ChildContent
@@ -90,14 +88,6 @@
         }
 
         await Root.ToggleAsync();
-    }
-
-    private async Task ClearAsync(Microsoft.AspNetCore.Components.Web.MouseEventArgs _)
-    {
-        if (Root is not null)
-        {
-            await Root.ClearAsync();
-        }
     }
 
     private async Task HandleKeyDownAsync(KeyboardEventArgs args)

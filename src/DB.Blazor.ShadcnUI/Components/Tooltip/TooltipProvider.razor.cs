@@ -24,4 +24,24 @@ public partial class TooltipProvider : ShadcnComponent
     /// <summary>Provider content.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
+
+    private TooltipSettings? _settings;
+
+    /// <summary>
+    /// The cascaded settings. The record is created once per parameter set instead of on every
+    /// access: <see cref="CascadingValue{TValue}.IsFixed"/> is on (every tooltip would otherwise
+    /// track a change notification), so a new instance per render only produced garbage.
+    /// </summary>
+    private TooltipSettings Settings => _settings ??= new(DelayDuration, SkipDelayDuration);
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        if (_settings is null ||
+            _settings.DelayDuration != DelayDuration ||
+            _settings.SkipDelayDuration != SkipDelayDuration)
+        {
+            _settings = new TooltipSettings(DelayDuration, SkipDelayDuration);
+        }
+    }
 }

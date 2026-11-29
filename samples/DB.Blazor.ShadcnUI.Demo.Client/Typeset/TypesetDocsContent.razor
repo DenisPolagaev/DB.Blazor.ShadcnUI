@@ -1,0 +1,238 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Typeset
+@implements IDisposable
+@inject IJSRuntime Js
+@inject NavigationManager Navigation
+
+@* The Docs/Prompt panel: the same four steps as the upstream docs panel, generated for Blazor,
+   with copy actions for the stylesheet and the agent prompt. It is shown in the right rail at xl
+   and inside the customizer's Get Code dialog below xl. *@
+<Tabs DefaultValue="docs" Class="flex min-h-0 min-w-0 flex-1 flex-col gap-0">
+    <div class="flex items-center justify-between gap-2 border-b px-4 py-3">
+        <TabsList>
+            <TabsTrigger Value="docs">Docs</TabsTrigger>
+            <TabsTrigger Value="prompt">Prompt</TabsTrigger>
+        </TabsList>
+        @if (!Compact)
+        {
+            <DropdownMenu>
+                <DropdownMenuTrigger>
+                    <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" DataSlot="typeset-framework">
+                        @TypesetDocsGenerator.Label(Framework)
+                        <ChevronDownIcon Class="size-3.5" />
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent Side="bottom" Align="end" Class="w-48">
+                    <DropdownMenuRadioGroup Value="@Framework.ToString()" ValueChanged="SelectFrameworkAsync">
+                        @foreach (var option in TypesetDocsGenerator.Frameworks)
+                        {
+                            <DropdownMenuRadioItem Value="@option.Value.ToString()">@option.Label</DropdownMenuRadioItem>
+                        }
+                    </DropdownMenuRadioGroup>
+                </DropdownMenuContent>
+            </DropdownMenu>
+        }
+    </div>
+    @if (Compact)
+    {
+        @* The dialog cannot host the floating menu (the dialog's transform becomes the panel's
+           containing block), so the compact panel offers the same three projects as a row. *@
+        <div class="flex flex-wrap items-center gap-1 border-b px-4 py-2">
+            @foreach (var option in TypesetDocsGenerator.Frameworks)
+            {
+                <Button Variant="@(Framework == option.Value ? ButtonVariant.Secondary : ButtonVariant.Ghost)"
+                        Size="ButtonSize.Sm" Class="h-7 px-2 text-xs" data-framework="@option.Value"
+                        aria-pressed="@(Framework == option.Value ? "true" : "false")"
+                        OnClick="() => SetFramework(option.Value)">
+                    @option.Label
+                </Button>
+            }
+        </div>
+    }
+    <div class="min-h-0 min-w-0 flex-1 overflow-y-auto p-4 md:p-6">
+        <TabsContent Value="docs" Class="flex flex-col gap-6">
+            <section class="flex flex-col gap-2.5">
+                <h3 class="text-sm font-medium">1. Create typeset.css</h3>
+                <TypesetDocsProse>
+                    Copy the stylesheet into a <code class="font-mono">typeset.css</code> file next to
+                    your main CSS file, then import it:
+                </TypesetDocsProse>
+                <div class="flex flex-wrap items-center gap-2">
+                    <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" OnClick="CopyCssAsync">
+                        @if (_cssCopied)
+                        {
+                            <CheckIcon Class="size-3.5" />
+                        }
+                        else
+                        {
+                            <CopyIcon Class="size-3.5" />
+                        }
+                        Copy typeset.css
+                    </Button>
+                    <a href="/typeset.css" download="typeset.css"
+                       class="inline-flex h-7 items-center rounded-lg px-2.5 text-xs font-medium text-muted-foreground ring-1 ring-foreground/15 transition-colors hover:bg-muted hover:text-foreground">
+                        Download
+                    </a>
+                </div>
+                <TypesetDocsCode Text="@ImportSnippet" />
+            </section>
+
+            <section class="flex flex-col gap-2.5">
+                <h3 class="text-sm font-medium">2. Add the fonts</h3>
+                <TypesetDocsProse>
+                    Blazor has no <code class="font-mono">next/font</code>. Load the faces with a Google
+                    Fonts link in the head and map them to the <code class="font-mono">--font-*</code>
+                    variables in your CSS:
+                </TypesetDocsProse>
+                <TypesetDocsCode Text="@TypesetDocsGenerator.GoogleFontsSnippet(Params, Framework)" />
+                <TypesetDocsCode Text="@TypesetDocsGenerator.FontVariables(Params)" />
+            </section>
+
+            <section class="flex flex-col gap-2.5">
+                <h3 class="text-sm font-medium">3. Create your custom typeset</h3>
+                <TypesetDocsProse>
+                    Import the stylesheet and add this preset to your main CSS file:
+                </TypesetDocsProse>
+                <TypesetDocsCode Text="@TypesetDocsGenerator.MainCss(Params)" />
+            </section>
+
+            <section class="flex flex-col gap-2.5">
+                <h3 class="text-sm font-medium">4. Wrap your content</h3>
+                <TypesetDocsProse>
+                    Wrap the rendered HTML (a <code class="font-mono">MarkupString</code>, in Razor) in
+                    the preset. Nothing outside the container is touched.
+                </TypesetDocsProse>
+                <TypesetDocsCode Text="@TypesetDocsGenerator.Usage(Params)" />
+            </section>
+        </TabsContent>
+
+        <TabsContent Value="prompt" Class="flex flex-col gap-2.5">
+            <TypesetDocsProse>
+                One prompt with your picks baked in. Copy it and paste it into your coding agent.
+            </TypesetDocsProse>
+            <TypesetDocsCode Text="@Prompt" Wrap />
+            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="w-fit" OnClick="CopyPromptAsync">
+                @if (_promptCopied)
+                {
+                    <CheckIcon Class="size-3.5" />
+                }
+                else
+                {
+                    <CopyIcon Class="size-3.5" />
+                }
+                Copy Prompt
+            </Button>
+        </TabsContent>
+    </div>
+</Tabs>
+
+@code {
+    private TypesetFramework _framework = TypesetFramework.Server;
+    private bool _cssCopied;
+    private bool _promptCopied;
+    private bool _disposed;
+    private CancellationTokenSource? _copyReset;
+
+    /// <summary>The picks the generated code is based on.</summary>
+    [Parameter, EditorRequired]
+    public TypesetSearchParams Params { get; set; } = TypesetSearchParams.Default;
+
+    /// <summary>Renders the framework choice as a row instead of a floating menu, for the mobile dialog.</summary>
+    [Parameter]
+    public bool Compact { get; set; }
+
+    private TypesetFramework Framework => _framework;
+
+    private string ImportSnippet => """
+        /* app.css */
+        @import "tailwindcss";
+        @import "./typeset.css";
+        """;
+
+    private string Prompt => TypesetDocsGenerator.Prompt(Params, Framework, AbsoluteUrl("typeset.css"), AbsoluteUrl("docs/typeset"));
+
+    private Task SelectFrameworkAsync(string? value)
+    {
+        if (Enum.TryParse<TypesetFramework>(value, out var framework))
+        {
+            _framework = framework;
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private void SetFramework(TypesetFramework framework) => _framework = framework;
+
+    private async Task CopyCssAsync()
+    {
+        // Fetch the same stylesheet the download link points at, so the copied CSS can never
+        // drift from styles/typeset.css.
+        var css = await Js.InvokeAsync<string>("eval", "fetch('/typeset.css').then(response => response.ok ? response.text() : '')");
+        if (!string.IsNullOrEmpty(css))
+        {
+            await CopyAsync(css, prompt: false);
+        }
+    }
+
+    private Task CopyPromptAsync() => CopyAsync(Prompt, prompt: true);
+
+    private async Task CopyAsync(string text, bool prompt)
+    {
+        try
+        {
+            await Js.InvokeVoidAsync("navigator.clipboard.writeText", text);
+        }
+        catch (JSException)
+        {
+            return;
+        }
+
+        if (prompt)
+        {
+            _promptCopied = true;
+        }
+        else
+        {
+            _cssCopied = true;
+        }
+
+        _copyReset?.Cancel();
+        _copyReset?.Dispose();
+        _copyReset = new CancellationTokenSource();
+        var token = _copyReset.Token;
+
+        try
+        {
+            await Task.Delay(2000, token);
+        }
+        catch (TaskCanceledException)
+        {
+            return;
+        }
+
+        if (_disposed)
+        {
+            return;
+        }
+
+        if (prompt)
+        {
+            _promptCopied = false;
+        }
+        else
+        {
+            _cssCopied = false;
+        }
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private string AbsoluteUrl(string path) => new Uri(new Uri(Navigation.BaseUri), path).ToString();
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        _disposed = true;
+        _copyReset?.Cancel();
+        _copyReset?.Dispose();
+    }
+}

@@ -168,12 +168,24 @@ public class ChartTests : BunitContext
             .Select(text => text.TextContent.Trim())
             .ToArray();
 
-        Assert.Equal<string>(new[] { "0", "100", "200", "300", "400" }, yTicks);
+        Assert.Equal<string>(new[] { "0", "80", "160", "240", "320" }, yTicks);
 
         var xTicks = cut.FindAll("g[data-slot='chart-x-axis'] text")
             .Select(text => text.TextContent.Trim())
             .ToArray();
         Assert.Equal<string>(new[] { "January", "February", "March" }, xTicks);
+    }
+
+    [Fact]
+    public void YAxisTickCount_IsAHintLikeRechartsNotAnIntervalCount()
+    {
+        var cut = RenderChart(Months, new ChartSeries[] { new() { DataKey = "desktop" } }, tickCount: 3);
+
+        var yTicks = cut.FindAll("g[data-slot='chart-y-axis'] text")
+            .Select(text => text.TextContent.Trim())
+            .ToArray();
+
+        Assert.Equal<string>(new[] { "0", "200", "400" }, yTicks);
     }
 
     [Fact]
@@ -662,6 +674,83 @@ public class ChartTests : BunitContext
     }
 
     [Fact]
+    public void Pie_SectorsStartAtThreeOClockAndSweepCounterClockwiseLikeRecharts()
+    {
+        var cut = Render<ChartContainer>(parameters => parameters
+            .Add(p => p.Config, Config)
+            .AddChildContent(builder =>
+            {
+                builder.OpenComponent<ChartPie>(0);
+                builder.AddAttribute(1, "Data", new[]
+                {
+                    new ChartPieDatum("Desktop", 100, "desktop"),
+                    new ChartPieDatum("Mobile", 100, "mobile"),
+                });
+                builder.CloseComponent();
+            }));
+
+        var sectors = cut.FindAll("path[data-slot='chart-pie-sector']");
+
+        // Two equal slices: the first runs from 3 o'clock to 9 o'clock over the top, the second
+        // closes the circle. Recharts' Pie defaults (startAngle 0, endAngle 360) do the same.
+        Assert.StartsWith("M 100,100 L 180,100 A 80 80 0 0 0 20,100 Z", sectors[0].GetAttribute("d"));
+        Assert.StartsWith("M 100,100 L 20,100 A 80 80 0 0 0 180,100 Z", sectors[1].GetAttribute("d"));
+    }
+
+    [Fact]
+    public void Radial_ArcStartsAtThreeOClockAndSweepsCounterClockwiseLikeRecharts()
+    {
+        var cut = Render<ChartContainer>(parameters => parameters
+            .Add(p => p.Config, Config)
+            .AddChildContent(builder =>
+            {
+                builder.OpenComponent<ChartRadial>(0);
+                builder.AddAttribute(1, "Value", 100d);
+                builder.AddAttribute(2, "MaxValue", 100d);
+                builder.AddAttribute(3, "InnerRadius", 40d);
+                builder.AddAttribute(4, "OuterRadius", 80d);
+                builder.AddAttribute(5, "EndAngle", 180d);
+                builder.CloseComponent();
+            }));
+
+        var bar = cut.Find("path[data-slot='chart-radial-bar']");
+
+        // A half ring starts at 3 o'clock and runs counter-clockwise over the top to 9 o'clock.
+        var path = bar.GetAttribute("d")!;
+        Assert.StartsWith("M 180,100 A 80 80 0 0 0 20,100", path);
+        Assert.Contains("A 40 40 0 0 1 ", path);
+    }
+
+    [Fact]
+    public void Radial_FirstDataRowIsTheInnermostRing()
+    {
+        var cut = Render<ChartContainer>(parameters => parameters
+            .Add(p => p.Config, Config)
+            .AddChildContent(builder =>
+            {
+                builder.OpenComponent<ChartRadial>(0);
+                builder.AddAttribute(1, "Data", new[]
+                {
+                    new ChartRadialDatum("chrome", 275),
+                    new ChartRadialDatum("safari", 200),
+                });
+                builder.AddAttribute(2, "InnerRadius", 20d);
+                builder.AddAttribute(3, "OuterRadius", 80d);
+                builder.AddAttribute(4, "EndAngle", 360d);
+                builder.CloseComponent();
+            }));
+
+        var bars = cut.FindAll("path[data-slot='chart-radial-bar']");
+        Assert.Equal(2, bars.Count);
+
+        // Recharts draws the first data row as the innermost ring.
+        static double Radius(string path) =>
+            double.Parse(path.Split("A ")[1].Split(' ')[0], CultureInfo.InvariantCulture);
+
+        Assert.True(Radius(bars[0].GetAttribute("d")!) < Radius(bars[1].GetAttribute("d")!));
+    }
+
+    [Fact]
     public void Pie_CenterContentRendersOverTheDoughnut()
     {
         var cut = RenderPie(builder =>
@@ -831,21 +920,28 @@ public class ChartTests : BunitContext
     private IRenderedComponent<ChartContainer> RenderChart(
         IReadOnlyList<ChartDatum> data,
         IReadOnlyList<ChartSeries> series,
-        RenderFragment? slots = null) =>
+        RenderFragment? slots = null,
+        int? tickCount = null) =>
         Render<ChartContainer>(parameters => parameters
             .Add(p => p.Config, Config)
-            .AddChildContent(ChartFragment(data, series, slots)));
+            .AddChildContent(ChartFragment(data, series, slots, tickCount)));
 
     private static RenderFragment ChartFragment(
         IReadOnlyList<ChartDatum> data,
         IReadOnlyList<ChartSeries> series,
-        RenderFragment? slots = null) =>
+        RenderFragment? slots = null,
+        int? tickCount = null) =>
         builder =>
         {
             builder.OpenComponent<Chart>(0);
             builder.AddAttribute(1, "Data", data);
             builder.AddAttribute(2, "Series", series);
             builder.AddAttribute(3, "ChildContent", slots);
+            if (tickCount is int count)
+            {
+                builder.AddAttribute(4, "YAxisTickCount", count);
+            }
+
             builder.CloseComponent();
         };
 

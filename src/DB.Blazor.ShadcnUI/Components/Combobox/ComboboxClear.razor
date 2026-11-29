@@ -2,10 +2,10 @@
 
 @inherits ShadcnComponent
 
-<Button DataSlot="combobox-clear" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs"
-        Class="@Cn.Merge("cn-combobox-clear", Class)" OnClick="ClearAsync" @attributes="AdditionalAttributes">
+<InputGroupButton DataSlot="combobox-clear" Variant="ButtonVariant.Ghost" Size="InputGroupButtonSize.IconXs"
+                  aria-label="Clear" Class="@Cn.Merge("cn-combobox-clear", Class)" OnClick="ClearAsync" @attributes="AdditionalAttributes">
     <XIcon Class="cn-combobox-clear-icon pointer-events-none" />
-</Button>
+</InputGroupButton>
 
 @code {
     [CascadingParameter] private Combobox? Root { get; set; }

@@ -19,6 +19,8 @@
             <a href="/docs/components" class="site-nav-link">Components</a>
             <a href="/blocks" class="site-nav-link">Blocks</a>
             <a href="/charts" class="site-nav-link">Charts</a>
+            <a href="/typeset" class="site-nav-link">Typeset</a>
+            <a href="/create" class="site-nav-link">Create</a>
         </nav>
 
         <div class="site-actions">
@@ -55,7 +57,7 @@
             "eval",
             "document.documentElement.classList.toggle('dark'); localStorage.setItem('dp-dark', document.documentElement.classList.contains('dark') ? '1' : '0');");
 
-    /// <summary>Switches the whole site to another shipped preset (`style-nova`, `style-luma`, …).</summary>
+    /// <summary>Switches the whole site to another shipped preset (`style-nova`, `style-luma`, вЂ¦).</summary>
     private async Task SetStyleAsync(ChangeEventArgs args)
     {
         var style = args.Value?.ToString();

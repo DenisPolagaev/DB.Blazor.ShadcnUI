@@ -58,8 +58,16 @@ public static class ItemVariants
     };
 
     /// <summary><c>itemVariants({ variant, size })</c>.</summary>
-    public static string Get(ItemVariant variant = ItemVariant.Default, ItemSize size = ItemSize.Default) =>
-        Cn.Join(Base, Variant(variant), Size(size))!;
+    /// <remarks>The class lists are precomputed; the property is read on every render.</remarks>
+    public static string Get(ItemVariant variant = ItemVariant.Default, ItemSize size = ItemSize.Default)
+    {
+        var table = Classes;
+        return table[VariantTable.Index((int)variant, table.GetLength(0)),
+                     VariantTable.Index((int)size, table.GetLength(1))];
+    }
+
+    private static readonly string[,] Classes = VariantTable.Create<ItemVariant, ItemSize>(
+        static (variant, size) => Cn.Join(Base, Variant(variant), Size(size))!);
 }
 
 /// <summary>The C# port of <c>itemMediaVariants</c> for the <c>nova</c> style.</summary>
@@ -77,6 +85,14 @@ public static class ItemMediaVariants
     };
 
     /// <summary><c>itemMediaVariants({ variant })</c>.</summary>
-    public static string Get(ItemMediaVariant variant = ItemMediaVariant.Default) => Cn.Join(Base, Variant(variant))!;
+    /// <remarks>The class lists are precomputed; the property is read on every render.</remarks>
+    public static string Get(ItemMediaVariant variant = ItemMediaVariant.Default)
+    {
+        var table = Classes;
+        return table[VariantTable.Index((int)variant, table.Length)];
+    }
+
+    private static readonly string[] Classes = VariantTable.Create<ItemMediaVariant>(
+        static variant => Cn.Join(Base, Variant(variant))!);
 }
 

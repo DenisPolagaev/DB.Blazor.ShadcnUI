@@ -8,8 +8,8 @@
             id="@Item?.TriggerId" disabled="@(Item?.Disabled ?? false)" class="@Classes" style="@Style"
             @onclick="HandleClickAsync" @attributes="AdditionalAttributes">
         @ChildContent
-        <PlusIcon data-slot="accordion-trigger-icon" Class="cn-accordion-trigger-icon pointer-events-none shrink-0 group-aria-expanded/accordion-trigger:hidden" />
-        <MinusIcon data-slot="accordion-trigger-icon" Class="cn-accordion-trigger-icon pointer-events-none hidden shrink-0 group-aria-expanded/accordion-trigger:inline" />
+        <ChevronDownIcon data-slot="accordion-trigger-icon" Class="cn-accordion-trigger-icon pointer-events-none shrink-0 group-aria-expanded/accordion-trigger:hidden" />
+        <ChevronUpIcon data-slot="accordion-trigger-icon" Class="cn-accordion-trigger-icon pointer-events-none hidden shrink-0 group-aria-expanded/accordion-trigger:inline" />
     </button>
 </h3>
 

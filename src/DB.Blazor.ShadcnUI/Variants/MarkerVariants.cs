@@ -26,7 +26,15 @@ public static class MarkerVariants
     };
 
     /// <summary><c>markerVariants({ variant })</c>.</summary>
-    public static string Get(MarkerVariant variant = MarkerVariant.Default) => Cn.Join(Base, Variant(variant))!;
+    /// <remarks>The class lists are precomputed; the property is read on every render.</remarks>
+    public static string Get(MarkerVariant variant = MarkerVariant.Default)
+    {
+        var table = Classes;
+        return table[VariantTable.Index((int)variant, table.Length)];
+    }
+
+    private static readonly string[] Classes = VariantTable.Create<MarkerVariant>(
+        static variant => Cn.Join(Base, Variant(variant))!);
 }
 
 /// <summary>Maps the Marker enums onto the exact strings shadcn/ui renders into <c>data-*</c> attributes.</summary>
