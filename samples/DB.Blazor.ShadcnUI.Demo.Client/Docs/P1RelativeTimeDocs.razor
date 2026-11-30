@@ -25,15 +25,15 @@
                 <div class="grid gap-2 text-sm">
                     <div class="flex items-center gap-3">
                         <span class="w-16 text-xs text-muted-foreground">Long</span>
-                        <RelativeTime Value="_published" Style="RelativeTimeStyle.Long" />
+                        <RelativeTime Value="_published" TimeStyle="RelativeTimeStyle.Long" />
                     </div>
                     <div class="flex items-center gap-3">
                         <span class="w-16 text-xs text-muted-foreground">Short</span>
-                        <RelativeTime Value="_published" Style="RelativeTimeStyle.Short" />
+                        <RelativeTime Value="_published" TimeStyle="RelativeTimeStyle.Short" />
                     </div>
                     <div class="flex items-center gap-3">
                         <span class="w-16 text-xs text-muted-foreground">Narrow</span>
-                        <RelativeTime Value="_published" Style="RelativeTimeStyle.Narrow" />
+                        <RelativeTime Value="_published" TimeStyle="RelativeTimeStyle.Narrow" />
                     </div>
                 </div>
             </DocExample>
@@ -67,6 +67,6 @@
     private const string RelativeUsage = """
 @using DB.Blazor.ShadcnUI.Components
 
-<RelativeTime Value="postedAt" UpdateAutomatically="true" Style="RelativeTimeStyle.Short" />
+<RelativeTime Value="postedAt" UpdateAutomatically="true" TimeStyle="RelativeTimeStyle.Short" />
 """;
 }

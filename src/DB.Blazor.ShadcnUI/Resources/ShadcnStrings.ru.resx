@@ -559,4 +559,97 @@
   <data name="Move {0}" xml:space="preserve">
     <value>Переместить {0}</value>
   </data>
+  <data name="just now" xml:space="preserve">
+    <value>только что</value>
+  </data>
+  <data name="Sum of {0}" xml:space="preserve">
+    <value>Сумма {0}</value>
+  </data>
+  <data name="Average of {0}" xml:space="preserve">
+    <value>Среднее {0}</value>
+  </data>
+  <data name="Count of {0}" xml:space="preserve">
+    <value>Количество {0}</value>
+  </data>
+  <data name="Minimum of {0}" xml:space="preserve">
+    <value>Минимум {0}</value>
+  </data>
+  <data name="Maximum of {0}" xml:space="preserve">
+    <value>Максимум {0}</value>
+  </data>
+  <data name="Totals for {0}" xml:space="preserve">
+    <value>Итоги {0}</value>
+  </data>
+  <data name="Clear signature" xml:space="preserve">
+    <value>Очистить подпись</value>
+  </data>
+  <data name="Could not load the image." xml:space="preserve">
+    <value>Не удалось загрузить изображение.</value>
+  </data>
+  <data name="Crop image" xml:space="preserve">
+    <value>Обрезать изображение</value>
+  </data>
+  <data name="Empty" xml:space="preserve">
+    <value>Пусто</value>
+  </data>
+  <data name="No image selected" xml:space="preserve">
+    <value>Изображение не выбрано</value>
+  </data>
+  <data name="Reset" xml:space="preserve">
+    <value>Сбросить</value>
+  </data>
+  <data name="Rotate left" xml:space="preserve">
+    <value>Повернуть влево</value>
+  </data>
+  <data name="Rotate right" xml:space="preserve">
+    <value>Повернуть вправо</value>
+  </data>
+  <data name="Signature pad" xml:space="preserve">
+    <value>Поле подписи</value>
+  </data>
+  <data name="Signed" xml:space="preserve">
+    <value>Подписано</value>
+  </data>
+  <data name="Signed, read only" xml:space="preserve">
+    <value>Подписано, только чтение</value>
+  </data>
+  <data name="Undo" xml:space="preserve">
+    <value>Отменить</value>
+  </data>
+  <data name="Zoom in" xml:space="preserve">
+    <value>Увеличить</value>
+  </data>
+  <data name="Zoom out" xml:space="preserve">
+    <value>Уменьшить</value>
+  </data>
+  <data name="Calendar" xml:space="preserve">
+    <value>Календарь</value>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>Дата</value>
+  </data>
+  <data name="Date range" xml:space="preserve">
+    <value>Диапазон дат</value>
+  </data>
+  <data name="End time" xml:space="preserve">
+    <value>Время окончания</value>
+  </data>
+  <data name="Open date picker" xml:space="preserve">
+    <value>Открыть выбор даты</value>
+  </data>
+  <data name="Open date range picker" xml:space="preserve">
+    <value>Открыть выбор диапазона дат</value>
+  </data>
+  <data name="Pick a date" xml:space="preserve">
+    <value>Выберите дату</value>
+  </data>
+  <data name="Pick a date range" xml:space="preserve">
+    <value>Выберите диапазон дат</value>
+  </data>
+  <data name="Start time" xml:space="preserve">
+    <value>Время начала</value>
+  </data>
+  <data name="Time" xml:space="preserve">
+    <value>Время</value>
+  </data>
 </root>

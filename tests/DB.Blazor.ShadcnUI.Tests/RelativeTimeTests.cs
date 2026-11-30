@@ -124,7 +124,7 @@ public class RelativeTimeTests : BunitContext
         var cut = RenderRelative(parameters => parameters
             .Add(p => p.Value, Noon.AddHours(2))
             .Add(p => p.Now, Noon)
-            .Add(p => p.Style, RelativeTimeStyle.Short)
+            .Add(p => p.TimeStyle, RelativeTimeStyle.Short)
             .Add(p => p.Culture, CultureInfo.InvariantCulture));
 
         Assert.Equal("in 2 hr.", Text(cut));

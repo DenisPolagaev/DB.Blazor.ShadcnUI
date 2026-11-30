@@ -1,18 +1,16 @@
 @namespace DB.Blazor.ShadcnUI.Components
-@inherits ComponentBase
+@inherits ShadcnComponent
 @implements IAsyncDisposable
 
 @* Relative time with an optional live ticker. One timer per component instance; the element is a
    semantic <time> with the machine-readable ISO value and the absolute instant as its tooltip.
 
-   The upstream prop is `style`, and <see cref="RelativeTimeStyle"/> keeps that name, so this
-   component cannot also inherit ShadcnComponent's string `Style` parameter (Blazor parameter names
-   are case-insensitive and must be unique). It re-declares the same `Class`/`AdditionalAttributes`
-   plumbing and merges classes through <see cref="Cn.Merge(string?, string?)"/>; inline CSS is
-   available through <see cref="InlineStyle"/>. *@
+   Upstream calls the phrase-length option `style`, but ShadcnComponent already owns `Style` for
+   inline CSS, so the Blazor port names it `TimeStyle` and keeps the shared class/style/attribute
+   contract of every other component. *@
 
 <time data-slot="relative-time" datetime="@DateTimeValue" title="@Tooltip" aria-label="@AriaLabel"
-      class="@Classes" style="@InlineStyle" @attributes="AdditionalAttributes">@Text</time>
+      class="@Classes" style="@Style" @attributes="AdditionalAttributes">@Text</time>
 
 @code {
     private Timer? _timer;
@@ -24,7 +22,7 @@
     [Parameter] public DateTimeOffset? Value { get; set; }
 
     /// <summary>Length of the phrase: long, short or narrow.</summary>
-    [Parameter] public RelativeTimeStyle Style { get; set; } = RelativeTimeStyle.Long;
+    [Parameter] public RelativeTimeStyle TimeStyle { get; set; } = RelativeTimeStyle.Long;
 
     /// <summary>Tick the phrase while the component is alive; one timer per instance.</summary>
     [Parameter] public bool UpdateAutomatically { get; set; } = true;
@@ -47,25 +45,12 @@
     /// <summary>An explicit accessible name; when omitted the visible phrase is the name.</summary>
     [Parameter] public string? AriaLabel { get; set; }
 
-    /// <summary>
-    /// Inline CSS for the root element. It replaces the base class's string <c>Style</c> parameter,
-    /// which is unavailable because <see cref="Style"/> carries the relative-time style enum.
-    /// </summary>
-    [Parameter] public string? InlineStyle { get; set; }
-
-    /// <summary>Extra classes, merged with the component's own class list.</summary>
-    [Parameter] public string? Class { get; set; }
-
-    /// <summary>Any unmatched attribute is splatted onto the <c>&lt;time&gt;</c> element.</summary>
-    [Parameter(CaptureUnmatchedValues = true)]
-    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
-
     private CultureInfo EffectiveCulture => Culture ?? ShadcnLocalizer.CurrentCulture;
 
     private DateTimeOffset EffectiveNow => Now ?? DateTimeOffset.UtcNow;
 
     private string? Text => Value is { } value
-        ? RelativeTimeFormatter.Format(value, EffectiveNow, Style, EffectiveCulture)
+        ? RelativeTimeFormatter.Format(value, EffectiveNow, TimeStyle, EffectiveCulture)
         : null;
 
     private string? Tooltip => ShowTooltip && Value is { } value
@@ -74,7 +59,7 @@
 
     private string? DateTimeValue => Value?.ToString("O", CultureInfo.InvariantCulture);
 
-    private string? Classes => Cn.Merge("cn-relative-time tabular-nums whitespace-nowrap", Class);
+    private string? Classes => MergeClass("cn-relative-time tabular-nums whitespace-nowrap");
 
     /// <summary>Formats a relative phrase without rendering; the public entry point for tests and hosts.</summary>
     /// <param name="value">The instant to describe.</param>

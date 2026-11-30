@@ -2933,102 +2933,6 @@ public static class ExampleCode
         </Popover>
         """,
 
-        ["CalendarDocs|Date Picker Simple"] =
-            """
-        <Field Class="mx-auto w-72">
-            <FieldLabel For="date-picker-simple">Date</FieldLabel>
-            <Popover>
-                <PopoverTrigger>
-                    <Button Variant="ButtonVariant.Outline" id="date-picker-simple"
-                            Class="justify-start px-2.5 font-normal">
-                        <LucideIcon Name="Calendar" />
-                        @if (_simpleDate is { } simple)
-                        {
-                            @FormatLong(simple)
-                        }
-                        else
-                        {
-                            <span>Pick a date</span>
-                        }
-                    </Button>
-                </PopoverTrigger>
-                <PopoverContent Class="w-auto p-0" Align="start">
-                    <Calendar Mode="CalendarMode.Single" Selected="_simpleDate"
-                              SelectedChanged="value => _simpleDate = value" />
-                </PopoverContent>
-            </Popover>
-        </Field>
-        """,
-
-        ["CalendarDocs|Date Picker with Dropdowns"] =
-            """
-        <Field Class="mx-auto w-72">
-            <Popover Open="_dropdownOpen" OpenChanged="value => _dropdownOpen = value">
-                <FieldLabel For="date-picker-with-dropdowns-desktop">Date</FieldLabel>
-                <PopoverTrigger>
-                    <Button Variant="ButtonVariant.Outline" id="date-picker-with-dropdowns-desktop"
-                            Class="justify-start px-2.5 font-normal">
-                        @if (_dropdownDate is { } dropdown)
-                        {
-                            @FormatLong(dropdown)
-                        }
-                        else
-                        {
-                            <span>Pick a date</span>
-                        }
-                        <ChevronDownIcon Class="ml-auto" />
-                    </Button>
-                </PopoverTrigger>
-                <PopoverContent Class="w-auto p-0" Align="start">
-                    <Calendar Mode="CalendarMode.Single" Selected="_dropdownDate"
-                              SelectedChanged="value => _dropdownDate = value"
-                              CaptionLayout="CalendarCaptionLayout.Dropdown" />
-                    <div class="flex gap-2 border-t p-2">
-                        <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="w-full"
-                                OnClick="@(() => _dropdownOpen = false)">
-                            Done
-                        </Button>
-                    </div>
-                </PopoverContent>
-            </Popover>
-        </Field>
-        """,
-
-        ["CalendarDocs|Date Picker Range"] =
-            """
-        <Field Class="mx-auto w-72">
-            <FieldLabel For="date-picker-range">Date Picker Range</FieldLabel>
-            <Popover>
-                <PopoverTrigger>
-                    <Button id="date-picker-range" Variant="ButtonVariant.Outline"
-                            Class="justify-start px-2.5 font-normal">
-                        <LucideIcon Name="Calendar" />
-                        @if (_pickerRange.From is { } from)
-                        {
-                            if (_pickerRange.To is { } to)
-                            {
-                                @($"{FormatShort(from)} - {FormatShort(to)}")
-                            }
-                            else
-                            {
-                                @FormatShort(from)
-                            }
-                        }
-                        else
-                        {
-                            <span>Pick a date</span>
-                        }
-                    </Button>
-                </PopoverTrigger>
-                <PopoverContent Class="w-auto p-0" Align="start">
-                    <Calendar Mode="CalendarMode.Range" DefaultMonth="@_pickerRange.From"
-                              SelectedRange="_pickerRange"
-                              SelectedRangeChanged="value => _pickerRange = value" NumberOfMonths="2" />
-                </PopoverContent>
-            </Popover>
-        </Field>
-        """,
-
         ["ChartDocs|Area Chart"] =
             """
         <Card Class="w-full">
@@ -5105,6 +5009,59 @@ public static class ExampleCode
         <div class="flex w-full flex-col gap-3">
             <DataTableFilterBar TItem="PaymentRow" Columns="_filterColumns" @bind-Selected="_filterSelected" />
             <p class="text-sm text-muted-foreground">Selected filters: @FilterSummary.</p>
+        </div>
+        """,
+
+        ["DataTableDocs|Footer Aggregates"] =
+            """
+        <DataTable TItem="PaymentRow" Items="_payments" Columns="_footerColumns"
+                   ShowFooter="true" ShowToolbar="false" ShowPagination="false"
+                   PageSize="5" Class="w-full" />
+        <p class="text-sm text-muted-foreground">
+            The footer sums every filtered row, not just the five rows on the page.
+        </p>
+        """,
+
+        ["DataTableDocs|Group Footer"] =
+            """
+        <DataTable TItem="PaymentRow" Items="_payments" Columns="_groupFooterColumns"
+                   Grouping='new[] { "status" }' ShowGroupFooter="true" ShowFooter="true"
+                   ShowToolbar="false" ShowPagination="false" PageSize="5" Class="w-full" />
+        <p class="text-sm text-muted-foreground">
+            Each group closes with its own totals, scoped to that group's rows.
+        </p>
+        """,
+
+        ["DataTableDocs|Export CSV and Excel"] =
+            """
+        <div class="flex w-full flex-col gap-3">
+            <DataTable @ref="_exportTable" TItem="PaymentRow" Items="_payments" Columns="_exportColumns"
+                       ShowToolbar="false" ShowPagination="false" PageSize="5" Class="w-full" />
+            <div class="flex flex-wrap items-center gap-2">
+                <Button Variant="ButtonVariant.Outline" OnClick="ExportCsvAsync">Export CSV</Button>
+                <Button Variant="ButtonVariant.Outline" OnClick="ExportExcelAsync">Export Excel</Button>
+                @if (_csvDataUri is not null)
+                {
+                    <a href="@_csvDataUri" download="payments.csv" class="text-sm underline">
+                        Download CSV file
+                    </a>
+                }
+                @if (_excelDataUri is not null)
+                {
+                    <a href="@_excelDataUri" download="payments.xlsx" class="text-sm underline">
+                        Download Excel file
+                    </a>
+                }
+            </div>
+            @if (_exportStatus is not null)
+            {
+                <p class="text-sm text-muted-foreground" data-testid="export-status">@_exportStatus</p>
+            }
+            @if (_csvPreview is not null)
+            {
+                <pre class="max-h-40 overflow-auto rounded-md border bg-muted/40 p-3 text-xs"
+                     data-testid="csv-preview">@_csvPreview</pre>
+            }
         </div>
         """,
 
@@ -13334,6 +13291,193 @@ public static class ExampleCode
         ["P0TreeDocs|Single Expand"] =
             """
         <Tree TValue="string" Items="@Files" AriaLabel="Project files" SingleExpand="true" ShowLines="true" />
+        """,
+
+        ["P1CropperDocs|Basic"] =
+            """
+        <div class="flex w-full max-w-xl flex-col gap-2">
+            <Cropper Src="@Image" AspectRatio="@(16.0 / 9.0)" ShowGrid="true" Cropped="OnCropped" />
+            <span class="text-sm text-muted-foreground">@_status</span>
+        </div>
+        """,
+
+        ["P1CropperDocs|Circle"] =
+            """
+        <div class="flex w-full max-w-sm flex-col gap-2">
+            <Cropper Src="@Image" AspectRatio="1" Shape="CropperShape.Circle" MaxZoom="3" />
+        </div>
+        """,
+
+        ["P1CropperDocs|Read only"] =
+            """
+        <div class="flex w-full max-w-xl flex-col gap-2">
+            <Cropper Src="@Image" AspectRatio="@(4.0 / 3.0)" ShowGrid="false"
+                     Zoomable="false" Rotatable="false" ReadOnly="true" />
+        </div>
+        """,
+
+        ["P1DatePickerDocs|Basic"] =
+            """
+        <div class="flex w-full max-w-sm flex-col gap-2">
+            <DatePicker @bind-Value="_basic" AriaLabel="Date" Class="w-full" />
+            <p class="text-muted-foreground text-sm">Value: @Format(_basic)</p>
+        </div>
+        """,
+
+        ["P1DatePickerDocs|Date and Time"] =
+            """
+        <div class="flex w-full max-w-sm flex-col gap-2">
+            <DatePicker @bind-Value="_dateTime" ShowTime="true" ShowSeconds="true" Use24Hour="false"
+                        AriaLabel="Appointment" Class="w-full" />
+            <p class="text-muted-foreground text-sm">Value: @Format(_dateTime)</p>
+        </div>
+        """,
+
+        ["P1DatePickerDocs|Range"] =
+            """
+        <div class="flex w-full max-w-xl flex-col gap-2">
+            <DateRangePicker @bind-Value="_range" AriaLabel="Stay" Class="w-full max-w-md" />
+            <p class="text-muted-foreground text-sm">Value: @Format(_range)</p>
+        </div>
+        """,
+
+        ["P1DatePickerDocs|Manual Input and Bounds"] =
+            """
+        <div class="flex w-full max-w-sm flex-col gap-2">
+            <DatePicker @bind-Value="_manual" Format="dd.MM.yyyy" Min="_min" Max="_max"
+                        Placeholder="dd.MM.yyyy" AriaLabel="Bounded date" Class="w-full" />
+            <p class="text-muted-foreground text-sm">
+                Value: @Format(_manual) · allowed 01.11.2026–30.11.2026
+            </p>
+        </div>
+        """,
+
+        ["P1LiveRegionDocs|Polite"] =
+            """
+        <div class="flex w-full max-w-full flex-col gap-3">
+            <button type="button" id="live-region-polite-announce"
+                    class="inline-flex h-9 w-fit items-center justify-center rounded-md border px-4 text-sm font-medium"
+                    @onclick="AnnouncePolite">
+                Save draft
+            </button>
+            <LiveRegion @ref="_politeRegion" Visible="true" AriaLabel="Draft status" />
+        </div>
+        """,
+
+        ["P1LiveRegionDocs|Assertive"] =
+            """
+        <div class="flex w-full max-w-full flex-col gap-3">
+            <button type="button" id="live-region-assertive-announce"
+                    class="inline-flex h-9 w-fit items-center justify-center rounded-md border border-destructive px-4 text-sm font-medium text-destructive"
+                    @onclick="AnnounceAssertive">
+                Expire session
+            </button>
+            <LiveRegion @ref="_assertiveRegion" Politeness="LiveRegionPoliteness.Assertive"
+                        Visible="true" AriaLabel="Urgent status" />
+        </div>
+        """,
+
+        ["P1LiveRegionDocs|Clear After"] =
+            """
+        <div class="flex w-full max-w-full flex-col gap-3">
+            <button type="button" id="live-region-clear-announce"
+                    class="inline-flex h-9 w-fit items-center justify-center rounded-md border px-4 text-sm font-medium"
+                    @onclick="AnnounceAndClear">
+                Copy link
+            </button>
+            <LiveRegion @ref="_clearRegion" Visible="true" ClearAfter="TimeSpan.FromSeconds(2)"
+                        AriaLabel="Copy status" />
+        </div>
+        """,
+
+        ["P1RelativeTimeDocs|Past and Future"] =
+            """
+        <div class="flex flex-col gap-2 text-sm">
+            <RelativeTime Value="_published" AriaLabel="Published" />
+            <RelativeTime Value="_scheduled" AriaLabel="Scheduled" />
+        </div>
+        """,
+
+        ["P1RelativeTimeDocs|Styles"] =
+            """
+        <div class="grid gap-2 text-sm">
+            <div class="flex items-center gap-3">
+                <span class="w-16 text-xs text-muted-foreground">Long</span>
+                <RelativeTime Value="_published" TimeStyle="RelativeTimeStyle.Long" />
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="w-16 text-xs text-muted-foreground">Short</span>
+                <RelativeTime Value="_published" TimeStyle="RelativeTimeStyle.Short" />
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="w-16 text-xs text-muted-foreground">Narrow</span>
+                <RelativeTime Value="_published" TimeStyle="RelativeTimeStyle.Narrow" />
+            </div>
+        </div>
+        """,
+
+        ["P1RelativeTimeDocs|Auto Update"] =
+            """
+        <div class="flex flex-col gap-2 text-sm">
+            <RelativeTime Value="_ticking" UpdateInterval="TimeSpan.FromSeconds(1)"
+                          AriaLabel="Live relative time" />
+            <p class="text-xs text-muted-foreground">
+                The phrase ticks once a second; the timer stops when the component is disposed.
+            </p>
+        </div>
+        """,
+
+        ["P1SignaturePadDocs|Basic"] =
+            """
+        <div class="flex w-full max-w-xl flex-col gap-2">
+            <SignaturePad @bind-Value="_basic" AriaLabel="Signature" />
+            <span class="text-sm text-muted-foreground">@Status(_basic)</span>
+        </div>
+        """,
+
+        ["P1SignaturePadDocs|Styled"] =
+            """
+        <div class="flex w-full max-w-xl flex-col gap-2">
+            <SignaturePad @bind-Value="_styled" StrokeColor="#1d4ed8" StrokeWidth="3"
+                          BackgroundColor="#f8fafc" Height="200" AriaLabel="Signature" />
+            <span class="text-sm text-muted-foreground">@Status(_styled)</span>
+        </div>
+        """,
+
+        ["P1SignaturePadDocs|Form"] =
+            """
+        <div class="flex w-full max-w-xl flex-col gap-2">
+            <EditForm Model="_model" OnValidSubmit="Submit">
+                <DataAnnotationsValidator />
+                <SignaturePad @bind-Value="_model.Signature" Height="180" AriaLabel="Signature" />
+                <button type="submit" class="cn-button cn-button-variant-default mt-2 w-fit">Sign</button>
+            </EditForm>
+            <span class="text-sm text-muted-foreground">@_formStatus</span>
+        </div>
+        """,
+
+        ["P1TimelineDocs|Vertical"] =
+            """
+        <Timeline Items="_vertical" AriaLabel="Release history" Class="max-w-xl" />
+        """,
+
+        ["P1TimelineDocs|Alternating"] =
+            """
+        <Timeline Items="_vertical" Alternating="true" AriaLabel="Alternating release history"
+                  Class="max-w-2xl" />
+        """,
+
+        ["P1TimelineDocs|States"] =
+            """
+        <Timeline Items="_states" AriaLabel="Build states" Class="max-w-xl" />
+        """,
+
+        ["P1TimelineDocs|Horizontal"] =
+            """
+        <div class="w-full overflow-x-auto">
+            <Timeline Items="_horizontal" Orientation="ShadcnOrientation.Horizontal"
+                      AriaLabel="Horizontal release steps" Class="min-w-[36rem]" />
+        </div>
         """,
 
         ["PrimitiveDocs|Variants & Sizes"] =

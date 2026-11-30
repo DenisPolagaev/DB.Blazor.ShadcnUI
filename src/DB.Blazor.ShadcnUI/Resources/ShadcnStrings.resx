@@ -559,4 +559,97 @@
   <data name="Move {0}" xml:space="preserve">
     <value>Move {0}</value>
   </data>
+  <data name="just now" xml:space="preserve">
+    <value>just now</value>
+  </data>
+  <data name="Sum of {0}" xml:space="preserve">
+    <value>Sum of {0}</value>
+  </data>
+  <data name="Average of {0}" xml:space="preserve">
+    <value>Average of {0}</value>
+  </data>
+  <data name="Count of {0}" xml:space="preserve">
+    <value>Count of {0}</value>
+  </data>
+  <data name="Minimum of {0}" xml:space="preserve">
+    <value>Minimum of {0}</value>
+  </data>
+  <data name="Maximum of {0}" xml:space="preserve">
+    <value>Maximum of {0}</value>
+  </data>
+  <data name="Totals for {0}" xml:space="preserve">
+    <value>Totals for {0}</value>
+  </data>
+  <data name="Clear signature" xml:space="preserve">
+    <value>Clear signature</value>
+  </data>
+  <data name="Could not load the image." xml:space="preserve">
+    <value>Could not load the image.</value>
+  </data>
+  <data name="Crop image" xml:space="preserve">
+    <value>Crop image</value>
+  </data>
+  <data name="Empty" xml:space="preserve">
+    <value>Empty</value>
+  </data>
+  <data name="No image selected" xml:space="preserve">
+    <value>No image selected</value>
+  </data>
+  <data name="Reset" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="Rotate left" xml:space="preserve">
+    <value>Rotate left</value>
+  </data>
+  <data name="Rotate right" xml:space="preserve">
+    <value>Rotate right</value>
+  </data>
+  <data name="Signature pad" xml:space="preserve">
+    <value>Signature pad</value>
+  </data>
+  <data name="Signed" xml:space="preserve">
+    <value>Signed</value>
+  </data>
+  <data name="Signed, read only" xml:space="preserve">
+    <value>Signed, read only</value>
+  </data>
+  <data name="Undo" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="Zoom in" xml:space="preserve">
+    <value>Zoom in</value>
+  </data>
+  <data name="Zoom out" xml:space="preserve">
+    <value>Zoom out</value>
+  </data>
+  <data name="Calendar" xml:space="preserve">
+    <value>Calendar</value>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="Date range" xml:space="preserve">
+    <value>Date range</value>
+  </data>
+  <data name="End time" xml:space="preserve">
+    <value>End time</value>
+  </data>
+  <data name="Open date picker" xml:space="preserve">
+    <value>Open date picker</value>
+  </data>
+  <data name="Open date range picker" xml:space="preserve">
+    <value>Open date range picker</value>
+  </data>
+  <data name="Pick a date" xml:space="preserve">
+    <value>Pick a date</value>
+  </data>
+  <data name="Pick a date range" xml:space="preserve">
+    <value>Pick a date range</value>
+  </data>
+  <data name="Start time" xml:space="preserve">
+    <value>Start time</value>
+  </data>
+  <data name="Time" xml:space="preserve">
+    <value>Time</value>
+  </data>
 </root>
