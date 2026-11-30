@@ -1,0 +1,224 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@if (Slug == "action-bar")
+{
+    <DocPage Title="Action Bar" Description="A floating toolbar that acts on a text selection or on an explicit selection supplied by the consumer."
+             Code="@ActionBarCode" Usage="@ActionBarUsage">
+        <Preview>
+            <div class="flex w-full max-w-full flex-col gap-3">
+                <div id="action-bar-preview-text" data-slot="action-bar-demo-text"
+                     class="rounded-md border p-4 text-sm leading-6">
+                    Select any part of this paragraph and the action bar appears next to the selection.
+                    It floats above the highlighted text, follows the viewport, and disappears when the
+                    selection is cleared or Escape is pressed. The consumer supplies the actions.
+                </div>
+                <ActionBar Open="_previewOpen" OpenChanged="value => _previewOpen = value"
+                           ContainerSelector="#action-bar-preview-text" ContentTemplate="@Summary"
+                           AriaLabel="Text actions">
+                    <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm"
+                            OnClick="() => _previewOpen = false">
+                        <CopyIcon Class="size-4" />
+                        Copy
+                    </Button>
+                    <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm"
+                            OnClick="() => _previewOpen = false">
+                        <SearchIcon Class="size-4" />
+                        Find
+                    </Button>
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" aria-label="Close"
+                            OnClick="() => _previewOpen = false">
+                        <XIcon Class="size-4" />
+                    </Button>
+                </ActionBar>
+            </div>
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Text Selection</h3>
+            <DocExample Page="P0ActionBarDocs" Title="Text Selection" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-full flex-col gap-3">
+                    <div id="action-bar-selection-text" class="rounded-md border p-4 text-sm leading-6">
+                        Highlight a few words in this paragraph. The toolbar reports the selected text
+                        and the viewport rectangle to the component, then positions itself next to the
+                        selection without a .NET round-trip per mouse movement.
+                    </div>
+                    <ActionBar Open="_textOpen" OpenChanged="value => _textOpen = value"
+                               ContainerSelector="#action-bar-selection-text" ContentTemplate="@Summary"
+                               AriaLabel="Selection actions">
+                        <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm"
+                                OnClick="() => _textOpen = false">
+                            <CopyIcon Class="size-4" />
+                            Copy
+                        </Button>
+                        <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm"
+                                OnClick="() => _textOpen = false">
+                            <SearchIcon Class="size-4" />
+                            Search
+                        </Button>
+                    </ActionBar>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Explicit Selection</h3>
+            <DocExample Page="P0ActionBarDocs" Title="Explicit Selection" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-full flex-col gap-3">
+                    <div class="flex flex-col gap-2">
+                        @foreach (var task in _tasks)
+                        {
+                            <button type="button"
+                                    class="@TaskClass(_selectedTasks.Contains(task))"
+                                    @onclick="() => ToggleTask(task)">
+                                <CheckIcon Class="size-4" />
+                                @task
+                            </button>
+                        }
+                    </div>
+                    <ActionBar Open="_explicitOpen" OpenChanged="HandleExplicitOpen"
+                               ObserveTextSelection="false" SelectionCount="_selectedTasks.Count"
+                               ContentTemplate="@Summary" AriaLabel="Task actions">
+                        <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm"
+                                OnClick="ClearExplicit">
+                            <CopyIcon Class="size-4" />
+                            Duplicate
+                        </Button>
+                        <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm"
+                                OnClick="ClearExplicit">
+                            <XIcon Class="size-4" />
+                            Delete
+                        </Button>
+                    </ActionBar>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Bottom Position</h3>
+            <DocExample Page="P0ActionBarDocs" Title="Bottom Position" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-full flex-col gap-3">
+                    <div class="flex flex-wrap gap-2">
+                        @foreach (var filter in _filters)
+                        {
+                            <button type="button"
+                                    class="@TaskClass(_bottomSelected.Contains(filter))"
+                                    @onclick="() => ToggleBottom(filter)">
+                                @filter
+                            </button>
+                        }
+                    </div>
+                    <ActionBar Open="_bottomOpen" OpenChanged="HandleBottomOpen"
+                               Position="ActionBarPosition.Bottom" SelectionCount="_bottomSelected.Count"
+                               ObserveTextSelection="false" ContentTemplate="@Summary"
+                               AriaLabel="Filter actions">
+                        <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm"
+                                OnClick="ClearBottom">
+                            Apply
+                        </Button>
+                        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
+                                OnClick="ClearBottom">
+                            Reset
+                        </Button>
+                    </ActionBar>
+                </div>
+            </DocExample>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    /// <summary>The component slug from the route.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private static readonly string[] _tasks =
+    [
+        "Weekly status report",
+        "Client invoice review",
+        "Product roadmap",
+        "Team standup notes",
+    ];
+
+    private static readonly string[] _filters = ["Draft", "In review", "Approved", "Archived"];
+
+    private readonly HashSet<string> _selectedTasks = [];
+    private readonly HashSet<string> _bottomSelected = [];
+
+    private bool _previewOpen;
+    private bool _textOpen;
+    private bool _explicitOpen;
+    private bool _bottomOpen;
+
+    private static RenderFragment<ActionBarSelection> Summary => selection =>
+        @<span class="max-w-48 truncate">@selection.Text</span>;
+
+    private static string TaskClass(bool selected) =>
+        "flex items-center gap-2 rounded-md border px-3 py-2 text-start text-sm transition-colors "
+        + (selected ? "bg-muted font-medium" : "hover:bg-muted/60");
+
+    private void ToggleTask(string task)
+    {
+        if (!_selectedTasks.Remove(task))
+        {
+            _selectedTasks.Add(task);
+        }
+
+        _explicitOpen = _selectedTasks.Count > 0;
+    }
+
+    private void ToggleBottom(string filter)
+    {
+        if (!_bottomSelected.Remove(filter))
+        {
+            _bottomSelected.Add(filter);
+        }
+
+        _bottomOpen = _bottomSelected.Count > 0;
+    }
+
+    private void HandleExplicitOpen(bool open)
+    {
+        _explicitOpen = open;
+        if (!open)
+        {
+            _selectedTasks.Clear();
+        }
+    }
+
+    private void HandleBottomOpen(bool open)
+    {
+        _bottomOpen = open;
+        if (!open)
+        {
+            _bottomSelected.Clear();
+        }
+    }
+
+    private void ClearExplicit()
+    {
+        _selectedTasks.Clear();
+        _explicitOpen = false;
+    }
+
+    private void ClearBottom()
+    {
+        _bottomSelected.Clear();
+        _bottomOpen = false;
+    }
+
+    private const string ActionBarUsage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <ActionBar Open="@open" OpenChanged="value => open = value"
+                   ContainerSelector="#article" ContentTemplate="@summary">
+            <Button Size="ButtonSize.Sm">Copy</Button>
+            <Button Size="ButtonSize.Sm">Delete</Button>
+        </ActionBar>
+        """;
+
+    private const string ActionBarCode =
+        """
+        <ActionBar Open="@open" OpenChanged="value => open = value"
+                   ObserveTextSelection="true" ContainerSelector="#article"
+                   Position="ActionBarPosition.Top" Offset="8" HideOnScroll="true"
+                   ContentTemplate="selection => @<span>@selection.Text</span>">
+            <Button Size="ButtonSize.Sm">Copy</Button>
+            <Button Size="ButtonSize.Sm">Delete</Button>
+        </ActionBar>
+        """;
+}

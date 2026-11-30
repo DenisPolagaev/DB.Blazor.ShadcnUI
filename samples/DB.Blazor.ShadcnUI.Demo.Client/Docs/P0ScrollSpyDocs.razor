@@ -1,0 +1,167 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+@using Microsoft.AspNetCore.Components.Rendering
+
+@if (Slug == "scroll-spy")
+{
+    <DocPage Title="Scroll Spy" Description="A navigation list that highlights the section currently at the reading line of a scroll container."
+             Code="@ScrollSpyCode" Usage="@ScrollSpyUsage">
+        <Preview>
+            <div class="flex w-full max-w-full gap-4">
+                <ScrollSpy Items="@_previewItems" ContainerSelector="#scroll-spy-preview" Offset="16"
+                           AriaLabel="Scroll spy preview" Class="w-44 shrink-0" />
+                <div id="scroll-spy-preview" class="h-72 flex-1 overflow-y-auto rounded-md border p-4">
+                    <section id="scroll-spy-preview-introduction" class="mb-4">
+                        <h4 class="text-sm font-semibold">Introduction</h4>
+                        <p class="text-sm text-muted-foreground">ScrollSpy updates the active link from the section at the reading line.</p>
+                        <div class="mt-3 h-36 rounded-md bg-muted"></div>
+                    </section>
+                    <section id="scroll-spy-preview-getting-started" class="mb-4">
+                        <h4 class="text-sm font-semibold">Getting Started</h4>
+                        <p class="text-sm text-muted-foreground">Point ContainerSelector at the scrollable element.</p>
+                        <div class="mt-3 h-36 rounded-md bg-muted"></div>
+                    </section>
+                    <section id="scroll-spy-preview-usage" class="mb-4">
+                        <h4 class="text-sm font-semibold">Usage</h4>
+                        <p class="text-sm text-muted-foreground">Click a link to smooth-scroll to its section.</p>
+                        <div class="mt-3 h-36 rounded-md bg-muted"></div>
+                    </section>
+                    <section id="scroll-spy-preview-api" class="mb-4">
+                        <h4 class="text-sm font-semibold">API Reference</h4>
+                        <p class="text-sm text-muted-foreground">Every public parameter, event and item field.</p>
+                        <div class="mt-3 h-36 rounded-md bg-muted"></div>
+                    </section>
+                </div>
+            </div>
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Basic</h3>
+            <DocExample Page="P0ScrollSpyDocs" Title="Basic" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-full gap-4">
+                    <ScrollSpy Items="@_basicItems" ContainerSelector="#scroll-spy-basic" Offset="12"
+                               AriaLabel="Basic scroll spy" Class="w-40 shrink-0" />
+                    <div id="scroll-spy-basic" class="h-64 flex-1 overflow-y-auto rounded-md border p-4">
+                        <section id="scroll-spy-basic-one" class="mb-4">
+                            <h4 class="text-sm font-semibold">Overview</h4>
+                            <div class="mt-2 h-32 rounded-md bg-muted"></div>
+                        </section>
+                        <section id="scroll-spy-basic-two" class="mb-4">
+                            <h4 class="text-sm font-semibold">Configuration</h4>
+                            <div class="mt-2 h-32 rounded-md bg-muted"></div>
+                        </section>
+                        <section id="scroll-spy-basic-three" class="mb-4">
+                            <h4 class="text-sm font-semibold">Reference</h4>
+                            <div class="mt-2 h-32 rounded-md bg-muted"></div>
+                        </section>
+                    </div>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Offset And Horizontal</h3>
+            <DocExample Page="P0ScrollSpyDocs" Title="Offset And Horizontal" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-full flex-col gap-3">
+                    <ScrollSpy Items="@_horizontalItems" ContainerSelector="#scroll-spy-horizontal" Offset="40"
+                               RootMargin="0px 0px -70% 0px" Orientation="ShadcnOrientation.Horizontal"
+                               AriaLabel="Horizontal scroll spy" />
+                    <div id="scroll-spy-horizontal" class="h-64 overflow-y-auto rounded-md border p-4">
+                        <section id="scroll-spy-horizontal-one" class="mb-4">
+                            <h4 class="text-sm font-semibold">Design</h4>
+                            <div class="mt-2 h-36 rounded-md bg-muted"></div>
+                        </section>
+                        <section id="scroll-spy-horizontal-two" class="mb-4">
+                            <h4 class="text-sm font-semibold">Build</h4>
+                            <div class="mt-2 h-36 rounded-md bg-muted"></div>
+                        </section>
+                        <section id="scroll-spy-horizontal-three" class="mb-4">
+                            <h4 class="text-sm font-semibold">Ship</h4>
+                            <div class="mt-2 h-36 rounded-md bg-muted"></div>
+                        </section>
+                    </div>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Custom Icons</h3>
+            <DocExample Page="P0ScrollSpyDocs" Title="Custom Icons" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-full gap-4">
+                    <ScrollSpy Items="@_iconItems" ContainerSelector="#scroll-spy-icons" Offset="12"
+                               ShowIndicator="true" AriaLabel="Scroll spy with icons" Class="w-48 shrink-0" />
+                    <div id="scroll-spy-icons" class="h-64 flex-1 overflow-y-auto rounded-md border p-4">
+                        <section id="scroll-spy-icons-introduction" class="mb-4">
+                            <h4 class="text-sm font-semibold">Introduction</h4>
+                            <div class="mt-2 h-32 rounded-md bg-muted"></div>
+                        </section>
+                        <section id="scroll-spy-icons-details" class="mb-4">
+                            <h4 class="text-sm font-semibold">Details</h4>
+                            <div class="mt-2 h-32 rounded-md bg-muted"></div>
+                        </section>
+                        <section id="scroll-spy-icons-summary" class="mb-4">
+                            <h4 class="text-sm font-semibold">Summary</h4>
+                            <div class="mt-2 h-32 rounded-md bg-muted"></div>
+                        </section>
+                    </div>
+                </div>
+            </DocExample>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    /// <summary>The component slug from the route.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private static readonly ScrollSpyItem[] _previewItems =
+    [
+        new("scroll-spy-preview-introduction", "Introduction"),
+        new("scroll-spy-preview-getting-started", "Getting Started"),
+        new("scroll-spy-preview-usage", "Usage"),
+        new("scroll-spy-preview-api", "API Reference"),
+    ];
+
+    private static readonly ScrollSpyItem[] _basicItems =
+    [
+        new("scroll-spy-basic-one", "Overview"),
+        new("scroll-spy-basic-two", "Configuration"),
+        new("scroll-spy-basic-three", "Reference"),
+    ];
+
+    private static readonly ScrollSpyItem[] _horizontalItems =
+    [
+        new("scroll-spy-horizontal-one", "Design"),
+        new("scroll-spy-horizontal-two", "Build"),
+        new("scroll-spy-horizontal-three", "Ship"),
+    ];
+
+    private static readonly ScrollSpyItem[] _iconItems =
+    [
+        new("scroll-spy-icons-introduction", "Introduction", Icon: Icon<CircleIcon>()),
+        new("scroll-spy-icons-details", "Details", Icon: Icon<SearchIcon>()),
+        new("scroll-spy-icons-summary", "Summary", Icon: Icon<CheckIcon>()),
+    ];
+
+    private static RenderFragment Icon<TComponent>() where TComponent : IComponent =>
+        builder =>
+        {
+            builder.OpenComponent<TComponent>(0);
+            builder.CloseComponent();
+        };
+
+    private const string ScrollSpyUsage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <ScrollSpy Items="@items" ContainerSelector="#article" Offset="16" />
+        """;
+
+    private const string ScrollSpyCode =
+        """
+        private readonly ScrollSpyItem[] items =
+        [
+            new("introduction", "Introduction"),
+            new("getting-started", "Getting Started"),
+            new("usage", "Usage"),
+        ];
+
+        <ScrollSpy Items="items" ContainerSelector="#article" Offset="16"
+                   RootMargin="0px 0px -60% 0px" SmoothScroll="true"
+                   ActiveId="@activeId" ActiveIdChanged="value => activeId = value" />
+        """;
+}

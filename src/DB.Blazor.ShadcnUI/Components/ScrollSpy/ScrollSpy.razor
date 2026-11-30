@@ -1,0 +1,50 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+@implements IAsyncDisposable
+
+<nav @ref="_root" role="navigation" aria-label="@ResolvedAriaLabel"
+     aria-disabled="@(Disabled ? "true" : null)" data-slot="scroll-spy"
+     data-orientation="@Orientation.ToDataValue()" data-active-id="@CurrentActiveId"
+     class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    @if (Items is { Count: > 0 })
+    {
+        foreach (var item in Items)
+        {
+            var isActive = IsActive(item);
+            var isDisabled = Disabled || item.Disabled;
+            <a href="@(isDisabled ? null : "#" + item.Id)" data-slot="scroll-spy-item"
+               data-state="@(isActive ? "active" : "inactive")" data-spy-id="@item.Id"
+               aria-current="@(isActive ? "location" : null)"
+               aria-disabled="@(isDisabled ? "true" : null)"
+               tabindex="@(isDisabled ? "-1" : null)" class="@ItemClasses(isActive, isDisabled)"
+               @onclick="() => ActivateAsync(item)" @onclick:preventDefault
+               @onkeydown="args => HandleKeyDownAsync(args, item)">
+                @if (item.Icon is not null)
+                {
+                    <span data-slot="scroll-spy-item-icon" aria-hidden="true"
+                          class="cn-scroll-spy-item-icon inline-flex shrink-0 items-center">@item.Icon</span>
+                }
+                <span data-slot="scroll-spy-item-label">@item.Label</span>
+                @if (ShowIndicator && isActive)
+                {
+                    <span data-slot="scroll-spy-indicator" aria-hidden="true"
+                          class="cn-scroll-spy-indicator absolute inset-y-1 start-0 w-0.5 rounded-full bg-foreground"></span>
+                }
+            </a>
+        }
+    }
+</nav>
+
+@code {
+    private string? Classes => MergeClass(
+        Orientation == ShadcnOrientation.Vertical
+            ? "cn-scroll-spy flex flex-col gap-1"
+            : "cn-scroll-spy flex flex-row items-center gap-1");
+
+    private string? ItemClasses(bool isActive, bool isDisabled) => Cx(
+        "cn-scroll-spy-item relative inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors",
+        "hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        isActive ? "bg-muted font-medium text-foreground" : null,
+        isDisabled ? "pointer-events-none opacity-50" : null);
+}

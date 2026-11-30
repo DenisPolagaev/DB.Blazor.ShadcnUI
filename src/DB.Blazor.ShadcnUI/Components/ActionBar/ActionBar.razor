@@ -1,0 +1,41 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+@implements IAsyncDisposable
+
+@* The bar is a floating toolbar, so the root is fixed and positioned by the consumer (explicit
+   mode) or by dp-text-selection.js, which writes the viewport coordinates straight onto the
+   element after it reports the selection. The root stays mounted so the JS binding has a stable
+   element; `hidden` is the open/closed switch (and keeps the buttons out of the tab order). *@
+<div @ref="_root" role="toolbar" aria-label="@ResolvedAriaLabel" aria-orientation="horizontal"
+     aria-modal="@(Modal ? "true" : null)" aria-hidden="@(IsOpen ? null : "true")"
+     tabindex="-1" hidden="@(!IsOpen)" data-slot="action-bar" data-state="@(IsOpen ? "open" : "closed")"
+     data-position="@Position.ToDataValue()" data-orientation="horizontal"
+     data-modal="@(Modal ? "true" : null)" data-selection-text="@SelectionText"
+     data-selection-start="@Selection.Start" data-selection-end="@Selection.End"
+     data-rect="@RectValue" class="@Classes" style="@StyleWith(PositionStyle)"
+     @onkeydown="HandleKeyDownAsync" @attributes="AdditionalAttributes">
+    @if (ContentTemplate is not null)
+    {
+        <div data-slot="action-bar-selection" class="@SelectionClasses">
+            @ContentTemplate(Selection)
+        </div>
+    }
+    else if (!string.IsNullOrEmpty(SelectionText))
+    {
+        <div data-slot="action-bar-selection" class="@SelectionClasses">@SelectionText</div>
+    }
+    @ChildContent
+</div>
+
+@code {
+    private string? Classes => MergeClass(
+        "cn-action-bar fixed z-50 flex max-w-[calc(100vw-2rem)] items-center gap-1 rounded-lg border bg-background p-1 shadow-lg");
+
+    private string SelectionClasses =>
+        "cn-action-bar-selection flex items-center gap-2 px-2 text-sm font-medium";
+
+    private string PositionStyle => Position == ActionBarPosition.Bottom
+        ? $"bottom: {Offset}px; left: 50%; transform: translateX(-50%)"
+        : $"top: {Offset}px; left: 50%; transform: translateX(-50%)";
+}
