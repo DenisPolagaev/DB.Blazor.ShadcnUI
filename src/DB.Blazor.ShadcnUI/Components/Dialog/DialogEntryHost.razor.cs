@@ -51,7 +51,22 @@ public partial class DialogEntryHost : ComponentBase, IDisposable
         }
     }
 
-    private void OnCloseRequested() => _ = InvokeAsync(CloseAnimatedAsync);
+    private void OnCloseRequested()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        try
+        {
+            _ = InvokeAsync(CloseAnimatedAsync);
+        }
+        catch (Exception exception) when (exception is ObjectDisposedException or InvalidOperationException)
+        {
+            // The renderer is already gone; Dispose settles the request.
+        }
+    }
 
     private async Task CloseAnimatedAsync()
     {
@@ -60,7 +75,14 @@ public partial class DialogEntryHost : ComponentBase, IDisposable
             return;
         }
 
-        await _dialog.CloseAsync();
+        try
+        {
+            await _dialog.CloseAsync();
+        }
+        catch (Exception exception) when (exception is ObjectDisposedException or InvalidOperationException or OperationCanceledException)
+        {
+            // The panel went away with the renderer; nothing left to animate.
+        }
     }
 
     private Task OnOpenChangedAsync(bool open)
@@ -88,8 +110,24 @@ public partial class DialogEntryHost : ComponentBase, IDisposable
     private async Task CompleteAsync()
     {
         Request.Dialog.ResolveCancel();
-        await Task.Delay(RemoveDelayMilliseconds);
-        Service.Remove(Request);
+
+        try
+        {
+            await Task.Delay(RemoveDelayMilliseconds);
+        }
+        catch (OperationCanceledException)
+        {
+            // There is no cancellation source; this only guards a torn-down host.
+        }
+
+        try
+        {
+            Service.Remove(Request);
+        }
+        catch (ObjectDisposedException)
+        {
+            // The circuit (and its scoped service) is gone.
+        }
     }
 
     /// <inheritdoc />
@@ -102,6 +140,9 @@ public partial class DialogEntryHost : ComponentBase, IDisposable
 
         _disposed = true;
         Request.Dialog.CloseRequested -= OnCloseRequested;
+
+        // A request that never closed must not leave its caller awaiting forever.
+        Request.Dialog.ResolveCancel();
         GC.SuppressFinalize(this);
     }
 }

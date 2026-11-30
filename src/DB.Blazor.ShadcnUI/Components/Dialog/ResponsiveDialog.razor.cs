@@ -213,7 +213,7 @@ public partial class ResponsiveDialog : ShadcnComponent, IAsyncDisposable
             _boundBreakpoint = EffectiveBreakpoint;
             _needsBind = false;
         }
-        catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException)
+        catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException or OperationCanceledException)
         {
             // Prerender or a disconnected circuit: keep the request so a later render can retry.
             _needsBind = true;
@@ -239,7 +239,7 @@ public partial class ResponsiveDialog : ShadcnComponent, IAsyncDisposable
         {
             await ShadcnJs.InvokeVoidAsync(_module, "unbindResponsiveDialog", _host);
         }
-        catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException)
+        catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException or OperationCanceledException)
         {
             // The host is gone (prerender teardown or a closed circuit): nothing to release.
         }

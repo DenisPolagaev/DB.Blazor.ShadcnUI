@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { firstPreviewBody, openDocs, samplePanel, watchErrors } from "./helpers";
+import { firstPreviewBody, openDocs, readPanel, samplePanel, watchErrors, watchPanel } from "./helpers";
 
 /**
  * Overlay behaviour in the real browser: open from the trigger, focus/escape/outside-click,
@@ -32,8 +32,10 @@ test.describe("overlays", () => {
       ).toBe(true);
     }
 
+    await watchPanel(page, "[data-slot='dialog-content']");
     await content.locator("[data-slot='dialog-close']").click();
-    const sample = await samplePanel(page, "[data-slot='dialog-content']", 30);
+    await page.waitForTimeout(800);
+    const sample = await readPanel(page);
     expect(sample.states).toContain("closed");
     expect(sample.states).toContain("removed");
     expect(sample.animations.some((name) => name !== "none")).toBe(true);
