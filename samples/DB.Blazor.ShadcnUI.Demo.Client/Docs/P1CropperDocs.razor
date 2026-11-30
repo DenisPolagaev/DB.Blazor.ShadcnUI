@@ -1,0 +1,91 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@if (Slug == "cropper")
+{
+    <DocPage Title="Cropper"
+             Description="A pan, zoom and rotate image cropper with a rectangle or circle crop area and a canvas export."
+             Code="@Code" Usage="@Usage">
+        <Preview>
+            <div class="docs-preview-block flex max-w-xl flex-col gap-2">
+                <Cropper Src="@Image" AspectRatio="@(16.0 / 9.0)" Cropped="OnCropped" />
+                <span class="text-sm text-muted-foreground">@_status</span>
+            </div>
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Basic</h3>
+            <DocExample Page="P1CropperDocs" Title="Basic" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-xl flex-col gap-2">
+                    <Cropper Src="@Image" AspectRatio="@(16.0 / 9.0)" ShowGrid="true" Cropped="OnCropped" />
+                    <span class="text-sm text-muted-foreground">@_status</span>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Circle</h3>
+            <DocExample Page="P1CropperDocs" Title="Circle" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-sm flex-col gap-2">
+                    <Cropper Src="@Image" AspectRatio="1" Shape="CropperShape.Circle" MaxZoom="3" />
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Read only</h3>
+            <DocExample Page="P1CropperDocs" Title="Read only" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-xl flex-col gap-2">
+                    <Cropper Src="@Image" AspectRatio="@(4.0 / 3.0)" ShowGrid="false"
+                             Zoomable="false" Rotatable="false" ReadOnly="true" />
+                </div>
+            </DocExample>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    /// <summary>The component slug from the route.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private string _status = "Drag to pan, wheel to zoom; the crop is reported when the pointer is released.";
+
+    // An inline SVG keeps the docs self-contained (no network image, no CORS taint on the canvas).
+    private static readonly string Image = "data:image/svg+xml;charset=utf-8," + Uri.EscapeDataString(
+        """
+        <svg xmlns="http://www.w3.org/2000/svg" width="800" height="600">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#0ea5e9"/>
+              <stop offset="1" stop-color="#7c3aed"/>
+            </linearGradient>
+          </defs>
+          <rect width="800" height="600" fill="url(#g)"/>
+          <circle cx="250" cy="220" r="120" fill="#f8fafc" fill-opacity=".85"/>
+          <rect x="430" y="120" width="240" height="240" rx="32" fill="#f97316" fill-opacity=".9"/>
+          <text x="400" y="510" font-family="sans-serif" font-size="72" fill="white" text-anchor="middle">Crop me</text>
+        </svg>
+        """);
+
+    private void OnCropped(CropperResult result)
+    {
+        _status = $"Crop {Math.Round(result.Width)} × {Math.Round(result.Height)} at ({Math.Round(result.X)}, {Math.Round(result.Y)})";
+    }
+
+    private const string Code = """
+        <Cropper Src="@image" AspectRatio="@(16.0 / 9.0)" Cropped="OnCropped" />
+
+        @code {
+            private string image = "data:image/svg+xml;charset=utf-8,...";
+
+            private void OnCropped(CropperResult result)
+            {
+                // result.DataUrl, result.X/Y/Width/Height, result.SourceWidth/SourceHeight
+            }
+        }
+        """;
+
+    private const string Usage = """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <Cropper Src="@image" AspectRatio="1" Shape="CropperShape.Circle" />
+
+        @code {
+            private string? image = "https://example.com/photo.jpg";
+        }
+        """;
+}

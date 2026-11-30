@@ -1,0 +1,48 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+
+@* `dp-signature.js` owns the pointer drawing, the device-pixel-ratio canvas and the stroke history;
+   this skeleton keeps the focus/ARIA contract and the two commands a host can also call from .NET.
+   The clear/undo buttons submit through the component, so keyboard and pointer share one path. *@
+<div @ref="_root" data-slot="signature-pad" data-disabled="@(Disabled ? "true" : null)"
+     data-readonly="@(ReadOnly ? "true" : null)" data-empty="@(IsEmpty ? "true" : null)"
+     aria-invalid="@(IsInvalid ? "true" : null)" data-invalid="@(IsInvalid ? "true" : null)"
+     class="@Classes" style="@RootStyle" @attributes="AdditionalAttributes">
+    <canvas data-slot="signature-canvas" role="application"
+            aria-roledescription="@ShadcnLocalizer.Get("signature pad")"
+            aria-label="@EffectiveAriaLabel" aria-disabled="@(Disabled ? "true" : null)"
+            aria-describedby="@DescriptionId" tabindex="@(Disabled ? "-1" : "0")"
+            class="cn-signature-canvas absolute inset-0 block h-full w-full touch-none select-none outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            style="@CanvasStyle" @onkeydown="HandleKeyDownAsync"></canvas>
+
+    @if (Disabled && !IsEmpty)
+    {
+        <img data-slot="signature-preview" src="@Value" alt="@EffectiveAriaLabel"
+             class="cn-signature-preview pointer-events-none absolute inset-0 h-full w-full object-contain" />
+    }
+
+    <span id="@DescriptionId" class="sr-only">@StatusText</span>
+
+    @if (ShowUndo || ShowClear)
+    {
+        <div data-slot="signature-controls" class="cn-signature-controls absolute end-2 top-2 z-10 flex items-center gap-1">
+            @if (ShowUndo)
+            {
+                <Button DataSlot="signature-undo" Variant="ButtonVariant.Outline" Size="ButtonSize.IconSm"
+                        Disabled="@(ControlsDisabled || IsEmpty)" OnClick="UndoAsync"
+                        aria-label="@ShadcnLocalizer.Get("Undo")">
+                    <span aria-hidden="true">↶</span>
+                </Button>
+            }
+            @if (ShowClear)
+            {
+                <Button DataSlot="signature-clear" Variant="ButtonVariant.Outline" Size="ButtonSize.IconSm"
+                        Disabled="@(ControlsDisabled || IsEmpty)" OnClick="ClearAsync"
+                        aria-label="@ShadcnLocalizer.Get("Clear signature")">
+                    <XIcon Class="size-4" />
+                </Button>
+            }
+        </div>
+    }
+</div>

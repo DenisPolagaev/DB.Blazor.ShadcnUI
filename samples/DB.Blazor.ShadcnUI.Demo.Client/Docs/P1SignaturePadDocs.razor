@@ -1,0 +1,88 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+@using System.ComponentModel.DataAnnotations
+
+@if (Slug == "signature-pad")
+{
+    <DocPage Title="Signature Pad"
+             Description="A pointer-drawn signature field with undo, clear and a PNG data URL as the bound value."
+             Code="@Code" Usage="@Usage">
+        <Preview>
+            <div class="docs-preview-block flex max-w-xl flex-col gap-2">
+                <SignaturePad @bind-Value="_value" AriaLabel="Signature" />
+                <span class="text-sm text-muted-foreground">@Status(_value)</span>
+            </div>
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Basic</h3>
+            <DocExample Page="P1SignaturePadDocs" Title="Basic" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-xl flex-col gap-2">
+                    <SignaturePad @bind-Value="_basic" AriaLabel="Signature" />
+                    <span class="text-sm text-muted-foreground">@Status(_basic)</span>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Styled</h3>
+            <DocExample Page="P1SignaturePadDocs" Title="Styled" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-xl flex-col gap-2">
+                    <SignaturePad @bind-Value="_styled" StrokeColor="#1d4ed8" StrokeWidth="3"
+                                  BackgroundColor="#f8fafc" Height="200" AriaLabel="Signature" />
+                    <span class="text-sm text-muted-foreground">@Status(_styled)</span>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Form</h3>
+            <DocExample Page="P1SignaturePadDocs" Title="Form" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-xl flex-col gap-2">
+                    <EditForm Model="_model" OnValidSubmit="Submit">
+                        <DataAnnotationsValidator />
+                        <SignaturePad @bind-Value="_model.Signature" Height="180" AriaLabel="Signature" />
+                        <button type="submit" class="cn-button cn-button-variant-default mt-2 w-fit">Sign</button>
+                    </EditForm>
+                    <span class="text-sm text-muted-foreground">@_formStatus</span>
+                </div>
+            </DocExample>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    /// <summary>The component slug from the route.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private string? _value;
+    private string? _basic;
+    private string? _styled;
+    private string _formStatus = "Not signed";
+    private readonly SignatureModel _model = new();
+
+    private static string Status(string? value) => string.IsNullOrEmpty(value) ? "Not signed" : "Signed";
+
+    private void Submit()
+    {
+        _formStatus = string.IsNullOrEmpty(_model.Signature) ? "Not signed" : "Signed and submitted";
+    }
+
+    private sealed class SignatureModel
+    {
+        [Required]
+        public string? Signature { get; set; }
+    }
+
+    private const string Code = """
+        <SignaturePad @bind-Value="_value" AriaLabel="Signature" />
+
+        @code {
+            private string? _value; // PNG data URL, null when empty
+        }
+        """;
+
+    private const string Usage = """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <SignaturePad @bind-Value="signature" Height="180" StrokeColor="#1d4ed8" />
+
+        @code {
+            private string? signature;
+        }
+        """;
+}

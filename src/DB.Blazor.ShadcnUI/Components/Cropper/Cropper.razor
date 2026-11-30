@@ -1,0 +1,80 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+
+@* The canvas engine in `dp-cropper.js` paints the transformed image into the <canvas> and owns the
+   pointer/wheel gestures; this markup is the stable skeleton the module binds to. The crop area is
+   an ordinary overlay, so its geometry is written by JS in CSS pixels and never round-trips per
+   frame. *@
+<div @ref="_root" data-slot="cropper" data-shape="@Shape.ToDataValue()"
+     data-disabled="@(Disabled ? "true" : null)" data-readonly="@(ReadOnly ? "true" : null)"
+     data-error="@(_error is null ? null : "true")"
+     class="@Classes" style="@RootStyle" @attributes="AdditionalAttributes">
+    <div data-slot="cropper-canvas" role="application" tabindex="@(Disabled ? "-1" : "0")"
+         aria-label="@EffectiveAriaLabel" aria-disabled="@(Disabled ? "true" : null)"
+         data-disabled="@(Disabled ? "true" : null)" data-readonly="@(ReadOnly ? "true" : null)"
+         class="cn-cropper-canvas relative min-h-0 w-full flex-1 touch-none overflow-hidden rounded-md bg-muted outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+         @onkeydown="HandleKeyDownAsync">
+        <canvas class="cn-cropper-canvas-layer absolute inset-0 block h-full w-full" aria-hidden="true"></canvas>
+
+        @if (Src is not null)
+        {
+            <img data-slot="cropper-image" src="@Src" alt="@EffectiveImageAlt"
+                 draggable="false" class="cn-cropper-image hidden" @onload="HandleImageLoaded" @onerror="HandleImageError" />
+        }
+        else
+        {
+            <div data-slot="cropper-empty" class="absolute inset-0 flex items-center justify-center p-4 text-center text-sm text-muted-foreground">
+                @ShadcnLocalizer.Get("No image selected")
+            </div>
+        }
+
+        <div data-slot="cropper-crop-area" data-shape="@Shape.ToDataValue()"
+             class="@CropAreaClasses" style="@CropAreaStyle" aria-hidden="true">
+            @if (ShowGrid)
+            {
+                <div data-slot="cropper-grid" class="cn-cropper-grid pointer-events-none absolute inset-0"></div>
+            }
+        </div>
+
+        @if (_error is not null)
+        {
+            <div data-slot="cropper-error" role="alert"
+                 class="cn-cropper-error absolute inset-x-2 bottom-2 rounded-md bg-destructive/90 px-3 py-2 text-sm text-white shadow-sm">
+                @_error
+            </div>
+        }
+    </div>
+
+    @if (Zoomable || Rotatable)
+    {
+        <div data-slot="cropper-controls" class="cn-cropper-controls flex items-center justify-center gap-1">
+            @if (Zoomable)
+            {
+                <Button DataSlot="cropper-zoom-out" Variant="ButtonVariant.Outline" Size="ButtonSize.IconSm"
+                        Disabled="@ControlsDisabled" OnClick="ZoomOutAsync" aria-label="@ShadcnLocalizer.Get("Zoom out")">
+                    <MinusIcon Class="size-4" />
+                </Button>
+                <Button DataSlot="cropper-zoom-in" Variant="ButtonVariant.Outline" Size="ButtonSize.IconSm"
+                        Disabled="@ControlsDisabled" OnClick="ZoomInAsync" aria-label="@ShadcnLocalizer.Get("Zoom in")">
+                    <PlusIcon Class="size-4" />
+                </Button>
+            }
+            @if (Rotatable)
+            {
+                <Button DataSlot="cropper-rotate-left" Variant="ButtonVariant.Outline" Size="ButtonSize.IconSm"
+                        Disabled="@ControlsDisabled" OnClick="RotateLeftAsync" aria-label="@ShadcnLocalizer.Get("Rotate left")">
+                    <span aria-hidden="true">↺</span>
+                </Button>
+                <Button DataSlot="cropper-rotate-right" Variant="ButtonVariant.Outline" Size="ButtonSize.IconSm"
+                        Disabled="@ControlsDisabled" OnClick="RotateRightAsync" aria-label="@ShadcnLocalizer.Get("Rotate right")">
+                    <span aria-hidden="true">↻</span>
+                </Button>
+            }
+            <Button DataSlot="cropper-reset" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                    Disabled="@ControlsDisabled" OnClick="ResetAsync" aria-label="@ShadcnLocalizer.Get("Reset")">
+                <span aria-hidden="true">⟲</span>
+            </Button>
+        </div>
+    }
+</div>
