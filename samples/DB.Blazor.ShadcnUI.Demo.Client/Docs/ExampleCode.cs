@@ -3620,6 +3620,20 @@ public static class ExampleCode
         </div>
         """,
 
+        ["CodeBlockDocs|Terminal"] =
+            """
+        <CodeBlock Variant="CodeBlockVariant.Terminal" Prompt="$" ShowCaret="true" Typing="true">
+            <CodeBlockContent Code="@_terminalCode" Language="shell" />
+        </CodeBlock>
+        """,
+
+        ["CodeBlockDocs|Custom Prompt"] =
+            """
+        <CodeBlock Variant="CodeBlockVariant.Terminal" Prompt=">">
+            <CodeBlockContent Code="@_terminalCode" Language="shell" />
+        </CodeBlock>
+        """,
+
         ["ComboboxDocs|Basic"] =
             """
         <Combobox>
@@ -3969,6 +3983,39 @@ public static class ExampleCode
                     {
                         <ComboboxItem Value="@framework">@framework</ComboboxItem>
                     }
+                </ComboboxList>
+            </ComboboxContent>
+        </Combobox>
+        """,
+
+        ["ComboboxDocs|Creatable Multiple"] =
+            """
+        <Combobox Multiple="true" Creatable="true" MaxItems="5" AutoHighlight="true"
+                  DefaultValues="@(new[] { "design" })"
+                  OnCreate="@(value => string.IsNullOrWhiteSpace(value) ? null : value.Trim().ToLowerInvariant())">
+            <ComboboxChips Class="w-full max-w-xs">
+                <ComboboxValue>
+                    <MultipleContent Context="values">
+                        @foreach (var value in values)
+                        {
+                            <ComboboxChip Value="@value">@value</ComboboxChip>
+                        }
+                    </MultipleContent>
+                </ComboboxValue>
+                <ComboboxChipsInput Placeholder="Add a tag..." />
+            </ComboboxChips>
+            <ComboboxContent>
+                <ComboboxEmpty>No tags yet — type to create one.</ComboboxEmpty>
+                <ComboboxList>
+                    <ComboboxGroup>
+                        <ComboboxLabel>Tags</ComboboxLabel>
+                        <ComboboxCollection>
+                            @foreach (var tag in _comboboxTags)
+                            {
+                                <ComboboxItem Value="@tag">@tag</ComboboxItem>
+                            }
+                        </ComboboxCollection>
+                    </ComboboxGroup>
                 </ComboboxList>
             </ComboboxContent>
         </Combobox>
@@ -5041,6 +5088,26 @@ public static class ExampleCode
         </p>
         """,
 
+        ["DataTableDocs|Resize, Reorder and Edit"] =
+            """
+        <DataTable TItem="PaymentRow" Items="_payments" Columns="_interactiveColumns"
+                   RowId="payment => payment.Id" EnableColumnResize="true" EnableRowReorder="true"
+                   OnCellEdit="OnPaymentCellEdit" RowOrderChanged="OnPaymentRowOrder"
+                   PageSize="5" ShowToolbar="false" Class="w-full" />
+        <p class="text-sm text-muted-foreground">
+            Drag a row to reorder it, drag a column edge to resize it, and double-click the email to edit it.
+            @(_lastEdit is null ? string.Empty : $" Last edit: {_lastEdit}.")
+        </p>
+        """,
+
+        ["DataTableDocs|Filter Bar"] =
+            """
+        <div class="flex w-full flex-col gap-3">
+            <DataTableFilterBar TItem="PaymentRow" Columns="_filterColumns" @bind-Selected="_filterSelected" />
+            <p class="text-sm text-muted-foreground">Selected filters: @FilterSummary.</p>
+        </div>
+        """,
+
         ["FormDocs|Basic"] =
             """
         <Input Type="email" Placeholder="Email" Class="w-full max-w-sm" />
@@ -5111,6 +5178,24 @@ public static class ExampleCode
                 <FieldLabel For="input-demo-file">File</FieldLabel>
                 <Input id="input-demo-file" Type="file" />
             </Field>
+        </div>
+        """,
+
+        ["FormDocs|Masked Date"] =
+            """
+        <div class="flex w-full max-w-sm flex-col gap-2">
+            <Input Mask="00/00/0000" MaskPlaceholder="@('_')" @bind-UnmaskedValue="_unmasked"
+                   InputMode="numeric" aria-label="Date" />
+            <p class="text-sm text-muted-foreground">Unmasked: @_unmasked</p>
+        </div>
+        """,
+
+        ["FormDocs|Masked Phone"] =
+            """
+        <div class="flex w-full max-w-sm flex-col gap-2">
+            <Input Mask="+0 (000) 000-00-00" MaskPlaceholder="@('_')" @bind-UnmaskedValue="_phoneUnmasked"
+                   InputMode="numeric" aria-label="Phone" />
+            <p class="text-sm text-muted-foreground">Unmasked: @_phoneUnmasked</p>
         </div>
         """,
 
@@ -9599,6 +9684,24 @@ public static class ExampleCode
         </Field>
         """,
 
+        ["LayoutDocs|Pattern"] =
+            """
+        <Field Class="w-full max-w-sm">
+            <FieldLabel For="otp-pattern">Pattern</FieldLabel>
+            <FieldDescription>Slots and the separator are built from the pattern.</FieldDescription>
+            <InputOTP id="otp-pattern" Pattern="##-##" />
+        </Field>
+        """,
+
+        ["LayoutDocs|Pattern with Letters"] =
+            """
+        <Field Class="w-full max-w-sm">
+            <FieldLabel For="otp-pattern-letters">Pattern with Letters</FieldLabel>
+            <FieldDescription>Three letters and three digits.</FieldDescription>
+            <InputOTP id="otp-pattern-letters" Pattern="AAA-###" />
+        </Field>
+        """,
+
         ["LayoutDocs|Basic"] =
             """
         <div style="width: 100%; max-width: 360px">
@@ -10236,6 +10339,35 @@ public static class ExampleCode
                 </CommandList>
             </CommandDialog>
         </div>
+        """,
+
+        ["OverlayDocs|Page Stack"] =
+            """
+        <CommandStack @bind-Page="_page" Class="max-w-sm rounded-lg border shadow-md">
+            <CommandInput Placeholder="Type a command or search..." />
+            <CommandList>
+                <CommandEmpty>No results found.</CommandEmpty>
+                <CommandPage Value="root" Title="Commands">
+                    <CommandGroup Heading="Actions">
+                        <CommandItem Value="details" ToPage="details">
+                            <LucideIcon Name="FileText" Class="size-4" />
+                            <span>Open details</span>
+                        </CommandItem>
+                        <CommandItem Value="copy">
+                            <LucideIcon Name="Copy" Class="size-4" />
+                            <span>Copy</span>
+                        </CommandItem>
+                    </CommandGroup>
+                </CommandPage>
+                <CommandPage Value="details" Title="Details">
+                    <CommandGroup Heading="Details">
+                        <CommandItem Value="rename">Rename</CommandItem>
+                        <CommandItem Value="duplicate">Duplicate</CommandItem>
+                        <CommandItem Value="delete">Delete</CommandItem>
+                    </CommandGroup>
+                </CommandPage>
+            </CommandList>
+        </CommandStack>
         """,
 
         ["OverlayDocs|Basic"] =
@@ -11621,6 +11753,28 @@ public static class ExampleCode
                 </div>
             </DialogContent>
         </Dialog>
+        """,
+
+        ["OverlayDocs|Responsive"] =
+            """
+        <div class="flex flex-col gap-4">
+            <Button Variant="ButtonVariant.Outline" Class="w-fit"
+                    @onclick="() => _responsiveOpen = true">Open Responsive Dialog</Button>
+            <ResponsiveDialog @bind-Open="_responsiveOpen" Breakpoint="640" Title="Responsive"
+                              Description="Below 640px this panel becomes a drawer.">
+                <FieldGroup>
+                    <Field>
+                        <FieldLabel For="responsive-name">Name</FieldLabel>
+                        <Input id="responsive-name" Placeholder="Ada Lovelace" />
+                    </Field>
+                </FieldGroup>
+                <div class="flex justify-end gap-2 pt-2">
+                    <Button Variant="ButtonVariant.Outline"
+                            @onclick="() => _responsiveOpen = false">Cancel</Button>
+                    <Button @onclick="() => _responsiveOpen = false">Save</Button>
+                </div>
+            </ResponsiveDialog>
+        </div>
         """,
 
         ["OverlayDocs|Basic"] =
@@ -13105,6 +13259,24 @@ public static class ExampleCode
         </div>
         """,
 
+        ["PrimitiveDocs|Status"] =
+            """
+        <div class="flex flex-wrap items-center gap-2">
+            <Badge Status="BadgeStatus.Online">Online</Badge>
+            <Badge Status="BadgeStatus.Busy">Busy</Badge>
+            <Badge Status="BadgeStatus.Away">Away</Badge>
+            <Badge Status="BadgeStatus.Offline">Offline</Badge>
+            <Badge Status="BadgeStatus.Online" Pulse="true">Live</Badge>
+        </div>
+        """,
+
+        ["PrimitiveDocs|Overflow"] =
+            """
+        <div class="w-full max-w-xs">
+            <BadgeOverflow Max="3" Items="@(new[] { "alpha", "beta", "gamma", "delta", "epsilon" })" />
+        </div>
+        """,
+
         ["PrimitiveDocs|Default Size"] =
             """
         <Card Size="CardSize.Default" Class="mx-auto w-full max-w-sm">
@@ -13552,6 +13724,38 @@ public static class ExampleCode
                 <Button Class="w-full">Create project</Button>
             </CardFooter>
         </Card>
+        """,
+
+        ["PrimitiveDocs|Banner"] =
+            """
+        <div class="mx-auto flex w-full max-w-md flex-col gap-4">
+            @if (_bannerVisible)
+            {
+                <Alert Variant="AlertVariant.Banner" Dismissible="true"
+                       OnDismiss="() => _bannerVisible = false">
+                    <AlertTitle>Your subscription expires soon</AlertTitle>
+                    <AlertDescription>Renew before May 1 to keep your projects running.</AlertDescription>
+                </Alert>
+            }
+            else
+            {
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm"
+                        @onclick="() => _bannerVisible = true">Show banner</Button>
+            }
+        </div>
+        """,
+
+        ["PrimitiveDocs|Banner with Icon"] =
+            """
+        <div class="mx-auto flex w-full max-w-md flex-col gap-4">
+            <Alert Variant="AlertVariant.Banner">
+                <Icon><LucideIcon Name="Info" /></Icon>
+                <ChildContent>
+                    <AlertTitle>Heads up</AlertTitle>
+                    <AlertDescription>A new version of the library is available.</AlertDescription>
+                </ChildContent>
+            </Alert>
+        </div>
         """,
 
         ["PrimitiveDocs|Sizes"] =
@@ -14069,6 +14273,20 @@ public static class ExampleCode
                     </ItemActions>
                 </Item>
             </ItemGroup>
+        </div>
+        """,
+
+        ["PrimitiveDocs|Circular"] =
+            """
+        <div class="flex flex-wrap items-center gap-6">
+            <Progress Shape="ProgressShape.Circle" Size="96" ShowValue="true" Value="72" />
+        </div>
+        """,
+
+        ["PrimitiveDocs|Gauge"] =
+            """
+        <div class="flex flex-wrap items-center gap-6">
+            <Progress Shape="ProgressShape.Gauge" Value="40" />
         </div>
         """,
 

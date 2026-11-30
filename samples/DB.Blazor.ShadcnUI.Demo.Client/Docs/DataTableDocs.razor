@@ -47,6 +47,26 @@
                     The "View" menu hides any column marked <code>Hideable</code>.
                 </p>
             </DocExample>
+
+            <h3 class="docs-example-title">Resize, Reorder and Edit</h3>
+            <DocExample Page="DataTableDocs" Title="Resize, Reorder and Edit" BodyClass="docs-preview-body docs-preview-block">
+                <DataTable TItem="PaymentRow" Items="_payments" Columns="_interactiveColumns"
+                           RowId="payment => payment.Id" EnableColumnResize="true" EnableRowReorder="true"
+                           OnCellEdit="OnPaymentCellEdit" RowOrderChanged="OnPaymentRowOrder"
+                           PageSize="5" ShowToolbar="false" Class="w-full" />
+                <p class="text-sm text-muted-foreground">
+                    Drag a row to reorder it, drag a column edge to resize it, and double-click the email to edit it.
+                    @(_lastEdit is null ? string.Empty : $" Last edit: {_lastEdit}.")
+                </p>
+            </DocExample>
+
+            <h3 class="docs-example-title">Filter Bar</h3>
+            <DocExample Page="DataTableDocs" Title="Filter Bar" BodyClass="docs-preview-body docs-preview-block">
+                <div class="flex w-full flex-col gap-3">
+                    <DataTableFilterBar TItem="PaymentRow" Columns="_filterColumns" @bind-Selected="_filterSelected" />
+                    <p class="text-sm text-muted-foreground">Selected filters: @FilterSummary.</p>
+                </div>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -57,6 +77,8 @@
 
     private IReadOnlySet<string> _selectedIds = new HashSet<string>();
     private IReadOnlySet<string> _exampleSelected = new HashSet<string>();
+    private IReadOnlyList<DataTableColumnFilter> _filterSelected = Array.Empty<DataTableColumnFilter>();
+    private string? _lastEdit;
 
     private readonly List<PaymentRow> _payments =
     [
@@ -76,6 +98,8 @@
     private IReadOnlyList<DataTableColumn<PaymentRow>> _basicColumns = [];
     private IReadOnlyList<DataTableColumn<PaymentRow>> _sortableColumns = [];
     private IReadOnlyList<DataTableColumn<PaymentRow>> _visibilityColumns = [];
+    private IReadOnlyList<DataTableColumn<PaymentRow>> _interactiveColumns = [];
+    private IReadOnlyList<DataTableColumn<PaymentRow>> _filterColumns = [];
 
     /// <inheritdoc />
     protected override void OnInitialized()
@@ -199,6 +223,95 @@
                 Cell = payment => @<span class="font-mono text-xs text-muted-foreground">@payment.Id</span>,
             },
         ];
+
+        _interactiveColumns =
+        [
+            new DataTableColumn<PaymentRow>
+            {
+                Id = "status",
+                Header = "Status",
+                Cell = payment => @<Badge Variant="@StatusVariant(payment.Status)">@payment.Status</Badge>,
+            },
+            new DataTableColumn<PaymentRow>
+            {
+                Id = "email",
+                Header = "Email",
+                Cell = payment => @<span class="lowercase">@payment.Email</span>,
+                SortKey = payment => payment.Email,
+                SearchText = payment => payment.Email,
+                Editable = true,
+                CellEditor = payment => @<Input Value="@payment.Email" Class="h-8" aria-label="Edit email" />,
+                Width = 220,
+                MinWidth = 120,
+            },
+            new DataTableColumn<PaymentRow>
+            {
+                Id = "amount",
+                Header = "Amount",
+                HeaderClass = "text-right",
+                Class = "text-right",
+                Cell = payment => @<div class="font-medium">@payment.Amount.ToString("C", CultureInfo.GetCultureInfo("en-US"))</div>,
+                SortKey = payment => payment.Amount,
+            },
+        ];
+
+        _filterColumns =
+        [
+            new DataTableColumn<PaymentRow>
+            {
+                Id = "status",
+                Header = "Status",
+                FilterKind = DataTableColumnFilterKind.Faceted,
+                FacetKey = payment => payment.Status,
+                Facets = new[]
+                {
+                    new DataTableFacetOption { Value = "success", Label = "Success" },
+                    new DataTableFacetOption { Value = "processing", Label = "Processing" },
+                    new DataTableFacetOption { Value = "failed", Label = "Failed" },
+                    new DataTableFacetOption { Value = "pending", Label = "Pending" },
+                },
+                Cell = payment => @<Badge Variant="@StatusVariant(payment.Status)">@payment.Status</Badge>,
+            },
+            new DataTableColumn<PaymentRow>
+            {
+                Id = "email",
+                Header = "Email",
+                FilterKind = DataTableColumnFilterKind.Text,
+                FilterText = payment => payment.Email,
+                Cell = payment => @<span class="lowercase">@payment.Email</span>,
+            },
+        ];
+    }
+
+    private string FilterSummary => _filterSelected.Count == 0
+        ? "none"
+        : string.Join("; ", _filterSelected.Select(filter =>
+            $"{filter.ColumnId} = {string.Join(", ", filter.Values)}"));
+
+    private void OnPaymentCellEdit(DataTableCellEdit<PaymentRow> edit)
+    {
+        var index = _payments.FindIndex(payment => payment.Id == edit.Item.Id);
+        var value = edit.Value;
+        if (index < 0 || value is null)
+        {
+            return;
+        }
+
+        _payments[index] = _payments[index] with { Email = value };
+        _lastEdit = $"{edit.ColumnId} = {value}";
+    }
+
+    private void OnPaymentRowOrder(IReadOnlyList<string> order)
+    {
+        var byId = _payments.ToDictionary(payment => payment.Id, StringComparer.Ordinal);
+        var reordered = order
+            .Where(byId.ContainsKey)
+            .Select(id => byId[id])
+            .ToList();
+        reordered.AddRange(_payments.Where(payment => !order.Contains(payment.Id)));
+
+        _payments.Clear();
+        _payments.AddRange(reordered);
     }
 
     private static BadgeVariant StatusVariant(string status) => status switch

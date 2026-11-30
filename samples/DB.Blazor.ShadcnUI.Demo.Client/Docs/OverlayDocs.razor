@@ -297,6 +297,35 @@
                     </CommandDialog>
                 </div>
             </DocExample>
+
+            <h3 class="docs-example-title">Page Stack</h3>
+            <DocExample Page="OverlayDocs" Title="Page Stack" BodyClass="docs-preview-body">
+                <CommandStack @bind-Page="_page" Class="max-w-sm rounded-lg border shadow-md">
+                    <CommandInput Placeholder="Type a command or search..." />
+                    <CommandList>
+                        <CommandEmpty>No results found.</CommandEmpty>
+                        <CommandPage Value="root" Title="Commands">
+                            <CommandGroup Heading="Actions">
+                                <CommandItem Value="details" ToPage="details">
+                                    <LucideIcon Name="FileText" Class="size-4" />
+                                    <span>Open details</span>
+                                </CommandItem>
+                                <CommandItem Value="copy">
+                                    <LucideIcon Name="Copy" Class="size-4" />
+                                    <span>Copy</span>
+                                </CommandItem>
+                            </CommandGroup>
+                        </CommandPage>
+                        <CommandPage Value="details" Title="Details">
+                            <CommandGroup Heading="Details">
+                                <CommandItem Value="rename">Rename</CommandItem>
+                                <CommandItem Value="duplicate">Duplicate</CommandItem>
+                                <CommandItem Value="delete">Delete</CommandItem>
+                            </CommandGroup>
+                        </CommandPage>
+                    </CommandList>
+                </CommandStack>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -1804,6 +1833,28 @@ else if (Slug == "dialog")
                     </DialogContent>
                 </Dialog>
             </DocExample>
+
+            <h3 class="docs-example-title">Responsive</h3>
+            <DocExample Page="OverlayDocs" Title="Responsive" BodyClass="docs-preview-body">
+                <div class="flex flex-col gap-4">
+                    <Button Variant="ButtonVariant.Outline" Class="w-fit"
+                            @onclick="() => _responsiveOpen = true">Open Responsive Dialog</Button>
+                    <ResponsiveDialog @bind-Open="_responsiveOpen" Breakpoint="640" Title="Responsive"
+                                      Description="Below 640px this panel becomes a drawer.">
+                        <FieldGroup>
+                            <Field>
+                                <FieldLabel For="responsive-name">Name</FieldLabel>
+                                <Input id="responsive-name" Placeholder="Ada Lovelace" />
+                            </Field>
+                        </FieldGroup>
+                        <div class="flex justify-end gap-2 pt-2">
+                            <Button Variant="ButtonVariant.Outline"
+                                    @onclick="() => _responsiveOpen = false">Cancel</Button>
+                            <Button @onclick="() => _responsiveOpen = false">Save</Button>
+                        </div>
+                    </ResponsiveDialog>
+                </div>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -3032,6 +3083,8 @@ else if (Slug == "drawer")
     private bool _commandShortcutsOpen;
     private bool _commandGroupsOpen;
     private bool _commandManyOpen;
+    private bool _responsiveOpen;
+    private string? _page = "root";
     private bool _menubarBookmarks = true;
     private bool _menubarFullUrls;
     private string? _menubarPerson = "pedro";

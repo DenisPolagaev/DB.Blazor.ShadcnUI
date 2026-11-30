@@ -453,6 +453,20 @@
                 </CodeBlock>
             </div>
         </DocExample>
+
+        <h3 class="docs-example-title">Terminal</h3>
+        <DocExample Page="CodeBlockDocs" Title="Terminal" BodyClass="docs-preview-body">
+            <CodeBlock Variant="CodeBlockVariant.Terminal" Prompt="$" ShowCaret="true" Typing="true">
+                <CodeBlockContent Code="@_terminalCode" Language="shell" />
+            </CodeBlock>
+        </DocExample>
+
+        <h3 class="docs-example-title">Custom Prompt</h3>
+        <DocExample Page="CodeBlockDocs" Title="Custom Prompt" BodyClass="docs-preview-body">
+            <CodeBlock Variant="CodeBlockVariant.Terminal" Prompt=">">
+                <CodeBlockContent Code="@_terminalCode" Language="shell" />
+            </CodeBlock>
+        </DocExample>
     </Examples>
 </DocPage>
 }
@@ -494,6 +508,13 @@ dependencies:
 + ai 6.0.12
 + zod 4.1.12
 Done in 2.8s using pnpm v10.18.0
+""";
+
+    private const string _terminalCode = """
+pnpm install
+pnpm dev
+  ready in 512 ms
+  local: http://localhost:3000
 """;
 
     private const string Error = """
