@@ -673,8 +673,14 @@ body {
   list-style: none;
 }
 
+.docs-index-grid > li {
+  display: flex;
+}
+
 .docs-index-card {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
   padding: 16px;
   border: 1px solid var(--border);
   border-radius: calc(var(--radius));
