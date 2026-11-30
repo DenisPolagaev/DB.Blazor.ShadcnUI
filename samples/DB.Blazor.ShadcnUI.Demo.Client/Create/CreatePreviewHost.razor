@@ -1,11 +1,15 @@
-@namespace DB.Blazor.ShadcnUI.Create
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Create
 @using DB.Blazor.ShadcnUI.Components
+@inject IJSRuntime Js
+@implements IAsyncDisposable
 
 @* The preview column: the design-system iframe plus the floating composition and theme switchers
-   from upstream `preview.tsx` / `preview-switcher.tsx`. *@
+   from upstream `preview.tsx` / `preview-switcher.tsx`. The frame source only changes when the
+   composition (or the initial dark mode) does; every other parameter is posted to the live document
+   by `dp-create.js`, so tweaking a picker never re-boots the preview app. *@
 
 <div class="create-preview">
-    <iframe class="create-preview-frame" title="Design system preview" src="@Src"></iframe>
+    <iframe @ref="_frame" class="create-preview-frame" title="Design system preview" src="@_src"></iframe>
 
     <div class="create-preview-switcher" role="group" aria-label="Preview composition">
         @foreach (var item in CreateOptions.PreviewItems)
@@ -39,6 +43,14 @@
 </div>
 
 @code {
+    private const string ModulePath = "./dp-create.js";
+
+    private ElementReference _frame;
+    private IJSObjectReference? _module;
+    private string _src = string.Empty;
+    private string? _lastItem;
+    private string? _lastPayload;
+
     /// <summary>The design-system state the iframe mirrors.</summary>
     [Parameter]
     public CreateState State { get; set; } = CreateState.Default;
@@ -55,16 +67,47 @@
     [Parameter]
     public EventCallback<bool> DarkChanged { get; set; }
 
-    /// <summary>The iframe URL: the same query the page has, plus the host-only dark flag.</summary>
-    private string Src
+    /// <inheritdoc />
+    protected override void OnParametersSet()
     {
-        get
+        if (_src.Length > 0 && string.Equals(_lastItem, State.Item, StringComparison.Ordinal))
         {
-            var item = Uri.EscapeDataString(State.Item);
-            var query = State.ToQueryString(includeTemplate: false);
-            return $"/preview/create/{item}{query}{(Dark ? "&dark=true" : string.Empty)}";
+            return;
+        }
+
+        // Only the composition (and the mode it first loads with) changes the URL; everything else
+        // is synced into the running document.
+        _lastItem = State.Item;
+        _lastPayload = null;
+        var item = Uri.EscapeDataString(State.Item);
+        var query = State.ToQueryString(includeTemplate: false);
+        _src = $"/preview/create/{item}{query}{(Dark ? "&dark=true" : string.Empty)}";
+    }
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var payload = Payload();
+        if (string.Equals(payload, _lastPayload, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        _lastPayload = payload;
+
+        try
+        {
+            _module ??= await Js.InvokeAsync<IJSObjectReference>("import", ModulePath);
+            await _module.InvokeVoidAsync("syncPreview", _frame, payload);
+        }
+        catch (Exception)
+        {
+            // Prerender or a disconnected circuit: the URL already carries the initial state.
         }
     }
+
+    private string Payload() =>
+        State.ToQueryString(includeTemplate: false) + (Dark ? "&dark=true" : string.Empty);
 
     private async Task SelectItemAsync(string item)
     {
@@ -85,5 +128,26 @@
         {
             await DarkChanged.InvokeAsync(!Dark);
         }
+    }
+
+    /// <inheritdoc />
+    public async ValueTask DisposeAsync()
+    {
+        if (_module is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await _module.InvokeVoidAsync("disposePreview", _frame);
+            await _module.DisposeAsync();
+        }
+        catch (Exception)
+        {
+            // The circuit is already gone (navigated away or shut down).
+        }
+
+        _module = null;
     }
 }

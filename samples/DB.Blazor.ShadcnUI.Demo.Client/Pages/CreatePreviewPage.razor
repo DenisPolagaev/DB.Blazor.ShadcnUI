@@ -1,6 +1,5 @@
 @page "/preview/create/{Item}"
 @layout DB.Blazor.ShadcnUI.Demo.Client.Layout.PreviewLayout
-@using DB.Blazor.ShadcnUI.Create
 @using DB.Blazor.ShadcnUI.Demo.Client.Blocks
 @inject NavigationManager Navigation
 @inject IJSRuntime Js
@@ -29,9 +28,13 @@
         })
         .ToList();
 
+    private const string ModulePath = "./dp-create.js";
+
     private CreateState _state = CreateState.Default;
     private bool _dark;
     private IJSObjectReference? _module;
+    private DotNetObjectReference<CreatePreviewPage>? _dotNetRef;
+    private bool _menuColorSync;
 
     /// <summary>The preview composition from the route.</summary>
     [Parameter]
@@ -82,18 +85,56 @@
     {
         if (!firstRender)
         {
+            // A live change re-rendered the menu markup, dropping the classes the observer added;
+            // re-apply the current menu color after the diff.
+            if (_menuColorSync && _module is not null)
+            {
+                _menuColorSync = false;
+                try
+                {
+                    await _module.InvokeVoidAsync("initMenuColor", _state.MenuColor);
+                }
+                catch (Exception)
+                {
+                    // The frame is navigating away.
+                }
+            }
+
             return;
         }
 
         try
         {
-            _module = await Js.InvokeAsync<IJSObjectReference>("import", "/_content/DB.Blazor.ShadcnUI/dp-create.js");
+            _module = await Js.InvokeAsync<IJSObjectReference>("import", ModulePath);
             await _module.InvokeVoidAsync("initMenuColor", _state.MenuColor);
+            _dotNetRef = DotNetObjectReference.Create(this);
+            await _module.InvokeVoidAsync("listenPreviewParams", _dotNetRef);
         }
         catch (Exception)
         {
-            // The preview is fully styled without the menu-color observer.
+            // The preview is fully styled without the menu-color observer or the live sync.
         }
+    }
+
+    /// <summary>
+    /// Applies the state the host posts when a picker changes. The preview document stays alive: it
+    /// re-renders the tokens/classes instead of reloading the whole Blazor app for every change.
+    /// </summary>
+    /// <param name="payload">The serialized design-system query string, optionally with <c>dark</c>.</param>
+    [JSInvokable]
+    public Task ApplyPreviewParams(string payload)
+    {
+        var next = CreateState.Parse(payload) with { Item = _state.Item };
+        var dark = IsDark(payload);
+        if (dark == _dark && EqualityComparer<CreateState>.Default.Equals(next, _state))
+        {
+            return Task.CompletedTask;
+        }
+
+        _state = next;
+        _dark = dark;
+        _menuColorSync = true;
+        return InvokeAsync(StateHasChanged);
     }
 
     private static bool IsDark(string? queryString)
@@ -113,6 +154,7 @@
     /// <inheritdoc />
     public async ValueTask DisposeAsync()
     {
+        _dotNetRef?.Dispose();
         if (_module is null)
         {
             return;
@@ -120,6 +162,7 @@
 
         try
         {
+            await _module.InvokeVoidAsync("disposePreviewParams");
             await _module.InvokeVoidAsync("disposeMenuColor");
             await _module.DisposeAsync();
         }

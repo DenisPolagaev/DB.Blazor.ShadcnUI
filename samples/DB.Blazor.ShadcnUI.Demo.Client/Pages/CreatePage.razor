@@ -1,12 +1,11 @@
 @page "/create"
-@using DB.Blazor.ShadcnUI.Create
 @inject NavigationManager Navigation
 @inject IJSRuntime Js
 @implements IAsyncDisposable
 
 @* The shadcn/ui "Create" design-system builder (`apps/v4/app/(app)/(create)/create/page.tsx`).
-   The customizer and the iframe live in the library so they are unit-testable; this page owns the
-   URL state, the undo history, the keyboard shortcuts and the first-visit welcome dialog. *@
+   The customizer, the iframe and the preset state live in this folder like the Typeset builder;
+   this page owns the URL state, the undo history, the keyboard shortcuts and the welcome dialog. *@
 
 <PageTitle>Create вЂ” shadcn/ui for Blazor</PageTitle>
 
@@ -96,7 +95,7 @@
 
         try
         {
-            _module = await Js.InvokeAsync<IJSObjectReference>("import", "/_content/DB.Blazor.ShadcnUI/dp-create.js");
+            _module = await Js.InvokeAsync<IJSObjectReference>("import", "./dp-create.js");
             _dotNetRef = DotNetObjectReference.Create(this);
             await _module.InvokeVoidAsync("listenShortcuts", _dotNetRef);
             await ReplaceUrlAsync();

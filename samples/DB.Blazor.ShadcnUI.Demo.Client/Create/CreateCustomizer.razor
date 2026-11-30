@@ -1,4 +1,4 @@
-﻿@namespace DB.Blazor.ShadcnUI.Create
+﻿@namespace DB.Blazor.ShadcnUI.Demo.Client.Create
 @using DB.Blazor.ShadcnUI.Components
 @inject IJSRuntime Js
 @inject NavigationManager Navigation
@@ -12,13 +12,16 @@
             <DropdownMenuTrigger>
                 <button type="button" class="create-menu-trigger" data-slot="create-menu-trigger">
                     <span>Menu</span>
-                    <MoreHorizontalIcon Class="size-4" />
+                    <svg class="create-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                        <path d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
                 </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent Side="right" Align="start" Class="create-picker-popover">
                 <DropdownMenuItem OnClick="CopyPresetAsync">Copy preset</DropdownMenuItem>
                 <DropdownMenuItem OnClick="OpenPresetAsync">Open preset...</DropdownMenuItem>
-                <DropdownMenuItem OnClick="RandomizeAsync">Random</DropdownMenuItem>
+                <DropdownMenuItem OnClick="RandomizeAsync">Shuffle</DropdownMenuItem>
                 <DropdownMenuItem OnClick="ResetAsync">Reset</DropdownMenuItem>
                 <DropdownMenuItem OnClick="ShareAsync">Share URL</DropdownMenuItem>
                 <DropdownMenuSeparator />
@@ -26,7 +29,6 @@
                 <DropdownMenuItem Disabled="@(!CanRedo)" OnClick="RedoAsync">Redo</DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenu>
-        <span class="create-customizer-name">Design</span>
     </CardHeader>
 
     <CardContent Class="create-customizer-body">
@@ -303,8 +305,7 @@
             <span class="create-code" data-slot="create-preset-code">--preset @State.Preset</span>
         </Button>
         <Button Variant="ButtonVariant.Outline" Class="create-action" OnClick="OpenPresetAsync">Open Preset</Button>
-        <Button Variant="ButtonVariant.Outline" Class="create-action" OnClick="RandomizeAsync">Random</Button>
-        <Button Variant="ButtonVariant.Outline" Class="create-action" OnClick="ResetAsync">Reset</Button>
+        <Button Variant="ButtonVariant.Outline" Class="create-action" OnClick="RandomizeAsync">Shuffle</Button>
     </CardFooter>
     <CardFooter Class="create-customizer-actions create-customizer-actions-secondary">
         <Button Class="create-action create-get-code" OnClick="OpenGetCodeAsync">Get Code</Button>

@@ -1,4 +1,6 @@
-namespace DB.Blazor.ShadcnUI.Create;
+using DB.Blazor.ShadcnUI;
+
+namespace DB.Blazor.ShadcnUI.Demo.Client.Create;
 
 /// <summary>The light and dark CSS variables of one registry theme.</summary>
 /// <param name="Light">The <c>:root</c> variables.</param>

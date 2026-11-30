@@ -1,7 +1,8 @@
+using DB.Blazor.ShadcnUI;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 
-namespace DB.Blazor.ShadcnUI.Create;
+namespace DB.Blazor.ShadcnUI.Demo.Client.Create;
 
 /// <summary>Behaviour of the design-system customizer card and its two dialogs.</summary>
 public partial class CreateCustomizer
@@ -248,17 +249,16 @@ public partial class CreateCustomizer
 
     private async Task CopyAsync(string text)
     {
-        // dp-create.js ships with the library: it writes through the async clipboard API and falls
-        // back to a hidden textarea on insecure origins.
+        // dp-create.js installs `globalThis.dpCreate`; it writes through the async clipboard API and
+        // falls back to a hidden textarea on insecure origins.
         try
         {
-            var module = await ShadcnJs.ImportAsync(Js, "./_content/DB.Blazor.ShadcnUI/dp-create.js");
-            await ShadcnJs.InvokeVoidAsync(module, "copyText", text);
+            await Js.InvokeAsync<bool>("dpCreate.copyText", text);
             return;
         }
         catch (Exception)
         {
-            // JS is unavailable (unit tests) or the module import failed.
+            // The module has not loaded yet, or JS is unavailable (unit tests).
         }
 
         try

@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace DB.Blazor.ShadcnUI.Create;
+namespace DB.Blazor.ShadcnUI.Demo.Client.Create;
 
 /// <summary>
 /// Builds the CSS of a design-system state: the base color + theme merge, the chart-color

@@ -1,11 +1,12 @@
 ﻿using System.Text;
+using DB.Blazor.ShadcnUI;
 
-namespace DB.Blazor.ShadcnUI.Create;
+namespace DB.Blazor.ShadcnUI.Demo.Client.Create;
 
 /// <summary>
 /// Generates the real Blazor snippets the "Get Code" dialog offers: the document root
 /// (<c>App.razor</c>, <c>index.html</c> or the MAUI <c>MainPage.xaml</c> plus its hosted page) and a
-/// usage snippet wiring <see cref="Components.IconLibraryProvider"/>.
+/// usage snippet wiring <see cref="DB.Blazor.ShadcnUI.Components.IconLibraryProvider"/>.
 /// </summary>
 public static class CreateSnippets
 {

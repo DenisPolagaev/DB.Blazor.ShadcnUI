@@ -8,8 +8,138 @@
 let menuObserver = null;
 let menuState = null;
 let shortcutHandler = null;
+let previewMessageHandler = null;
+let previewParamsHandler = null;
 
 const MENU_SELECTOR = ".cn-menu-target, [data-menu-translucent]";
+
+// The preview iframes are kept alive across param changes: the host stores the latest serialized
+// state per frame and posts it after the frame loads and whenever the frame reports ready, exactly
+// like upstream's `use-iframe-sync` hook. Reloading the src on every picker change would re-boot a
+// whole Blazor app inside the frame (hundreds of resources) on each keystroke.
+const previewPayloads = new WeakMap();
+const previewFrames = new Set();
+
+function postPreviewParams(frame) {
+  const payload = previewPayloads.get(frame);
+  if (payload === undefined) {
+    return;
+  }
+
+  try {
+    frame.contentWindow?.postMessage(
+      { type: "dp-design-system-params", payload },
+      window.location.origin,
+    );
+  } catch {
+    // The frame navigated away between the lookup and the post; the load listener retries.
+  }
+}
+
+function ensurePreviewMessageListener() {
+  if (previewMessageHandler) {
+    return;
+  }
+
+  previewMessageHandler = (event) => {
+    if (event.origin !== window.location.origin || event.data?.type !== "dp-preview-ready") {
+      return;
+    }
+
+    previewFrames.forEach((frame) => {
+      if (frame.contentWindow === event.source) {
+        postPreviewParams(frame);
+      }
+    });
+  };
+
+  window.addEventListener("message", previewMessageHandler);
+}
+
+/**
+ * Sends the serialized design-system state to a live preview iframe (no reload).
+ * @param {HTMLIFrameElement} frame the preview frame
+ * @param {string} payload the query string the preview page parses (may include `dark`)
+ */
+export function syncPreview(frame, payload) {
+  if (!frame) {
+    return;
+  }
+
+  previewPayloads.set(frame, payload);
+
+  if (!previewFrames.has(frame)) {
+    previewFrames.add(frame);
+    const onLoad = () => postPreviewParams(frame);
+    frame.dpCreateOnLoad = onLoad;
+    frame.addEventListener("load", onLoad);
+    ensurePreviewMessageListener();
+  }
+
+  postPreviewParams(frame);
+}
+
+/** Stops syncing a preview frame (the host component is disposing). */
+export function disposePreview(frame) {
+  if (!frame) {
+    return;
+  }
+
+  const onLoad = frame.dpCreateOnLoad;
+  if (onLoad) {
+    frame.removeEventListener("load", onLoad);
+    frame.dpCreateOnLoad = null;
+  }
+
+  previewFrames.delete(frame);
+  previewPayloads.delete(frame);
+}
+
+/**
+ * Installs the message listener inside the preview document itself. It forwards every state the
+ * host posts to `ApplyPreviewParams` on the page component.
+ * @param {object} dotNet a DotNetObjectReference with an invokable ApplyPreviewParams(string)
+ */
+export function listenPreviewParams(dotNet) {
+  disposePreviewParams();
+
+  previewParamsHandler = (event) => {
+    if (
+      event.origin !== window.location.origin ||
+      event.source !== window.parent ||
+      event.data?.type !== "dp-design-system-params" ||
+      typeof event.data.payload !== "string"
+    ) {
+      return;
+    }
+
+    try {
+      dotNet
+        ?.invokeMethodAsync?.("ApplyPreviewParams", event.data.payload)
+        ?.catch?.(() => {});
+    } catch {
+      // The page is disposing; the frame is about to reload anyway.
+    }
+  };
+
+  window.addEventListener("message", previewParamsHandler);
+
+  // The host may have posted before this module was imported (the frame loads and boots its own
+  // Blazor app first), so ask it to send the current state again.
+  try {
+    window.parent?.postMessage({ type: "dp-preview-ready" }, window.location.origin);
+  } catch {
+    // Same-origin always succeeds; a sandboxed frame simply keeps the rendered state.
+  }
+}
+
+/** Removes the preview document listener. */
+export function disposePreviewParams() {
+  if (previewParamsHandler) {
+    window.removeEventListener("message", previewParamsHandler);
+    previewParamsHandler = null;
+  }
+}
 
 function isEditableTarget(target) {
   if (!(target instanceof Element)) {

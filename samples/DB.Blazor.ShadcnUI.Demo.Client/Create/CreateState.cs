@@ -1,7 +1,8 @@
 using System.Globalization;
 using System.Text;
+using DB.Blazor.ShadcnUI;
 
-namespace DB.Blazor.ShadcnUI.Create;
+namespace DB.Blazor.ShadcnUI.Demo.Client.Create;
 
 /// <summary>
 /// The complete state of the Create (design-system builder) page. It is the C# counterpart of the

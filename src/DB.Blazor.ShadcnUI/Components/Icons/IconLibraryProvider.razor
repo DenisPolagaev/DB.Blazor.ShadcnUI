@@ -1,7 +1,8 @@
 @namespace DB.Blazor.ShadcnUI.Components
 
-@* Radix/shadcn's icon-library switch: a context-only component, like DirectionProvider. *@
-<CascadingValue Value="Context" IsFixed="true">
+@* Radix/shadcn's icon-library switch: a context-only component, like DirectionProvider. The value is
+   not fixed so a preview that changes the picked library updates every icon without a reload. *@
+<CascadingValue Value="Context">
     @ChildContent
 </CascadingValue>
 
@@ -14,8 +15,22 @@
 
     [CascadingParameter] private ShadcnIconContext? Parent { get; set; }
 
+    private ShadcnIconContext? _context;
+
     /// <summary>The resolved library: this provider's value, the parent's, or Lucide.</summary>
     private ShadcnIconLibrary Effective => Library ?? Parent?.Library ?? ShadcnIconLibrary.Lucide;
 
-    private ShadcnIconContext Context => new(Effective);
+    /// <summary>A stable context instance per library so the cascade only notifies on real changes.</summary>
+    private ShadcnIconContext Context
+    {
+        get
+        {
+            if (_context is null || _context.Library != Effective)
+            {
+                _context = new ShadcnIconContext(Effective);
+            }
+
+            return _context;
+        }
+    }
 }

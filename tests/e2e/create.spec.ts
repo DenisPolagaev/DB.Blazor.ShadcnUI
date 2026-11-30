@@ -52,10 +52,9 @@ function previewFrame(page: Page) {
 }
 
 /**
- * The preview iframe reloads on every committed change, which aborts the in-flight WebAssembly
- * download of the document the browser is navigating away from. Those aborted `_framework`
- * requests (the wasm module and the debug symbols) are the only noise the spec tolerates;
- * anything else still fails the test.
+ * The preview iframe is kept alive: a committed change is posted into the running document instead
+ * of reloading it. A composition switch (or navigating away) can still abort an in-flight
+ * WebAssembly download, so those `_framework` requests stay the only tolerated noise.
  */
 function expectNoErrors(errors: string[]): void {
   const iframeReloadNoise =
@@ -108,6 +107,23 @@ test.describe("create page", () => {
     expectNoErrors(errors);
   });
 
+  test("a picker change updates the live preview without reloading it", async ({ page }) => {
+    test.setTimeout(120_000);
+    const errors = watchErrors(page);
+    await openCreate(page);
+
+    const root = previewFrame(page).locator("[data-slot='create-preview-root']");
+    await expect(root).toHaveClass(/style-nova/);
+    const origin = await root.evaluate(() => performance.timeOrigin);
+
+    await choose(page, "style", "Luma");
+    await expect(root).toHaveClass(/style-luma/, { timeout: 30_000 });
+
+    // A reload would replace the document (and its time origin).
+    expect(await root.evaluate(() => performance.timeOrigin)).toBe(origin);
+    expectNoErrors(errors);
+  });
+
   test("the icon library changes the rendered select chevron", async ({ page }) => {
     test.setTimeout(180_000);
     const errors = watchErrors(page);
@@ -134,7 +150,7 @@ test.describe("create page", () => {
 
     await choose(page, "radius", "Large");
 
-    // The iframe reloads with the new query; poll until the reloaded document reports the token.
+    // The live document re-renders its tokens; poll until it reports the new value.
     await expect
       .poll(
         async () =>
@@ -193,11 +209,13 @@ test.describe("create page", () => {
     await openCreate(page);
 
     const before = await presetCode(page);
-    await page.locator(".create-customizer-actions").getByRole("button", { name: "Random" }).click();
+    await page.locator(".create-customizer-actions").getByRole("button", { name: "Shuffle" }).click();
     await expect.poll(() => presetCode(page)).not.toBe(before);
     expect(page.url()).toContain("preset=");
 
-    await page.locator(".create-customizer-actions").getByRole("button", { name: "Reset", exact: true }).click();
+    // Reset lives in the customizer menu, like upstream.
+    await page.locator("[data-slot='create-menu-trigger']").click();
+    await page.getByRole("menuitem", { name: "Reset", exact: true }).click();
     await expect.poll(() => presetCode(page)).toBe("--preset b0");
 
     expectNoErrors(errors);

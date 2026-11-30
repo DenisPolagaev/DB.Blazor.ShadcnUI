@@ -1,5 +1,5 @@
 using Bunit;
-using DB.Blazor.ShadcnUI.Create;
+using DB.Blazor.ShadcnUI.Demo.Client.Create;
 using Xunit;
 
 namespace DB.Blazor.ShadcnUI.Tests;
