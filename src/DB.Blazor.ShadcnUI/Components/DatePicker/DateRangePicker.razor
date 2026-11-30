@@ -1,0 +1,93 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+
+@*
+    The range flavour of the date-picker composition: the same typable field and popover, with the
+    Calendar in range mode (two months by default) and an optional start/end time pair. The calendar
+    publishes the pending range on the first click and the completed one on the second.
+*@
+<div data-slot="date-picker-range" data-disabled="@(Disabled ? "true" : null)"
+     aria-invalid="@RootAriaInvalid" data-invalid="@RootDataInvalid"
+     class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    <Popover @ref="_popover" Open="Open" OpenChanged="HandleOpenChangedAsync">
+        <div class="relative flex w-full min-w-0 items-center">
+            <input data-slot="date-picker-input" type="text" value="@RenderedText"
+                   placeholder="@EffectivePlaceholder" name="@Name" class="@InputClasses"
+                   autocomplete="off" spellcheck="false"
+                   disabled="@Disabled" readonly="@InputReadOnly"
+                   aria-label="@(AriaLabel ?? ShadcnLocalizer.Get("Date range"))"
+                   aria-haspopup="dialog" aria-expanded="@(Open ? "true" : "false")"
+                   aria-controls="@(_popover?.ContentId)"
+                   aria-keyshortcuts="Alt+ArrowDown"
+                   aria-invalid="@(IsInvalid ? "true" : null)" data-invalid="@(IsInvalid ? "true" : null)"
+                   @oninput="HandleInputAsync" @onblur="HandleBlurAsync" @onkeydown="HandleKeyDownAsync" />
+
+            <span class="absolute end-1 top-1/2 flex -translate-y-1/2 items-center gap-0.5">
+                @if (CanClear)
+                {
+                    <Button Type="button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs"
+                            DataSlot="date-picker-clear" Class="text-muted-foreground"
+                            aria-label="@ShadcnLocalizer.Get("Clear")" OnClick="HandleClearAsync">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                             stroke-linejoin="round" aria-hidden="true" focusable="false" class="size-4">
+                            <path d="M18 6 6 18"></path>
+                            <path d="m6 6 12 12"></path>
+                        </svg>
+                    </Button>
+                }
+
+                <PopoverTrigger>
+                    <Button Type="button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs"
+                            DataSlot="date-picker-trigger" Disabled="Disabled"
+                            aria-label="@ShadcnLocalizer.Get("Open date range picker")">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                             stroke-linejoin="round" aria-hidden="true" focusable="false" class="size-4">
+                            <path d="M8 2v4"></path>
+                            <path d="M16 2v4"></path>
+                            <rect width="18" height="18" x="3" y="4" rx="2"></rect>
+                            <path d="M3 10h18"></path>
+                        </svg>
+                    </Button>
+                </PopoverTrigger>
+            </span>
+        </div>
+
+        <PopoverContent Class="w-auto p-0" Side="bottom" Align="start">
+            <div data-slot="date-picker-content" class="cn-date-picker-content flex w-fit flex-col">
+                <Calendar Mode="CalendarMode.Range" SelectedRange="SelectedRange"
+                          SelectedRangeChanged="HandleRangeSelectedAsync"
+                          NumberOfMonths="@EffectiveMonths"
+                          FromDate="@FromDate" ToDate="@ToDate" Culture="@EffectiveCulture"
+                          DisabledDays="@DisabledDays"
+                          aria-label="@ShadcnLocalizer.Get("Calendar")" />
+
+                @if (ShowTime)
+                {
+                    <div data-slot="date-picker-time" class="flex flex-wrap items-end gap-2 border-t p-2">
+                        <div class="flex flex-col gap-1">
+                            <span class="text-muted-foreground text-xs select-none">
+                                @ShadcnLocalizer.Get("Start time")
+                            </span>
+                            <TimePicker Value="SelectedStartTime" ValueChanged="HandleStartTimeChangedAsync"
+                                        ShowSeconds="ShowSeconds" Use24Hour="Use24Hour"
+                                        MinuteStep="@EffectiveMinuteStep" Disabled="Disabled" ReadOnly="ReadOnly"
+                                        Class="w-36" AriaLabel="@ShadcnLocalizer.Get("Start time")" />
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <span class="text-muted-foreground text-xs select-none">
+                                @ShadcnLocalizer.Get("End time")
+                            </span>
+                            <TimePicker Value="SelectedEndTime" ValueChanged="HandleEndTimeChangedAsync"
+                                        ShowSeconds="ShowSeconds" Use24Hour="Use24Hour"
+                                        MinuteStep="@EffectiveMinuteStep" Disabled="Disabled" ReadOnly="ReadOnly"
+                                        Class="w-36" AriaLabel="@ShadcnLocalizer.Get("End time")" />
+                        </div>
+                    </div>
+                }
+            </div>
+        </PopoverContent>
+    </Popover>
+</div>

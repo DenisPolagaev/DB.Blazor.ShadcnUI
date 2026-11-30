@@ -1,0 +1,95 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@using System.Globalization
+
+@if (Slug == "date-picker")
+{
+    <DocPage Title="Date Picker"
+             Description="A typable date field with a calendar popover, an optional time row, min/max bounds and a range variant."
+             Code="@DatePickerCode" Usage="@DatePickerUsage">
+        <Preview>
+            <div class="flex w-full max-w-sm flex-col gap-2">
+                <DatePicker @bind-Value="_preview" Class="w-full" />
+                <p class="text-muted-foreground text-sm">Value: @Format(_preview)</p>
+            </div>
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Basic</h3>
+            <DocExample Page="P1DatePickerDocs" Title="Basic" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-sm flex-col gap-2">
+                    <DatePicker @bind-Value="_basic" AriaLabel="Date" Class="w-full" />
+                    <p class="text-muted-foreground text-sm">Value: @Format(_basic)</p>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Date and Time</h3>
+            <DocExample Page="P1DatePickerDocs" Title="Date and Time" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-sm flex-col gap-2">
+                    <DatePicker @bind-Value="_dateTime" ShowTime="true" ShowSeconds="true" Use24Hour="false"
+                                AriaLabel="Appointment" Class="w-full" />
+                    <p class="text-muted-foreground text-sm">Value: @Format(_dateTime)</p>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Range</h3>
+            <DocExample Page="P1DatePickerDocs" Title="Range" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-xl flex-col gap-2">
+                    <DateRangePicker @bind-Value="_range" AriaLabel="Stay" Class="w-full max-w-md" />
+                    <p class="text-muted-foreground text-sm">Value: @Format(_range)</p>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Manual Input and Bounds</h3>
+            <DocExample Page="P1DatePickerDocs" Title="Manual Input and Bounds" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-sm flex-col gap-2">
+                    <DatePicker @bind-Value="_manual" Format="dd.MM.yyyy" Min="_min" Max="_max"
+                                Placeholder="dd.MM.yyyy" AriaLabel="Bounded date" Class="w-full" />
+                    <p class="text-muted-foreground text-sm">
+                        Value: @Format(_manual) · allowed 01.11.2026–30.11.2026
+                    </p>
+                </div>
+            </DocExample>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    /// <summary>The component slug from the route.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private DateTime? _preview = new DateTime(2026, 11, 15);
+    private DateTime? _basic;
+    private DateTime? _dateTime = new DateTime(2026, 11, 20, 14, 30, 0);
+    private DateRange? _range = new DateRange(new DateTime(2026, 11, 10), new DateTime(2026, 11, 20));
+    private DateTime? _manual = new DateTime(2026, 11, 15);
+    private readonly DateTime _min = new(2026, 11, 1);
+    private readonly DateTime _max = new(2026, 11, 30);
+
+    private static string Format(DateTime? value) =>
+        value is { } date
+            ? date.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)
+            : "—";
+
+    private static string Format(DateRange? value) =>
+        value is { } range
+            ? $"{Format(range.Start)} - {Format(range.End)}"
+            : "—";
+
+    private const string DatePickerUsage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <DatePicker @bind-Value="date" />
+        """;
+
+    private const string DatePickerCode =
+        """
+        <DatePicker @bind-Value="date" />
+
+        <DatePicker ShowTime="true" ShowSeconds="true" Use24Hour="false" @bind-Value="date" />
+
+        <DateRangePicker @bind-Value="range" />
+
+        <DatePicker Format="dd.MM.yyyy" Min="min" Max="max" @bind-Value="date" />
+        """;
+}
