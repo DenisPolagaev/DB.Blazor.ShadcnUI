@@ -335,7 +335,9 @@ public partial class Carousel : ShadcnComponent, IAsyncDisposable
         _needsBind = false;
         try
         {
-            _module ??= await Js.InvokeAsync<IJSObjectReference>("import", ModulePath);
+            // The shared per-runtime module cache (ShadcnJs): importing per component instance is a
+            // separate interop round trip on Blazor Server, exactly like the overlays.
+            _module ??= await ShadcnJs.ImportAsync(Js, ModulePath);
             if (_module is null)
             {
                 // A hand-written JS runtime mock can answer the import with null: the markup is

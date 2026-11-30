@@ -24,6 +24,7 @@
 @code {
     private ElementReference _element;
     private IJSObjectReference? _module;
+    private string? _lastSync;
 
     [CascadingParameter] private NavigationMenu? Root { get; set; }
 
@@ -46,12 +47,23 @@
             return;
         }
 
+        // The helper resolves the active content, the indicator and the open trigger from the
+        // viewport element itself, so it only has to run when the open item (and therefore the
+        // active content) changed. A size change inside an unchanged content is followed by the
+        // module's own ResizeObserver.
+        var sync = $"{Root.CurrentValue}|{Root.ViewportMounted}";
+        if (!firstRender && string.Equals(sync, _lastSync, StringComparison.Ordinal))
+        {
+            return;
+        }
+
         try
         {
             _module ??= await ShadcnJs.ImportAsync(Js);
             // The helper resolves the active content, the indicator and the open trigger from the
             // viewport element, so the viewport only has to hand over itself.
             await ShadcnJs.InvokeVoidAsync(_module, "syncNavigationMenu", _element, null, null, null);
+            _lastSync = sync;
         }
         catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException)
         {

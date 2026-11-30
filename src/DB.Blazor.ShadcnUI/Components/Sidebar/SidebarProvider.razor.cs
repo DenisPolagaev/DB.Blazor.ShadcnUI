@@ -128,12 +128,13 @@ public partial class SidebarProvider : ShadcnComponent, IAsyncDisposable
         {
             _module ??= await ShadcnJs.ImportAsync(Js);
             _self ??= DotNetObjectReference.Create(this);
-            _attached = true;
             await ShadcnJs.InvokeVoidAsync(_module, "bindSidebarProvider", ElementId, _self, new
             {
                 shortcut = Shortcut,
                 breakpoint = MobileBreakpoint,
             });
+            // Only a completed bind may be unbound later; a failed interop must not look attached.
+            _attached = true;
         }
         catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException)
         {

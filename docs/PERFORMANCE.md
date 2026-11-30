@@ -32,19 +32,51 @@ Measured before/after (net10.0, Release, per component render):
 
 * Modules are imported **once per `IJSRuntime`** (per circuit on Server), not once per component
   instance: `ShadcnJs.ImportAsync` caches the `IJSObjectReference` in a
-  `ConditionalWeakTable<IJSRuntime, …>` and dedupes concurrent imports. Components therefore never
-  dispose the module - it belongs to the runtime.
+  `ConditionalWeakTable<IJSRuntime, …>` and dedupes concurrent imports. Every module call site uses it,
+  including `dp-carousel.js`, `dp-resizable.js` and `dp-message-scroller.js` (those three used to
+  issue their own `import` per component instance). Components therefore never dispose the module -
+  it belongs to the runtime.
 * `ShadcnJs.InvokeVoidAsync` takes the synchronous `IJSInProcessObjectReference` path on WebAssembly
   (no async state machine, no `Task` allocation) and falls back to the asynchronous call on Server.
+* Every component takes the state-change-only path for binding: the module is attached on the first
+  render and re-attached only when its option snapshot changed (`Carousel._boundOptions`,
+  `Slider._boundOptions`, `NavigationMenuViewport`'s `CurrentValue`), never on every render.
+* JS -> .NET is coalesced to one call per animation frame and only when the reported state actually
+  changed: carousel snap/edges (`report`), message-scroller state and visibility, slider drag values
+  (`SetThumbValueFromJs` is rAF-throttled; the pointerup flushes the last one), chart resize (two
+  decimals + equality check).
+* The message-scroller scroll path memoizes the row list and the content bottom and runs once per
+  frame; before, a scroll event (60-120 per second) re-measured every row twice.
+* Every JS -> .NET notification goes through a guarded helper (`notifyDotNet` in `dp-shadcn.js`,
+  `.catch(() => {})` elsewhere): a disposed `DotNetObjectReference` or a closed circuit must not turn
+  a resize/keypress into an unhandled promise rejection.
+* DOM teardown is symmetric where the module owns something outside the element: `unbindHoverTrigger`,
+  `unbindInputOtp`, `unbindSlider`, `unbindSidebarProvider`, `unbindChartTooltip`,
+  `unbindResizableGroup`, `unbindMessageScroller`, `unbindCarousel`. Element-keyed binding maps are
+  `WeakMap`s (the resizable one was a `Map`, which pinned every disposed group).
 
 Remaining JS interop options from the guidance, not adopted:
 
 * **`[JSImport]`/`[JSExport]`** - the fastest WebAssembly interop, but it needs a per-hosting-model
-  build split of every module call; the library keeps one code path for Server and WebAssembly.
+  build split of every module call (`net11.0-browser` TFM); the library keeps one code path for
+  Server and WebAssembly. With the rAF coalescing above the remaining call volume is small enough
+  that the split would not pay for itself.
 * **Batching** - overlay open/close is already a single call (`openModal` performs the focus trap,
-  scroll lock and Escape wiring inside one invocation).
+  scroll lock and Escape wiring inside one invocation), and every module entry point takes one
+  options object instead of a call per option.
 
 ## WebAssembly payload and runtime
+
+The browser modules are authored in `js/` and shipped minified (`npm run build:js` -> esbuild,
+`--format=esm --minify --keep-names`). Measured on the eight modules:
+
+| | raw | gzip | brotli |
+| --- | --- | --- | --- |
+| `js/*.js` (source) | 188.0 KB | 50.5 KB | 43.3 KB |
+| `wwwroot/dp-*.js` (shipped) | 80.8 KB | 26.8 KB | 24.1 KB |
+
+The minifier rewrites identifiers, so the sources are the reviewable artifact and the shipped files
+are generated: edit `js/`, run `npm run build:js`, commit both.
 
 `dotnet build`/`dotnet test` work on any machine. The heavier publish switches need the
 `wasm-tools` workload and are opt-in:
@@ -90,6 +122,15 @@ the server `dotnet-counters` and a memory dump cover circuits and GC.
   now zero.
 * **`CacheView`** (.NET 11) - caches a rendered subtree during *static* SSR; the demo renders every
   page interactively (`InteractiveAuto`), so there is nothing to cache.
+* **`syncAccordion` on a state signature** - the panel calls the module on every render of its
+  content. It looks chatty, but the measurement is pinned by `h-(--radix-accordion-content-height)`
+  (so a repeat call returns the same number), and a handleless guard would clip a consumer that
+  overrides the class list and lets its content grow while open. The call is per render of a
+  toggling panel, not per frame, so it stays.
+* **Skipping the carousel root re-render** - `OnScrollState` re-renders the root so consumer markup
+  that reads `SelectedIndex`/`CanScrollPrev`/`CanScrollNext` inside `ChildContent` stays current.
+  The arrows already re-render through `StateChanged`; removing the root render would leave that
+  public API stale.
 * **Circuit pause/persistence** - deployment/scenario features, not component costs.
 * **Streaming rendering / `prerender: false`** - the demo has no async data loads, and disabling
   prerender would make the first paint slower, not faster.

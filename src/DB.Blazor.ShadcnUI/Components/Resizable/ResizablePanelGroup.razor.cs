@@ -317,7 +317,9 @@ public partial class ResizablePanelGroup : ShadcnComponent, IAsyncDisposable
 
         try
         {
-            _module ??= await Js.InvokeAsync<IJSObjectReference>("import", ModulePath);
+            // The shared per-runtime module cache (ShadcnJs): importing per component instance is a
+            // separate interop round trip on Blazor Server, exactly like the overlays.
+            _module ??= await ShadcnJs.ImportAsync(Js, ModulePath);
             if (_module is null)
             {
                 // bUnit loose mode without a module setup: the markup is still correct.

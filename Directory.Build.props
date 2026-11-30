@@ -16,12 +16,11 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <!-- Razor source generator emits nullable annotations outside #nullable context. -->
-    <NoWarn>$(NoWarn);CS8669;CS1591;BL0016</NoWarn>
+    <NoWarn>$(NoWarn);CS8669;CS1591</NoWarn>
     <!--
-      BL0016 wants every JS interop call inside a try/catch. The library does exactly that at every
-      call site (ShadcnOverlayBase / ShadcnDismissableBase attach and detach, and both tolerate a
-      prerendered page and a disconnected circuit); the analyzer cannot see through
-      `ShadcnJs.InvokeVoidAsync`, which is the single place a module call is issued from.
+      BL0016 wants every JS interop call inside a try/catch; it is disabled per file in
+      .editorconfig (Utilities/ShadcnJs.cs and the two overlay bases) so a new call site elsewhere
+      is still reported. See the note there.
     -->
     <IsPackable>false</IsPackable>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>

@@ -7,7 +7,7 @@
 // A host that does not load the bundle, or a browser that fails to run it, keeps the plain text:
 // `CodeBlockContent` never depends on the highlighter.
 
-import { highlight } from "../src/DB.Blazor.ShadcnUI/wwwroot/dp-shiki-highlighter.js";
+import { highlight } from "../js/dp-shiki-highlighter.js";
 
 if (typeof window !== "undefined") {
   window.DPShadcnCodeBlockHighlighter = highlight;

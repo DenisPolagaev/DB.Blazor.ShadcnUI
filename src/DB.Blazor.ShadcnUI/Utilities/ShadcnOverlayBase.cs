@@ -52,18 +52,22 @@ public abstract class ShadcnOverlayBase : ShadcnComponent, IAsyncDisposable
 
         _panel = panel;
         _panelId = panelId;
-        _attached = true;
 
         try
         {
             _module ??= await ShadcnJs.ImportAsync(Js);
             _self ??= DotNetObjectReference.Create(this);
             await ShadcnJs.InvokeVoidAsync(_module, "openModal", panel, _self);
+            // Only a completed open may short-circuit the next render: a failed interop (the module
+            // is still loading, the circuit is not ready) must be retried, exactly like
+            // ShadcnDismissableBase, otherwise the panel stays open with no focus trap.
+            _attached = true;
         }
         catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException)
         {
             // A prerendered page or a shut-down circuit has no DOM to attach to; the markup is
             // still correct, and the panel simply has no JS behaviour for that render.
+            _attached = false;
         }
     }
 

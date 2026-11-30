@@ -39,6 +39,20 @@
     private DotNetObjectReference<Slider>? _self;
     private IJSObjectReference? _module;
     private List<double>? _internalValues;
+    private SliderBindOptions? _boundOptions;
+    private IReadOnlyList<double>? _reportedValues;
+
+    /// <summary>
+    /// The options the module snapshots on <c>bindSlider</c>. The thumb values are deliberately not
+    /// part of it: the drag reports and paints them from JS, so a rebind is only needed when an
+    /// option actually changed (or the parent passed a new <see cref="Values"/> array).
+    /// </summary>
+    private readonly record struct SliderBindOptions(
+        double Min,
+        double Max,
+        double Step,
+        ShadcnOrientation Orientation,
+        bool Disabled);
 
     /// <summary>Current value of the single-value slider.</summary>
     [Parameter] public double Value { get; set; }
@@ -79,8 +93,14 @@
     public IReadOnlyList<double> CurrentValues => IsMultiple
         ? ValuesChanged.HasDelegate && Values is not null
             ? Values
-            : _internalValues ?? Values ?? []
+            : _internalValues ?? Values ?? EmptyValues
         : [Value];
+
+    /// <summary>
+    /// Shared empty list: `CurrentValues` is compared by reference on every render to decide whether
+    /// the module already has the values, and a fresh `[]` would read as a change every time.
+    /// </summary>
+    private static readonly double[] EmptyValues = [];
 
     /// <inheritdoc />
     protected override void OnInitialized() => _internalValues = Values?.ToList();
@@ -218,6 +238,10 @@
             Values = next;
         }
 
+        // JS already painted this list: the next render must not push it back over the interop
+        // boundary (that would be one round trip per drag frame).
+        _reportedValues = next;
+
         await ValuesChanged.InvokeAsync(next);
         await InvokeAsync(StateHasChanged);
     }
@@ -249,6 +273,15 @@
             return;
         }
 
+        var current = CurrentValues;
+        var options = new SliderBindOptions(Min, Max, Step, Orientation, Disabled);
+        // A drag changes the values on both sides, so the component re-renders once per reported
+        // value: rebinding then would be a round trip per frame for an unchanged option snapshot.
+        if (_module is not null && _boundOptions == options && ReferenceEquals(current, _reportedValues))
+        {
+            return;
+        }
+
         try
         {
             _module ??= await ShadcnJs.ImportAsync(Js);
@@ -260,8 +293,10 @@
                 step = Step,
                 orientation = Orientation.ToDataValue(),
                 disabled = Disabled,
-                values = CurrentValues.ToArray(),
+                values = current.ToArray(),
             });
+            _boundOptions = options;
+            _reportedValues = current;
         }
         catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException)
         {
@@ -269,12 +304,22 @@
     }
 
     /// <inheritdoc />
-    public ValueTask DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
+        if (_module is not null && _boundOptions is not null)
+        {
+            try
+            {
+                await ShadcnJs.InvokeVoidAsync(_module, "unbindSlider", _root);
+            }
+            catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException)
+            {
+            }
+        }
+
         _self?.Dispose();
 
         GC.SuppressFinalize(this);
-        return ValueTask.CompletedTask;
     }
 
     private string? Classes => MergeClass("cn-slider relative flex w-full touch-none items-center select-none data-disabled:opacity-50 data-vertical:h-full data-vertical:w-auto data-vertical:flex-col");

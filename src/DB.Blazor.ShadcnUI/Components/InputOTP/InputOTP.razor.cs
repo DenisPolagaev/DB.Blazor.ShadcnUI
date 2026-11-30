@@ -178,11 +178,23 @@ public partial class InputOTP : ShadcnComponent, IAsyncDisposable
     }
 
     /// <inheritdoc />
-    public ValueTask DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
+        if (_module is not null)
+        {
+            try
+            {
+                // Releases the document-level `selectionchange` listener the module installs once
+                // per input; without it every unmounted OTP input keeps one listener alive.
+                await ShadcnJs.InvokeVoidAsync(_module, "unbindInputOtp", _input);
+            }
+            catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException)
+            {
+            }
+        }
+
         _self?.Dispose();
 
         GC.SuppressFinalize(this);
-        return ValueTask.CompletedTask;
     }
 }

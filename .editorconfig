@@ -1,0 +1,29 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = crlf
+insert_final_newline = true
+indent_style = space
+indent_size = 4
+
+[*.{js,mjs,ts,json,yml,yaml,css}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+# BL0016 wants every JS interop call inside a try/catch. The library does exactly that at every call
+# site (ShadcnOverlayBase / ShadcnDismissableBase attach and detach, and every component that binds a
+# module tolerates a prerendered page and a disconnected circuit), but the analyzer cannot see
+# through `ShadcnJs.InvokeVoidAsync`, which is the single place a module call is issued from. The
+# suppression is scoped to that file instead of the whole project, so a new interop call without its
+# try/catch is still reported.
+[src/DB.Blazor.ShadcnUI/Utilities/ShadcnJs.cs]
+dotnet_diagnostic.BL0016.severity = none
+
+[src/DB.Blazor.ShadcnUI/Utilities/ShadcnOverlayBase.cs]
+dotnet_diagnostic.BL0016.severity = none
+
+[src/DB.Blazor.ShadcnUI/Utilities/ShadcnDismissableBase.cs]
+dotnet_diagnostic.BL0016.severity = none

@@ -23,13 +23,14 @@ context, and explicit two-way parameters instead of React state.
 libs/DB.Blazor.ShadcnUI
 |-- src/DB.Blazor.ShadcnUI          the library (Razor class library, net10.0 + net11.0)
 |-- samples/DB.Blazor.ShadcnUI.Demo Blazor Web App demo (InteractiveServer + InteractiveWebAssembly)
-|-- tests/DB.Blazor.ShadcnUI.Tests  bUnit + xUnit v3 tests (590 tests)
+|-- tests/DB.Blazor.ShadcnUI.Tests  bUnit + xUnit v3 tests (593 tests)
 |-- tests/e2e                      Playwright browser tests (one suite per component family, 254 specs)
 |-- styles/dp-shadcn.css            Tailwind v4 source of the shipped stylesheet
 |-- styles/style-nova.css           the presets (semantic `cn-*` classes), scoped to `.style-<preset>`
 |-- styles/style-luma.css           … plus `lyra`, `maia`, `mira`, `rhea`, `sera`, `vega`
 |-- styles/tw-animate.css           vendored tw-animate-css (enter/exit, fade/zoom/slide utilities)
 |-- styles/shadcn-utilities.css     vendored shadcn shared utilities (`scroll-fade-*`, `shimmer-*`)
+|-- js                             source of the browser modules (built into `wwwroot`, see below)
 `-- src/DB.Blazor.ShadcnUI/wwwroot   dp-shadcn.css + dp-shadcn.js (overlays/keyboard),
                                      dp-carousel.js, dp-resizable.js, dp-message-scroller.js
 ```
@@ -124,7 +125,7 @@ library. The Create builder's icon picker switches the same provider in its prev
 | React context (`DialogContext`, `TabsContext`, …) | `CascadingValue` of the root component |
 | `asChild` + `<Slot>` | the renderless-trigger pattern below; components whose `asChild` renders a link take `Href` instead (`BubbleContent`, `Marker`, `AttachmentTrigger`, `SidebarMenuButton`, `NavigationMenuLink`) |
 | Portals (`DialogPortal`, `Popover` portal) | a `data-slot="…-portal"` wrapper rendered in place; panels are `position: fixed` |
-| Radix behaviour | `wwwroot/dp-shadcn.js` (focus trap, Escape, scroll lock, outside click, placement, menu keys, navigation-menu viewport), plus `dp-carousel.js`, `dp-resizable.js` and `dp-message-scroller.js` for their own pointer/scroll engines |
+| Radix behaviour | `js/dp-shadcn.js` (source) -> `wwwroot/dp-shadcn.js` (shipped): focus trap, Escape, scroll lock, outside click, placement, menu keys, navigation-menu viewport; plus `dp-carousel.js`, `dp-resizable.js` and `dp-message-scroller.js` for their own pointer/scroll engines |
 | `onValueChange` / `onCheckedChange` | `ValueChanged` / `CheckedChanged`, so `@bind-Value` / `@bind-Checked` work |
 | `uncontrolled` + `defaultValue` | `DefaultValue` / `DefaultOpen` (+ controlled `Value`/`Open`) |
 
@@ -223,19 +224,24 @@ dotnet run --project samples/DB.Blazor.ShadcnUI.Demo   # http://localhost:5199
 
 ```powershell
 dotnet build DB.Blazor.ShadcnUI.slnx        # library for net10.0 + net11.0, demo, tests
-dotnet test tests/DB.Blazor.ShadcnUI.Tests  # 590 tests (bUnit + xUnit v3)
+dotnet test tests/DB.Blazor.ShadcnUI.Tests  # 593 tests (bUnit + xUnit v3)
 npx playwright test                       # 254 browser tests (needs a Chromium/Edge channel)
 dotnet run --project samples/DB.Blazor.ShadcnUI.Demo   # http://localhost:5199
 
 # Only after changing a component's class list, styles/dp-shadcn.css, styles/style-nova.css or a demo page:
 scripts/build-css.ps1 -Install           # npm install once, then both Tailwind v4 builds
 
+# Only after changing a browser module in js/: minifies js/*.js -> src/.../wwwroot/dp-*.js
+npm run build:js
+
 # Optional syntax highlighting used by the demo's code blocks (shiki, bundled with esbuild):
 npm run build:highlight                  # -> samples/.../wwwroot/dp-shiki-highlighter.js
 ```
 
-The generated `wwwroot/dp-shadcn.css` is committed: `dotnet build`, `dotnet pack` and every NuGet
-consumer work without Node.
+The generated `wwwroot/dp-shadcn.css` and `wwwroot/dp-*.js` are committed: `dotnet build`,
+`dotnet pack` and every NuGet consumer work without Node. The JavaScript sources live in `js/`
+(readable, commented) and are shipped minified with `--keep-names`, so stack traces stay usable:
+8 modules, 188 KB of source -> 81 KB shipped (50.5 KB -> 26.8 KB gzip).
 
 `CodeBlockContent` renders plain text on its own. Highlighting is an optional bridge: register
 `window.DPShadcnCodeBlockHighlighter(code, language)` (or load the library's

@@ -15,5 +15,6 @@ node_modules/
 playwright-report/
 tests/e2e/.results/
 
-# The shipped stylesheet is generated, but it IS committed so `dotnet build`/NuGet consumers
-# never need Node. Do not ignore wwwroot/dp-shadcn.css.
+# The shipped stylesheet and browser modules are generated, but they ARE committed so
+# `dotnet build`/NuGet consumers never need Node. Do not ignore wwwroot/dp-shadcn.css or
+# wwwroot/dp-*.js (their sources are `styles/` and `js/`).
