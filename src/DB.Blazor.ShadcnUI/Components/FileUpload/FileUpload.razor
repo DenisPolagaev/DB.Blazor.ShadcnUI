@@ -1,0 +1,139 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@using Microsoft.AspNetCore.Components.Forms
+
+@inherits ShadcnComponent
+
+@* The native InputFile is stretched over the dropzone: a mouse click, Enter/Space and a browser
+   file drop all reach it without custom JavaScript. The queue below is regular Blazor markup. *@
+<div data-slot="file-upload" data-disabled="@(Disabled ? "true" : null)" class="@Classes" style="@Style"
+     @attributes="AdditionalAttributes">
+    @if (ShowDropzone)
+    {
+        <div data-slot="file-upload-dropzone" role="button" tabindex="@(Disabled ? "-1" : "0")"
+             aria-label="@EffectiveAriaLabel" aria-disabled="@(Disabled ? "true" : null)"
+             data-dragging="@(_isDragging ? "true" : null)" data-disabled="@(Disabled ? "true" : null)"
+             class="@DropzoneClasses"
+             @onclick="HandleDropzoneClickAsync"
+             @onkeydown="HandleDropzoneKeyDownAsync"
+             @ondragenter="HandleDragEnter" @ondragenter:preventDefault
+             @ondragover="HandleDragOver" @ondragover:preventDefault
+             @ondragleave="HandleDragLeave"
+             @ondrop="HandleDrop" @ondrop:preventDefault>
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                 class="size-8 text-muted-foreground">
+                <path d="M12 13v8" />
+                <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" />
+                <path d="m8 17 4-4 4 4" />
+            </svg>
+            <span class="text-sm font-medium">@DropzoneLabel</span>
+            <span class="text-xs text-muted-foreground">@ChooseLabel</span>
+            @if (MaxFileSize is long maxSize)
+            {
+                <span class="text-xs text-muted-foreground">
+                    @ShadcnLocalizer.Format("Up to {0}", FileUploadItem.FormatSize(maxSize))
+                </span>
+            }
+            <InputFile id="@_inputId" data-slot="file-upload-input"
+                       class="absolute inset-0 z-10 size-full cursor-pointer opacity-0"
+                       multiple="@(Multiple ? "multiple" : null)" accept="@Accept"
+                       disabled="@(Disabled ? "disabled" : null)" tabindex="-1"
+                       @onclick:stopPropagation="true"
+                       OnChange="HandleInputFileChangeAsync" />
+        </div>
+    }
+    else
+    {
+        <InputFile id="@_inputId" data-slot="file-upload-input" class="sr-only"
+                   multiple="@(Multiple ? "multiple" : null)" accept="@Accept"
+                   disabled="@(Disabled ? "disabled" : null)" tabindex="-1"
+                   OnChange="HandleInputFileChangeAsync" />
+    }
+
+    @if (_items.Count > 0)
+    {
+        <div data-slot="file-upload-queue" role="list" aria-label="@EffectiveAriaLabel"
+             class="cn-file-upload-queue flex flex-col gap-2">
+            @foreach (var item in _items)
+            {
+                <div data-slot="file-upload-item" role="listitem" data-status="@StatusName(item.Status)"
+                     class="cn-file-upload-item flex items-center gap-3 rounded-lg border border-input bg-background p-3">
+                    <div class="flex size-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
+                         aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                             stroke-linecap="round" stroke-linejoin="round" class="size-4">
+                            <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+                            <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+                        </svg>
+                    </div>
+
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="truncate text-sm font-medium">@item.Name</span>
+                            <span class="shrink-0 text-xs tabular-nums text-muted-foreground">@item.SizeLabel</span>
+                        </div>
+
+                        @if (item.Status == FileUploadStatus.Uploading)
+                        {
+                            <div data-slot="file-upload-progress" class="mt-1 flex items-center gap-2">
+                                <Progress Value="@item.Progress" Class="h-1.5 flex-1" />
+                                <span class="shrink-0 text-xs tabular-nums text-muted-foreground">@item.ProgressLabel</span>
+                            </div>
+                        }
+                        else if (item.Status == FileUploadStatus.Error && !string.IsNullOrEmpty(item.Error))
+                        {
+                            <p role="alert" class="mt-1 text-xs text-destructive">@item.Error</p>
+                        }
+                    </div>
+
+                    <span class="sr-only">@StatusLabel(item)</span>
+
+                    <div class="flex items-center gap-1">
+                        @if (item.Status == FileUploadStatus.Error)
+                        {
+                            <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Xs"
+                                    DataSlot="file-upload-item-retry"
+                                    OnClick="() => RetryAsync(item)">
+                                @ShadcnLocalizer.Get("Retry")
+                            </Button>
+                        }
+                        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs"
+                                DataSlot="file-upload-item-remove"
+                                aria-label="@ShadcnLocalizer.Format("RemoveFile", item.Name)"
+                                title="@ShadcnLocalizer.Get("Remove")"
+                                OnClick="() => RemoveAsync(item)">
+                            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none"
+                                 stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                 stroke-linejoin="round" class="size-4">
+                                <path d="M18 6 6 18" />
+                                <path d="m6 6 12 12" />
+                            </svg>
+                            <span class="sr-only">@ShadcnLocalizer.Get("Remove")</span>
+                        </Button>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private static string StatusName(FileUploadStatus status) => status switch
+    {
+        FileUploadStatus.Uploading => "uploading",
+        FileUploadStatus.Complete => "complete",
+        FileUploadStatus.Error => "error",
+        FileUploadStatus.Rejected => "rejected",
+        _ => "pending",
+    };
+
+    private static string StatusLabel(FileUploadItem item) => item.Status switch
+    {
+        FileUploadStatus.Uploading => ShadcnLocalizer.Format("Uploading: {0}% complete", item.ProgressLabel),
+        FileUploadStatus.Complete => ShadcnLocalizer.Get("Upload complete"),
+        FileUploadStatus.Error => ShadcnLocalizer.Format("Upload failed: {0}", item.Error),
+        FileUploadStatus.Rejected => ShadcnLocalizer.Get("Rejected"),
+        _ => ShadcnLocalizer.Get("Ready to upload"),
+    };
+}

@@ -1,0 +1,69 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@page "/docs/components/barcode"
+
+@if (Slug is null or "barcode")
+{
+    <DocPage Title="Barcode"
+             Description="Renders 1D barcodes as dependency-free SVG in the shadcn style."
+             Code="@BarcodeCode" Usage="@BarcodeUsage">
+        <Preview>
+            <div class="docs-preview-block">
+                <Barcode Value="RADZEN-12345" Type="BarcodeType.Code128" Class="max-w-sm" />
+            </div>
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Code 128</h3>
+            <DocExample Page="P0BarcodeDocs" Title="Code 128" BodyClass="docs-preview-body">
+                <Barcode Value="RADZEN-12345" Type="BarcodeType.Code128" Class="max-w-sm" />
+            </DocExample>
+
+            <h3 class="docs-example-title">EAN-13</h3>
+            <DocExample Page="P0BarcodeDocs" Title="EAN-13" BodyClass="docs-preview-body">
+                <Barcode Value="4006381333931" Type="BarcodeType.Ean13" Class="max-w-sm" />
+            </DocExample>
+
+            <h3 class="docs-example-title">Code 39</h3>
+            <DocExample Page="P0BarcodeDocs" Title="Code 39" BodyClass="docs-preview-body">
+                <Barcode Value="CODE39" Type="BarcodeType.Code39" ShowChecksum="false"
+                         Class="max-w-sm" />
+            </DocExample>
+
+            <h3 class="docs-example-title">Styled With Checksum</h3>
+            <DocExample Page="P0BarcodeDocs" Title="Styled With Checksum" BodyClass="docs-preview-body">
+                <div class="docs-preview-block">
+                    <Barcode Value="96385074" Type="BarcodeType.Ean8"
+                             Width="320px" Height="96px" BarHeight="52"
+                             Foreground="#155e75" Background="#ecfeff"
+                             FontSize="13" TextMarginTop="8"
+                             ValueStyle="font-family: monospace; letter-spacing: 1px"
+                             Class="max-w-sm" />
+                </div>
+            </DocExample>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    /// <summary>The component slug from the route.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private const string BarcodeUsage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <Barcode Value="RADZEN-12345" Type="BarcodeType.Code128" />
+        """;
+
+    private const string BarcodeCode =
+        """
+        <Barcode Value="4006381333931" Type="BarcodeType.Ean13" Height="80px" />
+
+        @code {
+            private Barcode? barcode;
+
+            // ToSvg() returns the same markup as a string for storage or server-side rendering.
+            private string Svg => barcode?.ToSvg() ?? string.Empty;
+        }
+        """;
+}

@@ -1,0 +1,8 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+
+@* The SVG is produced by the C# encoder, not by Razor, so ToSvg() and the live DOM are the same
+   bytes. The encoder is a faithful port of Radzen's MIT-licensed implementation; see
+   BarcodeEncoder.cs for the attribution header. *@
+@((MarkupString)ToSvg())

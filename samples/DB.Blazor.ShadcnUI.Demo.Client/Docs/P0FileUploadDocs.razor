@@ -1,0 +1,95 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@page "/docs/components/file-upload"
+
+@if (Slug is null or "file-upload")
+{
+    <DocPage Title="File Upload"
+             Description="A dropzone, a file queue and per-file validation with an optional upload handler."
+             Code="@FileUploadCode" Usage="@FileUploadUsage">
+        <Preview>
+            <FileUpload Class="w-full max-w-lg" />
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Basic</h3>
+            <DocExample Page="P0FileUploadDocs" Title="Basic" BodyClass="docs-preview-body">
+                <FileUpload Class="w-full max-w-lg" />
+            </DocExample>
+
+            <h3 class="docs-example-title">Validation Limits</h3>
+            <DocExample Page="P0FileUploadDocs" Title="Validation Limits" BodyClass="docs-preview-body">
+                <div class="w-full max-w-lg">
+                    <FileUpload Accept=".png,.pdf" AllowedExtensions="@AllowedTypes"
+                                MaxFileSize="1048576" MaxFileCount="2"
+                                Rejected="@(rejection => _rejections.Add(rejection.Message))" />
+                    @if (_rejections.Count > 0)
+                    {
+                        <ul class="mt-2 flex flex-col gap-1 text-xs text-destructive" aria-live="polite">
+                            @foreach (var rejection in _rejections)
+                            {
+                                <li>@rejection</li>
+                            }
+                        </ul>
+                    }
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">With Progress</h3>
+            <DocExample Page="P0FileUploadDocs" Title="With Progress" BodyClass="docs-preview-body">
+                <FileUpload Class="w-full max-w-lg" UploadHandler="@SimulateUploadAsync" />
+            </DocExample>
+
+            <h3 class="docs-example-title">Single File</h3>
+            <DocExample Page="P0FileUploadDocs" Title="Single File" BodyClass="docs-preview-body">
+                <FileUpload Multiple="false" Accept="image/*" ChooseText="Choose an image"
+                            Class="w-full max-w-lg" />
+            </DocExample>
+
+            <h3 class="docs-example-title">Disabled</h3>
+            <DocExample Page="P0FileUploadDocs" Title="Disabled" BodyClass="docs-preview-body">
+                <FileUpload Disabled="true" Class="w-full max-w-lg" />
+            </DocExample>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    /// <summary>The component slug from the route.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private static readonly IReadOnlyList<string> AllowedTypes = [".png", ".pdf"];
+
+    private readonly List<string> _rejections = [];
+
+    private static async Task SimulateUploadAsync(FileUploadItem item, CancellationToken cancellationToken)
+    {
+        for (var step = 1; step <= 10; step++)
+        {
+            await Task.Delay(90, cancellationToken);
+            item.ReportProgress(step * 10);
+        }
+    }
+
+    private const string FileUploadUsage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <FileUpload Accept="image/*" MaxFileSize="5242880" UploadHandler="@UploadAsync" />
+        """;
+
+    private const string FileUploadCode =
+        """
+        <FileUpload Accept=".png,.pdf" MaxFileCount="2" MaxFileSize="1048576"
+                    AllowedExtensions="@(new[] { ".png", ".pdf" })"
+                    UploadHandler="@UploadAsync" />
+
+        @code {
+            private async Task UploadAsync(FileUploadItem item, CancellationToken cancellationToken)
+            {
+                await using var stream = await item.OpenReadStreamAsync(cancellationToken);
+                // Send the stream to your storage service here.
+                item.ReportProgress(100);
+            }
+        }
+        """;
+}
