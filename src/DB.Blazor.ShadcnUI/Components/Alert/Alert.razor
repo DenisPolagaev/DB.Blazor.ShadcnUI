@@ -2,12 +2,71 @@
 
 @inherits ShadcnComponent
 
-<div data-slot="alert" role="alert" class="@Classes" style="@Style" @attributes="AdditionalAttributes">@ChildContent</div>
+@* diceui's `banner` is an alert that owns a dismiss affordance. The port keeps the shadcn alert
+   root (one `div[data-slot=alert][role=alert]`) and adds only the optional icon, the close button
+   and the `data-dismissible` hook, so an alert without `Dismissible` renders as it always did. *@
+@if (!_dismissed)
+{
+    <div data-slot="alert" data-variant="@Variant.ToDataValue()" data-dismissible="@DismissibleValue"
+         role="alert" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+        @Icon
+        @ChildContent
+        @if (Dismissible)
+        {
+            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" DataSlot="alert-dismiss"
+                    Class="cn-alert-dismiss absolute top-2 right-2" aria-label="Dismiss" OnClick="DismissAsync">
+                <XIcon Class="size-4" />
+            </Button>
+        }
+    </div>
+}
 
 @code {
+    /// <summary>Visual variant; <see cref="AlertVariant.Banner"/> is the edge-to-edge strip.</summary>
     [Parameter] public AlertVariant Variant { get; set; } = AlertVariant.Default;
 
+    /// <summary>The alert body: <see cref="AlertTitle"/>, <see cref="AlertDescription"/> and friends.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
-    private string? Classes => MergeClass(AlertVariants.Get(Variant));
+    /// <summary>
+    /// Leading icon. It is rendered as the alert's first child rather than wrapped, because the
+    /// <c>cn-alert</c> rules place the icon with <c>:has(&gt;svg)</c>; diceui's <c>BannerIcon</c>
+    /// is the same glyph, only without that grid contract.
+    /// </summary>
+    [Parameter] public RenderFragment? Icon { get; set; }
+
+    /// <summary>Renders the close button and the <c>data-dismissible</c> hook (diceui <c>banner</c>).</summary>
+    [Parameter] public bool Dismissible { get; set; }
+
+    /// <summary>Invoked once when the close button is pressed; the alert then hides itself.</summary>
+    [Parameter] public EventCallback OnDismiss { get; set; }
+
+    private bool _dismissed;
+    private bool _dismissing;
+
+    private string? DismissibleValue => Dismissible ? "true" : null;
+
+    // The close button sits where `cn-alert-action` sits, so it reserves the same right gutter.
+    private string? Classes => MergeClass(Dismissible
+        ? Cx(AlertVariants.Get(Variant), "pr-18")
+        : AlertVariants.Get(Variant));
+
+    private async Task DismissAsync()
+    {
+        if (_dismissed || _dismissing)
+        {
+            return;
+        }
+
+        _dismissing = true;
+        try
+        {
+            await OnDismiss.InvokeAsync();
+            _dismissed = true;
+        }
+        finally
+        {
+            _dismissing = false;
+        }
+    }
 }
