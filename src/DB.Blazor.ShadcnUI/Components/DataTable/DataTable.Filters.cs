@@ -9,8 +9,6 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// </summary>
 public partial class DataTable<TItem>
 {
-    private static readonly IReadOnlySet<string> EmptyFacetValues = new HashSet<string>(StringComparer.Ordinal);
-
     private static readonly IReadOnlyDictionary<string, int> EmptyFacetCounts =
         new Dictionary<string, int>(StringComparer.Ordinal);
 
@@ -71,25 +69,6 @@ public partial class DataTable<TItem>
         _headerClasses[column.Id] = classes;
         return classes;
     }
-
-    private bool HasColumnFilters =>
-        _columnFilterText.Count > 0 || _facetFilters.Any(entry => entry.Value.Count > 0);
-
-    private bool HasColumnTextFilter(DataTableColumn<TItem> column) =>
-        column.FilterKind == DataTableColumnFilterKind.Text &&
-        (column.FilterText is not null || column.SearchText is not null);
-
-    private bool HasColumnFacetedFilter(DataTableColumn<TItem> column) =>
-        column.FilterKind == DataTableColumnFilterKind.Faceted && column.FacetKey is not null;
-
-    private string ColumnFilterText(DataTableColumn<TItem> column) =>
-        _columnFilterText.TryGetValue(column.Id, out var value) ? value : string.Empty;
-
-    private string ColumnFilterPlaceholder(DataTableColumn<TItem> column) =>
-        column.FilterPlaceholder ?? "Filter " + column.Header + "…";
-
-    private IReadOnlySet<string> SelectedFacetValues(DataTableColumn<TItem> column) =>
-        _facetFilters.TryGetValue(column.Id, out var values) ? values : EmptyFacetValues;
 
     /// <summary>
     /// The facet options: the explicit <see cref="DataTableColumn{TItem}.Facets"/> list when given
@@ -247,58 +226,6 @@ public partial class DataTable<TItem>
         return true;
     }
 
-    private async Task OnColumnFilterChangedAsync(DataTableColumn<TItem> column, string? value)
-    {
-        var next = value ?? string.Empty;
-        if (_columnFilterText.TryGetValue(column.Id, out var current) &&
-            string.Equals(current, next, StringComparison.Ordinal))
-        {
-            return;
-        }
-
-        // The upstream input keeps an empty string in the filter state; "Reset" therefore stays
-        // visible until the filter is cleared, exactly like `columnFilters.length > 0`.
-        _columnFilterText[column.Id] = next;
-        Invalidate();
-        await ResetPageAsync();
-        await ColumnFiltersChanged.InvokeAsync(SnapshotColumnFilters());
-    }
-
-    private async Task ToggleFacetAsync(DataTableColumn<TItem> column, string value)
-    {
-        if (!_facetFilters.TryGetValue(column.Id, out var selected))
-        {
-            selected = new HashSet<string>(StringComparer.Ordinal);
-            _facetFilters.Add(column.Id, selected);
-        }
-
-        if (!selected.Add(value))
-        {
-            selected.Remove(value);
-        }
-
-        if (selected.Count == 0)
-        {
-            _facetFilters.Remove(column.Id);
-        }
-
-        Invalidate();
-        await ResetPageAsync();
-        await ColumnFiltersChanged.InvokeAsync(SnapshotColumnFilters());
-    }
-
-    private async Task ClearFacetAsync(DataTableColumn<TItem> column)
-    {
-        if (!_facetFilters.Remove(column.Id))
-        {
-            return;
-        }
-
-        Invalidate();
-        await ResetPageAsync();
-        await ColumnFiltersChanged.InvokeAsync(SnapshotColumnFilters());
-    }
-
     private async Task ResetColumnFiltersAsync()
     {
         if (_columnFilterText.Count == 0 && _facetFilters.Count == 0)
@@ -311,6 +238,89 @@ public partial class DataTable<TItem>
         Invalidate();
         await ResetPageAsync();
         await ColumnFiltersChanged.InvokeAsync(Array.Empty<DataTableColumnFilter>());
+    }
+
+    /// <summary>
+    /// Applies the complete filter list the toolbar's <see cref="DataTableFilterBar{TItem}"/> reports.
+    /// The bar is controlled, so this is the single place that turns its list back into the table's
+    /// text/facet state and raises <see cref="ColumnFiltersChanged"/>.
+    /// </summary>
+    private async Task OnFilterBarChangedAsync(IReadOnlyList<DataTableColumnFilter> filters)
+    {
+        var text = new Dictionary<string, string>(StringComparer.Ordinal);
+        var facets = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+        foreach (var filter in filters)
+        {
+            var column = FindColumn(filter.ColumnId);
+            if (column is null)
+            {
+                continue;
+            }
+
+            switch (column.FilterKind)
+            {
+                case DataTableColumnFilterKind.Text:
+                    text[column.Id] = filter.Values.Count > 0 ? filter.Values[0] : string.Empty;
+                    break;
+                case DataTableColumnFilterKind.Faceted:
+                    if (filter.Values.Count > 0)
+                    {
+                        facets[column.Id] = new HashSet<string>(filter.Values, StringComparer.Ordinal);
+                    }
+
+                    break;
+            }
+        }
+
+        if (FiltersEqual(text, facets))
+        {
+            return;
+        }
+
+        _columnFilterText.Clear();
+        foreach (var entry in text)
+        {
+            _columnFilterText[entry.Key] = entry.Value;
+        }
+
+        _facetFilters.Clear();
+        foreach (var entry in facets)
+        {
+            _facetFilters[entry.Key] = entry.Value;
+        }
+
+        Invalidate();
+        await ResetPageAsync();
+        await ColumnFiltersChanged.InvokeAsync(SnapshotColumnFilters());
+    }
+
+    private bool FiltersEqual(
+        Dictionary<string, string> text,
+        Dictionary<string, HashSet<string>> facets)
+    {
+        if (_columnFilterText.Count != text.Count || _facetFilters.Count != facets.Count)
+        {
+            return false;
+        }
+
+        foreach (var entry in text)
+        {
+            if (!_columnFilterText.TryGetValue(entry.Key, out var current) ||
+                !string.Equals(current, entry.Value, StringComparison.Ordinal))
+            {
+                return false;
+            }
+        }
+
+        foreach (var entry in facets)
+        {
+            if (!_facetFilters.TryGetValue(entry.Key, out var current) || !current.SetEquals(entry.Value))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private IReadOnlyList<DataTableColumnFilter> SnapshotColumnFilters()

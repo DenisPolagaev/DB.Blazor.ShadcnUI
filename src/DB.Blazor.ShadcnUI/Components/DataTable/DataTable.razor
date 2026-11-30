@@ -9,7 +9,7 @@
     `data-table-pagination` are documented as port-specific on the wrapper elements. The table
     itself goes through the Table components and keeps their `data-slot` contract intact.
 *@
-<div data-slot="data-table" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+<div data-slot="data-table" class="@Classes" style="@Style" @ref="_rootElement" @attributes="AdditionalAttributes">
     @if (ShowToolbar)
     {
         <div data-slot="data-table-toolbar" class="flex items-center justify-between gap-2 py-4">
@@ -19,105 +19,12 @@
                     <Input Value="@_filter" ValueChanged="OnGlobalFilterChangedAsync" Placeholder="@FilterPlaceholder"
                            Class="max-w-sm" aria-label="Filter table" />
                 }
-                @foreach (var column in FilterColumns)
-                {
-                    var selectedFacetValues = SelectedFacetValues(column);
-                    if (HasColumnTextFilter(column))
-                    {
-                        <Input Value="@ColumnFilterText(column)"
-                               ValueChanged="@(value => OnColumnFilterChangedAsync(column, value))"
-                               Placeholder="@ColumnFilterPlaceholder(column)" Class="max-w-sm"
-                               aria-label="@("Filter " + column.Header)" />
-                    }
-                    else if (HasColumnFacetedFilter(column))
-                    {
-                        <Popover>
-                            <PopoverTrigger>
-                                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="h-8 border-dashed"
-                                        data-facet-column="@column.Id" aria-label="@("Filter " + column.Header)">
-                                    <PlusIcon />
-                                    @column.Header
-                                    @if (selectedFacetValues.Count > 0)
-                                    {
-                                        <Separator Orientation="ShadcnOrientation.Vertical" Class="mx-2 h-4" />
-                                        <Badge Variant="BadgeVariant.Secondary" Class="rounded-sm px-1 font-normal lg:hidden">
-                                            @selectedFacetValues.Count
-                                        </Badge>
-                                        <div class="hidden gap-1 lg:flex">
-                                            @if (selectedFacetValues.Count > 2)
-                                            {
-                                                <Badge Variant="BadgeVariant.Secondary" Class="rounded-sm px-1 font-normal">
-                                                    @selectedFacetValues.Count selected
-                                                </Badge>
-                                            }
-                                            else
-                                            {
-                                                @foreach (var option in FacetOptions(column).Where(option => selectedFacetValues.Contains(option.Value)))
-                                                {
-                                                    <Badge @key="option.Value" Variant="BadgeVariant.Secondary" Class="rounded-sm px-1 font-normal">
-                                                        @option.DisplayLabel
-                                                    </Badge>
-                                                }
-                                            }
-                                        </div>
-                                    }
-                                </Button>
-                            </PopoverTrigger>
-                            <PopoverContent Class="w-[200px] p-0" Align="start">
-                                <DB.Blazor.ShadcnUI.Components.Command>
-                                    <CommandInput Placeholder="@column.Header" />
-                                    <CommandList>
-                                        <CommandEmpty>No results found.</CommandEmpty>
-                                        <CommandGroup>
-                                            @foreach (var option in FacetOptions(column))
-                                            {
-                                                var isSelected = selectedFacetValues.Contains(option.Value);
-                                                var count = FacetCount(column, option.Value);
-                                                <CommandItem @key="option.Value" Value="@option.Value" data-facet-value="@option.Value"
-                                                             OnSelect="@(() => ToggleFacetAsync(column, option.Value))">
-                                                    <div class="@(isSelected
-                                                                      ? "flex size-4 items-center justify-center rounded-[4px] border border-primary bg-primary text-primary-foreground"
-                                                                      : "flex size-4 items-center justify-center rounded-[4px] border border-input [&_svg]:invisible")">
-                                                        <CheckIcon Class="size-3.5 text-primary-foreground" />
-                                                    </div>
-                                                    @if (option.Icon is not null)
-                                                    {
-                                                        @option.Icon
-                                                    }
-                                                    <span>@option.DisplayLabel</span>
-                                                    @if (count > 0)
-                                                    {
-                                                        <span class="ml-auto flex size-4 items-center justify-center font-mono text-xs text-muted-foreground">
-                                                            @count
-                                                        </span>
-                                                    }
-                                                </CommandItem>
-                                            }
-                                        </CommandGroup>
-                                        @if (selectedFacetValues.Count > 0)
-                                        {
-                                            <CommandSeparator />
-                                            <CommandGroup>
-                                                <CommandItem Class="justify-center text-center"
-                                                             OnSelect="@(() => ClearFacetAsync(column))">
-                                                    Clear filters
-                                                </CommandItem>
-                                            </CommandGroup>
-                                        }
-                                    </CommandList>
-                                </DB.Blazor.ShadcnUI.Components.Command>
-                            </PopoverContent>
-                        </Popover>
-                    }
-                }
-                @if (HasColumnFilters)
-                {
-                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
-                            OnClick="@(_ => ResetColumnFiltersAsync())" aria-label="Reset filters">
-                        Reset
-                        <XIcon />
-                    </Button>
-                }
+                <DataTableFilterBar TItem="TItem" Columns="OrderedColumns"
+                                    Selected="SnapshotColumnFilters()"
+                                    SelectedChanged="OnFilterBarChangedAsync"
+                                    OnReset="ResetColumnFiltersAsync"
+                                    FacetOptions="FacetOptions"
+                                    FacetCount="FacetCount" />
             </div>
             <div class="flex items-center gap-2">
                 @if (HasHideableColumns)
@@ -153,6 +60,23 @@
             {
                 <TableCaption>@Caption</TableCaption>
             }
+            @if (ShowColumnGroup)
+            {
+                <colgroup>
+                    @if (CanExpand)
+                    {
+                        <col class="w-8" />
+                    }
+                    @if (CanSelect)
+                    {
+                        <col class="w-8" />
+                    }
+                    @foreach (var column in VisibleColumns)
+                    {
+                        <col @key="column.Id" data-col-id="@column.Id" style="@ColumnStyle(column)" />
+                    }
+                </colgroup>
+            }
             <TableHeader>
                 <TableRow>
                     @if (CanExpand)
@@ -171,7 +95,9 @@
                     }
                     @foreach (var column in VisibleColumns)
                     {
-                        <TableHead @key="column.Id" scope="col" Class="@HeaderClasses(column)"
+                        <TableHead @key="column.Id" scope="col"
+                                   Class="@Cx(HeaderClasses(column), ShowResizeHandle(column) && column.Pinning == DataTableColumnPinning.None ? "relative" : null)"
+                                   style="@ColumnStyle(column)"
                                    aria-sort="@AriaSortFor(column)" data-column-id="@column.Id"
                                    data-pinned="@PinnedPosition(column)">
                             @if (EnableColumnReorder)
@@ -187,6 +113,16 @@
                             else
                             {
                                 @HeaderCellContent(column)
+                            }
+                            @if (ShowResizeHandle(column))
+                            {
+                                <span data-slot="data-table-resize-handle" role="separator" aria-orientation="vertical"
+                                      tabindex="0" data-column-id="@column.Id"
+                                      data-min-width="@ResizeMinWidth(column).ToString(CultureInfo.InvariantCulture)"
+                                      data-max-width="@(column.MaxWidth is { } maxWidth ? maxWidth.ToString(CultureInfo.InvariantCulture) : null)"
+                                      aria-label="@("Resize " + column.Header)"
+                                      class="absolute inset-y-0 right-0 z-20 flex w-2 cursor-col-resize select-none items-center justify-center"
+                                      style="cursor: col-resize; touch-action: none;"></span>
                             }
                         </TableHead>
                     }
@@ -313,7 +249,15 @@
             var expanded = IsRowExpanded(leaf);
             var expandable = CanExpandRow(item);
             <TableRow @key="leaf.Key" data-state="@(isSelected ? "selected" : null)"
-                      data-expanded="@(expanded ? "true" : null)">
+                      data-expanded="@(expanded ? "true" : null)"
+                      data-row-id="@(CanReorderRows ? leaf.RowId : null)"
+                      data-table-row="@(CanReorderRows ? "true" : null)"
+                      data-dragging="@(IsRowDragging(leaf) ? "true" : null)"
+                      draggable="@(IsRowDraggable(item) ? "true" : null)"
+                      @ondragstart="@(_ => OnRowDragStart(leaf))"
+                      @ondragover:preventDefault="@CanReorderRows"
+                      @ondrop="@(_ => MoveRowAsync(leaf))"
+                      @ondragend="@(_ => OnRowDragEnd())">
                 @if (CanExpand)
                 {
                     <TableCell>
@@ -338,8 +282,32 @@
                 }
                 @foreach (var column in VisibleColumns)
                 {
+                    var editable = CanEditColumn(column);
+                    var editing = IsEditingCell(leaf, column);
                     <TableCell @key="column.Id" Class="@CellClasses(column)"
-                               data-pinned="@PinnedPosition(column)">@CellContent(column, item)</TableCell>
+                               style="@ColumnStyle(column)"
+                               data-column-id="@(ShowColumnGroup ? column.Id : null)"
+                               data-pinned="@PinnedPosition(column)"
+                               data-editing="@(editing ? "true" : null)"
+                               tabindex="@(editable ? "0" : null)"
+                               @ondblclick="@(_ => OnCellDoubleClick(leaf, column))"
+                               @onkeydown="@(args => OnCellKeyDownAsync(args, leaf, column))">
+                        @if (editing)
+                        {
+                            <div data-editing="true" class="min-w-0"
+                                 @onkeydown="@(args => OnCellKeyDownAsync(args, leaf, column))"
+                                 @onkeydown:stopPropagation
+                                 @onfocusout="@(_ => CommitCellEditAsync(leaf, column))"
+                                 @oninput="OnCellEditorInput"
+                                 @onchange="OnCellEditorInput">
+                                @(column.CellEditor!(leaf.Item))
+                            </div>
+                        }
+                        else
+                        {
+                            @CellContent(column, item)
+                        }
+                    </TableCell>
                 }
             </TableRow>
             @if (CanExpand && expandable && expanded && RowDetail is not null)
