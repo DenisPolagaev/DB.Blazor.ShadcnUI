@@ -142,7 +142,7 @@ public partial class DataTable<TItem>
 
     private IEnumerable<TItem> FacetRows(DataTableColumn<TItem> column)
     {
-        if (ManualFiltering)
+        if (ManualFiltering || IsServerMode)
         {
             foreach (var item in Items)
             {
@@ -238,6 +238,7 @@ public partial class DataTable<TItem>
         Invalidate();
         await ResetPageAsync();
         await ColumnFiltersChanged.InvokeAsync(Array.Empty<DataTableColumnFilter>());
+        await RequestLoadDataAsync();
     }
 
     /// <summary>
@@ -292,6 +293,7 @@ public partial class DataTable<TItem>
         Invalidate();
         await ResetPageAsync();
         await ColumnFiltersChanged.InvokeAsync(SnapshotColumnFilters());
+        await RequestLoadDataAsync();
     }
 
     private bool FiltersEqual(

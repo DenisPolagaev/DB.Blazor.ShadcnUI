@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
@@ -25,7 +26,16 @@ public enum DataTableSortDirection
 /// </summary>
 /// <param name="ColumnId">The id of the sorted <see cref="DataTableColumn{TItem}"/>.</param>
 /// <param name="Direction">Ascending or descending; <see cref="DataTableSortDirection.None"/> is never reported.</param>
-public sealed record DataTableSortDescriptor(string ColumnId, DataTableSortDirection Direction);
+public sealed record DataTableSortDescriptor(string ColumnId, DataTableSortDirection Direction)
+{
+    /// <summary>
+    /// Optional consumer-defined key for translating this descriptor against a store whose sort
+    /// vocabulary differs from <see cref="ColumnId"/>. The table leaves it <c>null</c>;
+    /// <see cref="DataTableQuery"/> sorts by the column's <see cref="DataTableColumn{TItem}.SortExpression"/>
+    /// and does not read this property.
+    /// </summary>
+    public string? SortKey { get; init; }
+}
 
 /// <summary>
 /// One entry of the table's column-filter state (<c>ColumnFiltersState</c> in TanStack):
@@ -141,10 +151,25 @@ public sealed class DataTableColumn<TItem>
     public Func<TItem, IComparable?>? SortKey { get; init; }
 
     /// <summary>
+    /// Optional expression-tree sort accessor used by <see cref="DataTableQuery"/>. Unlike
+    /// <see cref="SortKey"/> it is translatable by EF Core; the query builder strips the boxing
+    /// <c>Expression.Convert(value, object)</c> and orders by the underlying value type. Ignored by the
+    /// in-memory table.
+    /// </summary>
+    public Expression<Func<TItem, object?>>? SortExpression { get; init; }
+
+    /// <summary>
     /// Global-filter accessor: the text the toolbar input matches. <c>null</c> excludes the column
     /// from the filter entirely (the port never parses rendered HTML to guess the text).
     /// </summary>
     public Func<TItem, string?>? SearchText { get; init; }
+
+    /// <summary>
+    /// Optional expression-tree global-filter accessor used by <see cref="DataTableQuery"/>, so a
+    /// server query can filter without compiling a delegate. The query builder falls back to
+    /// <see cref="FilterExpression"/> when this is omitted.
+    /// </summary>
+    public Expression<Func<TItem, string?>>? SearchExpression { get; init; }
 
     /// <summary>
     /// Column-filter accessor. Text filters match this value with a case-insensitive substring
@@ -152,6 +177,14 @@ public sealed class DataTableColumn<TItem>
     /// <see cref="SearchText"/>. <c>null</c> on both disables the text filter.
     /// </summary>
     public Func<TItem, string?>? FilterText { get; init; }
+
+    /// <summary>
+    /// Optional expression-tree column-filter accessor used by <see cref="DataTableQuery"/>. A text
+    /// filter matches it with a case-insensitive substring; a faceted filter compares it to each
+    /// selected value. The query builder falls back to <see cref="SearchExpression"/> when this is
+    /// omitted.
+    /// </summary>
+    public Expression<Func<TItem, string?>>? FilterExpression { get; init; }
 
     /// <summary>
     /// The value a faceted filter groups and matches (<c>getFacetedUniqueValues</c>). Required for

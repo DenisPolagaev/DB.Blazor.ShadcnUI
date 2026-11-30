@@ -526,11 +526,12 @@ public partial class DataTable<TItem> : ShadcnComponent
 
     private TableView BuildView()
     {
+        var serverMode = IsServerMode;
         var term = _filter.Trim();
         var filtered = new List<TItem>();
         foreach (var item in Items)
         {
-            if (!ManualFiltering)
+            if (!ManualFiltering && !serverMode)
             {
                 if (!MatchesGlobalFilter(item, term) || !MatchesColumnFilters(item, skipColumnId: null))
                 {
@@ -541,7 +542,7 @@ public partial class DataTable<TItem> : ShadcnComponent
             filtered.Add(item);
         }
 
-        var ordered = ManualSorting ? filtered : SortItems(filtered);
+        var ordered = ManualSorting || serverMode ? filtered : SortItems(filtered);
 
         var leaves = new List<DataTableLeaf>(ordered.Count);
         for (var index = 0; index < ordered.Count; index++)
@@ -559,7 +560,7 @@ public partial class DataTable<TItem> : ShadcnComponent
         var pageCount = ResolvePageCount(roots.Count);
         var page = Math.Clamp(_page, 1, pageCount);
         IReadOnlyList<DataTableRowRoot> pageRoots;
-        if (ManualPagination)
+        if (ManualPagination || serverMode)
         {
             // The consumer already handed over exactly one page of rows.
             pageRoots = roots;
@@ -606,7 +607,9 @@ public partial class DataTable<TItem> : ShadcnComponent
             }
         }
 
-        var filteredCount = ManualPagination ? RowCount ?? Items.Count : filtered.Count;
+        var filteredCount = serverMode
+            ? EffectiveTotalCount ?? Items.Count
+            : ManualPagination ? RowCount ?? Items.Count : filtered.Count;
 
         return new TableView(
             displayRows,
@@ -621,6 +624,16 @@ public partial class DataTable<TItem> : ShadcnComponent
 
     private int ResolvePageCount(int rootCount)
     {
+        if (IsServerMode)
+        {
+            // Server mode trusts the reported total; without one the current page is the last
+            // page, so the footer neither invents pages nor lets the user page past the known data.
+            var total = EffectiveTotalCount;
+            return total is >= 0
+                ? Math.Max(1, (int)Math.Ceiling(total.Value / (double)_pageSize))
+                : Math.Max(1, _page);
+        }
+
         if (ManualPagination)
         {
             if (PageCount is > 0)
@@ -901,6 +914,7 @@ public partial class DataTable<TItem> : ShadcnComponent
         Invalidate();
         await ResetPageAsync();
         await SortingChanged.InvokeAsync(SnapshotSorting());
+        await RequestLoadDataAsync();
     }
 
     private IReadOnlyList<DataTableSortDescriptor> SnapshotSorting() =>
@@ -932,6 +946,7 @@ public partial class DataTable<TItem> : ShadcnComponent
         Invalidate();
         await ResetPageAsync();
         await GlobalFilterChanged.InvokeAsync(_filter);
+        await RequestLoadDataAsync();
     }
 
     private async Task OnPageSizeChangedAsync(string? value)
@@ -950,6 +965,7 @@ public partial class DataTable<TItem> : ShadcnComponent
         _page = 1;
         Invalidate();
         await PaginationChanged.InvokeAsync(new DataTablePaginationState(0, _pageSize));
+        await RequestLoadDataAsync();
     }
 
     private async Task GoToPageAsync(int page)
@@ -963,6 +979,7 @@ public partial class DataTable<TItem> : ShadcnComponent
         _page = next;
         Invalidate();
         await PaginationChanged.InvokeAsync(new DataTablePaginationState(next - 1, _pageSize));
+        await RequestLoadDataAsync();
     }
 
     private void SetColumnVisible(DataTableColumn<TItem> column, bool visible)

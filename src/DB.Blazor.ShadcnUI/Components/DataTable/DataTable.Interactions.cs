@@ -219,6 +219,7 @@ public partial class DataTable<TItem> : IAsyncDisposable
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         await base.OnAfterRenderAsync(firstRender);
+        await AfterRenderLoadDataAsync();
 
         var signature = ResizeSignature();
         if (string.Equals(signature, _boundResizeSignature, StringComparison.Ordinal))
