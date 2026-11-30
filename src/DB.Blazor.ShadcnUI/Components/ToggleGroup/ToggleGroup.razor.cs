@@ -1,4 +1,6 @@
+using System.Linq.Expressions;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Forms;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
@@ -9,10 +11,17 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// The type of the item values. For a value type use a nullable type (<c>int?</c>, <c>Guid?</c>)
 /// so the "nothing pressed" state can be represented.
 /// </typeparam>
-public partial class ToggleGroup<TItem> : ShadcnComponent
+public partial class ToggleGroup<TItem> : ShadcnComponent, IDisposable
 {
     private readonly List<TItem> _uncontrolledValues = [];
+    private readonly EditContextValidationWatcher _validationWatcher;
     private TItem? _uncontrolledValue;
+
+    /// <summary>Creates the group and its validation-state watcher.</summary>
+    public ToggleGroup()
+    {
+        _validationWatcher = new EditContextValidationWatcher(() => InvokeAsync(StateHasChanged));
+    }
 
     /// <summary><c>single</c> (default) or <c>multiple</c>.</summary>
     [Parameter]
@@ -41,6 +50,18 @@ public partial class ToggleGroup<TItem> : ShadcnComponent
     /// <summary>Multiple values change callback.</summary>
     [Parameter]
     public EventCallback<IReadOnlyList<TItem>> ValuesChanged { get; set; }
+
+    /// <summary>Expression for the single bound value when the group is used inside an <c>EditForm</c>.</summary>
+    [Parameter]
+    public Expression<Func<TItem?>>? ValueExpression { get; set; }
+
+    /// <summary>Expression for the multiple bound values; see <see cref="ValueExpression"/>.</summary>
+    [Parameter]
+    public Expression<Func<IReadOnlyList<TItem>>>? ValuesExpression { get; set; }
+
+    /// <summary>The ambient form context; <c>null</c> outside an <c>EditForm</c>.</summary>
+    [CascadingParameter]
+    private EditContext? CurrentEditContext { get; set; }
 
     /// <summary>
     /// Equality comparer for values. Defaults to <see cref="EqualityComparer{T}.Default"/>, so
@@ -107,6 +128,15 @@ public partial class ToggleGroup<TItem> : ShadcnComponent
         ? (ValuesChanged.HasDelegate ? Values : _uncontrolledValues)?.Any(item => ItemComparer.Equals(item!, value!)) == true
         : ItemComparer.Equals(ValueChanged.HasDelegate ? Value : _uncontrolledValue, value!);
 
+    /// <summary>True when the bound field currently has validation messages.</summary>
+    public bool IsInvalid => EditContextBridge.IsInvalid(CurrentEditContext, BoundExpression);
+
+    /// <summary>The expression the value notification uses, matching the single/multiple mode.</summary>
+    private System.Linq.Expressions.Expression? BoundExpression =>
+        Type == ToggleGroupType.Multiple
+            ? (System.Linq.Expressions.Expression?)ValuesExpression ?? ValueExpression
+            : (System.Linq.Expressions.Expression?)ValueExpression ?? ValuesExpression;
+
     /// <inheritdoc />
     protected override void OnInitialized()
     {
@@ -115,6 +145,12 @@ public partial class ToggleGroup<TItem> : ShadcnComponent
         {
             _uncontrolledValues.AddRange(DefaultValues);
         }
+    }
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        _validationWatcher.Attach(CurrentEditContext);
     }
 
     internal async Task ToggleAsync(TItem? value)
@@ -144,6 +180,7 @@ public partial class ToggleGroup<TItem> : ShadcnComponent
             }
 
             await ValuesChanged.InvokeAsync(current);
+            EditContextBridge.NotifyFieldChanged(CurrentEditContext, BoundExpression);
             StateHasChanged();
             return;
         }
@@ -156,6 +193,14 @@ public partial class ToggleGroup<TItem> : ShadcnComponent
         }
 
         await ValueChanged.InvokeAsync(nextValue);
+        EditContextBridge.NotifyFieldChanged(CurrentEditContext, BoundExpression);
         StateHasChanged();
+    }
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        _validationWatcher.Dispose();
+        GC.SuppressFinalize(this);
     }
 }

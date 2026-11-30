@@ -4,6 +4,7 @@
 
 <div role="group" data-slot="toggle-group" data-variant="@Variant.ToDataValue()" data-size="@Size.ToDataValue()"
      data-orientation="@Orientation.ToDataValue()" data-spacing="@Spacing"
+     aria-invalid="@(IsInvalid ? "true" : null)" data-invalid="@(IsInvalid ? "true" : null)"
      style="@StyleWith($"--gap: {Spacing}")" class="@Classes" @attributes="AdditionalAttributes">
     <CascadingValue Value="this" IsFixed="true">
         @if (Items is not null)

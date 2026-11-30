@@ -1,5 +1,7 @@
+using System.Linq.Expressions;
 using System.Text;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.JSInterop;
 
 namespace DB.Blazor.ShadcnUI.Components;
@@ -29,6 +31,7 @@ public partial class InputOTP : ShadcnComponent, IAsyncDisposable
     private static readonly char[] RegexSyntaxChars = ['[', ']', '(', ')', '{', '}', '^', '$', '\\', '|', '+', '?'];
 
     private string? _internalValue;
+    private readonly EditContextValidationWatcher _validationWatcher;
     private bool _focused;
     private int? _selectionStart;
     private int? _selectionEnd;
@@ -36,6 +39,12 @@ public partial class InputOTP : ShadcnComponent, IAsyncDisposable
     private ElementReference _input;
     private DotNetObjectReference<InputOTP>? _self;
     private IJSObjectReference? _module;
+
+    /// <summary>Creates the control and its validation-state watcher.</summary>
+    public InputOTP()
+    {
+        _validationWatcher = new EditContextValidationWatcher(() => InvokeAsync(StateHasChanged));
+    }
 
     /// <summary>Raised when the value or focus changes; the slots re-render from it.</summary>
     internal event Action? Changed;
@@ -47,6 +56,17 @@ public partial class InputOTP : ShadcnComponent, IAsyncDisposable
     /// <summary>Value change callback.</summary>
     [Parameter]
     public EventCallback<string?> ValueChanged { get; set; }
+
+    /// <summary>
+    /// Expression for the bound value when the control is used inside an <c>EditForm</c>. Every
+    /// typed change notifies the field so validators see the new value.
+    /// </summary>
+    [Parameter]
+    public Expression<Func<string?>>? ValueExpression { get; set; }
+
+    /// <summary>The ambient form context; <c>null</c> outside an <c>EditForm</c>.</summary>
+    [CascadingParameter]
+    private EditContext? CurrentEditContext { get; set; }
 
     /// <summary>Number of slots; ignored when <see cref="Pattern"/> is a segment mask.</summary>
     [Parameter]
@@ -81,6 +101,9 @@ public partial class InputOTP : ShadcnComponent, IAsyncDisposable
 
     /// <summary>The current value, controlled or internal.</summary>
     public string Current => Value ?? _internalValue ?? string.Empty;
+
+    /// <summary>True when the bound field currently has validation messages.</summary>
+    public bool IsInvalid => EditContextBridge.IsInvalid(CurrentEditContext, ValueExpression);
 
     /// <summary>The start of the slot range the caret covers, or <c>null</c> while blurred.</summary>
     public int? SelectionStart => _selectionStart;
@@ -124,6 +147,7 @@ public partial class InputOTP : ShadcnComponent, IAsyncDisposable
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
+        _validationWatcher.Attach(CurrentEditContext);
         _mask = OtpMask.TryCreate(Pattern);
         AllowedChars = _mask?.AllowedChars ?? Pattern;
     }
@@ -154,6 +178,7 @@ public partial class InputOTP : ShadcnComponent, IAsyncDisposable
         }
 
         await ValueChanged.InvokeAsync(normalized);
+        EditContextBridge.NotifyFieldChanged(CurrentEditContext, ValueExpression);
         Changed?.Invoke();
         StateHasChanged();
     }
@@ -279,6 +304,7 @@ public partial class InputOTP : ShadcnComponent, IAsyncDisposable
         }
 
         _self?.Dispose();
+        _validationWatcher.Dispose();
 
         GC.SuppressFinalize(this);
     }

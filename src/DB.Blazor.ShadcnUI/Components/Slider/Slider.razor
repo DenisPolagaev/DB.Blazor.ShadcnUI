@@ -1,4 +1,6 @@
 @namespace DB.Blazor.ShadcnUI.Components
+@using System.Linq.Expressions
+@using Microsoft.AspNetCore.Components.Forms
 
 @inherits ShadcnComponent
 @implements IAsyncDisposable
@@ -9,6 +11,7 @@
    `role="slider"`/`aria-valuenow`, `dp-shadcn.js` maps a drag to the closest thumb, and the
    keyboard is handled here. *@
 <div @ref="_root" data-slot="slider" data-orientation="@Orientation.ToDataValue()" data-disabled="@(Disabled ? "true" : null)"
+     aria-invalid="@(IsInvalid ? "true" : null)" data-invalid="@(IsInvalid ? "true" : null)"
      class="@Classes" style="@Style" @attributes="AdditionalAttributes">
     <div data-slot="slider-track" data-orientation="@Orientation.ToDataValue()" class="@TrackClasses">
         <div data-slot="slider-range" data-orientation="@Orientation.ToDataValue()" class="@RangeClasses" style="@RangeStyle"></div>
@@ -35,12 +38,22 @@
 @code {
     [Inject] private IJSRuntime Js { get; set; } = default!;
 
+    private readonly EditContextValidationWatcher _validationWatcher;
     private ElementReference _root;
     private DotNetObjectReference<Slider>? _self;
     private IJSObjectReference? _module;
     private List<double>? _internalValues;
     private SliderBindOptions? _boundOptions;
     private IReadOnlyList<double>? _reportedValues;
+
+    /// <summary>Creates the slider and its validation-state watcher.</summary>
+    public Slider()
+    {
+        _validationWatcher = new EditContextValidationWatcher(() => InvokeAsync(StateHasChanged));
+    }
+
+    /// <summary>The ambient form context; <c>null</c> outside an <c>EditForm</c>.</summary>
+    [CascadingParameter] private EditContext? CurrentEditContext { get; set; }
 
     /// <summary>
     /// The options the module snapshots on <c>bindSlider</c>. The thumb values are deliberately not
@@ -60,11 +73,17 @@
     /// <summary>Value change callback of the single-value slider.</summary>
     [Parameter] public EventCallback<double> ValueChanged { get; set; }
 
+    /// <summary>Expression for the single bound value when the slider is used inside an <c>EditForm</c>.</summary>
+    [Parameter] public Expression<Func<double>>? ValueExpression { get; set; }
+
     /// <summary>The values of the multi-thumb slider (Radix's array form), one thumb per value.</summary>
     [Parameter] public IReadOnlyList<double>? Values { get; set; }
 
     /// <summary>Multi-thumb value change callback.</summary>
     [Parameter] public EventCallback<IReadOnlyList<double>> ValuesChanged { get; set; }
+
+    /// <summary>Expression for the multiple bound values; see <see cref="ValueExpression"/>.</summary>
+    [Parameter] public Expression<Func<IReadOnlyList<double>>>? ValuesExpression { get; set; }
 
     /// <summary>Lower bound, 0 by default.</summary>
     [Parameter] public double Min { get; set; }
@@ -89,6 +108,14 @@
     /// <summary>True when the slider renders one thumb per value (Radix's array form).</summary>
     public bool IsMultiple => Values is not null || ValuesChanged.HasDelegate;
 
+    /// <summary>True when the bound field currently has validation messages.</summary>
+    public bool IsInvalid => EditContextBridge.IsInvalid(CurrentEditContext, BoundExpression);
+
+    /// <summary>The expression the value notification uses, matching the single/multiple mode.</summary>
+    private Expression? BoundExpression => IsMultiple
+        ? (Expression?)ValuesExpression ?? ValueExpression
+        : (Expression?)ValueExpression ?? ValuesExpression;
+
     /// <summary>The values rendered as thumbs.</summary>
     public IReadOnlyList<double> CurrentValues => IsMultiple
         ? ValuesChanged.HasDelegate && Values is not null
@@ -104,6 +131,9 @@
 
     /// <inheritdoc />
     protected override void OnInitialized() => _internalValues = Values?.ToList();
+
+    /// <inheritdoc />
+    protected override void OnParametersSet() => _validationWatcher.Attach(CurrentEditContext);
 
     private double Percent(double value) => Max <= Min
         ? 0
@@ -172,6 +202,7 @@
         {
             Value = next;
             await ValueChanged.InvokeAsync(next);
+            EditContextBridge.NotifyFieldChanged(CurrentEditContext, (Expression?)ValueExpression ?? ValuesExpression);
         }
     }
 
@@ -243,6 +274,7 @@
         _reportedValues = next;
 
         await ValuesChanged.InvokeAsync(next);
+        EditContextBridge.NotifyFieldChanged(CurrentEditContext, (Expression?)ValuesExpression ?? ValueExpression);
         await InvokeAsync(StateHasChanged);
     }
 
@@ -318,6 +350,7 @@
         }
 
         _self?.Dispose();
+        _validationWatcher.Dispose();
 
         GC.SuppressFinalize(this);
     }

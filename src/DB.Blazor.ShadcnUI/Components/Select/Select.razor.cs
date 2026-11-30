@@ -1,4 +1,6 @@
+using System.Linq.Expressions;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Rendering;
 
 namespace DB.Blazor.ShadcnUI.Components;
@@ -17,12 +19,23 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// native options must stay available); here the list is rendered with <c>hidden</c> when closed,
 /// which gives the same effect without a document fragment.
 /// </remarks>
-public partial class Select<TItem> : ShadcnFloatingRoot, ISelectContext
+public partial class Select<TItem> : ShadcnFloatingRoot, ISelectContext, IDisposable
 {
     private readonly List<SelectItem<TItem>> _items = [];
     private readonly Dictionary<SelectItem<TItem>, TItem?> _itemKeys = [];
+    private readonly EditContextValidationWatcher _validationWatcher;
     private TItem? _uncontrolledValue;
     private TItem? _notifiedValue;
+
+    /// <summary>Creates the root and its validation-state watcher.</summary>
+    public Select()
+    {
+        _validationWatcher = new EditContextValidationWatcher(() =>
+        {
+            Changed?.Invoke();
+            return InvokeAsync(StateHasChanged);
+        });
+    }
 
     event Action? ISelectContext.Changed
     {
@@ -44,6 +57,17 @@ public partial class Select<TItem> : ShadcnFloatingRoot, ISelectContext
     /// <summary>Value change callback; when absent the select is uncontrolled.</summary>
     [Parameter]
     public EventCallback<TItem?> ValueChanged { get; set; }
+
+    /// <summary>
+    /// Expression for the bound value when the select is used inside an <c>EditForm</c>. A selection
+    /// notifies the field so validators run against the new value.
+    /// </summary>
+    [Parameter]
+    public Expression<Func<TItem?>>? ValueExpression { get; set; }
+
+    /// <summary>The ambient form context; <c>null</c> outside an <c>EditForm</c>.</summary>
+    [CascadingParameter]
+    private EditContext? CurrentEditContext { get; set; }
 
     /// <summary>Initial value of an uncontrolled select.</summary>
     [Parameter]
@@ -118,6 +142,9 @@ public partial class Select<TItem> : ShadcnFloatingRoot, ISelectContext
     /// <summary>True when something is selected (drives <c>data-placeholder</c>).</summary>
     public bool HasValue => SelectedValue is not null;
 
+    /// <summary>True when the bound field currently has validation messages.</summary>
+    public bool IsInvalid => EditContextBridge.IsInvalid(CurrentEditContext, ValueExpression);
+
     /// <summary>True when <paramref name="value"/> is the selected value.</summary>
     public bool IsSelected(TItem? value) => ItemComparer.Equals(SelectedValue!, value!);
 
@@ -155,6 +182,8 @@ public partial class Select<TItem> : ShadcnFloatingRoot, ISelectContext
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
+        _validationWatcher.Attach(CurrentEditContext);
+
         if (!ItemComparer.Equals(_notifiedValue!, SelectedValue!))
         {
             _notifiedValue = SelectedValue;
@@ -215,6 +244,7 @@ public partial class Select<TItem> : ShadcnFloatingRoot, ISelectContext
         Changed?.Invoke();
 
         await ValueChanged.InvokeAsync(value);
+        EditContextBridge.NotifyFieldChanged(CurrentEditContext, ValueExpression);
         await CloseAsync();
         await InvokeAsync(StateHasChanged);
     }
@@ -234,5 +264,12 @@ public partial class Select<TItem> : ShadcnFloatingRoot, ISelectContext
         }
 
         return text is TItem value ? SelectAsync(value) : Task.CompletedTask;
+    }
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        _validationWatcher.Dispose();
+        GC.SuppressFinalize(this);
     }
 }

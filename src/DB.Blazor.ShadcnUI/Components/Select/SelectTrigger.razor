@@ -5,6 +5,7 @@
 <button @ref="_trigger" type="button" id="@Root?.TriggerId" role="combobox" aria-controls="@Root?.ContentId"
         aria-expanded="@(Root?.IsOpen == true ? "true" : "false")"
         aria-required="@(Root?.Required == true ? "true" : null)" aria-autocomplete="none"
+        aria-invalid="@(Root?.IsInvalid == true ? "true" : null)" data-invalid="@(Root?.IsInvalid == true ? "true" : null)"
         data-slot="select-trigger" data-size="@Size.ToDataValue()"
         data-state="@(Root?.IsOpen == true ? "open" : "closed")"
         data-disabled="@(IsDisabled ? "" : null)" data-placeholder="@(Root?.HasValue == true ? null : "")"
@@ -21,6 +22,19 @@
 
     private ElementReference _trigger;
     private IJSObjectReference? _module;
+    private ISelectContext? _root;
+
+    /// <inheritdoc />
+    protected override void OnInitialized()
+    {
+        _root = Root;
+        if (_root is not null)
+        {
+            _root.Changed += OnRootChanged;
+        }
+    }
+
+    private void OnRootChanged() => _ = InvokeAsync(StateHasChanged);
 
     /// <summary>Trigger height: <c>default</c> or <c>sm</c>.</summary>
     [Parameter] public SelectSize Size { get; set; } = SelectSize.Default;
@@ -56,6 +70,10 @@
     /// <inheritdoc />
     public ValueTask DisposeAsync()
     {
+        if (_root is not null)
+        {
+            _root.Changed -= OnRootChanged;
+        }
 
         GC.SuppressFinalize(this);
         return ValueTask.CompletedTask;

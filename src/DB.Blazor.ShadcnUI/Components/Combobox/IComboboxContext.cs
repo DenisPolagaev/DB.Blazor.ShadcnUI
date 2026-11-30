@@ -27,6 +27,9 @@ public interface IComboboxContext
     /// <summary>True when no registered item matches the current query.</summary>
     bool IsEmpty { get; }
 
+    /// <summary>True when the bound field has validation messages (drives <c>aria-invalid</c>).</summary>
+    bool IsInvalid { get; }
+
     /// <summary>The id of the trigger element.</summary>
     string TriggerId { get; }
 

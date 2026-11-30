@@ -28,6 +28,9 @@ public interface ISelectContext
     /// <summary>Marks the trigger as required.</summary>
     bool Required { get; }
 
+    /// <summary>True when the bound field has validation messages (drives <c>aria-invalid</c>).</summary>
+    bool IsInvalid { get; }
+
     /// <summary>The id of the trigger element.</summary>
     string TriggerId { get; }
 

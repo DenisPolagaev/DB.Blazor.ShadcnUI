@@ -9,6 +9,8 @@
                      OnFocus="HandleFocusAsync" OnClick="HandleClickAsync" OnKeyDown="HandleKeyDownAsync"
                      aria-expanded="@(Root?.IsOpen == true ? "true" : "false")"
                      aria-controls="@Root?.ContentId" aria-autocomplete="list" role="combobox"
+                     aria-invalid="@(Root?.IsInvalid == true ? "true" : null)"
+                     data-invalid="@(Root?.IsInvalid == true ? "true" : null)"
                      @attributes="AdditionalAttributes" />
     <InputGroupAddon Align="InputGroupAlign.InlineEnd">
         @if (ShowTrigger)

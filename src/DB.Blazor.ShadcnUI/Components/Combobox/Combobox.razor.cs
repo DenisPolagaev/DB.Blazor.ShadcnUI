@@ -1,5 +1,7 @@
 using System.Globalization;
+using System.Linq.Expressions;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Rendering;
 
 namespace DB.Blazor.ShadcnUI.Components;
@@ -12,11 +14,12 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// The type of the selected value(s). For a value type use a nullable type (<c>int?</c>, <c>Guid?</c>)
 /// so the "nothing selected" state can be represented.
 /// </typeparam>
-public partial class Combobox<TItem> : ShadcnFloatingRoot, IComboboxContext
+public partial class Combobox<TItem> : ShadcnFloatingRoot, IComboboxContext, IDisposable
 {
     private readonly List<ComboboxItem<TItem>> _items = [];
     private readonly List<TItem> _uncontrolledValues = [];
     private readonly List<TItem> _lastValues = [];
+    private readonly EditContextValidationWatcher _validationWatcher;
     private TItem? _uncontrolledValue;
     private TItem? _lastValue;
     private bool _hasLastValue;
@@ -26,6 +29,16 @@ public partial class Combobox<TItem> : ShadcnFloatingRoot, IComboboxContext
     private DateTime _focusOpenIgnoredUntil;
     private TItem? _highlightedValue;
     private string? _lastSearch;
+
+    /// <summary>Creates the root and its validation-state watcher.</summary>
+    public Combobox()
+    {
+        _validationWatcher = new EditContextValidationWatcher(() =>
+        {
+            Changed?.Invoke();
+            return InvokeAsync(StateHasChanged);
+        });
+    }
 
     event Action? IComboboxContext.Changed
     {
@@ -59,6 +72,21 @@ public partial class Combobox<TItem> : ShadcnFloatingRoot, IComboboxContext
     /// <summary>Multiple values change callback.</summary>
     [Parameter]
     public EventCallback<IReadOnlyList<TItem>> ValuesChanged { get; set; }
+
+    /// <summary>
+    /// Expression for the single bound value when the combobox is used inside an <c>EditForm</c>.
+    /// Ignored by a multiple combobox, which uses <see cref="ValuesExpression"/>.
+    /// </summary>
+    [Parameter]
+    public Expression<Func<TItem?>>? ValueExpression { get; set; }
+
+    /// <summary>Expression for the multiple bound values; see <see cref="ValueExpression"/>.</summary>
+    [Parameter]
+    public Expression<Func<IReadOnlyList<TItem>>>? ValuesExpression { get; set; }
+
+    /// <summary>The ambient form context; <c>null</c> outside an <c>EditForm</c>.</summary>
+    [CascadingParameter]
+    private EditContext? CurrentEditContext { get; set; }
 
     /// <summary>Initial values of an uncontrolled multiple combobox.</summary>
     [Parameter]
@@ -174,6 +202,15 @@ public partial class Combobox<TItem> : ShadcnFloatingRoot, IComboboxContext
 
     /// <summary>True when no registered item matches the current query.</summary>
     public bool IsEmpty => !_items.Any(item => Matches(item));
+
+    /// <summary>True when the bound field currently has validation messages.</summary>
+    public bool IsInvalid => EditContextBridge.IsInvalid(CurrentEditContext, BoundExpression);
+
+    /// <summary>The expression the value notification uses, matching the single/multiple mode.</summary>
+    private System.Linq.Expressions.Expression? BoundExpression =>
+        Multiple
+            ? (System.Linq.Expressions.Expression?)ValuesExpression ?? ValueExpression
+            : (System.Linq.Expressions.Expression?)ValueExpression ?? ValuesExpression;
 
     /// <summary>True when at least one value is selected.</summary>
     public bool HasSelection => Multiple ? SelectedValues.Count > 0 : SelectedValue is not null;
@@ -402,6 +439,7 @@ public partial class Combobox<TItem> : ShadcnFloatingRoot, IComboboxContext
             _highlightedValue = default;
             Changed?.Invoke();
             await ValuesChanged.InvokeAsync(next);
+            EditContextBridge.NotifyFieldChanged(CurrentEditContext, BoundExpression);
             await InvokeAsync(StateHasChanged);
             return;
         }
@@ -431,6 +469,7 @@ public partial class Combobox<TItem> : ShadcnFloatingRoot, IComboboxContext
         _highlightedValue = default;
         Changed?.Invoke();
         await ValueChanged.InvokeAsync(item.Value);
+        EditContextBridge.NotifyFieldChanged(CurrentEditContext, BoundExpression);
 
         // Closing returns focus to the input; that focus must not reopen the list.
         _focusOpenIgnoredUntil = DateTime.UtcNow.AddMilliseconds(CloseAnimationMilliseconds + 500);
@@ -461,6 +500,8 @@ public partial class Combobox<TItem> : ShadcnFloatingRoot, IComboboxContext
 
             await ValueChanged.InvokeAsync(default);
         }
+
+        EditContextBridge.NotifyFieldChanged(CurrentEditContext, BoundExpression);
 
         _query = null;
         _filter = null;
@@ -498,6 +539,7 @@ public partial class Combobox<TItem> : ShadcnFloatingRoot, IComboboxContext
 
         Changed?.Invoke();
         await ValuesChanged.InvokeAsync(next);
+        EditContextBridge.NotifyFieldChanged(CurrentEditContext, BoundExpression);
         await InvokeAsync(StateHasChanged);
     }
 
@@ -674,6 +716,7 @@ public partial class Combobox<TItem> : ShadcnFloatingRoot, IComboboxContext
 
         Changed?.Invoke();
         await ValuesChanged.InvokeAsync(next);
+        EditContextBridge.NotifyFieldChanged(CurrentEditContext, BoundExpression);
         await InvokeAsync(StateHasChanged);
     }
 
@@ -734,6 +777,7 @@ public partial class Combobox<TItem> : ShadcnFloatingRoot, IComboboxContext
     protected override void OnParametersSet()
     {
         base.OnParametersSet();
+        _validationWatcher.Attach(CurrentEditContext);
         var changed = false;
 
         var search = SearchValue;
@@ -813,5 +857,12 @@ public partial class Combobox<TItem> : ShadcnFloatingRoot, IComboboxContext
         {
             await ShowAsync();
         }
+    }
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        _validationWatcher.Dispose();
+        GC.SuppressFinalize(this);
     }
 }

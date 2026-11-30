@@ -1,15 +1,31 @@
 @namespace DB.Blazor.ShadcnUI.Components
 
 @inherits ShadcnComponent
+@implements IDisposable
 
 <Button id="@Root?.TriggerId" DataSlot="combobox-trigger" Variant="@Variant" Size="@Size"
+        aria-invalid="@(Root?.IsInvalid == true ? "true" : null)"
+        data-invalid="@(Root?.IsInvalid == true ? "true" : null)"
         Class="@Cn.Merge("cn-combobox-trigger", Class)" OnClick="ToggleAsync" @attributes="AdditionalAttributes">
     @ChildContent
     <ChevronDownIcon Class="cn-combobox-trigger-icon pointer-events-none" />
 </Button>
 
 @code {
+    private IComboboxContext? _root;
+
     [CascadingParameter] private IComboboxContext? Root { get; set; }
+
+    protected override void OnInitialized()
+    {
+        _root = Root;
+        if (_root is not null)
+        {
+            _root.Changed += OnRootChanged;
+        }
+    }
+
+    private void OnRootChanged() => _ = InvokeAsync(StateHasChanged);
 
     /// <summary>Button variant of the trigger.</summary>
     [Parameter] public ButtonVariant Variant { get; set; } = ButtonVariant.Outline;
@@ -25,5 +41,16 @@
         {
             await Root.ToggleAsync();
         }
+    }
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        if (_root is not null)
+        {
+            _root.Changed -= OnRootChanged;
+        }
+
+        GC.SuppressFinalize(this);
     }
 }

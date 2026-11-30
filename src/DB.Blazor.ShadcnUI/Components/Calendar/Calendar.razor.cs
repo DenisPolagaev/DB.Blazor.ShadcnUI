@@ -1,5 +1,7 @@
 using System.Globalization;
+using System.Linq.Expressions;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Web;
 
 namespace DB.Blazor.ShadcnUI.Components;
@@ -55,12 +57,13 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// working, and <c>Tab</c> re-enters the grid on the focused day.
 /// </para>
 /// </remarks>
-public partial class Calendar : ShadcnComponent
+public partial class Calendar : ShadcnComponent, IDisposable
 {
     private static readonly IReadOnlyDictionary<string, object> EmptyAttributes =
         new Dictionary<string, object>(0, StringComparer.Ordinal);
 
     private readonly List<DateOnly> _dates = [];
+    private readonly EditContextValidationWatcher _validationWatcher;
     private DateOnly? _selected;
     private CalendarRange _range;
     private DateOnly? _displayedMonth;
@@ -70,6 +73,12 @@ public partial class Calendar : ShadcnComponent
     private DateOnly? _lastSelectedParameter;
     private IReadOnlyList<DateOnly>? _lastDatesParameter;
     private CalendarRange _lastRangeParameter;
+
+    /// <summary>Creates the calendar and its validation-state watcher.</summary>
+    public Calendar()
+    {
+        _validationWatcher = new EditContextValidationWatcher(() => InvokeAsync(StateHasChanged));
+    }
 
     /// <summary>The selection model: <c>single</c> (default), <c>multiple</c> or <c>range</c>.</summary>
     [Parameter]
@@ -110,6 +119,22 @@ public partial class Calendar : ShadcnComponent
     /// <summary>Initial range of an uncontrolled <see cref="CalendarMode.Range"/> calendar.</summary>
     [Parameter]
     public CalendarRange DefaultSelectedRange { get; set; }
+
+    /// <summary>Expression for the single bound date when the calendar is used inside an <c>EditForm</c>.</summary>
+    [Parameter]
+    public Expression<Func<DateOnly?>>? ValueExpression { get; set; }
+
+    /// <summary>Expression for the multiple bound dates; see <see cref="ValueExpression"/>.</summary>
+    [Parameter]
+    public Expression<Func<IReadOnlyList<DateOnly>>>? SelectedDatesExpression { get; set; }
+
+    /// <summary>Expression for the bound range; see <see cref="ValueExpression"/>.</summary>
+    [Parameter]
+    public Expression<Func<CalendarRange>>? SelectedRangeExpression { get; set; }
+
+    /// <summary>The ambient form context; <c>null</c> outside an <c>EditForm</c>.</summary>
+    [CascadingParameter]
+    private EditContext? CurrentEditContext { get; set; }
 
     /// <summary>The first visible month; only the year/month of the value is used.</summary>
     [Parameter]
@@ -246,6 +271,19 @@ public partial class Calendar : ShadcnComponent
     [Parameter]
     public ButtonVariant ButtonVariant { get; set; } = ButtonVariant.Ghost;
 
+    /// <summary>True when the bound field currently has validation messages.</summary>
+    public bool IsInvalid => EditContextBridge.IsInvalid(CurrentEditContext, BoundExpression);
+
+    /// <summary>The expression the selection notification uses, matching the selection mode.</summary>
+    private System.Linq.Expressions.Expression? BoundExpression => Mode switch
+    {
+        CalendarMode.Multiple => (System.Linq.Expressions.Expression?)SelectedDatesExpression ?? ValueExpression,
+        CalendarMode.Range => (System.Linq.Expressions.Expression?)SelectedRangeExpression ?? ValueExpression,
+        _ => (System.Linq.Expressions.Expression?)ValueExpression
+            ?? (System.Linq.Expressions.Expression?)SelectedDatesExpression
+            ?? SelectedRangeExpression,
+    };
+
     /// <inheritdoc />
     protected override void OnInitialized()
     {
@@ -271,6 +309,8 @@ public partial class Calendar : ShadcnComponent
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
+        _validationWatcher.Attach(CurrentEditContext);
+
         // Each controlled value is adopted only when the consumer actually changed it, so the calendar
         // keeps rendering its optimistic state while a parent ignores (or echoes later) the callback.
         if (Month != _lastMonthParameter)
@@ -583,6 +623,7 @@ public partial class Calendar : ShadcnComponent
         // DayPicker's `required: false` default: clicking the selected day clears the selection.
         _selected = _selected == date ? null : date;
         await SelectedChanged.InvokeAsync(_selected);
+        EditContextBridge.NotifyFieldChanged(CurrentEditContext, BoundExpression);
         StateHasChanged();
     }
 
@@ -594,6 +635,7 @@ public partial class Calendar : ShadcnComponent
         }
 
         await SelectedDatesChanged.InvokeAsync(_dates.ToArray());
+        EditContextBridge.NotifyFieldChanged(CurrentEditContext, BoundExpression);
         StateHasChanged();
     }
 
@@ -617,6 +659,7 @@ public partial class Calendar : ShadcnComponent
 
         _range = next;
         await SelectedRangeChanged.InvokeAsync(next);
+        EditContextBridge.NotifyFieldChanged(CurrentEditContext, BoundExpression);
         StateHasChanged();
     }
 
@@ -636,6 +679,7 @@ public partial class Calendar : ShadcnComponent
         }
 
         await SelectedRangeChanged.InvokeAsync(_range);
+        EditContextBridge.NotifyFieldChanged(CurrentEditContext, BoundExpression);
         StateHasChanged();
     }
 
@@ -1149,4 +1193,11 @@ public partial class Calendar : ShadcnComponent
 
     /// <summary>One rendered week: its ISO week number, its first day and its seven cells.</summary>
     private readonly record struct WeekRow(int Number, DateOnly Start, IReadOnlyList<DayCell> Days);
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        _validationWatcher.Dispose();
+        GC.SuppressFinalize(this);
+    }
 }

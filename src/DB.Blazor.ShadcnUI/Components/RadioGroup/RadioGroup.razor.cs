@@ -1,4 +1,6 @@
+using System.Linq.Expressions;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Forms;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
@@ -10,12 +12,19 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// The type of the selected value. For a value type use a nullable type (<c>int?</c>, <c>Guid?</c>)
 /// so the "nothing selected" state can be represented.
 /// </typeparam>
-public partial class RadioGroup<TItem> : ShadcnComponent
+public partial class RadioGroup<TItem> : ShadcnComponent, IDisposable
 {
     private readonly List<RadioGroupItem<TItem>> _items = [];
+    private readonly EditContextValidationWatcher _validationWatcher;
     private TItem? _uncontrolledValue;
     private TItem? _lastValue;
     private bool _hasLastValue;
+
+    /// <summary>Creates the group and its validation-state watcher.</summary>
+    public RadioGroup()
+    {
+        _validationWatcher = new EditContextValidationWatcher(() => InvokeAsync(StateHasChanged));
+    }
 
     /// <summary>
     /// Raised when the selected value changes, so every <c>RadioGroupItem</c> re-renders.
@@ -31,6 +40,17 @@ public partial class RadioGroup<TItem> : ShadcnComponent
     /// <summary>Selection change callback; when absent the group is uncontrolled.</summary>
     [Parameter]
     public EventCallback<TItem?> ValueChanged { get; set; }
+
+    /// <summary>
+    /// Expression for the bound value when the group is used inside an <c>EditForm</c>. A selection
+    /// notifies the field so validators run against the new value.
+    /// </summary>
+    [Parameter]
+    public Expression<Func<TItem?>>? ValueExpression { get; set; }
+
+    /// <summary>The ambient form context; <c>null</c> outside an <c>EditForm</c>.</summary>
+    [CascadingParameter]
+    private EditContext? CurrentEditContext { get; set; }
 
     /// <summary>Initial value of an uncontrolled group.</summary>
     [Parameter]
@@ -94,6 +114,9 @@ public partial class RadioGroup<TItem> : ShadcnComponent
     /// <summary>True when <paramref name="value"/> is the selected value.</summary>
     public bool IsSelected(TItem? value) => ItemComparer.Equals(SelectedValue!, value!);
 
+    /// <summary>True when the bound field currently has validation messages.</summary>
+    public bool IsInvalid => EditContextBridge.IsInvalid(CurrentEditContext, ValueExpression);
+
     /// <summary>The value text posted by the hidden native input.</summary>
     internal string? ValueText =>
         SelectedValue is null ? null : ToStringFunc?.Invoke(SelectedValue) ?? SelectedValue.ToString();
@@ -142,6 +165,7 @@ public partial class RadioGroup<TItem> : ShadcnComponent
         Changed?.Invoke();
 
         await ValueChanged.InvokeAsync(value);
+        EditContextBridge.NotifyFieldChanged(CurrentEditContext, ValueExpression);
         await InvokeAsync(StateHasChanged);
     }
 
@@ -179,6 +203,7 @@ public partial class RadioGroup<TItem> : ShadcnComponent
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
+        _validationWatcher.Attach(CurrentEditContext);
         var selected = SelectedValue;
         if (_hasLastValue && ItemComparer.Equals(_lastValue!, selected!))
         {
@@ -188,5 +213,12 @@ public partial class RadioGroup<TItem> : ShadcnComponent
         _lastValue = selected;
         _hasLastValue = true;
         Changed?.Invoke();
+    }
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        _validationWatcher.Dispose();
+        GC.SuppressFinalize(this);
     }
 }

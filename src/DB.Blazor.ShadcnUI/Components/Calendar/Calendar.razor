@@ -7,6 +7,7 @@
 <div data-slot="calendar" data-mode="@Mode.ToDataValue()"
      data-multiple-months="@(MonthsCount > 1 ? "true" : null)"
      data-week-numbers="@(ShowWeekNumber ? "true" : null)"
+     aria-invalid="@(IsInvalid ? "true" : null)" data-invalid="@(IsInvalid ? "true" : null)"
      lang="@EffectiveCulture.Name" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
     <div class="@MonthsClasses">
         <nav class="@NavClasses">
