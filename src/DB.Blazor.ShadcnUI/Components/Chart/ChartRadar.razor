@@ -3,7 +3,8 @@
 
 @* The port's replacement for a Recharts RadarChart with Radar children: a polar grid, one polygon
    per series and per-angle hover with the shared tooltip content. *@
-<div data-slot="chart-radar" class="@RootClasses" style="@Style" @attributes="AdditionalAttributes">
+<div data-slot="chart-radar" class="@RootClasses" style="@Style"
+     @onmouseenter="Engage" @onmouseleave="Deactivate" @attributes="AdditionalAttributes">
     <div class="relative mx-auto aspect-square max-h-full min-h-0 max-w-full flex-1 self-center">
         <svg data-slot="chart-radar-svg" role="img" aria-label="@AriaLabel" viewBox="0 0 200 200"
              class="h-full w-full overflow-visible">
@@ -94,7 +95,7 @@
                 var hoverIndex = index;
                 <path data-slot="chart-radar-hover" d="@HoverSector(index)"
                       fill="transparent" class="cursor-pointer outline-none" tabindex="0"
-                      @onmouseover="activate[hoverIndex]" @onmouseout="Deactivate"
+                      @onmouseover="activate[hoverIndex]" @onmouseout="DeactivateBand"
                       @onfocus="activate[hoverIndex]" @onblur="Deactivate" />
             }
         </svg>

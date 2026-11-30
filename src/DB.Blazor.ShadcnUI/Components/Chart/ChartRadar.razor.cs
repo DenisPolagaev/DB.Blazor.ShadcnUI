@@ -23,6 +23,8 @@ public partial class ChartRadar : ShadcnComponent, IChartSlotOwner
     private static readonly double[] DefaultGridLevels = [0.25, 0.5, 0.75, 1];
 
     private int? _activeIndex;
+    private int? _defaultIndex;
+    private bool _engaged;
 
     private readonly IndexedHandlers _activateHandlers = new();
     private Action<int>? _activate;
@@ -274,12 +276,20 @@ public partial class ChartRadar : ShadcnComponent, IChartSlotOwner
             null,
             null);
 
+    /// <summary>
+    /// The angle the tooltip describes, or <c>null</c> while the chart is at rest: nothing is shown
+    /// before the pointer enters the radar or focus lands on an angle. The
+    /// <see cref="ChartTooltip.DefaultIndex"/> only decides which angle an engaged chart shows until
+    /// the pointer picks one.
+    /// </summary>
+    private int? ShownIndex => _engaged ? _activeIndex ?? _defaultIndex : null;
+
     /// <summary>The tooltip payload of the active angle: one row per series for that datum.</summary>
     internal ChartTooltipPayload? ActivePayload
     {
         get
         {
-            if (_activeIndex is not int index || index < 0 || index >= Data.Count)
+            if (ShownIndex is not int index || index < 0 || index >= Data.Count)
             {
                 return null;
             }
@@ -306,7 +316,7 @@ public partial class ChartRadar : ShadcnComponent, IChartSlotOwner
     {
         get
         {
-            if (_activeIndex is not int index || index < 0 || index >= Data.Count)
+            if (ShownIndex is not int index || index < 0 || index >= Data.Count)
             {
                 return null;
             }
@@ -361,7 +371,7 @@ public partial class ChartRadar : ShadcnComponent, IChartSlotOwner
         _tooltipDefaultsApplied = true;
         if (index >= 0 && index < Data.Count)
         {
-            _activeIndex = index;
+            _defaultIndex = index;
         }
     }
 
@@ -386,19 +396,36 @@ public partial class ChartRadar : ShadcnComponent, IChartSlotOwner
         {
             _activeIndex = null;
         }
+
+        if (_defaultIndex is int fallback && (fallback < 0 || fallback >= Data.Count))
+        {
+            _defaultIndex = null;
+        }
     }
+
+    /// <summary>The pointer entered the radar: the tooltip may now show (at the default angle first).</summary>
+    private void Engage() => _engaged = true;
 
     private void Activate(int index)
     {
-        if (_activeIndex == index)
+        if (_engaged && _activeIndex == index)
         {
             return;
         }
 
+        _engaged = true;
         _activeIndex = index;
     }
 
-    private void Deactivate() => _activeIndex = null;
+    /// <summary>The pointer left an angle (still over the radar): fall back to the default angle.</summary>
+    private void DeactivateBand() => _activeIndex = null;
+
+    /// <summary>The pointer left the radar or focus left it: nothing is shown at rest.</summary>
+    private void Deactivate()
+    {
+        _engaged = false;
+        _activeIndex = null;
+    }
 
     private string GridPoints(double radius) =>
         string.Join(" ", Enumerable.Range(0, Data.Count).Select(index =>

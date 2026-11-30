@@ -53,6 +53,9 @@ function placeChartTooltip(entry) {
   const host = anchor.querySelector('[data-slot="chart-tooltip"]');
   const layer = anchor.parentElement;
   if (!host || !layer) {
+    // No active category (or the tooltip box has not rendered): the anchor must not keep the
+    // previous placement visible, or the next hover would flash the box at the old spot.
+    anchor.style.visibility = "hidden";
     return;
   }
 
@@ -62,6 +65,7 @@ function placeChartTooltip(entry) {
   const tooltipWidth = host.offsetWidth;
   const tooltipHeight = host.offsetHeight;
   if (!(width > 0) || !(height > 0) || !(tooltipWidth > 0) || !(tooltipHeight > 0)) {
+    anchor.style.visibility = "hidden";
     return;
   }
 
@@ -140,8 +144,13 @@ export function bindChartTooltip(root) {
   entry.observer = new MutationObserver((records) => {
     for (const record of records) {
       const target = record.target;
-      // The transform/visibility written by placeChartTooltip must not re-trigger placement.
-      if (target instanceof Element && target.getAttribute("data-slot") === "chart-tooltip-anchor") {
+      // The transform/visibility written by placeChartTooltip must not re-trigger placement, but a
+      // tooltip box that Blazor just inserted or removed inside the anchor must.
+      if (
+        record.type === "attributes" &&
+        target instanceof Element &&
+        target.getAttribute("data-slot") === "chart-tooltip-anchor"
+      ) {
         continue;
       }
       // A re-render can rewrite the plot variables (`--chart-plot-*`): re-read them next frame.

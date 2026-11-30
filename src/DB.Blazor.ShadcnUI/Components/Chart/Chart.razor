@@ -1,7 +1,8 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @inherits ShadcnComponent
 
-<div @ref="_root" data-slot="chart-root" class="@RootClasses" style="@Style" @attributes="AdditionalAttributes">
+<div @ref="_root" data-slot="chart-root" class="@RootClasses" style="@Style"
+     @onmouseenter="Engage" @onmouseleave="Deactivate" @attributes="AdditionalAttributes">
     <div class="relative min-h-0 w-full flex-1">
         <svg data-slot="chart-svg" role="img" aria-label="@AriaLabel" viewBox="@ViewBox"
              class="h-full w-full">
@@ -95,7 +96,7 @@
                 </g>
             }
 
-            @if (_activeIndex is int cursorIndex && Data.Count > 0 && ShowCursor)
+            @if (ShownIndex is int cursorIndex && Data.Count > 0 && ShowCursor)
             {
                 if (CursorIsVertical)
                 {
@@ -161,7 +162,7 @@
 
                 @foreach (var dot in line.Dots)
                 {
-                    var active = _activeIndex == dot.Index;
+                    var active = ShownIndex == dot.Index;
                     if (ShowDot(line, dot, active))
                     {
                         var radius = DotRadius(line, dot, active);
@@ -206,7 +207,7 @@
                     var y = PlotTop + BandHeight * index;
                     <rect data-slot="chart-hover" x="@N(PlotLeft)" y="@N(y)" width="@N(PlotWidth)" height="@N(BandHeight)"
                           fill="transparent" class="cursor-crosshair outline-none" tabindex="0"
-                          @onmouseover="activate" @onmouseout="Deactivate"
+                          @onmouseover="activate" @onmouseout="DeactivateBand"
                           @onfocus="activate" @onblur="Deactivate" />
                 }
                 else
@@ -215,7 +216,7 @@
                     var x = PlotLeft + band * index;
                     <rect data-slot="chart-hover" x="@N(x)" y="@N(PlotTop)" width="@N(band)" height="@N(PlotHeight)"
                           fill="transparent" class="cursor-crosshair outline-none" tabindex="0"
-                          @onmouseover="activate" @onmouseout="Deactivate"
+                          @onmouseover="activate" @onmouseout="DeactivateBand"
                           @onfocus="activate" @onblur="Deactivate" />
                 }
             }

@@ -40,6 +40,8 @@ public partial class Chart : IChartSlotOwner, IAsyncDisposable
     private double _niceMin;
     private double _niceMax = 1;
     private int? _activeIndex;
+    private int? _defaultIndex;
+    private bool _engaged;
     private ChartTooltip? _tooltipSlot;
     private ChartLegend? _legendSlot;
     private bool _tooltipDefaultsApplied;
@@ -231,6 +233,14 @@ public partial class Chart : IChartSlotOwner, IAsyncDisposable
     internal ChartTooltip? TooltipSlot => _tooltipSlot;
 
     /// <summary>
+    /// The category the tooltip and the cursor describe, or <c>null</c> while the chart is at rest.
+    /// Nothing is drawn before the pointer enters the chart or focus lands on a band: the
+    /// <see cref="ChartTooltip.DefaultIndex"/> only decides which band an engaged chart shows until
+    /// the pointer picks one (Recharts' <c>defaultIndex</c> without an always-on box).
+    /// </summary>
+    internal int? ShownIndex => _engaged ? _activeIndex ?? _defaultIndex : null;
+
+    /// <summary>
     /// The tooltip payload of the active category: one row per series that has a value there, with
     /// labels and colors already resolved through the chart config.
     /// </summary>
@@ -238,7 +248,7 @@ public partial class Chart : IChartSlotOwner, IAsyncDisposable
     {
         get
         {
-            if (_activeIndex is not int index || index < 0 || index >= Data.Count)
+            if (ShownIndex is not int index || index < 0 || index >= Data.Count)
             {
                 return null;
             }
@@ -286,7 +296,7 @@ public partial class Chart : IChartSlotOwner, IAsyncDisposable
                 return 50;
             }
 
-            if (_activeIndex is not int index || Data.Count == 0 || LayoutWidth <= 0)
+            if (ShownIndex is not int index || Data.Count == 0 || LayoutWidth <= 0)
             {
                 return 0;
             }
@@ -307,7 +317,7 @@ public partial class Chart : IChartSlotOwner, IAsyncDisposable
         get
         {
             if (Layout != ChartLayout.Vertical
-                || _activeIndex is not int index
+                || ShownIndex is not int index
                 || Data.Count == 0
                 || LayoutHeight <= 0)
             {
@@ -587,6 +597,11 @@ public partial class Chart : IChartSlotOwner, IAsyncDisposable
         {
             _activeIndex = null;
         }
+
+        if (_defaultIndex is int fallback && (fallback < 0 || fallback >= Data.Count))
+        {
+            _defaultIndex = null;
+        }
     }
 
     /// <inheritdoc />
@@ -692,21 +707,34 @@ public partial class Chart : IChartSlotOwner, IAsyncDisposable
         _tooltipDefaultsApplied = true;
         if (index >= 0 && index < Data.Count)
         {
-            _activeIndex = index;
+            _defaultIndex = index;
         }
     }
 
+    /// <summary>The pointer entered the chart: the tooltip may now show (at the default band first).</summary>
+    private void Engage() => _engaged = true;
+
+    /// <summary>A band is hovered or focused: it becomes the shown category.</summary>
     private void Activate(int index)
     {
-        if (_activeIndex == index)
+        if (_engaged && _activeIndex == index)
         {
             return;
         }
 
+        _engaged = true;
         _activeIndex = index;
     }
 
-    private void Deactivate() => _activeIndex = null;
+    /// <summary>The pointer left a band (still over the chart): fall back to the default band.</summary>
+    private void DeactivateBand() => _activeIndex = null;
+
+    /// <summary>The pointer left the chart or focus left it: nothing is shown at rest.</summary>
+    private void Deactivate()
+    {
+        _engaged = false;
+        _activeIndex = null;
+    }
 
     private void BuildBarGroups()
     {

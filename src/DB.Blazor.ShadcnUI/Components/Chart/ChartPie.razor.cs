@@ -25,6 +25,8 @@ public partial class ChartPie : IChartSlotOwner
     private IReadOnlyList<PieRing>? _rings;
     private IReadOnlyList<PieSlice>? _slices;
     private int? _activeIndex;
+    private int? _defaultIndex;
+    private bool _engaged;
     private ChartTooltip? _tooltipSlot;
     private ChartLegend? _legendSlot;
     private bool _tooltipDefaultsApplied;
@@ -123,7 +125,10 @@ public partial class ChartPie : IChartSlotOwner
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
-    /// <summary>Recharts' <c>defaultIndex</c>: the slice whose tooltip is active before the first hover.</summary>
+    /// <summary>
+    /// Recharts' <c>defaultIndex</c>: the slice the pie shows while the pointer is over it but not
+    /// over a sector. The tooltip itself appears on hover or focus, not at rest.
+    /// </summary>
     [Parameter]
     public int? DefaultIndex { get; set; }
 
@@ -243,7 +248,7 @@ public partial class ChartPie : IChartSlotOwner
         _tooltipDefaultsApplied = true;
         if (index >= 0 && index < Slices.Count)
         {
-            _activeIndex = index;
+            _defaultIndex = index;
         }
     }
 
@@ -276,7 +281,14 @@ public partial class ChartPie : IChartSlotOwner
 
     /// <summary>The slice under the pointer or focus, if any.</summary>
     internal PieSlice? ActiveSlice =>
-        _activeIndex is int index ? Slices.FirstOrDefault(slice => slice.Index == index) : null;
+        ShownIndex is int index ? Slices.FirstOrDefault(slice => slice.Index == index) : null;
+
+    /// <summary>
+    /// The slice the tooltip describes, or <c>null</c> while the chart is at rest: nothing is shown
+    /// before the pointer enters the pie or focus lands on a sector. <see cref="DefaultIndex"/> only
+    /// decides which slice an engaged chart shows until the pointer picks one.
+    /// </summary>
+    private int? ShownIndex => _engaged ? _activeIndex ?? _defaultIndex : null;
 
     /// <summary>The tooltip payload of the active slice: that slice only.</summary>
     internal ChartTooltipPayload? ActivePayload => ActiveSlice is { } slice
@@ -393,26 +405,43 @@ public partial class ChartPie : IChartSlotOwner
         if (!_tooltipDefaultsApplied && DefaultIndex is int defaultIndex && defaultIndex >= 0 && defaultIndex < Slices.Count)
         {
             _tooltipDefaultsApplied = true;
-            _activeIndex = defaultIndex;
+            _defaultIndex = defaultIndex;
         }
 
         if (_activeIndex is int index && (index < 0 || index >= Slices.Count))
         {
             _activeIndex = null;
         }
+
+        if (_defaultIndex is int fallback && (fallback < 0 || fallback >= Slices.Count))
+        {
+            _defaultIndex = null;
+        }
     }
+
+    /// <summary>The pointer entered the pie: the tooltip may now show (at the default slice first).</summary>
+    private void Engage() => _engaged = true;
 
     private void Activate(int index)
     {
-        if (_activeIndex == index)
+        if (_engaged && _activeIndex == index)
         {
             return;
         }
 
+        _engaged = true;
         _activeIndex = index;
     }
 
-    private void Deactivate() => _activeIndex = null;
+    /// <summary>The pointer left a sector (still over the pie): fall back to the default slice.</summary>
+    private void DeactivateBand() => _activeIndex = null;
+
+    /// <summary>The pointer left the pie or focus left it: nothing is shown at rest.</summary>
+    private void Deactivate()
+    {
+        _engaged = false;
+        _activeIndex = null;
+    }
 
     private IReadOnlyList<PieSlice> BuildSlices()
     {

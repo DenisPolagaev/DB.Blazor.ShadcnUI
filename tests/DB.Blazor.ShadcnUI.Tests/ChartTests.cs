@@ -2,6 +2,7 @@ using System.Globalization;
 using Bunit;
 using DB.Blazor.ShadcnUI.Components;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.JSInterop;
 using Xunit;
 
@@ -476,7 +477,7 @@ public class ChartTests : BunitContext
     }
 
     [Fact]
-    public void Tooltip_DefaultIndexShowsTheTooltipBeforeAnyHover()
+    public void Tooltip_DefaultIndexWaitsForThePointerToEnterTheChart()
     {
         var slots = (RenderFragment)(builder =>
         {
@@ -487,10 +488,26 @@ public class ChartTests : BunitContext
 
         var cut = RenderChart(Months, Bars(), slots);
 
+        // At rest nothing is drawn: no tooltip box and no cursor line.
+        Assert.Empty(cut.FindAll("[data-slot='chart-tooltip']"));
+
+        // Entering the chart engages it and shows the default category before a band is picked.
+        cut.Find("[data-slot='chart-root']").TriggerEvent("onmouseenter", new MouseEventArgs());
         var tooltip = cut.Find("[data-slot='chart-tooltip']");
         Assert.Contains("February", tooltip.TextContent);
         Assert.Contains("Desktop", tooltip.TextContent);
         Assert.Contains("Mobile", tooltip.TextContent);
+
+        // A hovered band takes over from the default; leaving it falls back to the default.
+        var bands = cut.FindAll("rect[data-slot='chart-hover']");
+        bands[2].MouseOver();
+        Assert.Contains("March", cut.Find("[data-slot='chart-tooltip']").TextContent);
+        bands[2].MouseOut();
+        Assert.Contains("February", cut.Find("[data-slot='chart-tooltip']").TextContent);
+
+        // Leaving the chart hides it again.
+        cut.Find("[data-slot='chart-root']").TriggerEvent("onmouseleave", new MouseEventArgs());
+        Assert.Empty(cut.FindAll("[data-slot='chart-tooltip']"));
     }
 
     [Fact]
@@ -677,6 +694,13 @@ public class ChartTests : BunitContext
             Assert.Equal("round", sector.GetAttribute("stroke-linejoin"));
         });
 
+        // At rest nothing is active; entering the pie applies the default slice.
+        Assert.All(sectors, sector => Assert.Null(sector.GetAttribute("data-active")));
+        Assert.Empty(cut.FindAll("[data-slot='chart-tooltip']"));
+
+        cut.Find("[data-slot='chart-pie']").TriggerEvent("onmouseenter", new MouseEventArgs());
+
+        sectors = cut.FindAll("path[data-slot='chart-pie-sector']");
         Assert.Equal("true", sectors[0].GetAttribute("data-active"));
         Assert.Null(sectors[1].GetAttribute("data-active"));
         Assert.NotEmpty(cut.FindAll("[data-slot='chart-tooltip']"));

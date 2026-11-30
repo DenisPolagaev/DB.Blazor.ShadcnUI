@@ -63,6 +63,27 @@ test.describe("chart gallery", () => {
     expect(docsChart).toBe(rootToken);
   });
 
+  test("a chart draws nothing until the pointer or focus reaches it", async ({ page }) => {
+    await openCharts(page, "/charts/tooltip");
+
+    // Every example on this page sets Recharts' `defaultIndex`: the tooltip, the cursor and the
+    // active mark are hover/focus state, so a page of charts is quiet at rest.
+    const charts = page.locator("[data-chart]");
+    await expect(charts).toHaveCount(9);
+    await expect(page.locator("[data-slot='chart-tooltip']")).toHaveCount(0);
+    await expect(page.locator("[data-slot='chart-cursor']")).toHaveCount(0);
+
+    // Entering the chart shows the default category; leaving it hides the box again.
+    const chart = charts.first();
+    const box = (await chart.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height - 14);
+    await expect(page.locator("[data-slot='chart-tooltip']")).toHaveCount(1);
+    await expect(page.locator("[data-slot='chart-tooltip']")).toBeVisible();
+
+    await page.mouse.move(3, 3);
+    await expect(page.locator("[data-slot='chart-tooltip']")).toHaveCount(0);
+  });
+
   test("each chart card toggles to its Razor source", async ({ page }) => {
     test.setTimeout(600_000);
 

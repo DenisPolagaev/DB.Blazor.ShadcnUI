@@ -81,7 +81,8 @@
     public bool Cursor { get; set; } = true;
 
     /// <summary>
-    /// Recharts' <c>defaultIndex</c>: the category whose tooltip is active before the first hover.
+    /// Recharts' <c>defaultIndex</c>: the category the chart shows while the pointer is over it but
+    /// not over a category. The tooltip itself appears on hover or focus, not at rest.
     /// </summary>
     [Parameter]
     public int? DefaultIndex { get; set; }
