@@ -7,11 +7,11 @@
    The customizer, the iframe and the preset state live in this folder like the Typeset builder;
    this page owns the URL state, the undo history, the keyboard shortcuts and the welcome dialog. *@
 
-<PageTitle>Create вЂ” shadcn/ui for Blazor</PageTitle>
+<PageTitle>Create — shadcn/ui for Blazor</PageTitle>
 
 <div class="create-page">
     <div class="create-designer">
-        <CreatePreviewHost State="@_state" StateChanged="ApplyAsync" Dark="@_dark" DarkChanged="OnDarkChanged" />
+        <CreatePreviewHost State="@_state" StateChanged="ApplyAsync" />
         <CreateCustomizer State="@_state" StateChanged="ApplyAsync" Themes="@ThemeOptions" Fonts="@FontOptions"
                           ThemeResolver="@ThemeResolver" CanUndo="@_history.CanUndo" CanRedo="@_history.CanRedo"
                           OnUndo="UndoAsync" OnRedo="RedoAsync" />
@@ -59,7 +59,7 @@
     private readonly CreateHistory _history = new();
     private CreateState _state = CreateState.Default;
     private string? _lastUri;
-    private bool _dark;
+    private string? _lastMenuColor;
     private bool _welcomeOpen;
     private IJSObjectReference? _module;
     private DotNetObjectReference<CreatePage>? _dotNetRef;
@@ -83,34 +83,50 @@
 
         _lastUri = uri;
         _state = CreateState.Parse(new Uri(uri).Query);
+        // A real navigation (a preset deep link, the header link) starts a fresh history; undo must
+        // not walk back into the state of the previous document.
+        _history.Clear();
     }
 
     /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!firstRender)
+        if (firstRender)
         {
-            return;
-        }
-
-        try
-        {
-            _module = await Js.InvokeAsync<IJSObjectReference>("import", "./dp-create.js");
-            _dotNetRef = DotNetObjectReference.Create(this);
-            await _module.InvokeVoidAsync("listenShortcuts", _dotNetRef);
-            await ReplaceUrlAsync();
-
-            var seen = await _module.InvokeAsync<string?>("getStorage", WelcomeKey);
-            if (string.IsNullOrEmpty(seen))
+            try
             {
-                _welcomeOpen = true;
-                StateHasChanged();
+                _module = await Js.InvokeAsync<IJSObjectReference>("import", "./dp-create.js");
+                _dotNetRef = DotNetObjectReference.Create(this);
+                await _module.InvokeVoidAsync("listenShortcuts", _dotNetRef);
+                await ReplaceUrlAsync();
+
+                var seen = await _module.InvokeAsync<string?>("getStorage", WelcomeKey);
+                if (string.IsNullOrEmpty(seen))
+                {
+                    _welcomeOpen = true;
+                    StateHasChanged();
+                }
+            }
+            catch (Exception)
+            {
+                // Prerendering or a disconnected circuit: the page stays fully usable without the
+                // optional keyboard/URL bridge.
             }
         }
-        catch (Exception)
+
+        // The customizer chrome menus use the same menu color as the preview (upstream's provider
+        // wraps the whole page). The observer in dp-create.js covers menus rendered later.
+        if (_module is not null && !string.Equals(_lastMenuColor, _state.MenuColor, StringComparison.Ordinal))
         {
-            // Prerendering or a disconnected circuit: the page stays fully usable without the
-            // optional keyboard/URL bridge.
+            try
+            {
+                await _module.InvokeVoidAsync("initMenuColor", _state.MenuColor, ".create-page");
+                _lastMenuColor = _state.MenuColor;
+            }
+            catch (Exception)
+            {
+                // The circuit is gone; the next render retries.
+            }
         }
     }
 
@@ -129,7 +145,8 @@
 
     private async Task RandomizeAsync() => await ApplyAsync(_state.Randomize());
 
-    private async Task ResetAsync() => await ApplyAsync(_state.Reset() with { Item = _state.Item, Template = _state.Template });
+    private async Task ResetAsync() => await ApplyAsync(
+        _state.Reset() with { Item = _state.Item, Template = _state.Template, Dark = _state.Dark });
 
     private async Task UndoAsync()
     {
@@ -155,11 +172,6 @@
         await ReplaceUrlAsync();
     }
 
-    private async Task OnDarkChanged(bool dark)
-    {
-        _dark = dark;
-        await Task.CompletedTask;
-    }
     private async Task CloseWelcomeAsync()
     {
         _welcomeOpen = false;
@@ -225,6 +237,10 @@
                 await ResetAsync();
                 break;
         }
+
+        // A JSInvokable call is not a Blazor event handler: without this the state and the URL move
+        // but the customizer and the preview keep rendering the previous preset.
+        await InvokeAsync(StateHasChanged);
     }
 
     /// <inheritdoc />
@@ -238,6 +254,7 @@
 
         try
         {
+            await _module.InvokeVoidAsync("disposeMenuColor");
             await _module.InvokeVoidAsync("disposeShortcuts");
             await _module.DisposeAsync();
         }

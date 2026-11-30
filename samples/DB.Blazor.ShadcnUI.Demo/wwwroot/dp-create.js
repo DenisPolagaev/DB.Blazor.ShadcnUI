@@ -7,11 +7,19 @@
 
 let menuObserver = null;
 let menuState = null;
+let menuScope = null;
 let shortcutHandler = null;
+let shortcutCommandHandler = null;
+let forwardedKeyHandler = null;
 let previewMessageHandler = null;
 let previewParamsHandler = null;
 
 const MENU_SELECTOR = ".cn-menu-target, [data-menu-translucent]";
+
+// The shortcuts must work while the user is reading the preview iframe, so the preview document
+// forwards its keys to the host page (same trick as the Typeset designer).
+const COMMAND_TYPE = "dp-create-command";
+const COMMAND_ACTIONS = new Set(["undo", "redo", "random", "reset"]);
 
 // The preview iframes are kept alive across param changes: the host stores the latest serialized
 // state per frame and posts it after the frame loads and whenever the frame reports ready, exactly
@@ -160,41 +168,72 @@ function applyMenuColor() {
     return;
   }
 
-  const elements = document.querySelectorAll(MENU_SELECTOR);
+  const root = menuScope ? document.querySelector(menuScope) : document.body;
+  if (!root) {
+    return;
+  }
+
+  const elements = root.querySelectorAll(MENU_SELECTOR);
   if (elements.length === 0) {
     return;
   }
 
+  // The preview re-renders the whole composition on every picker change; only the menus whose
+  // state actually differs are touched. Skipping the rest keeps the mutation observer cheap and,
+  // most importantly, avoids a forced layout in the middle of every Blazor render.
+  const changes = [];
   elements.forEach((element) => {
+    const wantsDark = element.classList.contains("cn-menu-target") && menuState.inverted;
+    const wantsTranslucent = menuState.translucent;
+    const upToDate =
+      element.classList.contains("dark") === wantsDark &&
+      element.classList.contains("cn-menu-translucent") === wantsTranslucent &&
+      element.hasAttribute("data-menu-translucent") === !wantsTranslucent;
+
+    if (!upToDate) {
+      changes.push({ element, wantsDark, wantsTranslucent });
+    }
+  });
+
+  if (changes.length === 0) {
+    return;
+  }
+
+  changes.forEach(({ element }) => {
     element.style.transition = "none";
   });
 
-  elements.forEach((element) => {
+  changes.forEach(({ element, wantsDark, wantsTranslucent }) => {
     if (element.classList.contains("cn-menu-target")) {
-      element.classList.toggle("dark", menuState.inverted);
+      element.classList.toggle("dark", wantsDark);
     }
 
-    if (menuState.translucent) {
+    if (wantsTranslucent) {
       element.classList.add("cn-menu-translucent");
       element.removeAttribute("data-menu-translucent");
-    } else if (element.classList.contains("cn-menu-translucent")) {
+    } else {
       element.classList.remove("cn-menu-translucent");
       element.setAttribute("data-menu-translucent", "");
     }
   });
 
-  void document.body.offsetHeight;
-
-  elements.forEach((element) => {
-    element.style.transition = "";
+  // Restore the transitions on the next frame instead of reading `offsetHeight`: the swap itself
+  // already happened with `transition: none`, so nothing animates, and the main thread never waits
+  // for a synchronous style/layout flush (that read was the page's biggest long task).
+  requestAnimationFrame(() => {
+    changes.forEach(({ element }) => {
+      element.style.transition = "";
+    });
   });
 }
 
 /**
  * Applies the menu color to every `.cn-menu-target`, including menus rendered later.
  * @param {string} menuColor default | inverted | default-translucent | inverted-translucent
+ * @param {string} [scope] a CSS selector limiting the menus (the Create chrome uses `.create-page`
+ *   so the site header keeps its own menus); omit for the whole document (the preview frame)
  */
-export function initMenuColor(menuColor) {
+export function initMenuColor(menuColor, scope) {
   disposeMenuColor();
 
   menuState = {
@@ -202,11 +241,34 @@ export function initMenuColor(menuColor) {
     translucent:
       menuColor === "default-translucent" || menuColor === "inverted-translucent",
   };
+  menuScope = scope || null;
+
+  const root = menuScope ? document.querySelector(menuScope) : document.body;
+  if (!root) {
+    menuState = null;
+    menuScope = null;
+    return;
+  }
 
   applyMenuColor();
 
-  menuObserver = new MutationObserver(() => applyMenuColor());
-  menuObserver.observe(document.body, { childList: true, subtree: true });
+  // Menus are rendered lazily (a select/combobox popover mounts on open), so only nodes that can
+  // carry a menu matter; ignoring the rest keeps a re-render from rescanning the whole document.
+  menuObserver = new MutationObserver((mutations) => {
+    for (const mutation of mutations) {
+      for (const node of mutation.addedNodes) {
+        if (node.nodeType !== 1) {
+          continue;
+        }
+
+        if (node.matches(MENU_SELECTOR) || node.querySelector(MENU_SELECTOR)) {
+          applyMenuColor();
+          return;
+        }
+      }
+    }
+  });
+  menuObserver.observe(root, { childList: true, subtree: true });
 }
 
 /** Stops observing menu elements. */
@@ -217,6 +279,7 @@ export function disposeMenuColor() {
   }
 
   menuState = null;
+  menuScope = null;
 }
 
 /**
@@ -327,13 +390,86 @@ export function listenShortcuts(dotNet) {
   };
 
   document.addEventListener("keydown", shortcutHandler);
+
+  // Keys pressed inside the preview iframe cannot reach this document; the preview page forwards
+  // them as messages (see `forwardShortcuts`).
+  shortcutCommandHandler = (event) => {
+    if (event.origin !== window.location.origin || event.data?.type !== COMMAND_TYPE) {
+      return;
+    }
+
+    const action = String(event.data.action ?? "");
+    if (COMMAND_ACTIONS.has(action)) {
+      notify(action);
+    }
+  };
+
+  window.addEventListener("message", shortcutCommandHandler);
 }
 
-/** Removes the document-level shortcuts. */
+/** Removes the document-level shortcuts and the preview key bridge. */
 export function disposeShortcuts() {
   if (shortcutHandler) {
     document.removeEventListener("keydown", shortcutHandler);
     shortcutHandler = null;
+  }
+
+  if (shortcutCommandHandler) {
+    window.removeEventListener("message", shortcutCommandHandler);
+    shortcutCommandHandler = null;
+  }
+}
+
+/**
+ * Installs the preview-side key forwarder. Call it from the preview page: it maps the same keys the
+ * host listens to and posts them to the parent document.
+ */
+export function forwardShortcuts() {
+  disposeForwardedShortcuts();
+
+  forwardedKeyHandler = (event) => {
+    if (event.defaultPrevented || isEditableTarget(event.target)) {
+      return;
+    }
+
+    const modifier = event.ctrlKey || event.metaKey;
+    const key = event.key;
+    let action = null;
+
+    if (modifier && key.toLowerCase() === "z") {
+      action = event.shiftKey ? "redo" : "undo";
+    } else if (!modifier && !event.altKey) {
+      if (key === "r") {
+        action = "random";
+      } else if (key === "R") {
+        action = "reset";
+      }
+    }
+
+    if (!action) {
+      return;
+    }
+
+    event.preventDefault();
+
+    try {
+      window.parent?.postMessage({ type: COMMAND_TYPE, action }, window.location.origin);
+    } catch {
+      // A cross-origin parent would be unreachable; the in-frame preview still works.
+    }
+  };
+
+  document.addEventListener("keydown", forwardedKeyHandler);
+  // A stable hook for the e2e suite (and for manual debugging): the frame can forward keys.
+  document.documentElement.dataset.dpCreateShortcuts = "1";
+}
+
+/** Removes the preview-side key forwarder (the frame is disposing). */
+export function disposeForwardedShortcuts() {
+  if (forwardedKeyHandler) {
+    document.removeEventListener("keydown", forwardedKeyHandler);
+    forwardedKeyHandler = null;
+    delete document.documentElement.dataset.dpCreateShortcuts;
   }
 }
 

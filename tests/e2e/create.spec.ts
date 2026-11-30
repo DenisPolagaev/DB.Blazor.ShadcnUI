@@ -221,6 +221,49 @@ test.describe("create page", () => {
     expectNoErrors(errors);
   });
 
+  test("keyboard shortcuts move the preset, the URL and the visible UI together", async ({ page }) => {
+    test.setTimeout(120_000);
+    const errors = watchErrors(page);
+    await openCreate(page);
+
+    const before = await presetCode(page);
+    const presetSlug = (code: string) => new URL(page.url()).searchParams.get("preset");
+
+    // The shortcut listener is installed with the first URL rewrite.
+    await expect.poll(() => page.url(), { timeout: 30_000 }).toContain("preset=");
+
+    // `r` randomizes; the JsInvokable entry point has to re-render, not only rewrite the URL.
+    await page.locator("[data-slot='create-menu-trigger']").focus();
+    await page.keyboard.press("r");
+    await expect.poll(() => presetCode(page)).not.toBe(before);
+    const shuffled = await presetCode(page);
+    expect(presetSlug(shuffled)).toBe(shuffled.replace("--preset ", ""));
+
+    // Ctrl+Z steps back and the pickers show the restored preset too.
+    await page.keyboard.press("Control+z");
+    await expect.poll(() => presetCode(page)).toBe(before);
+    expect(presetSlug(before)).toBe(before.replace("--preset ", ""));
+
+    expectNoErrors(errors);
+  });
+
+  test("shortcuts forwarded from the preview iframe work", async ({ page }) => {
+    test.setTimeout(120_000);
+    const errors = watchErrors(page);
+    await openCreate(page);
+
+    const before = await presetCode(page);
+
+    // The frame installs its forwarder with the preview module; then focus it and shuffle.
+    const frame = previewFrame(page);
+    await expect(frame.locator("html")).toHaveAttribute("data-dp-create-shortcuts", "1", { timeout: 30_000 });
+    await frame.locator("body").click({ position: { x: 6, y: 6 } });
+    await page.keyboard.press("r");
+    await expect.poll(() => presetCode(page)).not.toBe(before);
+
+    expectNoErrors(errors);
+  });
+
   test("a preset URL restores the design system", async ({ page }) => {
     test.setTimeout(120_000);
     const errors = watchErrors(page);
@@ -246,6 +289,51 @@ test.describe("create page", () => {
     await expect(previewFrame(page).locator("[data-slot='create-preview-root']")).toHaveClass(/\bdark\b/, {
       timeout: 30_000,
     });
+    // The mode is URL state, so a shared or reloaded URL keeps it.
+    await expect.poll(() => page.url()).toContain("dark=true");
+
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await expect(page.locator(".create-customizer")).toBeVisible({ timeout: 30_000 });
+    await expect(previewFrame(page).locator("[data-slot='create-preview-root']")).toHaveClass(/\bdark\b/, {
+      timeout: 30_000,
+    });
+
+    expectNoErrors(errors);
+  });
+
+  test("the size param zooms the preview document", async ({ page }) => {
+    test.setTimeout(120_000);
+    const errors = watchErrors(page);
+    await openCreate(page, "/create?preset=b0&size=80");
+
+    // The `size` param is the iframe zoom: 80% lays the document out at 125% of its width.
+    await expect
+      .poll(async () =>
+        await previewFrame(page)
+          .locator("html")
+          .evaluate((element) => getComputedStyle(element).zoom),
+      )
+      .toBe("0.8");
+
+    expectNoErrors(errors);
+  });
+
+  test("the customizer menus follow the menu color", async ({ page }) => {
+    test.setTimeout(120_000);
+    const errors = watchErrors(page);
+    await openCreate(page);
+    await expect.poll(() => page.url(), { timeout: 30_000 }).toContain("preset=");
+
+    // Solid (the default): the popover markup ships cn-menu-translucent, the page removes it.
+    await openPicker(page, "style");
+    await expect(page.locator("[data-slot='dropdown-menu-content']")).not.toHaveClass(/cn-menu-translucent/);
+    await page.keyboard.press("Escape");
+    await expect(page.locator("[data-slot='dropdown-menu-content']")).toHaveCount(0);
+
+    await choose(page, "menuColor", "Translucent");
+
+    await openPicker(page, "style");
+    await expect(page.locator("[data-slot='dropdown-menu-content']")).toHaveClass(/cn-menu-translucent/);
 
     expectNoErrors(errors);
   });

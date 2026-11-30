@@ -74,6 +74,9 @@ public sealed record CreateState
     /// <summary>Uses a pointer cursor on buttons in the preview.</summary>
     public bool Pointer { get; init; }
 
+    /// <summary>Renders the preview in dark mode (the mode switch in the preview corner).</summary>
+    public bool Dark { get; init; }
+
     /// <summary>The iframe zoom percentage (upstream <c>size</c>).</summary>
     public int Size { get; init; } = 100;
 
@@ -304,6 +307,11 @@ public sealed record CreateState
             builder.Append("&pointer=true");
         }
 
+        if (Dark)
+        {
+            builder.Append("&dark=true");
+        }
+
         if (Size != 100)
         {
             builder.Append("&size=").Append(Size.ToString(CultureInfo.InvariantCulture));
@@ -365,6 +373,7 @@ public sealed record CreateState
             Template = Get(query, "template") ?? state.Template,
             Rtl = ParseBoolean(Get(query, "rtl")),
             Pointer = ParseBoolean(Get(query, "pointer")),
+            Dark = ParseBoolean(Get(query, "dark")),
             Size = ParseInteger(Get(query, "size")) ?? state.Size,
             Custom = ParseBoolean(Get(query, "custom")),
         }).Normalized();

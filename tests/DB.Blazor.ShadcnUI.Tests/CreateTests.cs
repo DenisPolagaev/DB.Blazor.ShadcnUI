@@ -172,7 +172,16 @@ public class CreateTests : BunitContext
     [Fact]
     public void QueryString_SerializesThePresetAndTheNonVisualParams()
     {
-        var state = CreateState.Default with { Item = "preview-03", Rtl = true, Pointer = true, Template = "maui-blazor" };
+        var state = CreateState.Default with
+        {
+            Item = "preview-03",
+            Rtl = true,
+            Pointer = true,
+            Dark = true,
+            Size = 80,
+            Template = "maui-blazor",
+        };
+
         var query = state.ToQueryString();
 
         Assert.Contains("preset=b0", query, StringComparison.Ordinal);
@@ -180,10 +189,24 @@ public class CreateTests : BunitContext
         Assert.Contains("template=maui-blazor", query, StringComparison.Ordinal);
         Assert.Contains("rtl=true", query, StringComparison.Ordinal);
         Assert.Contains("pointer=true", query, StringComparison.Ordinal);
+        Assert.Contains("dark=true", query, StringComparison.Ordinal);
+        Assert.Contains("size=80", query, StringComparison.Ordinal);
         Assert.DoesNotContain("base=", query, StringComparison.Ordinal);
 
         var parsed = CreateState.Parse(query);
         Assert.Equal(state, parsed);
+        Assert.True(parsed.Dark);
+        Assert.Equal(80, parsed.Size);
+    }
+
+    [Fact]
+    public void PresetCode_DoesNotCarryTheNonVisualParams()
+    {
+        // The dark mode, the zoom and the template are URL state; they must not change the preset.
+        var light = CreateState.Default;
+        var dark = light with { Dark = true, Size = 80, Template = CreateTemplates.BlazorWebAssembly };
+
+        Assert.Equal(light.Preset, dark.Preset);
     }
 
     [Fact]
@@ -319,6 +342,70 @@ public class CreateTests : BunitContext
         Assert.Contains("--font-sans: var(--font-lora)", css, StringComparison.Ordinal);
         Assert.Contains("--font-heading: var(--font-lora);", css, StringComparison.Ordinal);
         Assert.Contains("style-nova base-color-neutral", css, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void FontVariables_DefineTheFacesTheChainReferences()
+    {
+        var state = CreateState.Default with
+        {
+            Font = "lora",
+            FontHeading = "instrument-serif",
+            MenuAccent = "subtle",
+        };
+
+        var css = DesignSystemCss.BuildPresetCss(state, Resolve, null);
+
+        // Without the definitions the --font-sans chain is invalid at computed-value time and the
+        // browser silently keeps the fallback font, so the picked face never shows.
+        Assert.Contains("--font-lora: 'Lora', serif;", css, StringComparison.Ordinal);
+        Assert.Contains("--font-instrument-serif: 'Instrument Serif', serif;", css, StringComparison.Ordinal);
+        Assert.Contains("--font-geist-mono: 'Geist Mono', monospace;", css, StringComparison.Ordinal);
+        Assert.Contains("--font-sans: var(--font-lora)", css, StringComparison.Ordinal);
+        Assert.Contains("--font-heading: var(--font-instrument-serif)", css, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void PreviewCss_DefinesTheFontFaces()
+    {
+        var state = CreateState.Default with { Font = "lora", FontHeading = "inherit" };
+
+        var css = DesignSystemCss.BuildPreviewCss(state, Resolve, null);
+
+        Assert.Contains("--font-lora: 'Lora', serif;", css, StringComparison.Ordinal);
+        Assert.Contains("--font-sans: var(--font-lora)", css, StringComparison.Ordinal);
+        Assert.Contains("--font-heading: var(--font-lora);", css, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void PreviewCss_AppliesTheBodyFaceToTheRoot()
+    {
+        var css = DesignSystemCss.BuildPreviewCss(CreateState.Default with { Font = "lora" }, Resolve, null);
+
+        // The frame document has its own demo body font, so the root must consume --font-sans.
+        Assert.Contains("font-family: var(--font-sans);", css, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void GeneratedTemplate_LoadsThePickedFontAndAppliesIt()
+    {
+        var state = CreateState.Default with { Font = "lora" };
+        var css = DesignSystemCss.BuildPresetCss(state, Resolve, null);
+
+        var snippet = CreateSnippets.ForTemplate(state, CreateTemplates.BlazorServer, css, null);
+
+        // The document loads the Google face, defines the --font-* chain and applies it on <body>.
+        Assert.Contains("family=Lora", snippet, StringComparison.Ordinal);
+        Assert.Contains("--font-lora: 'Lora', serif;", snippet, StringComparison.Ordinal);
+        Assert.Contains("<body class=\"bg-background text-foreground font-sans\">", snippet, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void UsageSnippet_AppliesTheBodyFace()
+    {
+        var usage = CreateSnippets.Usage(CreateState.Default with { Font = "lora" });
+
+        Assert.Contains("class=\"style-nova base-color-neutral font-sans\"", usage, StringComparison.Ordinal);
     }
 
     [Fact]
