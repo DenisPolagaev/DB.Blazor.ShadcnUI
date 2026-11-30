@@ -1,0 +1,26 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnComponent
+
+<section data-slot="command-page" data-page="@Value" data-active="@(Active ? "true" : "false")"
+         hidden="@(!Active)" aria-hidden="@(Active ? null : "true")"
+         class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    @if (Active && HasHeader)
+    {
+        <div data-slot="command-page-header" class="flex items-center gap-2 px-3 py-2">
+            @if (Stack?.CanGoBack == true)
+            {
+                <button type="button" data-slot="command-page-back" aria-label="@BackLabel"
+                        class="inline-flex size-6 shrink-0 items-center justify-center rounded-md" @onclick="HandleBackAsync">
+                    <ChevronLeftIcon Class="cn-rtl-flip size-4" />
+                </button>
+            }
+            @if (!string.IsNullOrWhiteSpace(Title))
+            {
+                <span data-slot="command-page-title">@Title</span>
+            }
+        </div>
+    }
+    <CascadingValue Value="_state" IsFixed="true">
+        @ChildContent
+    </CascadingValue>
+</section>

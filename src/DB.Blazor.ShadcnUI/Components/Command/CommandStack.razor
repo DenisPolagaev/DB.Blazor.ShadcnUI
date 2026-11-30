@@ -1,0 +1,35 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnComponent
+@implements IAsyncDisposable
+
+@* The stack owns the page history and mirrors the active page onto the root
+   (data-page / data-depth) so dp-command-stack.js can turn Escape, Backspace and
+   Alt+ArrowLeft into one OnBackRequested callback. The root itself is
+   display: contents, so the shadcn Command inside keeps the only visual box. *@
+
+<div data-slot="command-stack" data-page="@ActivePage" data-depth="@DepthText"
+     @ref="_root" class="contents" @attributes="AdditionalAttributes">
+    <Command Label="@Label" Class="@Class" Style="@Style">
+        <CascadingValue Value="this" IsFixed="true">
+            @if (CanGoBack)
+            {
+                <nav aria-label="Breadcrumb" data-slot="command-stack-breadcrumb"
+                     class="flex flex-wrap items-center gap-1 px-3 pt-2 text-xs">
+                    <ol class="flex flex-wrap items-center gap-1">
+                        @for (var index = 0; index < Pages.Count; index++)
+                        {
+                            var page = Pages[index];
+                            var current = index == Pages.Count - 1;
+                            <li data-slot="command-stack-breadcrumb-item" aria-current="@(current ? "page" : null)">@TitleOf(page)</li>
+                            if (!current)
+                            {
+                                <li aria-hidden="true">/</li>
+                            }
+                        }
+                    </ol>
+                </nav>
+            }
+            @ChildContent
+        </CascadingValue>
+    </Command>
+</div>
