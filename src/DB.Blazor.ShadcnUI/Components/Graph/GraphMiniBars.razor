@@ -1,0 +1,48 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnComponent
+
+@* A compact column chart used by <see cref="GraphBars"/>: one character per cell. *@
+
+<div class="flex items-end gap-1" aria-hidden="true">
+    @for (var column = 0; column < Values.Count; column++)
+    {
+        var value = Values[column];
+        var level = (int)Math.Round(value / _max * (Height - 1));
+        <span class="flex w-[1ch] flex-col justify-end">
+            @for (var row = 0; row < Height; row++)
+            {
+                var fromBottom = Height - 1 - row;
+                var on = fromBottom <= level;
+                var tone = on
+                    ? GraphClasses.Tone(Tone, Palette)
+                    : "text-transparent";
+                var delay = Delay + Math.Min(column * 30, 280);
+                <span class="h-[1em] w-full text-center graph-reveal-fade @tone" style="@($"animation-delay:{delay}ms;")">@(on ? Fill : " ")</span>
+            }
+        </span>
+    }
+</div>
+
+@code {
+    private double _max = 1d;
+
+    /// <summary>The column values.</summary>
+    [Parameter] public IReadOnlyList<double> Values { get; set; } = [];
+
+    /// <summary>The number of rows in each column.</summary>
+    [Parameter] public int Height { get; set; } = 5;
+
+    /// <summary>The tone of the filled cells.</summary>
+    [Parameter] public GraphTone Tone { get; set; } = GraphTone.Primary;
+
+    /// <summary>The fill glyph.</summary>
+    [Parameter] public string Fill { get; set; } = "█";
+
+    /// <summary>A base animation delay, in milliseconds.</summary>
+    [Parameter] public int Delay { get; set; }
+
+    [Parameter] public GraphPalette Palette { get; set; } = GraphPalette.Mono;
+
+    protected override void OnParametersSet() =>
+        _max = Math.Max(Values.DefaultIfEmpty(1d).Max(), 1d);
+}

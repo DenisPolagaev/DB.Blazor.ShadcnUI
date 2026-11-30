@@ -27,7 +27,6 @@
     {
         var path = new Uri(Navigation.Uri).AbsolutePath.Trim('/');
         IsFullBleed = path.Length == 0 || path == "blocks" || path.StartsWith("blocks/", StringComparison.Ordinal)
-            || path == "charts" || path.StartsWith("charts/", StringComparison.Ordinal)
             || path == "typeset" || path.StartsWith("typeset/", StringComparison.Ordinal)
             || path == "create" || path.StartsWith("create/", StringComparison.Ordinal)
             || path == "preview" || path.StartsWith("preview/", StringComparison.Ordinal);
@@ -50,6 +49,11 @@
         if (segments.Length >= 3 && segments[0] == "docs" && segments[1] == "utils")
         {
             return $"utils/{segments[2]}";
+        }
+
+        if (segments.Length >= 3 && segments[0] == "docs" && (segments[1] == "charts" || segments[1] == "graph"))
+        {
+            return $"{segments[1]}/{segments[2]}";
         }
 
         if (segments.Length == 2 && segments[0] == "docs" && segments[1].Length > 0)

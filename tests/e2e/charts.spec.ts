@@ -2,8 +2,8 @@ import { expect, test, type Page } from "@playwright/test";
 import { waitForBlazor, watchErrors } from "./helpers";
 
 /**
- * The upstream chart gallery (`app/(app)/charts`): seven type tabs, the per-type cards in
- * `charts.tsx` order, and a Preview/Code card for every example.
+ * The upstream chart gallery (`app/(app)/charts`), now the docs Charts group: seven type tabs, the
+ * per-type cards in `charts.tsx` order, and a Preview/Code card for every example.
  */
 const TYPES = [
   { slug: "area", name: "Area Charts", count: 10 },
@@ -28,7 +28,7 @@ test.describe("chart gallery", () => {
     const errors = watchErrors(page);
 
     for (const type of TYPES) {
-      await openCharts(page, `/charts/${type.slug}`);
+      await openCharts(page, `/docs/charts/${type.slug}`);
       await expect(page.locator("h1.charts-title")).toHaveText("Beautiful Charts & Graphs");
       await expect(page.locator(".charts-nav-link")).toHaveCount(TYPES.length);
       await expect(page.locator(".charts-nav-link.is-active")).toHaveText(type.name);
@@ -40,7 +40,7 @@ test.describe("chart gallery", () => {
   });
 
   test("the blue chart palette is scoped to the gallery", async ({ page }) => {
-    await openCharts(page, "/charts/area");
+    await openCharts(page, "/docs/charts/area");
 
     const rootToken = await page.evaluate(() =>
       getComputedStyle(document.documentElement).getPropertyValue("--chart-1").trim(),
@@ -64,7 +64,7 @@ test.describe("chart gallery", () => {
   });
 
   test("a chart draws nothing until the pointer or focus reaches it", async ({ page }) => {
-    await openCharts(page, "/charts/tooltip");
+    await openCharts(page, "/docs/charts/tooltip");
 
     // Every example on this page sets Recharts' `defaultIndex`: the tooltip, the cursor and the
     // active mark are hover/focus state, so a page of charts is quiet at rest.
@@ -88,7 +88,7 @@ test.describe("chart gallery", () => {
     test.setTimeout(600_000);
 
     for (const type of TYPES) {
-      await openCharts(page, `/charts/${type.slug}`);
+      await openCharts(page, `/docs/charts/${type.slug}`);
       const cards = page.locator(".chart-card");
       const count = await cards.count();
       expect(count, type.slug).toBe(type.count);

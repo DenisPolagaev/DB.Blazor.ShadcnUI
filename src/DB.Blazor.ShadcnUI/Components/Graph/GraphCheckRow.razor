@@ -1,0 +1,36 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@* One task row of <see cref="GraphCheck"/>, recursive for nested tasks. *@
+
+<li class="grid grid-cols-[2.5rem_minmax(0,1fr)] items-baseline gap-x-3 @(Nested ? null : "graph-reveal")"
+    style="@(Nested ? null : $"animation-delay:{Delay}ms;")">
+    <span aria-hidden="true" class="@($"select-none {(Entry.Done ? GraphClasses.Tone(GraphTone.Primary, Palette) : "text-graph-muted")}")">
+        @(Entry.Done ? "[x]" : "[ ]")
+    </span>
+    <span class="flex min-w-0 flex-col gap-1">
+        <span class="@(Entry.Done ? "text-foreground" : "text-graph-muted")">@Entry.Label</span>
+        @if (!string.IsNullOrWhiteSpace(Entry.Note))
+        {
+            <span class="text-graph-muted">@Entry.Note</span>
+        }
+        @if (Entry.Items is { Count: > 0 })
+        {
+            <ul class="mt-1 flex flex-col gap-2">
+                @foreach (var child in Entry.Items)
+                {
+                    <GraphCheckRow Entry="child" Palette="Palette" Nested="true" />
+                }
+            </ul>
+        }
+    </span>
+</li>
+
+@code {
+    [Parameter, EditorRequired] public GraphCheckItem Entry { get; set; } = default!;
+
+    [Parameter] public GraphPalette Palette { get; set; } = GraphPalette.Mono;
+
+    [Parameter] public bool Nested { get; set; }
+
+    [Parameter] public int Delay { get; set; }
+}

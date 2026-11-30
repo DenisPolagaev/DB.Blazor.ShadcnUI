@@ -117,6 +117,166 @@
   }
 }
 
+/* ---------------------------------------------------------------------------------------------
+ * Text graphs (mdxcn). The frame is a dashed 1px rule drawn with gradients, not a border, so the
+ * dash length stays 2px/7px at every zoom. Ported verbatim from the mdxcn registry.
+ * ------------------------------------------------------------------------------------------- */
+@utility graph-frame {
+  background-image:
+    repeating-linear-gradient(to right, var(--graph-frame) 0 2px, transparent 2px 7px),
+    repeating-linear-gradient(to bottom, var(--graph-frame) 0 2px, transparent 2px 7px),
+    repeating-linear-gradient(to right, var(--graph-frame) 0 2px, transparent 2px 7px),
+    repeating-linear-gradient(to bottom, var(--graph-frame) 0 2px, transparent 2px 7px);
+  background-repeat: repeat-x, repeat-y, repeat-x, repeat-y;
+  background-position: 0 0, 100% 0, 0 100%, 0 0;
+  background-size: 100% 1px, 1px 100%, 100% 1px, 1px 100%;
+}
+
+@utility graph-rule {
+  height: 1px;
+  background-image: repeating-linear-gradient(to right, var(--graph-frame) 0 2px, transparent 2px 7px);
+}
+
+@utility graph-rule-y {
+  width: 1px;
+  background-image: repeating-linear-gradient(to bottom, var(--graph-frame) 0 2px, transparent 2px 7px);
+}
+
+/* The reveal motion from mdxcn's `motion/react` primitives, as a one-shot CSS animation. The
+   component writes `animation-delay` inline for the stagger. */
+@keyframes graph-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: var(--graph-opacity, 1);
+    transform: translateY(0);
+  }
+}
+
+@keyframes graph-reveal-fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: var(--graph-opacity, 1);
+  }
+}
+
+.graph-reveal {
+  animation: graph-reveal 220ms cubic-bezier(0.215, 0.61, 0.355, 1) both;
+}
+
+.graph-reveal-fade {
+  animation: graph-reveal-fade 220ms cubic-bezier(0.215, 0.61, 0.355, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .graph-reveal,
+  .graph-reveal-fade {
+    animation: none;
+  }
+}
+
+/* A mono stack whose block/shade glyphs share one advance width. Consolas renders several of
+   U+2581..U+2588 through a fallback at twice the width, which breaks every glyph grid; Cascadia
+   Mono (Windows), SF Mono/Menlo (macOS) and DejaVu Sans Mono (Linux) do not. A host can override
+   the family with `--graph-font`. */
+.cn-graph,
+figure.cn-graph {
+  font-family: var(--graph-font, "Geist Mono", "Cascadia Mono", "Cascadia Code", "SF Mono", Menlo, "DejaVu Sans Mono", "Liberation Mono", Consolas, monospace);
+  font-variant-ligatures: none;
+  font-variant-numeric: tabular-nums;
+}
+
+@utility scrollbar-graph {
+  scrollbar-width: thin;
+  scrollbar-color: var(--graph-frame) transparent;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: var(--graph-frame);
+    border-radius: 0;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &::-webkit-scrollbar-thumb:hover {
+      background-color: var(--graph-muted);
+    }
+  }
+}
+
+/* Tailwind's `@container` marker cannot be written literally in Razor (the leading @ becomes an
+   expression), so the graphs use this class where upstream uses `@container`. */
+.cn-graph-container {
+  container-type: inline-size;
+}
+
+html[data-accent-kind="gradient"] .graph-title-ink {
+  background-image: linear-gradient(
+    90deg,
+    var(--graph-accent),
+    var(--graph-accent-2),
+    var(--graph-accent-3)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.cn-graph-cells {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.5rem;
+}
+
+@container (min-width: 28rem) {
+  .cn-graph-cells {
+    flex-direction: row;
+    justify-content: center;
+    gap: 3rem;
+  }
+}
+
+/* The graph board's column template depends on the number of columns, so it cannot be a static
+   Tailwind class. Mobile stacks to one column. */
+.cn-graph-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .cn-graph-board {
+    column-gap: 1.25rem;
+    row-gap: 1.25rem;
+  }
+
+  .cn-graph-board[data-columns="2"] {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+
+  .cn-graph-board[data-columns="3"] {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+
+  .cn-graph-board[data-columns="4"] {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+}
+
 /* The preset marks headings with `cn-font-heading`; upstream the app supplies the family via
    next/font. Here the variable is optional and falls back to the inherited family. */
 .cn-font-heading {
@@ -198,6 +358,28 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+/* Text graphs (mdxcn): a small, overridable palette of its own. A host can re-point any token
+   (`--graph-accent: var(--chart-2)`) without touching a component. */
+:root {
+  --graph-accent: oklch(0.5 0.18 255);
+  --graph-accent-2: oklch(0.58 0.14 70);
+  --graph-accent-3: oklch(0.5 0.12 165);
+  --graph-frame: oklch(0.205 0 0 / 0.28);
+  --graph-muted: oklch(0.52 0 0);
+  --graph-faint: oklch(0.82 0 0);
+  --graph-surface: var(--background);
+}
+
+.dark {
+  --graph-accent: oklch(0.7 0.12 255);
+  --graph-accent-2: oklch(0.78 0.12 70);
+  --graph-accent-3: oklch(0.78 0.1 165);
+  --graph-frame: oklch(0.48 0 0);
+  --graph-muted: oklch(0.6 0 0);
+  --graph-faint: oklch(0.28 0 0);
+  --graph-surface: var(--background);
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -222,6 +404,12 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-graph-accent: var(--graph-accent);
+  --color-graph-accent-2: var(--graph-accent-2);
+  --color-graph-accent-3: var(--graph-accent-3);
+  --color-graph-frame: var(--graph-frame);
+  --color-graph-muted: var(--graph-muted);
+  --color-graph-faint: var(--graph-faint);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);

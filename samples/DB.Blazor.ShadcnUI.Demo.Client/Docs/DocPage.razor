@@ -5,7 +5,7 @@
 
 <article class="docs-article">
     <nav class="docs-crumbs" aria-label="Breadcrumb">
-        <a href="/docs/components">Components</a>
+        <a href="@BreadcrumbHref">@Breadcrumb</a>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="m9 18 6-6-6-6" />
         </svg>
@@ -68,6 +68,12 @@
 
     /// <summary>Component name shown as the page title.</summary>
     [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
+
+    /// <summary>The breadcrumb root label; <c>Components</c> by default.</summary>
+    [Parameter] public string Breadcrumb { get; set; } = "Components";
+
+    /// <summary>The breadcrumb root link.</summary>
+    [Parameter] public string BreadcrumbHref { get; set; } = "/docs/components";
 
     /// <summary>The one-line description from the shadcn/ui docs.</summary>
     [Parameter, EditorRequired] public string Description { get; set; } = string.Empty;

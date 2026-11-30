@@ -1,0 +1,29 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnComponent
+
+@* The dashed arrow between two figures (mdxcn `GraphArrow`). *@
+
+<div aria-hidden="true" class="@Classes" @attributes="AdditionalAttributes">
+    @if (Stretch)
+    {
+        <span class="h-px min-w-6 flex-1 border-t border-dashed border-current"></span>
+    }
+    else
+    {
+        <span>- - -</span>
+    }
+    <span class="shrink-0">▶</span>
+</div>
+
+@code {
+    /// <summary>Paint the arrow with the graph accent instead of the frame color.</summary>
+    [Parameter] public bool Accent { get; set; }
+
+    /// <summary>Stretch the line to fill the available width.</summary>
+    [Parameter] public bool Stretch { get; set; }
+
+    private string? Classes => MergeClass(Cx(
+        "flex min-w-6 items-center gap-1",
+        Stretch ? "min-w-10 flex-1" : null,
+        Accent ? "text-graph-accent" : "text-graph-frame"));
+}

@@ -11,8 +11,8 @@
 @import "./typeset.css";
 
 /* ui.shadcn.com paints the chart-gallery examples with the Tailwind blue scale while the rest of
-   the docs stays neutral. Scope the blue palette to `/charts` so the blocks, previews and the chart
-   component docs keep the library's neutral `--chart-*` tokens. */
+   the docs stays neutral. Scope the blue palette to `/docs/charts` so the blocks, previews and the
+   chart component docs keep the library's neutral `--chart-*` tokens. */
 .charts-page {
   --chart-1: var(--color-blue-300);
   --chart-2: var(--color-blue-500);

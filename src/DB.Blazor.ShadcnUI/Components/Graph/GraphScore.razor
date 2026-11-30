@@ -1,0 +1,75 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnComponent
+
+@* Port of mdxcn `graph-score`: ratings as full, half and empty dots. *@
+
+<Graph Title="@Title" Frame="@Frame" Corner="@Corner" Palette="@Palette" Class="@Class" Style="@Style"
+       BodyClass="@BodyClass" @attributes="AdditionalAttributes">
+    <ol class="flex flex-col gap-2">
+        @for (var index = 0; index < Rows.Count; index++)
+        {
+            var row = Rows[index];
+            var max = Math.Max(1, (int)Math.Round(row.Max ?? _fallback));
+            var value = Math.Min(max, Math.Max(0d, row.Value));
+            var full = (int)Math.Floor(value);
+            var half = value - full >= 0.5;
+            var lit = !_anyAccent || row.Accent;
+
+            <li class="grid grid-cols-[minmax(0,11rem)_minmax(0,1fr)_6ch] items-baseline gap-x-3 graph-reveal sm:gap-x-4"
+                style="@($"animation-delay:{Math.Min(index * 50, 300)}ms;")"
+                aria-label="@($"{row.Label} {Format(value)} of {max}")">
+                <span class="@($"truncate {(row.Accent ? GraphClasses.Tone(GraphTone.Primary, Palette) : "text-foreground")}")">@row.Label</span>
+                <GraphTrack Class="justify-start gap-0.5">
+                    @for (var dot = 0; dot < max; dot++)
+                    {
+                        var on = dot < full;
+                        var partial = !on && half && dot == full;
+                        var tone = on || partial
+                            ? (lit ? GraphClasses.Tone(GraphTone.Primary, Palette) : GraphClasses.Tone(GraphTone.Secondary, Palette))
+                            : "text-graph-frame";
+                        <GraphTick Class="@($"flex-none {tone}")">@(on ? _marks.Fill : partial ? _marks.Mid : _marks.Empty)</GraphTick>
+                    }
+                </GraphTrack>
+                <span class="text-right text-graph-muted tabular-nums">@Format(value)/@max</span>
+            </li>
+        }
+    </ol>
+</Graph>
+
+@code {
+    /// <summary>The title drawn as <c>[ TITLE ]</c> on the top edge.</summary>
+    [Parameter] public string? Title { get; set; }
+
+    private double _fallback = 5d;
+    private bool _anyAccent;
+    private (string Empty, string Mid, string Fill) _marks = ("○", "◐", "●");
+
+    /// <summary>The rated rows.</summary>
+    [Parameter] public IReadOnlyList<GraphScoreRow> Rows { get; set; } = [];
+
+    /// <summary>The dots per row; defaults to the first row's <c>Max</c>, then five.</summary>
+    [Parameter] public double? Max { get; set; }
+
+    [Parameter] public GraphGlyphSet? Glyphs { get; set; }
+
+    [Parameter] public IReadOnlyList<string>? CustomGlyphs { get; set; }
+
+    [Parameter] public GraphFrameStyle Frame { get; set; } = GraphFrameStyle.Box;
+
+    [Parameter] public GraphPalette Palette { get; set; } = GraphPalette.Mono;
+
+    [Parameter] public string Corner { get; set; } = "+";
+
+    [Parameter] public string? BodyClass { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        _marks = GraphGlyphs.TrackMarks(
+            Glyphs is null ? CustomGlyphs : GraphGlyphs.Resolve(Glyphs.Value, CustomGlyphs),
+            ("○", "◐", "●"));
+        _fallback = Max ?? Rows.FirstOrDefault(row => row.Max is not null)?.Max ?? 5d;
+        _anyAccent = Rows.Any(row => row.Accent);
+    }
+
+    private static string Format(double value) => value == Math.Truncate(value) ? GraphData.Plain(value, 0) : GraphData.Plain(value, 1);
+}

@@ -1,0 +1,115 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnComponent
+
+@* Port of mdxcn `graph-gantt`: bars positioned on a character timeline, with a playhead. *@
+
+<Graph Title="@Title" Frame="@Frame" Corner="@Corner" Palette="@Palette" Class="@Class" Style="@Style"
+       BodyClass="@BodyClass" @attributes="AdditionalAttributes">
+    <div class="flex flex-col gap-4">
+        @if (_playhead is not null)
+        {
+            <div class="grid grid-cols-[minmax(0,7rem)_minmax(0,1fr)] gap-x-2 sm:gap-x-4">
+                <span></span>
+                <GraphTrack>
+                    @for (var index = 0; index < Columns; index++)
+                    {
+                        var play = index == _playhead;
+                        <GraphTick Class="@(play ? GraphClasses.Tone(GraphTone.Primary, Palette) : "text-transparent")">▾</GraphTick>
+                    }
+                </GraphTrack>
+            </div>
+        }
+
+        <ul class="flex flex-col gap-2">
+            @for (var index = 0; index < Items.Count; index++)
+            {
+                var item = Items[index];
+                var start = (int)Math.Round(Math.Clamp(item.Start, 0d, 1d) * Columns);
+                var end = Math.Max(start + 1, (int)Math.Round(Math.Clamp(item.End, 0d, 1d) * Columns));
+                var span = end - start;
+                var done = (int)Math.Round(Math.Clamp(item.Complete ?? 1d, 0d, 1d) * span);
+                var focused = !string.IsNullOrWhiteSpace(Stage) ? item.Label == Stage : item.Accent;
+                var dim = !string.IsNullOrWhiteSpace(Stage) && !focused;
+
+                <li class="grid grid-cols-[minmax(0,7rem)_minmax(0,1fr)] items-center gap-x-2 graph-reveal sm:gap-x-4"
+                    style="@($"animation-delay:{Math.Min(index * 50, 300)}ms;{(Palette == GraphPalette.Mono && dim ? "--graph-opacity:.4;" : null)}")"
+                    aria-label="@($"{item.Label} from {Math.Round(item.Start * 100)}% to {Math.Round(item.End * 100)}%{(item.Complete is double c ? $", {Math.Round(c * 100)}% complete" : null)}")">
+                    <span class="@($"truncate {(focused ? GraphClasses.Tone(GraphTone.Primary, Palette) : "text-foreground")}")">@item.Label</span>
+                    <GraphTrack>
+                        @for (var cell = 0; cell < Columns; cell++)
+                        {
+                            var inBar = cell >= start && cell < end;
+                            var filled = inBar && cell < start + done;
+                            var rest = inBar && !filled;
+                            var tone = filled
+                                ? (focused ? GraphClasses.Tone(GraphTone.Primary, Palette) : "text-foreground")
+                                : rest
+                                    ? GraphClasses.Tone(GraphTone.Secondary, Palette)
+                                    : GraphClasses.Tone(GraphTone.Empty, Palette);
+                            <GraphTick Class="@tone">@(filled ? _marks.Fill : rest ? _marks.Mid : _marks.Empty)</GraphTick>
+                        }
+                    </GraphTrack>
+                </li>
+            }
+        </ul>
+
+        @if (Ticks is { Count: > 0 })
+        {
+            <div class="grid grid-cols-[minmax(0,7rem)_minmax(0,1fr)] gap-x-2 text-graph-muted sm:gap-x-4">
+                <span></span>
+                <div class="flex justify-between">
+                    @foreach (var tick in Ticks)
+                    {
+                        <span>@tick</span>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</Graph>
+
+@code {
+    /// <summary>The title drawn as <c>[ TITLE ]</c> on the top edge.</summary>
+    [Parameter] public string? Title { get; set; }
+
+    private (string Empty, string Mid, string Fill) _marks = ("-", "░", "█");
+    private int? _playhead;
+
+    /// <summary>The bars; start/end are fractions of the track.</summary>
+    [Parameter] public IReadOnlyList<GraphGanttItem> Items { get; set; } = [];
+
+    /// <summary>Axis labels under the track.</summary>
+    [Parameter] public IReadOnlyList<string>? Ticks { get; set; }
+
+    /// <summary>The number of cells in a track.</summary>
+    [Parameter] public int Columns { get; set; } = 24;
+
+    /// <summary>Focus one bar and dim the rest.</summary>
+    [Parameter] public string? Stage { get; set; }
+
+    /// <summary>The playhead as a fraction, <c>0..1</c>.</summary>
+    [Parameter] public double? Progress { get; set; }
+
+    [Parameter] public GraphGlyphSet? Glyphs { get; set; }
+
+    [Parameter] public IReadOnlyList<string>? CustomGlyphs { get; set; }
+
+    [Parameter] public GraphFrameStyle Frame { get; set; } = GraphFrameStyle.Box;
+
+    [Parameter] public GraphPalette Palette { get; set; } = GraphPalette.Mono;
+
+    [Parameter] public string Corner { get; set; } = "+";
+
+    [Parameter] public string? BodyClass { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        _marks = GraphGlyphs.TrackMarks(
+            Glyphs is null ? CustomGlyphs : GraphGlyphs.Resolve(Glyphs.Value, CustomGlyphs),
+            ("-", "░", "█"));
+        Columns = Math.Max(Columns, 1);
+        _playhead = Progress is double progress
+            ? (int)Math.Round(Math.Clamp(progress, 0d, 1d) * (Columns - 1))
+            : null;
+    }
+}

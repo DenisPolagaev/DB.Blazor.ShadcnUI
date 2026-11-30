@@ -1,0 +1,52 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnComponent
+
+@* Port of mdxcn `graph-flow`: rows of labelled nodes joined by dashed arrows. *@
+
+<Graph Title="@Title" Frame="@Frame" Corner="@Corner" Palette="@Palette" Class="@Class" Style="@Style"
+       BodyClass="@BodyClass" @attributes="AdditionalAttributes">
+    <div class="flex flex-col gap-7">
+        @for (var rowIndex = 0; rowIndex < Rows.Count; rowIndex++)
+        {
+            var row = Rows[rowIndex];
+            <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 graph-reveal sm:flex-nowrap"
+                 style="@($"animation-delay:{Math.Min(rowIndex * 80, 320)}ms;")">
+                @for (var nodeIndex = 0; nodeIndex < row.Nodes.Count; nodeIndex++)
+                {
+                    var node = row.Nodes[nodeIndex];
+                    var live = node.Tone == GraphFlowTone.Accent;
+                    <div class="@($"flex min-w-0 items-center gap-3 {(node.Stretch ? "min-w-16 flex-1" : null)}")">
+                        @if (nodeIndex > 0)
+                        {
+                            <GraphArrow Accent="live" Stretch="node.Stretch" />
+                        }
+                        <span class="@($"shrink-0 whitespace-nowrap {ToneClass(node.Tone)}")">@node.Label</span>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</Graph>
+
+@code {
+    /// <summary>The title drawn as <c>[ TITLE ]</c> on the top edge.</summary>
+    [Parameter] public string? Title { get; set; }
+
+    /// <summary>The paths, top to bottom.</summary>
+    [Parameter] public IReadOnlyList<GraphFlowRow> Rows { get; set; } = [];
+
+    [Parameter] public GraphFrameStyle Frame { get; set; } = GraphFrameStyle.Box;
+
+    [Parameter] public GraphPalette Palette { get; set; } = GraphPalette.Mono;
+
+    [Parameter] public string Corner { get; set; } = "+";
+
+    [Parameter] public string? BodyClass { get; set; }
+
+    private string ToneClass(GraphFlowTone tone) => tone switch
+    {
+        GraphFlowTone.Accent => GraphClasses.Tone(GraphTone.Primary, Palette),
+        GraphFlowTone.Muted => GraphClasses.Tone(GraphTone.Secondary, Palette),
+        _ => "text-foreground",
+    };
+}

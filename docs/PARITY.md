@@ -209,9 +209,9 @@ The demo ports the two upstream builders as real pages, not mockups:
   `App.razor`/`index.html`/MAUI snippets). The preset codec is `PresetCodec` in the library and is
   byte-compatible with the upstream `@shadcn/registry` wire format.
 
-Both pages generate Blazor-usable output (there is no React scaffolding command in the port); the
-future WASM template can reuse `PresetCodec`, `DesignSystemCss`, `CreateCustomizer`,
-`CreatePreviewHost` and the icon provider directly from the library.
+Both pages generate Blazor-usable output (there is no React scaffolding command in the port) and live in
+the demo client like their upstream routes; `PresetCodec` is the only piece kept in the library, because
+the preset wire format is reusable outside the builder.
 
 ## Behaviour
 
@@ -298,6 +298,10 @@ What remains is a deliberate scope boundary rather than a missing behaviour:
 * `Chart` has no Recharts API surface: the series are typed component parameters instead of
   `dataKey`/`tickFormatter` props, tooltips are HTML inside the container rather than an SVG
   overlay, and the `.recharts-*` selector utilities stay inert for class-list fidelity.
+* `Chart.DefaultIndex` / `ChartTooltip.DefaultIndex` keep Recharts' meaning (the category, slice or
+  angle the chart shows while the pointer is over it), but nothing is drawn at rest: the tooltip,
+  the cursor line and the active mark appear on hover or focus, so a page of charts is quiet until
+  the reader touches one.
 * `DataTable` is the port's own component (upstream's Data Table is a recipe on TanStack Table). The
   manual modes delegate sorting/filtering/pagination to the consumer, so there is no `getSortedRowModel`
   equivalent to compose.
@@ -324,19 +328,26 @@ What remains is a deliberate scope boundary rather than a missing behaviour:
   Typeset, Dark Mode, RTL, and the `scroll-fade`/`shimmer` utilities. The CLI/registry/changelog pages
   describe the Node distribution of shadcn/ui and are not part of this port.
 * The chart gallery (`registry/new-york-v4/charts`) is ported: 70 examples across area, bar, line,
-  pie, radar, radial and tooltip at `/charts/{type}`, each with upstream's Preview/Code toggle and the
-  example's Razor source. The SVG engine was extended to cover Recharts' gradients, stacking,
+  pie, radar, radial and tooltip at `/docs/charts/{type}`, each with upstream's Preview/Code toggle and
+  the example's Razor source. The SVG engine was extended to cover Recharts' gradients, stacking,
   curves, dots/custom dots, per-datum colors, labels/label lists, active bar/pie shapes, horizontal
   and negative bars, legends, tooltips, radar grids/radius axes and radial rings/text. Pie and radial
   angles use Recharts' convention (`startAngle` 0 at three o'clock, counter-clockwise), radial data
   rows start at the innermost ring, the bars use Recharts' 10 % category gap / four-pixel bar gap,
-  the value axis mirrors `getNiceTickValues`, and the `/charts` gallery uses the upstream blue
+  the value axis mirrors `getNiceTickValues`, and the `/docs/charts` gallery uses the upstream blue
   chart palette (every other page keeps the neutral preset). Known deltas: replaying Recharts'
   negative radar `margin`s and radial `cornerRadius` is not modelled; tooltip `labelKey` is
   expressed through the payload label. Every component example is a `DocExample` card
   with the upstream Preview/Code toggle; the shown code is the example's own Razor markup (generated
   into `Docs/ExampleCode.cs` by `scripts/port-example-cards.mjs`), highlighted by the same optional
   shiki bridge.
+* The Graph family (`mdxcn`, MIT) is ported as text figures: `Graph` plus 34 `Graph*` components
+  (spark, heatmap, waterfall, funnel, waffle, slope, uptime, diff, invoice, bars, stack, compare,
+  matrix, plot, rank, score, kpi, stat, meter, bullet, cells, check, activity, calendar, timeline,
+  gantt, tree, flow, table, sheet, spec, board, countdown, timer). They share the `--graph-*` tokens
+  and the dashed `graph-frame`/`graph-rule` utilities; data is typed (`Values`, `Rows`, `Items`), not
+  parsed from MDX children, and the reveal motion is CSS so the figures are in the first HTML
+  response. The MDX/YAML adapters (`graph-comark`, `graph-knap`) are intentionally not ported.
 * The third-party wrappers themselves (`react-day-picker`, `embla-carousel`, `react-resizable-panels`,
   `recharts`, `@tanstack/react-table`, `@shadcn/react/*`) are intentionally not shipped.
 

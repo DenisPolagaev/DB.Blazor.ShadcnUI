@@ -1,0 +1,115 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnComponent
+
+@* Port of mdxcn `graph-sheet`: a ruled table split into titled sections. *@
+
+<Graph Title="@Title" Frame="@Frame" Corner="@Corner" Palette="@Palette" Class="@Class" Style="@Style"
+       BodyClass="@Cx("px-3 py-6 sm:px-6 sm:py-8", BodyClass)" @attributes="AdditionalAttributes">
+    <div class="cn-graph-container overflow-x-auto overflow-y-hidden">
+        <table class="w-full border-separate border-spacing-0">
+            <thead>
+                <tr>
+                    @for (var index = 0; index < Headers.Count; index++)
+                    {
+                        var header = Headers[index];
+                        <th class="@($"relative px-3 pb-3 font-normal whitespace-nowrap text-foreground {AlignClass(index)}")">
+                            @if (index > 0)
+                            {
+                                <span aria-hidden="true" class="pointer-events-none absolute inset-y-0 left-0 graph-rule-y"></span>
+                            }
+                            @header
+                        </th>
+                    }
+                </tr>
+                <tr>
+                    <th colspan="@Columns" class="p-0"><GraphRule /></th>
+                </tr>
+            </thead>
+
+            @for (var sectionIndex = 0; sectionIndex < Sections.Count; sectionIndex++)
+            {
+                var section = Sections[sectionIndex];
+                <tbody class="graph-reveal" style="@($"animation-delay:{Math.Min(sectionIndex * 40, 280)}ms;")">
+                    @if (sectionIndex > 0)
+                    {
+                        <tr>
+                            <td colspan="@Columns" class="pt-4 pb-1"><GraphRule /></td>
+                        </tr>
+                    }
+                    <tr>
+                        <td colspan="@Columns" class="px-3 pt-3 pb-1 text-graph-muted">@section.Title</td>
+                    </tr>
+                    @foreach (var row in section.Rows)
+                    {
+                        <tr>
+                            @for (var index = 0; index < row.Cells.Count; index++)
+                            {
+                                <td class="@($"relative px-3 py-2.5 whitespace-nowrap {AlignClass(index)}")">
+                                    @if (index > 0)
+                                    {
+                                        <span aria-hidden="true" class="pointer-events-none absolute inset-y-0 left-0 graph-rule-y"></span>
+                                    }
+                                    @row.Cells[index]
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            }
+
+            @if (Footer is { Count: > 0 })
+            {
+                <tfoot>
+                    <tr>
+                        <td colspan="@Columns" class="pt-3 pb-3"><GraphRule /></td>
+                    </tr>
+                    <tr>
+                        @for (var index = 0; index < Footer.Count; index++)
+                        {
+                            <td class="@($"relative px-3 py-2.5 whitespace-nowrap {AlignClass(index)}")">
+                                @if (index > 0)
+                                {
+                                    <span aria-hidden="true" class="pointer-events-none absolute inset-y-0 left-0 graph-rule-y"></span>
+                                }
+                                @Footer[index]
+                            </td>
+                        }
+                    </tr>
+                </tfoot>
+            }
+        </table>
+    </div>
+</Graph>
+
+@code {
+    /// <summary>The title drawn as <c>[ TITLE ]</c> on the top edge.</summary>
+    [Parameter] public string? Title { get; set; }
+
+    /// <summary>The column headings.</summary>
+    [Parameter] public IReadOnlyList<string> Headers { get; set; } = [];
+
+    /// <summary>The titled sections.</summary>
+    [Parameter] public IReadOnlyList<GraphSheetSection> Sections { get; set; } = [];
+
+    /// <summary>An optional total row under a rule.</summary>
+    [Parameter] public IReadOnlyList<string>? Footer { get; set; }
+
+    /// <summary>Per-column alignment; the first column is left and the rest right by default.</summary>
+    [Parameter] public IReadOnlyList<string>? Align { get; set; }
+
+    [Parameter] public GraphFrameStyle Frame { get; set; } = GraphFrameStyle.Box;
+
+    [Parameter] public GraphPalette Palette { get; set; } = GraphPalette.Mono;
+
+    [Parameter] public string Corner { get; set; } = "+";
+
+    [Parameter] public string? BodyClass { get; set; }
+
+    private int Columns => Math.Max(Headers.Count, 1);
+
+    private string AlignClass(int index)
+    {
+        var align = index < (Align?.Count ?? 0) ? Align![index] : index == 0 ? "left" : "right";
+        return align == "left" ? "text-left" : "text-right tabular-nums";
+    }
+}

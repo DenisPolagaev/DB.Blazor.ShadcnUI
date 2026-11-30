@@ -1,0 +1,208 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnComponent
+@implements IAsyncDisposable
+@inject IJSRuntime Js
+
+@* Port of mdxcn `graph-activity`: a GitHub-style contribution calendar. *@
+
+<Graph Title="@Title" Frame="@Frame" Corner="@Corner" Palette="@Palette" Class="@Class" Style="@Style"
+       BodyClass="@BodyClass" @attributes="AdditionalAttributes">
+    <div class="flex flex-col gap-4">
+        <div @ref="_scrollRef" class="scrollbar-graph overflow-x-auto overflow-y-hidden">
+            <div class="flex w-full flex-col gap-1 pr-[2ch]" style="@($"min-width:max(100%, {_weeks.Count + 4}ch);")">
+                <div class="flex h-[1.25em] w-full">
+                    <span class="w-[2ch] shrink-0"></span>
+                    @for (var index = 0; index < _months.Count; index++)
+                    {
+                        var month = _months[index];
+                        <span class="relative min-w-[1ch] flex-1">
+                            @if (!string.IsNullOrEmpty(month))
+                            {
+                                <span class="absolute bottom-0 left-0 whitespace-nowrap text-graph-muted">@month</span>
+                            }
+                        </span>
+                    }
+                </div>
+                <div class="flex w-full">
+                    <div class="flex w-[2ch] shrink-0 flex-col">
+                        @foreach (var label in _dayLabels)
+                        {
+                            <span class="flex h-[1.15em] items-center text-graph-muted">@label</span>
+                        }
+                    </div>
+                    <div class="flex flex-1">
+                        @for (var weekIndex = 0; weekIndex < _weeks.Count; weekIndex++)
+                        {
+                            var week = _weeks[weekIndex];
+                            <div class="flex min-w-[1ch] flex-1 flex-col graph-reveal"
+                                 style="@($"animation-delay:{Math.Min(weekIndex * 10, 280)}ms;")">
+                                @foreach (var cell in week.Days)
+                                {
+                                    var level = cell.InRange ? GraphGlyphs.IntensityLevel(cell.Count, _peak) : 0;
+                                    <span aria-hidden="true"
+                                          class="@($"flex h-[1.15em] w-full items-center justify-center leading-none select-none {(cell.InRange ? GraphClasses.Intensity(level, Palette) : "text-transparent")}")">
+                                        @(cell.InRange ? GraphGlyphs.IntensityGlyph(level, _ramp) : _quiet)
+                                    </span>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (ShowCaption || Legend)
+        {
+            <div class="@($"flex flex-wrap items-center gap-3 {(ShowCaption ? "justify-between" : "justify-end")}")">
+                @if (ShowCaption)
+                {
+                    <p class="text-graph-muted tabular-nums">@(Caption ?? _summary)</p>
+                }
+                @if (Legend)
+                {
+                    <p class="flex items-center gap-2 text-graph-muted">
+                        <span>Less</span>
+                        <span aria-hidden="true" class="flex select-none">
+                            @for (var index = 0; index < _ramp.Count; index++)
+                            {
+                                var level = (int)Math.Round(index / (double)Math.Max(_ramp.Count - 1, 1) * 4d);
+                                <span class="@($"w-[1ch] text-center {GraphClasses.Intensity(level, Palette)}")">@_ramp[index]</span>
+                            }
+                        </span>
+                        <span>More</span>
+                    </p>
+                }
+            </div>
+        }
+
+        <span class="sr-only">@_total contributions across @Days.Count days@(string.IsNullOrWhiteSpace(Caption) ? null : $". {Caption}")</span>
+    </div>
+</Graph>
+
+@code {
+    /// <summary>The title drawn as <c>[ TITLE ]</c> on the top edge.</summary>
+    [Parameter] public string? Title { get; set; }
+
+    private sealed record Cell(DateOnly Date, double Count, bool InRange);
+
+    private sealed record Week(List<Cell> Days);
+
+    private readonly List<Week> _weeks = [];
+    private readonly List<string> _months = [];
+    private IReadOnlyList<string> _ramp = GraphGlyphs.Shade;
+    private IReadOnlyList<string> _dayLabels = [];
+    private string _quiet = "·";
+    private string _summary = string.Empty;
+    private double _peak;
+    private double _total;
+    private ElementReference _scrollRef;
+    private IJSObjectReference? _module;
+    private int _lastWeeks = -1;
+
+    /// <summary>The days with values.</summary>
+    [Parameter] public IReadOnlyList<GraphActivityDay> Days { get; set; } = [];
+
+    /// <summary>0 for Sunday, 1 for Monday.</summary>
+    [Parameter] public int WeekStartsOn { get; set; }
+
+    /// <summary>The value that maps to the brightest cell.</summary>
+    [Parameter] public double? Max { get; set; }
+
+    /// <summary>Show the Less → More scale.</summary>
+    [Parameter] public bool Legend { get; set; } = true;
+
+    /// <summary>Show the contributions summary; set to false to drop it.</summary>
+    [Parameter] public bool ShowCaption { get; set; } = true;
+
+    [Parameter] public string? Caption { get; set; }
+
+    [Parameter] public GraphGlyphSet? Glyphs { get; set; }
+
+    [Parameter] public IReadOnlyList<string>? CustomGlyphs { get; set; }
+
+    [Parameter] public GraphFrameStyle Frame { get; set; } = GraphFrameStyle.Box;
+
+    [Parameter] public GraphPalette Palette { get; set; } = GraphPalette.Mono;
+
+    [Parameter] public string Corner { get; set; } = "+";
+
+    [Parameter] public string? BodyClass { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        _ramp = GraphGlyphs.Resolve(Glyphs ?? GraphGlyphSet.Shade, CustomGlyphs);
+        _quiet = _ramp[0];
+        _peak = Max ?? Math.Max(0d, Days.Select(day => day.Count).DefaultIfEmpty(0d).Max());
+        _total = Days.Sum(day => day.Count);
+        _summary = $"{GraphData.Number(_total, 0)} contributions";
+        _dayLabels = WeekStartsOn == 1
+            ? ["M", "", "W", "", "F", "", ""]
+            : ["", "M", "", "W", "", "F", ""];
+
+        _weeks.Clear();
+        _months.Clear();
+        if (Days.Count == 0)
+        {
+            return;
+        }
+
+        var counts = Days.ToDictionary(day => day.Date, day => day.Count);
+        var min = Days.Min(day => day.Date);
+        var maxDate = Days.Max(day => day.Date);
+        var lead = ((int)min.DayOfWeek - WeekStartsOn + 7) % 7;
+        var trail = (WeekStartsOn + 6 - (int)maxDate.DayOfWeek + 7) % 7;
+        var first = min.AddDays(-lead);
+        var last = maxDate.AddDays(trail);
+
+        for (var date = first; date <= last; date = date.AddDays(1))
+        {
+            var inRange = date >= min && date <= maxDate;
+            var week = _weeks.Count == 0 || _weeks[^1].Days.Count == 7
+                ? null
+                : _weeks[^1];
+            if (week is null)
+            {
+                _weeks.Add(new Week(new List<Cell>()));
+            }
+
+            _weeks[^1].Days.Add(new Cell(date, inRange ? counts.GetValueOrDefault(date) : 0, inRange));
+        }
+
+        for (var index = 0; index < _weeks.Count; index++)
+        {
+            var start = _weeks[index].Days.FirstOrDefault(cell => cell.InRange && cell.Date.Day == 1);
+            _months.Add(start is null ? string.Empty : start.Date.ToString("MMM", System.Globalization.CultureInfo.InvariantCulture));
+        }
+    }
+
+    /// <summary>Opens the strip on the latest weeks, like the mdxcn layout effect.</summary>
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_lastWeeks == _weeks.Count)
+        {
+            return;
+        }
+
+        _lastWeeks = _weeks.Count;
+        _module ??= await Js.InvokeAsync<IJSObjectReference>(
+            "import", "./_content/DB.Blazor.ShadcnUI/dp-graph.js");
+        await _module.InvokeVoidAsync("scrollToEnd", _scrollRef);
+    }
+
+    /// <summary>Releases the JavaScript module.</summary>
+    public async ValueTask DisposeAsync()
+    {
+        if (_module is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await _module.DisposeAsync();
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+    }
+}

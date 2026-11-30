@@ -9,6 +9,9 @@ public sealed record BlockEntry(string Slug, string Name, string Description, st
 /// <summary>A chart-gallery example (`registry/new-york-v4/charts`).</summary>
 public sealed record ChartEntry(string Slug, string Name, string Type, bool FullWidth, string Component);
 
+/// <summary>A glyph graph (`mdxcn` registry): text figures drawn with characters, not SVG.</summary>
+public sealed record GraphEntry(string Slug, string Name, string Description);
+
 /// <summary>
 /// The catalogue the sidebar and the component index are generated from — only components that are
 /// actually ported, so the site never links to a page that does not exist.
@@ -255,11 +258,71 @@ public static class DocCatalog
         new("chart-tooltip-advanced", "Tooltip Advanced", "tooltip", false, "ChartTooltipAdvanced"),
     ];
 
+    /// <summary>The chart-gallery type tabs, in the upstream `charts.tsx` order.</summary>
+    public static readonly IReadOnlyList<(string Slug, string Name)> ChartTypes =
+    [
+        ("area", "Area"),
+        ("bar", "Bar"),
+        ("line", "Line"),
+        ("pie", "Pie"),
+        ("radar", "Radar"),
+        ("radial", "Radial"),
+        ("tooltip", "Tooltips"),
+    ];
+
+    /// <summary>
+    /// The glyph graphs ported from mdxcn. Only ported entries are listed, so the sidebar never
+    /// links to a page that does not exist.
+    /// </summary>
+    public static readonly IReadOnlyList<GraphEntry> Graphs =
+    [
+        new("spark", "Spark", "A one-line sparkline scaled to its maximum."),
+        new("heatmap", "Heatmap", "A labelled grid of cells shaded by intensity."),
+        new("waterfall", "Waterfall", "Running totals as start, in, out and end segments."),
+        new("funnel", "Funnel", "Stage widths scaled to the first step."),
+        new("waffle", "Waffle", "A percentage as a grid of filled cells."),
+        new("slope", "Slope", "A before-and-after comparison for each row."),
+        new("uptime", "Uptime", "Days of status as a strip, with an uptime percentage."),
+        new("diff", "Diff", "Added, removed and kept lines with a totals rule."),
+        new("invoice", "Invoice", "A document-style invoice with parties, line items and totals."),
+        new("bars", "Bars", "Two miniature column charts compared across an arrow."),
+        new("stack", "Stack", "One track per row, sliced between its segments."),
+        new("compare", "Compare", "A feature comparison table across options."),
+        new("matrix", "Matrix", "A ruled numeric matrix, optionally focused on one row."),
+        new("plot", "Plot", "A line or area plot on a fixed character grid."),
+        new("rank", "Rank", "A ranked bar list inside brackets."),
+        new("score", "Score", "Ratings as full, half and empty dots."),
+        new("kpi", "KPI", "A big number, its label and a sparkline."),
+        new("stat", "Stat", "A row of large numbers with labels."),
+        new("meter", "Meter", "A bracketed progress track with a percentage."),
+        new("bullet", "Bullet", "A value bar with a target tick, inside brackets."),
+        new("cells", "Cells", "Labelled bitmaps drawn one glyph per cell."),
+        new("check", "Check", "A checklist with boxes and nested sub-tasks."),
+        new("activity", "Activity", "A GitHub-style contribution calendar."),
+        new("calendar", "Calendar", "A month grid with marked and today days."),
+        new("timeline", "Timeline", "Dated events connected by a vertical rule."),
+        new("gantt", "Gantt", "Bars positioned on a character timeline."),
+        new("tree", "Tree", "A folder tree drawn with box-drawing branches."),
+        new("flow", "Flow", "Rows of nodes joined by dashed arrows."),
+        new("table", "Table", "A ruled table with a footer total."),
+        new("sheet", "Sheet", "A ruled table split into titled sections."),
+        new("spec", "Spec", "A definition list of label/value pairs."),
+        new("board", "Board", "Up to four columns of work items."),
+        new("countdown", "Countdown", "A ticking countdown to an instant."),
+        new("timer", "Timer", "Elapsed time, time ago, or a local clock."),
+    ];
+
     public static IEnumerable<ChartEntry> ChartsOf(string? type) =>
         Charts.Where(entry => string.Equals(entry.Type, type, StringComparison.OrdinalIgnoreCase));
 
     public static ChartEntry? FindChart(string? slug) =>
         Charts.FirstOrDefault(entry => string.Equals(entry.Slug, slug, StringComparison.OrdinalIgnoreCase));
+
+    public static GraphEntry? FindGraph(string? slug) =>
+        Graphs.FirstOrDefault(entry => string.Equals(entry.Slug, slug, StringComparison.OrdinalIgnoreCase));
+
+    public static bool IsChartType(string? slug) =>
+        ChartTypes.Any(entry => string.Equals(entry.Slug, slug, StringComparison.OrdinalIgnoreCase));
 
     public static DocEntry? Find(string? slug) =>
         Components.FirstOrDefault(entry => string.Equals(entry.Slug, slug, StringComparison.OrdinalIgnoreCase));

@@ -1,0 +1,88 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnComponent
+
+@* Port of mdxcn `graph-bullet`: a value bar with a target tick, inside brackets. *@
+
+<Graph Title="@Title" Frame="@Frame" Corner="@Corner" Palette="@Palette" Class="@Class" Style="@Style"
+       BodyClass="@BodyClass" @attributes="AdditionalAttributes">
+    <div class="flex flex-col gap-3">
+        <ul class="flex w-full flex-col gap-2">
+            @for (var index = 0; index < Items.Count; index++)
+            {
+                var item = Items[index];
+                var peak = item.Max ?? Math.Max(Math.Max(item.Value, item.Target ?? 0), 1d);
+                var filled = Math.Min(Ticks, (int)Math.Round(Math.Max(item.Value, 0) / peak * Ticks));
+                int? mark = item.Target is null
+                    ? null
+                    : Math.Min(Ticks - 1, Math.Max(0, (int)Math.Round(Math.Max(item.Target.Value, 0) / peak * Ticks)));
+
+                <li class="grid grid-cols-[minmax(0,5rem)_minmax(0,1fr)_minmax(0,4.5rem)] items-center gap-x-2 graph-reveal sm:grid-cols-[minmax(0,7rem)_minmax(0,1fr)_minmax(0,7rem)] sm:gap-x-4"
+                    style="@($"animation-delay:{Math.Min(index * 50, 300)}ms;")"
+                    aria-label="@($"{item.Label} {Format(item)}")">
+                    <span class="truncate text-foreground">@item.Label</span>
+                    <span class="flex min-w-0 items-center">
+                        <span aria-hidden="true" class="text-graph-frame">[</span>
+                        <GraphTrack>
+                            @for (var cell = 0; cell < Ticks; cell++)
+                            {
+                                var isMark = mark is not null && cell == mark;
+                                var isFill = cell < filled;
+                                var tone = isMark
+                                    ? GraphClasses.Tone(GraphTone.Secondary, Palette)
+                                    : isFill
+                                        ? (mark is not null && cell > mark
+                                            ? GraphClasses.Tone(GraphTone.Secondary, Palette)
+                                            : GraphClasses.Tone(GraphTone.Primary, Palette))
+                                        : "text-graph-frame";
+                                <GraphTick Class="@tone">@(isMark ? "|" : isFill ? _marks.Fill : _marks.Empty)</GraphTick>
+                            }
+                        </GraphTrack>
+                        <span aria-hidden="true" class="text-graph-frame">]</span>
+                    </span>
+                    <span class="text-right text-graph-muted tabular-nums">@Format(item)</span>
+                </li>
+            }
+        </ul>
+    </div>
+</Graph>
+
+@code {
+    /// <summary>The title drawn as <c>[ TITLE ]</c> on the top edge.</summary>
+    [Parameter] public string? Title { get; set; }
+
+    private (string Empty, string Mid, string Fill) _marks = ("-", "=", "=");
+
+    /// <summary>The bullet rows.</summary>
+    [Parameter] public IReadOnlyList<GraphBulletItem> Items { get; set; } = [];
+
+    /// <summary>The number of cells in a track.</summary>
+    [Parameter] public int Ticks { get; set; } = 20;
+
+    [Parameter] public GraphGlyphSet? Glyphs { get; set; }
+
+    [Parameter] public IReadOnlyList<string>? CustomGlyphs { get; set; }
+
+    [Parameter] public GraphFrameStyle Frame { get; set; } = GraphFrameStyle.Box;
+
+    [Parameter] public GraphPalette Palette { get; set; } = GraphPalette.Mono;
+
+    [Parameter] public string Corner { get; set; } = "+";
+
+    [Parameter] public string? BodyClass { get; set; }
+
+    protected override void OnParametersSet() =>
+        _marks = GraphGlyphs.TrackMarks(
+            Glyphs is null ? CustomGlyphs : GraphGlyphs.Resolve(Glyphs.Value, CustomGlyphs),
+            ("-", "=", "="));
+
+    private static string Format(GraphBulletItem item)
+    {
+        if (!string.IsNullOrWhiteSpace(item.Display))
+        {
+            return item.Display;
+        }
+
+        var value = GraphData.Number(item.Value, 1);
+        return item.Target is double target ? $"{value} / {GraphData.Number(target, 1)}" : value;
+    }
+}

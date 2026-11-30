@@ -1,0 +1,65 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnComponent
+
+@* Port of mdxcn `graph-timeline`: dated events connected by a vertical glyph rule. *@
+
+<Graph Title="@Title" Frame="@Frame" Corner="@Corner" Palette="@Palette" Class="@Class" Style="@Style"
+       BodyClass="@BodyClass" @attributes="AdditionalAttributes">
+    <ol class="flex flex-col">
+        @for (var index = 0; index < Events.Count; index++)
+        {
+            var item = Events[index];
+            var state = item.State;
+            var last = index == Events.Count - 1;
+            <li class="flex flex-col graph-reveal" style="@($"animation-delay:{Math.Min(index * 50, 300)}ms;")">
+                <div class="grid grid-cols-[1.25rem_7rem_minmax(0,1fr)] items-baseline gap-x-4">
+                    <span aria-hidden="true" class="@($"text-center leading-none select-none {MarkClass(state)}")">@(state == GraphTimelineState.Next ? "○" : "●")</span>
+                    <span class="@($"tabular-nums {(state == GraphTimelineState.Next ? GraphClasses.Tone(GraphTone.Secondary, Palette) : "text-foreground")}")">@item.Date</span>
+                    <span class="flex min-w-0 flex-col gap-1">
+                        <span class="@LabelClass(state)">@item.Label</span>
+                        @if (!string.IsNullOrWhiteSpace(item.Note))
+                        {
+                            <GraphProse Class="text-graph-muted">@item.Note</GraphProse>
+                        }
+                    </span>
+                </div>
+                @if (!last)
+                {
+                    <div aria-hidden="true" class="grid grid-cols-[1.25rem_7rem_minmax(0,1fr)] gap-x-4 py-1 select-none">
+                        <span class="text-center text-graph-frame">│</span>
+                    </div>
+                }
+            </li>
+        }
+    </ol>
+</Graph>
+
+@code {
+    /// <summary>The title drawn as <c>[ TITLE ]</c> on the top edge.</summary>
+    [Parameter] public string? Title { get; set; }
+
+    /// <summary>The events, in order.</summary>
+    [Parameter] public IReadOnlyList<GraphTimelineEvent> Events { get; set; } = [];
+
+    [Parameter] public GraphFrameStyle Frame { get; set; } = GraphFrameStyle.Box;
+
+    [Parameter] public GraphPalette Palette { get; set; } = GraphPalette.Mono;
+
+    [Parameter] public string Corner { get; set; } = "+";
+
+    [Parameter] public string? BodyClass { get; set; }
+
+    private string MarkClass(GraphTimelineState state) => state switch
+    {
+        GraphTimelineState.Now => GraphClasses.Tone(GraphTone.Primary, Palette),
+        GraphTimelineState.Next => GraphClasses.Tone(GraphTone.Secondary, Palette),
+        _ => "text-foreground",
+    };
+
+    private string LabelClass(GraphTimelineState state) => state switch
+    {
+        GraphTimelineState.Now => GraphClasses.Tone(GraphTone.Primary, Palette),
+        GraphTimelineState.Next => GraphClasses.Tone(GraphTone.Secondary, Palette),
+        _ => "text-foreground",
+    };
+}

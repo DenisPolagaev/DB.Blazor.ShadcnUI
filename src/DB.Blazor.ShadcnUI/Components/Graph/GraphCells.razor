@@ -1,0 +1,66 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnComponent
+
+@* Port of mdxcn `graph-cells`: labelled bitmaps drawn one glyph per cell. *@
+
+<Graph Title="@Title" Frame="@Frame" Corner="@Corner" Palette="@Palette" Class="@Class" Style="@Style"
+       BodyClass="@BodyClass" @attributes="AdditionalAttributes">
+    <div class="cn-graph-container">
+        <div class="cn-graph-cells">
+            @for (var itemIndex = 0; itemIndex < Items.Count; itemIndex++)
+            {
+                var item = Items[itemIndex];
+                <div class="flex flex-col items-center gap-4">
+                <div aria-hidden="true" class="flex flex-col gap-1">
+                    @for (var rowIndex = 0; rowIndex < item.Cells.Count; rowIndex++)
+                    {
+                        var row = item.Cells[rowIndex];
+                        <div class="flex gap-1">
+                            @for (var cellIndex = 0; cellIndex < row.Count; cellIndex++)
+                            {
+                                var filled = row[cellIndex] == 1;
+                                var tone = filled
+                                    ? (Palette == GraphPalette.Mono
+                                        ? GraphClasses.Tone(GraphTone.Primary, Palette)
+                                        : GraphClasses.Series(Palette, itemIndex))
+                                    : "text-graph-frame";
+                                var delay = Math.Min((itemIndex * 8 + rowIndex * 5 + cellIndex) * 30, 280);
+                                <span class="@($"w-[1ch] text-center select-none {(filled ? "graph-reveal-fade" : null)} {tone}")"
+                                      style="@(filled ? $"animation-delay:{delay}ms;" : null)">@(filled ? _marks.Fill : _marks.Empty)</span>
+                            }
+                        </div>
+                    }
+                </div>
+                <p class="@(Palette == GraphPalette.Mono ? "text-graph-muted" : GraphClasses.Series(Palette, itemIndex))">@item.Label</p>
+            </div>
+        }
+    </div>
+    </div>
+</Graph>
+
+@code {
+    /// <summary>The title drawn as <c>[ TITLE ]</c> on the top edge.</summary>
+    [Parameter] public string? Title { get; set; }
+
+    private (string Empty, string Mid, string Fill) _marks = ("·", "░", "█");
+
+    /// <summary>The labelled grids; a cell is filled when it is <c>1</c>.</summary>
+    [Parameter] public IReadOnlyList<GraphCellGrid> Items { get; set; } = [];
+
+    [Parameter] public GraphGlyphSet? Glyphs { get; set; }
+
+    [Parameter] public IReadOnlyList<string>? CustomGlyphs { get; set; }
+
+    [Parameter] public GraphFrameStyle Frame { get; set; } = GraphFrameStyle.Box;
+
+    [Parameter] public GraphPalette Palette { get; set; } = GraphPalette.Mono;
+
+    [Parameter] public string Corner { get; set; } = "+";
+
+    [Parameter] public string? BodyClass { get; set; }
+
+    protected override void OnParametersSet() =>
+        _marks = GraphGlyphs.TrackMarks(
+            Glyphs is null ? CustomGlyphs : GraphGlyphs.Resolve(Glyphs.Value, CustomGlyphs),
+            ("·", "░", "█"));
+}

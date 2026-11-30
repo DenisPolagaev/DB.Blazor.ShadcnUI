@@ -2,8 +2,8 @@
 @using DB.Blazor.ShadcnUI.Demo.Client.Docs
 @using DB.Blazor.ShadcnUI.Demo.Client.Charts
 
-@page "/charts"
-@page "/charts/{Type}"
+@page "/docs/charts"
+@page "/docs/charts/{Type}"
 
 <PageTitle>@Title — shadcn/ui for Blazor</PageTitle>
 
@@ -16,7 +16,7 @@
             copy and paste into your apps.
         </p>
         <div class="charts-actions">
-            <a class="block-entry-link" href="#charts">Browse Charts</a>
+            <a class="block-entry-link" href="/docs/graph">Text graphs</a>
             <a class="block-entry-link" href="/docs/components/chart">Documentation</a>
         </div>
     </header>
@@ -24,7 +24,7 @@
     <nav class="charts-nav" aria-label="Chart types">
         @foreach (var (slug, name) in Types)
         {
-            <a href="@($"/charts/{slug}")" class="charts-nav-link @(string.Equals(slug, ActiveType, StringComparison.OrdinalIgnoreCase) ? "is-active" : null)">
+            <a href="@($"/docs/charts/{slug}")" class="charts-nav-link @(string.Equals(slug, ActiveType, StringComparison.OrdinalIgnoreCase) ? "is-active" : null)">
                 @name
             </a>
         }
@@ -50,7 +50,7 @@
         ("tooltip", "Tooltips"),
     ];
 
-    /// <summary>The chart type from the route; null on `/charts` (Area).</summary>
+    /// <summary>The chart type from the route; null on `/docs/charts` (Area).</summary>
     [Parameter] public string? Type { get; set; }
 
     private string ActiveType => string.IsNullOrEmpty(Type) ? "area" : Type;

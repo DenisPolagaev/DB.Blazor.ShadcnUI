@@ -1,0 +1,94 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnComponent
+
+@* Port of mdxcn `graph-waffle`: a fraction drawn as a grid of filled and empty cells. *@
+
+<Graph Title="@Title" Frame="@Frame" Corner="@Corner" Palette="@Palette" Class="@Class" Style="@Style"
+       BodyClass="@BodyClass" @attributes="AdditionalAttributes">
+    <div class="flex flex-col gap-4">
+        <div aria-hidden="true" class="flex w-full flex-col gap-1 select-none">
+            @for (var row = 0; row < _rows; row++)
+            {
+                <div class="flex w-full">
+                    @for (var column = 0; column < _columns; column++)
+                    {
+                        var index = row * _columns + column;
+                        if (index >= _cells)
+                        {
+                            <span class="min-w-[1ch] flex-1"></span>
+                        }
+                        else
+                        {
+                            var filled = index < _filled;
+                            <span class="min-w-[1ch] flex-1 text-center @(filled ? "graph-reveal-fade" : null) @(filled ? GraphClasses.Tone(GraphTone.Primary, Palette) : "text-graph-frame")"
+                                  style="@(filled ? $"animation-delay:{Math.Min(index * 6, 280)}ms;" : null)">@(filled ? _marks.Fill : _marks.Empty)</span>
+                        }
+                    }
+                </div>
+            }
+        </div>
+
+        <p class="tabular-nums @GraphClasses.Tone(GraphTone.Primary, Palette)">@PercentText</p>
+
+        @if (!string.IsNullOrWhiteSpace(Caption))
+        {
+            <p class="text-graph-muted">@Caption</p>
+        }
+
+        <span class="sr-only">
+            @PercentText percent@(string.IsNullOrWhiteSpace(Caption) ? "." : $". {Caption}")
+        </span>
+    </div>
+</Graph>
+
+@code {
+    /// <summary>The title drawn as <c>[ TITLE ]</c> on the top edge.</summary>
+    [Parameter] public string? Title { get; set; }
+
+    private double _clamped;
+    private int _filled;
+    private int _rows;
+    private int _cells;
+    private int _columns;
+    private (string Empty, string Mid, string Fill) _marks = ("░", "░", "█");
+
+    /// <summary>The fraction, <c>0..1</c>.</summary>
+    [Parameter] public double? Value { get; set; }
+
+    /// <summary>An alternative to <see cref="Value"/>: <c>"0.73"</c> or <c>"73%"</c>.</summary>
+    [Parameter] public string? ValueText { get; set; }
+
+    /// <summary>The total number of cells.</summary>
+    [Parameter] public int Cells { get; set; } = 100;
+
+    /// <summary>The number of cells per row.</summary>
+    [Parameter] public int Columns { get; set; } = 10;
+
+    [Parameter] public string? Caption { get; set; }
+
+    [Parameter] public GraphGlyphSet? Glyphs { get; set; }
+
+    [Parameter] public IReadOnlyList<string>? CustomGlyphs { get; set; }
+
+    [Parameter] public GraphFrameStyle Frame { get; set; } = GraphFrameStyle.Box;
+
+    [Parameter] public GraphPalette Palette { get; set; } = GraphPalette.Mono;
+
+    [Parameter] public string Corner { get; set; } = "+";
+
+    [Parameter] public string? BodyClass { get; set; }
+
+    private string PercentText => $"{Math.Round(_clamped * 100d)}%";
+
+    protected override void OnParametersSet()
+    {
+        _marks = GraphGlyphs.TrackMarks(
+            Glyphs is null ? CustomGlyphs : GraphGlyphs.Resolve(Glyphs.Value, CustomGlyphs),
+            ("░", "░", "█"));
+        _clamped = Math.Clamp(Value ?? GraphData.Fraction(ValueText), 0d, 1d);
+        _cells = Math.Max(Cells, 1);
+        _columns = Math.Max(Columns, 1);
+        _filled = (int)Math.Round(_clamped * _cells);
+        _rows = (int)Math.Ceiling(_cells / (double)_columns);
+    }
+}

@@ -1,0 +1,33 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Pages
+@using DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@page "/docs/graph"
+@page "/docs/graph/{Slug}"
+
+<PageTitle>@(Entry?.Name ?? "Graph") — shadcn/ui for Blazor</PageTitle>
+
+@if (string.IsNullOrEmpty(Slug))
+{
+    <GraphsIndex />
+}
+else if (Entry is not null)
+{
+    <GraphDocs Slug="@Slug" />
+}
+else
+{
+    <article class="docs-article">
+        <h1 class="docs-title">Not found</h1>
+        <p class="docs-description">
+            The graph <code>@Slug</code> is not ported yet. See the
+            <a href="/docs/graph">Graph index</a> for what is available.
+        </p>
+    </article>
+}
+
+@code {
+    /// <summary>The graph slug from the route; empty on the section index.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private GraphEntry? Entry => DocCatalog.FindGraph(Slug);
+}

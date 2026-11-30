@@ -1,0 +1,254 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@* Live previews for the Graph pages. One switch keeps every ported figure demonstrable without a
+   docs page per permutation. *@
+
+@switch (Slug)
+{
+    case "bars":
+        <GraphBars Title="Bundle size" From="_barsFrom" To="_barsTo" Processor="v2 → v3" />
+        break;
+    case "stack":
+        <GraphStack Title="Install sources" Rows="_stack" Accent="npm" />
+        break;
+    case "compare":
+        <GraphCompare Title="Plan comparison" Columns="_compareColumns" Rows="_compareRows" Accent="Studio" />
+        break;
+    case "matrix":
+        <GraphMatrix Title="Traffic by source" Columns="_matrixColumns" Rows="_matrixRows" Accent="Docs" />
+        break;
+    case "plot":
+        <GraphPlot Title="Requests" Values="_plotValues" Labels="_plotLabels" Height="7" />
+        break;
+    case "rank":
+        <GraphRank Title="Top pages" Items="_rank" />
+        break;
+    case "score":
+        <GraphScore Title="Review" Rows="_score" />
+        break;
+    case "kpi":
+        <GraphKpi Title="Weekly installs" Value="12,480" Label="this week" Hint="+18%" Values="_kpi" />
+        break;
+    case "stat":
+        <GraphStat Title="Release" Items="_stat" />
+        break;
+    case "meter":
+        <GraphMeter Title="Disk" Value="0.67" Caption="67% of 512 GB" />
+        break;
+    case "bullet":
+        <GraphBullet Title="Capacity" Items="_bullet" />
+        break;
+    case "cells":
+        <GraphCells Title="Sprites" Items="_cells" />
+        break;
+    case "check":
+        <GraphCheck Title="Launch" Items="_check" />
+        break;
+    case "activity":
+        <GraphActivity Title="Contributions" Days="_activity" WeekStartsOn="1" />
+        break;
+    case "calendar":
+        <GraphCalendar Title="March 2026" Year="2026" Month="3" Today="18" Marks="_calendar" />
+        break;
+    case "timeline":
+        <GraphTimeline Title="Incident" Events="_timeline" />
+        break;
+    case "gantt":
+        <GraphGantt Title="Release plan" Items="_gantt" Ticks="_ganttTicks" Progress="0.45" Stage="build" />
+        break;
+    case "tree":
+        <GraphTree Title="Registry" Nodes="_tree" />
+        break;
+    case "flow":
+        <GraphFlow Title="Publish" Rows="_flow" />
+        break;
+    case "table":
+        <GraphTable Title="Pages" Headers="_tableHeaders" Rows="_tableRows" Footer="_tableFooter" />
+        break;
+    case "sheet":
+        <GraphSheet Title="Workstreams" Headers="_sheetHeaders" Sections="_sheet" Footer="_sheetFooter" />
+        break;
+    case "spec":
+        <GraphSpec Title="Release" Rows="_spec" />
+        break;
+    case "board":
+        <GraphBoard Title="Roadmap" Columns="_board" />
+        break;
+    case "countdown":
+        <GraphCountdown Title="Launch" To="_countdown" Caption="until launch" Done="live" />
+        break;
+    case "timer":
+        <GraphTimer Title="Deploy" Kind="GraphTimerKind.Elapsed" At="_timerAt" Caption="since deploy" />
+        break;
+    default:
+        <p class="text-muted-foreground">Preview is not available for <code>@Slug</code>.</p>
+        break;
+}
+
+@code {
+    private static readonly GraphSeries _barsFrom = new("before", new double[] { 3, 4, 3, 5, 4 }, Large: false);
+    private static readonly GraphSeries _barsTo = new("after", new double[] { 2, 3, 2, 3, 2 }, Large: false);
+
+    private static readonly GraphStackRow[] _stack =
+    [
+        new("install", [new("npm", 48), new("pnpm", 32), new("bun", 12), new("other", 8)]),
+        new("docs", [new("npm", 30), new("pnpm", 44), new("bun", 16), new("other", 10)]),
+    ];
+
+    private static readonly string[] _compareColumns = ["Solo", "Studio", "Enterprise"];
+    private static readonly GraphCompareRow[] _compareRows =
+    [
+        new("Registry", [true, true, true]),
+        new("Audit log", [false, true, true]),
+        new("SSO", [false, false, true]),
+        new("Seats", ["1", "5", "∞"]),
+    ];
+
+    private static readonly string[] _matrixColumns = ["Mon", "Tue", "Wed", "Thu", "Fri"];
+    private static readonly GraphMatrixRow[] _matrixRows =
+    [
+        new("Docs", [4100, 5200, 4800, 5600, 6200]),
+        new("Blog", [2100, 2400, 2300, 2600, 2800]),
+        new("Search", [900, 1200, 1100, 1400, 1600]),
+    ];
+
+    private static readonly double[] _plotValues = [2, 3, 3, 5, 4, 6, 7, 6, 8, 9, 8, 10];
+    private static readonly string[] _plotLabels = ["Mon", "Sun"];
+
+    private static readonly GraphRankItem[] _rank =
+    [
+        new("/docs", 12400),
+        new("/components", 8600),
+        new("/charts", 4100),
+        new("/graph", 2900),
+    ];
+
+    private static readonly GraphScoreRow[] _score =
+    [
+        new("Performance", 4),
+        new("Accessibility", 5),
+        new("Docs", 2.5, Accent: true),
+    ];
+
+    private static readonly double[] _kpi = [4, 5, 5, 6, 7, 7, 8, 9, 9, 10];
+
+    private static readonly GraphStatItem[] _stat =
+    [
+        new("12,400", "docs", "+18%"),
+        new("860", "components", null, true),
+        new("4.9", "rating", null),
+    ];
+
+    private static readonly GraphBulletItem[] _bullet =
+    [
+        new("CPU", 72, Target: 80, Max: 100),
+        new("Memory", 58, Target: 70, Max: 100),
+        new("Disk", 41, Target: 60, Max: 100),
+    ];
+
+    private static readonly GraphCellGrid[] _cells =
+    [
+        new("ship", [[1, 0, 1, 0, 1], [0, 1, 0, 1, 0], [1, 0, 1, 0, 1]]),
+        new("skip", [[1, 1, 0, 1, 1], [0, 1, 1, 1, 0], [1, 0, 1, 0, 1]]),
+    ];
+
+    private static readonly GraphCheckItem[] _check =
+    [
+        new("Freeze tokens", Done: true),
+        new("Ship registry JSON", Done: true),
+        new("Docs", Note: "two pages left", Items:
+        [
+            new("Graph index", Done: true),
+            new("Every preview", Done: false),
+        ]),
+    ];
+
+    private readonly List<GraphActivityDay> _activity = [];
+
+    private static readonly GraphCalendarMark[] _calendar =
+    [
+        new(3, "Design review"),
+        new(12, "Launch", Accent: true),
+        new(18, "Retro"),
+    ];
+
+    private static readonly GraphTimelineEvent[] _timeline =
+    [
+        new("14:02", "p95 crossed 250 ms", GraphTimelineState.Done),
+        new("14:08", "Rollback started", GraphTimelineState.Now, "one region"),
+        new("14:20", "Postmortem", GraphTimelineState.Next),
+    ];
+
+    private static readonly GraphGanttItem[] _gantt =
+    [
+        new("design", 0, 0.35, 1, Accent: true),
+        new("build", 0.2, 0.75, 0.55),
+        new("docs", 0.55, 0.9),
+        new("ship", 0.85, 1),
+    ];
+
+    private static readonly string[] _ganttTicks = ["W1", "W2", "W3", "W4"];
+
+    private static readonly GraphTreeNode[] _tree =
+    [
+        new("registry", Meta: "12", Children:
+        [
+            new("graph-frame.tsx", Meta: "ui"),
+            new("graph-spark.tsx", Meta: "ui", Accent: true),
+            new("graph-flow.tsx", Meta: "ui"),
+        ]),
+    ];
+
+    private static readonly GraphFlowRow[] _flow =
+    [
+        new([new("write"), new("review"), new("ship", GraphFlowTone.Accent)]),
+        new([new("draft", GraphFlowTone.Muted), new("publish", GraphFlowTone.Accent, Stretch: true)]),
+    ];
+
+    private static readonly string[] _tableHeaders = ["Page", "Views", "Share"];
+    private static readonly GraphTableRow[] _tableRows =
+    [
+        new(["Docs", "12,400", "48%"]),
+        new(["Components", "8,600", "33%"]),
+        new(["Charts", "4,100", "16%"]),
+    ];
+    private static readonly string[] _tableFooter = ["Total", "25,100", "100%"];
+
+    private static readonly string[] _sheetHeaders = ["Item", "Owner", "Status"];
+    private static readonly GraphSheetSection[] _sheet =
+    [
+        new("Scope", [new(["CLI copies files", "Priya", "done"]), new(["Registry JSON", "Keshav", "done"])]),
+        new("Next", [new(["Docs pass", "Keshav", "wip"])]),
+    ];
+    private static readonly string[] _sheetFooter = ["3 items", "", ""];
+
+    private static readonly GraphSpecRow[] _spec =
+    [
+        new("Version", "0.4.2"),
+        new("Family", "Geist Mono"),
+        new("Size", "312 KB", Note: "all graph sources"),
+        new("ETA", "Thu", Accent: true),
+    ];
+
+    private static readonly GraphBoardColumn[] _board =
+    [
+        new("Now", [new("Graph docs", State: GraphBoardState.Now), new("Registry check")]),
+        new("Next", [new("Board", State: GraphBoardState.Next), new("Figma kit", State: GraphBoardState.Next)]),
+        new("Later", [new("Charts cleanup")]),
+    ];
+
+    private static readonly DateTimeOffset _countdown = new(2027, 1, 1, 0, 0, 0, TimeSpan.Zero);
+    private static readonly DateTimeOffset _timerAt = DateTimeOffset.UtcNow.AddMinutes(-42);
+
+    /// <summary>The graph slug, set by <see cref="GraphDocs"/>.</summary>
+    [Parameter] public string Slug { get; set; } = string.Empty;
+
+    protected override void OnInitialized()
+    {
+        var start = new DateOnly(2026, 2, 23);
+        for (var index = 0; index < 119; index++)
+        {
+            _activity.Add(new GraphActivityDay(start.AddDays(index), (index * 7) % 6));
+        }
+    }
+}

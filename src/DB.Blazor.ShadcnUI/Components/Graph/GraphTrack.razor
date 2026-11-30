@@ -1,0 +1,15 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnComponent
+
+@* One row of glyph cells. Always LTR: the text direction may be RTL, but the data is not. *@
+
+<span aria-hidden="true" dir="ltr" class="@Classes" @attributes="AdditionalAttributes">
+    @ChildContent
+</span>
+
+@code {
+    /// <summary>The cells, usually <see cref="GraphTick"/> elements.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private string? Classes => MergeClass("flex w-full min-w-0 select-none");
+}

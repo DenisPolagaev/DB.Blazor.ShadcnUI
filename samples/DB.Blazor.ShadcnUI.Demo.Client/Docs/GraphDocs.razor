@@ -1,0 +1,420 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@* Documentation pages for the mdxcn glyph graphs. Data is typed; the MDX children grammar is not
+   ported, so every example is plain Razor parameters. *@
+
+@if (Slug == "spark")
+{
+    <DocPage Title="Spark" Breadcrumb="Graph" BreadcrumbHref="/docs/graph"
+             Description="A one-line sparkline scaled to its maximum."
+             Code="@SparkUsage" Usage="@SparkUsage">
+        <Preview>
+            <GraphSpark Title="Latency" Values="_sparkValues" Caption="last point is the accent" />
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Glyphs and palette</h3>
+            <div class="docs-example-grid">
+                <GraphSpark Title="Ascii" Values="_sparkValues" Glyphs="GraphGlyphSet.Ascii" />
+                <GraphSpark Title="Duo" Values="_sparkValues" Palette="GraphPalette.Duo" />
+                <GraphSpark Title="No frame" Values="_sparkValues" Frame="GraphFrameStyle.None" />
+            </div>
+        </Examples>
+    </DocPage>
+}
+else if (Slug == "heatmap")
+{
+    <DocPage Title="Heatmap" Breadcrumb="Graph" BreadcrumbHref="/docs/graph"
+             Description="A labelled grid of cells shaded by intensity."
+             Code="@HeatmapUsage" Usage="@HeatmapUsage">
+        <Preview>
+            <GraphHeatmap Title="Deploys" Columns="_heatColumns" Rows="_heatRows" Palette="GraphPalette.Duo" />
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Multi palette</h3>
+            <GraphHeatmap Title="Requests per hour" Columns="_heatColumns" Rows="_heatRows"
+                          Palette="GraphPalette.Multi" Legend="false" />
+        </Examples>
+    </DocPage>
+}
+else if (Slug == "waterfall")
+{
+    <DocPage Title="Waterfall" Breadcrumb="Graph" BreadcrumbHref="/docs/graph"
+             Description="Running totals as start, in, out and end segments."
+             Code="@WaterfallUsage" Usage="@WaterfallUsage">
+        <Preview>
+            <GraphWaterfall Title="Margin" Items="_waterfall" />
+        </Preview>
+    </DocPage>
+}
+else if (Slug == "funnel")
+{
+    <DocPage Title="Funnel" Breadcrumb="Graph" BreadcrumbHref="/docs/graph"
+             Description="Stage widths scaled to the first step."
+             Code="@FunnelUsage" Usage="@FunnelUsage">
+        <Preview>
+            <GraphFunnel Title="Install" Steps="_funnel" />
+        </Preview>
+    </DocPage>
+}
+else if (Slug == "waffle")
+{
+    <DocPage Title="Waffle" Breadcrumb="Graph" BreadcrumbHref="/docs/graph"
+             Description="A percentage as a grid of filled cells."
+             Code="@WaffleUsage" Usage="@WaffleUsage">
+        <Preview>
+            <GraphWaffle Title="Coverage" Value="0.73" Caption="73 of 100 tests green" />
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Cells</h3>
+            <div class="docs-example-grid">
+                <GraphWaffle Title="Sprint" Value="0.42" Cells="50" Columns="10" />
+                <GraphWaffle Title="Hash" Value="0.86" Glyphs="GraphGlyphSet.Hash" />
+            </div>
+        </Examples>
+    </DocPage>
+}
+else if (Slug == "slope")
+{
+    <DocPage Title="Slope" Breadcrumb="Graph" BreadcrumbHref="/docs/graph"
+             Description="A before-and-after comparison for each row."
+             Code="@SlopeUsage" Usage="@SlopeUsage">
+        <Preview>
+            <GraphSlope Title="Traffic" FromLabel="2025" ToLabel="2026" Items="_slope" />
+        </Preview>
+    </DocPage>
+}
+else if (Slug == "uptime")
+{
+    <DocPage Title="Uptime" Breadcrumb="Graph" BreadcrumbHref="/docs/graph"
+             Description="Days of status as a strip, with an uptime percentage."
+             Code="@UptimeUsage" Usage="@UptimeUsage">
+        <Preview>
+            <GraphUptime Title="API" DaysText="ok*40 degraded ok*20 down*2 ok*27"
+                         From="Jun 1" To="Aug 29" />
+        </Preview>
+    </DocPage>
+}
+else if (Slug == "diff")
+{
+    <DocPage Title="Diff" Breadcrumb="Graph" BreadcrumbHref="/docs/graph"
+             Description="Added, removed and kept lines with a totals rule."
+             Code="@DiffUsage" Usage="@DiffUsage">
+        <Preview>
+            <GraphDiff Title="Bundle" Rows="_diffRows" Footer="_diffFooter" />
+        </Preview>
+    </DocPage>
+}
+else if (Slug == "invoice")
+{
+    <DocPage Title="Invoice" Breadcrumb="Graph" BreadcrumbHref="/docs/graph"
+             Description="A document-style invoice with parties, line items and totals."
+             Code="@InvoiceUsage" Usage="@InvoiceUsage">
+        <Preview>
+            <GraphInvoice Title="Invoice 0041" From="_invoiceFrom" To="_invoiceTo" Meta="_invoiceMeta"
+                          Items="_invoiceItems" Totals="_invoiceTotals"
+                          Note="Net 30. Wire to the account on file." />
+        </Preview>
+    </DocPage>
+}
+else if (Entry is not null)
+{
+    <DocPage Title="@Entry.Name" Breadcrumb="Graph" BreadcrumbHref="/docs/graph"
+             Description="@Entry.Description" Code="@UsageFor(Slug)" Usage="@UsageFor(Slug)">
+        <Preview>
+            <GraphDemo Slug="@Slug" />
+        </Preview>
+    </DocPage>
+}
+else
+{
+    <article class="docs-article">
+        <h1 class="docs-title">Not found</h1>
+        <p class="docs-description">
+            The graph <code>@Slug</code> is not ported yet. See the
+            <a href="/docs/graph">Graph index</a> for what is available.
+        </p>
+    </article>
+}
+
+@code {
+    private static readonly double[] _sparkValues = [2, 3, 4, 3, 6, 5, 8, 7, 9, 6, 10, 8];
+
+    private static readonly string[] _heatColumns = ["0", "4", "8", "12", "16", "20"];
+
+    private static readonly GraphHeatmapRow[] _heatRows =
+    [
+        new("Mon", [0, 1, 4, 8, 6, 1]),
+        new("Tue", [0, 0, 5, 9, 4, 2]),
+        new("Wed", [1, 0, 6, 12, 5, 1]),
+        new("Thu", [0, 2, 4, 7, 8, 3]),
+        new("Fri", [0, 1, 3, 5, 2, 0]),
+        new("Sat", [0, 0, 1, 0, 0, 0]),
+        new("Sun", [0, 0, 0, 1, 0, 0]),
+    ];
+
+    private static readonly GraphWaterfallItem[] _waterfall =
+    [
+        new("Revenue", 48, Kind: GraphWaterfallKind.Start),
+        new("Refunds", -6),
+        new("Hosting", -4),
+        new("Profit", 38),
+    ];
+
+    private static readonly GraphFunnelStep[] _funnel =
+    [
+        new("docs", 12400, "12,400"),
+        new("copy", 4100, "4,100"),
+        new("ship", 860, "860"),
+    ];
+
+    private static readonly GraphSlopeItem[] _slope =
+    [
+        new("docs", 8200, 12400),
+        new("copy", 5100, 4100),
+        new("ship", 640, 860),
+    ];
+
+    private static readonly GraphDiffRow[] _diffRows =
+    [
+        new("vendor", "84 kb"),
+        new("app", "31 kb", GraphDiffSign.Add),
+        new("sourcemaps", "12 kb", GraphDiffSign.Remove),
+    ];
+
+    private static readonly GraphDiffRow _diffFooter = new("shipped", "103 kb");
+
+    private static readonly GraphInvoiceParty _invoiceFrom =
+        new("mdxcn", ["kshv.me", "GSTIN 29AXXXXX1234Z5"]);
+
+    private static readonly GraphInvoiceParty _invoiceTo =
+        new("Acme Studio", ["14 Market Street", "San Francisco, CA"]);
+
+    private static readonly GraphInvoiceMeta[] _invoiceMeta =
+    [
+        new("No.", "0041"),
+        new("Issued", "Mar 12, 2026"),
+        new("Due", "Apr 11, 2026"),
+    ];
+
+    private static readonly GraphInvoiceItem[] _invoiceItems =
+    [
+        new("Design system", "4,200", "1", "4,200"),
+        new("Motion pass", "1,800", "1", "1,800"),
+        new("Docs rewrite", "1,440", "8h", "180"),
+    ];
+
+    private static readonly GraphInvoiceTotal[] _invoiceTotals =
+    [
+        new("Subtotal", "7,440"),
+        new("Tax", "0"),
+        new("Amount due", "7,440", Accent: true),
+    ];
+
+    private const string SparkUsage = """
+        <GraphSpark Title="Latency"
+                    Values="@([2, 3, 4, 3, 6, 5, 8, 7, 9, 6, 10, 8])"
+                    Caption="last point is the accent" />
+        """;
+
+    private const string HeatmapUsage = """
+        <GraphHeatmap Title="Deploys"
+                      Palette="GraphPalette.Duo"
+                      Columns="@(["0", "4", "8", "12", "16", "20"])"
+                      Rows="_rows" />
+
+        @code {
+            private static readonly GraphHeatmapRow[] _rows =
+            [
+                new("Mon", [0, 1, 4, 8, 6, 1]),
+                new("Tue", [0, 0, 5, 9, 4, 2]),
+                new("Wed", [1, 0, 6, 12, 5, 1]),
+            ];
+        }
+        """;
+
+    private const string WaterfallUsage = """
+        <GraphWaterfall Title="Margin"
+                        Items="_items" />
+
+        @code {
+            private static readonly GraphWaterfallItem[] _items =
+            [
+                new("Revenue", 48, Kind: GraphWaterfallKind.Start),
+                new("Refunds", -6),
+                new("Hosting", -4),
+                new("Profit", 38),
+            ];
+        }
+        """;
+
+    private const string FunnelUsage = """
+        <GraphFunnel Title="Install"
+                     Steps="_steps" />
+
+        @code {
+            private static readonly GraphFunnelStep[] _steps =
+            [
+                new("docs", 12400, "12,400"),
+                new("copy", 4100, "4,100"),
+                new("ship", 860, "860"),
+            ];
+        }
+        """;
+
+    private const string WaffleUsage = """
+        <GraphWaffle Title="Coverage"
+                     Value="0.73"
+                     Caption="73 of 100 tests green" />
+        """;
+
+    private const string SlopeUsage = """
+        <GraphSlope Title="Traffic"
+                    FromLabel="2025"
+                    ToLabel="2026"
+                    Items="_items" />
+        """;
+
+    private const string UptimeUsage = """
+        <GraphUptime Title="API"
+                     DaysText="ok*40 degraded ok*20 down*2 ok*27"
+                     From="Jun 1"
+                     To="Aug 29" />
+        """;
+
+    private const string DiffUsage = """
+        <GraphDiff Title="Bundle"
+                   Rows="_rows"
+                   Footer="_footer" />
+
+        @code {
+            private static readonly GraphDiffRow[] _rows =
+            [
+                new("vendor", "84 kb"),
+                new("app", "31 kb", GraphDiffSign.Add),
+                new("sourcemaps", "12 kb", GraphDiffSign.Remove),
+            ];
+
+            private static readonly GraphDiffRow _footer =
+                new("shipped", "103 kb");
+        }
+        """;
+
+    private const string InvoiceUsage = """
+        <GraphInvoice Title="Invoice 0041"
+                      From="_from"
+                      To="_to"
+                      Meta="_meta"
+                      Items="_items"
+                      Totals="_totals"
+                      Note="Net 30. Wire to the account on file." />
+        """;
+
+    /// <summary>The graph slug from the route.</summary>
+    [Parameter] public string Slug { get; set; } = string.Empty;
+
+    private GraphEntry? Entry => DocCatalog.FindGraph(Slug);
+
+    private static string UsageFor(string slug) => slug switch
+    {
+        "bars" => """
+            <GraphBars Title="Bundle size" From="_before" To="_after" Processor="v2 → v3" />
+            """,
+        "stack" => """
+            <GraphStack Title="Install sources" Rows="_rows" Accent="npm" />
+
+            @code {
+                private static readonly GraphStackRow[] _rows =
+                [
+                    new("install", [new("npm", 48), new("pnpm", 32), new("bun", 12)]),
+                ];
+            }
+            """,
+        "compare" => """
+            <GraphCompare Title="Plan comparison"
+                          Columns="@(["Solo", "Studio", "Enterprise"])"
+                          Rows="_rows"
+                          Accent="Studio" />
+            """,
+        "matrix" => """
+            <GraphMatrix Title="Traffic by source"
+                         Columns="@(["Mon", "Tue", "Wed"])"
+                         Rows="_rows"
+                         Accent="Docs" />
+            """,
+        "plot" => """
+            <GraphPlot Title="Requests" Values="@([2, 3, 3, 5, 4, 6, 7])"
+                       Labels="@(["Mon", "Sun"])" Height="7" />
+            """,
+        "rank" => """
+            <GraphRank Title="Top pages" Items="_items" />
+            """,
+        "score" => """
+            <GraphScore Title="Review" Rows="_rows" />
+            """,
+        "kpi" => """
+            <GraphKpi Title="Weekly installs" Value="12,480" Label="this week"
+                      Hint="+18%" Values="@([4, 5, 5, 6, 7, 7, 8, 9])" />
+            """,
+        "stat" => """
+            <GraphStat Title="Release" Items="_items" />
+            """,
+        "meter" => """
+            <GraphMeter Title="Disk" Value="0.67" Caption="67% of 512 GB" />
+            """,
+        "bullet" => """
+            <GraphBullet Title="Capacity" Items="_items" />
+            """,
+        "cells" => """
+            <GraphCells Title="Sprites" Items="_grids" />
+            """,
+        "check" => """
+            <GraphCheck Title="Launch" Items="_tasks" />
+            """,
+        "activity" => """
+            <GraphActivity Title="Contributions" Days="_days" WeekStartsOn="1" />
+            """,
+        "calendar" => """
+            <GraphCalendar Title="March 2026" Year="2026" Month="3" Today="18" Marks="_marks" />
+            """,
+        "timeline" => """
+            <GraphTimeline Title="Incident" Events="_events" />
+            """,
+        "gantt" => """
+            <GraphGantt Title="Release plan" Items="_items"
+                        Ticks="@(["W1", "W2", "W3", "W4"])"
+                        Progress="0.45" Stage="build" />
+            """,
+        "tree" => """
+            <GraphTree Title="Registry" Nodes="_nodes" />
+            """,
+        "flow" => """
+            <GraphFlow Title="Publish" Rows="_rows" />
+            """,
+        "table" => """
+            <GraphTable Title="Pages" Headers="@(["Page", "Views", "Share"])"
+                        Rows="_rows" Footer="@(["Total", "25,100", "100%"])" />
+            """,
+        "sheet" => """
+            <GraphSheet Title="Workstreams" Headers="@(["Item", "Owner", "Status"])"
+                        Sections="_sections" />
+            """,
+        "spec" => """
+            <GraphSpec Title="Release" Rows="_rows" />
+            """,
+        "board" => """
+            <GraphBoard Title="Roadmap" Columns="_columns" />
+            """,
+        "countdown" => """
+            <GraphCountdown Title="Launch" To="_launch" Caption="until launch" Done="live" />
+            """,
+        "timer" => """
+            <GraphTimer Title="Deploy" Kind="GraphTimerKind.Elapsed"
+                        At="_deployedAt" Caption="since deploy" />
+            """,
+        _ => $"<{ComponentName(slug)} />",
+    };
+
+    private static string ComponentName(string slug) =>
+        "Graph" + string.Concat(slug.Split('-').Select(part =>
+            part.Length == 0 ? part : char.ToUpperInvariant(part[0]) + part[1..]));
+}
