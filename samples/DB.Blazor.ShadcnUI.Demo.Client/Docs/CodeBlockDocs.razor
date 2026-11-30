@@ -418,7 +418,7 @@
 
         <h3 class="docs-example-title">Tabs</h3>
         <DocExample Page="CodeBlockDocs" Title="Tabs" BodyClass="docs-preview-body">
-            <Tabs DefaultValue="route">
+            <Tabs TItem="string" DefaultValue="@("route")">
                 <TabsList>
                     @foreach (var file in Files)
                     {

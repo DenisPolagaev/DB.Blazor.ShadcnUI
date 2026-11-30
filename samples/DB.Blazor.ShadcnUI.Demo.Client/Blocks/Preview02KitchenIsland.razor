@@ -13,12 +13,12 @@
     <CardContent Class="flex flex-col gap-4">
         <div class="flex flex-col gap-2">
             <span class="sr-only">Scenes</span>
-            <ToggleGroup Type="ToggleGroupType.Single" Value="@_scene" ValueChanged="OnSceneChanged"
+            <ToggleGroup TItem="string" Type="ToggleGroupType.Single" Value="@_scene" ValueChanged="OnSceneChanged"
                          Variant="ToggleVariant.Outline" Spacing="1" Class="flex-wrap">
-                <ToggleGroupItem Value="cooking" Disabled="!_enabled">Cooking</ToggleGroupItem>
-                <ToggleGroupItem Value="dining" Disabled="!_enabled">Dining</ToggleGroupItem>
-                <ToggleGroupItem Value="nightlight" Disabled="!_enabled">Nightlight</ToggleGroupItem>
-                <ToggleGroupItem Value="focus" Disabled="!_enabled">Focus</ToggleGroupItem>
+                <ToggleGroupItem Value="@("cooking")" Disabled="!_enabled">Cooking</ToggleGroupItem>
+                <ToggleGroupItem Value="@("dining")" Disabled="!_enabled">Dining</ToggleGroupItem>
+                <ToggleGroupItem Value="@("nightlight")" Disabled="!_enabled">Nightlight</ToggleGroupItem>
+                <ToggleGroupItem Value="@("focus")" Disabled="!_enabled">Focus</ToggleGroupItem>
             </ToggleGroup>
         </div>
         <ItemGroup>

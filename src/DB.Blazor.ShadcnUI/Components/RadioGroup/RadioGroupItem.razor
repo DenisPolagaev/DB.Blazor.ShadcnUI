@@ -2,6 +2,7 @@
 
 @inherits ShadcnComponent
 @implements IDisposable
+@typeparam TItem
 
 <button @ref="_element" type="button" role="radio" data-slot="radio-group-item"
         data-state="@(IsChecked ? "checked" : "unchecked")" aria-checked="@(IsChecked ? "true" : "false")"
@@ -17,13 +18,13 @@
 </button>
 
 @code {
-    private RadioGroup? _group;
+    private RadioGroup<TItem>? _group;
     private ElementReference _element;
 
-    [CascadingParameter] private RadioGroup? Group { get; set; }
+    [CascadingParameter] private RadioGroup<TItem>? Group { get; set; }
 
     /// <summary>The value this item represents.</summary>
-    [Parameter] public string? Value { get; set; }
+    [Parameter] public TItem? Value { get; set; }
 
     /// <summary>Disables this item.</summary>
     [Parameter] public bool Disabled { get; set; }

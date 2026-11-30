@@ -2,13 +2,14 @@
 
 @inherits ShadcnComponent
 @implements IDisposable
+@typeparam TItem
 
 @if (Visible)
 {
     <div role="option" data-slot="combobox-item" data-highlighted="@(IsHighlighted ? "true" : null)"
          data-disabled="@(Disabled ? "true" : null)" aria-selected="@(Selected ? "true" : "false")"
          aria-disabled="@(Disabled ? "true" : null)" tabindex="-1"
-         class="@Classes" style="@Style" @onclick="SelectAsync" @keydown="HandleKeyDownAsync"
+         class="@Classes" style="@Style" @onclick="SelectAsync" @onkeydown="HandleKeyDownAsync"
          @attributes="AdditionalAttributes">
         @ChildContent
         <span data-slot="combobox-item-indicator" class="cn-combobox-item-indicator">
@@ -21,15 +22,15 @@
 }
 
 @code {
-    private Combobox? _root;
-    private ComboboxGroup? _group;
+    private Combobox<TItem>? _root;
+    private ComboboxGroup<TItem>? _group;
 
-    [CascadingParameter] private Combobox? Root { get; set; }
+    [CascadingParameter] private Combobox<TItem>? Root { get; set; }
 
-    [CascadingParameter] private ComboboxGroup? Group { get; set; }
+    [CascadingParameter] private ComboboxGroup<TItem>? Group { get; set; }
 
     /// <summary>The value this option represents.</summary>
-    [Parameter, EditorRequired] public string? Value { get; set; }
+    [Parameter, EditorRequired] public TItem? Value { get; set; }
 
     /// <summary>The text used for filtering and for the input display; defaults to <see cref="Value"/>.</summary>
     [Parameter] public string? Text { get; set; }
@@ -39,7 +40,9 @@
 
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
-    internal string? TextValue => Text ?? Value;
+    internal string? Label => Text ?? Root?.ToStringFunc?.Invoke(Value) ?? Value?.ToString();
+
+    internal string? TextValue => Label;
 
     private bool Selected => Root?.IsSelected(Value) ?? false;
 

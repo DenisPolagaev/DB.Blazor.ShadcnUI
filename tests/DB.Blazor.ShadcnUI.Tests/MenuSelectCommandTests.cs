@@ -238,12 +238,12 @@ public class MenuSelectCommandTests : BunitContext
     [Fact]
     public void Select_RendersGroupsLabelsSeparatorsAndScrollButtons()
     {
-        var cut = Render<Select>(parameters => parameters
+        var cut = Render<Select<string>>(parameters => parameters
             .Add(p => p.DefaultValue, "apple")
             .AddChildContent(builder =>
             {
                 AddSelectTrigger(builder, "Select a fruit");
-                builder.OpenComponent<SelectContent>(10);
+                builder.OpenComponent<SelectContent<string>>(10);
                 builder.AddAttribute(11, "Position", SelectPosition.Popper);
                 builder.AddAttribute(12, "ChildContent", (RenderFragment)(content =>
                 {
@@ -280,7 +280,7 @@ public class MenuSelectCommandTests : BunitContext
     [Fact]
     public void Select_ControlledValueFollowsTheParentAndRendersTheNativeSelect()
     {
-        var cut = Render<Select>(parameters => parameters
+        var cut = Render<Select<string>>(parameters => parameters
             .Add(p => p.Value, "apple")
             .Add(p => p.ValueChanged, _ => { })
             .Add(p => p.Name, "fruit")
@@ -289,7 +289,7 @@ public class MenuSelectCommandTests : BunitContext
             .AddChildContent(builder =>
             {
                 AddSelectTrigger(builder, "Select a fruit");
-                builder.OpenComponent<SelectContent>(10);
+                builder.OpenComponent<SelectContent<string>>(10);
                 builder.AddAttribute(11, "ChildContent", (RenderFragment)(content =>
                 {
                     AddSelectItem(content, 0, "apple", "Apple");
@@ -310,7 +310,7 @@ public class MenuSelectCommandTests : BunitContext
             .AddChildContent(builder =>
             {
                 AddSelectTrigger(builder, "Select a fruit");
-                builder.OpenComponent<SelectContent>(10);
+                builder.OpenComponent<SelectContent<string>>(10);
                 builder.AddAttribute(11, "ChildContent", (RenderFragment)(content =>
                 {
                     AddSelectItem(content, 0, "apple", "Apple");
@@ -325,12 +325,12 @@ public class MenuSelectCommandTests : BunitContext
     [Fact]
     public void Select_DisabledItemAndTriggerDoNothing()
     {
-        var cut = Render<Select>(parameters => parameters
+        var cut = Render<Select<string>>(parameters => parameters
             .Add(p => p.DefaultValue, "apple")
             .AddChildContent(builder =>
             {
                 AddSelectTrigger(builder, "Select a fruit");
-                builder.OpenComponent<SelectContent>(10);
+                builder.OpenComponent<SelectContent<string>>(10);
                 builder.AddAttribute(11, "ChildContent", (RenderFragment)(content =>
                 {
                     AddSelectItem(content, 0, "apple", "Apple");
@@ -346,7 +346,7 @@ public class MenuSelectCommandTests : BunitContext
         Assert.Equal("Apple", cut.Find("[data-slot='select-value']").TextContent.Trim());
         Assert.Equal("open", cut.Find("[data-slot='select-trigger']").GetAttribute("data-state"));
 
-        var disabled = Render<Select>(parameters => parameters
+        var disabled = Render<Select<string>>(parameters => parameters
             .Add(p => p.Disabled, true)
             .AddChildContent(builder => AddSelectTrigger(builder, "Select a fruit")));
         disabled.Find("[data-slot='select-trigger']").Click();
@@ -464,11 +464,11 @@ public class MenuSelectCommandTests : BunitContext
     [Fact]
     public void Combobox_DisabledInputAndTriggerRenderTheContract()
     {
-        var cut = Render<Combobox>(parameters => parameters
+        var cut = Render<Combobox<string>>(parameters => parameters
             .Add(p => p.Disabled, true)
             .AddChildContent(builder =>
             {
-                builder.OpenComponent<ComboboxInput>(0);
+                builder.OpenComponent<ComboboxInput<string>>(0);
                 builder.AddAttribute(1, "ShowTrigger", true);
                 builder.CloseComponent();
             }));
@@ -583,10 +583,10 @@ public class MenuSelectCommandTests : BunitContext
         Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder builder,
         string placeholder)
     {
-        builder.OpenComponent<SelectTrigger>(0);
+        builder.OpenComponent<SelectTrigger<string>>(0);
         builder.AddAttribute(1, "ChildContent", (RenderFragment)(trigger =>
         {
-            trigger.OpenComponent<SelectValue>(0);
+            trigger.OpenComponent<SelectValue<string>>(0);
             trigger.AddAttribute(1, "Placeholder", placeholder);
             trigger.CloseComponent();
         }));
@@ -600,7 +600,7 @@ public class MenuSelectCommandTests : BunitContext
         string text,
         bool disabled = false)
     {
-        builder.OpenComponent<SelectItem>(sequence);
+        builder.OpenComponent<SelectItem<string>>(sequence);
         builder.AddAttribute(sequence + 1, "Value", value);
         builder.AddAttribute(sequence + 2, "Disabled", disabled);
         builder.AddAttribute(sequence + 3, "ChildContent", (RenderFragment)(item => item.AddContent(0, text)));
@@ -652,25 +652,25 @@ public class MenuSelectCommandTests : BunitContext
         });
     };
 
-    private IRenderedComponent<Combobox> RenderCombobox(bool multiple, bool showClear = false)
+    private IRenderedComponent<Combobox<string>> RenderCombobox(bool multiple, bool showClear = false)
     {
-        return Render<Combobox>(parameters => parameters
+        return Render<Combobox<string>>(parameters => parameters
             .Add(p => p.Multiple, multiple)
             .AddChildContent(builder =>
             {
-                builder.OpenComponent<ComboboxInput>(0);
+                builder.OpenComponent<ComboboxInput<string>>(0);
                 builder.AddAttribute(1, "Placeholder", "Select a framework");
                 builder.AddAttribute(2, "ShowClear", showClear);
                 builder.CloseComponent();
 
-                builder.OpenComponent<ComboboxValue>(5);
+                builder.OpenComponent<ComboboxValue<string>>(5);
                 builder.CloseComponent();
 
-                builder.OpenComponent<ComboboxContent>(10);
+                builder.OpenComponent<ComboboxContent<string>>(10);
                 builder.AddAttribute(11, "ChildContent", (RenderFragment)(content =>
                 {
-                    Add<ComboboxEmpty>(content, 0, empty => empty.AddContent(0, "No framework found."));
-                    Add<ComboboxGroup>(content, 5, group =>
+                    Add<ComboboxEmpty<string>>(content, 0, empty => empty.AddContent(0, "No framework found."));
+                    Add<ComboboxGroup<string>>(content, 5, group =>
                     {
                         Add<ComboboxLabel>(group, 0, label => label.AddContent(0, "Frameworks"));
                         AddComboboxItem(group, 5, "Next.js");
@@ -688,7 +688,7 @@ public class MenuSelectCommandTests : BunitContext
         int sequence,
         string value)
     {
-        builder.OpenComponent<ComboboxItem>(sequence);
+        builder.OpenComponent<ComboboxItem<string>>(sequence);
         builder.AddAttribute(sequence + 1, "Value", value);
         builder.AddAttribute(sequence + 2, "ChildContent", (RenderFragment)(item => item.AddContent(0, value)));
         builder.CloseComponent();

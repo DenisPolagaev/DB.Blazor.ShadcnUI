@@ -246,7 +246,7 @@ public class FormControlTests : BunitContext
     public void ToggleGroup_MultipleKeepsSeveralValues()
     {
         var values = new[] { "a" };
-        var cut = Render<ToggleGroup>(parameters => parameters
+        var cut = Render<ToggleGroup<string>>(parameters => parameters
             .Add(p => p.Type, ToggleGroupType.Multiple)
             .Add(p => p.DefaultValues, values)
             .AddChildContent(builder =>
@@ -273,7 +273,7 @@ public class FormControlTests : BunitContext
     [Fact]
     public void ToggleGroup_DisabledItemAndGroupIgnoreClicks()
     {
-        var cut = Render<ToggleGroup>(parameters => parameters
+        var cut = Render<ToggleGroup<string>>(parameters => parameters
             .Add(p => p.Type, ToggleGroupType.Single)
             .Add(p => p.Disabled, true)
             .AddChildContent(builder => AddToggleGroupItem(builder, 0, "a", "A")));
@@ -287,7 +287,7 @@ public class FormControlTests : BunitContext
     [Fact]
     public void ToggleGroup_RendersOrientationSpacingVariantAndSize()
     {
-        var cut = Render<ToggleGroup>(parameters => parameters
+        var cut = Render<ToggleGroup<string>>(parameters => parameters
             .Add(p => p.Orientation, ShadcnOrientation.Vertical)
             .Add(p => p.Spacing, 2)
             .Add(p => p.Variant, ToggleVariant.Outline)
@@ -362,7 +362,7 @@ public class FormControlTests : BunitContext
     [Fact]
     public void RadioGroup_ArrowKeysMoveSelectionAndSkipDisabledItems()
     {
-        var cut = Render<RadioGroup>(parameters => parameters
+        var cut = Render<RadioGroup<string>>(parameters => parameters
             .Add(p => p.DefaultValue, "a")
             .AddChildContent(builder =>
             {
@@ -396,7 +396,7 @@ public class FormControlTests : BunitContext
     [Fact]
     public void RadioGroup_ControlledValueFollowsTheParent()
     {
-        var cut = Render<RadioGroup>(parameters => parameters
+        var cut = Render<RadioGroup<string>>(parameters => parameters
             .Add(p => p.Value, "a")
             .Add(p => p.ValueChanged, _ => { })
             .AddChildContent(builder =>
@@ -635,7 +635,7 @@ public class FormControlTests : BunitContext
     [Fact]
     public void RadioGroup_WithName_PostsTheSelectedValue()
     {
-        var cut = Render<RadioGroup>(parameters => parameters
+        var cut = Render<RadioGroup<string>>(parameters => parameters
             .Add(p => p.Name, "plan")
             .Add(p => p.DefaultValue, "a")
             .AddChildContent(builder =>
@@ -661,9 +661,9 @@ public class FormControlTests : BunitContext
         Assert.Empty(cut.FindAll("input[data-slot='radio-group-input']"));
     }
 
-    private IRenderedComponent<RadioGroup> RenderRadioGroup()
+    private IRenderedComponent<RadioGroup<string>> RenderRadioGroup()
     {
-        return Render<RadioGroup>(parameters => parameters
+        return Render<RadioGroup<string>>(parameters => parameters
             .Add(p => p.DefaultValue, "a")
             .AddChildContent(builder =>
             {
@@ -678,7 +678,7 @@ public class FormControlTests : BunitContext
         string value,
         bool disabled = false)
     {
-        builder.OpenComponent<RadioGroupItem>(sequence);
+        builder.OpenComponent<RadioGroupItem<string>>(sequence);
         builder.AddAttribute(sequence + 1, "Value", value);
         builder.AddAttribute(sequence + 2, "Disabled", disabled);
         builder.CloseComponent();
@@ -690,17 +690,17 @@ public class FormControlTests : BunitContext
         string value,
         string text)
     {
-        builder.OpenComponent<ToggleGroupItem>(sequence);
+        builder.OpenComponent<ToggleGroupItem<string>>(sequence);
         builder.AddAttribute(sequence + 1, "Value", value);
         builder.AddAttribute(sequence + 2, "ChildContent", (RenderFragment)(item => item.AddContent(0, text)));
         builder.CloseComponent();
     }
 
-    private IRenderedComponent<ToggleGroup> RenderToggleGroup(
+    private IRenderedComponent<ToggleGroup<string>> RenderToggleGroup(
         ToggleGroupType type,
         string? defaultValue = null)
     {
-        return Render<ToggleGroup>(parameters => parameters
+        return Render<ToggleGroup<string>>(parameters => parameters
             .Add(p => p.Type, type)
             .Add(p => p.DefaultValue, defaultValue)
             .AddChildContent(builder =>

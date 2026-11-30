@@ -203,31 +203,31 @@ public class ComponentMarkupTests : BunitContext
     [Fact]
     public void Tabs_SwitchesPanelAndAriaLinks()
     {
-        var cut = Render<Tabs>(parameters => parameters
+        var cut = Render<Tabs<string>>(parameters => parameters
             .Add(p => p.DefaultValue, "one")
             .AddChildContent(builder =>
             {
-                builder.OpenComponent<TabsList>(0);
+                builder.OpenComponent<TabsList<string>>(0);
                 builder.AddAttribute(1, "ChildContent", (RenderFragment)(list =>
                 {
-                    list.OpenComponent<TabsTrigger>(0);
+                    list.OpenComponent<TabsTrigger<string>>(0);
                     list.AddAttribute(1, "Value", "one");
                     list.AddAttribute(2, "ChildContent", (RenderFragment)(content => content.AddContent(0, "One")));
                     list.CloseComponent();
 
-                    list.OpenComponent<TabsTrigger>(2);
+                    list.OpenComponent<TabsTrigger<string>>(2);
                     list.AddAttribute(3, "Value", "two");
                     list.AddAttribute(4, "ChildContent", (RenderFragment)(content => content.AddContent(0, "Two")));
                     list.CloseComponent();
                 }));
                 builder.CloseComponent();
 
-                builder.OpenComponent<TabsContent>(2);
+                builder.OpenComponent<TabsContent<string>>(2);
                 builder.AddAttribute(3, "Value", "one");
                 builder.AddAttribute(4, "ChildContent", (RenderFragment)(content => content.AddContent(0, "Panel one")));
                 builder.CloseComponent();
 
-                builder.OpenComponent<TabsContent>(5);
+                builder.OpenComponent<TabsContent<string>>(5);
                 builder.AddAttribute(6, "Value", "two");
                 builder.AddAttribute(7, "ChildContent", (RenderFragment)(content => content.AddContent(0, "Panel two")));
                 builder.CloseComponent();
@@ -251,22 +251,22 @@ public class ComponentMarkupTests : BunitContext
     [Fact]
     public void Accordion_SingleExpandsOneItemAtATime()
     {
-        var cut = Render<Accordion>(parameters => parameters
+        var cut = Render<Accordion<string>>(parameters => parameters
             .Add(p => p.Type, AccordionType.Single)
             .Add(p => p.Collapsible, true)
             .AddChildContent(builder =>
             {
                 foreach (var (value, index) in new[] { "a", "b" }.Select((value, index) => (value, index)))
                 {
-                    builder.OpenComponent<AccordionItem>(index * 4);
+                    builder.OpenComponent<AccordionItem<string>>(index * 4);
                     builder.AddAttribute((index * 4) + 1, "Value", value);
                     builder.AddAttribute((index * 4) + 2, "ChildContent", (RenderFragment)(item =>
                     {
-                        item.OpenComponent<AccordionTrigger>(0);
+                        item.OpenComponent<AccordionTrigger<string>>(0);
                         item.AddAttribute(1, "ChildContent", (RenderFragment)(trigger => trigger.AddContent(0, "Trigger " + value)));
                         item.CloseComponent();
 
-                        item.OpenComponent<AccordionContent>(2);
+                        item.OpenComponent<AccordionContent<string>>(2);
                         item.AddAttribute(3, "ChildContent", (RenderFragment)(content => content.AddContent(0, "Content " + value)));
                         item.CloseComponent();
                     }));
@@ -348,7 +348,7 @@ public class ComponentMarkupTests : BunitContext
     [Fact]
     public void Select_RendersTheShadcnListboxContract()
     {
-        var cut = Render<Select>(parameters => parameters
+        var cut = Render<Select<string>>(parameters => parameters
             .Add(p => p.DefaultValue, "banana")
             .AddChildContent(SelectTree()));
 
@@ -377,7 +377,7 @@ public class ComponentMarkupTests : BunitContext
     [Fact]
     public void Select_ShowsThePlaceholderAndSmallSize()
     {
-        var cut = Render<Select>(parameters => parameters.AddChildContent(SelectTree(size: SelectSize.Sm)));
+        var cut = Render<Select<string>>(parameters => parameters.AddChildContent(SelectTree(size: SelectSize.Sm)));
 
         var trigger = cut.Find("[data-slot='select-trigger']");
         Assert.Equal("sm", trigger.GetAttribute("data-size"));
@@ -388,7 +388,7 @@ public class ComponentMarkupTests : BunitContext
     [Fact]
     public void Select_ChoosesAnItemAndCloses()
     {
-        var cut = Render<Select>(parameters => parameters
+        var cut = Render<Select<string>>(parameters => parameters
             .Add(p => p.DefaultValue, "apple")
             .AddChildContent(SelectTree()));
 
@@ -404,7 +404,7 @@ public class ComponentMarkupTests : BunitContext
     [Fact]
     public void Select_DisabledDoesNotOpenOrSelect()
     {
-        var cut = Render<Select>(parameters => parameters
+        var cut = Render<Select<string>>(parameters => parameters
             .Add(p => p.Disabled, true)
             .Add(p => p.DefaultValue, "apple")
             .AddChildContent(SelectTree()));
@@ -423,7 +423,7 @@ public class ComponentMarkupTests : BunitContext
     [Fact]
     public void SelectItem_DisabledStaysUnselectable()
     {
-        var cut = Render<Select>(parameters => parameters
+        var cut = Render<Select<string>>(parameters => parameters
             .Add(p => p.DefaultValue, "apple")
             .AddChildContent(SelectTree(disabledValue: "banana")));
 
@@ -438,23 +438,23 @@ public class ComponentMarkupTests : BunitContext
     {
         static RenderFragment Tree(string firstValue, string firstLabel) => builder =>
         {
-            builder.OpenComponent<SelectTrigger>(0);
+            builder.OpenComponent<SelectTrigger<string>>(0);
             builder.AddAttribute(1, "ChildContent", (RenderFragment)(trigger =>
             {
-                trigger.OpenComponent<SelectValue>(0);
+                trigger.OpenComponent<SelectValue<string>>(0);
                 trigger.AddAttribute(1, "Placeholder", "Select a fruit");
                 trigger.CloseComponent();
             }));
             builder.CloseComponent();
 
-            builder.OpenComponent<SelectContent>(3);
+            builder.OpenComponent<SelectContent<string>>(3);
             builder.AddAttribute(4, "ChildContent", (RenderFragment)(content =>
             {
                 var items = new[] { (Value: firstValue, Label: firstLabel), (Value: "banana", Label: "Banana") };
                 for (var index = 0; index < items.Length; index++)
                 {
                     var (value, label) = items[index];
-                    content.OpenComponent<SelectItem>(index * 4);
+                    content.OpenComponent<SelectItem<string>>(index * 4);
                     content.AddAttribute((index * 4) + 1, "Value", value);
                     content.AddAttribute((index * 4) + 2, "ChildContent", (RenderFragment)(item => item.AddContent(0, label)));
                     content.CloseComponent();
@@ -463,7 +463,7 @@ public class ComponentMarkupTests : BunitContext
             builder.CloseComponent();
         };
 
-        var cut = Render<Select>(parameters => parameters
+        var cut = Render<Select<string>>(parameters => parameters
             .Add(p => p.DefaultValue, "apple")
             .Add(p => p.ChildContent, Tree("apple", "Apple")));
 
@@ -551,22 +551,22 @@ public class ComponentMarkupTests : BunitContext
 
     private static RenderFragment SelectTree(SelectSize size = SelectSize.Default, string? disabledValue = null) => builder =>
     {
-        builder.OpenComponent<SelectTrigger>(0);
+        builder.OpenComponent<SelectTrigger<string>>(0);
         builder.AddAttribute(1, "Size", size);
         builder.AddAttribute(2, "ChildContent", (RenderFragment)(trigger =>
         {
-            trigger.OpenComponent<SelectValue>(0);
+            trigger.OpenComponent<SelectValue<string>>(0);
             trigger.AddAttribute(1, "Placeholder", "Select a fruit");
             trigger.CloseComponent();
         }));
         builder.CloseComponent();
 
-        builder.OpenComponent<SelectContent>(3);
+        builder.OpenComponent<SelectContent<string>>(3);
         builder.AddAttribute(4, "ChildContent", (RenderFragment)(content =>
         {
             foreach (var (value, label, index) in new[] { ("apple", "Apple", 0), ("banana", "Banana", 1) })
             {
-                content.OpenComponent<SelectItem>(index * 4);
+                content.OpenComponent<SelectItem<string>>(index * 4);
                 content.AddAttribute((index * 4) + 1, "Value", value);
                 content.AddAttribute((index * 4) + 2, "Disabled", value == disabledValue);
                 content.AddAttribute((index * 4) + 3, "ChildContent", (RenderFragment)(item => item.AddContent(0, label)));
@@ -775,17 +775,17 @@ public class ComponentMarkupTests : BunitContext
     [Fact]
     public void ToggleGroup_SingleSelectionIsExclusiveAndCanBeCleared()
     {
-        var cut = Render<ToggleGroup>(parameters => parameters
+        var cut = Render<ToggleGroup<string>>(parameters => parameters
             .Add(p => p.Type, ToggleGroupType.Single)
             .Add(p => p.DefaultValue, "center")
             .AddChildContent(builder =>
             {
-                builder.OpenComponent<ToggleGroupItem>(0);
+                builder.OpenComponent<ToggleGroupItem<string>>(0);
                 builder.AddAttribute(1, "Value", "left");
                 builder.AddAttribute(2, "ChildContent", (RenderFragment)(item => item.AddContent(0, "Left")));
                 builder.CloseComponent();
 
-                builder.OpenComponent<ToggleGroupItem>(3);
+                builder.OpenComponent<ToggleGroupItem<string>>(3);
                 builder.AddAttribute(4, "Value", "center");
                 builder.AddAttribute(5, "ChildContent", (RenderFragment)(item => item.AddContent(0, "Center")));
                 builder.CloseComponent();
@@ -887,10 +887,10 @@ public class ComponentMarkupTests : BunitContext
     [Fact]
     public void ComboboxInput_RendersTheInputGroupContract()
     {
-        var cut = Render<Combobox>(parameters => parameters
+        var cut = Render<Combobox<string>>(parameters => parameters
             .AddChildContent(builder =>
             {
-                builder.OpenComponent<ComboboxInput>(0);
+                builder.OpenComponent<ComboboxInput<string>>(0);
                 builder.AddAttribute(1, "Placeholder", "Select a framework");
                 builder.CloseComponent();
             }));
@@ -904,14 +904,14 @@ public class ComponentMarkupTests : BunitContext
     [Fact]
     public void Combobox_SelectionShowsTheLabelAndKeepsTheFilteredListWhileClosing()
     {
-        var cut = Render<Combobox>(parameters => parameters
+        var cut = Render<Combobox<string>>(parameters => parameters
             .AddChildContent(builder =>
             {
-                builder.OpenComponent<ComboboxInput>(0);
+                builder.OpenComponent<ComboboxInput<string>>(0);
                 builder.AddAttribute(1, "Placeholder", "Select a framework");
                 builder.CloseComponent();
 
-                builder.OpenComponent<ComboboxContent>(2);
+                builder.OpenComponent<ComboboxContent<string>>(2);
                 builder.AddAttribute(3, "ChildContent", (RenderFragment)(content =>
                 {
                     content.OpenComponent<ComboboxList>(0);
@@ -920,7 +920,7 @@ public class ComponentMarkupTests : BunitContext
                         var sequence = 0;
                         foreach (var framework in new[] { "Next.js", "SvelteKit", "Nuxt.js" })
                         {
-                            list.OpenComponent<ComboboxItem>(sequence);
+                            list.OpenComponent<ComboboxItem<string>>(sequence);
                             list.AddAttribute(sequence + 1, "Value", framework);
                             list.AddAttribute(sequence + 2, "ChildContent", (RenderFragment)(item => item.AddContent(0, framework)));
                             list.CloseComponent();
@@ -960,15 +960,15 @@ public class ComponentMarkupTests : BunitContext
     [Fact]
     public void RadioGroup_SelectionStaysExclusive()
     {
-        var cut = Render<RadioGroup>(parameters => parameters
+        var cut = Render<RadioGroup<string>>(parameters => parameters
             .Add(p => p.DefaultValue, "a")
             .AddChildContent(builder =>
             {
-                builder.OpenComponent<RadioGroupItem>(0);
+                builder.OpenComponent<RadioGroupItem<string>>(0);
                 builder.AddAttribute(1, "Value", "a");
                 builder.CloseComponent();
 
-                builder.OpenComponent<RadioGroupItem>(2);
+                builder.OpenComponent<RadioGroupItem<string>>(2);
                 builder.AddAttribute(3, "Value", "b");
                 builder.CloseComponent();
             }));

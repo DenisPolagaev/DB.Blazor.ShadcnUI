@@ -20,11 +20,11 @@
             </Field>
             <FieldSet>
                 <FieldLegend Variant="FieldLegendVariant.Label">Receiving Method</FieldLegend>
-                <RadioGroup DefaultValue="bank"
+                <RadioGroup TItem="string" DefaultValue="@("bank")"
                             Class="grid grid-cols-1 items-start gap-3 md:grid-cols-2 style-sera:grid-cols-1">
                     <FieldLabel For="method-bank">
                         <Field Orientation="FieldOrientation.Horizontal" Class="pb-2.5">
-                            <RadioGroupItem Value="bank" id="method-bank" />
+                            <RadioGroupItem Value="@("bank")" id="method-bank" />
                             <FieldContent>
                                 <FieldTitle>Bank Transfer</FieldTitle>
                                 <FieldDescription>SWIFT / IBAN</FieldDescription>
@@ -33,7 +33,7 @@
                     </FieldLabel>
                     <FieldLabel For="method-paypal">
                         <Field Orientation="FieldOrientation.Horizontal" Class="pb-2.5">
-                            <RadioGroupItem Value="paypal" id="method-paypal" />
+                            <RadioGroupItem Value="@("paypal")" id="method-paypal" />
                             <FieldContent>
                                 <FieldTitle>PayPal</FieldTitle>
                                 <FieldDescription Class="line-clamp-1">Instant Payout</FieldDescription>

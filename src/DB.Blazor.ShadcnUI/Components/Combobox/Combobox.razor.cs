@@ -7,18 +7,24 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// shadcn/ui <c>Combobox</c>: an input with a filtered listbox. Controlled or uncontrolled,
 /// single or multiple, with the same combobox markup and keyboard model.
 /// </summary>
-public partial class Combobox : ShadcnFloatingRoot
+/// <typeparam name="TItem">
+/// The type of the selected value(s). For a value type use a nullable type (<c>int?</c>, <c>Guid?</c>)
+/// so the "nothing selected" state can be represented.
+/// </typeparam>
+public partial class Combobox<TItem> : ShadcnFloatingRoot
 {
-    private readonly List<ComboboxItem> _items = [];
-    private readonly List<string> _uncontrolledValues = [];
-    private string? _uncontrolledValue;
+    private readonly List<ComboboxItem<TItem>> _items = [];
+    private readonly List<TItem> _uncontrolledValues = [];
+    private readonly List<TItem> _lastValues = [];
+    private TItem? _uncontrolledValue;
+    private TItem? _lastValue;
+    private bool _hasLastValue;
     private string? _query;
     private string? _filter;
     private bool _highlightOnOpen;
     private DateTime _focusOpenIgnoredUntil;
-    private string? _highlightedValue;
+    private TItem? _highlightedValue;
     private string? _lastSearch;
-    private string? _lastValue;
 
     /// <summary>Raised when the value or the visible item set changes; items re-render from it.</summary>
     internal event Action? Changed;
@@ -29,27 +35,41 @@ public partial class Combobox : ShadcnFloatingRoot
 
     /// <summary>Controlled single value.</summary>
     [Parameter]
-    public string? Value { get; set; }
+    public TItem? Value { get; set; }
 
     /// <summary>Single value change callback.</summary>
     [Parameter]
-    public EventCallback<string?> ValueChanged { get; set; }
+    public EventCallback<TItem?> ValueChanged { get; set; }
 
     /// <summary>Initial value of an uncontrolled single combobox.</summary>
     [Parameter]
-    public string? DefaultValue { get; set; }
+    public TItem? DefaultValue { get; set; }
 
     /// <summary>Controlled multiple values.</summary>
     [Parameter]
-    public IReadOnlyList<string>? Values { get; set; }
+    public IReadOnlyList<TItem>? Values { get; set; }
 
     /// <summary>Multiple values change callback.</summary>
     [Parameter]
-    public EventCallback<IReadOnlyList<string>> ValuesChanged { get; set; }
+    public EventCallback<IReadOnlyList<TItem>> ValuesChanged { get; set; }
 
     /// <summary>Initial values of an uncontrolled multiple combobox.</summary>
     [Parameter]
-    public IReadOnlyList<string>? DefaultValues { get; set; }
+    public IReadOnlyList<TItem>? DefaultValues { get; set; }
+
+    /// <summary>
+    /// Equality comparer for values (selection, duplicates, chips and keyboard highlight). Defaults
+    /// to <see cref="EqualityComparer{T}.Default"/>.
+    /// </summary>
+    [Parameter]
+    public IEqualityComparer<TItem>? Comparer { get; set; }
+
+    /// <summary>
+    /// Converts a value to the text used for filtering, the input display and chip defaults.
+    /// Defaults to <see cref="object.ToString"/> when an item has no explicit <c>Text</c>.
+    /// </summary>
+    [Parameter]
+    public Func<TItem?, string?>? ToStringFunc { get; set; }
 
     /// <summary>Controlled search text.</summary>
     [Parameter]
@@ -79,11 +99,12 @@ public partial class Combobox : ShadcnFloatingRoot
     public string CreateLabel { get; set; } = "Create \"{0}\"";
 
     /// <summary>
-    /// Normalizes a created value; return <c>null</c> (or an empty/whitespace string) to reject it.
-    /// When absent the trimmed input is used as-is.
+    /// Maps the typed text to the value that is created. Return <c>null</c> (or, for a string value,
+    /// an empty/whitespace string) to reject it. When absent the trimmed input is used as-is, which
+    /// only works for a <c>string</c> item type.
     /// </summary>
     [Parameter]
-    public Func<string, string?>? OnCreate { get; set; }
+    public Func<string, TItem?>? OnCreate { get; set; }
 
     /// <summary>Maximum number of selected values; <c>null</c> means no limit.</summary>
     [Parameter]
@@ -98,6 +119,8 @@ public partial class Combobox : ShadcnFloatingRoot
     /// <inheritdoc />
     protected override string SlotName => "combobox";
 
+    private IEqualityComparer<TItem> ItemComparer => Comparer ?? EqualityComparer<TItem>.Default;
+
     /// <inheritdoc />
     protected override void OnInitialized()
     {
@@ -110,10 +133,10 @@ public partial class Combobox : ShadcnFloatingRoot
     }
 
     /// <summary>The selected value of a single combobox.</summary>
-    public string? SelectedValue => ValueChanged.HasDelegate ? Value : _uncontrolledValue;
+    public TItem? SelectedValue => ValueChanged.HasDelegate ? Value : _uncontrolledValue;
 
     /// <summary>The selected values of a multiple combobox.</summary>
-    public IReadOnlyList<string> SelectedValues => ValuesChanged.HasDelegate
+    public IReadOnlyList<TItem> SelectedValues => ValuesChanged.HasDelegate
         ? Values ?? []
         : _uncontrolledValues;
 
@@ -130,9 +153,9 @@ public partial class Combobox : ShadcnFloatingRoot
     public bool HasSelection => Multiple ? SelectedValues.Count > 0 : SelectedValue is not null;
 
     /// <summary>True when the item value is selected.</summary>
-    public bool IsSelected(string? value) => Multiple
-        ? SelectedValues.Contains(value ?? string.Empty, StringComparer.Ordinal)
-        : string.Equals(SelectedValue, value, StringComparison.Ordinal);
+    public bool IsSelected(TItem? value) => Multiple
+        ? SelectedValues.Any(candidate => ItemComparer.Equals(candidate!, value!))
+        : ItemComparer.Equals(SelectedValue!, value!);
 
     /// <summary>True when new values may be created from the typed text (multiple, enabled only).</summary>
     public bool CanCreate => Creatable && Multiple && !Disabled;
@@ -151,36 +174,45 @@ public partial class Combobox : ShadcnFloatingRoot
     public bool IsAtMaxItems => MaxItems is { } max && SelectedValues.Count >= max;
 
     /// <summary>True when the create option is rendered in the empty state.</summary>
-    public bool IsCreateVisible => CanCreate && IsEmpty && !IsAtMaxItems && !HasValue(CreateCandidate);
+    public bool IsCreateVisible => CanCreate && IsEmpty && !IsAtMaxItems && !HasSelectedText(CreateCandidate);
 
     /// <summary>The text of the create option, built from <see cref="CreateLabel"/>.</summary>
     public string CreateText =>
         string.Format(CultureInfo.CurrentCulture, CreateLabel, CreateCandidate ?? string.Empty);
 
-    /// <summary>True when <paramref name="value"/> is already selected (ordinal comparison).</summary>
-    public bool HasValue(string? value) =>
-        value is not null && SelectedValues.Contains(value, StringComparer.Ordinal);
+    /// <summary>True when <paramref name="value"/> is already selected.</summary>
+    public bool HasValue(TItem? value) =>
+        value is not null && SelectedValues.Any(candidate => ItemComparer.Equals(candidate!, value));
+
+    /// <summary>True when <paramref name="text"/> is already represented by a selected value.</summary>
+    private bool HasSelectedText(string? text) =>
+        text is not null && SelectedValues.Any(candidate =>
+            string.Equals(TextOf(candidate), text, StringComparison.Ordinal));
 
     /// <summary>The label of the selected value, or <c>null</c>.</summary>
-    public string? TextOf(string? value) =>
-        value is null ? null : _items.FirstOrDefault(item => string.Equals(item.Value, value, StringComparison.Ordinal))?.Text ?? value;
+    public string? TextOf(TItem? value) =>
+        value is null
+            ? null
+            : _items.FindLast(item => ItemComparer.Equals(item.Value!, value))?.Label
+              ?? ToStringFunc?.Invoke(value)
+              ?? value.ToString();
 
     /// <summary>True when the item matches the current query.</summary>
-    public bool Matches(ComboboxItem item)
+    public bool Matches(ComboboxItem<TItem> item)
     {
         // The filter is a snapshot of the query, not the query itself: selecting an item clears the
         // input while the popup is still playing its exit animation, and the list must not re-expand
         // under the user during those 100 ms.
         var query = _filter;
         return string.IsNullOrWhiteSpace(query)
-            || (item.Text ?? item.Value ?? string.Empty).Contains(query, StringComparison.OrdinalIgnoreCase);
+            || (item.Label ?? string.Empty).Contains(query, StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>True when the item is the keyboard highlight.</summary>
-    public bool IsHighlighted(ComboboxItem item) =>
-        !string.IsNullOrEmpty(_highlightedValue) && string.Equals(_highlightedValue, item.Value, StringComparison.Ordinal);
+    public bool IsHighlighted(ComboboxItem<TItem> item) =>
+        _highlightedValue is not null && ItemComparer.Equals(_highlightedValue, item.Value!);
 
-    internal void Register(ComboboxItem item)
+    internal void Register(ComboboxItem<TItem> item)
     {
         if (_items.Contains(item))
         {
@@ -192,7 +224,7 @@ public partial class Combobox : ShadcnFloatingRoot
         {
             if (_highlightedValue is null)
             {
-                _highlightedValue = VisibleEnabledItems().FirstOrDefault()?.Value;
+                _highlightedValue = VisibleEnabledItems().Select(item => item.Value).FirstOrDefault();
                 _highlightOnOpen = false;
             }
         }
@@ -201,7 +233,7 @@ public partial class Combobox : ShadcnFloatingRoot
         _ = InvokeAsync(StateHasChanged);
     }
 
-    internal void Unregister(ComboboxItem item) => _items.Remove(item);
+    internal void Unregister(ComboboxItem<TItem> item) => _items.Remove(item);
 
     /// <summary>Updates the search text and filters the list.</summary>
     public async Task SetInputValueAsync(string? value)
@@ -219,7 +251,7 @@ public partial class Combobox : ShadcnFloatingRoot
         _filter = value;
         if (AutoHighlight)
         {
-            _highlightedValue = VisibleEnabledItems().FirstOrDefault()?.Value;
+            _highlightedValue = VisibleEnabledItems().Select(item => item.Value).FirstOrDefault();
             _highlightOnOpen = _highlightedValue is null;
         }
 
@@ -264,7 +296,7 @@ public partial class Combobox : ShadcnFloatingRoot
         await ShowAsync();
         if ((AutoHighlight || highlightFirst) && _highlightedValue is null)
         {
-            _highlightedValue = VisibleEnabledItems().FirstOrDefault()?.Value;
+            _highlightedValue = VisibleEnabledItems().Select(item => item.Value).FirstOrDefault();
             _highlightOnOpen = _highlightedValue is null;
             Changed?.Invoke();
         }
@@ -273,9 +305,9 @@ public partial class Combobox : ShadcnFloatingRoot
     }
 
     /// <summary>Selects an item (single closes, multiple toggles and stays open).</summary>
-    internal async Task SelectItemAsync(ComboboxItem item)
+    internal async Task SelectItemAsync(ComboboxItem<TItem> item)
     {
-        if (item.Disabled)
+        if (item.Disabled || item.Value is null)
         {
             return;
         }
@@ -283,14 +315,19 @@ public partial class Combobox : ShadcnFloatingRoot
         if (Multiple)
         {
             var next = SelectedValues.ToList();
-            if (!next.Remove(item.Value ?? string.Empty))
+            var index = next.FindIndex(candidate => ItemComparer.Equals(candidate!, item.Value));
+            if (index >= 0)
+            {
+                next.RemoveAt(index);
+            }
+            else
             {
                 if (IsAtMaxItems)
                 {
                     return;
                 }
 
-                next.Add(item.Value ?? string.Empty);
+                next.Add(item.Value);
             }
 
             if (ValuesChanged.HasDelegate)
@@ -311,7 +348,7 @@ public partial class Combobox : ShadcnFloatingRoot
                 await InputValueChanged.InvokeAsync(null);
             }
 
-            _highlightedValue = null;
+            _highlightedValue = default;
             Changed?.Invoke();
             await ValuesChanged.InvokeAsync(next);
             await InvokeAsync(StateHasChanged);
@@ -340,7 +377,7 @@ public partial class Combobox : ShadcnFloatingRoot
             _query = null;
         }
 
-        _highlightedValue = null;
+        _highlightedValue = default;
         Changed?.Invoke();
         await ValueChanged.InvokeAsync(item.Value);
 
@@ -365,13 +402,13 @@ public partial class Combobox : ShadcnFloatingRoot
         }
         else
         {
-            _uncontrolledValue = null;
+            _uncontrolledValue = default;
             if (ValueChanged.HasDelegate)
             {
-                Value = null;
+                Value = default;
             }
 
-            await ValueChanged.InvokeAsync(null);
+            await ValueChanged.InvokeAsync(default);
         }
 
         _query = null;
@@ -382,20 +419,22 @@ public partial class Combobox : ShadcnFloatingRoot
             await InputValueChanged.InvokeAsync(null);
         }
 
-        _highlightedValue = null;
+        _highlightedValue = default;
         Changed?.Invoke();
         await InvokeAsync(StateHasChanged);
     }
 
     /// <summary>Removes one value from a multiple combobox (chip remove button).</summary>
-    public async Task RemoveValueAsync(string? value)
+    public async Task RemoveValueAsync(TItem? value)
     {
         if (!Multiple || value is null)
         {
             return;
         }
 
-        var next = SelectedValues.Where(item => !string.Equals(item, value, StringComparison.Ordinal)).ToArray();
+        var next = SelectedValues
+            .Where(item => !ItemComparer.Equals(item!, value))
+            .ToArray();
         if (ValuesChanged.HasDelegate)
         {
             Values = next;
@@ -440,8 +479,8 @@ public partial class Combobox : ShadcnFloatingRoot
     }
 
     /// <summary>
-    /// Creates the given values: trims them, applies <see cref="OnCreate"/>, drops rejected and
-    /// duplicate (ordinal) values, respects <see cref="MaxItems"/> and notifies once per call.
+    /// Creates the given values: trims the typed text, applies <see cref="OnCreate"/>, drops
+    /// rejected and duplicate values, respects <see cref="MaxItems"/> and notifies once per call.
     /// </summary>
     /// <returns>True when at least one value was added.</returns>
     public async Task<bool> AddCreatedValuesAsync(IEnumerable<string?> values)
@@ -466,8 +505,10 @@ public partial class Combobox : ShadcnFloatingRoot
             }
 
             var candidate = raw.Trim();
-            var normalized = OnCreate is null ? candidate : OnCreate(candidate);
-            if (string.IsNullOrWhiteSpace(normalized) || next.Contains(normalized, StringComparer.Ordinal))
+            if (!TryCreateValue(candidate, out var normalized)
+                || normalized is null
+                || (normalized is string text && string.IsNullOrWhiteSpace(text))
+                || next.Any(item => ItemComparer.Equals(item!, normalized)))
             {
                 continue;
             }
@@ -498,8 +539,7 @@ public partial class Combobox : ShadcnFloatingRoot
         if (CanCreate && CreateCandidate is { } candidate)
         {
             var exact = _items.FirstOrDefault(item => !item.Disabled && Matches(item)
-                && (string.Equals(item.Value, candidate, StringComparison.Ordinal)
-                    || string.Equals(item.TextValue, candidate, StringComparison.Ordinal)));
+                && string.Equals(item.Label, candidate, StringComparison.Ordinal));
             if (exact is not null)
             {
                 if (IsSelected(exact.Value))
@@ -537,11 +577,29 @@ public partial class Combobox : ShadcnFloatingRoot
     private IReadOnlyList<string> EffectiveDelimiters =>
         Delimiters is { Count: > 0 } ? Delimiters : DefaultDelimiters;
 
-    private bool IsAtMaxItemsFor(IReadOnlyCollection<string> values) =>
+    private bool IsAtMaxItemsFor(IReadOnlyCollection<TItem> values) =>
         MaxItems is { } max && values.Count >= max;
 
+    private bool TryCreateValue(string text, out TItem? value)
+    {
+        if (OnCreate is not null)
+        {
+            value = OnCreate(text);
+            return value is not null;
+        }
+
+        if (text is TItem typed)
+        {
+            value = typed;
+            return true;
+        }
+
+        value = default;
+        return false;
+    }
+
     /// <summary>Stores the next set of values and clears the typed text; notifies exactly once.</summary>
-    private async Task CommitValuesAsync(IReadOnlyList<string> next)
+    private async Task CommitValuesAsync(IReadOnlyList<TItem> next)
     {
         if (ValuesChanged.HasDelegate)
         {
@@ -555,7 +613,7 @@ public partial class Combobox : ShadcnFloatingRoot
 
         _query = null;
         _filter = null;
-        _highlightedValue = null;
+        _highlightedValue = default;
         _highlightOnOpen = false;
         if (InputValueChanged.HasDelegate)
         {
@@ -577,7 +635,7 @@ public partial class Combobox : ShadcnFloatingRoot
             return;
         }
 
-        var index = visible.FindIndex(item => string.Equals(item.Value, _highlightedValue, StringComparison.Ordinal));
+        var index = visible.FindIndex(item => ItemComparer.Equals(item.Value!, _highlightedValue!));
         if (index < 0)
         {
             index = 0;
@@ -610,7 +668,7 @@ public partial class Combobox : ShadcnFloatingRoot
     public Task SelectHighlightedAsync()
     {
         var item = VisibleEnabledItems().FirstOrDefault(candidate =>
-            string.Equals(candidate.Value, _highlightedValue, StringComparison.Ordinal));
+            ItemComparer.Equals(candidate.Value!, _highlightedValue!));
         return item is null ? Task.CompletedTask : SelectItemAsync(item);
     }
 
@@ -625,20 +683,57 @@ public partial class Combobox : ShadcnFloatingRoot
     protected override void OnParametersSet()
     {
         base.OnParametersSet();
+        var changed = false;
+
         var search = SearchValue;
-        var selected = Multiple ? string.Join('\u001f', SelectedValues) : SelectedValue;
-        if (string.Equals(_lastSearch, search, StringComparison.Ordinal)
-            && string.Equals(_lastValue, selected, StringComparison.Ordinal))
+        if (!string.Equals(_lastSearch, search, StringComparison.Ordinal))
         {
-            return;
+            _lastSearch = search;
+            changed = true;
         }
 
-        _lastSearch = search;
-        _lastValue = selected;
-        Changed?.Invoke();
+        if (Multiple)
+        {
+            var current = SelectedValues;
+            if (!ValuesEqual(_lastValues, current))
+            {
+                _lastValues.Clear();
+                _lastValues.AddRange(current);
+                changed = true;
+            }
+        }
+        else if (!_hasLastValue || !ItemComparer.Equals(_lastValue!, SelectedValue!))
+        {
+            _lastValue = SelectedValue;
+            _hasLastValue = true;
+            changed = true;
+        }
+
+        if (changed)
+        {
+            Changed?.Invoke();
+        }
     }
 
-    private IEnumerable<ComboboxItem> VisibleEnabledItems() =>
+    private bool ValuesEqual(IReadOnlyList<TItem> left, IReadOnlyList<TItem> right)
+    {
+        if (left.Count != right.Count)
+        {
+            return false;
+        }
+
+        for (var index = 0; index < left.Count; index++)
+        {
+            if (!ItemComparer.Equals(left[index]!, right[index]!))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private IEnumerable<ComboboxItem<TItem>> VisibleEnabledItems() =>
         _items.Where(item => !item.Disabled && Matches(item));
 
     /// <summary>Clears the typed query and the filter snapshot; the input falls back to the label.</summary>
@@ -651,7 +746,7 @@ public partial class Combobox : ShadcnFloatingRoot
 
         _query = null;
         _filter = null;
-        _highlightedValue = null;
+        _highlightedValue = default;
         if (InputValueChanged.HasDelegate)
         {
             InputValue = null;

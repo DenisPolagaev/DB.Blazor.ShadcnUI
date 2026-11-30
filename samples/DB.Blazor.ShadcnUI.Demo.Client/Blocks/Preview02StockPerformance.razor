@@ -11,7 +11,7 @@
         <FieldGroup>
             <Field>
                 <FieldLabel For="ticker-select">Ticker</FieldLabel>
-                <Combobox Value="@_ticker" ValueChanged="OnTickerChanged">
+                <Combobox TItem="string" Value="@_ticker" ValueChanged="OnTickerChanged">
                     <ComboboxInput id="ticker-select" Placeholder="Search ticker..." />
                     <ComboboxContent>
                         <ComboboxEmpty>No tickers found.</ComboboxEmpty>

@@ -1,6 +1,7 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @inherits ShadcnComponent
 @implements IAsyncDisposable
+@typeparam TItem
 
 <button @ref="_trigger" type="button" id="@Root?.TriggerId" role="combobox" aria-controls="@Root?.ContentId"
         aria-expanded="@(Root?.IsOpen == true ? "true" : "false")"
@@ -15,7 +16,7 @@
 </button>
 
 @code {
-    [CascadingParameter] private Select? Root { get; set; }
+    [CascadingParameter] private Select<TItem>? Root { get; set; }
 
     [Inject] private IJSRuntime Js { get; set; } = default!;
 
@@ -25,10 +26,10 @@
     /// <summary>Trigger height: <c>default</c> or <c>sm</c>.</summary>
     [Parameter] public SelectSize Size { get; set; } = SelectSize.Default;
 
-    /// <summary>Disables the trigger in addition to the root's <see cref="Select.Disabled"/>.</summary>
+    /// <summary>Disables the trigger in addition to the root's <c>Select.Disabled</c>.</summary>
     [Parameter] public bool Disabled { get; set; }
 
-    /// <summary>The <see cref="SelectValue"/> children.</summary>
+    /// <summary>The <c>SelectValue</c> children.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private bool IsDisabled => Disabled || (Root?.Disabled ?? false);

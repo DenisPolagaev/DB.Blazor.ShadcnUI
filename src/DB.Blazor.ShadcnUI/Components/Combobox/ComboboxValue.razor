@@ -2,6 +2,7 @@
 
 @inherits ShadcnComponent
 @implements IDisposable
+@typeparam TItem
 
 @if (Root?.Multiple == true)
 {
@@ -23,12 +24,12 @@ else
 }
 
 @code {
-    private Combobox? _root;
+    private Combobox<TItem>? _root;
 
-    [CascadingParameter] private Combobox? Root { get; set; }
+    [CascadingParameter] private Combobox<TItem>? Root { get; set; }
 
     /// <summary>Custom rendering for a multiple selection (the source's function child).</summary>
-    [Parameter] public RenderFragment<IReadOnlyList<string>>? MultipleContent { get; set; }
+    [Parameter] public RenderFragment<IReadOnlyList<TItem>>? MultipleContent { get; set; }
 
     protected override void OnInitialized()
     {

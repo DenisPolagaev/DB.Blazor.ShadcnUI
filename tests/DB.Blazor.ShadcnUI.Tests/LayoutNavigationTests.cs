@@ -97,7 +97,7 @@ public class LayoutNavigationTests : BunitContext
     [Fact]
     public void Accordion_ControlledValueFollowsExternalUpdates()
     {
-        var cut = Render<Accordion>(parameters => parameters
+        var cut = Render<Accordion<string>>(parameters => parameters
             .Add(p => p.Value, "first")
             .Add(p => p.ValueChanged, _ => { })
             .AddChildContent(AccordionItems()));
@@ -116,18 +116,18 @@ public class LayoutNavigationTests : BunitContext
     [Fact]
     public void Accordion_DisabledItemDoesNotToggle()
     {
-        var cut = Render<Accordion>(parameters => parameters
+        var cut = Render<Accordion<string>>(parameters => parameters
             .Add(p => p.Type, AccordionType.Single)
             .Add(p => p.Collapsible, true)
             .AddChildContent(builder =>
             {
-                builder.OpenComponent<AccordionItem>(0);
+                builder.OpenComponent<AccordionItem<string>>(0);
                 builder.AddAttribute(1, "Value", "first");
                 builder.AddAttribute(2, "Disabled", true);
                 builder.AddAttribute(3, "ChildContent", AccordionItemBody("first"));
                 builder.CloseComponent();
 
-                builder.OpenComponent<AccordionItem>(10);
+                builder.OpenComponent<AccordionItem<string>>(10);
                 builder.AddAttribute(11, "Value", "second");
                 builder.AddAttribute(12, "ChildContent", AccordionItemBody("second"));
                 builder.CloseComponent();
@@ -276,13 +276,13 @@ public class LayoutNavigationTests : BunitContext
     [Fact]
     public void Tabs_ControlledValueAndListVariant()
     {
-        var cut = Render<Tabs>(parameters => parameters
+        var cut = Render<Tabs<string>>(parameters => parameters
             .Add(p => p.Value, "two")
             .Add(p => p.ValueChanged, _ => { })
             .Add(p => p.Orientation, ShadcnOrientation.Vertical)
             .AddChildContent(builder =>
             {
-                AddWith<TabsList>(builder, 0, TabTriggers(), (list, sequence) =>
+                AddWith<TabsList<string>>(builder, 0, TabTriggers(), (list, sequence) =>
                     list.AddAttribute(sequence, "Variant", TabsListVariant.Line));
                 TabPanels()(builder);
             }));
@@ -508,13 +508,13 @@ public class LayoutNavigationTests : BunitContext
         Assert.Equal("Action", cut.Find("[data-slot='empty-content']").TextContent.Trim());
     }
 
-    private IRenderedComponent<Accordion> RenderAccordion(
+    private IRenderedComponent<Accordion<string>> RenderAccordion(
         AccordionType type,
         string? defaultValue = null,
         IReadOnlyList<string>? defaultValues = null,
         bool collapsible = false)
     {
-        return Render<Accordion>(parameters => parameters
+        return Render<Accordion<string>>(parameters => parameters
             .Add(p => p.Type, type)
             .Add(p => p.DefaultValue, defaultValue)
             .Add(p => p.DefaultValues, defaultValues)
@@ -524,12 +524,12 @@ public class LayoutNavigationTests : BunitContext
 
     private static RenderFragment AccordionItems() => builder =>
     {
-        builder.OpenComponent<AccordionItem>(0);
+        builder.OpenComponent<AccordionItem<string>>(0);
         builder.AddAttribute(1, "Value", "first");
         builder.AddAttribute(2, "ChildContent", AccordionItemBody("first"));
         builder.CloseComponent();
 
-        builder.OpenComponent<AccordionItem>(10);
+        builder.OpenComponent<AccordionItem<string>>(10);
         builder.AddAttribute(11, "Value", "second");
         builder.AddAttribute(12, "ChildContent", AccordionItemBody("second"));
         builder.CloseComponent();
@@ -537,22 +537,22 @@ public class LayoutNavigationTests : BunitContext
 
     private static RenderFragment AccordionItemBody(string value) => item =>
     {
-        item.OpenComponent<AccordionTrigger>(0);
+        item.OpenComponent<AccordionTrigger<string>>(0);
         item.AddAttribute(1, "ChildContent", (RenderFragment)(trigger => trigger.AddContent(0, $"Trigger {value}")));
         item.CloseComponent();
 
-        item.OpenComponent<AccordionContent>(5);
+        item.OpenComponent<AccordionContent<string>>(5);
         item.AddAttribute(6, "ChildContent", (RenderFragment)(content => content.AddContent(0, $"Content {value}")));
         item.CloseComponent();
     };
 
-    private IRenderedComponent<Tabs> RenderTabs(bool disabledSecond = false)
+    private IRenderedComponent<Tabs<string>> RenderTabs(bool disabledSecond = false)
     {
-        return Render<Tabs>(parameters => parameters
+        return Render<Tabs<string>>(parameters => parameters
             .Add(p => p.DefaultValue, "one")
             .AddChildContent(builder =>
             {
-                builder.OpenComponent<TabsList>(0);
+                builder.OpenComponent<TabsList<string>>(0);
                 builder.AddAttribute(1, "ChildContent", TabTriggers(disabledSecond));
                 builder.CloseComponent();
                 TabPanels()(builder);
@@ -564,7 +564,7 @@ public class LayoutNavigationTests : BunitContext
         var index = 0;
         foreach (var (value, label) in new[] { ("one", "One"), ("two", "Two"), ("three", "Three") })
         {
-            list.OpenComponent<TabsTrigger>(index * 4);
+            list.OpenComponent<TabsTrigger<string>>(index * 4);
             list.AddAttribute((index * 4) + 1, "Value", value);
             list.AddAttribute((index * 4) + 2, "Disabled", disabledSecond && value == "two");
             list.AddAttribute((index * 4) + 3, "ChildContent", (RenderFragment)(content => content.AddContent(0, label)));
@@ -578,7 +578,7 @@ public class LayoutNavigationTests : BunitContext
         var index = 0;
         foreach (var (value, label) in new[] { ("one", "One"), ("two", "Two"), ("three", "Three") })
         {
-            builder.OpenComponent<TabsContent>(index * 4);
+            builder.OpenComponent<TabsContent<string>>(index * 4);
             builder.AddAttribute((index * 4) + 1, "Value", value);
             builder.AddAttribute((index * 4) + 2, "ChildContent", (RenderFragment)(content => content.AddContent(0, label)));
             builder.CloseComponent();

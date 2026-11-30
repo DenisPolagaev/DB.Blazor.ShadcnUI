@@ -1,12 +1,13 @@
 @namespace DB.Blazor.ShadcnUI.Components
 
 @inherits ShadcnComponent
+@typeparam TItem
 
 <div role="tablist" data-slot="tabs-list" data-variant="@Variant.ToDataValue()" aria-orientation="@OrientationValue"
      class="@Classes" style="@Style" @attributes="AdditionalAttributes">@ChildContent</div>
 
 @code {
-    [CascadingParameter] private Tabs? Owner { get; set; }
+    [CascadingParameter] private Tabs<TItem>? Owner { get; set; }
 
     /// <summary>List style, <c>default</c> or <c>line</c>.</summary>
     [Parameter] public TabsListVariant Variant { get; set; } = TabsListVariant.Default;

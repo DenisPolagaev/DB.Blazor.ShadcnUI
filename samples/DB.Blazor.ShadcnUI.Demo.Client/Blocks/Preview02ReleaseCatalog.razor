@@ -11,11 +11,11 @@
                 </InputGroupAddon>
                 <InputGroupInput Placeholder="Search holdings or tickers..." />
             </InputGroup>
-            <ToggleGroup Type="ToggleGroupType.Single" DefaultValue="etfs"
+            <ToggleGroup TItem="string" Type="ToggleGroupType.Single" DefaultValue="@("etfs")"
                          Variant="ToggleVariant.Outline" Spacing="1">
-                <ToggleGroupItem Value="stocks">Stocks</ToggleGroupItem>
-                <ToggleGroupItem Value="etfs">ETFs</ToggleGroupItem>
-                <ToggleGroupItem Value="reits">REITs</ToggleGroupItem>
+                <ToggleGroupItem Value="@("stocks")">Stocks</ToggleGroupItem>
+                <ToggleGroupItem Value="@("etfs")">ETFs</ToggleGroupItem>
+                <ToggleGroupItem Value="@("reits")">REITs</ToggleGroupItem>
             </ToggleGroup>
         </div>
     </CardHeader>

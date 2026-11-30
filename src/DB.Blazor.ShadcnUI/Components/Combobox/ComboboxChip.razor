@@ -1,6 +1,7 @@
 @namespace DB.Blazor.ShadcnUI.Components
 
 @inherits ShadcnComponent
+@typeparam TItem
 
 <span data-slot="combobox-chip" data-value="@Value" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
     @ChildContent
@@ -14,10 +15,10 @@
 </span>
 
 @code {
-    [CascadingParameter] private Combobox? Root { get; set; }
+    [CascadingParameter] private Combobox<TItem>? Root { get; set; }
 
     /// <summary>The value represented by the chip.</summary>
-    [Parameter] public string? Value { get; set; }
+    [Parameter] public TItem? Value { get; set; }
 
     /// <summary>Shows the remove button.</summary>
     [Parameter] public bool ShowRemove { get; set; } = true;

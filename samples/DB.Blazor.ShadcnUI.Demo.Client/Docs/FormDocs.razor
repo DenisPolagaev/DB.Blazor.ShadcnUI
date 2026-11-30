@@ -103,15 +103,15 @@
             <DocExample Page="FormDocs" Title="With Select" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-sm gap-2">
                     <Input Type="text" Placeholder="Enter amount" Class="flex-1" />
-                    <Select DefaultValue="usd">
+                    <Select TItem="string" DefaultValue="@("usd")">
                         <SelectTrigger Class="w-32">
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
                             <SelectGroup>
-                                <SelectItem Value="usd">USD</SelectItem>
-                                <SelectItem Value="eur">EUR</SelectItem>
-                                <SelectItem Value="gbp">GBP</SelectItem>
+                                <SelectItem Value="@("usd")">USD</SelectItem>
+                                <SelectItem Value="@("eur")">EUR</SelectItem>
+                                <SelectItem Value="@("gbp")">GBP</SelectItem>
                             </SelectGroup>
                         </SelectContent>
                     </Select>
@@ -158,15 +158,15 @@
                             </Field>
                             <Field>
                                 <FieldLabel For="form-country">Country</FieldLabel>
-                                <Select DefaultValue="us">
+                                <Select TItem="string" DefaultValue="@("us")">
                                     <SelectTrigger id="form-country">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectGroup>
-                                            <SelectItem Value="us">United States</SelectItem>
-                                            <SelectItem Value="uk">United Kingdom</SelectItem>
-                                            <SelectItem Value="ca">Canada</SelectItem>
+                                            <SelectItem Value="@("us")">United States</SelectItem>
+                                            <SelectItem Value="@("uk")">United Kingdom</SelectItem>
+                                            <SelectItem Value="@("ca")">Canada</SelectItem>
                                         </SelectGroup>
                                     </SelectContent>
                                 </Select>
@@ -477,17 +477,17 @@ else if (Slug == "radio-group")
              Description="A set of checkable buttons — known as radio buttons — where no more than one can be checked at a time."
              Code="@RadioGroupCode" Usage="@RadioGroupUsage">
         <Preview>
-            <RadioGroup DefaultValue="comfortable">
+            <RadioGroup TItem="string" DefaultValue="@("comfortable")">
                 <div class="demo-row">
-                    <RadioGroupItem Value="default" id="r1" />
+                    <RadioGroupItem Value="@("default")" id="r1" />
                     <Label For="r1">Default</Label>
                 </div>
                 <div class="demo-row">
-                    <RadioGroupItem Value="comfortable" id="r2" />
+                    <RadioGroupItem Value="@("comfortable")" id="r2" />
                     <Label For="r2">Comfortable</Label>
                 </div>
                 <div class="demo-row">
-                    <RadioGroupItem Value="compact" id="r3" />
+                    <RadioGroupItem Value="@("compact")" id="r3" />
                     <Label For="r3">Compact</Label>
                 </div>
             </RadioGroup>
@@ -495,17 +495,17 @@ else if (Slug == "radio-group")
         <Examples>
             <h3 class="docs-example-title">Basic</h3>
             <DocExample Page="FormDocs" Title="Basic" BodyClass="docs-preview-body">
-                <RadioGroup DefaultValue="comfortable" Class="max-w-sm">
+                <RadioGroup TItem="string" DefaultValue="@("comfortable")" Class="max-w-sm">
                     <Field Orientation="FieldOrientation.Horizontal">
-                        <RadioGroupItem Value="default" id="r1" />
+                        <RadioGroupItem Value="@("default")" id="r1" />
                         <FieldLabel For="r1" Class="font-normal">Default</FieldLabel>
                     </Field>
                     <Field Orientation="FieldOrientation.Horizontal">
-                        <RadioGroupItem Value="comfortable" id="r2" />
+                        <RadioGroupItem Value="@("comfortable")" id="r2" />
                         <FieldLabel For="r2" Class="font-normal">Comfortable</FieldLabel>
                     </Field>
                     <Field Orientation="FieldOrientation.Horizontal">
-                        <RadioGroupItem Value="compact" id="r3" />
+                        <RadioGroupItem Value="@("compact")" id="r3" />
                         <FieldLabel For="r3" Class="font-normal">Compact</FieldLabel>
                     </Field>
                 </RadioGroup>
@@ -513,14 +513,14 @@ else if (Slug == "radio-group")
 
             <h3 class="docs-example-title">With Descriptions</h3>
             <DocExample Page="FormDocs" Title="With Descriptions" BodyClass="docs-preview-body">
-                <RadioGroup DefaultValue="plus" Class="max-w-sm">
+                <RadioGroup TItem="string" DefaultValue="@("plus")" Class="max-w-sm">
                     <FieldLabel For="plus-plan">
                         <Field Orientation="FieldOrientation.Horizontal">
                             <FieldContent>
                                 <div class="font-medium">Plus</div>
                                 <FieldDescription>For individuals and small teams</FieldDescription>
                             </FieldContent>
-                            <RadioGroupItem Value="plus" id="plus-plan" />
+                            <RadioGroupItem Value="@("plus")" id="plus-plan" />
                         </Field>
                     </FieldLabel>
                     <FieldLabel For="pro-plan">
@@ -529,7 +529,7 @@ else if (Slug == "radio-group")
                                 <div class="font-medium">Pro</div>
                                 <FieldDescription>For growing businesses</FieldDescription>
                             </FieldContent>
-                            <RadioGroupItem Value="pro" id="pro-plan" />
+                            <RadioGroupItem Value="@("pro")" id="pro-plan" />
                         </Field>
                     </FieldLabel>
                     <FieldLabel For="enterprise-plan">
@@ -538,7 +538,7 @@ else if (Slug == "radio-group")
                                 <div class="font-medium">Enterprise</div>
                                 <FieldDescription>For large teams and enterprises</FieldDescription>
                             </FieldContent>
-                            <RadioGroupItem Value="enterprise" id="enterprise-plan" />
+                            <RadioGroupItem Value="@("enterprise")" id="enterprise-plan" />
                         </Field>
                     </FieldLabel>
                 </RadioGroup>
@@ -549,17 +549,17 @@ else if (Slug == "radio-group")
                 <FieldSet Class="max-w-sm">
                     <FieldLegend>Battery Level</FieldLegend>
                     <FieldDescription>Choose your preferred battery level.</FieldDescription>
-                    <RadioGroup DefaultValue="medium">
+                    <RadioGroup TItem="string" DefaultValue="@("medium")">
                         <Field Orientation="FieldOrientation.Horizontal">
-                            <RadioGroupItem Value="high" id="battery-high" />
+                            <RadioGroupItem Value="@("high")" id="battery-high" />
                             <FieldLabel For="battery-high" Class="font-normal">High</FieldLabel>
                         </Field>
                         <Field Orientation="FieldOrientation.Horizontal">
-                            <RadioGroupItem Value="medium" id="battery-medium" />
+                            <RadioGroupItem Value="@("medium")" id="battery-medium" />
                             <FieldLabel For="battery-medium" Class="font-normal">Medium</FieldLabel>
                         </Field>
                         <Field Orientation="FieldOrientation.Horizontal">
-                            <RadioGroupItem Value="low" id="battery-low" />
+                            <RadioGroupItem Value="@("low")" id="battery-low" />
                             <FieldLabel For="battery-low" Class="font-normal">Low</FieldLabel>
                         </Field>
                     </RadioGroup>
@@ -568,28 +568,28 @@ else if (Slug == "radio-group")
 
             <h3 class="docs-example-title">Grid Layout</h3>
             <DocExample Page="FormDocs" Title="Grid Layout" BodyClass="docs-preview-body">
-                <RadioGroup DefaultValue="medium" Class="grid w-full max-w-sm grid-cols-2 gap-2">
+                <RadioGroup TItem="string" DefaultValue="@("medium")" Class="grid w-full max-w-sm grid-cols-2 gap-2">
                     <FieldLabel For="size-small">
                         <Field Orientation="FieldOrientation.Horizontal">
-                            <RadioGroupItem Value="small" id="size-small" />
+                            <RadioGroupItem Value="@("small")" id="size-small" />
                             <div class="font-medium">Small</div>
                         </Field>
                     </FieldLabel>
                     <FieldLabel For="size-medium">
                         <Field Orientation="FieldOrientation.Horizontal">
-                            <RadioGroupItem Value="medium" id="size-medium" />
+                            <RadioGroupItem Value="@("medium")" id="size-medium" />
                             <div class="font-medium">Medium</div>
                         </Field>
                     </FieldLabel>
                     <FieldLabel For="size-large">
                         <Field Orientation="FieldOrientation.Horizontal">
-                            <RadioGroupItem Value="large" id="size-large" />
+                            <RadioGroupItem Value="@("large")" id="size-large" />
                             <div class="font-medium">Large</div>
                         </Field>
                     </FieldLabel>
                     <FieldLabel For="size-xlarge">
                         <Field Orientation="FieldOrientation.Horizontal">
-                            <RadioGroupItem Value="xlarge" id="size-xlarge" />
+                            <RadioGroupItem Value="@("xlarge")" id="size-xlarge" />
                             <div class="font-medium">X-Large</div>
                         </Field>
                     </FieldLabel>
@@ -598,17 +598,17 @@ else if (Slug == "radio-group")
 
             <h3 class="docs-example-title">Disabled</h3>
             <DocExample Page="FormDocs" Title="Disabled" BodyClass="docs-preview-body">
-                <RadioGroup DefaultValue="option2" Disabled="true" Class="max-w-sm">
+                <RadioGroup TItem="string" DefaultValue="@("option2")" Disabled="true" Class="max-w-sm">
                     <Field Orientation="FieldOrientation.Horizontal">
-                        <RadioGroupItem Value="option1" id="disabled-1" />
+                        <RadioGroupItem Value="@("option1")" id="disabled-1" />
                         <FieldLabel For="disabled-1" Class="font-normal">Option 1</FieldLabel>
                     </Field>
                     <Field Orientation="FieldOrientation.Horizontal">
-                        <RadioGroupItem Value="option2" id="disabled-2" />
+                        <RadioGroupItem Value="@("option2")" id="disabled-2" />
                         <FieldLabel For="disabled-2" Class="font-normal">Option 2</FieldLabel>
                     </Field>
                     <Field Orientation="FieldOrientation.Horizontal">
-                        <RadioGroupItem Value="option3" id="disabled-3" />
+                        <RadioGroupItem Value="@("option3")" id="disabled-3" />
                         <FieldLabel For="disabled-3" Class="font-normal">Option 3</FieldLabel>
                     </Field>
                 </RadioGroup>
@@ -619,17 +619,17 @@ else if (Slug == "radio-group")
                 <FieldSet Class="max-w-sm">
                     <FieldLegend>Notification Preferences</FieldLegend>
                     <FieldDescription>Choose how you want to receive notifications.</FieldDescription>
-                    <RadioGroup DefaultValue="email">
+                    <RadioGroup TItem="string" DefaultValue="@("email")">
                         <Field Orientation="FieldOrientation.Horizontal" data-invalid="true">
-                            <RadioGroupItem Value="email" id="invalid-email" aria-invalid="true" />
+                            <RadioGroupItem Value="@("email")" id="invalid-email" aria-invalid="true" />
                             <FieldLabel For="invalid-email" Class="font-normal">Email only</FieldLabel>
                         </Field>
                         <Field Orientation="FieldOrientation.Horizontal" data-invalid="true">
-                            <RadioGroupItem Value="sms" id="invalid-sms" aria-invalid="true" />
+                            <RadioGroupItem Value="@("sms")" id="invalid-sms" aria-invalid="true" />
                             <FieldLabel For="invalid-sms" Class="font-normal">SMS only</FieldLabel>
                         </Field>
                         <Field Orientation="FieldOrientation.Horizontal" data-invalid="true">
-                            <RadioGroupItem Value="both" id="invalid-both" aria-invalid="true" />
+                            <RadioGroupItem Value="@("both")" id="invalid-both" aria-invalid="true" />
                             <FieldLabel For="invalid-both" Class="font-normal">Both Email &amp; SMS</FieldLabel>
                         </Field>
                     </RadioGroup>
@@ -742,18 +742,18 @@ else if (Slug == "select")
              Description="Displays a list of options for the user to pick from, triggered by a button."
              Code="@SelectCode" Usage="@SelectUsage">
         <Preview>
-            <Select DefaultValue="apple">
+            <Select TItem="string" DefaultValue="@("apple")">
                 <SelectTrigger Class="w-[180px]">
                     <SelectValue Placeholder="Select a fruit" />
                 </SelectTrigger>
                 <SelectContent>
                     <SelectGroup>
                         <SelectLabel>Fruits</SelectLabel>
-                        <SelectItem Value="apple">Apple</SelectItem>
-                        <SelectItem Value="banana">Banana</SelectItem>
-                        <SelectItem Value="blueberry">Blueberry</SelectItem>
-                        <SelectItem Value="grapes">Grapes</SelectItem>
-                        <SelectItem Value="pineapple">Pineapple</SelectItem>
+                        <SelectItem Value="@("apple")">Apple</SelectItem>
+                        <SelectItem Value="@("banana")">Banana</SelectItem>
+                        <SelectItem Value="@("blueberry")">Blueberry</SelectItem>
+                        <SelectItem Value="@("grapes")">Grapes</SelectItem>
+                        <SelectItem Value="@("pineapple")">Pineapple</SelectItem>
                     </SelectGroup>
                 </SelectContent>
             </Select>
@@ -761,17 +761,17 @@ else if (Slug == "select")
         <Examples>
             <h3 class="docs-example-title">Basic</h3>
             <DocExample Page="FormDocs" Title="Basic" BodyClass="docs-preview-body">
-                <Select>
+                <Select TItem="string">
                     <SelectTrigger>
                         <SelectValue Placeholder="Select a fruit" />
                     </SelectTrigger>
                     <SelectContent>
                         <SelectGroup>
-                            <SelectItem Value="apple">Apple</SelectItem>
-                            <SelectItem Value="banana">Banana</SelectItem>
-                            <SelectItem Value="blueberry">Blueberry</SelectItem>
-                            <SelectItem Value="grapes" Disabled="true">Grapes</SelectItem>
-                            <SelectItem Value="pineapple">Pineapple</SelectItem>
+                            <SelectItem Value="@("apple")">Apple</SelectItem>
+                            <SelectItem Value="@("banana")">Banana</SelectItem>
+                            <SelectItem Value="@("blueberry")">Blueberry</SelectItem>
+                            <SelectItem Value="@("grapes")" Disabled="true">Grapes</SelectItem>
+                            <SelectItem Value="@("pineapple")">Pineapple</SelectItem>
                         </SelectGroup>
                     </SelectContent>
                 </Select>
@@ -780,42 +780,42 @@ else if (Slug == "select")
             <h3 class="docs-example-title">With Icons</h3>
             <DocExample Page="FormDocs" Title="With Icons" BodyClass="docs-preview-body">
                 <div class="flex flex-col gap-4">
-                    <Select>
+                    <Select TItem="string">
                         <SelectTrigger Size="SelectSize.Sm">
                             <SelectValue Placeholder="Chart Type" />
                         </SelectTrigger>
                         <SelectContent>
                             <SelectGroup>
-                                <SelectItem Value="line">
+                                <SelectItem Value="@("line")">
                                     <LucideIcon Name="ChartLine" Class="size-4" />
                                     Line
                                 </SelectItem>
-                                <SelectItem Value="bar">
+                                <SelectItem Value="@("bar")">
                                     <LucideIcon Name="ChartBar" Class="size-4" />
                                     Bar
                                 </SelectItem>
-                                <SelectItem Value="pie">
+                                <SelectItem Value="@("pie")">
                                     <LucideIcon Name="ChartPie" Class="size-4" />
                                     Pie
                                 </SelectItem>
                             </SelectGroup>
                         </SelectContent>
                     </Select>
-                    <Select>
+                    <Select TItem="string">
                         <SelectTrigger Size="SelectSize.Default">
                             <SelectValue Placeholder="Chart Type" />
                         </SelectTrigger>
                         <SelectContent>
                             <SelectGroup>
-                                <SelectItem Value="line">
+                                <SelectItem Value="@("line")">
                                     <LucideIcon Name="ChartLine" Class="size-4" />
                                     Line
                                 </SelectItem>
-                                <SelectItem Value="bar">
+                                <SelectItem Value="@("bar")">
                                     <LucideIcon Name="ChartBar" Class="size-4" />
                                     Bar
                                 </SelectItem>
-                                <SelectItem Value="pie">
+                                <SelectItem Value="@("pie")">
                                     <LucideIcon Name="ChartPie" Class="size-4" />
                                     Pie
                                 </SelectItem>
@@ -827,23 +827,23 @@ else if (Slug == "select")
 
             <h3 class="docs-example-title">With Groups &amp; Labels</h3>
             <DocExample Page="FormDocs" Title="With Groups &amp; Labels" BodyClass="docs-preview-body">
-                <Select>
+                <Select TItem="string">
                     <SelectTrigger>
                         <SelectValue Placeholder="Select a fruit" />
                     </SelectTrigger>
                     <SelectContent>
                         <SelectGroup>
                             <SelectLabel>Fruits</SelectLabel>
-                            <SelectItem Value="apple">Apple</SelectItem>
-                            <SelectItem Value="banana">Banana</SelectItem>
-                            <SelectItem Value="blueberry">Blueberry</SelectItem>
+                            <SelectItem Value="@("apple")">Apple</SelectItem>
+                            <SelectItem Value="@("banana")">Banana</SelectItem>
+                            <SelectItem Value="@("blueberry")">Blueberry</SelectItem>
                         </SelectGroup>
                         <SelectSeparator />
                         <SelectGroup>
                             <SelectLabel>Vegetables</SelectLabel>
-                            <SelectItem Value="carrot">Carrot</SelectItem>
-                            <SelectItem Value="broccoli">Broccoli</SelectItem>
-                            <SelectItem Value="spinach">Spinach</SelectItem>
+                            <SelectItem Value="@("carrot")">Carrot</SelectItem>
+                            <SelectItem Value="@("broccoli")">Broccoli</SelectItem>
+                            <SelectItem Value="@("spinach")">Spinach</SelectItem>
                         </SelectGroup>
                     </SelectContent>
                 </Select>
@@ -851,7 +851,7 @@ else if (Slug == "select")
 
             <h3 class="docs-example-title">Large List</h3>
             <DocExample Page="FormDocs" Title="Large List" BodyClass="docs-preview-body">
-                <Select>
+                <Select TItem="string">
                     <SelectTrigger>
                         <SelectValue Placeholder="Select an item" />
                     </SelectTrigger>
@@ -870,27 +870,27 @@ else if (Slug == "select")
             <h3 class="docs-example-title">Sizes</h3>
             <DocExample Page="FormDocs" Title="Sizes" BodyClass="docs-preview-body">
                 <div class="flex flex-col gap-4">
-                    <Select>
+                    <Select TItem="string">
                         <SelectTrigger Size="SelectSize.Sm">
                             <SelectValue Placeholder="Small size" />
                         </SelectTrigger>
                         <SelectContent>
                             <SelectGroup>
-                                <SelectItem Value="apple">Apple</SelectItem>
-                                <SelectItem Value="banana">Banana</SelectItem>
-                                <SelectItem Value="blueberry">Blueberry</SelectItem>
+                                <SelectItem Value="@("apple")">Apple</SelectItem>
+                                <SelectItem Value="@("banana")">Banana</SelectItem>
+                                <SelectItem Value="@("blueberry")">Blueberry</SelectItem>
                             </SelectGroup>
                         </SelectContent>
                     </Select>
-                    <Select>
+                    <Select TItem="string">
                         <SelectTrigger Size="SelectSize.Default">
                             <SelectValue Placeholder="Default size" />
                         </SelectTrigger>
                         <SelectContent>
                             <SelectGroup>
-                                <SelectItem Value="apple">Apple</SelectItem>
-                                <SelectItem Value="banana">Banana</SelectItem>
-                                <SelectItem Value="blueberry">Blueberry</SelectItem>
+                                <SelectItem Value="@("apple")">Apple</SelectItem>
+                                <SelectItem Value="@("banana")">Banana</SelectItem>
+                                <SelectItem Value="@("blueberry")">Blueberry</SelectItem>
                             </SelectGroup>
                         </SelectContent>
                     </Select>
@@ -899,13 +899,13 @@ else if (Slug == "select")
 
             <h3 class="docs-example-title">Subscription Plan</h3>
             <DocExample Page="FormDocs" Title="Subscription Plan" BodyClass="docs-preview-body">
-                <Select DefaultValue="Starter">
+                <Select TItem="string" DefaultValue="@("Starter")">
                     <SelectTrigger Class="h-auto! w-72">
                         <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
                         <SelectGroup>
-                            <SelectItem Value="Starter">
+                            <SelectItem Value="@("Starter")">
                                 <Item Size="ItemSize.Xs" Class="w-full p-0">
                                     <ItemContent Class="gap-0 normal-case">
                                         <ItemTitle Class="font-sans">Starter</ItemTitle>
@@ -915,7 +915,7 @@ else if (Slug == "select")
                                     </ItemContent>
                                 </Item>
                             </SelectItem>
-                            <SelectItem Value="Professional">
+                            <SelectItem Value="@("Professional")">
                                 <Item Size="ItemSize.Xs" Class="w-full p-0">
                                     <ItemContent Class="gap-0 normal-case">
                                         <ItemTitle Class="font-sans">Professional</ItemTitle>
@@ -925,7 +925,7 @@ else if (Slug == "select")
                                     </ItemContent>
                                 </Item>
                             </SelectItem>
-                            <SelectItem Value="Enterprise">
+                            <SelectItem Value="@("Enterprise")">
                                 <Item Size="ItemSize.Xs" Class="w-full p-0">
                                     <ItemContent Class="gap-0 normal-case">
                                         <ItemTitle Class="font-sans">Enterprise</ItemTitle>
@@ -944,30 +944,30 @@ else if (Slug == "select")
             <DocExample Page="FormDocs" Title="With Button" BodyClass="docs-preview-body">
                 <div class="flex flex-col gap-4">
                     <div class="flex items-center gap-2">
-                        <Select>
+                        <Select TItem="string">
                             <SelectTrigger Size="SelectSize.Sm">
                                 <SelectValue Placeholder="Small" />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectGroup>
-                                    <SelectItem Value="apple">Apple</SelectItem>
-                                    <SelectItem Value="banana">Banana</SelectItem>
-                                    <SelectItem Value="blueberry">Blueberry</SelectItem>
+                                    <SelectItem Value="@("apple")">Apple</SelectItem>
+                                    <SelectItem Value="@("banana")">Banana</SelectItem>
+                                    <SelectItem Value="@("blueberry")">Blueberry</SelectItem>
                                 </SelectGroup>
                             </SelectContent>
                         </Select>
                         <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm">Submit</Button>
                     </div>
                     <div class="flex items-center gap-2">
-                        <Select>
+                        <Select TItem="string">
                             <SelectTrigger>
                                 <SelectValue Placeholder="Default" />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectGroup>
-                                    <SelectItem Value="apple">Apple</SelectItem>
-                                    <SelectItem Value="banana">Banana</SelectItem>
-                                    <SelectItem Value="blueberry">Blueberry</SelectItem>
+                                    <SelectItem Value="@("apple")">Apple</SelectItem>
+                                    <SelectItem Value="@("banana")">Banana</SelectItem>
+                                    <SelectItem Value="@("blueberry")">Blueberry</SelectItem>
                                 </SelectGroup>
                             </SelectContent>
                         </Select>
@@ -978,17 +978,17 @@ else if (Slug == "select")
 
             <h3 class="docs-example-title">Popper</h3>
             <DocExample Page="FormDocs" Title="Popper" BodyClass="docs-preview-body">
-                <Select>
+                <Select TItem="string">
                     <SelectTrigger>
                         <SelectValue Placeholder="Select a fruit" />
                     </SelectTrigger>
                     <SelectContent Position="SelectPosition.Popper">
                         <SelectGroup>
-                            <SelectItem Value="apple">Apple</SelectItem>
-                            <SelectItem Value="banana">Banana</SelectItem>
-                            <SelectItem Value="blueberry">Blueberry</SelectItem>
-                            <SelectItem Value="grapes" Disabled="true">Grapes</SelectItem>
-                            <SelectItem Value="pineapple">Pineapple</SelectItem>
+                            <SelectItem Value="@("apple")">Apple</SelectItem>
+                            <SelectItem Value="@("banana")">Banana</SelectItem>
+                            <SelectItem Value="@("blueberry")">Blueberry</SelectItem>
+                            <SelectItem Value="@("grapes")" Disabled="true">Grapes</SelectItem>
+                            <SelectItem Value="@("pineapple")">Pineapple</SelectItem>
                         </SelectGroup>
                     </SelectContent>
                 </Select>
@@ -998,17 +998,17 @@ else if (Slug == "select")
             <DocExample Page="FormDocs" Title="With Field" BodyClass="docs-preview-body">
                 <Field Class="w-full max-w-sm">
                     <FieldLabel For="select-fruit">Favorite Fruit</FieldLabel>
-                    <Select>
+                    <Select TItem="string">
                         <SelectTrigger id="select-fruit">
                             <SelectValue Placeholder="Select a fruit" />
                         </SelectTrigger>
                         <SelectContent>
                             <SelectGroup>
-                                <SelectItem Value="apple">Apple</SelectItem>
-                                <SelectItem Value="banana">Banana</SelectItem>
-                                <SelectItem Value="blueberry">Blueberry</SelectItem>
-                                <SelectItem Value="grapes">Grapes</SelectItem>
-                                <SelectItem Value="pineapple">Pineapple</SelectItem>
+                                <SelectItem Value="@("apple")">Apple</SelectItem>
+                                <SelectItem Value="@("banana")">Banana</SelectItem>
+                                <SelectItem Value="@("blueberry")">Blueberry</SelectItem>
+                                <SelectItem Value="@("grapes")">Grapes</SelectItem>
+                                <SelectItem Value="@("pineapple")">Pineapple</SelectItem>
                             </SelectGroup>
                         </SelectContent>
                     </Select>
@@ -1019,33 +1019,33 @@ else if (Slug == "select")
             <h3 class="docs-example-title">Invalid</h3>
             <DocExample Page="FormDocs" Title="Invalid" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-sm flex-col gap-4">
-                    <Select>
+                    <Select TItem="string">
                         <SelectTrigger aria-invalid="true">
                             <SelectValue Placeholder="Select a fruit" />
                         </SelectTrigger>
                         <SelectContent>
                             <SelectGroup>
-                                <SelectItem Value="apple">Apple</SelectItem>
-                                <SelectItem Value="banana">Banana</SelectItem>
-                                <SelectItem Value="blueberry">Blueberry</SelectItem>
-                                <SelectItem Value="grapes">Grapes</SelectItem>
-                                <SelectItem Value="pineapple">Pineapple</SelectItem>
+                                <SelectItem Value="@("apple")">Apple</SelectItem>
+                                <SelectItem Value="@("banana")">Banana</SelectItem>
+                                <SelectItem Value="@("blueberry")">Blueberry</SelectItem>
+                                <SelectItem Value="@("grapes")">Grapes</SelectItem>
+                                <SelectItem Value="@("pineapple")">Pineapple</SelectItem>
                             </SelectGroup>
                         </SelectContent>
                     </Select>
                     <Field data-invalid="true">
                         <FieldLabel For="select-fruit-invalid">Favorite Fruit</FieldLabel>
-                        <Select>
+                        <Select TItem="string">
                             <SelectTrigger id="select-fruit-invalid" aria-invalid="true">
                                 <SelectValue Placeholder="Select a fruit" />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectGroup>
-                                    <SelectItem Value="apple">Apple</SelectItem>
-                                    <SelectItem Value="banana">Banana</SelectItem>
-                                    <SelectItem Value="blueberry">Blueberry</SelectItem>
-                                    <SelectItem Value="grapes">Grapes</SelectItem>
-                                    <SelectItem Value="pineapple">Pineapple</SelectItem>
+                                    <SelectItem Value="@("apple")">Apple</SelectItem>
+                                    <SelectItem Value="@("banana")">Banana</SelectItem>
+                                    <SelectItem Value="@("blueberry")">Blueberry</SelectItem>
+                                    <SelectItem Value="@("grapes")">Grapes</SelectItem>
+                                    <SelectItem Value="@("pineapple")">Pineapple</SelectItem>
                                 </SelectGroup>
                             </SelectContent>
                         </Select>
@@ -1058,15 +1058,15 @@ else if (Slug == "select")
             <DocExample Page="FormDocs" Title="Inline with Input &amp; NativeSelect" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-sm items-center gap-2">
                     <Input Placeholder="Search..." Class="flex-1" />
-                    <Select>
+                    <Select TItem="string">
                         <SelectTrigger Class="w-[140px]">
                             <SelectValue Placeholder="Filter" />
                         </SelectTrigger>
                         <SelectContent>
                             <SelectGroup>
-                                <SelectItem Value="all">All</SelectItem>
-                                <SelectItem Value="active">Active</SelectItem>
-                                <SelectItem Value="inactive">Inactive</SelectItem>
+                                <SelectItem Value="@("all")">All</SelectItem>
+                                <SelectItem Value="@("active")">Active</SelectItem>
+                                <SelectItem Value="@("inactive")">Inactive</SelectItem>
                             </SelectGroup>
                         </SelectContent>
                     </Select>
@@ -1081,17 +1081,17 @@ else if (Slug == "select")
 
             <h3 class="docs-example-title">Disabled</h3>
             <DocExample Page="FormDocs" Title="Disabled" BodyClass="docs-preview-body">
-                <Select Disabled="true">
+                <Select TItem="string" Disabled="true">
                     <SelectTrigger>
                         <SelectValue Placeholder="Disabled" />
                     </SelectTrigger>
                     <SelectContent>
                         <SelectGroup>
-                            <SelectItem Value="apple">Apple</SelectItem>
-                            <SelectItem Value="banana">Banana</SelectItem>
-                            <SelectItem Value="blueberry">Blueberry</SelectItem>
-                            <SelectItem Value="grapes" Disabled="true">Grapes</SelectItem>
-                            <SelectItem Value="pineapple">Pineapple</SelectItem>
+                            <SelectItem Value="@("apple")">Apple</SelectItem>
+                            <SelectItem Value="@("banana")">Banana</SelectItem>
+                            <SelectItem Value="@("blueberry")">Blueberry</SelectItem>
+                            <SelectItem Value="@("grapes")" Disabled="true">Grapes</SelectItem>
+                            <SelectItem Value="@("pineapple")">Pineapple</SelectItem>
                         </SelectGroup>
                     </SelectContent>
                 </Select>
@@ -1108,17 +1108,17 @@ else if (Slug == "select")
                             <DialogTitle>Select Example</DialogTitle>
                             <DialogDescription>Use the select below to choose a fruit.</DialogDescription>
                         </DialogHeader>
-                        <Select>
+                        <Select TItem="string">
                             <SelectTrigger>
                                 <SelectValue Placeholder="Select a fruit" />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectGroup>
-                                    <SelectItem Value="apple">Apple</SelectItem>
-                                    <SelectItem Value="banana">Banana</SelectItem>
-                                    <SelectItem Value="blueberry">Blueberry</SelectItem>
-                                    <SelectItem Value="grapes">Grapes</SelectItem>
-                                    <SelectItem Value="pineapple">Pineapple</SelectItem>
+                                    <SelectItem Value="@("apple")">Apple</SelectItem>
+                                    <SelectItem Value="@("banana")">Banana</SelectItem>
+                                    <SelectItem Value="@("blueberry")">Blueberry</SelectItem>
+                                    <SelectItem Value="@("grapes")">Grapes</SelectItem>
+                                    <SelectItem Value="@("pineapple")">Pineapple</SelectItem>
                                 </SelectGroup>
                             </SelectContent>
                         </Select>
@@ -1195,9 +1195,9 @@ else if (Slug == "select")
 """;
 
     private const string RadioGroupCode = """
-<RadioGroup DefaultValue="comfortable">
+<RadioGroup TItem="string" DefaultValue="comfortable">
     <div class="flex items-center gap-2">
-        <RadioGroupItem Value="default" id="r1" />
+        <RadioGroupItem Value="@("default")" id="r1" />
         <Label For="r1">Default</Label>
     </div>
     <div class="flex items-center gap-2">
@@ -1210,7 +1210,7 @@ else if (Slug == "select")
     private const string RadioGroupUsage = """
 @using DB.Blazor.ShadcnUI.Components
 
-<RadioGroup DefaultValue="option-one">
+<RadioGroup TItem="string" DefaultValue="option-one">
     <RadioGroupItem Value="option-one" id="option-one" />
     <Label For="option-one">Option One</Label>
 </RadioGroup>
@@ -1232,7 +1232,7 @@ else if (Slug == "select")
 """;
 
     private const string SelectCode = """
-<Select DefaultValue="apple">
+<Select TItem="string" DefaultValue="apple">
     <SelectTrigger Class="w-[180px]">
         <SelectValue Placeholder="Select a fruit" />
     </SelectTrigger>
@@ -1250,7 +1250,7 @@ else if (Slug == "select")
     private const string SelectUsage = """
 @using DB.Blazor.ShadcnUI.Components
 
-<Select @bind-Value="fruit">
+<Select TItem="string" @bind-Value="fruit">
     <SelectTrigger Class="w-[180px]">
         <SelectValue Placeholder="Select a fruit" />
     </SelectTrigger>

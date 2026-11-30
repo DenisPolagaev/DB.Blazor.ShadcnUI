@@ -599,7 +599,7 @@ else if (Slug == "card")
             <h3 class="docs-example-title">Custom Spacing</h3>
             <DocExample Page="PrimitiveDocs" Title="Custom Spacing" BodyClass="docs-preview-body">
                 <div class="mx-auto grid w-full max-w-sm gap-4">
-                    <ToggleGroup Type="ToggleGroupType.Single" Value="@_cardSpacing" ValueChanged="@OnCardSpacingChanged"
+                    <ToggleGroup TItem="string" Type="ToggleGroupType.Single" Value="@_cardSpacing" ValueChanged="@OnCardSpacingChanged"
                                  Variant="ToggleVariant.Outline" Size="ToggleSize.Sm" Class="justify-center">
                         <ToggleGroupItem Value="4">16px</ToggleGroupItem>
                         <ToggleGroupItem Value="5">20px</ToggleGroupItem>
@@ -964,16 +964,16 @@ else if (Slug == "alert")
                             </Field>
                             <Field>
                                 <FieldLabel For="project-framework">Framework</FieldLabel>
-                                <Select>
+                                <Select TItem="string">
                                     <SelectTrigger id="project-framework">
                                         <SelectValue Placeholder="Select a framework" />
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectGroup>
-                                            <SelectItem Value="next">Next.js</SelectItem>
-                                            <SelectItem Value="remix">Remix</SelectItem>
-                                            <SelectItem Value="astro">Astro</SelectItem>
-                                            <SelectItem Value="nuxt">Nuxt</SelectItem>
+                                            <SelectItem Value="@("next")">Next.js</SelectItem>
+                                            <SelectItem Value="@("remix")">Remix</SelectItem>
+                                            <SelectItem Value="@("astro")">Astro</SelectItem>
+                                            <SelectItem Value="@("nuxt")">Nuxt</SelectItem>
                                         </SelectGroup>
                                     </SelectContent>
                                 </Select>

@@ -18,16 +18,16 @@
         <FieldGroup>
             <Field>
                 <FieldLabel For="@_currency?.TriggerId">Default Currency</FieldLabel>
-                <Select @ref="_currency" DefaultValue="usd">
+                <Select TItem="string" @ref="_currency" DefaultValue="@("usd")">
                     <SelectTrigger Class="w-full">
                         <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
                         <SelectGroup>
-                            <SelectItem Value="usd">USD — United States Dollar</SelectItem>
-                            <SelectItem Value="eur">EUR — Euro</SelectItem>
-                            <SelectItem Value="gbp">GBP — British Pound</SelectItem>
-                            <SelectItem Value="jpy">JPY — Japanese Yen</SelectItem>
+                            <SelectItem Value="@("usd")">USD — United States Dollar</SelectItem>
+                            <SelectItem Value="@("eur")">EUR — Euro</SelectItem>
+                            <SelectItem Value="@("gbp")">GBP — British Pound</SelectItem>
+                            <SelectItem Value="@("jpy")">JPY — Japanese Yen</SelectItem>
                         </SelectGroup>
                     </SelectContent>
                 </Select>
@@ -66,7 +66,7 @@
 @code {
     private bool _publicStatistics = true;
     private bool _emailNotifications = true;
-    private Select? _currency;
+    private Select<string>? _currency;
 
     private void OnPublicStatisticsChanged(bool value) => _publicStatistics = value;
 

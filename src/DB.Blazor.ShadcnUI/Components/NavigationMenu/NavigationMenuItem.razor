@@ -1,6 +1,7 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @inherits ShadcnComponent
 @implements IDisposable
+@typeparam TItem
 
 <li data-slot="navigation-menu-item" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
     <CascadingValue Value="this" IsFixed="true">
@@ -11,21 +12,22 @@
 @code {
     private string? _generatedValue;
 
-    [CascadingParameter] private NavigationMenu? Root { get; set; }
+    [CascadingParameter] private NavigationMenu<TItem>? Root { get; set; }
 
     /// <summary>
-    /// The value this item is identified by. When omitted an id is generated, like Radix's
-    /// <c>useId()</c> fallback.
+    /// The value this item is identified by. When omitted, a generated value is used for a
+    /// <c>string</c> item type (like Radix's <c>useId()</c> fallback); for any other <typeparamref
+    /// name="TItem"/> the value is required.
     /// </summary>
     [Parameter]
-    public string? Value { get; set; }
+    public TItem? Value { get; set; }
 
     /// <summary>The trigger and content of this item.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
     /// <summary>The value used for the open state, the ARIA ids and the motion computation.</summary>
-    internal string ItemValue => Value ?? (_generatedValue ??= ShadcnId.New("navigation-menu-item"));
+    internal TItem? ItemValue => Value is not null ? Value : GeneratedValue();
 
     /// <summary>DOM id of the trigger, referenced by the content's <c>aria-labelledby</c>.</summary>
     public string TriggerId => $"{ElementId}-trigger";
@@ -33,11 +35,11 @@
     /// <summary>DOM id of the content, referenced by the trigger's <c>aria-controls</c>.</summary>
     public string ContentId => $"{ElementId}-content";
 
-    /// <summary>The trigger of this item (registered by <see cref="NavigationMenuTrigger"/>).</summary>
-    internal NavigationMenuTrigger? Trigger { get; set; }
+    /// <summary>The trigger of this item (registered by <c>NavigationMenuTrigger</c>).</summary>
+    internal NavigationMenuTrigger<TItem>? Trigger { get; set; }
 
-    /// <summary>The content of this item (registered by <see cref="NavigationMenuContent"/>).</summary>
-    internal NavigationMenuContent? Content { get; set; }
+    /// <summary>The content of this item (registered by <c>NavigationMenuContent</c>).</summary>
+    internal NavigationMenuContent<TItem>? Content { get; set; }
 
     /// <summary>The trigger's element, used by the viewport to position the indicator.</summary>
     internal ElementReference? TriggerElement => Trigger?.Element;
@@ -73,6 +75,18 @@
         Content = null;
         Root?.UnregisterItem(this);
         GC.SuppressFinalize(this);
+    }
+
+    private TItem? GeneratedValue()
+    {
+        if (typeof(TItem) == typeof(string))
+        {
+            _generatedValue ??= ShadcnId.New("navigation-menu-item");
+            return (TItem)(object)_generatedValue;
+        }
+
+        throw new InvalidOperationException(
+            $"NavigationMenuItem requires a Value when the owning NavigationMenu uses '{typeof(TItem).Name}'.");
     }
 
     private string? Classes => MergeClass("cn-navigation-menu-item relative");

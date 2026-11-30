@@ -6,9 +6,10 @@
     var glyph = GlyphData;
 }
 
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="@glyph.ViewBox" fill="@glyph.Fill" stroke="@glyph.Stroke"
-     stroke-width="@glyph.StrokeWidth" stroke-linecap="@glyph.StrokeLineCap" stroke-linejoin="@glyph.StrokeLineJoin"
-     class="@Class" style="@Style" aria-hidden="true" focusable="false" @attributes="AdditionalAttributes">
+<svg xmlns="http://www.w3.org/2000/svg" width="@IconSize" height="@IconSize" viewBox="@glyph.ViewBox"
+     fill="@glyph.Fill" stroke="@glyph.Stroke" stroke-width="@glyph.StrokeWidth"
+     stroke-linecap="@glyph.StrokeLineCap" stroke-linejoin="@glyph.StrokeLineJoin"
+     class="@IconClass" style="@Style" aria-hidden="true" focusable="false" @attributes="AdditionalAttributes">
     @((MarkupString)glyph.Markup)
 </svg>
 

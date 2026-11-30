@@ -1,6 +1,7 @@
 @namespace DB.Blazor.ShadcnUI.Components
 
 @inherits ShadcnComponent
+@typeparam TItem
 
 <div role="tabpanel" data-slot="tabs-content" data-state="@(Active ? "active" : "inactive")"
      id="@Owner?.ContentId(Value)" aria-labelledby="@Owner?.TriggerId(Value)" hidden="@(!Active)"
@@ -9,10 +10,10 @@
 </div>
 
 @code {
-    [CascadingParameter] private Tabs? Owner { get; set; }
+    [CascadingParameter] private Tabs<TItem>? Owner { get; set; }
 
     /// <summary>The value this panel belongs to.</summary>
-    [Parameter] public string? Value { get; set; }
+    [Parameter] public TItem? Value { get; set; }
 
     [Parameter] public RenderFragment? ChildContent { get; set; }
 

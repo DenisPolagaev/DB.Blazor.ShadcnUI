@@ -1,6 +1,7 @@
 @namespace DB.Blazor.ShadcnUI.Components
 
 @inherits ShadcnComponent
+@typeparam TItem
 
 <div id="@Root?.TriggerId" data-slot="combobox-chips" data-chips="true"
      class="@Cn.Merge("cn-combobox-chips", Class)" style="@Style" @attributes="AdditionalAttributes">
@@ -8,7 +9,7 @@
 </div>
 
 @code {
-    [CascadingParameter] private Combobox? Root { get; set; }
+    [CascadingParameter] private Combobox<TItem>? Root { get; set; }
 
     [Parameter] public RenderFragment? ChildContent { get; set; }
 }

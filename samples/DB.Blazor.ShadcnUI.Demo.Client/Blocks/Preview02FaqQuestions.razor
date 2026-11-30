@@ -1,6 +1,6 @@
 @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
 
-<Accordion Type="AccordionType.Single" Collapsible="true" DefaultValue="item-0">
+<Accordion TItem="string" Type="AccordionType.Single" Collapsible="true" DefaultValue="@("item-0")">
     @for (var index = 0; index < Questions.Length; index++)
     {
         var item = Questions[index];

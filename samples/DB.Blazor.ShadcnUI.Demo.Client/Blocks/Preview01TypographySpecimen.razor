@@ -46,16 +46,16 @@
                     </div>
                     <Field>
                         <FieldLabel For="feedback-category">Category</FieldLabel>
-                        <Select DefaultValue="general">
+                        <Select TItem="string" DefaultValue="@("general")">
                             <SelectTrigger Id="feedback-category" Class="w-full">
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectGroup>
-                                    <SelectItem Value="general">General</SelectItem>
-                                    <SelectItem Value="bug">Bug Report</SelectItem>
-                                    <SelectItem Value="feature">Feature Request</SelectItem>
-                                    <SelectItem Value="improvement">Improvement</SelectItem>
+                                    <SelectItem Value="@("general")">General</SelectItem>
+                                    <SelectItem Value="@("bug")">Bug Report</SelectItem>
+                                    <SelectItem Value="@("feature")">Feature Request</SelectItem>
+                                    <SelectItem Value="@("improvement")">Improvement</SelectItem>
                                 </SelectGroup>
                             </SelectContent>
                         </Select>

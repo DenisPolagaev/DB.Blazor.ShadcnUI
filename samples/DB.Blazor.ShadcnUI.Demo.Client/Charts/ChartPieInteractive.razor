@@ -8,7 +8,7 @@
             <CardTitle>Pie Chart - Interactive</CardTitle>
             <CardDescription>January - June 2024</CardDescription>
         </div>
-        <Select Value="@_activeMonth" ValueChanged="OnMonthChanged">
+        <Select TItem="string" Value="@_activeMonth" ValueChanged="OnMonthChanged">
             <SelectTrigger Class="ml-auto h-7 w-[130px] rounded-lg pl-2.5" aria-label="Select a value">
                 <SelectValue Placeholder="Select month" />
             </SelectTrigger>

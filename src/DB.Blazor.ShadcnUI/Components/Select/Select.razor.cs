@@ -4,39 +4,65 @@ namespace DB.Blazor.ShadcnUI.Components;
 
 /// <summary>
 /// shadcn/ui <c>Select</c> root: the cascading context of a listbox select. It holds the selected
-/// value and the open state, and collects the items so that <see cref="SelectValue"/> can render
+/// value and the open state, and collects the items so that <c>SelectValue</c> can render
 /// the selected item while the list is closed.
 /// </summary>
+/// <typeparam name="TItem">
+/// The type of the selected value. For a value type use a nullable type (<c>int?</c>, <c>Guid?</c>)
+/// so the "nothing selected" state can be represented.
+/// </typeparam>
 /// <remarks>
 /// Radix keeps the items mounted in a detached fragment while the list is closed (their text and
 /// native options must stay available); here the list is rendered with <c>hidden</c> when closed,
 /// which gives the same effect without a document fragment.
 /// </remarks>
-public partial class Select : ShadcnFloatingRoot
+public partial class Select<TItem> : ShadcnFloatingRoot
 {
-    private readonly Dictionary<string, SelectItem> _items = new(StringComparer.Ordinal);
-    private readonly Dictionary<SelectItem, string> _itemKeys = [];
-    private string? _uncontrolledValue;
-    private string? _notifiedValue;
+    private readonly List<SelectItem<TItem>> _items = [];
+    private readonly Dictionary<SelectItem<TItem>, TItem?> _itemKeys = [];
+    private TItem? _uncontrolledValue;
+    private TItem? _notifiedValue;
 
     /// <summary>
     /// Raised when the selection or the item registry changes. Nested descendants
-    /// (<see cref="SelectValue"/>, <see cref="SelectItem"/>) re-render from it: Blazor does not
+    /// (<c>SelectValue</c>, <c>SelectItem</c>) re-render from it: Blazor does not
     /// automatically refresh a component that is nested inside another component's render fragment.
     /// </summary>
     internal event Action? Changed;
 
     /// <summary>Controlled value (<c>@bind-Value</c>); may be <c>null</c> (nothing selected).</summary>
     [Parameter]
-    public string? Value { get; set; }
+    public TItem? Value { get; set; }
 
     /// <summary>Value change callback; when absent the select is uncontrolled.</summary>
     [Parameter]
-    public EventCallback<string?> ValueChanged { get; set; }
+    public EventCallback<TItem?> ValueChanged { get; set; }
 
     /// <summary>Initial value of an uncontrolled select.</summary>
     [Parameter]
-    public string? DefaultValue { get; set; }
+    public TItem? DefaultValue { get; set; }
+
+    /// <summary>
+    /// Equality comparer for values (a selected item, a renamed item and a duplicate). Defaults to
+    /// <see cref="EqualityComparer{T}.Default"/>, so records and <c>IEquatable&lt;T&gt;</c> types work
+    /// without extra configuration.
+    /// </summary>
+    [Parameter]
+    public IEqualityComparer<TItem>? Comparer { get; set; }
+
+    /// <summary>
+    /// Converts a value to the string used by the hidden native <c>&lt;select&gt;</c> and by
+    /// <c>data-value</c>-style attributes. Defaults to <see cref="object.ToString"/>.
+    /// </summary>
+    [Parameter]
+    public Func<TItem?, string?>? ToStringFunc { get; set; }
+
+    /// <summary>
+    /// Converts the hidden native select's text back to a value. Needed for a typed select that posts
+    /// with a plain form; when omitted only a <c>string</c> value can be restored.
+    /// </summary>
+    [Parameter]
+    public Func<string?, TItem?>? ValueFactory { get; set; }
 
     /// <summary>Disables the trigger and every item.</summary>
     [Parameter]
@@ -57,44 +83,44 @@ public partial class Select : ShadcnFloatingRoot
     /// <inheritdoc />
     protected override string SlotName => "select";
 
+    private IEqualityComparer<TItem> ItemComparer => Comparer ?? EqualityComparer<TItem>.Default;
+
     /// <summary>The currently selected value.</summary>
-    public string? SelectedValue =>
+    public TItem? SelectedValue =>
         ValueChanged.HasDelegate ? Value : _uncontrolledValue ?? DefaultValue;
 
     /// <summary>True when something is selected (drives <c>data-placeholder</c>).</summary>
     public bool HasValue => SelectedValue is not null;
 
     /// <summary>True when <paramref name="value"/> is the selected value.</summary>
-    public bool IsSelected(string? value) => string.Equals(SelectedValue, value, StringComparison.Ordinal);
+    public bool IsSelected(TItem? value) => ItemComparer.Equals(SelectedValue!, value!);
 
     /// <summary>The selected item's children, or <c>null</c> when nothing (or an unknown value) is selected.</summary>
     public RenderFragment? SelectedContent =>
-        SelectedValue is not null && _items.TryGetValue(SelectedValue, out var item) ? item.ChildContent : null;
+        SelectedValue is not null && FindItem(SelectedValue) is { } item ? item.ChildContent : null;
 
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
-        if (!string.Equals(_notifiedValue, SelectedValue, StringComparison.Ordinal))
+        if (!ItemComparer.Equals(_notifiedValue!, SelectedValue!))
         {
             _notifiedValue = SelectedValue;
             Changed?.Invoke();
         }
     }
 
-    internal void Register(SelectItem item)
+    internal void Register(SelectItem<TItem> item)
     {
         var hadPrevious = _itemKeys.TryGetValue(item, out var previous);
-        var valueChanged = hadPrevious && !string.Equals(previous, item.Value, StringComparison.Ordinal);
-        if (valueChanged)
+        var valueChanged = hadPrevious && !ItemComparer.Equals(previous!, item.Value!);
+        _itemKeys[item] = item.Value;
+
+        if (!_items.Contains(item))
         {
-            _items.Remove(previous!);
+            _items.Add(item);
         }
 
-        _itemKeys[item] = item.Value;
-        var added = !_items.ContainsKey(item.Value);
-        _items[item.Value] = item;
-
-        if (added || valueChanged)
+        if (!hadPrevious || valueChanged)
         {
             // The trigger is rendered before the list, so the selected item's content appears
             // without waiting for a user interaction, and a renamed item cannot leave a stale
@@ -104,18 +130,20 @@ public partial class Select : ShadcnFloatingRoot
         }
     }
 
-    internal void Unregister(SelectItem item)
+    internal void Unregister(SelectItem<TItem> item)
     {
-        if (_itemKeys.Remove(item, out var value))
+        var removedValue = _itemKeys.Remove(item);
+        _items.Remove(item);
+
+        if (removedValue)
         {
-            _items.Remove(value);
             Changed?.Invoke();
         }
     }
 
-    internal async Task SelectAsync(string value)
+    internal async Task SelectAsync(TItem? value)
     {
-        if (IsSelected(value))
+        if (value is null || IsSelected(value))
         {
             await CloseAsync();
             return;
@@ -138,6 +166,20 @@ public partial class Select : ShadcnFloatingRoot
         await InvokeAsync(StateHasChanged);
     }
 
-    private Task HandleNativeChangeAsync(ChangeEventArgs args) =>
-        args.Value?.ToString() is { } value ? SelectAsync(value) : Task.CompletedTask;
+    /// <summary>The text of a value for the hidden native select and other string-only attributes.</summary>
+    internal string ValueText(TItem? value) => ToStringFunc?.Invoke(value) ?? value?.ToString() ?? string.Empty;
+
+    private SelectItem<TItem>? FindItem(TItem value) =>
+        _items.FindLast(item => ItemComparer.Equals(item.Value!, value));
+
+    private Task HandleNativeChangeAsync(ChangeEventArgs args)
+    {
+        var text = args.Value?.ToString();
+        if (ValueFactory is not null)
+        {
+            return SelectAsync(ValueFactory(text));
+        }
+
+        return text is TItem value ? SelectAsync(value) : Task.CompletedTask;
+    }
 }

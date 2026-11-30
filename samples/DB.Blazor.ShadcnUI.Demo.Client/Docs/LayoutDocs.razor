@@ -211,23 +211,23 @@ else if (Slug == "toggle-group")
     <DocPage Title="Toggle Group" Description="A set of two-state buttons that can be toggled on or off."
              Code="@ToggleGroupCode" Usage="@ToggleGroupUsage">
         <Preview>
-            <ToggleGroup Type="ToggleGroupType.Single" DefaultValue="center">
-                <ToggleGroupItem Value="left" aria-label="Align left">Left</ToggleGroupItem>
-                <ToggleGroupItem Value="center" aria-label="Align center">Center</ToggleGroupItem>
-                <ToggleGroupItem Value="right" aria-label="Align right">Right</ToggleGroupItem>
+            <ToggleGroup TItem="string" Type="ToggleGroupType.Single" DefaultValue="@("center")">
+                <ToggleGroupItem Value="@("left")" aria-label="Align left">Left</ToggleGroupItem>
+                <ToggleGroupItem Value="@("center")" aria-label="Align center">Center</ToggleGroupItem>
+                <ToggleGroupItem Value="@("right")" aria-label="Align right">Right</ToggleGroupItem>
             </ToggleGroup>
         </Preview>
         <Examples>
             <h3 class="docs-example-title">Basic</h3>
             <DocExample Page="LayoutDocs" Title="Basic" BodyClass="docs-preview-body">
-                <ToggleGroup Type="ToggleGroupType.Multiple" Spacing="1">
-                    <ToggleGroupItem Value="bold" aria-label="Toggle bold">
+                <ToggleGroup TItem="string" Type="ToggleGroupType.Multiple" Spacing="1">
+                    <ToggleGroupItem Value="@("bold")" aria-label="Toggle bold">
                         <LucideIcon Name="Bold" />
                     </ToggleGroupItem>
-                    <ToggleGroupItem Value="italic" aria-label="Toggle italic">
+                    <ToggleGroupItem Value="@("italic")" aria-label="Toggle italic">
                         <LucideIcon Name="Italic" />
                     </ToggleGroupItem>
-                    <ToggleGroupItem Value="underline" aria-label="Toggle underline">
+                    <ToggleGroupItem Value="@("underline")" aria-label="Toggle underline">
                         <LucideIcon Name="Underline" />
                     </ToggleGroupItem>
                 </ToggleGroup>
@@ -235,22 +235,22 @@ else if (Slug == "toggle-group")
 
             <h3 class="docs-example-title">Outline</h3>
             <DocExample Page="LayoutDocs" Title="Outline" BodyClass="docs-preview-body">
-                <ToggleGroup Variant="ToggleVariant.Outline" Type="ToggleGroupType.Single" DefaultValue="all">
-                    <ToggleGroupItem Value="all" aria-label="Toggle all">All</ToggleGroupItem>
-                    <ToggleGroupItem Value="missed" aria-label="Toggle missed">Missed</ToggleGroupItem>
+                <ToggleGroup TItem="string" Variant="ToggleVariant.Outline" Type="ToggleGroupType.Single" DefaultValue="@("all")">
+                    <ToggleGroupItem Value="@("all")" aria-label="Toggle all">All</ToggleGroupItem>
+                    <ToggleGroupItem Value="@("missed")" aria-label="Toggle missed">Missed</ToggleGroupItem>
                 </ToggleGroup>
             </DocExample>
 
             <h3 class="docs-example-title">Outline With Icons</h3>
             <DocExample Page="LayoutDocs" Title="Outline With Icons" BodyClass="docs-preview-body">
-                <ToggleGroup Variant="ToggleVariant.Outline" Type="ToggleGroupType.Multiple" Size="ToggleSize.Sm">
-                    <ToggleGroupItem Value="bold" aria-label="Toggle bold">
+                <ToggleGroup TItem="string" Variant="ToggleVariant.Outline" Type="ToggleGroupType.Multiple" Size="ToggleSize.Sm">
+                    <ToggleGroupItem Value="@("bold")" aria-label="Toggle bold">
                         <LucideIcon Name="Bold" />
                     </ToggleGroupItem>
-                    <ToggleGroupItem Value="italic" aria-label="Toggle italic">
+                    <ToggleGroupItem Value="@("italic")" aria-label="Toggle italic">
                         <LucideIcon Name="Italic" />
                     </ToggleGroupItem>
-                    <ToggleGroupItem Value="underline" aria-label="Toggle underline">
+                    <ToggleGroupItem Value="@("underline")" aria-label="Toggle underline">
                         <LucideIcon Name="Underline" />
                     </ToggleGroupItem>
                 </ToggleGroup>
@@ -259,45 +259,45 @@ else if (Slug == "toggle-group")
             <h3 class="docs-example-title">Sizes</h3>
             <DocExample Page="LayoutDocs" Title="Sizes" BodyClass="docs-preview-body">
                 <div class="flex flex-col gap-4">
-                    <ToggleGroup Type="ToggleGroupType.Single" Size="ToggleSize.Sm" DefaultValue="top" Variant="ToggleVariant.Outline">
-                        <ToggleGroupItem Value="top" aria-label="Toggle top">Top</ToggleGroupItem>
-                        <ToggleGroupItem Value="bottom" aria-label="Toggle bottom">Bottom</ToggleGroupItem>
-                        <ToggleGroupItem Value="left" aria-label="Toggle left">Left</ToggleGroupItem>
-                        <ToggleGroupItem Value="right" aria-label="Toggle right">Right</ToggleGroupItem>
+                    <ToggleGroup TItem="string" Type="ToggleGroupType.Single" Size="ToggleSize.Sm" DefaultValue="@("top")" Variant="ToggleVariant.Outline">
+                        <ToggleGroupItem Value="@("top")" aria-label="Toggle top">Top</ToggleGroupItem>
+                        <ToggleGroupItem Value="@("bottom")" aria-label="Toggle bottom">Bottom</ToggleGroupItem>
+                        <ToggleGroupItem Value="@("left")" aria-label="Toggle left">Left</ToggleGroupItem>
+                        <ToggleGroupItem Value="@("right")" aria-label="Toggle right">Right</ToggleGroupItem>
                     </ToggleGroup>
-                    <ToggleGroup Type="ToggleGroupType.Single" DefaultValue="top" Variant="ToggleVariant.Outline">
-                        <ToggleGroupItem Value="top" aria-label="Toggle top">Top</ToggleGroupItem>
-                        <ToggleGroupItem Value="bottom" aria-label="Toggle bottom">Bottom</ToggleGroupItem>
-                        <ToggleGroupItem Value="left" aria-label="Toggle left">Left</ToggleGroupItem>
-                        <ToggleGroupItem Value="right" aria-label="Toggle right">Right</ToggleGroupItem>
+                    <ToggleGroup TItem="string" Type="ToggleGroupType.Single" DefaultValue="@("top")" Variant="ToggleVariant.Outline">
+                        <ToggleGroupItem Value="@("top")" aria-label="Toggle top">Top</ToggleGroupItem>
+                        <ToggleGroupItem Value="@("bottom")" aria-label="Toggle bottom">Bottom</ToggleGroupItem>
+                        <ToggleGroupItem Value="@("left")" aria-label="Toggle left">Left</ToggleGroupItem>
+                        <ToggleGroupItem Value="@("right")" aria-label="Toggle right">Right</ToggleGroupItem>
                     </ToggleGroup>
                 </div>
             </DocExample>
 
             <h3 class="docs-example-title">With Spacing</h3>
             <DocExample Page="LayoutDocs" Title="With Spacing" BodyClass="docs-preview-body">
-                <ToggleGroup Type="ToggleGroupType.Single" Size="ToggleSize.Sm" DefaultValue="top" Spacing="2">
-                    <ToggleGroupItem Value="top" aria-label="Toggle top">Top</ToggleGroupItem>
-                    <ToggleGroupItem Value="bottom" aria-label="Toggle bottom">Bottom</ToggleGroupItem>
-                    <ToggleGroupItem Value="left" aria-label="Toggle left">Left</ToggleGroupItem>
-                    <ToggleGroupItem Value="right" aria-label="Toggle right">Right</ToggleGroupItem>
+                <ToggleGroup TItem="string" Type="ToggleGroupType.Single" Size="ToggleSize.Sm" DefaultValue="@("top")" Spacing="2">
+                    <ToggleGroupItem Value="@("top")" aria-label="Toggle top">Top</ToggleGroupItem>
+                    <ToggleGroupItem Value="@("bottom")" aria-label="Toggle bottom">Bottom</ToggleGroupItem>
+                    <ToggleGroupItem Value="@("left")" aria-label="Toggle left">Left</ToggleGroupItem>
+                    <ToggleGroupItem Value="@("right")" aria-label="Toggle right">Right</ToggleGroupItem>
                 </ToggleGroup>
             </DocExample>
 
             <h3 class="docs-example-title">With Icons</h3>
             <DocExample Page="LayoutDocs" Title="With Icons" BodyClass="docs-preview-body">
-                <ToggleGroup Type="ToggleGroupType.Multiple" Variant="ToggleVariant.Outline" Spacing="1" Size="ToggleSize.Sm">
-                    <ToggleGroupItem Value="star" aria-label="Toggle star"
+                <ToggleGroup TItem="string" Type="ToggleGroupType.Multiple" Variant="ToggleVariant.Outline" Spacing="1" Size="ToggleSize.Sm">
+                    <ToggleGroupItem Value="@("star")" aria-label="Toggle star"
                                      Class="aria-pressed:*:[svg]:stroke-foregfill-foreground aria-pressed:bg-transparent aria-pressed:*:[svg]:fill-foreground">
                         <LucideIcon Name="Star" data-icon="inline-start" />
                         Star
                     </ToggleGroupItem>
-                    <ToggleGroupItem Value="heart" aria-label="Toggle heart"
+                    <ToggleGroupItem Value="@("heart")" aria-label="Toggle heart"
                                      Class="aria-pressed:bg-transparent aria-pressed:*:[svg]:fill-foreground aria-pressed:*:[svg]:stroke-foreground">
                         <LucideIcon Name="Heart" data-icon="inline-start" />
                         Heart
                     </ToggleGroupItem>
-                    <ToggleGroupItem Value="bookmark" aria-label="Toggle bookmark"
+                    <ToggleGroupItem Value="@("bookmark")" aria-label="Toggle bookmark"
                                      Class="aria-pressed:bg-transparent aria-pressed:*:[svg]:fill-foreground aria-pressed:*:[svg]:stroke-foreground">
                         <LucideIcon Name="Bookmark" data-icon="inline-start" />
                         Bookmark
@@ -307,37 +307,37 @@ else if (Slug == "toggle-group")
 
             <h3 class="docs-example-title">Filter</h3>
             <DocExample Page="LayoutDocs" Title="Filter" BodyClass="docs-preview-body">
-                <ToggleGroup Type="ToggleGroupType.Single" DefaultValue="all" Variant="ToggleVariant.Outline" Size="ToggleSize.Sm">
-                    <ToggleGroupItem Value="all" aria-label="All">All</ToggleGroupItem>
-                    <ToggleGroupItem Value="active" aria-label="Active">Active</ToggleGroupItem>
-                    <ToggleGroupItem Value="completed" aria-label="Completed">Completed</ToggleGroupItem>
-                    <ToggleGroupItem Value="archived" aria-label="Archived">Archived</ToggleGroupItem>
+                <ToggleGroup TItem="string" Type="ToggleGroupType.Single" DefaultValue="@("all")" Variant="ToggleVariant.Outline" Size="ToggleSize.Sm">
+                    <ToggleGroupItem Value="@("all")" aria-label="All">All</ToggleGroupItem>
+                    <ToggleGroupItem Value="@("active")" aria-label="Active">Active</ToggleGroupItem>
+                    <ToggleGroupItem Value="@("completed")" aria-label="Completed">Completed</ToggleGroupItem>
+                    <ToggleGroupItem Value="@("archived")" aria-label="Archived">Archived</ToggleGroupItem>
                 </ToggleGroup>
             </DocExample>
 
             <h3 class="docs-example-title">Date Range</h3>
             <DocExample Page="LayoutDocs" Title="Date Range" BodyClass="docs-preview-body">
-                <ToggleGroup Type="ToggleGroupType.Single" DefaultValue="today" Variant="ToggleVariant.Outline"
+                <ToggleGroup TItem="string" Type="ToggleGroupType.Single" DefaultValue="@("today")" Variant="ToggleVariant.Outline"
                              Size="ToggleSize.Sm" Spacing="2">
-                    <ToggleGroupItem Value="today" aria-label="Today">Today</ToggleGroupItem>
-                    <ToggleGroupItem Value="week" aria-label="This Week">This Week</ToggleGroupItem>
-                    <ToggleGroupItem Value="month" aria-label="This Month">This Month</ToggleGroupItem>
-                    <ToggleGroupItem Value="year" aria-label="This Year">This Year</ToggleGroupItem>
+                    <ToggleGroupItem Value="@("today")" aria-label="Today">Today</ToggleGroupItem>
+                    <ToggleGroupItem Value="@("week")" aria-label="This Week">This Week</ToggleGroupItem>
+                    <ToggleGroupItem Value="@("month")" aria-label="This Month">This Month</ToggleGroupItem>
+                    <ToggleGroupItem Value="@("year")" aria-label="This Year">This Year</ToggleGroupItem>
                 </ToggleGroup>
             </DocExample>
 
             <h3 class="docs-example-title">Sort</h3>
             <DocExample Page="LayoutDocs" Title="Sort" BodyClass="docs-preview-body">
-                <ToggleGroup Type="ToggleGroupType.Single" DefaultValue="newest" Variant="ToggleVariant.Outline" Size="ToggleSize.Sm">
-                    <ToggleGroupItem Value="newest" aria-label="Newest">
+                <ToggleGroup TItem="string" Type="ToggleGroupType.Single" DefaultValue="@("newest")" Variant="ToggleVariant.Outline" Size="ToggleSize.Sm">
+                    <ToggleGroupItem Value="@("newest")" aria-label="Newest">
                         <LucideIcon Name="ArrowDown" data-icon="inline-start" />
                         Newest
                     </ToggleGroupItem>
-                    <ToggleGroupItem Value="oldest" aria-label="Oldest">
+                    <ToggleGroupItem Value="@("oldest")" aria-label="Oldest">
                         <LucideIcon Name="ArrowUp" data-icon="inline-start" />
                         Oldest
                     </ToggleGroupItem>
-                    <ToggleGroupItem Value="popular" aria-label="Popular">
+                    <ToggleGroupItem Value="@("popular")" aria-label="Popular">
                         <LucideIcon Name="TrendingUp" data-icon="inline-start" />
                         Popular
                     </ToggleGroupItem>
@@ -348,33 +348,33 @@ else if (Slug == "toggle-group")
             <DocExample Page="LayoutDocs" Title="With Input and Select" BodyClass="docs-preview-body">
                 <div class="flex items-center gap-2" style="width: 100%; max-width: 520px">
                     <Input Type="search" Placeholder="Search..." Class="flex-1" />
-                    <Select DefaultValue="all">
+                    <Select TItem="string" DefaultValue="@("all")">
                         <SelectTrigger Class="w-32"><SelectValue /></SelectTrigger>
                         <SelectContent>
                             <SelectGroup>
-                                <SelectItem Value="all">All</SelectItem>
-                                <SelectItem Value="active">Active</SelectItem>
-                                <SelectItem Value="archived">Archived</SelectItem>
+                                <SelectItem Value="@("all")">All</SelectItem>
+                                <SelectItem Value="@("active")">Active</SelectItem>
+                                <SelectItem Value="@("archived")">Archived</SelectItem>
                             </SelectGroup>
                         </SelectContent>
                     </Select>
-                    <ToggleGroup Type="ToggleGroupType.Single" DefaultValue="grid" Variant="ToggleVariant.Outline">
-                        <ToggleGroupItem Value="grid" aria-label="Grid view">Grid</ToggleGroupItem>
-                        <ToggleGroupItem Value="list" aria-label="List view">List</ToggleGroupItem>
+                    <ToggleGroup TItem="string" Type="ToggleGroupType.Single" DefaultValue="@("grid")" Variant="ToggleVariant.Outline">
+                        <ToggleGroupItem Value="@("grid")" aria-label="Grid view">Grid</ToggleGroupItem>
+                        <ToggleGroupItem Value="@("list")" aria-label="List view">List</ToggleGroupItem>
                     </ToggleGroup>
                 </div>
             </DocExample>
 
             <h3 class="docs-example-title">Vertical</h3>
             <DocExample Page="LayoutDocs" Title="Vertical" BodyClass="docs-preview-body">
-                <ToggleGroup Type="ToggleGroupType.Multiple" Orientation="ShadcnOrientation.Vertical" Spacing="2">
-                    <ToggleGroupItem Value="bold" aria-label="Toggle bold">
+                <ToggleGroup TItem="string" Type="ToggleGroupType.Multiple" Orientation="ShadcnOrientation.Vertical" Spacing="2">
+                    <ToggleGroupItem Value="@("bold")" aria-label="Toggle bold">
                         <LucideIcon Name="Bold" />
                     </ToggleGroupItem>
-                    <ToggleGroupItem Value="italic" aria-label="Toggle italic">
+                    <ToggleGroupItem Value="@("italic")" aria-label="Toggle italic">
                         <LucideIcon Name="Italic" />
                     </ToggleGroupItem>
-                    <ToggleGroupItem Value="underline" aria-label="Toggle underline">
+                    <ToggleGroupItem Value="@("underline")" aria-label="Toggle underline">
                         <LucideIcon Name="Underline" />
                     </ToggleGroupItem>
                 </ToggleGroup>
@@ -382,26 +382,26 @@ else if (Slug == "toggle-group")
 
             <h3 class="docs-example-title">Vertical Outline</h3>
             <DocExample Page="LayoutDocs" Title="Vertical Outline" BodyClass="docs-preview-body">
-                <ToggleGroup Variant="ToggleVariant.Outline" Type="ToggleGroupType.Single" DefaultValue="all"
+                <ToggleGroup TItem="string" Variant="ToggleVariant.Outline" Type="ToggleGroupType.Single" DefaultValue="@("all")"
                              Orientation="ShadcnOrientation.Vertical" Size="ToggleSize.Sm">
-                    <ToggleGroupItem Value="all" aria-label="Toggle all">All</ToggleGroupItem>
-                    <ToggleGroupItem Value="active" aria-label="Toggle active">Active</ToggleGroupItem>
-                    <ToggleGroupItem Value="completed" aria-label="Toggle completed">Completed</ToggleGroupItem>
-                    <ToggleGroupItem Value="archived" aria-label="Toggle archived">Archived</ToggleGroupItem>
+                    <ToggleGroupItem Value="@("all")" aria-label="Toggle all">All</ToggleGroupItem>
+                    <ToggleGroupItem Value="@("active")" aria-label="Toggle active">Active</ToggleGroupItem>
+                    <ToggleGroupItem Value="@("completed")" aria-label="Toggle completed">Completed</ToggleGroupItem>
+                    <ToggleGroupItem Value="@("archived")" aria-label="Toggle archived">Archived</ToggleGroupItem>
                 </ToggleGroup>
             </DocExample>
 
             <h3 class="docs-example-title">Vertical Outline With Icons</h3>
             <DocExample Page="LayoutDocs" Title="Vertical Outline With Icons" BodyClass="docs-preview-body">
-                <ToggleGroup Variant="ToggleVariant.Outline" Type="ToggleGroupType.Multiple"
+                <ToggleGroup TItem="string" Variant="ToggleVariant.Outline" Type="ToggleGroupType.Multiple"
                              Orientation="ShadcnOrientation.Vertical" Size="ToggleSize.Sm">
-                    <ToggleGroupItem Value="bold" aria-label="Toggle bold">
+                    <ToggleGroupItem Value="@("bold")" aria-label="Toggle bold">
                         <LucideIcon Name="Bold" />
                     </ToggleGroupItem>
-                    <ToggleGroupItem Value="italic" aria-label="Toggle italic">
+                    <ToggleGroupItem Value="@("italic")" aria-label="Toggle italic">
                         <LucideIcon Name="Italic" />
                     </ToggleGroupItem>
-                    <ToggleGroupItem Value="underline" aria-label="Toggle underline">
+                    <ToggleGroupItem Value="@("underline")" aria-label="Toggle underline">
                         <LucideIcon Name="Underline" />
                     </ToggleGroupItem>
                 </ToggleGroup>
@@ -409,12 +409,12 @@ else if (Slug == "toggle-group")
 
             <h3 class="docs-example-title">Vertical With Spacing</h3>
             <DocExample Page="LayoutDocs" Title="Vertical With Spacing" BodyClass="docs-preview-body">
-                <ToggleGroup Type="ToggleGroupType.Single" Size="ToggleSize.Sm" DefaultValue="top"
+                <ToggleGroup TItem="string" Type="ToggleGroupType.Single" Size="ToggleSize.Sm" DefaultValue="@("top")"
                              Orientation="ShadcnOrientation.Vertical" Spacing="2">
-                    <ToggleGroupItem Value="top" aria-label="Toggle top">Top</ToggleGroupItem>
-                    <ToggleGroupItem Value="bottom" aria-label="Toggle bottom">Bottom</ToggleGroupItem>
-                    <ToggleGroupItem Value="left" aria-label="Toggle left">Left</ToggleGroupItem>
-                    <ToggleGroupItem Value="right" aria-label="Toggle right">Right</ToggleGroupItem>
+                    <ToggleGroupItem Value="@("top")" aria-label="Toggle top">Top</ToggleGroupItem>
+                    <ToggleGroupItem Value="@("bottom")" aria-label="Toggle bottom">Bottom</ToggleGroupItem>
+                    <ToggleGroupItem Value="@("left")" aria-label="Toggle left">Left</ToggleGroupItem>
+                    <ToggleGroupItem Value="@("right")" aria-label="Toggle right">Right</ToggleGroupItem>
                 </ToggleGroup>
             </DocExample>
 
@@ -422,22 +422,22 @@ else if (Slug == "toggle-group")
             <DocExample Page="LayoutDocs" Title="Font Weight Selector" BodyClass="docs-preview-body">
                 <Field Class="w-full max-w-sm">
                     <FieldLabel>Font Weight</FieldLabel>
-                    <ToggleGroup Type="ToggleGroupType.Single" Value="@_toggleGroupFontWeight"
+                    <ToggleGroup TItem="string" Type="ToggleGroupType.Single" Value="@_toggleGroupFontWeight"
                                  ValueChanged="@(value => _toggleGroupFontWeight = value ?? string.Empty)"
                                  Variant="ToggleVariant.Outline" Spacing="2" Size="ToggleSize.Lg">
-                        <ToggleGroupItem Value="light" aria-label="Light" Class="flex size-16 flex-col items-center justify-center rounded-xl">
+                        <ToggleGroupItem Value="@("light")" aria-label="Light" Class="flex size-16 flex-col items-center justify-center rounded-xl">
                             <span class="text-2xl leading-none font-light">Aa</span>
                             <span class="text-xs text-muted-foreground">Light</span>
                         </ToggleGroupItem>
-                        <ToggleGroupItem Value="normal" aria-label="Normal" Class="flex size-16 flex-col items-center justify-center rounded-xl">
+                        <ToggleGroupItem Value="@("normal")" aria-label="Normal" Class="flex size-16 flex-col items-center justify-center rounded-xl">
                             <span class="text-2xl leading-none font-normal">Aa</span>
                             <span class="text-xs text-muted-foreground">Normal</span>
                         </ToggleGroupItem>
-                        <ToggleGroupItem Value="medium" aria-label="Medium" Class="flex size-16 flex-col items-center justify-center rounded-xl">
+                        <ToggleGroupItem Value="@("medium")" aria-label="Medium" Class="flex size-16 flex-col items-center justify-center rounded-xl">
                             <span class="text-2xl leading-none font-medium">Aa</span>
                             <span class="text-xs text-muted-foreground">Medium</span>
                         </ToggleGroupItem>
-                        <ToggleGroupItem Value="bold" aria-label="Bold" Class="flex size-16 flex-col items-center justify-center rounded-xl">
+                        <ToggleGroupItem Value="@("bold")" aria-label="Bold" Class="flex size-16 flex-col items-center justify-center rounded-xl">
                             <span class="text-2xl leading-none font-bold">Aa</span>
                             <span class="text-xs text-muted-foreground">Bold</span>
                         </ToggleGroupItem>
@@ -479,10 +479,10 @@ else if (Slug == "collapsible")
             <DocExample Page="LayoutDocs" Title="File Tree" BodyClass="docs-preview-body">
                 <Card Class="mx-auto w-full max-w-[16rem] gap-2" Size="CardSize.Sm">
                     <CardHeader>
-                        <Tabs DefaultValue="explorer">
+                        <Tabs TItem="string" DefaultValue="@("explorer")">
                             <TabsList Class="w-full">
-                                <TabsTrigger Value="explorer">Explorer</TabsTrigger>
-                                <TabsTrigger Value="settings">Outline</TabsTrigger>
+                                <TabsTrigger Value="@("explorer")">Explorer</TabsTrigger>
+                                <TabsTrigger Value="@("settings")">Outline</TabsTrigger>
                             </TabsList>
                         </Tabs>
                     </CardHeader>
@@ -1105,15 +1105,15 @@ else if (Slug == "button-group")
                 <Field Class="w-full max-w-sm">
                     <Label For="amount">Amount</Label>
                     <ButtonGroup>
-                        <Select DefaultValue="$">
+                        <Select TItem="string" DefaultValue="@("$")">
                             <SelectTrigger>
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent Align="start">
                                 <SelectGroup>
-                                    <SelectItem Value="$">$</SelectItem>
-                                    <SelectItem Value="в‚¬">в‚¬</SelectItem>
-                                    <SelectItem Value="ВЈ">ВЈ</SelectItem>
+                                    <SelectItem Value="@("$")">$</SelectItem>
+                                    <SelectItem Value="@("в‚¬")">в‚¬</SelectItem>
+                                    <SelectItem Value="@("ВЈ")">ВЈ</SelectItem>
                                 </SelectGroup>
                             </SelectContent>
                         </Select>
@@ -1193,15 +1193,15 @@ else if (Slug == "button-group")
             <DocExample Page="LayoutDocs" Title="With Select and Input" BodyClass="docs-preview-body">
                 <div style="width: 100%; max-width: 420px">
                     <ButtonGroup>
-                        <Select DefaultValue="hours">
+                        <Select TItem="string" DefaultValue="@("hours")">
                             <SelectTrigger id="duration">
                                 <SelectValue Placeholder="Select duration" />
                             </SelectTrigger>
                             <SelectContent Align="start">
                                 <SelectGroup>
-                                    <SelectItem Value="hours">Hours</SelectItem>
-                                    <SelectItem Value="days">Days</SelectItem>
-                                    <SelectItem Value="weeks">Weeks</SelectItem>
+                                    <SelectItem Value="@("hours")">Hours</SelectItem>
+                                    <SelectItem Value="@("days")">Days</SelectItem>
+                                    <SelectItem Value="@("weeks")">Weeks</SelectItem>
                                 </SelectGroup>
                             </SelectContent>
                         </Select>
@@ -3122,30 +3122,30 @@ else if (Slug == "field")
                 <FieldGroup Class="w-full max-w-md">
                     <Field>
                         <FieldLabel For="select-basic">Basic Select</FieldLabel>
-                        <Select>
+                        <Select TItem="string">
                             <SelectTrigger id="select-basic">
                                 <SelectValue Placeholder="Choose an option" />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectGroup>
-                                    <SelectItem Value="option1">Option 1</SelectItem>
-                                    <SelectItem Value="option2">Option 2</SelectItem>
-                                    <SelectItem Value="option3">Option 3</SelectItem>
+                                    <SelectItem Value="@("option1")">Option 1</SelectItem>
+                                    <SelectItem Value="@("option2")">Option 2</SelectItem>
+                                    <SelectItem Value="@("option3")">Option 3</SelectItem>
                                 </SelectGroup>
                             </SelectContent>
                         </Select>
                     </Field>
                     <Field>
                         <FieldLabel For="select-country">Country</FieldLabel>
-                        <Select>
+                        <Select TItem="string">
                             <SelectTrigger id="select-country">
                                 <SelectValue Placeholder="Select your country" />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectGroup>
-                                    <SelectItem Value="us">United States</SelectItem>
-                                    <SelectItem Value="uk">United Kingdom</SelectItem>
-                                    <SelectItem Value="ca">Canada</SelectItem>
+                                    <SelectItem Value="@("us")">United States</SelectItem>
+                                    <SelectItem Value="@("uk")">United Kingdom</SelectItem>
+                                    <SelectItem Value="@("ca")">Canada</SelectItem>
                                 </SelectGroup>
                             </SelectContent>
                         </Select>
@@ -3154,30 +3154,30 @@ else if (Slug == "field")
                     <Field>
                         <FieldLabel For="select-timezone">Timezone</FieldLabel>
                         <FieldDescription>Choose your local timezone for accurate scheduling.</FieldDescription>
-                        <Select>
+                        <Select TItem="string">
                             <SelectTrigger id="select-timezone">
                                 <SelectValue Placeholder="Select timezone" />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectGroup>
-                                    <SelectItem Value="utc">UTC</SelectItem>
-                                    <SelectItem Value="est">Eastern Time</SelectItem>
-                                    <SelectItem Value="pst">Pacific Time</SelectItem>
+                                    <SelectItem Value="@("utc")">UTC</SelectItem>
+                                    <SelectItem Value="@("est")">Eastern Time</SelectItem>
+                                    <SelectItem Value="@("pst")">Pacific Time</SelectItem>
                                 </SelectGroup>
                             </SelectContent>
                         </Select>
                     </Field>
                     <Field data-invalid="true">
                         <FieldLabel For="select-invalid">Invalid Select</FieldLabel>
-                        <Select>
+                        <Select TItem="string">
                             <SelectTrigger id="select-invalid" aria-invalid="true">
                                 <SelectValue Placeholder="This field has an error" />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectGroup>
-                                    <SelectItem Value="option1">Option 1</SelectItem>
-                                    <SelectItem Value="option2">Option 2</SelectItem>
-                                    <SelectItem Value="option3">Option 3</SelectItem>
+                                    <SelectItem Value="@("option1")">Option 1</SelectItem>
+                                    <SelectItem Value="@("option2")">Option 2</SelectItem>
+                                    <SelectItem Value="@("option3")">Option 3</SelectItem>
                                 </SelectGroup>
                             </SelectContent>
                         </Select>
@@ -3185,15 +3185,15 @@ else if (Slug == "field")
                     </Field>
                     <Field data-disabled="true">
                         <FieldLabel For="select-disabled-field">Disabled Field</FieldLabel>
-                        <Select Disabled="true">
+                        <Select TItem="string" Disabled="true">
                             <SelectTrigger id="select-disabled-field">
                                 <SelectValue Placeholder="Cannot select" />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectGroup>
-                                    <SelectItem Value="option1">Option 1</SelectItem>
-                                    <SelectItem Value="option2">Option 2</SelectItem>
-                                    <SelectItem Value="option3">Option 3</SelectItem>
+                                    <SelectItem Value="@("option1")">Option 1</SelectItem>
+                                    <SelectItem Value="@("option2")">Option 2</SelectItem>
+                                    <SelectItem Value="@("option3")">Option 3</SelectItem>
                                 </SelectGroup>
                             </SelectContent>
                         </Select>
@@ -3263,17 +3263,17 @@ else if (Slug == "field")
                 <FieldGroup Class="w-full max-w-md">
                     <FieldSet>
                         <FieldLegend Variant="FieldLegendVariant.Label">Subscription Plan</FieldLegend>
-                        <RadioGroup DefaultValue="free">
+                        <RadioGroup TItem="string" DefaultValue="@("free")">
                             <Field Orientation="FieldOrientation.Horizontal">
-                                <RadioGroupItem Value="free" id="radio-free" />
+                                <RadioGroupItem Value="@("free")" id="radio-free" />
                                 <FieldLabel For="radio-free">Free Plan</FieldLabel>
                             </Field>
                             <Field Orientation="FieldOrientation.Horizontal">
-                                <RadioGroupItem Value="pro" id="radio-pro" />
+                                <RadioGroupItem Value="@("pro")" id="radio-pro" />
                                 <FieldLabel For="radio-pro">Pro Plan</FieldLabel>
                             </Field>
                             <Field Orientation="FieldOrientation.Horizontal">
-                                <RadioGroupItem Value="enterprise" id="radio-enterprise" />
+                                <RadioGroupItem Value="@("enterprise")" id="radio-enterprise" />
                                 <FieldLabel For="radio-enterprise">Enterprise</FieldLabel>
                             </Field>
                         </RadioGroup>
@@ -3281,34 +3281,34 @@ else if (Slug == "field")
                     <FieldSet>
                         <FieldLegend Variant="FieldLegendVariant.Label">Battery Level</FieldLegend>
                         <FieldDescription>Choose your preferred battery level.</FieldDescription>
-                        <RadioGroup>
+                        <RadioGroup TItem="string">
                             <Field Orientation="FieldOrientation.Horizontal">
-                                <RadioGroupItem Value="high" id="battery-high" />
+                                <RadioGroupItem Value="@("high")" id="battery-high" />
                                 <FieldLabel For="battery-high">High</FieldLabel>
                             </Field>
                             <Field Orientation="FieldOrientation.Horizontal">
-                                <RadioGroupItem Value="medium" id="battery-medium" />
+                                <RadioGroupItem Value="@("medium")" id="battery-medium" />
                                 <FieldLabel For="battery-medium">Medium</FieldLabel>
                             </Field>
                             <Field Orientation="FieldOrientation.Horizontal">
-                                <RadioGroupItem Value="low" id="battery-low" />
+                                <RadioGroupItem Value="@("low")" id="battery-low" />
                                 <FieldLabel For="battery-low">Low</FieldLabel>
                             </Field>
                         </RadioGroup>
                     </FieldSet>
-                    <RadioGroup Class="gap-6">
+                    <RadioGroup TItem="string" Class="gap-6">
                         <Field Orientation="FieldOrientation.Horizontal">
-                            <RadioGroupItem Value="option1" id="radio-content-1" />
+                            <RadioGroupItem Value="@("option1")" id="radio-content-1" />
                             <FieldContent>
                                 <FieldLabel For="radio-content-1">Enable Touch ID</FieldLabel>
                                 <FieldDescription>Enable Touch ID to quickly unlock your device.</FieldDescription>
                             </FieldContent>
                         </Field>
                     </RadioGroup>
-                    <RadioGroup Class="gap-3">
+                    <RadioGroup TItem="string" Class="gap-3">
                         <FieldLabel For="radio-title-1">
                             <Field Orientation="FieldOrientation.Horizontal">
-                                <RadioGroupItem Value="title1" id="radio-title-1" />
+                                <RadioGroupItem Value="@("title1")" id="radio-title-1" />
                                 <FieldContent>
                                     <FieldTitle>Enable Touch ID</FieldTitle>
                                     <FieldDescription>Enable Touch ID to quickly unlock your device.</FieldDescription>
@@ -3318,26 +3318,26 @@ else if (Slug == "field")
                     </RadioGroup>
                     <FieldSet>
                         <FieldLegend Variant="FieldLegendVariant.Label">Invalid Radio Group</FieldLegend>
-                        <RadioGroup>
+                        <RadioGroup TItem="string">
                             <Field data-invalid="true" Orientation="FieldOrientation.Horizontal">
-                                <RadioGroupItem Value="invalid1" id="radio-invalid-1" aria-invalid="true" />
+                                <RadioGroupItem Value="@("invalid1")" id="radio-invalid-1" aria-invalid="true" />
                                 <FieldLabel For="radio-invalid-1">Invalid Option 1</FieldLabel>
                             </Field>
                             <Field data-invalid="true" Orientation="FieldOrientation.Horizontal">
-                                <RadioGroupItem Value="invalid2" id="radio-invalid-2" aria-invalid="true" />
+                                <RadioGroupItem Value="@("invalid2")" id="radio-invalid-2" aria-invalid="true" />
                                 <FieldLabel For="radio-invalid-2">Invalid Option 2</FieldLabel>
                             </Field>
                         </RadioGroup>
                     </FieldSet>
                     <FieldSet>
                         <FieldLegend Variant="FieldLegendVariant.Label">Disabled Radio Group</FieldLegend>
-                        <RadioGroup Disabled="true">
+                        <RadioGroup TItem="string" Disabled="true">
                             <Field data-disabled="true" Orientation="FieldOrientation.Horizontal">
-                                <RadioGroupItem Value="disabled1" id="radio-disabled-1" Disabled="true" />
+                                <RadioGroupItem Value="@("disabled1")" id="radio-disabled-1" Disabled="true" />
                                 <FieldLabel For="radio-disabled-1">Disabled Option 1</FieldLabel>
                             </Field>
                             <Field data-disabled="true" Orientation="FieldOrientation.Horizontal">
-                                <RadioGroupItem Value="disabled2" id="radio-disabled-2" Disabled="true" />
+                                <RadioGroupItem Value="@("disabled2")" id="radio-disabled-2" Disabled="true" />
                                 <FieldLabel For="radio-disabled-2">Disabled Option 2</FieldLabel>
                             </Field>
                         </RadioGroup>
@@ -3611,15 +3611,15 @@ else if (Slug == "field")
                             <FieldLabel For="horizontal-select">Favorite Fruit</FieldLabel>
                             <FieldDescription>Choose your favorite fruit.</FieldDescription>
                         </FieldContent>
-                        <Select>
+                        <Select TItem="string">
                             <SelectTrigger id="horizontal-select">
                                 <SelectValue Placeholder="Select a fruit" />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectGroup>
-                                    <SelectItem Value="apple">Apple</SelectItem>
-                                    <SelectItem Value="banana">Banana</SelectItem>
-                                    <SelectItem Value="orange">Orange</SelectItem>
+                                    <SelectItem Value="@("apple")">Apple</SelectItem>
+                                    <SelectItem Value="@("banana")">Banana</SelectItem>
+                                    <SelectItem Value="@("orange")">Orange</SelectItem>
                                 </SelectGroup>
                             </SelectContent>
                         </Select>
@@ -3975,7 +3975,7 @@ else if (Slug == "sonner")
 """;
 
     private const string ToggleGroupCode = """
-<ToggleGroup Type="ToggleGroupType.Single" DefaultValue="center">
+<ToggleGroup TItem="string" Type="ToggleGroupType.Single" DefaultValue="center">
     <ToggleGroupItem Value="left">Left</ToggleGroupItem>
     <ToggleGroupItem Value="center">Center</ToggleGroupItem>
     <ToggleGroupItem Value="right">Right</ToggleGroupItem>
@@ -3985,7 +3985,7 @@ else if (Slug == "sonner")
     private const string ToggleGroupUsage = """
 @using DB.Blazor.ShadcnUI.Components
 
-<ToggleGroup Type="ToggleGroupType.Single">
+<ToggleGroup TItem="string" Type="ToggleGroupType.Single">
     <ToggleGroupItem Value="bold">Bold</ToggleGroupItem>
     <ToggleGroupItem Value="italic">Italic</ToggleGroupItem>
 </ToggleGroup>

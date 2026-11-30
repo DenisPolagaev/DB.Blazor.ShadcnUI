@@ -2,6 +2,7 @@
 
 @inherits ShadcnComponent
 @implements IDisposable
+@typeparam TItem
 
 <input data-slot="combobox-chip-input" value="@Root?.SearchValue" placeholder="@Placeholder"
        disabled="@Disabled" class="@Cn.Merge("cn-combobox-chip-input min-w-16 flex-1 outline-none", Class)"
@@ -11,9 +12,9 @@
        aria-autocomplete="list" role="combobox" @attributes="AdditionalAttributes" />
 
 @code {
-    private Combobox? _root;
+    private Combobox<TItem>? _root;
 
-    [CascadingParameter] private Combobox? Root { get; set; }
+    [CascadingParameter] private Combobox<TItem>? Root { get; set; }
 
     protected override void OnInitialized()
     {
@@ -64,7 +65,7 @@
     }
 
     /// <summary>
-    /// Adds pasted text split by <see cref="Combobox.Delimiters"/>. Blazor does not expose the
+    /// Adds pasted text split by <c>Combobox.Delimiters</c>. Blazor does not expose the
     /// clipboard payload, so this is the programmatic entry point for a paste operation.
     /// </summary>
     public async Task HandlePasteAsync(string? text)

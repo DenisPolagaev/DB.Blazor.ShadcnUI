@@ -5,7 +5,7 @@
     <DocPage Title="Combobox" Description="Autocomplete input and command palette with a list of suggestions."
              Code="@ComboboxCode" Usage="@ComboboxUsage">
         <Preview>
-            <Combobox>
+            <Combobox TItem="string">
                 <ComboboxInput Placeholder="Select a framework" />
                 <ComboboxContent>
                     <ComboboxEmpty>No items found.</ComboboxEmpty>
@@ -21,7 +21,7 @@
         <Examples>
             <h3 class="docs-example-title">Basic</h3>
             <DocExample Page="ComboboxDocs" Title="Basic" BodyClass="docs-preview-body">
-                <Combobox>
+                <Combobox TItem="string">
                     <ComboboxInput Placeholder="Select a framework" Class="w-full max-w-xs" />
                     <ComboboxContent>
                         <ComboboxEmpty>No items found.</ComboboxEmpty>
@@ -37,7 +37,7 @@
 
             <h3 class="docs-example-title">Disabled</h3>
             <DocExample Page="ComboboxDocs" Title="Disabled" BodyClass="docs-preview-body">
-                <Combobox>
+                <Combobox TItem="string">
                     <ComboboxInput Placeholder="Select a framework" Disabled="true" Class="w-full max-w-xs" />
                     <ComboboxContent>
                         <ComboboxEmpty>No items found.</ComboboxEmpty>
@@ -54,7 +54,7 @@
             <h3 class="docs-example-title">Invalid</h3>
             <DocExample Page="ComboboxDocs" Title="Invalid" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-xs flex-col gap-4">
-                    <Combobox>
+                    <Combobox TItem="string">
                         <ComboboxInput Placeholder="Select a framework" aria-invalid="true" Class="w-full" />
                         <ComboboxContent>
                             <ComboboxEmpty>No items found.</ComboboxEmpty>
@@ -68,7 +68,7 @@
                     </Combobox>
                     <Field data-invalid="true">
                         <FieldLabel For="combobox-framework-invalid">Framework</FieldLabel>
-                        <Combobox>
+                        <Combobox TItem="string">
                             <ComboboxInput id="combobox-framework-invalid" Placeholder="Select a framework" aria-invalid="true" Class="w-full" />
                             <ComboboxContent>
                                 <ComboboxEmpty>No items found.</ComboboxEmpty>
@@ -88,7 +88,7 @@
 
             <h3 class="docs-example-title">With Clear Button</h3>
             <DocExample Page="ComboboxDocs" Title="With Clear Button" BodyClass="docs-preview-body">
-                <Combobox DefaultValue="@(_comboboxFrameworks[0])">
+                <Combobox TItem="string" DefaultValue="@(_comboboxFrameworks[0])">
                     <ComboboxInput Placeholder="Select a framework" ShowClear="true" Class="w-full max-w-xs" />
                     <ComboboxContent>
                         <ComboboxEmpty>No items found.</ComboboxEmpty>
@@ -104,7 +104,7 @@
 
             <h3 class="docs-example-title">With Auto Highlight</h3>
             <DocExample Page="ComboboxDocs" Title="With Auto Highlight" BodyClass="docs-preview-body">
-                <Combobox AutoHighlight="true">
+                <Combobox TItem="string" AutoHighlight="true">
                     <ComboboxInput Placeholder="Select a framework" Class="w-full max-w-xs" />
                     <ComboboxContent>
                         <ComboboxEmpty>No items found.</ComboboxEmpty>
@@ -120,7 +120,7 @@
 
             <h3 class="docs-example-title">With Groups</h3>
             <DocExample Page="ComboboxDocs" Title="With Groups" BodyClass="docs-preview-body">
-                <Combobox>
+                <Combobox TItem="string">
                     <ComboboxInput Placeholder="Select a timezone" Class="w-full max-w-xs" />
                     <ComboboxContent>
                         <ComboboxEmpty>No timezones found.</ComboboxEmpty>
@@ -144,7 +144,7 @@
 
             <h3 class="docs-example-title">With Groups and Separator</h3>
             <DocExample Page="ComboboxDocs" Title="With Groups and Separator" BodyClass="docs-preview-body">
-                <Combobox>
+                <Combobox TItem="string">
                     <ComboboxInput Placeholder="Select a timezone" Class="w-full max-w-xs" />
                     <ComboboxContent>
                         <ComboboxEmpty>No timezones found.</ComboboxEmpty>
@@ -169,7 +169,7 @@
 
             <h3 class="docs-example-title">Large List (100 items)</h3>
             <DocExample Page="ComboboxDocs" Title="Large List (100 items)" BodyClass="docs-preview-body">
-                <Combobox>
+                <Combobox TItem="string">
                     <ComboboxInput Placeholder="Search from 100 items" Class="w-full max-w-xs" />
                     <ComboboxContent>
                         <ComboboxEmpty>No items found.</ComboboxEmpty>
@@ -185,7 +185,7 @@
 
             <h3 class="docs-example-title">With Icon Addon</h3>
             <DocExample Page="ComboboxDocs" Title="With Icon Addon" BodyClass="docs-preview-body">
-                <Combobox>
+                <Combobox TItem="string">
                     <ComboboxInput Placeholder="Select a timezone" Class="w-full max-w-xs">
                         <InputGroupAddon>
                             <LucideIcon Name="Globe" Class="size-4" />
@@ -213,7 +213,7 @@
 
             <h3 class="docs-example-title">Combobox in Popup</h3>
             <DocExample Page="ComboboxDocs" Title="Combobox in Popup" BodyClass="docs-preview-body">
-                <Combobox DefaultValue="@(_comboboxCountries[0].Code)">
+                <Combobox TItem="string" DefaultValue="@(_comboboxCountries[0].Code)">
                     <ComboboxTrigger Variant="ButtonVariant.Outline" Class="w-64 justify-between font-normal">
                         <ComboboxValue />
                     </ComboboxTrigger>
@@ -238,7 +238,7 @@
                             <FieldGroup>
                                 <Field>
                                     <FieldLabel For="framework">Framework</FieldLabel>
-                                    <Combobox Value="@_comboboxFormFramework" ValueChanged="OnComboboxFormFrameworkChanged">
+                                    <Combobox TItem="string" Value="@_comboboxFormFramework" ValueChanged="OnComboboxFormFrameworkChanged">
                                         <ComboboxInput id="framework" Placeholder="Select a framework" name="framework" required />
                                         <ComboboxContent>
                                             <ComboboxEmpty>No items found.</ComboboxEmpty>
@@ -266,7 +266,7 @@
 
             <h3 class="docs-example-title">Combobox Multiple</h3>
             <DocExample Page="ComboboxDocs" Title="Combobox Multiple" BodyClass="docs-preview-body">
-                <Combobox Multiple="true" AutoHighlight="true" DefaultValues="@(new[] { _comboboxFrameworks[0] })">
+                <Combobox TItem="string" Multiple="true" AutoHighlight="true" DefaultValues="@(new[] { _comboboxFrameworks[0] })">
                     <ComboboxChips Class="w-full max-w-xs">
                         <ComboboxValue />
                         <ComboboxChipsInput />
@@ -285,7 +285,7 @@
 
             <h3 class="docs-example-title">Combobox Multiple Disabled</h3>
             <DocExample Page="ComboboxDocs" Title="Combobox Multiple Disabled" BodyClass="docs-preview-body">
-                <Combobox Multiple="true" AutoHighlight="true" Disabled="true"
+                <Combobox TItem="string" Multiple="true" AutoHighlight="true" Disabled="true"
                           DefaultValues="@(new[] { _comboboxFrameworks[0], _comboboxFrameworks[1] })">
                     <ComboboxChips Class="w-full max-w-xs">
                         <ComboboxValue />
@@ -306,7 +306,7 @@
             <h3 class="docs-example-title">Combobox Multiple Invalid</h3>
             <DocExample Page="ComboboxDocs" Title="Combobox Multiple Invalid" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-xs flex-col gap-4">
-                    <Combobox Multiple="true" AutoHighlight="true"
+                    <Combobox TItem="string" Multiple="true" AutoHighlight="true"
                               DefaultValues="@(new[] { _comboboxFrameworks[0], _comboboxFrameworks[1] })">
                         <ComboboxChips>
                             <ComboboxValue />
@@ -324,7 +324,7 @@
                     </Combobox>
                     <Field data-invalid="true">
                         <FieldLabel For="combobox-multiple-invalid">Frameworks</FieldLabel>
-                        <Combobox Multiple="true" AutoHighlight="true"
+                        <Combobox TItem="string" Multiple="true" AutoHighlight="true"
                                   DefaultValues="@(new[] { _comboboxFrameworks[0], _comboboxFrameworks[1], _comboboxFrameworks[2] })">
                             <ComboboxChips>
                                 <ComboboxValue />
@@ -348,7 +348,7 @@
 
             <h3 class="docs-example-title">Combobox Multiple (No Remove)</h3>
             <DocExample Page="ComboboxDocs" Title="Combobox Multiple (No Remove)" BodyClass="docs-preview-body">
-                <Combobox Multiple="true" AutoHighlight="true"
+                <Combobox TItem="string" Multiple="true" AutoHighlight="true"
                           DefaultValues="@(new[] { _comboboxFrameworks[0], _comboboxFrameworks[1] })">
                     <ComboboxChips Class="w-full max-w-xs">
                         <ComboboxValue>
@@ -375,7 +375,7 @@
 
             <h3 class="docs-example-title">Creatable Multiple</h3>
             <DocExample Page="ComboboxDocs" Title="Creatable Multiple" BodyClass="docs-preview-body">
-                <Combobox Multiple="true" Creatable="true" MaxItems="5" AutoHighlight="true"
+                <Combobox TItem="string" Multiple="true" Creatable="true" MaxItems="5" AutoHighlight="true"
                           DefaultValues="@(new[] { "design" })"
                           OnCreate="@(value => string.IsNullOrWhiteSpace(value) ? null : value.Trim().ToLowerInvariant())">
                     <ComboboxChips Class="w-full max-w-xs">
@@ -408,7 +408,7 @@
 
             <h3 class="docs-example-title">With Custom Item Rendering</h3>
             <DocExample Page="ComboboxDocs" Title="With Custom Item Rendering" BodyClass="docs-preview-body">
-                <Combobox>
+                <Combobox TItem="string">
                     <ComboboxInput Placeholder="Search countries..." Class="w-full max-w-xs" />
                     <ComboboxContent>
                         <ComboboxEmpty>No countries found.</ComboboxEmpty>
@@ -444,7 +444,7 @@
                         </DialogHeader>
                         <Field>
                             <FieldLabel For="framework-dialog" Class="sr-only">Framework</FieldLabel>
-                            <Combobox>
+                            <Combobox TItem="string">
                                 <ComboboxInput id="framework-dialog" Placeholder="Select a framework" />
                                 <ComboboxContent>
                                     <ComboboxEmpty>No items found.</ComboboxEmpty>
@@ -472,7 +472,7 @@
             <h3 class="docs-example-title">With Other Inputs</h3>
             <DocExample Page="ComboboxDocs" Title="With Other Inputs" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-sm flex-col gap-4">
-                    <Combobox>
+                    <Combobox TItem="string">
                         <ComboboxInput Placeholder="Select a framework" Class="w-52" />
                         <ComboboxContent>
                             <ComboboxEmpty>No items found.</ComboboxEmpty>
@@ -484,7 +484,7 @@
                             </ComboboxList>
                         </ComboboxContent>
                     </Combobox>
-                    <Select>
+                    <Select TItem="string">
                         <SelectTrigger Class="w-52">
                             <SelectValue Placeholder="Select a framework" />
                         </SelectTrigger>
@@ -513,7 +513,7 @@
 
             <h3 class="docs-example-title">Disabled Items</h3>
             <DocExample Page="ComboboxDocs" Title="Disabled Items" BodyClass="docs-preview-body">
-                <Combobox>
+                <Combobox TItem="string">
                     <ComboboxInput Placeholder="Select a framework" Class="w-full max-w-xs" />
                     <ComboboxContent>
                         <ComboboxEmpty>No items found.</ComboboxEmpty>
@@ -760,7 +760,7 @@
     private const string ComboboxUsage = """
 @using DB.Blazor.ShadcnUI.Components
 
-<Combobox>
+<Combobox TItem="string">
     <ComboboxInput Placeholder="Select a framework" />
     <ComboboxContent>
         <ComboboxEmpty>No items found.</ComboboxEmpty>
@@ -773,7 +773,7 @@
 """;
 
     private const string ComboboxCode = """
-<Combobox>
+<Combobox TItem="string">
     <ComboboxInput Placeholder="Select a framework" />
     <ComboboxContent>
         <ComboboxEmpty>No items found.</ComboboxEmpty>

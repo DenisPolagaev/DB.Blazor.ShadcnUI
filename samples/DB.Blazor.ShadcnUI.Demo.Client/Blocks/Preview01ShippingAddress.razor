@@ -24,15 +24,15 @@
                 </Field>
                 <Field>
                     <FieldLabel For="shipping-state">State</FieldLabel>
-                    <Select DefaultValue="CA">
+                    <Select TItem="string" DefaultValue="@("CA")">
                         <SelectTrigger Id="shipping-state" Class="w-full">
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
                             <SelectGroup>
-                                <SelectItem Value="CA">California</SelectItem>
-                                <SelectItem Value="NY">New York</SelectItem>
-                                <SelectItem Value="TX">Texas</SelectItem>
+                                <SelectItem Value="@("CA")">California</SelectItem>
+                                <SelectItem Value="@("NY")">New York</SelectItem>
+                                <SelectItem Value="@("TX")">Texas</SelectItem>
                             </SelectGroup>
                         </SelectContent>
                     </Select>
@@ -45,15 +45,15 @@
                 </Field>
                 <Field>
                     <FieldLabel For="shipping-country">Country</FieldLabel>
-                    <Select DefaultValue="US">
+                    <Select TItem="string" DefaultValue="@("US")">
                         <SelectTrigger Id="shipping-country" Class="w-full">
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
                             <SelectGroup>
-                                <SelectItem Value="US">United States</SelectItem>
-                                <SelectItem Value="CA">Canada</SelectItem>
-                                <SelectItem Value="UK">United Kingdom</SelectItem>
+                                <SelectItem Value="@("US")">United States</SelectItem>
+                                <SelectItem Value="@("CA")">Canada</SelectItem>
+                                <SelectItem Value="@("UK")">United Kingdom</SelectItem>
                             </SelectGroup>
                         </SelectContent>
                     </Select>

@@ -27,28 +27,28 @@
             </Field>
             <Field>
                 <FieldLabel For="@_from?.TriggerId">From Account</FieldLabel>
-                <Select @ref="_from" DefaultValue="checking">
+                <Select TItem="string" @ref="_from" DefaultValue="@("checking")">
                     <SelectTrigger Class="w-full">
                         <SelectValue />
                     </SelectTrigger>
                     <SelectContent Position="SelectPosition.Popper">
                         <SelectGroup>
-                            <SelectItem Value="checking">Main Checking (··8402) — $12,450.00</SelectItem>
-                            <SelectItem Value="business">Business (··7731) — $8,920.00</SelectItem>
+                            <SelectItem Value="@("checking")">Main Checking (··8402) — $12,450.00</SelectItem>
+                            <SelectItem Value="@("business")">Business (··7731) — $8,920.00</SelectItem>
                         </SelectGroup>
                     </SelectContent>
                 </Select>
             </Field>
             <Field>
                 <FieldLabel For="@_to?.TriggerId">To Account</FieldLabel>
-                <Select @ref="_to" DefaultValue="savings">
+                <Select TItem="string" @ref="_to" DefaultValue="@("savings")">
                     <SelectTrigger Class="w-full">
                         <SelectValue />
                     </SelectTrigger>
                     <SelectContent Position="SelectPosition.Popper">
                         <SelectGroup>
-                            <SelectItem Value="savings">High Yield Savings (··1192) — $42,100.00</SelectItem>
-                            <SelectItem Value="investment">Investment (··3349) — $18,200.00</SelectItem>
+                            <SelectItem Value="@("savings")">High Yield Savings (··1192) — $42,100.00</SelectItem>
+                            <SelectItem Value="@("investment")">Investment (··3349) — $18,200.00</SelectItem>
                         </SelectGroup>
                     </SelectContent>
                 </Select>
@@ -79,8 +79,8 @@
 </Card>
 
 @code {
-    private Select? _from;
-    private Select? _to;
+    private Select<string>? _from;
+    private Select<string>? _to;
 
     protected override void OnAfterRender(bool firstRender)
     {

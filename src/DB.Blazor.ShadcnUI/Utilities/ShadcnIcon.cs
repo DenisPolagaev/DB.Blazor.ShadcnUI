@@ -16,13 +16,43 @@ public abstract class ShadcnIcon : ComponentBase
     [CascadingParameter]
     private ShadcnIconContext? IconContext { get; set; }
 
+    /// <summary>The library in effect for this icon.</summary>
+    protected ShadcnIconLibrary Library => IconContext?.Library ?? ShadcnIconLibrary.Lucide;
+
     /// <summary>The source data of <see cref="Glyph"/> in the selected library.</summary>
-    protected ShadcnGlyphData GlyphData =>
-        ShadcnIconData.Get(IconContext?.Library ?? ShadcnIconLibrary.Lucide, Glyph);
+    protected ShadcnGlyphData GlyphData => ShadcnIconData.Get(Library, Glyph);
+
+    /// <summary>The <c>width</c>/<c>height</c> to render: <see cref="Size"/> or the library's default.</summary>
+    protected string IconSize => Size ?? ShadcnIconData.DefaultSize(Library);
+
+    /// <summary>
+    /// The class list: the classes the upstream renderer always adds (<c>lucide lucide-x</c>,
+    /// <c>tabler-icon tabler-icon-x</c>, <c>remixicon</c>) plus <see cref="Class"/>.
+    /// </summary>
+    protected string? IconClass
+    {
+        get
+        {
+            var libraryClass = ShadcnIconData.ClassName(Library, Glyph);
+            if (string.IsNullOrEmpty(libraryClass))
+            {
+                return Class;
+            }
+
+            return string.IsNullOrEmpty(Class) ? libraryClass : $"{libraryClass} {Class}";
+        }
+    }
 
     /// <summary>Icon classes - a size utility such as <c>size-4</c> is what shadcn passes.</summary>
     [Parameter]
     public string? Class { get; set; }
+
+    /// <summary>
+    /// The <c>width</c>/<c>height</c> of the SVG, like the <c>size</c> prop of the upstream icon
+    /// packages. Defaults to <c>24</c> (or <c>1em</c> for Phosphor).
+    /// </summary>
+    [Parameter]
+    public string? Size { get; set; }
 
     /// <summary>Inline style.</summary>
     [Parameter]

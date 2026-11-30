@@ -90,6 +90,54 @@ public sealed record ShadcnGlyphData(
 /// <summary>The five icon sets, glyph by glyph, copied from their source SVGs.</summary>
 public static class ShadcnIconData
 {
+    /// <summary>The kebab-case name each upstream set uses for a glyph slot.</summary>
+    private static readonly Dictionary<ShadcnGlyph, string> Names = new()
+    {
+        [ShadcnGlyph.ChevronDown] = "chevron-down",
+        [ShadcnGlyph.ChevronUp] = "chevron-up",
+        [ShadcnGlyph.ChevronRight] = "chevron-right",
+        [ShadcnGlyph.ChevronLeft] = "chevron-left",
+        [ShadcnGlyph.MoreHorizontal] = "more-horizontal",
+        [ShadcnGlyph.Check] = "check",
+        [ShadcnGlyph.X] = "x",
+        [ShadcnGlyph.Search] = "search",
+        [ShadcnGlyph.Minus] = "minus",
+        [ShadcnGlyph.Plus] = "plus",
+        [ShadcnGlyph.Circle] = "circle",
+        [ShadcnGlyph.ArrowDown] = "arrow-down",
+        [ShadcnGlyph.ArrowUpDown] = "arrow-up-down",
+        [ShadcnGlyph.PanelLeft] = "panel-left",
+        [ShadcnGlyph.CircleCheck] = "circle-check",
+        [ShadcnGlyph.Info] = "info",
+        [ShadcnGlyph.TriangleAlert] = "triangle-alert",
+        [ShadcnGlyph.OctagonX] = "octagon-x",
+        [ShadcnGlyph.Loader] = "loader",
+        [ShadcnGlyph.Copy] = "copy",
+    };
+
+    /// <summary>The kebab-case name of <paramref name="glyph"/> in the upstream sets.</summary>
+    public static string Name(ShadcnGlyph glyph) => Names[glyph];
+
+    /// <summary>The default <c>width</c>/<c>height</c> the upstream renderer gives a glyph of this set.</summary>
+    public static string DefaultSize(ShadcnIconLibrary library) => library switch
+    {
+        ShadcnIconLibrary.Lucide => "24",
+        ShadcnIconLibrary.Tabler => "24",
+        ShadcnIconLibrary.Hugeicons => "24",
+        ShadcnIconLibrary.Phosphor => "1em",
+        ShadcnIconLibrary.Remixicon => "24",
+        _ => "24",
+    };
+
+    /// <summary>The class list the upstream renderer always puts on the <c>&lt;svg&gt;</c>, or <c>null</c>.</summary>
+    public static string? ClassName(ShadcnIconLibrary library, ShadcnGlyph glyph) => library switch
+    {
+        ShadcnIconLibrary.Lucide => $"lucide lucide-{Name(glyph)}",
+        ShadcnIconLibrary.Tabler => $"tabler-icon tabler-icon-{Name(glyph)}",
+        ShadcnIconLibrary.Remixicon => "remixicon",
+        _ => null,
+    };
+
     private static readonly Dictionary<ShadcnIconLibrary, Dictionary<ShadcnGlyph, ShadcnGlyphData>> Map = new()
     {
         [ShadcnIconLibrary.Lucide] = new()
@@ -200,7 +248,7 @@ public static class ShadcnIconData
             [ShadcnGlyph.ArrowDown] = new("0 0 24 24", "currentColor", null, null, null, null, "<path d=\"M13.0001 16.1716L18.3641 10.8076L19.7783 12.2218L12.0001 20L4.22192 12.2218L5.63614 10.8076L11.0001 16.1716V4H13.0001V16.1716Z\"/>"),
             [ShadcnGlyph.ArrowUpDown] = new("0 0 24 24", "currentColor", null, null, null, null, "<path d=\"M11.9498 7.94975L10.5356 9.36396L8.00079 6.828L8.00004 20H6.00004L6.00079 6.828L3.46451 9.36396L2.05029 7.94975L7.00004 3L11.9498 7.94975ZM21.9498 16.0503L17 21L12.0503 16.0503L13.4645 14.636L16.0008 17.172L16 4H18L18.0008 17.172L20.5356 14.636L21.9498 16.0503Z\"/>"),
             [ShadcnGlyph.PanelLeft] = new("0 0 24 24", "currentColor", null, null, null, null, "<path d=\"M3 3H21C21.5523 3 22 3.44772 22 4V20C22 20.5523 21.5523 21 21 21H3C2.44772 21 2 20.5523 2 20V4C2 3.44772 2.44772 3 3 3ZM8 5H4V19H8V5ZM10 5V19H20V5H10Z\"/>"),
-            [ShadcnGlyph.CircleCheck] = new("0 0 24 24", "currentColor", null, null, null, null, "<path d=\"M4 12C4 7.58172 7.58172 4 12 4C16.4183 4 20 7.58172 20 12C20 16.4183 16.4183 20 12 20C7.58172 20 4 16.4183 4 12ZM12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2ZM17.4571 9.45711L16.0429 8.04289L11 13.0858L8.20711 10.2929L6.79289 11.7071L11 15.9142L17.4571 9.45711Z\"/>"),
+            [ShadcnGlyph.CircleCheck] = new("0 0 24 24", "currentColor", null, null, null, null, "<path d=\"M12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22ZM12 20C16.4183 20 20 16.4183 20 12C20 7.58172 16.4183 4 12 4C7.58172 4 4 7.58172 4 12C4 16.4183 7.58172 20 12 20ZM11.0026 16L6.75999 11.7574L8.17421 10.3431L11.0026 13.1716L16.6595 7.51472L18.0737 8.92893L11.0026 16Z\"/>"),
             [ShadcnGlyph.Info] = new("0 0 24 24", "currentColor", null, null, null, null, "<path d=\"M12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22ZM12 20C16.4183 20 20 16.4183 20 12C20 7.58172 16.4183 4 12 4C7.58172 4 4 7.58172 4 12C4 16.4183 7.58172 20 12 20ZM11 7H13V9H11V7ZM11 11H13V17H11V11Z\"/>"),
             [ShadcnGlyph.TriangleAlert] = new("0 0 24 24", "currentColor", null, null, null, null, "<path d=\"M12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22ZM12 20C16.4183 20 20 16.4183 20 12C20 7.58172 16.4183 4 12 4C7.58172 4 4 7.58172 4 12C4 16.4183 7.58172 20 12 20ZM11 15H13V17H11V15ZM11 7H13V13H11V7Z\"/>"),
             [ShadcnGlyph.OctagonX] = new("0 0 24 24", "currentColor", null, null, null, null, "<path d=\"M12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22ZM12 20C16.4183 20 20 16.4183 20 12C20 7.58172 16.4183 4 12 4C7.58172 4 4 7.58172 4 12C4 16.4183 7.58172 20 12 20ZM12 10.5858L14.8284 7.75736L16.2426 9.17157L13.4142 12L16.2426 14.8284L14.8284 16.2426L12 13.4142L9.17157 16.2426L7.75736 14.8284L10.5858 12L7.75736 9.17157L9.17157 7.75736L12 10.5858Z\"/>"),

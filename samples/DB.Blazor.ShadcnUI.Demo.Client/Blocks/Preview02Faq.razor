@@ -4,19 +4,19 @@
 
 <Card>
     <CardContent>
-        <Tabs DefaultValue="general">
+        <Tabs TItem="string" DefaultValue="@("general")">
             <TabsList Class="w-full">
-                <TabsTrigger Value="general" Class="flex-1">General</TabsTrigger>
-                <TabsTrigger Value="billing" Class="flex-1">Billing</TabsTrigger>
-                <TabsTrigger Value="goals" Class="flex-1">Goals</TabsTrigger>
+                <TabsTrigger Value="@("general")" Class="flex-1">General</TabsTrigger>
+                <TabsTrigger Value="@("billing")" Class="flex-1">Billing</TabsTrigger>
+                <TabsTrigger Value="@("goals")" Class="flex-1">Goals</TabsTrigger>
             </TabsList>
-            <TabsContent Value="general">
+            <TabsContent Value="@("general")">
                 <Preview02FaqQuestions Questions="GeneralQuestions" />
             </TabsContent>
-            <TabsContent Value="billing">
+            <TabsContent Value="@("billing")">
                 <Preview02FaqQuestions Questions="BillingQuestions" />
             </TabsContent>
-            <TabsContent Value="goals">
+            <TabsContent Value="@("goals")">
                 <Preview02FaqQuestions Questions="GoalsQuestions" />
             </TabsContent>
         </Tabs>

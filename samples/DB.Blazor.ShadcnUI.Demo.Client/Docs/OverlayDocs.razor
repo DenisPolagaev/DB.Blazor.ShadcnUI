@@ -1570,28 +1570,28 @@ else if (Slug == "dialog")
                                 <NativeSelectOption Value="personalization">Personalization</NativeSelectOption>
                                 <NativeSelectOption Value="security">Security</NativeSelectOption>
                             </NativeSelect>
-                            <Tabs DefaultValue="general">
+                            <Tabs TItem="string" DefaultValue="@("general")">
                                 <TabsList Class="hidden w-full md:flex">
-                                    <TabsTrigger Value="general">General</TabsTrigger>
-                                    <TabsTrigger Value="notifications">Notifications</TabsTrigger>
-                                    <TabsTrigger Value="personalization">Personalization</TabsTrigger>
-                                    <TabsTrigger Value="security">Security</TabsTrigger>
+                                    <TabsTrigger Value="@("general")">General</TabsTrigger>
+                                    <TabsTrigger Value="@("notifications")">Notifications</TabsTrigger>
+                                    <TabsTrigger Value="@("personalization")">Personalization</TabsTrigger>
+                                    <TabsTrigger Value="@("security")">Security</TabsTrigger>
                                 </TabsList>
                                 <div class="border **:data-[slot=select-trigger]:min-w-[125px] min-h-[450px] rounded-md p-4">
-                                    <TabsContent Value="general">
+                                    <TabsContent Value="@("general")">
                                         <FieldSet>
                                             <FieldGroup>
                                                 <Field Orientation="FieldOrientation.Horizontal">
                                                     <FieldLabel>Theme</FieldLabel>
-                                                    <Select DefaultValue="system">
+                                                    <Select TItem="string" DefaultValue="@("system")">
                                                         <SelectTrigger>
                                                             <SelectValue Placeholder="Select" />
                                                         </SelectTrigger>
                                                         <SelectContent Align="end">
                                                             <SelectGroup>
-                                                                <SelectItem Value="light">Light</SelectItem>
-                                                                <SelectItem Value="dark">Dark</SelectItem>
-                                                                <SelectItem Value="system">System</SelectItem>
+                                                                <SelectItem Value="@("light")">Light</SelectItem>
+                                                                <SelectItem Value="@("dark")">Dark</SelectItem>
+                                                                <SelectItem Value="@("system")">System</SelectItem>
                                                             </SelectGroup>
                                                         </SelectContent>
                                                     </Select>
@@ -1599,33 +1599,33 @@ else if (Slug == "dialog")
                                                 <FieldSeparator />
                                                 <Field Orientation="FieldOrientation.Horizontal">
                                                     <FieldLabel>Accent Color</FieldLabel>
-                                                    <Select DefaultValue="default">
+                                                    <Select TItem="string" DefaultValue="default">
                                                         <SelectTrigger>
                                                             <SelectValue Placeholder="Select" />
                                                         </SelectTrigger>
                                                         <SelectContent Align="end">
                                                             <SelectGroup>
-                                                                <SelectItem Value="default">
+                                                                <SelectItem Value="@("default")">
                                                                     <div class="size-3 rounded-full bg-neutral-500 dark:bg-neutral-400" />
                                                                     Default
                                                                 </SelectItem>
-                                                                <SelectItem Value="red">
+                                                                <SelectItem Value="@("red")">
                                                                     <div class="size-3 rounded-full bg-red-500 dark:bg-red-400" />
                                                                     Red
                                                                 </SelectItem>
-                                                                <SelectItem Value="blue">
+                                                                <SelectItem Value="@("blue")">
                                                                     <div class="size-3 rounded-full bg-blue-500 dark:bg-blue-400" />
                                                                     Blue
                                                                 </SelectItem>
-                                                                <SelectItem Value="green">
+                                                                <SelectItem Value="@("green")">
                                                                     <div class="size-3 rounded-full bg-green-500 dark:bg-green-400" />
                                                                     Green
                                                                 </SelectItem>
-                                                                <SelectItem Value="purple">
+                                                                <SelectItem Value="@("purple")">
                                                                     <div class="size-3 rounded-full bg-purple-500 dark:bg-purple-400" />
                                                                     Purple
                                                                 </SelectItem>
-                                                                <SelectItem Value="pink">
+                                                                <SelectItem Value="@("pink")">
                                                                     <div class="size-3 rounded-full bg-pink-500 dark:bg-pink-400" />
                                                                     Pink
                                                                 </SelectItem>
@@ -1643,33 +1643,33 @@ else if (Slug == "dialog")
                                                             auto-detection.
                                                         </FieldDescription>
                                                     </FieldContent>
-                                                    <Select DefaultValue="en">
+                                                    <Select TItem="string" DefaultValue="@("en")">
                                                         <SelectTrigger>
                                                             <SelectValue Placeholder="Select" />
                                                         </SelectTrigger>
                                                         <SelectContent Align="end" Position="SelectPosition.ItemAligned">
                                                             <SelectGroup>
-                                                                <SelectItem Value="auto">Auto</SelectItem>
+                                                                <SelectItem Value="@("auto")">Auto</SelectItem>
                                                             </SelectGroup>
                                                             <SelectSeparator />
                                                             <SelectGroup>
-                                                                <SelectItem Value="en">English</SelectItem>
-                                                                <SelectItem Value="es">Spanish</SelectItem>
-                                                                <SelectItem Value="fr">French</SelectItem>
-                                                                <SelectItem Value="de">German</SelectItem>
-                                                                <SelectItem Value="it">Italian</SelectItem>
-                                                                <SelectItem Value="pt">Portuguese</SelectItem>
-                                                                <SelectItem Value="ru">Russian</SelectItem>
-                                                                <SelectItem Value="zh">Chinese</SelectItem>
-                                                                <SelectItem Value="ja">Japanese</SelectItem>
-                                                                <SelectItem Value="ko">Korean</SelectItem>
-                                                                <SelectItem Value="ar">Arabic</SelectItem>
-                                                                <SelectItem Value="hi">Hindi</SelectItem>
-                                                                <SelectItem Value="bn">Bengali</SelectItem>
-                                                                <SelectItem Value="te">Telugu</SelectItem>
-                                                                <SelectItem Value="mr">Marathi</SelectItem>
-                                                                <SelectItem Value="kn">Kannada</SelectItem>
-                                                                <SelectItem Value="ml">Malayalam</SelectItem>
+                                                                <SelectItem Value="@("en")">English</SelectItem>
+                                                                <SelectItem Value="@("es")">Spanish</SelectItem>
+                                                                <SelectItem Value="@("fr")">French</SelectItem>
+                                                                <SelectItem Value="@("de")">German</SelectItem>
+                                                                <SelectItem Value="@("it")">Italian</SelectItem>
+                                                                <SelectItem Value="@("pt")">Portuguese</SelectItem>
+                                                                <SelectItem Value="@("ru")">Russian</SelectItem>
+                                                                <SelectItem Value="@("zh")">Chinese</SelectItem>
+                                                                <SelectItem Value="@("ja")">Japanese</SelectItem>
+                                                                <SelectItem Value="@("ko")">Korean</SelectItem>
+                                                                <SelectItem Value="@("ar")">Arabic</SelectItem>
+                                                                <SelectItem Value="@("hi")">Hindi</SelectItem>
+                                                                <SelectItem Value="@("bn")">Bengali</SelectItem>
+                                                                <SelectItem Value="@("te")">Telugu</SelectItem>
+                                                                <SelectItem Value="@("mr")">Marathi</SelectItem>
+                                                                <SelectItem Value="@("kn")">Kannada</SelectItem>
+                                                                <SelectItem Value="@("ml")">Malayalam</SelectItem>
                                                             </SelectGroup>
                                                         </SelectContent>
                                                     </Select>
@@ -1677,20 +1677,20 @@ else if (Slug == "dialog")
                                                 <FieldSeparator />
                                                 <Field Orientation="FieldOrientation.Horizontal">
                                                     <FieldLabel>Voice</FieldLabel>
-                                                    <Select DefaultValue="samantha">
+                                                    <Select TItem="string" DefaultValue="@("samantha")">
                                                         <SelectTrigger>
                                                             <SelectValue Placeholder="Select" />
                                                         </SelectTrigger>
                                                         <SelectContent Align="end" Position="SelectPosition.ItemAligned">
                                                             <SelectGroup>
-                                                                <SelectItem Value="samantha">Samantha</SelectItem>
-                                                                <SelectItem Value="alex">Alex</SelectItem>
-                                                                <SelectItem Value="fred">Fred</SelectItem>
-                                                                <SelectItem Value="victoria">Victoria</SelectItem>
-                                                                <SelectItem Value="tom">Tom</SelectItem>
-                                                                <SelectItem Value="karen">Karen</SelectItem>
-                                                                <SelectItem Value="sam">Sam</SelectItem>
-                                                                <SelectItem Value="daniel">Daniel</SelectItem>
+                                                                <SelectItem Value="@("samantha")">Samantha</SelectItem>
+                                                                <SelectItem Value="@("alex")">Alex</SelectItem>
+                                                                <SelectItem Value="@("fred")">Fred</SelectItem>
+                                                                <SelectItem Value="@("victoria")">Victoria</SelectItem>
+                                                                <SelectItem Value="@("tom")">Tom</SelectItem>
+                                                                <SelectItem Value="@("karen")">Karen</SelectItem>
+                                                                <SelectItem Value="@("sam")">Sam</SelectItem>
+                                                                <SelectItem Value="@("daniel")">Daniel</SelectItem>
                                                             </SelectGroup>
                                                         </SelectContent>
                                                     </Select>
@@ -1698,7 +1698,7 @@ else if (Slug == "dialog")
                                             </FieldGroup>
                                         </FieldSet>
                                     </TabsContent>
-                                    <TabsContent Value="notifications">
+                                    <TabsContent Value="@("notifications")">
                                         <FieldGroup>
                                             <FieldSet>
                                                 <FieldLabel>Responses</FieldLabel>
@@ -1739,7 +1739,7 @@ else if (Slug == "dialog")
                                             </FieldSet>
                                         </FieldGroup>
                                     </TabsContent>
-                                    <TabsContent Value="personalization">
+                                    <TabsContent Value="@("personalization")">
                                         <FieldGroup>
                                             <Field Orientation="FieldOrientation.Responsive">
                                                 <FieldLabel For="nickname">Nickname</FieldLabel>
@@ -1787,7 +1787,7 @@ else if (Slug == "dialog")
                                             </FieldLabel>
                                         </FieldGroup>
                                     </TabsContent>
-                                    <TabsContent Value="security">
+                                    <TabsContent Value="@("security")">
                                         <FieldGroup>
                                             <Field Orientation="FieldOrientation.Horizontal">
                                                 <FieldContent>

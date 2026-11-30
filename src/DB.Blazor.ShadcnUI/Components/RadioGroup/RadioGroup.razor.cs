@@ -6,14 +6,19 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// shadcn/ui <c>RadioGroup</c> root: a cascading context holding the selected value, the same role
 /// Radix's context plays. Items are plain buttons with <c>role="radio"</c> and <c>data-state</c>.
 /// </summary>
-public partial class RadioGroup : ShadcnComponent
+/// <typeparam name="TItem">
+/// The type of the selected value. For a value type use a nullable type (<c>int?</c>, <c>Guid?</c>)
+/// so the "nothing selected" state can be represented.
+/// </typeparam>
+public partial class RadioGroup<TItem> : ShadcnComponent
 {
-    private readonly List<RadioGroupItem> _items = [];
-    private string? _uncontrolledValue;
-    private string? _lastValue;
+    private readonly List<RadioGroupItem<TItem>> _items = [];
+    private TItem? _uncontrolledValue;
+    private TItem? _lastValue;
+    private bool _hasLastValue;
 
     /// <summary>
-    /// Raised when the selected value changes, so every <see cref="RadioGroupItem"/> re-renders.
+    /// Raised when the selected value changes, so every <c>RadioGroupItem</c> re-renders.
     /// Blazor does not re-render a child whose parameters did not change, and the items read the
     /// value from this root; without the event the previously checked item stayed checked.
     /// </summary>
@@ -21,15 +26,29 @@ public partial class RadioGroup : ShadcnComponent
 
     /// <summary>Controlled value (<c>@bind-Value</c>); may be <c>null</c> (nothing selected).</summary>
     [Parameter]
-    public string? Value { get; set; }
+    public TItem? Value { get; set; }
 
     /// <summary>Selection change callback; when absent the group is uncontrolled.</summary>
     [Parameter]
-    public EventCallback<string?> ValueChanged { get; set; }
+    public EventCallback<TItem?> ValueChanged { get; set; }
 
     /// <summary>Initial value of an uncontrolled group.</summary>
     [Parameter]
-    public string? DefaultValue { get; set; }
+    public TItem? DefaultValue { get; set; }
+
+    /// <summary>
+    /// Equality comparer for values. Defaults to <see cref="EqualityComparer{T}.Default"/>, so
+    /// records and <c>IEquatable&lt;T&gt;</c> types work without extra configuration.
+    /// </summary>
+    [Parameter]
+    public IEqualityComparer<TItem>? Comparer { get; set; }
+
+    /// <summary>
+    /// Converts the value to the string posted by the hidden native input. Defaults to
+    /// <see cref="object.ToString"/>.
+    /// </summary>
+    [Parameter]
+    public Func<TItem?, string?>? ToStringFunc { get; set; }
 
     /// <summary>Disables every item in the group.</summary>
     [Parameter]
@@ -39,26 +58,32 @@ public partial class RadioGroup : ShadcnComponent
     [Parameter]
     public ShadcnOrientation Orientation { get; set; } = ShadcnOrientation.Horizontal;
 
-    /// <summary>The <see cref="RadioGroupItem"/> children.</summary>
+    /// <summary>The <c>RadioGroupItem</c> children.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    private IEqualityComparer<TItem> ItemComparer => Comparer ?? EqualityComparer<TItem>.Default;
+
     /// <summary>The currently selected value.</summary>
-    public string? SelectedValue =>
+    public TItem? SelectedValue =>
         ValueChanged.HasDelegate ? Value : _uncontrolledValue ?? DefaultValue;
 
     /// <summary>True when <paramref name="value"/> is the selected value.</summary>
-    public bool IsSelected(string? value) => string.Equals(SelectedValue, value, StringComparison.Ordinal);
+    public bool IsSelected(TItem? value) => ItemComparer.Equals(SelectedValue!, value!);
+
+    /// <summary>The value text posted by the hidden native input.</summary>
+    internal string? ValueText =>
+        SelectedValue is null ? null : ToStringFunc?.Invoke(SelectedValue) ?? SelectedValue.ToString();
 
     /// <summary>Roving tabindex: the checked item, or the first enabled item, is in the tab order.</summary>
-    internal string TabIndexFor(RadioGroupItem item)
+    internal string TabIndexFor(RadioGroupItem<TItem> item)
     {
         var target = _items.FirstOrDefault(candidate => candidate.IsSelected && candidate.IsEnabled)
             ?? _items.FirstOrDefault(candidate => candidate.IsEnabled);
         return ReferenceEquals(target, item) ? "0" : "-1";
     }
 
-    internal void Register(RadioGroupItem item)
+    internal void Register(RadioGroupItem<TItem> item)
     {
         if (_items.Contains(item))
         {
@@ -70,10 +95,10 @@ public partial class RadioGroup : ShadcnComponent
         _ = InvokeAsync(StateHasChanged);
     }
 
-    internal void Unregister(RadioGroupItem item) => _items.Remove(item);
+    internal void Unregister(RadioGroupItem<TItem> item) => _items.Remove(item);
 
     /// <summary>Called by an item when it is activated.</summary>
-    internal async Task SelectAsync(string? value)
+    internal async Task SelectAsync(TItem? value)
     {
         if (IsSelected(value))
         {
@@ -90,6 +115,7 @@ public partial class RadioGroup : ShadcnComponent
         }
 
         _lastValue = value;
+        _hasLastValue = true;
         Changed?.Invoke();
 
         await ValueChanged.InvokeAsync(value);
@@ -97,7 +123,7 @@ public partial class RadioGroup : ShadcnComponent
     }
 
     /// <summary>Arrow-key movement between enabled items, like Radix's roving focus.</summary>
-    internal async Task MoveAsync(RadioGroupItem from, int delta)
+    internal async Task MoveAsync(RadioGroupItem<TItem> from, int delta)
     {
         var enabled = _items.Where(item => item.IsEnabled).ToList();
         if (enabled.Count == 0)
@@ -131,12 +157,13 @@ public partial class RadioGroup : ShadcnComponent
     protected override void OnParametersSet()
     {
         var selected = SelectedValue;
-        if (string.Equals(_lastValue, selected, StringComparison.Ordinal))
+        if (_hasLastValue && ItemComparer.Equals(_lastValue!, selected!))
         {
             return;
         }
 
         _lastValue = selected;
+        _hasLastValue = true;
         Changed?.Invoke();
     }
 }

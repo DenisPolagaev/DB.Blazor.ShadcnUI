@@ -7,7 +7,7 @@
             <CardTitle>Area Chart - Interactive</CardTitle>
             <CardDescription>Showing total visitors for the last 3 months</CardDescription>
         </div>
-        <Select Value="@_timeRange" ValueChanged="OnTimeRangeChanged">
+        <Select TItem="string" Value="@_timeRange" ValueChanged="OnTimeRangeChanged">
             <SelectTrigger Class="hidden w-[160px] rounded-lg sm:ml-auto sm:flex" aria-label="Select a value">
                 <SelectValue Placeholder="Last 3 months" />
             </SelectTrigger>

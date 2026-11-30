@@ -1,6 +1,7 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @inherits ShadcnComponent
 @implements IDisposable
+@typeparam TItem
 
 @if (!ViewportMode && Mounted)
 {
@@ -10,9 +11,9 @@
 @code {
     private string? _previousMotion;
 
-    [CascadingParameter] private NavigationMenuItem? Item { get; set; }
+    [CascadingParameter] private NavigationMenuItem<TItem>? Item { get; set; }
 
-    [CascadingParameter] private NavigationMenu? Root { get; set; }
+    [CascadingParameter] private NavigationMenu<TItem>? Root { get; set; }
 
     /// <summary>The panel content.</summary>
     [Parameter]
@@ -23,7 +24,7 @@
     private bool Mounted => Item is { } item && Root?.IsContentMounted(item.ItemValue) == true;
 
     private string DataState =>
-        Root is { } root && root.IsActive(Item?.ItemValue ?? "") ? "open" : "closed";
+        Root is { } root && Item is { } item && root.IsActive(item.ItemValue) ? "open" : "closed";
 
     /// <summary>
     /// Radix's <c>motionAttribute</c>: <c>from-*</c> when this item is entered from another one,
@@ -47,10 +48,11 @@
             }
 
             var value = item.ItemValue;
-            var index = values.IndexOf(root.CurrentValue);
-            var previousIndex = values.IndexOf(root.PreviousValue);
-            var isSelected = string.Equals(value, root.CurrentValue, StringComparison.Ordinal);
-            var wasSelected = previousIndex >= 0 && previousIndex == values.IndexOf(value);
+            var index = values.FindIndex(candidate => root.ValuesEqual(candidate, root.CurrentValue));
+            var previousIndex = values.FindIndex(candidate => root.ValuesEqual(candidate, root.PreviousValue));
+            var isSelected = root.ValuesEqual(value, root.CurrentValue);
+            var wasSelected = previousIndex >= 0
+                && previousIndex == values.FindIndex(candidate => root.ValuesEqual(candidate, value));
 
             if (!isSelected && !wasSelected)
             {

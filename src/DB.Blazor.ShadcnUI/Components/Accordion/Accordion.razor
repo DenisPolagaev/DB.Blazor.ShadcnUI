@@ -1,6 +1,8 @@
 @namespace DB.Blazor.ShadcnUI.Components
 
 @inherits ShadcnComponent
+@typeparam TItem
+@attribute [CascadingTypeParameter(nameof(TItem))]
 
 <div data-slot="accordion" data-orientation="vertical" class="@RootClasses" style="@Style" @attributes="AdditionalAttributes">
     <CascadingValue Value="this" IsFixed="true">

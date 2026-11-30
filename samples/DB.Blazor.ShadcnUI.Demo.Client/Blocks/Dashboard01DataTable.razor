@@ -5,31 +5,31 @@
    The table chrome (tabs, tabs list, columns menu, footer) is composed here from the
    ported primitives, exactly like the upstream block composes TanStack Table. *@
 
-<Tabs Value="@_tab" ValueChanged="OnTabChanged" Class="w-full flex-col justify-start gap-6">
+<Tabs TItem="string" Value="@_tab" ValueChanged="OnTabChanged" Class="w-full flex-col justify-start gap-6">
     <div class="flex items-center justify-between px-4 lg:px-6">
         <Label For="view-selector" Class="sr-only">View</Label>
-        <Select Value="@_tab" ValueChanged="OnTabChanged">
+        <Select TItem="string" Value="@_tab" ValueChanged="OnTabChanged">
             <SelectTrigger Class="flex w-fit @@4xl/main:hidden" Size="SelectSize.Sm" id="view-selector">
                 <SelectValue Placeholder="Select a view" />
             </SelectTrigger>
             <SelectContent>
                 <SelectGroup>
-                    <SelectItem Value="outline">Outline</SelectItem>
-                    <SelectItem Value="past-performance">Past Performance</SelectItem>
-                    <SelectItem Value="key-personnel">Key Personnel</SelectItem>
-                    <SelectItem Value="focus-documents">Focus Documents</SelectItem>
+                    <SelectItem Value="@("outline")">Outline</SelectItem>
+                    <SelectItem Value="@("past-performance")">Past Performance</SelectItem>
+                    <SelectItem Value="@("key-personnel")">Key Personnel</SelectItem>
+                    <SelectItem Value="@("focus-documents")">Focus Documents</SelectItem>
                 </SelectGroup>
             </SelectContent>
         </Select>
         <TabsList Class="hidden **:data-[slot=badge]:size-5 **:data-[slot=badge]:rounded-full **:data-[slot=badge]:bg-muted-foreground/30 **:data-[slot=badge]:px-1 @@4xl/main:flex">
-            <TabsTrigger Value="outline">Outline</TabsTrigger>
-            <TabsTrigger Value="past-performance">
+            <TabsTrigger Value="@("outline")">Outline</TabsTrigger>
+            <TabsTrigger Value="@("past-performance")">
                 Past Performance <Badge Variant="BadgeVariant.Secondary">3</Badge>
             </TabsTrigger>
-            <TabsTrigger Value="key-personnel">
+            <TabsTrigger Value="@("key-personnel")">
                 Key Personnel <Badge Variant="BadgeVariant.Secondary">2</Badge>
             </TabsTrigger>
-            <TabsTrigger Value="focus-documents">Focus Documents</TabsTrigger>
+            <TabsTrigger Value="@("focus-documents")">Focus Documents</TabsTrigger>
         </TabsList>
         <div class="flex items-center gap-2">
             <DropdownMenu>
@@ -56,7 +56,7 @@
         </div>
     </div>
 
-    <TabsContent Value="outline" Style="@(_tab == "outline" ? null : "display: none")" Class="relative flex flex-col gap-4 overflow-auto px-4 lg:px-6">
+    <TabsContent Value="@("outline")" Style="@(_tab == "outline" ? null : "display: none")" Class="relative flex flex-col gap-4 overflow-auto px-4 lg:px-6">
         <div class="overflow-hidden rounded-lg border">
             <Table>
                 <TableHeader Class="sticky top-0 z-10 bg-muted">
@@ -167,35 +167,35 @@
                                                 <div class="grid grid-cols-2 gap-4">
                                                     <div class="flex flex-col gap-3">
                                                         <Label For="type">Type</Label>
-                                                        <Select DefaultValue="@row.Type">
+                                                        <Select TItem="string" DefaultValue="@row.Type">
                                                             <SelectTrigger id="type" Class="w-full">
                                                                 <SelectValue Placeholder="Select a type" />
                                                             </SelectTrigger>
                                                             <SelectContent>
                                                                 <SelectGroup>
-                                                                    <SelectItem Value="Table of Contents">Table of Contents</SelectItem>
-                                                                    <SelectItem Value="Executive Summary">Executive Summary</SelectItem>
-                                                                    <SelectItem Value="Technical Approach">Technical Approach</SelectItem>
-                                                                    <SelectItem Value="Design">Design</SelectItem>
-                                                                    <SelectItem Value="Capabilities">Capabilities</SelectItem>
-                                                                    <SelectItem Value="Focus Documents">Focus Documents</SelectItem>
-                                                                    <SelectItem Value="Narrative">Narrative</SelectItem>
-                                                                    <SelectItem Value="Cover Page">Cover Page</SelectItem>
+                                                                    <SelectItem Value="@("Table of Contents")">Table of Contents</SelectItem>
+                                                                    <SelectItem Value="@("Executive Summary")">Executive Summary</SelectItem>
+                                                                    <SelectItem Value="@("Technical Approach")">Technical Approach</SelectItem>
+                                                                    <SelectItem Value="@("Design")">Design</SelectItem>
+                                                                    <SelectItem Value="@("Capabilities")">Capabilities</SelectItem>
+                                                                    <SelectItem Value="@("Focus Documents")">Focus Documents</SelectItem>
+                                                                    <SelectItem Value="@("Narrative")">Narrative</SelectItem>
+                                                                    <SelectItem Value="@("Cover Page")">Cover Page</SelectItem>
                                                                 </SelectGroup>
                                                             </SelectContent>
                                                         </Select>
                                                     </div>
                                                     <div class="flex flex-col gap-3">
                                                         <Label For="status">Status</Label>
-                                                        <Select DefaultValue="@row.Status">
+                                                        <Select TItem="string" DefaultValue="@row.Status">
                                                             <SelectTrigger id="status" Class="w-full">
                                                                 <SelectValue Placeholder="Select a status" />
                                                             </SelectTrigger>
                                                             <SelectContent>
                                                                 <SelectGroup>
-                                                                    <SelectItem Value="Done">Done</SelectItem>
-                                                                    <SelectItem Value="In Progress">In Progress</SelectItem>
-                                                                    <SelectItem Value="Not Started">Not Started</SelectItem>
+                                                                    <SelectItem Value="@("Done")">Done</SelectItem>
+                                                                    <SelectItem Value="@("In Progress")">In Progress</SelectItem>
+                                                                    <SelectItem Value="@("Not Started")">Not Started</SelectItem>
                                                                 </SelectGroup>
                                                             </SelectContent>
                                                         </Select>
@@ -215,15 +215,15 @@
                                                 </div>
                                                 <div class="flex flex-col gap-3">
                                                     <Label For="reviewer">Reviewer</Label>
-                                                    <Select DefaultValue="@row.Reviewer">
+                                                    <Select TItem="string" DefaultValue="@row.Reviewer">
                                                         <SelectTrigger id="reviewer" Class="w-full">
                                                             <SelectValue Placeholder="Select a reviewer" />
                                                         </SelectTrigger>
                                                         <SelectContent>
                                                             <SelectGroup>
-                                                                <SelectItem Value="Eddie Lake">Eddie Lake</SelectItem>
-                                                                <SelectItem Value="Jamik Tashpulatov">Jamik Tashpulatov</SelectItem>
-                                                                <SelectItem Value="Emily Whalen">Emily Whalen</SelectItem>
+                                                                <SelectItem Value="@("Eddie Lake")">Eddie Lake</SelectItem>
+                                                                <SelectItem Value="@("Jamik Tashpulatov")">Jamik Tashpulatov</SelectItem>
+                                                                <SelectItem Value="@("Emily Whalen")">Emily Whalen</SelectItem>
                                                             </SelectGroup>
                                                         </SelectContent>
                                                     </Select>
@@ -297,15 +297,15 @@
                                     else
                                     {
                                         <Label For="@($"{row.Id}-reviewer")" Class="sr-only">Reviewer</Label>
-                                        <Select Value="@row.Reviewer" ValueChanged="@(value => row.Reviewer = value ?? "Assign reviewer")">
+                                        <Select TItem="string" Value="@row.Reviewer" ValueChanged="@(value => row.Reviewer = value ?? "Assign reviewer")">
                                             <SelectTrigger Class="w-38 **:data-[slot=select-value]:block **:data-[slot=select-value]:truncate"
                                                            Size="SelectSize.Sm" id="@($"{row.Id}-reviewer")">
                                                 <SelectValue Placeholder="Assign reviewer" />
                                             </SelectTrigger>
                                             <SelectContent Align="end">
                                                 <SelectGroup>
-                                                    <SelectItem Value="Eddie Lake">Eddie Lake</SelectItem>
-                                                    <SelectItem Value="Jamik Tashpulatov">Jamik Tashpulatov</SelectItem>
+                                                    <SelectItem Value="@("Eddie Lake")">Eddie Lake</SelectItem>
+                                                    <SelectItem Value="@("Jamik Tashpulatov")">Jamik Tashpulatov</SelectItem>
                                                 </SelectGroup>
                                             </SelectContent>
                                         </Select>
@@ -343,7 +343,7 @@
             <div class="flex w-full items-center gap-8 lg:w-fit">
                 <div class="hidden items-center gap-2 lg:flex">
                     <Label For="rows-per-page" Class="text-sm font-medium">Rows per page</Label>
-                    <Select Value="@PageSizeValue" ValueChanged="OnPageSizeChanged">
+                    <Select TItem="string" Value="@PageSizeValue" ValueChanged="OnPageSizeChanged">
                         <SelectTrigger Size="SelectSize.Sm" Class="w-20" id="rows-per-page">
                             <SelectValue Placeholder="@PageSizeValue" />
                         </SelectTrigger>
@@ -387,13 +387,13 @@
             </div>
         </div>
     </TabsContent>
-    <TabsContent Value="past-performance" Style="@(_tab == "past-performance" ? null : "display: none")" Class="flex flex-col px-4 lg:px-6">
+    <TabsContent Value="@("past-performance")" Style="@(_tab == "past-performance" ? null : "display: none")" Class="flex flex-col px-4 lg:px-6">
         <div class="aspect-video w-full flex-1 rounded-lg border border-dashed"></div>
     </TabsContent>
-    <TabsContent Value="key-personnel" Style="@(_tab == "key-personnel" ? null : "display: none")" Class="flex flex-col px-4 lg:px-6">
+    <TabsContent Value="@("key-personnel")" Style="@(_tab == "key-personnel" ? null : "display: none")" Class="flex flex-col px-4 lg:px-6">
         <div class="aspect-video w-full flex-1 rounded-lg border border-dashed"></div>
     </TabsContent>
-    <TabsContent Value="focus-documents" Style="@(_tab == "focus-documents" ? null : "display: none")" Class="flex flex-col px-4 lg:px-6">
+    <TabsContent Value="@("focus-documents")" Style="@(_tab == "focus-documents" ? null : "display: none")" Class="flex flex-col px-4 lg:px-6">
         <div class="aspect-video w-full flex-1 rounded-lg border border-dashed"></div>
     </TabsContent>
 </Tabs>

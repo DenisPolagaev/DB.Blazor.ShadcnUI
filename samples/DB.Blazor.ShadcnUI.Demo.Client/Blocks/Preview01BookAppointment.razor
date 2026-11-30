@@ -11,7 +11,7 @@
         <FieldGroup>
             <Field>
                 <FieldLabel>Available on March 18, 2026</FieldLabel>
-                <ToggleGroup Type="ToggleGroupType.Multiple" Spacing="2" DefaultValues="DefaultSlots">
+                <ToggleGroup TItem="string" Type="ToggleGroupType.Multiple" Spacing="2" DefaultValues="DefaultSlots">
                     @foreach (var (time, index) in Times.Select((time, index) => (time, index)))
                     {
                         <ToggleGroupItem Value="@($"slot-{index}")">

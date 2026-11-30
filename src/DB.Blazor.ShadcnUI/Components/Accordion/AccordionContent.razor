@@ -1,6 +1,7 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @inherits ShadcnComponent
 @implements IAsyncDisposable
+@typeparam TItem
 
 <div @ref="_panel" data-slot="accordion-content" data-state="@(Item?.Open == true ? "open" : "closed")"
      data-no-animate="@(_animate ? null : "true")"
@@ -10,7 +11,7 @@
 </div>
 
 @code {
-    [CascadingParameter] private AccordionItem? Item { get; set; }
+    [CascadingParameter] private AccordionItem<TItem>? Item { get; set; }
 
     [Inject] private IJSRuntime Js { get; set; } = default!;
 

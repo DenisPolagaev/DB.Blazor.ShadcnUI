@@ -1,5 +1,7 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @inherits ShadcnFloatingRoot
+@typeparam TItem
+@attribute [CascadingTypeParameter(nameof(TItem))]
 
 <CascadingValue Value="this" IsFixed="true">
     @ChildContent
@@ -15,9 +17,9 @@
         {
             <option value="" selected></option>
         }
-        @foreach (var item in _items.Values)
+        @foreach (var item in _items)
         {
-            <option value="@item.Value" selected="@IsSelected(item.Value)" disabled="@item.Disabled">@(item.TextValue ?? item.Value)</option>
+            <option value="@ValueText(item.Value)" selected="@IsSelected(item.Value)" disabled="@item.Disabled">@(item.TextValue ?? ValueText(item.Value))</option>
         }
     </select>
 }

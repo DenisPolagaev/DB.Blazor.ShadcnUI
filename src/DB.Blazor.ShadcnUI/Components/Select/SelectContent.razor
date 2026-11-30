@@ -1,5 +1,6 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @inherits ShadcnDismissableBase
+@typeparam TItem
 
 <div @ref="_panel" role="listbox" tabindex="-1" id="@Root?.ContentId"
      data-slot="select-content" data-position="@(Position == SelectPosition.Popper ? "popper" : "item-aligned")" data-align-trigger="@(Position == SelectPosition.ItemAligned ? "true" : null)" data-state="@(Root?.IsOpen == true ? "open" : "closed")"

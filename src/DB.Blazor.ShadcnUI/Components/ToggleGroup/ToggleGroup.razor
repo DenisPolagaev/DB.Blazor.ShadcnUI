@@ -1,5 +1,7 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @inherits ShadcnComponent
+@typeparam TItem
+@attribute [CascadingTypeParameter(nameof(TItem))]
 
 <div role="group" data-slot="toggle-group" data-variant="@Variant.ToDataValue()" data-size="@Size.ToDataValue()"
      data-orientation="@Orientation.ToDataValue()" data-spacing="@Spacing"

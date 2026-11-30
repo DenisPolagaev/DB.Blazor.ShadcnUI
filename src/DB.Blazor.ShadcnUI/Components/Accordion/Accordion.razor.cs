@@ -15,10 +15,14 @@ public enum AccordionType
 /// shadcn/ui <c>Accordion</c> root. Controlled (<see cref="Value"/>/<see cref="Values"/>) or
 /// uncontrolled (<see cref="DefaultValue"/>/<see cref="DefaultValues"/>), like Radix.
 /// </summary>
-public partial class Accordion : ShadcnComponent
+/// <typeparam name="TItem">
+/// The type of the item value. For a value type use a nullable type (<c>int?</c>, <c>Guid?</c>)
+/// so the "all closed" state can be represented.
+/// </typeparam>
+public partial class Accordion<TItem> : ShadcnComponent
 {
-    private readonly List<string> _uncontrolledValues = [];
-    private string? _uncontrolledValue;
+    private readonly List<TItem> _uncontrolledValues = [];
+    private TItem? _uncontrolledValue;
     private bool _hasUncontrolledValue;
 
     /// <summary><c>single</c> (default) or <c>multiple</c>.</summary>
@@ -31,37 +35,46 @@ public partial class Accordion : ShadcnComponent
 
     /// <summary>Controlled single value.</summary>
     [Parameter]
-    public string? Value { get; set; }
+    public TItem? Value { get; set; }
 
     /// <summary>Single value change callback.</summary>
     [Parameter]
-    public EventCallback<string?> ValueChanged { get; set; }
+    public EventCallback<TItem?> ValueChanged { get; set; }
 
     /// <summary>Controlled multiple values.</summary>
     [Parameter]
-    public IReadOnlyList<string>? Values { get; set; }
+    public IReadOnlyList<TItem>? Values { get; set; }
 
     /// <summary>Multiple value change callback.</summary>
     [Parameter]
-    public EventCallback<IReadOnlyList<string>> ValuesChanged { get; set; }
+    public EventCallback<IReadOnlyList<TItem>> ValuesChanged { get; set; }
 
     /// <summary>Initial single value for an uncontrolled accordion.</summary>
     [Parameter]
-    public string? DefaultValue { get; set; }
+    public TItem? DefaultValue { get; set; }
 
     /// <summary>Initial values for an uncontrolled <c>multiple</c> accordion.</summary>
     [Parameter]
-    public IReadOnlyList<string>? DefaultValues { get; set; }
+    public IReadOnlyList<TItem>? DefaultValues { get; set; }
 
-    /// <summary><see cref="AccordionItem"/> children.</summary>
+    /// <summary>
+    /// Equality comparer for values. Defaults to <see cref="EqualityComparer{T}.Default"/>, so
+    /// records and <c>IEquatable&lt;T&gt;</c> types work without extra configuration.
+    /// </summary>
+    [Parameter]
+    public IEqualityComparer<TItem>? Comparer { get; set; }
+
+    /// <summary><c>AccordionItem</c> children.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
+
+    private IEqualityComparer<TItem> ItemComparer => Comparer ?? EqualityComparer<TItem>.Default;
 
     /// <summary>Root class list for the <c>nova</c> style.</summary>
     internal string? RootClasses => Cn.Merge("cn-accordion flex w-full flex-col", Class);
 
     /// <summary>True when the item with <paramref name="value"/> is expanded.</summary>
-    public bool IsOpen(string? value)
+    public bool IsOpen(TItem? value)
     {
         if (value is null)
         {
@@ -69,13 +82,13 @@ public partial class Accordion : ShadcnComponent
         }
 
         return Type == AccordionType.Multiple
-            ? CurrentValues.Contains(value, StringComparer.Ordinal)
-            : string.Equals(CurrentSingle, value, StringComparison.Ordinal);
+            ? CurrentValues.Any(item => ItemComparer.Equals(item!, value))
+            : ItemComparer.Equals(CurrentSingle!, value);
     }
 
-    private IReadOnlyList<string> CurrentValues => ValuesChanged.HasDelegate ? Values ?? [] : _uncontrolledValues;
+    private IReadOnlyList<TItem> CurrentValues => ValuesChanged.HasDelegate ? Values ?? [] : _uncontrolledValues;
 
-    private string? CurrentSingle =>
+    private TItem? CurrentSingle =>
         ValueChanged.HasDelegate ? Value : _hasUncontrolledValue ? _uncontrolledValue : DefaultValue;
 
     /// <inheritdoc />
@@ -88,7 +101,7 @@ public partial class Accordion : ShadcnComponent
         }
     }
 
-    internal async Task ToggleAsync(string? value)
+    internal async Task ToggleAsync(TItem? value)
     {
         if (value is null)
         {
@@ -97,21 +110,24 @@ public partial class Accordion : ShadcnComponent
 
         if (Type == AccordionType.Multiple)
         {
-            var current = CurrentValues.ToArray();
-            var next = current.Contains(value, StringComparer.Ordinal)
-                ? current.Where(item => !string.Equals(item, value, StringComparison.Ordinal)).ToArray()
-                : current.Append(value).ToArray();
+            var current = CurrentValues.ToList();
+            var index = current.FindIndex(item => ItemComparer.Equals(item!, value));
+            if (index >= 0)
+            {
+                current.RemoveAt(index);
+            }
+            else
+            {
+                current.Add(value);
+            }
 
             if (!ValuesChanged.HasDelegate)
             {
                 _uncontrolledValues.Clear();
-                foreach (var item in next)
-                {
-                    _uncontrolledValues.Add(item);
-                }
+                _uncontrolledValues.AddRange(current);
             }
 
-            await ValuesChanged.InvokeAsync(next);
+            await ValuesChanged.InvokeAsync(current);
             StateHasChanged();
             return;
         }
@@ -125,15 +141,15 @@ public partial class Accordion : ShadcnComponent
 
             if (ValueChanged.HasDelegate)
             {
-                Value = null;
+                Value = default;
             }
             else
             {
                 _hasUncontrolledValue = true;
-                _uncontrolledValue = null;
+                _uncontrolledValue = default;
             }
 
-            await ValueChanged.InvokeAsync(null);
+            await ValueChanged.InvokeAsync(default);
             StateHasChanged();
             return;
         }

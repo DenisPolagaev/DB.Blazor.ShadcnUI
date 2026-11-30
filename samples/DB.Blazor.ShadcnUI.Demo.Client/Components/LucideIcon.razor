@@ -14,7 +14,7 @@ else
 {
     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-         class="@Class" style="@Style" aria-hidden="true" @attributes="AdditionalAttributes">
+         class="@IconClass" style="@Style" aria-hidden="true" @attributes="AdditionalAttributes">
         @((MarkupString)Markup)
     </svg>
 }
@@ -37,4 +37,32 @@ else
     public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
 
     private string? Markup => LucideIcons.Get(Name);
+
+    /// <summary>lucide-react always adds <c>lucide lucide-&lt;kebab-name&gt;</c> to the class list.</summary>
+    private string IconClass
+    {
+        get
+        {
+            var iconClass = $"lucide lucide-{ToKebabCase(Name.Replace("Icon", string.Empty, StringComparison.Ordinal))}";
+            return string.IsNullOrEmpty(Class) ? iconClass : $"{iconClass} {Class}";
+        }
+    }
+
+    /// <summary>The same kebab-case conversion lucide-react applies to its icon names.</summary>
+    private static string ToKebabCase(string value)
+    {
+        var builder = new System.Text.StringBuilder(value.Length + 4);
+        for (var index = 0; index < value.Length; index++)
+        {
+            var character = value[index];
+            if (index > 0 && char.IsUpper(character) && (char.IsLower(value[index - 1]) || char.IsDigit(value[index - 1])))
+            {
+                builder.Append('-');
+            }
+
+            builder.Append(char.ToLowerInvariant(character));
+        }
+
+        return builder.ToString();
+    }
 }

@@ -1,4 +1,4 @@
-﻿using Bunit;
+using Bunit;
 using DB.Blazor.ShadcnUI.Components;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
@@ -324,14 +324,14 @@ public class GapInteractionTests : BunitContext
         }));
     }
 
-    private IRenderedComponent<Combobox> RenderGroupedCombobox()
+    private IRenderedComponent<Combobox<string>> RenderGroupedCombobox()
     {
-        return Render<Combobox>(parameters => parameters.AddChildContent(builder =>
+        return Render<Combobox<string>>(parameters => parameters.AddChildContent(builder =>
         {
-            builder.OpenComponent<ComboboxInput>(0);
+            builder.OpenComponent<ComboboxInput<string>>(0);
             builder.CloseComponent();
 
-            builder.OpenComponent<ComboboxContent>(10);
+            builder.OpenComponent<ComboboxContent<string>>(10);
             builder.AddAttribute(11, "ChildContent", (RenderFragment)(content =>
             {
                 AddComboboxGroup(content, 0, "America", "New York", "Toronto");
@@ -367,7 +367,7 @@ public class GapInteractionTests : BunitContext
         string label,
         params string[] items)
     {
-        builder.OpenComponent<ComboboxGroup>(sequence);
+        builder.OpenComponent<ComboboxGroup<string>>(sequence);
         builder.AddAttribute(sequence + 1, "ChildContent", (RenderFragment)(group =>
         {
             group.OpenComponent<ComboboxLabel>(0);
@@ -381,7 +381,7 @@ public class GapInteractionTests : BunitContext
                 {
                     // The child fragment runs at render time: capture the value, not the loop variable.
                     var value = items[index];
-                    collection.OpenComponent<ComboboxItem>(index * 10);
+                    collection.OpenComponent<ComboboxItem<string>>(index * 10);
                     collection.AddAttribute((index * 10) + 1, "Value", value);
                     collection.AddAttribute((index * 10) + 2, "ChildContent", (RenderFragment)(text => text.AddContent(0, value)));
                     collection.CloseComponent();

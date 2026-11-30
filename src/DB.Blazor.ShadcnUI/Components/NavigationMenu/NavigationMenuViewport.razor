@@ -1,6 +1,7 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @inherits ShadcnComponent
 @implements IAsyncDisposable
+@typeparam TItem
 
 @if (Root is { } root && root.ViewportMounted)
 {
@@ -26,7 +27,7 @@
     private IJSObjectReference? _module;
     private string? _lastSync;
 
-    [CascadingParameter] private NavigationMenu? Root { get; set; }
+    [CascadingParameter] private NavigationMenu<TItem>? Root { get; set; }
 
     [Inject] private IJSRuntime Js { get; set; } = default!;
 

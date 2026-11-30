@@ -1,6 +1,7 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @inherits ShadcnComponent
 @implements IAsyncDisposable
+@typeparam TItem
 
 <button @ref="_element" type="button" id="@Item?.TriggerId" data-slot="navigation-menu-trigger"
         data-state="@(Open ? "open" : "closed")" data-disabled="@(Disabled ? "" : null)"
@@ -18,11 +19,12 @@
     private IJSObjectReference? _module;
     private bool _hasPointerMoveOpened;
     private bool _wasClickClose;
-    private string? _openItemAtGestureStart;
+    private TItem? _openItemAtGestureStart;
+    private bool _hasGestureStart;
 
-    [CascadingParameter] private NavigationMenuItem? Item { get; set; }
+    [CascadingParameter] private NavigationMenuItem<TItem>? Item { get; set; }
 
-    [CascadingParameter] private NavigationMenu? Root { get; set; }
+    [CascadingParameter] private NavigationMenu<TItem>? Root { get; set; }
 
     [Inject] private IJSRuntime Js { get; set; } = default!;
 
@@ -82,7 +84,8 @@
         _wasClickClose = false;
         // Remember what was open before this gesture: focus/pointer-move may open this item before
         // the click arrives, and the click must still toggle the state the gesture started from.
-        _openItemAtGestureStart = Root?.CurrentValue;
+        _openItemAtGestureStart = Root is null ? default : Root.CurrentValue;
+        _hasGestureStart = true;
         if (Item is not null)
         {
             Item.SkipNextFocusOpen = false;
@@ -129,7 +132,12 @@
             return;
         }
 
-        _openItemAtGestureStart ??= Root.CurrentValue;
+        if (!_hasGestureStart)
+        {
+            _openItemAtGestureStart = Root.CurrentValue;
+            _hasGestureStart = true;
+        }
+
         await Root.TriggerEnterAsync(Item.ItemValue);
     }
 
@@ -142,13 +150,13 @@
 
         // Focus/pointer-move can open this item before the click handler runs. Toggle relative to
         // the value the gesture started with, not to the state the gesture just produced.
-        var wasOpen = string.Equals(
-            _openItemAtGestureStart ?? (Open ? Item.ItemValue : ""),
-            Item.ItemValue,
-            StringComparison.Ordinal);
-        _openItemAtGestureStart = null;
+        var wasOpen = _hasGestureStart
+            ? _openItemAtGestureStart is not null && Root.ValuesEqual(_openItemAtGestureStart, Item.ItemValue)
+            : Open;
+        _openItemAtGestureStart = default;
+        _hasGestureStart = false;
         Item.SkipNextFocusOpen = false;
-        await Root.SetValueAsync(wasOpen ? "" : Item.ItemValue);
+        await Root.SetValueAsync(wasOpen ? default : Item.ItemValue);
         _wasClickClose = wasOpen;
     }
 

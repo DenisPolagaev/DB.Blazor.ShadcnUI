@@ -49,9 +49,9 @@
                 <Badge Variant="BadgeVariant.Secondary">Secondary</Badge>
                 <Badge Variant="BadgeVariant.Outline">Outline</Badge>
             </div>
-            <RadioGroup DefaultValue="apple" Class="ml-auto flex w-fit gap-3">
-                <RadioGroupItem Value="apple" />
-                <RadioGroupItem Value="banana" />
+            <RadioGroup TItem="string" DefaultValue="@("apple")" Class="ml-auto flex w-fit gap-3">
+                <RadioGroupItem Value="@("apple")" />
+                <RadioGroupItem Value="@("banana")" />
             </RadioGroup>
             <div class="flex gap-3">
                 <Checkbox Checked="true" />

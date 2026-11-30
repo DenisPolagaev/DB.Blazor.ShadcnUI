@@ -99,6 +99,39 @@ them — see `docs/PARITY.md` for the replacement of each.
 Together that is every component a site needs to ship: layout, forms, data display, charts,
 navigation, modals and menus.
 
+### Generic value families
+
+`Select`, `Combobox`, `RadioGroup`, `ToggleGroup`, `Tabs` and `Accordion` are generic over the
+value they select: `Select<TItem>`, `Combobox<TItem>`, and so on. `TItem` is inferred from
+`Value`/`DefaultValue`/`Values`; when a root is used without any of them (for example a purely
+uncontrolled `Select`), pass it explicitly: `<Select TItem="string">`.
+
+```razor
+<Select TItem="User" @bind-Value="_selectedUser" Comparer="UserComparer.Instance">
+    <SelectTrigger>
+        <SelectValue Placeholder="Select a user" />
+    </SelectTrigger>
+    <SelectContent>
+        @foreach (var user in _users)
+        {
+            <SelectItem Value="@user" TextValue="@user.Name">@user.Name</SelectItem>
+        }
+    </SelectContent>
+</Select>
+```
+
+- `Comparer` (`IEqualityComparer<TItem>`) controls equality; the default handles records and
+  `IEquatable<T>`.
+- In a generic component Razor parses the attribute value as a C# expression for type inference, so
+  a literal string is written `Value="@("apple")"`. A typed variable (`Value="@user"`) needs no
+  wrapper; this is also why an uncontrolled root has to say `TItem="string"` explicitly.
+- `ToStringFunc` turns a value into text where the DOM still needs a string (the hidden native
+  `<select>` in `Select`, the input and filter in `Combobox`); it defaults to `ToString()`.
+- `Combobox.OnCreate` maps typed text to a `TItem` for `Creatable`; `Select.ValueFactory` maps the
+  hidden native select's text back to `TItem` for plain-form posts.
+- For a value type use a nullable type (`TItem="int?"` or `Guid?`) so "nothing selected" can be
+  represented.
+
 ### Icon libraries
 
 shadcn/ui can generate a component for five icon libraries. The port ships the same five sets —
@@ -107,7 +140,7 @@ subtree in a provider to switch:
 
 ```razor
 <IconLibraryProvider Library="ShadcnIconLibrary.Phosphor">
-    <Select>…</Select>
+    <Select TItem="string">…</Select>
 </IconLibraryProvider>
 ```
 

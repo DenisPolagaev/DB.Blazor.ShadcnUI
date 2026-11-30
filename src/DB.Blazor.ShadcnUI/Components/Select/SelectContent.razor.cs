@@ -5,19 +5,20 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// <summary>
 /// shadcn/ui <c>SelectContent</c>: the listbox panel, the list viewport and the two scroll buttons.
 /// </summary>
+/// <typeparam name="TItem">The type of the select's value.</typeparam>
 /// <remarks>
 /// The panel is mounted while the select is closed (with the <c>hidden</c> attribute) so the items
-/// keep registering their content for <see cref="SelectValue"/> and the native form options, the
+/// keep registering their content for <c>SelectValue</c> and the native form options, the
 /// same way Radix keeps them in a detached fragment. Placement is either <c>item-aligned</c> (the
 /// shadcn default: the checked item sits over the trigger) or <c>popper</c>.
 /// </remarks>
-public partial class SelectContent : ShadcnDismissableBase
+public partial class SelectContent<TItem> : ShadcnDismissableBase
 {
     private ElementReference _panel;
 
     /// <summary>The select root this content belongs to.</summary>
     [CascadingParameter]
-    public Select? Root { get; set; }
+    public Select<TItem>? Root { get; set; }
 
     /// <summary>Radix <c>position</c>: <c>item-aligned</c> by default, or <c>popper</c>.</summary>
     [Parameter]
@@ -31,7 +32,7 @@ public partial class SelectContent : ShadcnDismissableBase
     [Parameter]
     public double SideOffset { get; set; } = 4;
 
-    /// <summary>The <see cref="SelectGroup"/>, <see cref="SelectLabel"/>, <see cref="SelectItem"/> and <see cref="SelectSeparator"/> children.</summary>
+    /// <summary>The <see cref="SelectGroup"/>, <see cref="SelectLabel"/>, <c>SelectItem</c> and <see cref="SelectSeparator"/> children.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 

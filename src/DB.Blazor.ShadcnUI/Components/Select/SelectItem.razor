@@ -1,6 +1,7 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @inherits ShadcnComponent
 @implements IDisposable
+@typeparam TItem
 
 <div role="option" data-slot="select-item" data-state="@(Selected ? "checked" : "unchecked")"
      aria-selected="@(Selected ? "true" : "false")" aria-disabled="@(IsDisabled ? "true" : null)"
@@ -17,12 +18,12 @@
 </div>
 
 @code {
-    private Select? _root;
+    private Select<TItem>? _root;
 
-    [CascadingParameter] private Select? Root { get; set; }
+    [CascadingParameter] private Select<TItem>? Root { get; set; }
 
     /// <summary>The value this option represents.</summary>
-    [Parameter, EditorRequired] public string Value { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public TItem? Value { get; set; }
 
     /// <summary>The text for the native option and assistive tech when the children are not plain text.</summary>
     [Parameter] public string? TextValue { get; set; }

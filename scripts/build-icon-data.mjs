@@ -10,11 +10,11 @@ const iconsRoot = process.env.ICONS_DIR ?? path.join(process.env.TEMP ?? '/tmp',
 const outFile = path.resolve('src/DB.Blazor.ShadcnUI/Utilities/ShadcnIconData.g.cs');
 
 const libraries = [
-  { id: 'lucide', name: 'Lucide', dir: 'lucide', ext: 'svg', fill: 'none', stroke: 'currentColor', width: '2', cap: 'round', join: 'round' },
-  { id: 'tabler', name: 'Tabler', dir: 'tabler', ext: 'svg', fill: 'none', stroke: 'currentColor', width: '2', cap: 'round', join: 'round', stripBackground: true },
-  { id: 'hugeicons', name: 'Hugeicons', dir: 'hugeicons', ext: 'js', fill: 'none', stroke: 'currentColor', width: '2', cap: null, join: null },
-  { id: 'phosphor', name: 'Phosphor', dir: 'phosphor', ext: 'svg', fill: 'currentColor', stroke: null, width: null, cap: null, join: null },
-  { id: 'remixicon', name: 'Remixicon', dir: 'remixicon', ext: 'svg', fill: 'currentColor', stroke: null, width: null, cap: null, join: null },
+  { id: 'lucide', name: 'Lucide', dir: 'lucide', ext: 'svg', fill: 'none', stroke: 'currentColor', width: '2', cap: 'round', join: 'round', size: '24', classTemplate: 'lucide lucide-{name}' },
+  { id: 'tabler', name: 'Tabler', dir: 'tabler', ext: 'svg', fill: 'none', stroke: 'currentColor', width: '2', cap: 'round', join: 'round', stripBackground: true, size: '24', classTemplate: 'tabler-icon tabler-icon-{name}' },
+  { id: 'hugeicons', name: 'Hugeicons', dir: 'hugeicons', ext: 'js', fill: 'none', stroke: 'currentColor', width: '2', cap: null, join: null, size: '24', classTemplate: null },
+  { id: 'phosphor', name: 'Phosphor', dir: 'phosphor', ext: 'svg', fill: 'currentColor', stroke: null, width: null, cap: null, join: null, size: '1em', classTemplate: null },
+  { id: 'remixicon', name: 'Remixicon', dir: 'remixicon', ext: 'svg', fill: 'currentColor', stroke: null, width: null, cap: null, join: null, size: '24', classTemplate: 'remixicon' },
 ];
 
 const glyphs = [
@@ -174,6 +174,41 @@ lines.push('');
 lines.push('/// <summary>The five icon sets, glyph by glyph, copied from their source SVGs.</summary>');
 lines.push('public static class ShadcnIconData');
 lines.push('{');
+lines.push('    /// <summary>The kebab-case name each upstream set uses for a glyph slot.</summary>');
+lines.push('    private static readonly Dictionary<ShadcnGlyph, string> Names = new()');
+lines.push('    {');
+for (const glyph of glyphs) {
+  lines.push(`        [ShadcnGlyph.${glyph}] = "${files[glyph]}",`);
+}
+lines.push('    };');
+lines.push('');
+lines.push('    /// <summary>The kebab-case name of <paramref name="glyph"/> in the upstream sets.</summary>');
+lines.push('    public static string Name(ShadcnGlyph glyph) => Names[glyph];');
+lines.push('');
+lines.push('    /// <summary>The default <c>width</c>/<c>height</c> the upstream renderer gives a glyph of this set.</summary>');
+lines.push('    public static string DefaultSize(ShadcnIconLibrary library) => library switch');
+lines.push('    {');
+for (const library of libraries) {
+  lines.push(`        ShadcnIconLibrary.${library.name} => "${library.size}",`);
+}
+lines.push('        _ => "24",');
+lines.push('    };');
+lines.push('');
+lines.push('    /// <summary>The class list the upstream renderer always puts on the <c>&lt;svg&gt;</c>, or <c>null</c>.</summary>');
+lines.push('    public static string? ClassName(ShadcnIconLibrary library, ShadcnGlyph glyph) => library switch');
+lines.push('    {');
+for (const library of libraries) {
+  if (!library.classTemplate) {
+    continue;
+  }
+
+  const interpolated = library.classTemplate.includes('{name}');
+  const value = library.classTemplate.replace('{name}', '{Name(glyph)}');
+  lines.push(`        ShadcnIconLibrary.${library.name} => ${interpolated ? `$"${value}"` : `"${value}"`},`);
+}
+lines.push('        _ => null,');
+lines.push('    };');
+lines.push('');
 lines.push('    private static readonly Dictionary<ShadcnIconLibrary, Dictionary<ShadcnGlyph, ShadcnGlyphData>> Map = new()');
 lines.push('    {');
 for (const library of libraries) {

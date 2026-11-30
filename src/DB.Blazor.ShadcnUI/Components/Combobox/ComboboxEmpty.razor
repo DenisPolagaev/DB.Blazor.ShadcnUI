@@ -1,6 +1,7 @@
 @namespace DB.Blazor.ShadcnUI.Components
 
 @inherits ShadcnComponent
+@typeparam TItem
 
 <div data-slot="combobox-empty" class="@Cn.Merge("cn-combobox-empty", Class)" style="@Style"
      @attributes="AdditionalAttributes">
@@ -13,7 +14,7 @@
 </div>
 
 @code {
-    [CascadingParameter] private Combobox? Root { get; set; }
+    [CascadingParameter] private Combobox<TItem>? Root { get; set; }
 
     [Parameter] public RenderFragment? ChildContent { get; set; }
 

@@ -1,6 +1,8 @@
 @namespace DB.Blazor.ShadcnUI.Components
 
 @inherits ShadcnComponent
+@typeparam TItem
+@attribute [CascadingTypeParameter(nameof(TItem))]
 
 <div role="group" data-slot="dropdown-menu-radio-group" class="@Class" style="@Style"
      @attributes="AdditionalAttributes">

@@ -1,5 +1,6 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @inherits ShadcnComponent
+@typeparam TItem
 
 <div role="menuitemradio" data-slot="context-menu-radio-item"
      data-state="@(Selected ? "checked" : "unchecked")" aria-checked="@(Selected ? "true" : "false")"
@@ -16,12 +17,12 @@
 </div>
 
 @code {
-    [CascadingParameter] private ContextMenuRadioGroup? Group { get; set; }
+    [CascadingParameter] private ContextMenuRadioGroup<TItem>? Group { get; set; }
 
     [CascadingParameter] private ContextMenu? Root { get; set; }
 
     /// <summary>The value this item represents.</summary>
-    [Parameter] public string? Value { get; set; }
+    [Parameter] public TItem? Value { get; set; }
 
     /// <summary>Disables the item.</summary>
     [Parameter] public bool Disabled { get; set; }

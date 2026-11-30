@@ -16,32 +16,32 @@
             <div class="grid grid-cols-2 gap-3">
                 <Field>
                     <FieldLabel For="bug-severity">Severity</FieldLabel>
-                    <Select DefaultValue="medium">
+                    <Select TItem="string" DefaultValue="@("medium")">
                         <SelectTrigger Id="bug-severity" Class="w-full">
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
                             <SelectGroup>
-                                <SelectItem Value="critical">Critical</SelectItem>
-                                <SelectItem Value="high">High</SelectItem>
-                                <SelectItem Value="medium">Medium</SelectItem>
-                                <SelectItem Value="low">Low</SelectItem>
+                                <SelectItem Value="@("critical")">Critical</SelectItem>
+                                <SelectItem Value="@("high")">High</SelectItem>
+                                <SelectItem Value="@("medium")">Medium</SelectItem>
+                                <SelectItem Value="@("low")">Low</SelectItem>
                             </SelectGroup>
                         </SelectContent>
                     </Select>
                 </Field>
                 <Field>
                     <FieldLabel For="bug-component">Component</FieldLabel>
-                    <Select DefaultValue="dashboard">
+                    <Select TItem="string" DefaultValue="@("dashboard")">
                         <SelectTrigger Id="bug-component" Class="w-full">
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
                             <SelectGroup>
-                                <SelectItem Value="dashboard">Dashboard</SelectItem>
-                                <SelectItem Value="auth">Auth</SelectItem>
-                                <SelectItem Value="api">API</SelectItem>
-                                <SelectItem Value="billing">Billing</SelectItem>
+                                <SelectItem Value="@("dashboard")">Dashboard</SelectItem>
+                                <SelectItem Value="@("auth")">Auth</SelectItem>
+                                <SelectItem Value="@("api")">API</SelectItem>
+                                <SelectItem Value="@("billing")">Billing</SelectItem>
                             </SelectGroup>
                         </SelectContent>
                     </Select>

@@ -56,9 +56,9 @@
                             <Badge Variant="BadgeVariant.Secondary">Secondary</Badge>
                             <Badge Variant="BadgeVariant.Outline" Class="hidden 4xl:flex">Outline</Badge>
                         </div>
-                        <RadioGroup Class="ml-auto flex w-fit gap-3" aria-label="Fruit preference" @bind-Value="_fruit">
-                            <RadioGroupItem Value="apple" aria-label="Apple" />
-                            <RadioGroupItem Value="banana" aria-label="Banana" />
+                        <RadioGroup TItem="string" Class="ml-auto flex w-fit gap-3" aria-label="Fruit preference" @bind-Value="_fruit">
+                            <RadioGroupItem Value="@("apple")" aria-label="Apple" />
+                            <RadioGroupItem Value="@("banana")" aria-label="Banana" />
                         </RadioGroup>
                         <div class="flex gap-3">
                             <Checkbox aria-label="Enable email alerts" @bind-Checked="_emailAlerts" />
@@ -366,7 +366,7 @@
                     <FieldGroup>
                         <Field>
                             <FieldLabel For="preferred-currency">Preferred Currency</FieldLabel>
-                            <Select DefaultValue="usd">
+                            <Select TItem="string" DefaultValue="@("usd")">
                                 <SelectTrigger id="preferred-currency" Class="w-full">
                                     <SelectValue />
                                 </SelectTrigger>

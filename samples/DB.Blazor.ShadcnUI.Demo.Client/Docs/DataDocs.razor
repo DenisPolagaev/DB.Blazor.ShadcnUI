@@ -288,16 +288,16 @@
                         <TableRow>
                             <TableCell Class="font-medium">Design homepage</TableCell>
                             <TableCell>
-                                <Select DefaultValue="sarah">
+                                <Select TItem="string" DefaultValue="@("sarah")">
                                     <SelectTrigger Class="w-40" Size="SelectSize.Sm">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectGroup>
-                                            <SelectItem Value="sarah">Sarah Chen</SelectItem>
-                                            <SelectItem Value="marcus">Marc Rodriguez</SelectItem>
-                                            <SelectItem Value="emily">Emily Watson</SelectItem>
-                                            <SelectItem Value="david">David Kim</SelectItem>
+                                            <SelectItem Value="@("sarah")">Sarah Chen</SelectItem>
+                                            <SelectItem Value="@("marcus")">Marc Rodriguez</SelectItem>
+                                            <SelectItem Value="@("emily")">Emily Watson</SelectItem>
+                                            <SelectItem Value="@("david")">David Kim</SelectItem>
                                         </SelectGroup>
                                     </SelectContent>
                                 </Select>
@@ -307,16 +307,16 @@
                         <TableRow>
                             <TableCell Class="font-medium">Implement API</TableCell>
                             <TableCell>
-                                <Select DefaultValue="marcus">
+                                <Select TItem="string" DefaultValue="@("marcus")">
                                     <SelectTrigger Class="w-40" Size="SelectSize.Sm">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectGroup>
-                                            <SelectItem Value="sarah">Sarah Chen</SelectItem>
-                                            <SelectItem Value="marcus">Marc Rodriguez</SelectItem>
-                                            <SelectItem Value="emily">Emily Watson</SelectItem>
-                                            <SelectItem Value="david">David Kim</SelectItem>
+                                            <SelectItem Value="@("sarah")">Sarah Chen</SelectItem>
+                                            <SelectItem Value="@("marcus")">Marc Rodriguez</SelectItem>
+                                            <SelectItem Value="@("emily")">Emily Watson</SelectItem>
+                                            <SelectItem Value="@("david")">David Kim</SelectItem>
                                         </SelectGroup>
                                     </SelectContent>
                                 </Select>
@@ -326,16 +326,16 @@
                         <TableRow>
                             <TableCell Class="font-medium">Write tests</TableCell>
                             <TableCell>
-                                <Select DefaultValue="emily">
+                                <Select TItem="string" DefaultValue="@("emily")">
                                     <SelectTrigger Class="w-40" Size="SelectSize.Sm">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectGroup>
-                                            <SelectItem Value="sarah">Sarah Chen</SelectItem>
-                                            <SelectItem Value="marcus">Marc Rodriguez</SelectItem>
-                                            <SelectItem Value="emily">Emily Watson</SelectItem>
-                                            <SelectItem Value="david">David Kim</SelectItem>
+                                            <SelectItem Value="@("sarah")">Sarah Chen</SelectItem>
+                                            <SelectItem Value="@("marcus")">Marc Rodriguez</SelectItem>
+                                            <SelectItem Value="@("emily")">Emily Watson</SelectItem>
+                                            <SelectItem Value="@("david")">David Kim</SelectItem>
                                         </SelectGroup>
                                     </SelectContent>
                                 </Select>
@@ -390,12 +390,12 @@ else if (Slug == "tabs")
              Code="@TabsCode" Usage="@TabsUsage">
         <Preview>
             <div class="docs-preview-block" style="max-width: 560px">
-                <Tabs DefaultValue="account">
+                <Tabs TItem="string" DefaultValue="@("account")">
                     <TabsList Class="w-full">
-                        <TabsTrigger Value="account">Account</TabsTrigger>
-                        <TabsTrigger Value="password">Password</TabsTrigger>
+                        <TabsTrigger Value="@("account")">Account</TabsTrigger>
+                        <TabsTrigger Value="@("password")">Password</TabsTrigger>
                     </TabsList>
-                    <TabsContent Value="account">
+                    <TabsContent Value="@("account")">
                         <Card>
                             <CardHeader>
                                 <CardTitle>Account</CardTitle>
@@ -418,7 +418,7 @@ else if (Slug == "tabs")
                             </CardFooter>
                         </Card>
                     </TabsContent>
-                    <TabsContent Value="password">
+                    <TabsContent Value="@("password")">
                         <Card>
                             <CardHeader>
                                 <CardTitle>Password</CardTitle>
@@ -447,21 +447,21 @@ else if (Slug == "tabs")
         <Examples>
             <h3 class="docs-example-title">Basic</h3>
             <DocExample Page="DataDocs" Title="Basic" BodyClass="docs-preview-body">
-                <Tabs DefaultValue="home">
+                <Tabs TItem="string" DefaultValue="@("home")">
                     <TabsList>
-                        <TabsTrigger Value="home">Home</TabsTrigger>
-                        <TabsTrigger Value="settings">Settings</TabsTrigger>
+                        <TabsTrigger Value="@("home")">Home</TabsTrigger>
+                        <TabsTrigger Value="@("settings")">Settings</TabsTrigger>
                     </TabsList>
                 </Tabs>
             </DocExample>
 
             <h3 class="docs-example-title">Line</h3>
             <DocExample Page="DataDocs" Title="Line" BodyClass="docs-preview-body">
-                <Tabs DefaultValue="overview">
+                <Tabs TItem="string" DefaultValue="@("overview")">
                     <TabsList Variant="TabsListVariant.Line">
-                        <TabsTrigger Value="overview">Overview</TabsTrigger>
-                        <TabsTrigger Value="analytics">Analytics</TabsTrigger>
-                        <TabsTrigger Value="reports">Reports</TabsTrigger>
+                        <TabsTrigger Value="@("overview")">Overview</TabsTrigger>
+                        <TabsTrigger Value="@("analytics")">Analytics</TabsTrigger>
+                        <TabsTrigger Value="@("reports")">Reports</TabsTrigger>
                     </TabsList>
                 </Tabs>
             </DocExample>
@@ -469,16 +469,16 @@ else if (Slug == "tabs")
             <h3 class="docs-example-title">Variants Alignment</h3>
             <DocExample Page="DataDocs" Title="Variants Alignment" BodyClass="docs-preview-body">
                 <div class="flex gap-4">
-                    <Tabs DefaultValue="overview">
+                    <Tabs TItem="string" DefaultValue="@("overview")">
                         <TabsList>
-                            <TabsTrigger Value="overview">Overview</TabsTrigger>
-                            <TabsTrigger Value="analytics">Analytics</TabsTrigger>
+                            <TabsTrigger Value="@("overview")">Overview</TabsTrigger>
+                            <TabsTrigger Value="@("analytics")">Analytics</TabsTrigger>
                         </TabsList>
                     </Tabs>
-                    <Tabs DefaultValue="overview">
+                    <Tabs TItem="string" DefaultValue="@("overview")">
                         <TabsList Variant="TabsListVariant.Line">
-                            <TabsTrigger Value="overview">Overview</TabsTrigger>
-                            <TabsTrigger Value="analytics">Analytics</TabsTrigger>
+                            <TabsTrigger Value="@("overview")">Overview</TabsTrigger>
+                            <TabsTrigger Value="@("analytics")">Analytics</TabsTrigger>
                         </TabsList>
                     </Tabs>
                 </div>
@@ -486,10 +486,10 @@ else if (Slug == "tabs")
 
             <h3 class="docs-example-title">Disabled</h3>
             <DocExample Page="DataDocs" Title="Disabled" BodyClass="docs-preview-body">
-                <Tabs DefaultValue="home">
+                <Tabs TItem="string" DefaultValue="@("home")">
                     <TabsList>
-                        <TabsTrigger Value="home">Home</TabsTrigger>
-                        <TabsTrigger Value="settings" Disabled="true">
+                        <TabsTrigger Value="@("home")">Home</TabsTrigger>
+                        <TabsTrigger Value="@("settings")" Disabled="true">
                             Disabled
                         </TabsTrigger>
                     </TabsList>
@@ -498,13 +498,13 @@ else if (Slug == "tabs")
 
             <h3 class="docs-example-title">With Icons</h3>
             <DocExample Page="DataDocs" Title="With Icons" BodyClass="docs-preview-body">
-                <Tabs DefaultValue="preview">
+                <Tabs TItem="string" DefaultValue="@("preview")">
                     <TabsList>
-                        <TabsTrigger Value="preview">
+                        <TabsTrigger Value="@("preview")">
                             <LucideIcon Name="AppWindow" data-icon="inline-start" />
                             Preview
                         </TabsTrigger>
-                        <TabsTrigger Value="code">
+                        <TabsTrigger Value="@("code")">
                             <LucideIcon Name="Code" data-icon="inline-start" />
                             Code
                         </TabsTrigger>
@@ -514,15 +514,15 @@ else if (Slug == "tabs")
 
             <h3 class="docs-example-title">Icon Only</h3>
             <DocExample Page="DataDocs" Title="Icon Only" BodyClass="docs-preview-body">
-                <Tabs DefaultValue="home">
+                <Tabs TItem="string" DefaultValue="@("home")">
                     <TabsList>
-                        <TabsTrigger Value="home">
+                        <TabsTrigger Value="@("home")">
                             <LucideIcon Name="Home" />
                         </TabsTrigger>
-                        <TabsTrigger Value="search">
+                        <TabsTrigger Value="@("search")">
                             <LucideIcon Name="Search" />
                         </TabsTrigger>
-                        <TabsTrigger Value="settings">
+                        <TabsTrigger Value="@("settings")">
                             <LucideIcon Name="Settings" />
                         </TabsTrigger>
                     </TabsList>
@@ -531,32 +531,32 @@ else if (Slug == "tabs")
 
             <h3 class="docs-example-title">Multiple</h3>
             <DocExample Page="DataDocs" Title="Multiple" BodyClass="docs-preview-body">
-                <Tabs DefaultValue="overview">
+                <Tabs TItem="string" DefaultValue="@("overview")">
                     <TabsList>
-                        <TabsTrigger Value="overview">Overview</TabsTrigger>
-                        <TabsTrigger Value="analytics">Analytics</TabsTrigger>
-                        <TabsTrigger Value="reports">Reports</TabsTrigger>
-                        <TabsTrigger Value="settings">Settings</TabsTrigger>
+                        <TabsTrigger Value="@("overview")">Overview</TabsTrigger>
+                        <TabsTrigger Value="@("analytics")">Analytics</TabsTrigger>
+                        <TabsTrigger Value="@("reports")">Reports</TabsTrigger>
+                        <TabsTrigger Value="@("settings")">Settings</TabsTrigger>
                     </TabsList>
                 </Tabs>
             </DocExample>
 
             <h3 class="docs-example-title">With Content</h3>
             <DocExample Page="DataDocs" Title="With Content" BodyClass="docs-preview-body docs-preview-block">
-                <Tabs DefaultValue="account">
+                <Tabs TItem="string" DefaultValue="@("account")">
                     <TabsList>
-                        <TabsTrigger Value="account">Account</TabsTrigger>
-                        <TabsTrigger Value="password">Password</TabsTrigger>
-                        <TabsTrigger Value="notifications">Notifications</TabsTrigger>
+                        <TabsTrigger Value="@("account")">Account</TabsTrigger>
+                        <TabsTrigger Value="@("password")">Password</TabsTrigger>
+                        <TabsTrigger Value="@("notifications")">Notifications</TabsTrigger>
                     </TabsList>
                     <div class="border rounded-lg p-4">
-                        <TabsContent Value="account">
+                        <TabsContent Value="@("account")">
                             Manage your account preferences and profile information.
                         </TabsContent>
-                        <TabsContent Value="password">
+                        <TabsContent Value="@("password")">
                             Update your password to keep your account secure.
                         </TabsContent>
-                        <TabsContent Value="notifications">
+                        <TabsContent Value="@("notifications")">
                             Configure how you receive notifications and alerts.
                         </TabsContent>
                     </div>
@@ -565,20 +565,20 @@ else if (Slug == "tabs")
 
             <h3 class="docs-example-title">Line With Content</h3>
             <DocExample Page="DataDocs" Title="Line With Content" BodyClass="docs-preview-body docs-preview-block">
-                <Tabs DefaultValue="account">
+                <Tabs TItem="string" DefaultValue="@("account")">
                     <TabsList Variant="TabsListVariant.Line">
-                        <TabsTrigger Value="account">Account</TabsTrigger>
-                        <TabsTrigger Value="password">Password</TabsTrigger>
-                        <TabsTrigger Value="notifications">Notifications</TabsTrigger>
+                        <TabsTrigger Value="@("account")">Account</TabsTrigger>
+                        <TabsTrigger Value="@("password")">Password</TabsTrigger>
+                        <TabsTrigger Value="@("notifications")">Notifications</TabsTrigger>
                     </TabsList>
                     <div class="border rounded-lg p-4">
-                        <TabsContent Value="account">
+                        <TabsContent Value="@("account")">
                             Manage your account preferences and profile information.
                         </TabsContent>
-                        <TabsContent Value="password">
+                        <TabsContent Value="@("password")">
                             Update your password to keep your account secure.
                         </TabsContent>
-                        <TabsContent Value="notifications">
+                        <TabsContent Value="@("notifications")">
                             Configure how you receive notifications and alerts.
                         </TabsContent>
                     </div>
@@ -587,11 +587,11 @@ else if (Slug == "tabs")
 
             <h3 class="docs-example-title">Line Disabled</h3>
             <DocExample Page="DataDocs" Title="Line Disabled" BodyClass="docs-preview-body">
-                <Tabs DefaultValue="overview">
+                <Tabs TItem="string" DefaultValue="@("overview")">
                     <TabsList Variant="TabsListVariant.Line">
-                        <TabsTrigger Value="overview">Overview</TabsTrigger>
-                        <TabsTrigger Value="analytics">Analytics</TabsTrigger>
-                        <TabsTrigger Value="reports" Disabled="true">
+                        <TabsTrigger Value="@("overview")">Overview</TabsTrigger>
+                        <TabsTrigger Value="@("analytics")">Analytics</TabsTrigger>
+                        <TabsTrigger Value="@("reports")" Disabled="true">
                             Reports
                         </TabsTrigger>
                     </TabsList>
@@ -600,12 +600,12 @@ else if (Slug == "tabs")
 
             <h3 class="docs-example-title">With Dropdown</h3>
             <DocExample Page="DataDocs" Title="With Dropdown" BodyClass="docs-preview-body docs-preview-block">
-                <Tabs DefaultValue="overview">
+                <Tabs TItem="string" DefaultValue="@("overview")">
                     <div class="flex items-center justify-between">
                         <TabsList>
-                            <TabsTrigger Value="overview">Overview</TabsTrigger>
-                            <TabsTrigger Value="analytics">Analytics</TabsTrigger>
-                            <TabsTrigger Value="reports">Reports</TabsTrigger>
+                            <TabsTrigger Value="@("overview")">Overview</TabsTrigger>
+                            <TabsTrigger Value="@("analytics")">Analytics</TabsTrigger>
+                            <TabsTrigger Value="@("reports")">Reports</TabsTrigger>
                         </TabsList>
                         <DropdownMenu>
                             <DropdownMenuTrigger>
@@ -624,13 +624,13 @@ else if (Slug == "tabs")
                     </div>
 
                     <div class="border rounded-lg p-4">
-                        <TabsContent Value="overview">
+                        <TabsContent Value="@("overview")">
                             View your dashboard metrics and key performance indicators.
                         </TabsContent>
-                        <TabsContent Value="analytics">
+                        <TabsContent Value="@("analytics")">
                             Detailed analytics and insights about your data.
                         </TabsContent>
-                        <TabsContent Value="reports">
+                        <TabsContent Value="@("reports")">
                             Generate and view custom reports.
                         </TabsContent>
                     </div>
@@ -639,21 +639,21 @@ else if (Slug == "tabs")
 
             <h3 class="docs-example-title">Vertical</h3>
             <DocExample Page="DataDocs" Title="Vertical" BodyClass="docs-preview-body docs-preview-block">
-                <Tabs DefaultValue="account" Orientation="ShadcnOrientation.Vertical">
+                <Tabs TItem="string" DefaultValue="@("account")" Orientation="ShadcnOrientation.Vertical">
                     <TabsList>
-                        <TabsTrigger Value="account">Account</TabsTrigger>
-                        <TabsTrigger Value="password">Password</TabsTrigger>
-                        <TabsTrigger Value="notifications">Notifications</TabsTrigger>
+                        <TabsTrigger Value="@("account")">Account</TabsTrigger>
+                        <TabsTrigger Value="@("password")">Password</TabsTrigger>
+                        <TabsTrigger Value="@("notifications")">Notifications</TabsTrigger>
                     </TabsList>
                     <div class="border rounded-lg p-4">
-                        <TabsContent Value="account">
+                        <TabsContent Value="@("account")">
                             Manage your account preferences and profile information.
                         </TabsContent>
-                        <TabsContent Value="password">
+                        <TabsContent Value="@("password")">
                             Update your password to keep your account secure. Use a strong
                             password with a mix of letters, numbers, and symbols.
                         </TabsContent>
-                        <TabsContent Value="notifications">
+                        <TabsContent Value="@("notifications")">
                             Configure how you receive notifications and alerts. Choose which
                             types of notifications you want to receive and how you want to
                             receive them.
@@ -664,11 +664,11 @@ else if (Slug == "tabs")
 
             <h3 class="docs-example-title">With Input and Button</h3>
             <DocExample Page="DataDocs" Title="With Input and Button" BodyClass="docs-preview-body docs-preview-block">
-                <Tabs DefaultValue="overview" Class="mx-auto w-full max-w-lg">
+                <Tabs TItem="string" DefaultValue="@("overview")" Class="mx-auto w-full max-w-lg">
                     <div class="flex items-center gap-4">
                         <TabsList>
-                            <TabsTrigger Value="overview">Overview</TabsTrigger>
-                            <TabsTrigger Value="analytics">Analytics</TabsTrigger>
+                            <TabsTrigger Value="@("overview")">Overview</TabsTrigger>
+                            <TabsTrigger Value="@("analytics")">Analytics</TabsTrigger>
                         </TabsList>
                         <div class="ml-auto flex items-center gap-2">
                             <Input Placeholder="Search..." Class="w-44" />
@@ -676,13 +676,13 @@ else if (Slug == "tabs")
                         </div>
                     </div>
                     <div class="border rounded-lg p-4">
-                        <TabsContent Value="overview">
+                        <TabsContent Value="@("overview")">
                             View your dashboard metrics and key performance indicators.
                         </TabsContent>
-                        <TabsContent Value="analytics">
+                        <TabsContent Value="@("analytics")">
                             Detailed analytics and insights about your data.
                         </TabsContent>
-                        <TabsContent Value="reports">
+                        <TabsContent Value="@("reports")">
                             Generate and view custom reports.
                         </TabsContent>
                     </div>
@@ -873,7 +873,7 @@ else if (Slug == "pagination")
                 <div class="flex w-full items-center justify-between gap-4">
                     <Field Orientation="FieldOrientation.Horizontal" Class="w-fit">
                         <FieldLabel For="select-rows-per-page">Rows per page</FieldLabel>
-                        <Select DefaultValue="25">
+                        <Select TItem="string" DefaultValue="@("25")">
                             <SelectTrigger Class="w-20" id="select-rows-per-page">
                                 <SelectValue />
                             </SelectTrigger>
@@ -909,18 +909,18 @@ else if (Slug == "accordion")
              Code="@AccordionCode" Usage="@AccordionUsage">
         <Preview>
             <div class="docs-preview-block" style="max-width: 560px">
-                <Accordion Type="AccordionType.Single" Collapsible="true">
-                    <AccordionItem Value="item-1">
+                <Accordion TItem="string" Type="AccordionType.Single" Collapsible="true">
+                    <AccordionItem Value="@("item-1")">
                         <AccordionTrigger>Is it accessible?</AccordionTrigger>
                         <AccordionContent>Yes. It adheres to the WAI-ARIA design pattern.</AccordionContent>
                     </AccordionItem>
-                    <AccordionItem Value="item-2">
+                    <AccordionItem Value="@("item-2")">
                         <AccordionTrigger>Is it styled?</AccordionTrigger>
                         <AccordionContent>
                             Yes. It comes with default styles that matches the other components' aesthetic.
                         </AccordionContent>
                     </AccordionItem>
-                    <AccordionItem Value="item-3">
+                    <AccordionItem Value="@("item-3")">
                         <AccordionTrigger>Is it animated?</AccordionTrigger>
                         <AccordionContent>
                             Yes. It's animated by default, but you can disable it if you prefer.
@@ -932,7 +932,7 @@ else if (Slug == "accordion")
         <Examples>
             <h3 class="docs-example-title">Basic</h3>
             <DocExample Page="DataDocs" Title="Basic" BodyClass="docs-preview-body docs-preview-block">
-                <Accordion Type="AccordionType.Single" Collapsible="true" Class="mx-auto max-w-lg">
+                <Accordion TItem="string" Type="AccordionType.Single" Collapsible="true" Class="mx-auto max-w-lg">
                     @foreach (var item in _accordionBasicItems)
                     {
                         <AccordionItem Value="@item.Value">
@@ -945,7 +945,7 @@ else if (Slug == "accordion")
 
             <h3 class="docs-example-title">Multiple</h3>
             <DocExample Page="DataDocs" Title="Multiple" BodyClass="docs-preview-body docs-preview-block">
-                <Accordion Type="AccordionType.Multiple" Class="mx-auto max-w-lg">
+                <Accordion TItem="string" Type="AccordionType.Multiple" Class="mx-auto max-w-lg">
                     @foreach (var item in _accordionMultipleItems)
                     {
                         <AccordionItem Value="@item.Value">
@@ -958,20 +958,20 @@ else if (Slug == "accordion")
 
             <h3 class="docs-example-title">With Borders</h3>
             <DocExample Page="DataDocs" Title="With Borders" BodyClass="docs-preview-body docs-preview-block">
-                <Accordion Type="AccordionType.Single" Collapsible="true" Class="mx-auto max-w-lg gap-2">
-                    <AccordionItem Value="billing" Class="rounded-lg border">
+                <Accordion TItem="string" Type="AccordionType.Single" Collapsible="true" Class="mx-auto max-w-lg gap-2">
+                    <AccordionItem Value="@("billing")" Class="rounded-lg border">
                         <AccordionTrigger Class="font-medium px-2.5 text-sm">How does billing work?</AccordionTrigger>
                         <AccordionContent Class="text-muted-foreground px-2.5 text-sm">
                             We offer monthly and annual subscription plans. Billing is charged at the beginning of each cycle, and you can cancel anytime. All plans include automatic backups, 24/7 support, and unlimited team members. There are no hidden fees or setup costs.
                         </AccordionContent>
                     </AccordionItem>
-                    <AccordionItem Value="security" Class="rounded-lg border">
+                    <AccordionItem Value="@("security")" Class="rounded-lg border">
                         <AccordionTrigger Class="font-medium px-2.5 text-sm">Is my data secure?</AccordionTrigger>
                         <AccordionContent Class="text-muted-foreground px-2.5 text-sm">
                             Yes. We use end-to-end encryption, SOC 2 Type II compliance, and regular third-party security audits. All data is encrypted at rest and in transit using industry-standard protocols. We also offer optional two-factor authentication and single sign-on for enterprise customers.
                         </AccordionContent>
                     </AccordionItem>
-                    <AccordionItem Value="integration" Class="rounded-lg border">
+                    <AccordionItem Value="@("integration")" Class="rounded-lg border">
                         <AccordionTrigger Class="font-medium px-2.5 text-sm">What integrations do you support?</AccordionTrigger>
                         <AccordionContent Class="text-muted-foreground px-2.5 text-sm">
                             <p>
@@ -998,8 +998,8 @@ else if (Slug == "accordion")
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <Accordion Type="AccordionType.Single" Collapsible="true" DefaultValue="plans">
-                            <AccordionItem Value="plans">
+                        <Accordion TItem="string" Type="AccordionType.Single" Collapsible="true" DefaultValue="@("plans")">
+                            <AccordionItem Value="@("plans")">
                                 <AccordionTrigger>What subscription plans do you offer?</AccordionTrigger>
                                 <AccordionContent>
                                     <p>
@@ -1018,7 +1018,7 @@ else if (Slug == "accordion")
                                     </Button>
                                 </AccordionContent>
                             </AccordionItem>
-                            <AccordionItem Value="billing">
+                            <AccordionItem Value="@("billing")">
                                 <AccordionTrigger>How does billing work?</AccordionTrigger>
                                 <AccordionContent>
                                     <p>
@@ -1034,7 +1034,7 @@ else if (Slug == "accordion")
                                     </p>
                                 </AccordionContent>
                             </AccordionItem>
-                            <AccordionItem Value="upgrade">
+                            <AccordionItem Value="@("upgrade")">
                                 <AccordionTrigger>Can I upgrade or downgrade my plan?</AccordionTrigger>
                                 <AccordionContent>
                                     <p>
@@ -1049,7 +1049,7 @@ else if (Slug == "accordion")
                                     </p>
                                 </AccordionContent>
                             </AccordionItem>
-                            <AccordionItem Value="cancel">
+                            <AccordionItem Value="@("cancel")">
                                 <AccordionTrigger>How do I cancel my subscription?</AccordionTrigger>
                                 <AccordionContent>
                                     <p>
@@ -1065,7 +1065,7 @@ else if (Slug == "accordion")
                                     </p>
                                 </AccordionContent>
                             </AccordionItem>
-                            <AccordionItem Value="refund">
+                            <AccordionItem Value="@("refund")">
                                 <AccordionTrigger>What is your refund policy?</AccordionTrigger>
                                 <AccordionContent>
                                     <p>
@@ -1088,20 +1088,20 @@ else if (Slug == "accordion")
 
             <h3 class="docs-example-title">With Disabled</h3>
             <DocExample Page="DataDocs" Title="With Disabled" BodyClass="docs-preview-body docs-preview-block">
-                <Accordion Type="AccordionType.Single" Collapsible="true" Class="mx-auto max-w-lg overflow-hidden border rounded-lg">
-                    <AccordionItem Value="item-1" Class="p-1 data-open:bg-muted/50">
+                <Accordion TItem="string" Type="AccordionType.Single" Collapsible="true" Class="mx-auto max-w-lg overflow-hidden border rounded-lg">
+                    <AccordionItem Value="@("item-1")" Class="p-1 data-open:bg-muted/50">
                         <AccordionTrigger Class="px-2.5">Can I access my account history?</AccordionTrigger>
                         <AccordionContent Class="px-2.5">
                             Yes, you can view your complete account history including all transactions, plan changes, and support tickets in the Account History section of your dashboard.
                         </AccordionContent>
                     </AccordionItem>
-                    <AccordionItem Value="item-2" Disabled="true" Class="p-1 data-open:bg-muted/50">
+                    <AccordionItem Value="@("item-2")" Disabled="true" Class="p-1 data-open:bg-muted/50">
                         <AccordionTrigger Class="px-2.5">Premium feature information</AccordionTrigger>
                         <AccordionContent Class="px-2.5">
                             This section contains information about premium features. Upgrade your plan to access this content.
                         </AccordionContent>
                     </AccordionItem>
-                    <AccordionItem Value="item-3" Class="p-1 data-open:bg-muted/50">
+                    <AccordionItem Value="@("item-3")" Class="p-1 data-open:bg-muted/50">
                         <AccordionTrigger Class="px-2.5">How do I update my email address?</AccordionTrigger>
                         <AccordionContent Class="px-2.5">
                             You can update your email address in your account settings. You'll receive a verification email at your new address to confirm the change.
@@ -1158,7 +1158,7 @@ else if (Slug == "accordion")
 """;
 
     private const string TabsCode = """
-<Tabs DefaultValue="account">
+<Tabs TItem="string" DefaultValue="account">
     <TabsList>
         <TabsTrigger Value="account">Account</TabsTrigger>
         <TabsTrigger Value="password">Password</TabsTrigger>
@@ -1175,7 +1175,7 @@ else if (Slug == "accordion")
     private const string TabsUsage = """
 @using DB.Blazor.ShadcnUI.Components
 
-<Tabs DefaultValue="account">
+<Tabs TItem="string" DefaultValue="account">
     <TabsList>
         <TabsTrigger Value="account">Account</TabsTrigger>
         <TabsTrigger Value="password">Password</TabsTrigger>
@@ -1233,7 +1233,7 @@ else if (Slug == "accordion")
 """;
 
     private const string AccordionCode = """
-<Accordion Type="AccordionType.Single" Collapsible="true">
+<Accordion TItem="string" Type="AccordionType.Single" Collapsible="true">
     <AccordionItem Value="item-1">
         <AccordionTrigger>Is it accessible?</AccordionTrigger>
         <AccordionContent>Yes. It adheres to the WAI-ARIA design pattern.</AccordionContent>
@@ -1248,7 +1248,7 @@ else if (Slug == "accordion")
     private const string AccordionUsage = """
 @using DB.Blazor.ShadcnUI.Components
 
-<Accordion Type="AccordionType.Single" Collapsible="true">
+<Accordion TItem="string" Type="AccordionType.Single" Collapsible="true">
     <AccordionItem Value="item-1">
         <AccordionTrigger>Is it accessible?</AccordionTrigger>
         <AccordionContent>Yes. It adheres to the WAI-ARIA design pattern.</AccordionContent>

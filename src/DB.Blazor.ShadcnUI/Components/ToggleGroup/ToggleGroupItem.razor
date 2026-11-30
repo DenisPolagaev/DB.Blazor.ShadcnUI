@@ -1,5 +1,6 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @inherits ShadcnComponent
+@typeparam TItem
 
 <button type="button" data-slot="toggle-group-item" data-state="@(Pressed ? "on" : "off")"
         aria-pressed="@(Pressed ? "true" : "false")" data-variant="@VariantValue" data-size="@SizeValue"
@@ -9,10 +10,10 @@
 </button>
 
 @code {
-    [CascadingParameter] private ToggleGroup? Group { get; set; }
+    [CascadingParameter] private ToggleGroup<TItem>? Group { get; set; }
 
     /// <summary>The value this item represents.</summary>
-    [Parameter] public string? Value { get; set; }
+    [Parameter] public TItem? Value { get; set; }
 
     /// <summary>Disables this item.</summary>
     [Parameter] public bool Disabled { get; set; }

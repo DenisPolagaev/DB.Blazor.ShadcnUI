@@ -13,14 +13,14 @@
             <span class="@@[540px]/card:hidden">Last 3 months</span>
         </CardDescription>
         <CardAction>
-            <ToggleGroup Type="ToggleGroupType.Single" Value="@_timeRange" ValueChanged="OnTimeRangeChanged"
+            <ToggleGroup TItem="string" Type="ToggleGroupType.Single" Value="@_timeRange" ValueChanged="OnTimeRangeChanged"
                          Variant="ToggleVariant.Outline"
                          Class="hidden *:data-[slot=toggle-group-item]:px-4! @@[767px]/card:flex">
                 <ToggleGroupItem Value="90d">Last 3 months</ToggleGroupItem>
                 <ToggleGroupItem Value="30d">Last 30 days</ToggleGroupItem>
                 <ToggleGroupItem Value="7d">Last 7 days</ToggleGroupItem>
             </ToggleGroup>
-            <Select Value="@_timeRange" ValueChanged="OnTimeRangeChanged">
+            <Select TItem="string" Value="@_timeRange" ValueChanged="OnTimeRangeChanged">
                 <SelectTrigger Class="flex w-40 **:data-[slot=select-value]:block **:data-[slot=select-value]:truncate @@[767px]/card:hidden"
                                Size="SelectSize.Sm" aria-label="Select a value">
                     <SelectValue Placeholder="Last 3 months" />

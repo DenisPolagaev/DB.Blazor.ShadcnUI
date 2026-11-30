@@ -22,6 +22,52 @@ public class IconLibraryTests : BunitContext
     }
 
     [Fact]
+    public void Icons_RenderTheUpstreamViewportAndClasses()
+    {
+        // lucide-react: width/height 24 and `lucide lucide-<name>` on every icon.
+        var svg = Render<XIcon>().Find("svg");
+
+        Assert.Equal("24", svg.GetAttribute("width"));
+        Assert.Equal("24", svg.GetAttribute("height"));
+        Assert.Equal("lucide lucide-x", svg.GetAttribute("class"));
+    }
+
+    [Fact]
+    public void SizeAndClassMergeWithTheLibraryDefaults()
+    {
+        var cut = Render<XIcon>(parameters => parameters
+            .Add(p => p.Class, "size-4")
+            .Add(p => p.Size, "1em"));
+
+        var svg = cut.Find("svg");
+        Assert.Equal("1em", svg.GetAttribute("width"));
+        Assert.Equal("1em", svg.GetAttribute("height"));
+        Assert.Equal("lucide lucide-x size-4", svg.GetAttribute("class"));
+    }
+
+    [Fact]
+    public void Provider_SwitchesTheDefaultSizeAndClassName()
+    {
+        var tabler = Render<IconLibraryProvider>(parameters => parameters
+            .Add(p => p.Library, ShadcnIconLibrary.Tabler)
+            .AddChildContent<ChevronDownIcon>()).Find("svg");
+        Assert.Equal("24", tabler.GetAttribute("width"));
+        Assert.Equal("tabler-icon tabler-icon-chevron-down", tabler.GetAttribute("class"));
+
+        var phosphor = Render<IconLibraryProvider>(parameters => parameters
+            .Add(p => p.Library, ShadcnIconLibrary.Phosphor)
+            .AddChildContent<ChevronDownIcon>()).Find("svg");
+        Assert.Equal("1em", phosphor.GetAttribute("width"));
+        Assert.Null(phosphor.GetAttribute("class"));
+
+        var remixicon = Render<IconLibraryProvider>(parameters => parameters
+            .Add(p => p.Library, ShadcnIconLibrary.Remixicon)
+            .AddChildContent<ChevronDownIcon>()).Find("svg");
+        Assert.Equal("24", remixicon.GetAttribute("width"));
+        Assert.Equal("remixicon", remixicon.GetAttribute("class"));
+    }
+
+    [Fact]
     public void Provider_SwitchesTheGlyphSet()
     {
         var cut = Render<IconLibraryProvider>(parameters => parameters

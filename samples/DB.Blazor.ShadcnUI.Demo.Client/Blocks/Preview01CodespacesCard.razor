@@ -5,12 +5,12 @@
 
 <Card>
     <CardContent>
-        <Tabs DefaultValue="codespaces">
+        <Tabs TItem="string" DefaultValue="@("codespaces")">
             <TabsList Class="w-full">
-                <TabsTrigger Value="codespaces">Codespaces</TabsTrigger>
-                <TabsTrigger Value="local">Local</TabsTrigger>
+                <TabsTrigger Value="@("codespaces")">Codespaces</TabsTrigger>
+                <TabsTrigger Value="@("local")">Local</TabsTrigger>
             </TabsList>
-            <TabsContent Value="codespaces">
+            <TabsContent Value="@("codespaces")">
                 <Item Size="ItemSize.Sm" Class="px-1 pt-2">
                     <ItemContent>
                         <ItemTitle>Codespaces</ItemTitle>
@@ -97,7 +97,7 @@
                     Codespace usage for this repository is paid for by <span class="font-medium">@("shadcn")</span>.
                 </div>
             </TabsContent>
-            <TabsContent Value="local">
+            <TabsContent Value="@("local")">
                 <Item Size="ItemSize.Sm" Class="hidden p-0">
                     <ItemContent>
                         <ItemTitle Class="gap-2">
@@ -118,14 +118,14 @@
                         </Tooltip>
                     </ItemActions>
                 </Item>
-                <Tabs DefaultValue="https">
+                <Tabs TItem="string" DefaultValue="@("https")">
                     <TabsList Variant="TabsListVariant.Line" Class="w-full justify-start border-b *:[button]:flex-0">
-                        <TabsTrigger Value="https">HTTPS</TabsTrigger>
-                        <TabsTrigger Value="ssh">SSH</TabsTrigger>
-                        <TabsTrigger Value="cli">GitHub CLI</TabsTrigger>
+                        <TabsTrigger Value="@("https")">HTTPS</TabsTrigger>
+                        <TabsTrigger Value="@("ssh")">SSH</TabsTrigger>
+                        <TabsTrigger Value="@("cli")">GitHub CLI</TabsTrigger>
                     </TabsList>
                     <div class="rounded-md border bg-muted/30 p-2">
-                        <TabsContent Value="https">
+                        <TabsContent Value="@("https")">
                             <Field Class="gap-2">
                                 <FieldLabel For="https-url" Class="sr-only">HTTPS URL</FieldLabel>
                                 <InputGroup>
@@ -141,7 +141,7 @@
                                 </FieldDescription>
                             </Field>
                         </TabsContent>
-                        <TabsContent Value="ssh">
+                        <TabsContent Value="@("ssh")">
                             <Field Class="gap-2">
                                 <FieldLabel For="ssh-url" Class="sr-only">SSH URL</FieldLabel>
                                 <InputGroup>
@@ -157,7 +157,7 @@
                                 </FieldDescription>
                             </Field>
                         </TabsContent>
-                        <TabsContent Value="cli">
+                        <TabsContent Value="@("cli")">
                             <Field Class="gap-2">
                                 <FieldLabel For="cli-command" Class="sr-only">CLI Command</FieldLabel>
                                 <InputGroup>

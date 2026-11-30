@@ -1,6 +1,7 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @inherits ShadcnComponent
 @implements IDisposable
+@typeparam TItem
 
 @* Radix ignores className/style on SelectValue: the span is sized by the trigger's
    `*:data-[slot=select-value]:...` utilities, not by its own class list. *@
@@ -16,9 +17,9 @@
 </span>
 
 @code {
-    private Select? _root;
+    private Select<TItem>? _root;
 
-    [CascadingParameter] private Select? Root { get; set; }
+    [CascadingParameter] private Select<TItem>? Root { get; set; }
 
     /// <summary>Text shown while nothing is selected.</summary>
     [Parameter] public string? Placeholder { get; set; }

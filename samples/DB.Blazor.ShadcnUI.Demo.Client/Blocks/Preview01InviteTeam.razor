@@ -13,15 +13,15 @@
             {
                 <div class="flex items-center gap-2">
                     <Input Value="@invite.Email" Class="flex-1" />
-                    <Select DefaultValue="@invite.Role">
+                    <Select TItem="string" DefaultValue="@invite.Role">
                         <SelectTrigger Class="w-24">
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent Position="SelectPosition.Popper">
                             <SelectGroup>
-                                <SelectItem Value="admin">Admin</SelectItem>
-                                <SelectItem Value="editor">Editor</SelectItem>
-                                <SelectItem Value="viewer">Viewer</SelectItem>
+                                <SelectItem Value="@("admin")">Admin</SelectItem>
+                                <SelectItem Value="@("editor")">Editor</SelectItem>
+                                <SelectItem Value="@("viewer")">Viewer</SelectItem>
                             </SelectGroup>
                         </SelectContent>
                     </Select>

@@ -1,6 +1,8 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @inherits ShadcnComponent
 @implements IDisposable
+@typeparam TItem
+@attribute [CascadingTypeParameter(nameof(TItem))]
 
 <nav aria-label="Main" dir="@Dir" data-slot="navigation-menu" data-viewport="@(Viewport ? "true" : "false")"
      data-orientation="@Orientation.ToDataValue()" class="@Classes" style="@Style" @onkeydown="HandleKeyDownAsync"
@@ -9,7 +11,7 @@
         @ChildContent
         @if (Viewport)
         {
-            <NavigationMenuViewport />
+            <NavigationMenuViewport TItem="TItem" />
         }
     </CascadingValue>
 </nav>
@@ -18,10 +20,10 @@
     private const int CloseDelayMilliseconds = 150;
     private const int ExitAnimationMilliseconds = 100;
 
-    private readonly List<NavigationMenuItem> _items = [];
+    private readonly List<NavigationMenuItem<TItem>> _items = [];
 
-    private string _uncontrolledValue = "";
-    private string _previousValue = "";
+    private TItem? _uncontrolledValue;
+    private TItem? _previousValue;
     private bool _exiting;
     private bool _viewportClosing;
     private bool _isOpenDelayed = true;
@@ -36,7 +38,7 @@
     internal event Action? StateChanged;
 
     /// <summary>
-    /// Renders the single shared <see cref="NavigationMenuViewport"/> at the end of the nav (Radix's
+    /// Renders the single shared <c>NavigationMenuViewport</c> at the end of the nav (Radix's
     /// <c>viewport</c> prop). With <c>false</c> each content is rendered inline inside its item.
     /// </summary>
     [Parameter]
@@ -65,17 +67,21 @@
     [Parameter]
     public string? Dir { get; set; }
 
-    /// <summary>Controlled open item value; an empty string means closed.</summary>
+    /// <summary>Controlled open item value; <c>null</c> means closed.</summary>
     [Parameter]
-    public string? Value { get; set; }
+    public TItem? Value { get; set; }
 
     /// <summary>Open item value change callback (<c>@bind-Value</c>).</summary>
     [Parameter]
-    public EventCallback<string> ValueChanged { get; set; }
+    public EventCallback<TItem?> ValueChanged { get; set; }
 
     /// <summary>Initial open item value for an uncontrolled menu.</summary>
     [Parameter]
-    public string? DefaultValue { get; set; }
+    public TItem? DefaultValue { get; set; }
+
+    /// <summary>Equality comparer for item values; defaults to <see cref="EqualityComparer{T}.Default"/>.</summary>
+    [Parameter]
+    public IEqualityComparer<TItem>? Comparer { get; set; }
 
     /// <summary>The list, items, contents and indicator.</summary>
     [Parameter]
@@ -84,14 +90,14 @@
     /// <summary>True when <see cref="Value"/> drives the open item (Radix's controlled <c>value</c>).</summary>
     internal bool IsControlled => Value is not null;
 
-    /// <summary>The item value that is open; empty means closed.</summary>
-    internal string CurrentValue => IsControlled ? Value ?? "" : _uncontrolledValue;
+    /// <summary>The item value that is open; <c>null</c> means closed.</summary>
+    internal TItem? CurrentValue => IsControlled ? Value : _uncontrolledValue;
 
     /// <summary>The value the root had before the latest change (drives the <c>to-*</c> motion).</summary>
-    internal string PreviousValue => _previousValue;
+    internal TItem? PreviousValue => _previousValue;
 
     /// <summary>True while an item is open.</summary>
-    internal bool IsOpen => CurrentValue.Length > 0;
+    internal bool IsOpen => CurrentValue is not null;
 
     /// <summary>True while the viewport is rendered: open, or playing its exit animation.</summary>
     internal bool ViewportMounted => IsOpen || _viewportClosing;
@@ -103,28 +109,30 @@
     internal string OrientationValue => Orientation.ToDataValue();
 
     /// <summary>Items in render (registration) order — Radix's collection order.</summary>
-    internal IReadOnlyList<NavigationMenuItem> Items => _items;
+    internal IReadOnlyList<NavigationMenuItem<TItem>> Items => _items;
+
+    internal IEqualityComparer<TItem> ItemComparer => Comparer ?? EqualityComparer<TItem>.Default;
+
+    /// <summary>True when both values are the same item.</summary>
+    internal bool ValuesEqual(TItem? left, TItem? right) => ItemComparer.Equals(left!, right!);
 
     /// <summary>True when <paramref name="value"/> is the open item.</summary>
-    internal bool IsActive(string value) =>
-        CurrentValue.Length > 0 && string.Equals(CurrentValue, value, StringComparison.Ordinal);
+    internal bool IsActive(TItem? value) => CurrentValue is not null && ValuesEqual(CurrentValue, value);
 
     /// <summary>The item whose content is open.</summary>
-    internal NavigationMenuItem? ActiveItem => _items.FirstOrDefault(item => item.IsActive);
+    internal NavigationMenuItem<TItem>? ActiveItem => _items.FirstOrDefault(item => item.IsActive);
 
     /// <summary>The item whose content is still mounted while it animates out.</summary>
-    internal NavigationMenuItem? ExitingItem =>
-        _exiting
-            ? _items.FirstOrDefault(item => string.Equals(item.ItemValue, _previousValue, StringComparison.Ordinal))
-            : null;
+    internal NavigationMenuItem<TItem>? ExitingItem =>
+        _exiting ? _items.FirstOrDefault(item => ValuesEqual(item.ItemValue, _previousValue)) : null;
 
     /// <summary>True while the content of <paramref name="value"/> has to stay in the DOM (open or exiting).</summary>
-    internal bool IsContentMounted(string value) =>
-        string.Equals(CurrentValue, value, StringComparison.Ordinal)
-        || (_exiting && string.Equals(_previousValue, value, StringComparison.Ordinal));
+    internal bool IsContentMounted(TItem? value) =>
+        ValuesEqual(CurrentValue, value)
+        || (_exiting && ValuesEqual(_previousValue, value));
 
     /// <inheritdoc />
-    protected override void OnInitialized() => _uncontrolledValue = DefaultValue ?? "";
+    protected override void OnInitialized() => _uncontrolledValue = DefaultValue;
 
     /// <summary>
     /// The content components register with their item during the first render pass, and the
@@ -143,7 +151,7 @@
         return Task.CompletedTask;
     }
 
-    internal void RegisterItem(NavigationMenuItem item)
+    internal void RegisterItem(NavigationMenuItem<TItem> item)
     {
         if (_items.Contains(item))
         {
@@ -154,7 +162,7 @@
         RefreshWhenRendered();
     }
 
-    internal void UnregisterItem(NavigationMenuItem item)
+    internal void UnregisterItem(NavigationMenuItem<TItem> item)
     {
         if (_items.Remove(item))
         {
@@ -179,11 +187,11 @@
         });
     }
 
-    /// <summary>Opens <paramref name="value"/>, or closes the menu when it is <c>""</c> (Radix's <c>onValueChange</c>).</summary>
-    internal async Task SetValueAsync(string value)
+    /// <summary>Opens <paramref name="value"/>, or closes the menu when it is <c>null</c> (Radix's <c>onValueChange</c>).</summary>
+    internal async Task SetValueAsync(TItem? value)
     {
         var current = CurrentValue;
-        if (string.Equals(current, value, StringComparison.Ordinal))
+        if (ValuesEqual(current, value))
         {
             return;
         }
@@ -193,11 +201,11 @@
         Cancel(ref _skipCts);
 
         _previousValue = current;
-        _exiting = current.Length > 0;
-        _viewportClosing = value.Length == 0 && _exiting;
+        _exiting = current is not null;
+        _viewportClosing = value is null && _exiting;
         ScheduleExit();
 
-        if (value.Length > 0)
+        if (value is not null)
         {
             // Radix clears the skip-delay window as soon as a new item opens, so switching between
             // triggers stays instant until the menu has been closed for `skipDelayDuration`.
@@ -227,7 +235,7 @@
     }
 
     /// <summary>Radix <c>onTriggerEnter</c>: starts the open delay, or opens at once inside the skip-delay window.</summary>
-    internal async Task TriggerEnterAsync(string value)
+    internal async Task TriggerEnterAsync(TItem? value)
     {
         if (ActivationMode != NavigationMenuActivationMode.Automatic)
         {
@@ -235,7 +243,7 @@
         }
 
         Cancel(ref _openCts);
-        if (string.Equals(CurrentValue, value, StringComparison.Ordinal))
+        if (ValuesEqual(CurrentValue, value))
         {
             // Moving back from the content to the already open trigger only has to keep it open.
             Cancel(ref _closeCts);
@@ -292,8 +300,8 @@
     }
 
     /// <summary>Radix <c>onItemSelect</c>: a click toggles the item.</summary>
-    internal Task ItemSelectAsync(string value) =>
-        SetValueAsync(string.Equals(CurrentValue, value, StringComparison.Ordinal) ? "" : value);
+    internal Task ItemSelectAsync(TItem? value) =>
+        SetValueAsync(ValuesEqual(CurrentValue, value) ? default : value);
 
     /// <summary>Closes the menu and returns focus to the trigger it was opened from (Escape).</summary>
     internal async Task CloseForEscapeAsync()
@@ -305,7 +313,7 @@
             item.SkipNextFocusOpen = true;
         }
 
-        await SetValueAsync("");
+        await SetValueAsync(default);
         if (item is not null)
         {
             await item.FocusTriggerAsync();
@@ -313,7 +321,7 @@
     }
 
     /// <summary>Radix <c>onItemDismiss</c>.</summary>
-    internal Task DismissAsync() => SetValueAsync("");
+    internal Task DismissAsync() => SetValueAsync(default);
 
     private async Task HandleKeyDownAsync(KeyboardEventArgs args)
     {
@@ -332,7 +340,7 @@
         Cancel(ref _closeCts);
         _closeCts = NewTimer();
         var token = _closeCts.Token;
-        _ = RunAfterAsync(CloseDelayMilliseconds, token, () => SetValueAsync(""));
+        _ = RunAfterAsync(CloseDelayMilliseconds, token, () => SetValueAsync(default));
     }
 
     /// <summary>

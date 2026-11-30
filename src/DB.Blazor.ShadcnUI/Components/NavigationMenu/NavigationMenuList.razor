@@ -1,5 +1,6 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @inherits ShadcnComponent
+@typeparam TItem
 
 @* Radix renders the <ul> inside a `position: relative` div and portals the indicator into that
    div (the indicator track); without the wrapper the indicator's `left`/`width` would be measured
@@ -12,9 +13,9 @@
 </div>
 
 @code {
-    [CascadingParameter] private NavigationMenu? Root { get; set; }
+    [CascadingParameter] private NavigationMenu<TItem>? Root { get; set; }
 
-    /// <summary>The <see cref="NavigationMenuItem"/> children.</summary>
+    /// <summary>The <c>NavigationMenuItem</c> children.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 

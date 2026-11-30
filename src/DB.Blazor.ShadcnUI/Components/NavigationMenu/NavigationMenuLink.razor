@@ -1,5 +1,6 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @inherits ShadcnComponent
+@typeparam TItem
 
 <a href="@Href" data-slot="navigation-menu-link" data-active="@(Active ? "" : null)"
    aria-current="@(Active ? "page" : null)" class="@Classes" style="@Style" @onclick="HandleClickAsync"
@@ -8,7 +9,7 @@
 </a>
 
 @code {
-    [CascadingParameter] private NavigationMenu? Root { get; set; }
+    [CascadingParameter] private NavigationMenu<TItem>? Root { get; set; }
 
     /// <summary>Link target.</summary>
     [Parameter]
