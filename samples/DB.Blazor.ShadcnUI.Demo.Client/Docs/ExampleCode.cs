@@ -11780,6 +11780,17 @@ public static class ExampleCode
         </div>
         """,
 
+        ["OverlayDocs|Dialog Service"] =
+            """
+        <div class="flex flex-wrap items-center gap-3">
+            <Button Variant="ButtonVariant.Outline" DataSlot="dialog-service-edit"
+                    @onclick="EditCustomerAsync">Edit customer</Button>
+            <Button Variant="ButtonVariant.Destructive" DataSlot="dialog-service-delete"
+                    @onclick="DeleteCustomerAsync">Delete</Button>
+            <span data-slot="dialog-service-result" class="text-sm text-muted-foreground">@_dialogResult</span>
+        </div>
+        """,
+
         ["OverlayDocs|Basic"] =
             """
         <AlertDialog>

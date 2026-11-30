@@ -155,3 +155,48 @@ export async function samplePanel(
 export async function press(page: Page, key: string): Promise<void> {
   await page.keyboard.press(key);
 }
+
+/**
+ * Records every `data-state`/`animationName` change of the panel *before* the action that closes
+ * it. Sampling from the test process is racy: the close may finish inside one Blazor Server
+ * round-trip, so the 100 ms `closed` phase can be missed entirely under load. The observer runs in
+ * the page, so it cannot miss the intermediate state.
+ */
+export async function watchPanel(page: Page, selector: string): Promise<void> {
+  await page.evaluate((css) => {
+    const samples: Array<{ state: string; animation: string }> = [];
+    const record = () => {
+      const element = document.querySelector(css);
+      samples.push({
+        state: element ? (element.getAttribute("data-state") ?? "no-state") : "removed",
+        animation: element ? getComputedStyle(element).animationName : "none",
+      });
+    };
+
+    record();
+    const observer = new MutationObserver(record);
+    observer.observe(document.body, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["data-state"],
+    });
+
+    (window as unknown as { __panelSamples?: typeof samples; __panelObserver?: MutationObserver }).__panelSamples = samples;
+    (window as unknown as { __panelObserver?: MutationObserver }).__panelObserver = observer;
+  }, selector);
+}
+
+/** Reads what {@link watchPanel} recorded and stops the observer. */
+export async function readPanel(page: Page): Promise<{ states: string[]; animations: string[] }> {
+  const samples = await page.evaluate(() => {
+    const store = window as unknown as {
+      __panelSamples?: Array<{ state: string; animation: string }>;
+      __panelObserver?: MutationObserver;
+    };
+    store.__panelObserver?.disconnect();
+    return store.__panelSamples ?? [];
+  });
+
+  return { states: samples.map((entry) => entry.state), animations: samples.map((entry) => entry.animation) };
+}
