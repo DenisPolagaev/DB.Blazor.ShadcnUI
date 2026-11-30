@@ -421,4 +421,94 @@
   <data name="SortableCancelled" xml:space="preserve">
     <value>Отменено. {0} вернулся на исходную позицию.</value>
   </data>
+  <data name="Decrease" xml:space="preserve">
+    <value>Уменьшить</value>
+  </data>
+  <data name="Increase" xml:space="preserve">
+    <value>Увеличить</value>
+  </data>
+  <data name="Rate {0} of {1}" xml:space="preserve">
+    <value>Оценка {0} из {1}</value>
+  </data>
+  <data name="Up to {0}" xml:space="preserve">
+    <value>До {0}</value>
+  </data>
+  <data name="Uploading: {0}% complete" xml:space="preserve">
+    <value>Загрузка: {0}%</value>
+  </data>
+  <data name="Upload complete" xml:space="preserve">
+    <value>Загрузка завершена</value>
+  </data>
+  <data name="Upload failed: {0}" xml:space="preserve">
+    <value>Не удалось загрузить: {0}</value>
+  </data>
+  <data name="Rejected" xml:space="preserve">
+    <value>Отклонено</value>
+  </data>
+  <data name="Ready to upload" xml:space="preserve">
+    <value>Готово к загрузке</value>
+  </data>
+  <data name="File &quot;{0}&quot; is not an accepted file type." xml:space="preserve">
+    <value>Файл "{0}" имеет недопустимый тип.</value>
+  </data>
+  <data name="File &quot;{0}&quot; exceeds the maximum size of {1}." xml:space="preserve">
+    <value>Файл "{0}" превышает максимальный размер {1}.</value>
+  </data>
+  <data name="You can upload at most {0} file(s)." xml:space="preserve">
+    <value>Можно загрузить не более {0} файлов.</value>
+  </data>
+  <data name="{0} selected" xml:space="preserve">
+    <value>Выбрано: {0}</value>
+  </data>
+  <data name="Actions" xml:space="preserve">
+    <value>Действия</value>
+  </data>
+  <data name="On this page" xml:space="preserve">
+    <value>На этой странице</value>
+  </data>
+  <data name="Country" xml:space="preserve">
+    <value>Страна</value>
+  </data>
+  <data name="Phone number" xml:space="preserve">
+    <value>Номер телефона</value>
+  </data>
+  <data name="Phone number is too short." xml:space="preserve">
+    <value>Номер телефона слишком короткий.</value>
+  </data>
+  <data name="Phone number is too long." xml:space="preserve">
+    <value>Номер телефона слишком длинный.</value>
+  </data>
+  <data name="Phone number does not match the selected country." xml:space="preserve">
+    <value>Номер телефона не соответствует выбранной стране.</value>
+  </data>
+  <data name="Select time" xml:space="preserve">
+    <value>Выберите время</value>
+  </data>
+  <data name="Open time picker" xml:space="preserve">
+    <value>Открыть выбор времени</value>
+  </data>
+  <data name="Hour" xml:space="preserve">
+    <value>Часы</value>
+  </data>
+  <data name="Minute" xml:space="preserve">
+    <value>Минуты</value>
+  </data>
+  <data name="Second" xml:space="preserve">
+    <value>Секунды</value>
+  </data>
+  <data name="AM/PM" xml:space="preserve">
+    <value>AM/PM</value>
+  </data>
+  <data name="AM" xml:space="preserve">
+    <value>AM</value>
+  </data>
+  <data name="PM" xml:space="preserve">
+    <value>PM</value>
+  </data>
+  <data name="Done" xml:space="preserve">
+    <value>Готово</value>
+  </data>
+  <data name="Barcode {0}" xml:space="preserve">
+    <value>Штрихкод {0}</value>
+  </data>
 </root>

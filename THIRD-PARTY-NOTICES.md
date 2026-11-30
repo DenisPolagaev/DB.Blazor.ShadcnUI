@@ -106,6 +106,41 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## Radzen.Blazor
+
+`Components/Barcode/BarcodeEncoder.cs` is a port of Radzen.Blazor 13.4.1's
+`RadzenBarcodeEncoder` (MIT): the Code 128/39, EAN-8/13, UPC-A, ITF, POSTNET, RM4SCC, Codabar,
+Pharmacode, ISBN, ISSN, MSI and Telepen tables and encoders. `Components/Barcode/Barcode.razor`
+follows the public shape of `RadzenBarcode` (value, symbology, colours, quiet zone, bar height,
+value/checksum text) but renders the shadcn/ui `data-slot`/class contract instead of Radzen's
+`rz-*` markup. It is used as a behavioural reference; the markup and CSS are not copied.
+
+Radzen.Blazor is distributed under the MIT license:
+
+```
+The MIT License (MIT)
+
+Copyright (c) 2018-2026 Radzen Ltd
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+```
+
 ## Icon sets
 
 `Utilities/ShadcnIconData.g.cs` embeds the SVG paths of the five icon libraries shadcn/ui can

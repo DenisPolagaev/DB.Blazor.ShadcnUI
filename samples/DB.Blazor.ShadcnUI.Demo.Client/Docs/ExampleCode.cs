@@ -1291,7 +1291,7 @@ public static class ExampleCode
         ["AiDocs|Accordion"] =
             """
         <div class="flex min-h-72 w-full flex-col gap-4">
-            <Accordion Type="AccordionType.Single" Collapsible="true">
+            <Accordion TItem="string" Type="AccordionType.Single" Collapsible="true">
                 <AccordionItem Value="1">
                     <AccordionTrigger>
                         <Marker>
@@ -3584,7 +3584,7 @@ public static class ExampleCode
 
         ["CodeBlockDocs|Tabs"] =
             """
-        <Tabs DefaultValue="route">
+        <Tabs TItem="string" DefaultValue="@("route")">
             <TabsList>
                 @foreach (var file in Files)
                 {
@@ -3636,7 +3636,7 @@ public static class ExampleCode
 
         ["ComboboxDocs|Basic"] =
             """
-        <Combobox>
+        <Combobox TItem="string">
             <ComboboxInput Placeholder="Select a framework" Class="w-full max-w-xs" />
             <ComboboxContent>
                 <ComboboxEmpty>No items found.</ComboboxEmpty>
@@ -3652,7 +3652,7 @@ public static class ExampleCode
 
         ["ComboboxDocs|Disabled"] =
             """
-        <Combobox>
+        <Combobox TItem="string">
             <ComboboxInput Placeholder="Select a framework" Disabled="true" Class="w-full max-w-xs" />
             <ComboboxContent>
                 <ComboboxEmpty>No items found.</ComboboxEmpty>
@@ -3669,7 +3669,7 @@ public static class ExampleCode
         ["ComboboxDocs|Invalid"] =
             """
         <div class="flex w-full max-w-xs flex-col gap-4">
-            <Combobox>
+            <Combobox TItem="string">
                 <ComboboxInput Placeholder="Select a framework" aria-invalid="true" Class="w-full" />
                 <ComboboxContent>
                     <ComboboxEmpty>No items found.</ComboboxEmpty>
@@ -3683,7 +3683,7 @@ public static class ExampleCode
             </Combobox>
             <Field data-invalid="true">
                 <FieldLabel For="combobox-framework-invalid">Framework</FieldLabel>
-                <Combobox>
+                <Combobox TItem="string">
                     <ComboboxInput id="combobox-framework-invalid" Placeholder="Select a framework" aria-invalid="true" Class="w-full" />
                     <ComboboxContent>
                         <ComboboxEmpty>No items found.</ComboboxEmpty>
@@ -3703,7 +3703,7 @@ public static class ExampleCode
 
         ["ComboboxDocs|With Clear Button"] =
             """
-        <Combobox DefaultValue="@(_comboboxFrameworks[0])">
+        <Combobox TItem="string" DefaultValue="@(_comboboxFrameworks[0])">
             <ComboboxInput Placeholder="Select a framework" ShowClear="true" Class="w-full max-w-xs" />
             <ComboboxContent>
                 <ComboboxEmpty>No items found.</ComboboxEmpty>
@@ -3719,7 +3719,7 @@ public static class ExampleCode
 
         ["ComboboxDocs|With Auto Highlight"] =
             """
-        <Combobox AutoHighlight="true">
+        <Combobox TItem="string" AutoHighlight="true">
             <ComboboxInput Placeholder="Select a framework" Class="w-full max-w-xs" />
             <ComboboxContent>
                 <ComboboxEmpty>No items found.</ComboboxEmpty>
@@ -3735,7 +3735,7 @@ public static class ExampleCode
 
         ["ComboboxDocs|With Groups"] =
             """
-        <Combobox>
+        <Combobox TItem="string">
             <ComboboxInput Placeholder="Select a timezone" Class="w-full max-w-xs" />
             <ComboboxContent>
                 <ComboboxEmpty>No timezones found.</ComboboxEmpty>
@@ -3759,7 +3759,7 @@ public static class ExampleCode
 
         ["ComboboxDocs|With Groups and Separator"] =
             """
-        <Combobox>
+        <Combobox TItem="string">
             <ComboboxInput Placeholder="Select a timezone" Class="w-full max-w-xs" />
             <ComboboxContent>
                 <ComboboxEmpty>No timezones found.</ComboboxEmpty>
@@ -3784,7 +3784,7 @@ public static class ExampleCode
 
         ["ComboboxDocs|Large List (100 items)"] =
             """
-        <Combobox>
+        <Combobox TItem="string">
             <ComboboxInput Placeholder="Search from 100 items" Class="w-full max-w-xs" />
             <ComboboxContent>
                 <ComboboxEmpty>No items found.</ComboboxEmpty>
@@ -3800,7 +3800,7 @@ public static class ExampleCode
 
         ["ComboboxDocs|With Icon Addon"] =
             """
-        <Combobox>
+        <Combobox TItem="string">
             <ComboboxInput Placeholder="Select a timezone" Class="w-full max-w-xs">
                 <InputGroupAddon>
                     <LucideIcon Name="Globe" Class="size-4" />
@@ -3828,9 +3828,9 @@ public static class ExampleCode
 
         ["ComboboxDocs|Combobox in Popup"] =
             """
-        <Combobox DefaultValue="@(_comboboxCountries[0].Code)">
+        <Combobox TItem="string" DefaultValue="@(_comboboxCountries[0].Code)">
             <ComboboxTrigger Variant="ButtonVariant.Outline" Class="w-64 justify-between font-normal">
-                <ComboboxValue />
+                <ComboboxValue TItem="string" />
             </ComboboxTrigger>
             <ComboboxContent>
                 <ComboboxInput ShowTrigger="false" Placeholder="Search" />
@@ -3853,7 +3853,7 @@ public static class ExampleCode
                     <FieldGroup>
                         <Field>
                             <FieldLabel For="framework">Framework</FieldLabel>
-                            <Combobox Value="@_comboboxFormFramework" ValueChanged="OnComboboxFormFrameworkChanged">
+                            <Combobox TItem="string" Value="@_comboboxFormFramework" ValueChanged="OnComboboxFormFrameworkChanged">
                                 <ComboboxInput id="framework" Placeholder="Select a framework" name="framework" required />
                                 <ComboboxContent>
                                     <ComboboxEmpty>No items found.</ComboboxEmpty>
@@ -3881,9 +3881,9 @@ public static class ExampleCode
 
         ["ComboboxDocs|Combobox Multiple"] =
             """
-        <Combobox Multiple="true" AutoHighlight="true" DefaultValues="@(new[] { _comboboxFrameworks[0] })">
+        <Combobox TItem="string" Multiple="true" AutoHighlight="true" DefaultValues="@(new[] { _comboboxFrameworks[0] })">
             <ComboboxChips Class="w-full max-w-xs">
-                <ComboboxValue />
+                <ComboboxValue TItem="string" />
                 <ComboboxChipsInput />
             </ComboboxChips>
             <ComboboxContent>
@@ -3900,10 +3900,10 @@ public static class ExampleCode
 
         ["ComboboxDocs|Combobox Multiple Disabled"] =
             """
-        <Combobox Multiple="true" AutoHighlight="true" Disabled="true"
+        <Combobox TItem="string" Multiple="true" AutoHighlight="true" Disabled="true"
                   DefaultValues="@(new[] { _comboboxFrameworks[0], _comboboxFrameworks[1] })">
             <ComboboxChips Class="w-full max-w-xs">
-                <ComboboxValue />
+                <ComboboxValue TItem="string" />
                 <ComboboxChipsInput Disabled="true" />
             </ComboboxChips>
             <ComboboxContent>
@@ -3921,10 +3921,10 @@ public static class ExampleCode
         ["ComboboxDocs|Combobox Multiple Invalid"] =
             """
         <div class="flex w-full max-w-xs flex-col gap-4">
-            <Combobox Multiple="true" AutoHighlight="true"
+            <Combobox TItem="string" Multiple="true" AutoHighlight="true"
                       DefaultValues="@(new[] { _comboboxFrameworks[0], _comboboxFrameworks[1] })">
                 <ComboboxChips>
-                    <ComboboxValue />
+                    <ComboboxValue TItem="string" />
                     <ComboboxChipsInput aria-invalid="true" />
                 </ComboboxChips>
                 <ComboboxContent>
@@ -3939,10 +3939,10 @@ public static class ExampleCode
             </Combobox>
             <Field data-invalid="true">
                 <FieldLabel For="combobox-multiple-invalid">Frameworks</FieldLabel>
-                <Combobox Multiple="true" AutoHighlight="true"
+                <Combobox TItem="string" Multiple="true" AutoHighlight="true"
                           DefaultValues="@(new[] { _comboboxFrameworks[0], _comboboxFrameworks[1], _comboboxFrameworks[2] })">
                     <ComboboxChips>
-                        <ComboboxValue />
+                        <ComboboxValue TItem="string" />
                         <ComboboxChipsInput id="combobox-multiple-invalid" aria-invalid="true" />
                     </ComboboxChips>
                     <ComboboxContent>
@@ -3963,10 +3963,10 @@ public static class ExampleCode
 
         ["ComboboxDocs|Combobox Multiple (No Remove)"] =
             """
-        <Combobox Multiple="true" AutoHighlight="true"
+        <Combobox TItem="string" Multiple="true" AutoHighlight="true"
                   DefaultValues="@(new[] { _comboboxFrameworks[0], _comboboxFrameworks[1] })">
             <ComboboxChips Class="w-full max-w-xs">
-                <ComboboxValue>
+                <ComboboxValue TItem="string">
                     <MultipleContent Context="values">
                         @foreach (var value in values)
                         {
@@ -3990,11 +3990,11 @@ public static class ExampleCode
 
         ["ComboboxDocs|Creatable Multiple"] =
             """
-        <Combobox Multiple="true" Creatable="true" MaxItems="5" AutoHighlight="true"
+        <Combobox TItem="string" Multiple="true" Creatable="true" MaxItems="5" AutoHighlight="true"
                   DefaultValues="@(new[] { "design" })"
                   OnCreate="@(value => string.IsNullOrWhiteSpace(value) ? null : value.Trim().ToLowerInvariant())">
             <ComboboxChips Class="w-full max-w-xs">
-                <ComboboxValue>
+                <ComboboxValue TItem="string">
                     <MultipleContent Context="values">
                         @foreach (var value in values)
                         {
@@ -4023,7 +4023,7 @@ public static class ExampleCode
 
         ["ComboboxDocs|With Custom Item Rendering"] =
             """
-        <Combobox>
+        <Combobox TItem="string">
             <ComboboxInput Placeholder="Search countries..." Class="w-full max-w-xs" />
             <ComboboxContent>
                 <ComboboxEmpty>No countries found.</ComboboxEmpty>
@@ -4059,7 +4059,7 @@ public static class ExampleCode
                 </DialogHeader>
                 <Field>
                     <FieldLabel For="framework-dialog" Class="sr-only">Framework</FieldLabel>
-                    <Combobox>
+                    <Combobox TItem="string">
                         <ComboboxInput id="framework-dialog" Placeholder="Select a framework" />
                         <ComboboxContent>
                             <ComboboxEmpty>No items found.</ComboboxEmpty>
@@ -4087,7 +4087,7 @@ public static class ExampleCode
         ["ComboboxDocs|With Other Inputs"] =
             """
         <div class="flex w-full max-w-sm flex-col gap-4">
-            <Combobox>
+            <Combobox TItem="string">
                 <ComboboxInput Placeholder="Select a framework" Class="w-52" />
                 <ComboboxContent>
                     <ComboboxEmpty>No items found.</ComboboxEmpty>
@@ -4099,7 +4099,7 @@ public static class ExampleCode
                     </ComboboxList>
                 </ComboboxContent>
             </Combobox>
-            <Select>
+            <Select TItem="string">
                 <SelectTrigger Class="w-52">
                     <SelectValue Placeholder="Select a framework" />
                 </SelectTrigger>
@@ -4128,7 +4128,7 @@ public static class ExampleCode
 
         ["ComboboxDocs|Disabled Items"] =
             """
-        <Combobox>
+        <Combobox TItem="string">
             <ComboboxInput Placeholder="Select a framework" Class="w-full max-w-xs" />
             <ComboboxContent>
                 <ComboboxEmpty>No items found.</ComboboxEmpty>
@@ -4380,16 +4380,16 @@ public static class ExampleCode
                 <TableRow>
                     <TableCell Class="font-medium">Design homepage</TableCell>
                     <TableCell>
-                        <Select DefaultValue="sarah">
+                        <Select TItem="string" DefaultValue="@("sarah")">
                             <SelectTrigger Class="w-40" Size="SelectSize.Sm">
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectGroup>
-                                    <SelectItem Value="sarah">Sarah Chen</SelectItem>
-                                    <SelectItem Value="marcus">Marc Rodriguez</SelectItem>
-                                    <SelectItem Value="emily">Emily Watson</SelectItem>
-                                    <SelectItem Value="david">David Kim</SelectItem>
+                                    <SelectItem Value="@("sarah")">Sarah Chen</SelectItem>
+                                    <SelectItem Value="@("marcus")">Marc Rodriguez</SelectItem>
+                                    <SelectItem Value="@("emily")">Emily Watson</SelectItem>
+                                    <SelectItem Value="@("david")">David Kim</SelectItem>
                                 </SelectGroup>
                             </SelectContent>
                         </Select>
@@ -4399,16 +4399,16 @@ public static class ExampleCode
                 <TableRow>
                     <TableCell Class="font-medium">Implement API</TableCell>
                     <TableCell>
-                        <Select DefaultValue="marcus">
+                        <Select TItem="string" DefaultValue="@("marcus")">
                             <SelectTrigger Class="w-40" Size="SelectSize.Sm">
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectGroup>
-                                    <SelectItem Value="sarah">Sarah Chen</SelectItem>
-                                    <SelectItem Value="marcus">Marc Rodriguez</SelectItem>
-                                    <SelectItem Value="emily">Emily Watson</SelectItem>
-                                    <SelectItem Value="david">David Kim</SelectItem>
+                                    <SelectItem Value="@("sarah")">Sarah Chen</SelectItem>
+                                    <SelectItem Value="@("marcus")">Marc Rodriguez</SelectItem>
+                                    <SelectItem Value="@("emily")">Emily Watson</SelectItem>
+                                    <SelectItem Value="@("david")">David Kim</SelectItem>
                                 </SelectGroup>
                             </SelectContent>
                         </Select>
@@ -4418,16 +4418,16 @@ public static class ExampleCode
                 <TableRow>
                     <TableCell Class="font-medium">Write tests</TableCell>
                     <TableCell>
-                        <Select DefaultValue="emily">
+                        <Select TItem="string" DefaultValue="@("emily")">
                             <SelectTrigger Class="w-40" Size="SelectSize.Sm">
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectGroup>
-                                    <SelectItem Value="sarah">Sarah Chen</SelectItem>
-                                    <SelectItem Value="marcus">Marc Rodriguez</SelectItem>
-                                    <SelectItem Value="emily">Emily Watson</SelectItem>
-                                    <SelectItem Value="david">David Kim</SelectItem>
+                                    <SelectItem Value="@("sarah")">Sarah Chen</SelectItem>
+                                    <SelectItem Value="@("marcus")">Marc Rodriguez</SelectItem>
+                                    <SelectItem Value="@("emily")">Emily Watson</SelectItem>
+                                    <SelectItem Value="@("david")">David Kim</SelectItem>
                                 </SelectGroup>
                             </SelectContent>
                         </Select>
@@ -4476,21 +4476,21 @@ public static class ExampleCode
 
         ["DataDocs|Basic"] =
             """
-        <Tabs DefaultValue="home">
+        <Tabs TItem="string" DefaultValue="@("home")">
             <TabsList>
-                <TabsTrigger Value="home">Home</TabsTrigger>
-                <TabsTrigger Value="settings">Settings</TabsTrigger>
+                <TabsTrigger Value="@("home")">Home</TabsTrigger>
+                <TabsTrigger Value="@("settings")">Settings</TabsTrigger>
             </TabsList>
         </Tabs>
         """,
 
         ["DataDocs|Line"] =
             """
-        <Tabs DefaultValue="overview">
+        <Tabs TItem="string" DefaultValue="@("overview")">
             <TabsList Variant="TabsListVariant.Line">
-                <TabsTrigger Value="overview">Overview</TabsTrigger>
-                <TabsTrigger Value="analytics">Analytics</TabsTrigger>
-                <TabsTrigger Value="reports">Reports</TabsTrigger>
+                <TabsTrigger Value="@("overview")">Overview</TabsTrigger>
+                <TabsTrigger Value="@("analytics")">Analytics</TabsTrigger>
+                <TabsTrigger Value="@("reports")">Reports</TabsTrigger>
             </TabsList>
         </Tabs>
         """,
@@ -4498,16 +4498,16 @@ public static class ExampleCode
         ["DataDocs|Variants Alignment"] =
             """
         <div class="flex gap-4">
-            <Tabs DefaultValue="overview">
+            <Tabs TItem="string" DefaultValue="@("overview")">
                 <TabsList>
-                    <TabsTrigger Value="overview">Overview</TabsTrigger>
-                    <TabsTrigger Value="analytics">Analytics</TabsTrigger>
+                    <TabsTrigger Value="@("overview")">Overview</TabsTrigger>
+                    <TabsTrigger Value="@("analytics")">Analytics</TabsTrigger>
                 </TabsList>
             </Tabs>
-            <Tabs DefaultValue="overview">
+            <Tabs TItem="string" DefaultValue="@("overview")">
                 <TabsList Variant="TabsListVariant.Line">
-                    <TabsTrigger Value="overview">Overview</TabsTrigger>
-                    <TabsTrigger Value="analytics">Analytics</TabsTrigger>
+                    <TabsTrigger Value="@("overview")">Overview</TabsTrigger>
+                    <TabsTrigger Value="@("analytics")">Analytics</TabsTrigger>
                 </TabsList>
             </Tabs>
         </div>
@@ -4515,10 +4515,10 @@ public static class ExampleCode
 
         ["DataDocs|Disabled"] =
             """
-        <Tabs DefaultValue="home">
+        <Tabs TItem="string" DefaultValue="@("home")">
             <TabsList>
-                <TabsTrigger Value="home">Home</TabsTrigger>
-                <TabsTrigger Value="settings" Disabled="true">
+                <TabsTrigger Value="@("home")">Home</TabsTrigger>
+                <TabsTrigger Value="@("settings")" Disabled="true">
                     Disabled
                 </TabsTrigger>
             </TabsList>
@@ -4527,13 +4527,13 @@ public static class ExampleCode
 
         ["DataDocs|With Icons"] =
             """
-        <Tabs DefaultValue="preview">
+        <Tabs TItem="string" DefaultValue="@("preview")">
             <TabsList>
-                <TabsTrigger Value="preview">
+                <TabsTrigger Value="@("preview")">
                     <LucideIcon Name="AppWindow" data-icon="inline-start" />
                     Preview
                 </TabsTrigger>
-                <TabsTrigger Value="code">
+                <TabsTrigger Value="@("code")">
                     <LucideIcon Name="Code" data-icon="inline-start" />
                     Code
                 </TabsTrigger>
@@ -4543,15 +4543,15 @@ public static class ExampleCode
 
         ["DataDocs|Icon Only"] =
             """
-        <Tabs DefaultValue="home">
+        <Tabs TItem="string" DefaultValue="@("home")">
             <TabsList>
-                <TabsTrigger Value="home">
+                <TabsTrigger Value="@("home")">
                     <LucideIcon Name="Home" />
                 </TabsTrigger>
-                <TabsTrigger Value="search">
+                <TabsTrigger Value="@("search")">
                     <LucideIcon Name="Search" />
                 </TabsTrigger>
-                <TabsTrigger Value="settings">
+                <TabsTrigger Value="@("settings")">
                     <LucideIcon Name="Settings" />
                 </TabsTrigger>
             </TabsList>
@@ -4560,32 +4560,32 @@ public static class ExampleCode
 
         ["DataDocs|Multiple"] =
             """
-        <Tabs DefaultValue="overview">
+        <Tabs TItem="string" DefaultValue="@("overview")">
             <TabsList>
-                <TabsTrigger Value="overview">Overview</TabsTrigger>
-                <TabsTrigger Value="analytics">Analytics</TabsTrigger>
-                <TabsTrigger Value="reports">Reports</TabsTrigger>
-                <TabsTrigger Value="settings">Settings</TabsTrigger>
+                <TabsTrigger Value="@("overview")">Overview</TabsTrigger>
+                <TabsTrigger Value="@("analytics")">Analytics</TabsTrigger>
+                <TabsTrigger Value="@("reports")">Reports</TabsTrigger>
+                <TabsTrigger Value="@("settings")">Settings</TabsTrigger>
             </TabsList>
         </Tabs>
         """,
 
         ["DataDocs|With Content"] =
             """
-        <Tabs DefaultValue="account">
+        <Tabs TItem="string" DefaultValue="@("account")">
             <TabsList>
-                <TabsTrigger Value="account">Account</TabsTrigger>
-                <TabsTrigger Value="password">Password</TabsTrigger>
-                <TabsTrigger Value="notifications">Notifications</TabsTrigger>
+                <TabsTrigger Value="@("account")">Account</TabsTrigger>
+                <TabsTrigger Value="@("password")">Password</TabsTrigger>
+                <TabsTrigger Value="@("notifications")">Notifications</TabsTrigger>
             </TabsList>
             <div class="border rounded-lg p-4">
-                <TabsContent Value="account">
+                <TabsContent Value="@("account")">
                     Manage your account preferences and profile information.
                 </TabsContent>
-                <TabsContent Value="password">
+                <TabsContent Value="@("password")">
                     Update your password to keep your account secure.
                 </TabsContent>
-                <TabsContent Value="notifications">
+                <TabsContent Value="@("notifications")">
                     Configure how you receive notifications and alerts.
                 </TabsContent>
             </div>
@@ -4594,20 +4594,20 @@ public static class ExampleCode
 
         ["DataDocs|Line With Content"] =
             """
-        <Tabs DefaultValue="account">
+        <Tabs TItem="string" DefaultValue="@("account")">
             <TabsList Variant="TabsListVariant.Line">
-                <TabsTrigger Value="account">Account</TabsTrigger>
-                <TabsTrigger Value="password">Password</TabsTrigger>
-                <TabsTrigger Value="notifications">Notifications</TabsTrigger>
+                <TabsTrigger Value="@("account")">Account</TabsTrigger>
+                <TabsTrigger Value="@("password")">Password</TabsTrigger>
+                <TabsTrigger Value="@("notifications")">Notifications</TabsTrigger>
             </TabsList>
             <div class="border rounded-lg p-4">
-                <TabsContent Value="account">
+                <TabsContent Value="@("account")">
                     Manage your account preferences and profile information.
                 </TabsContent>
-                <TabsContent Value="password">
+                <TabsContent Value="@("password")">
                     Update your password to keep your account secure.
                 </TabsContent>
-                <TabsContent Value="notifications">
+                <TabsContent Value="@("notifications")">
                     Configure how you receive notifications and alerts.
                 </TabsContent>
             </div>
@@ -4616,11 +4616,11 @@ public static class ExampleCode
 
         ["DataDocs|Line Disabled"] =
             """
-        <Tabs DefaultValue="overview">
+        <Tabs TItem="string" DefaultValue="@("overview")">
             <TabsList Variant="TabsListVariant.Line">
-                <TabsTrigger Value="overview">Overview</TabsTrigger>
-                <TabsTrigger Value="analytics">Analytics</TabsTrigger>
-                <TabsTrigger Value="reports" Disabled="true">
+                <TabsTrigger Value="@("overview")">Overview</TabsTrigger>
+                <TabsTrigger Value="@("analytics")">Analytics</TabsTrigger>
+                <TabsTrigger Value="@("reports")" Disabled="true">
                     Reports
                 </TabsTrigger>
             </TabsList>
@@ -4629,12 +4629,12 @@ public static class ExampleCode
 
         ["DataDocs|With Dropdown"] =
             """
-        <Tabs DefaultValue="overview">
+        <Tabs TItem="string" DefaultValue="@("overview")">
             <div class="flex items-center justify-between">
                 <TabsList>
-                    <TabsTrigger Value="overview">Overview</TabsTrigger>
-                    <TabsTrigger Value="analytics">Analytics</TabsTrigger>
-                    <TabsTrigger Value="reports">Reports</TabsTrigger>
+                    <TabsTrigger Value="@("overview")">Overview</TabsTrigger>
+                    <TabsTrigger Value="@("analytics")">Analytics</TabsTrigger>
+                    <TabsTrigger Value="@("reports")">Reports</TabsTrigger>
                 </TabsList>
                 <DropdownMenu>
                     <DropdownMenuTrigger>
@@ -4653,13 +4653,13 @@ public static class ExampleCode
             </div>
 
             <div class="border rounded-lg p-4">
-                <TabsContent Value="overview">
+                <TabsContent Value="@("overview")">
                     View your dashboard metrics and key performance indicators.
                 </TabsContent>
-                <TabsContent Value="analytics">
+                <TabsContent Value="@("analytics")">
                     Detailed analytics and insights about your data.
                 </TabsContent>
-                <TabsContent Value="reports">
+                <TabsContent Value="@("reports")">
                     Generate and view custom reports.
                 </TabsContent>
             </div>
@@ -4668,21 +4668,21 @@ public static class ExampleCode
 
         ["DataDocs|Vertical"] =
             """
-        <Tabs DefaultValue="account" Orientation="ShadcnOrientation.Vertical">
+        <Tabs TItem="string" DefaultValue="@("account")" Orientation="ShadcnOrientation.Vertical">
             <TabsList>
-                <TabsTrigger Value="account">Account</TabsTrigger>
-                <TabsTrigger Value="password">Password</TabsTrigger>
-                <TabsTrigger Value="notifications">Notifications</TabsTrigger>
+                <TabsTrigger Value="@("account")">Account</TabsTrigger>
+                <TabsTrigger Value="@("password")">Password</TabsTrigger>
+                <TabsTrigger Value="@("notifications")">Notifications</TabsTrigger>
             </TabsList>
             <div class="border rounded-lg p-4">
-                <TabsContent Value="account">
+                <TabsContent Value="@("account")">
                     Manage your account preferences and profile information.
                 </TabsContent>
-                <TabsContent Value="password">
+                <TabsContent Value="@("password")">
                     Update your password to keep your account secure. Use a strong
                     password with a mix of letters, numbers, and symbols.
                 </TabsContent>
-                <TabsContent Value="notifications">
+                <TabsContent Value="@("notifications")">
                     Configure how you receive notifications and alerts. Choose which
                     types of notifications you want to receive and how you want to
                     receive them.
@@ -4693,11 +4693,11 @@ public static class ExampleCode
 
         ["DataDocs|With Input and Button"] =
             """
-        <Tabs DefaultValue="overview" Class="mx-auto w-full max-w-lg">
+        <Tabs TItem="string" DefaultValue="@("overview")" Class="mx-auto w-full max-w-lg">
             <div class="flex items-center gap-4">
                 <TabsList>
-                    <TabsTrigger Value="overview">Overview</TabsTrigger>
-                    <TabsTrigger Value="analytics">Analytics</TabsTrigger>
+                    <TabsTrigger Value="@("overview")">Overview</TabsTrigger>
+                    <TabsTrigger Value="@("analytics")">Analytics</TabsTrigger>
                 </TabsList>
                 <div class="ml-auto flex items-center gap-2">
                     <Input Placeholder="Search..." Class="w-44" />
@@ -4705,13 +4705,13 @@ public static class ExampleCode
                 </div>
             </div>
             <div class="border rounded-lg p-4">
-                <TabsContent Value="overview">
+                <TabsContent Value="@("overview")">
                     View your dashboard metrics and key performance indicators.
                 </TabsContent>
-                <TabsContent Value="analytics">
+                <TabsContent Value="@("analytics")">
                     Detailed analytics and insights about your data.
                 </TabsContent>
-                <TabsContent Value="reports">
+                <TabsContent Value="@("reports")">
                     Generate and view custom reports.
                 </TabsContent>
             </div>
@@ -4849,7 +4849,7 @@ public static class ExampleCode
         <div class="flex w-full items-center justify-between gap-4">
             <Field Orientation="FieldOrientation.Horizontal" Class="w-fit">
                 <FieldLabel For="select-rows-per-page">Rows per page</FieldLabel>
-                <Select DefaultValue="25">
+                <Select TItem="string" DefaultValue="@("25")">
                     <SelectTrigger Class="w-20" id="select-rows-per-page">
                         <SelectValue />
                     </SelectTrigger>
@@ -4878,7 +4878,7 @@ public static class ExampleCode
 
         ["DataDocs|Basic"] =
             """
-        <Accordion Type="AccordionType.Single" Collapsible="true" Class="mx-auto max-w-lg">
+        <Accordion TItem="string" Type="AccordionType.Single" Collapsible="true" Class="mx-auto max-w-lg">
             @foreach (var item in _accordionBasicItems)
             {
                 <AccordionItem Value="@item.Value">
@@ -4891,7 +4891,7 @@ public static class ExampleCode
 
         ["DataDocs|Multiple"] =
             """
-        <Accordion Type="AccordionType.Multiple" Class="mx-auto max-w-lg">
+        <Accordion TItem="string" Type="AccordionType.Multiple" Class="mx-auto max-w-lg">
             @foreach (var item in _accordionMultipleItems)
             {
                 <AccordionItem Value="@item.Value">
@@ -4904,20 +4904,20 @@ public static class ExampleCode
 
         ["DataDocs|With Borders"] =
             """
-        <Accordion Type="AccordionType.Single" Collapsible="true" Class="mx-auto max-w-lg gap-2">
-            <AccordionItem Value="billing" Class="rounded-lg border">
+        <Accordion TItem="string" Type="AccordionType.Single" Collapsible="true" Class="mx-auto max-w-lg gap-2">
+            <AccordionItem Value="@("billing")" Class="rounded-lg border">
                 <AccordionTrigger Class="font-medium px-2.5 text-sm">How does billing work?</AccordionTrigger>
                 <AccordionContent Class="text-muted-foreground px-2.5 text-sm">
                     We offer monthly and annual subscription plans. Billing is charged at the beginning of each cycle, and you can cancel anytime. All plans include automatic backups, 24/7 support, and unlimited team members. There are no hidden fees or setup costs.
                 </AccordionContent>
             </AccordionItem>
-            <AccordionItem Value="security" Class="rounded-lg border">
+            <AccordionItem Value="@("security")" Class="rounded-lg border">
                 <AccordionTrigger Class="font-medium px-2.5 text-sm">Is my data secure?</AccordionTrigger>
                 <AccordionContent Class="text-muted-foreground px-2.5 text-sm">
                     Yes. We use end-to-end encryption, SOC 2 Type II compliance, and regular third-party security audits. All data is encrypted at rest and in transit using industry-standard protocols. We also offer optional two-factor authentication and single sign-on for enterprise customers.
                 </AccordionContent>
             </AccordionItem>
-            <AccordionItem Value="integration" Class="rounded-lg border">
+            <AccordionItem Value="@("integration")" Class="rounded-lg border">
                 <AccordionTrigger Class="font-medium px-2.5 text-sm">What integrations do you support?</AccordionTrigger>
                 <AccordionContent Class="text-muted-foreground px-2.5 text-sm">
                     <p>
@@ -4944,8 +4944,8 @@ public static class ExampleCode
                 </CardDescription>
             </CardHeader>
             <CardContent>
-                <Accordion Type="AccordionType.Single" Collapsible="true" DefaultValue="plans">
-                    <AccordionItem Value="plans">
+                <Accordion TItem="string" Type="AccordionType.Single" Collapsible="true" DefaultValue="@("plans")">
+                    <AccordionItem Value="@("plans")">
                         <AccordionTrigger>What subscription plans do you offer?</AccordionTrigger>
                         <AccordionContent>
                             <p>
@@ -4964,7 +4964,7 @@ public static class ExampleCode
                             </Button>
                         </AccordionContent>
                     </AccordionItem>
-                    <AccordionItem Value="billing">
+                    <AccordionItem Value="@("billing")">
                         <AccordionTrigger>How does billing work?</AccordionTrigger>
                         <AccordionContent>
                             <p>
@@ -4980,7 +4980,7 @@ public static class ExampleCode
                             </p>
                         </AccordionContent>
                     </AccordionItem>
-                    <AccordionItem Value="upgrade">
+                    <AccordionItem Value="@("upgrade")">
                         <AccordionTrigger>Can I upgrade or downgrade my plan?</AccordionTrigger>
                         <AccordionContent>
                             <p>
@@ -4995,7 +4995,7 @@ public static class ExampleCode
                             </p>
                         </AccordionContent>
                     </AccordionItem>
-                    <AccordionItem Value="cancel">
+                    <AccordionItem Value="@("cancel")">
                         <AccordionTrigger>How do I cancel my subscription?</AccordionTrigger>
                         <AccordionContent>
                             <p>
@@ -5011,7 +5011,7 @@ public static class ExampleCode
                             </p>
                         </AccordionContent>
                     </AccordionItem>
-                    <AccordionItem Value="refund">
+                    <AccordionItem Value="@("refund")">
                         <AccordionTrigger>What is your refund policy?</AccordionTrigger>
                         <AccordionContent>
                             <p>
@@ -5034,20 +5034,20 @@ public static class ExampleCode
 
         ["DataDocs|With Disabled"] =
             """
-        <Accordion Type="AccordionType.Single" Collapsible="true" Class="mx-auto max-w-lg overflow-hidden border rounded-lg">
-            <AccordionItem Value="item-1" Class="p-1 data-open:bg-muted/50">
+        <Accordion TItem="string" Type="AccordionType.Single" Collapsible="true" Class="mx-auto max-w-lg overflow-hidden border rounded-lg">
+            <AccordionItem Value="@("item-1")" Class="p-1 data-open:bg-muted/50">
                 <AccordionTrigger Class="px-2.5">Can I access my account history?</AccordionTrigger>
                 <AccordionContent Class="px-2.5">
                     Yes, you can view your complete account history including all transactions, plan changes, and support tickets in the Account History section of your dashboard.
                 </AccordionContent>
             </AccordionItem>
-            <AccordionItem Value="item-2" Disabled="true" Class="p-1 data-open:bg-muted/50">
+            <AccordionItem Value="@("item-2")" Disabled="true" Class="p-1 data-open:bg-muted/50">
                 <AccordionTrigger Class="px-2.5">Premium feature information</AccordionTrigger>
                 <AccordionContent Class="px-2.5">
                     This section contains information about premium features. Upgrade your plan to access this content.
                 </AccordionContent>
             </AccordionItem>
-            <AccordionItem Value="item-3" Class="p-1 data-open:bg-muted/50">
+            <AccordionItem Value="@("item-3")" Class="p-1 data-open:bg-muted/50">
                 <AccordionTrigger Class="px-2.5">How do I update my email address?</AccordionTrigger>
                 <AccordionContent Class="px-2.5">
                     You can update your email address in your account settings. You'll receive a verification email at your new address to confirm the change.
@@ -5203,15 +5203,15 @@ public static class ExampleCode
             """
         <div class="flex w-full max-w-sm gap-2">
             <Input Type="text" Placeholder="Enter amount" Class="flex-1" />
-            <Select DefaultValue="usd">
+            <Select TItem="string" DefaultValue="@("usd")">
                 <SelectTrigger Class="w-32">
                     <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                     <SelectGroup>
-                        <SelectItem Value="usd">USD</SelectItem>
-                        <SelectItem Value="eur">EUR</SelectItem>
-                        <SelectItem Value="gbp">GBP</SelectItem>
+                        <SelectItem Value="@("usd")">USD</SelectItem>
+                        <SelectItem Value="@("eur")">EUR</SelectItem>
+                        <SelectItem Value="@("gbp")">GBP</SelectItem>
                     </SelectGroup>
                 </SelectContent>
             </Select>
@@ -5258,15 +5258,15 @@ public static class ExampleCode
                     </Field>
                     <Field>
                         <FieldLabel For="form-country">Country</FieldLabel>
-                        <Select DefaultValue="us">
+                        <Select TItem="string" DefaultValue="@("us")">
                             <SelectTrigger id="form-country">
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectGroup>
-                                    <SelectItem Value="us">United States</SelectItem>
-                                    <SelectItem Value="uk">United Kingdom</SelectItem>
-                                    <SelectItem Value="ca">Canada</SelectItem>
+                                    <SelectItem Value="@("us")">United States</SelectItem>
+                                    <SelectItem Value="@("uk")">United Kingdom</SelectItem>
+                                    <SelectItem Value="@("ca")">Canada</SelectItem>
                                 </SelectGroup>
                             </SelectContent>
                         </Select>
@@ -5522,17 +5522,17 @@ public static class ExampleCode
 
         ["FormDocs|Basic"] =
             """
-        <RadioGroup DefaultValue="comfortable" Class="max-w-sm">
+        <RadioGroup TItem="string" DefaultValue="@("comfortable")" Class="max-w-sm">
             <Field Orientation="FieldOrientation.Horizontal">
-                <RadioGroupItem Value="default" id="r1" />
+                <RadioGroupItem Value="@("default")" id="r1" />
                 <FieldLabel For="r1" Class="font-normal">Default</FieldLabel>
             </Field>
             <Field Orientation="FieldOrientation.Horizontal">
-                <RadioGroupItem Value="comfortable" id="r2" />
+                <RadioGroupItem Value="@("comfortable")" id="r2" />
                 <FieldLabel For="r2" Class="font-normal">Comfortable</FieldLabel>
             </Field>
             <Field Orientation="FieldOrientation.Horizontal">
-                <RadioGroupItem Value="compact" id="r3" />
+                <RadioGroupItem Value="@("compact")" id="r3" />
                 <FieldLabel For="r3" Class="font-normal">Compact</FieldLabel>
             </Field>
         </RadioGroup>
@@ -5540,14 +5540,14 @@ public static class ExampleCode
 
         ["FormDocs|With Descriptions"] =
             """
-        <RadioGroup DefaultValue="plus" Class="max-w-sm">
+        <RadioGroup TItem="string" DefaultValue="@("plus")" Class="max-w-sm">
             <FieldLabel For="plus-plan">
                 <Field Orientation="FieldOrientation.Horizontal">
                     <FieldContent>
                         <div class="font-medium">Plus</div>
                         <FieldDescription>For individuals and small teams</FieldDescription>
                     </FieldContent>
-                    <RadioGroupItem Value="plus" id="plus-plan" />
+                    <RadioGroupItem Value="@("plus")" id="plus-plan" />
                 </Field>
             </FieldLabel>
             <FieldLabel For="pro-plan">
@@ -5556,7 +5556,7 @@ public static class ExampleCode
                         <div class="font-medium">Pro</div>
                         <FieldDescription>For growing businesses</FieldDescription>
                     </FieldContent>
-                    <RadioGroupItem Value="pro" id="pro-plan" />
+                    <RadioGroupItem Value="@("pro")" id="pro-plan" />
                 </Field>
             </FieldLabel>
             <FieldLabel For="enterprise-plan">
@@ -5565,7 +5565,7 @@ public static class ExampleCode
                         <div class="font-medium">Enterprise</div>
                         <FieldDescription>For large teams and enterprises</FieldDescription>
                     </FieldContent>
-                    <RadioGroupItem Value="enterprise" id="enterprise-plan" />
+                    <RadioGroupItem Value="@("enterprise")" id="enterprise-plan" />
                 </Field>
             </FieldLabel>
         </RadioGroup>
@@ -5576,17 +5576,17 @@ public static class ExampleCode
         <FieldSet Class="max-w-sm">
             <FieldLegend>Battery Level</FieldLegend>
             <FieldDescription>Choose your preferred battery level.</FieldDescription>
-            <RadioGroup DefaultValue="medium">
+            <RadioGroup TItem="string" DefaultValue="@("medium")">
                 <Field Orientation="FieldOrientation.Horizontal">
-                    <RadioGroupItem Value="high" id="battery-high" />
+                    <RadioGroupItem Value="@("high")" id="battery-high" />
                     <FieldLabel For="battery-high" Class="font-normal">High</FieldLabel>
                 </Field>
                 <Field Orientation="FieldOrientation.Horizontal">
-                    <RadioGroupItem Value="medium" id="battery-medium" />
+                    <RadioGroupItem Value="@("medium")" id="battery-medium" />
                     <FieldLabel For="battery-medium" Class="font-normal">Medium</FieldLabel>
                 </Field>
                 <Field Orientation="FieldOrientation.Horizontal">
-                    <RadioGroupItem Value="low" id="battery-low" />
+                    <RadioGroupItem Value="@("low")" id="battery-low" />
                     <FieldLabel For="battery-low" Class="font-normal">Low</FieldLabel>
                 </Field>
             </RadioGroup>
@@ -5595,28 +5595,28 @@ public static class ExampleCode
 
         ["FormDocs|Grid Layout"] =
             """
-        <RadioGroup DefaultValue="medium" Class="grid w-full max-w-sm grid-cols-2 gap-2">
+        <RadioGroup TItem="string" DefaultValue="@("medium")" Class="grid w-full max-w-sm grid-cols-2 gap-2">
             <FieldLabel For="size-small">
                 <Field Orientation="FieldOrientation.Horizontal">
-                    <RadioGroupItem Value="small" id="size-small" />
+                    <RadioGroupItem Value="@("small")" id="size-small" />
                     <div class="font-medium">Small</div>
                 </Field>
             </FieldLabel>
             <FieldLabel For="size-medium">
                 <Field Orientation="FieldOrientation.Horizontal">
-                    <RadioGroupItem Value="medium" id="size-medium" />
+                    <RadioGroupItem Value="@("medium")" id="size-medium" />
                     <div class="font-medium">Medium</div>
                 </Field>
             </FieldLabel>
             <FieldLabel For="size-large">
                 <Field Orientation="FieldOrientation.Horizontal">
-                    <RadioGroupItem Value="large" id="size-large" />
+                    <RadioGroupItem Value="@("large")" id="size-large" />
                     <div class="font-medium">Large</div>
                 </Field>
             </FieldLabel>
             <FieldLabel For="size-xlarge">
                 <Field Orientation="FieldOrientation.Horizontal">
-                    <RadioGroupItem Value="xlarge" id="size-xlarge" />
+                    <RadioGroupItem Value="@("xlarge")" id="size-xlarge" />
                     <div class="font-medium">X-Large</div>
                 </Field>
             </FieldLabel>
@@ -5625,17 +5625,17 @@ public static class ExampleCode
 
         ["FormDocs|Disabled"] =
             """
-        <RadioGroup DefaultValue="option2" Disabled="true" Class="max-w-sm">
+        <RadioGroup TItem="string" DefaultValue="@("option2")" Disabled="true" Class="max-w-sm">
             <Field Orientation="FieldOrientation.Horizontal">
-                <RadioGroupItem Value="option1" id="disabled-1" />
+                <RadioGroupItem Value="@("option1")" id="disabled-1" />
                 <FieldLabel For="disabled-1" Class="font-normal">Option 1</FieldLabel>
             </Field>
             <Field Orientation="FieldOrientation.Horizontal">
-                <RadioGroupItem Value="option2" id="disabled-2" />
+                <RadioGroupItem Value="@("option2")" id="disabled-2" />
                 <FieldLabel For="disabled-2" Class="font-normal">Option 2</FieldLabel>
             </Field>
             <Field Orientation="FieldOrientation.Horizontal">
-                <RadioGroupItem Value="option3" id="disabled-3" />
+                <RadioGroupItem Value="@("option3")" id="disabled-3" />
                 <FieldLabel For="disabled-3" Class="font-normal">Option 3</FieldLabel>
             </Field>
         </RadioGroup>
@@ -5646,17 +5646,17 @@ public static class ExampleCode
         <FieldSet Class="max-w-sm">
             <FieldLegend>Notification Preferences</FieldLegend>
             <FieldDescription>Choose how you want to receive notifications.</FieldDescription>
-            <RadioGroup DefaultValue="email">
+            <RadioGroup TItem="string" DefaultValue="@("email")">
                 <Field Orientation="FieldOrientation.Horizontal" data-invalid="true">
-                    <RadioGroupItem Value="email" id="invalid-email" aria-invalid="true" />
+                    <RadioGroupItem Value="@("email")" id="invalid-email" aria-invalid="true" />
                     <FieldLabel For="invalid-email" Class="font-normal">Email only</FieldLabel>
                 </Field>
                 <Field Orientation="FieldOrientation.Horizontal" data-invalid="true">
-                    <RadioGroupItem Value="sms" id="invalid-sms" aria-invalid="true" />
+                    <RadioGroupItem Value="@("sms")" id="invalid-sms" aria-invalid="true" />
                     <FieldLabel For="invalid-sms" Class="font-normal">SMS only</FieldLabel>
                 </Field>
                 <Field Orientation="FieldOrientation.Horizontal" data-invalid="true">
-                    <RadioGroupItem Value="both" id="invalid-both" aria-invalid="true" />
+                    <RadioGroupItem Value="@("both")" id="invalid-both" aria-invalid="true" />
                     <FieldLabel For="invalid-both" Class="font-normal">Both Email &amp; SMS</FieldLabel>
                 </Field>
             </RadioGroup>
@@ -5747,17 +5747,17 @@ public static class ExampleCode
 
         ["FormDocs|Basic"] =
             """
-        <Select>
+        <Select TItem="string">
             <SelectTrigger>
                 <SelectValue Placeholder="Select a fruit" />
             </SelectTrigger>
             <SelectContent>
                 <SelectGroup>
-                    <SelectItem Value="apple">Apple</SelectItem>
-                    <SelectItem Value="banana">Banana</SelectItem>
-                    <SelectItem Value="blueberry">Blueberry</SelectItem>
-                    <SelectItem Value="grapes" Disabled="true">Grapes</SelectItem>
-                    <SelectItem Value="pineapple">Pineapple</SelectItem>
+                    <SelectItem Value="@("apple")">Apple</SelectItem>
+                    <SelectItem Value="@("banana")">Banana</SelectItem>
+                    <SelectItem Value="@("blueberry")">Blueberry</SelectItem>
+                    <SelectItem Value="@("grapes")" Disabled="true">Grapes</SelectItem>
+                    <SelectItem Value="@("pineapple")">Pineapple</SelectItem>
                 </SelectGroup>
             </SelectContent>
         </Select>
@@ -5766,42 +5766,42 @@ public static class ExampleCode
         ["FormDocs|With Icons"] =
             """
         <div class="flex flex-col gap-4">
-            <Select>
+            <Select TItem="string">
                 <SelectTrigger Size="SelectSize.Sm">
                     <SelectValue Placeholder="Chart Type" />
                 </SelectTrigger>
                 <SelectContent>
                     <SelectGroup>
-                        <SelectItem Value="line">
+                        <SelectItem Value="@("line")">
                             <LucideIcon Name="ChartLine" Class="size-4" />
                             Line
                         </SelectItem>
-                        <SelectItem Value="bar">
+                        <SelectItem Value="@("bar")">
                             <LucideIcon Name="ChartBar" Class="size-4" />
                             Bar
                         </SelectItem>
-                        <SelectItem Value="pie">
+                        <SelectItem Value="@("pie")">
                             <LucideIcon Name="ChartPie" Class="size-4" />
                             Pie
                         </SelectItem>
                     </SelectGroup>
                 </SelectContent>
             </Select>
-            <Select>
+            <Select TItem="string">
                 <SelectTrigger Size="SelectSize.Default">
                     <SelectValue Placeholder="Chart Type" />
                 </SelectTrigger>
                 <SelectContent>
                     <SelectGroup>
-                        <SelectItem Value="line">
+                        <SelectItem Value="@("line")">
                             <LucideIcon Name="ChartLine" Class="size-4" />
                             Line
                         </SelectItem>
-                        <SelectItem Value="bar">
+                        <SelectItem Value="@("bar")">
                             <LucideIcon Name="ChartBar" Class="size-4" />
                             Bar
                         </SelectItem>
-                        <SelectItem Value="pie">
+                        <SelectItem Value="@("pie")">
                             <LucideIcon Name="ChartPie" Class="size-4" />
                             Pie
                         </SelectItem>
@@ -5813,23 +5813,23 @@ public static class ExampleCode
 
         ["FormDocs|With Groups & Labels"] =
             """
-        <Select>
+        <Select TItem="string">
             <SelectTrigger>
                 <SelectValue Placeholder="Select a fruit" />
             </SelectTrigger>
             <SelectContent>
                 <SelectGroup>
                     <SelectLabel>Fruits</SelectLabel>
-                    <SelectItem Value="apple">Apple</SelectItem>
-                    <SelectItem Value="banana">Banana</SelectItem>
-                    <SelectItem Value="blueberry">Blueberry</SelectItem>
+                    <SelectItem Value="@("apple")">Apple</SelectItem>
+                    <SelectItem Value="@("banana")">Banana</SelectItem>
+                    <SelectItem Value="@("blueberry")">Blueberry</SelectItem>
                 </SelectGroup>
                 <SelectSeparator />
                 <SelectGroup>
                     <SelectLabel>Vegetables</SelectLabel>
-                    <SelectItem Value="carrot">Carrot</SelectItem>
-                    <SelectItem Value="broccoli">Broccoli</SelectItem>
-                    <SelectItem Value="spinach">Spinach</SelectItem>
+                    <SelectItem Value="@("carrot")">Carrot</SelectItem>
+                    <SelectItem Value="@("broccoli")">Broccoli</SelectItem>
+                    <SelectItem Value="@("spinach")">Spinach</SelectItem>
                 </SelectGroup>
             </SelectContent>
         </Select>
@@ -5837,7 +5837,7 @@ public static class ExampleCode
 
         ["FormDocs|Large List"] =
             """
-        <Select>
+        <Select TItem="string">
             <SelectTrigger>
                 <SelectValue Placeholder="Select an item" />
             </SelectTrigger>
@@ -5856,27 +5856,27 @@ public static class ExampleCode
         ["FormDocs|Sizes"] =
             """
         <div class="flex flex-col gap-4">
-            <Select>
+            <Select TItem="string">
                 <SelectTrigger Size="SelectSize.Sm">
                     <SelectValue Placeholder="Small size" />
                 </SelectTrigger>
                 <SelectContent>
                     <SelectGroup>
-                        <SelectItem Value="apple">Apple</SelectItem>
-                        <SelectItem Value="banana">Banana</SelectItem>
-                        <SelectItem Value="blueberry">Blueberry</SelectItem>
+                        <SelectItem Value="@("apple")">Apple</SelectItem>
+                        <SelectItem Value="@("banana")">Banana</SelectItem>
+                        <SelectItem Value="@("blueberry")">Blueberry</SelectItem>
                     </SelectGroup>
                 </SelectContent>
             </Select>
-            <Select>
+            <Select TItem="string">
                 <SelectTrigger Size="SelectSize.Default">
                     <SelectValue Placeholder="Default size" />
                 </SelectTrigger>
                 <SelectContent>
                     <SelectGroup>
-                        <SelectItem Value="apple">Apple</SelectItem>
-                        <SelectItem Value="banana">Banana</SelectItem>
-                        <SelectItem Value="blueberry">Blueberry</SelectItem>
+                        <SelectItem Value="@("apple")">Apple</SelectItem>
+                        <SelectItem Value="@("banana")">Banana</SelectItem>
+                        <SelectItem Value="@("blueberry")">Blueberry</SelectItem>
                     </SelectGroup>
                 </SelectContent>
             </Select>
@@ -5885,13 +5885,13 @@ public static class ExampleCode
 
         ["FormDocs|Subscription Plan"] =
             """
-        <Select DefaultValue="Starter">
+        <Select TItem="string" DefaultValue="@("Starter")">
             <SelectTrigger Class="h-auto! w-72">
                 <SelectValue />
             </SelectTrigger>
             <SelectContent>
                 <SelectGroup>
-                    <SelectItem Value="Starter">
+                    <SelectItem Value="@("Starter")">
                         <Item Size="ItemSize.Xs" Class="w-full p-0">
                             <ItemContent Class="gap-0 normal-case">
                                 <ItemTitle Class="font-sans">Starter</ItemTitle>
@@ -5901,7 +5901,7 @@ public static class ExampleCode
                             </ItemContent>
                         </Item>
                     </SelectItem>
-                    <SelectItem Value="Professional">
+                    <SelectItem Value="@("Professional")">
                         <Item Size="ItemSize.Xs" Class="w-full p-0">
                             <ItemContent Class="gap-0 normal-case">
                                 <ItemTitle Class="font-sans">Professional</ItemTitle>
@@ -5911,7 +5911,7 @@ public static class ExampleCode
                             </ItemContent>
                         </Item>
                     </SelectItem>
-                    <SelectItem Value="Enterprise">
+                    <SelectItem Value="@("Enterprise")">
                         <Item Size="ItemSize.Xs" Class="w-full p-0">
                             <ItemContent Class="gap-0 normal-case">
                                 <ItemTitle Class="font-sans">Enterprise</ItemTitle>
@@ -5930,30 +5930,30 @@ public static class ExampleCode
             """
         <div class="flex flex-col gap-4">
             <div class="flex items-center gap-2">
-                <Select>
+                <Select TItem="string">
                     <SelectTrigger Size="SelectSize.Sm">
                         <SelectValue Placeholder="Small" />
                     </SelectTrigger>
                     <SelectContent>
                         <SelectGroup>
-                            <SelectItem Value="apple">Apple</SelectItem>
-                            <SelectItem Value="banana">Banana</SelectItem>
-                            <SelectItem Value="blueberry">Blueberry</SelectItem>
+                            <SelectItem Value="@("apple")">Apple</SelectItem>
+                            <SelectItem Value="@("banana")">Banana</SelectItem>
+                            <SelectItem Value="@("blueberry")">Blueberry</SelectItem>
                         </SelectGroup>
                     </SelectContent>
                 </Select>
                 <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm">Submit</Button>
             </div>
             <div class="flex items-center gap-2">
-                <Select>
+                <Select TItem="string">
                     <SelectTrigger>
                         <SelectValue Placeholder="Default" />
                     </SelectTrigger>
                     <SelectContent>
                         <SelectGroup>
-                            <SelectItem Value="apple">Apple</SelectItem>
-                            <SelectItem Value="banana">Banana</SelectItem>
-                            <SelectItem Value="blueberry">Blueberry</SelectItem>
+                            <SelectItem Value="@("apple")">Apple</SelectItem>
+                            <SelectItem Value="@("banana")">Banana</SelectItem>
+                            <SelectItem Value="@("blueberry")">Blueberry</SelectItem>
                         </SelectGroup>
                     </SelectContent>
                 </Select>
@@ -5964,17 +5964,17 @@ public static class ExampleCode
 
         ["FormDocs|Popper"] =
             """
-        <Select>
+        <Select TItem="string">
             <SelectTrigger>
                 <SelectValue Placeholder="Select a fruit" />
             </SelectTrigger>
             <SelectContent Position="SelectPosition.Popper">
                 <SelectGroup>
-                    <SelectItem Value="apple">Apple</SelectItem>
-                    <SelectItem Value="banana">Banana</SelectItem>
-                    <SelectItem Value="blueberry">Blueberry</SelectItem>
-                    <SelectItem Value="grapes" Disabled="true">Grapes</SelectItem>
-                    <SelectItem Value="pineapple">Pineapple</SelectItem>
+                    <SelectItem Value="@("apple")">Apple</SelectItem>
+                    <SelectItem Value="@("banana")">Banana</SelectItem>
+                    <SelectItem Value="@("blueberry")">Blueberry</SelectItem>
+                    <SelectItem Value="@("grapes")" Disabled="true">Grapes</SelectItem>
+                    <SelectItem Value="@("pineapple")">Pineapple</SelectItem>
                 </SelectGroup>
             </SelectContent>
         </Select>
@@ -5984,17 +5984,17 @@ public static class ExampleCode
             """
         <Field Class="w-full max-w-sm">
             <FieldLabel For="select-fruit">Favorite Fruit</FieldLabel>
-            <Select>
+            <Select TItem="string">
                 <SelectTrigger id="select-fruit">
                     <SelectValue Placeholder="Select a fruit" />
                 </SelectTrigger>
                 <SelectContent>
                     <SelectGroup>
-                        <SelectItem Value="apple">Apple</SelectItem>
-                        <SelectItem Value="banana">Banana</SelectItem>
-                        <SelectItem Value="blueberry">Blueberry</SelectItem>
-                        <SelectItem Value="grapes">Grapes</SelectItem>
-                        <SelectItem Value="pineapple">Pineapple</SelectItem>
+                        <SelectItem Value="@("apple")">Apple</SelectItem>
+                        <SelectItem Value="@("banana")">Banana</SelectItem>
+                        <SelectItem Value="@("blueberry")">Blueberry</SelectItem>
+                        <SelectItem Value="@("grapes")">Grapes</SelectItem>
+                        <SelectItem Value="@("pineapple")">Pineapple</SelectItem>
                     </SelectGroup>
                 </SelectContent>
             </Select>
@@ -6005,33 +6005,33 @@ public static class ExampleCode
         ["FormDocs|Invalid"] =
             """
         <div class="flex w-full max-w-sm flex-col gap-4">
-            <Select>
+            <Select TItem="string">
                 <SelectTrigger aria-invalid="true">
                     <SelectValue Placeholder="Select a fruit" />
                 </SelectTrigger>
                 <SelectContent>
                     <SelectGroup>
-                        <SelectItem Value="apple">Apple</SelectItem>
-                        <SelectItem Value="banana">Banana</SelectItem>
-                        <SelectItem Value="blueberry">Blueberry</SelectItem>
-                        <SelectItem Value="grapes">Grapes</SelectItem>
-                        <SelectItem Value="pineapple">Pineapple</SelectItem>
+                        <SelectItem Value="@("apple")">Apple</SelectItem>
+                        <SelectItem Value="@("banana")">Banana</SelectItem>
+                        <SelectItem Value="@("blueberry")">Blueberry</SelectItem>
+                        <SelectItem Value="@("grapes")">Grapes</SelectItem>
+                        <SelectItem Value="@("pineapple")">Pineapple</SelectItem>
                     </SelectGroup>
                 </SelectContent>
             </Select>
             <Field data-invalid="true">
                 <FieldLabel For="select-fruit-invalid">Favorite Fruit</FieldLabel>
-                <Select>
+                <Select TItem="string">
                     <SelectTrigger id="select-fruit-invalid" aria-invalid="true">
                         <SelectValue Placeholder="Select a fruit" />
                     </SelectTrigger>
                     <SelectContent>
                         <SelectGroup>
-                            <SelectItem Value="apple">Apple</SelectItem>
-                            <SelectItem Value="banana">Banana</SelectItem>
-                            <SelectItem Value="blueberry">Blueberry</SelectItem>
-                            <SelectItem Value="grapes">Grapes</SelectItem>
-                            <SelectItem Value="pineapple">Pineapple</SelectItem>
+                            <SelectItem Value="@("apple")">Apple</SelectItem>
+                            <SelectItem Value="@("banana")">Banana</SelectItem>
+                            <SelectItem Value="@("blueberry")">Blueberry</SelectItem>
+                            <SelectItem Value="@("grapes")">Grapes</SelectItem>
+                            <SelectItem Value="@("pineapple")">Pineapple</SelectItem>
                         </SelectGroup>
                     </SelectContent>
                 </Select>
@@ -6044,15 +6044,15 @@ public static class ExampleCode
             """
         <div class="flex w-full max-w-sm items-center gap-2">
             <Input Placeholder="Search..." Class="flex-1" />
-            <Select>
+            <Select TItem="string">
                 <SelectTrigger Class="w-[140px]">
                     <SelectValue Placeholder="Filter" />
                 </SelectTrigger>
                 <SelectContent>
                     <SelectGroup>
-                        <SelectItem Value="all">All</SelectItem>
-                        <SelectItem Value="active">Active</SelectItem>
-                        <SelectItem Value="inactive">Inactive</SelectItem>
+                        <SelectItem Value="@("all")">All</SelectItem>
+                        <SelectItem Value="@("active")">Active</SelectItem>
+                        <SelectItem Value="@("inactive")">Inactive</SelectItem>
                     </SelectGroup>
                 </SelectContent>
             </Select>
@@ -6067,17 +6067,17 @@ public static class ExampleCode
 
         ["FormDocs|Disabled"] =
             """
-        <Select Disabled="true">
+        <Select TItem="string" Disabled="true">
             <SelectTrigger>
                 <SelectValue Placeholder="Disabled" />
             </SelectTrigger>
             <SelectContent>
                 <SelectGroup>
-                    <SelectItem Value="apple">Apple</SelectItem>
-                    <SelectItem Value="banana">Banana</SelectItem>
-                    <SelectItem Value="blueberry">Blueberry</SelectItem>
-                    <SelectItem Value="grapes" Disabled="true">Grapes</SelectItem>
-                    <SelectItem Value="pineapple">Pineapple</SelectItem>
+                    <SelectItem Value="@("apple")">Apple</SelectItem>
+                    <SelectItem Value="@("banana")">Banana</SelectItem>
+                    <SelectItem Value="@("blueberry")">Blueberry</SelectItem>
+                    <SelectItem Value="@("grapes")" Disabled="true">Grapes</SelectItem>
+                    <SelectItem Value="@("pineapple")">Pineapple</SelectItem>
                 </SelectGroup>
             </SelectContent>
         </Select>
@@ -6094,17 +6094,17 @@ public static class ExampleCode
                     <DialogTitle>Select Example</DialogTitle>
                     <DialogDescription>Use the select below to choose a fruit.</DialogDescription>
                 </DialogHeader>
-                <Select>
+                <Select TItem="string">
                     <SelectTrigger>
                         <SelectValue Placeholder="Select a fruit" />
                     </SelectTrigger>
                     <SelectContent>
                         <SelectGroup>
-                            <SelectItem Value="apple">Apple</SelectItem>
-                            <SelectItem Value="banana">Banana</SelectItem>
-                            <SelectItem Value="blueberry">Blueberry</SelectItem>
-                            <SelectItem Value="grapes">Grapes</SelectItem>
-                            <SelectItem Value="pineapple">Pineapple</SelectItem>
+                            <SelectItem Value="@("apple")">Apple</SelectItem>
+                            <SelectItem Value="@("banana")">Banana</SelectItem>
+                            <SelectItem Value="@("blueberry")">Blueberry</SelectItem>
+                            <SelectItem Value="@("grapes")">Grapes</SelectItem>
+                            <SelectItem Value="@("pineapple")">Pineapple</SelectItem>
                         </SelectGroup>
                     </SelectContent>
                 </Select>
@@ -6289,14 +6289,14 @@ public static class ExampleCode
 
         ["LayoutDocs|Basic"] =
             """
-        <ToggleGroup Type="ToggleGroupType.Multiple" Spacing="1">
-            <ToggleGroupItem Value="bold" aria-label="Toggle bold">
+        <ToggleGroup TItem="string" Type="ToggleGroupType.Multiple" Spacing="1">
+            <ToggleGroupItem Value="@("bold")" aria-label="Toggle bold">
                 <LucideIcon Name="Bold" />
             </ToggleGroupItem>
-            <ToggleGroupItem Value="italic" aria-label="Toggle italic">
+            <ToggleGroupItem Value="@("italic")" aria-label="Toggle italic">
                 <LucideIcon Name="Italic" />
             </ToggleGroupItem>
-            <ToggleGroupItem Value="underline" aria-label="Toggle underline">
+            <ToggleGroupItem Value="@("underline")" aria-label="Toggle underline">
                 <LucideIcon Name="Underline" />
             </ToggleGroupItem>
         </ToggleGroup>
@@ -6304,22 +6304,22 @@ public static class ExampleCode
 
         ["LayoutDocs|Outline"] =
             """
-        <ToggleGroup Variant="ToggleVariant.Outline" Type="ToggleGroupType.Single" DefaultValue="all">
-            <ToggleGroupItem Value="all" aria-label="Toggle all">All</ToggleGroupItem>
-            <ToggleGroupItem Value="missed" aria-label="Toggle missed">Missed</ToggleGroupItem>
+        <ToggleGroup TItem="string" Variant="ToggleVariant.Outline" Type="ToggleGroupType.Single" DefaultValue="@("all")">
+            <ToggleGroupItem Value="@("all")" aria-label="Toggle all">All</ToggleGroupItem>
+            <ToggleGroupItem Value="@("missed")" aria-label="Toggle missed">Missed</ToggleGroupItem>
         </ToggleGroup>
         """,
 
         ["LayoutDocs|Outline With Icons"] =
             """
-        <ToggleGroup Variant="ToggleVariant.Outline" Type="ToggleGroupType.Multiple" Size="ToggleSize.Sm">
-            <ToggleGroupItem Value="bold" aria-label="Toggle bold">
+        <ToggleGroup TItem="string" Variant="ToggleVariant.Outline" Type="ToggleGroupType.Multiple" Size="ToggleSize.Sm">
+            <ToggleGroupItem Value="@("bold")" aria-label="Toggle bold">
                 <LucideIcon Name="Bold" />
             </ToggleGroupItem>
-            <ToggleGroupItem Value="italic" aria-label="Toggle italic">
+            <ToggleGroupItem Value="@("italic")" aria-label="Toggle italic">
                 <LucideIcon Name="Italic" />
             </ToggleGroupItem>
-            <ToggleGroupItem Value="underline" aria-label="Toggle underline">
+            <ToggleGroupItem Value="@("underline")" aria-label="Toggle underline">
                 <LucideIcon Name="Underline" />
             </ToggleGroupItem>
         </ToggleGroup>
@@ -6328,45 +6328,45 @@ public static class ExampleCode
         ["LayoutDocs|Sizes"] =
             """
         <div class="flex flex-col gap-4">
-            <ToggleGroup Type="ToggleGroupType.Single" Size="ToggleSize.Sm" DefaultValue="top" Variant="ToggleVariant.Outline">
-                <ToggleGroupItem Value="top" aria-label="Toggle top">Top</ToggleGroupItem>
-                <ToggleGroupItem Value="bottom" aria-label="Toggle bottom">Bottom</ToggleGroupItem>
-                <ToggleGroupItem Value="left" aria-label="Toggle left">Left</ToggleGroupItem>
-                <ToggleGroupItem Value="right" aria-label="Toggle right">Right</ToggleGroupItem>
+            <ToggleGroup TItem="string" Type="ToggleGroupType.Single" Size="ToggleSize.Sm" DefaultValue="@("top")" Variant="ToggleVariant.Outline">
+                <ToggleGroupItem Value="@("top")" aria-label="Toggle top">Top</ToggleGroupItem>
+                <ToggleGroupItem Value="@("bottom")" aria-label="Toggle bottom">Bottom</ToggleGroupItem>
+                <ToggleGroupItem Value="@("left")" aria-label="Toggle left">Left</ToggleGroupItem>
+                <ToggleGroupItem Value="@("right")" aria-label="Toggle right">Right</ToggleGroupItem>
             </ToggleGroup>
-            <ToggleGroup Type="ToggleGroupType.Single" DefaultValue="top" Variant="ToggleVariant.Outline">
-                <ToggleGroupItem Value="top" aria-label="Toggle top">Top</ToggleGroupItem>
-                <ToggleGroupItem Value="bottom" aria-label="Toggle bottom">Bottom</ToggleGroupItem>
-                <ToggleGroupItem Value="left" aria-label="Toggle left">Left</ToggleGroupItem>
-                <ToggleGroupItem Value="right" aria-label="Toggle right">Right</ToggleGroupItem>
+            <ToggleGroup TItem="string" Type="ToggleGroupType.Single" DefaultValue="@("top")" Variant="ToggleVariant.Outline">
+                <ToggleGroupItem Value="@("top")" aria-label="Toggle top">Top</ToggleGroupItem>
+                <ToggleGroupItem Value="@("bottom")" aria-label="Toggle bottom">Bottom</ToggleGroupItem>
+                <ToggleGroupItem Value="@("left")" aria-label="Toggle left">Left</ToggleGroupItem>
+                <ToggleGroupItem Value="@("right")" aria-label="Toggle right">Right</ToggleGroupItem>
             </ToggleGroup>
         </div>
         """,
 
         ["LayoutDocs|With Spacing"] =
             """
-        <ToggleGroup Type="ToggleGroupType.Single" Size="ToggleSize.Sm" DefaultValue="top" Spacing="2">
-            <ToggleGroupItem Value="top" aria-label="Toggle top">Top</ToggleGroupItem>
-            <ToggleGroupItem Value="bottom" aria-label="Toggle bottom">Bottom</ToggleGroupItem>
-            <ToggleGroupItem Value="left" aria-label="Toggle left">Left</ToggleGroupItem>
-            <ToggleGroupItem Value="right" aria-label="Toggle right">Right</ToggleGroupItem>
+        <ToggleGroup TItem="string" Type="ToggleGroupType.Single" Size="ToggleSize.Sm" DefaultValue="@("top")" Spacing="2">
+            <ToggleGroupItem Value="@("top")" aria-label="Toggle top">Top</ToggleGroupItem>
+            <ToggleGroupItem Value="@("bottom")" aria-label="Toggle bottom">Bottom</ToggleGroupItem>
+            <ToggleGroupItem Value="@("left")" aria-label="Toggle left">Left</ToggleGroupItem>
+            <ToggleGroupItem Value="@("right")" aria-label="Toggle right">Right</ToggleGroupItem>
         </ToggleGroup>
         """,
 
         ["LayoutDocs|With Icons"] =
             """
-        <ToggleGroup Type="ToggleGroupType.Multiple" Variant="ToggleVariant.Outline" Spacing="1" Size="ToggleSize.Sm">
-            <ToggleGroupItem Value="star" aria-label="Toggle star"
+        <ToggleGroup TItem="string" Type="ToggleGroupType.Multiple" Variant="ToggleVariant.Outline" Spacing="1" Size="ToggleSize.Sm">
+            <ToggleGroupItem Value="@("star")" aria-label="Toggle star"
                              Class="aria-pressed:*:[svg]:stroke-foregfill-foreground aria-pressed:bg-transparent aria-pressed:*:[svg]:fill-foreground">
                 <LucideIcon Name="Star" data-icon="inline-start" />
                 Star
             </ToggleGroupItem>
-            <ToggleGroupItem Value="heart" aria-label="Toggle heart"
+            <ToggleGroupItem Value="@("heart")" aria-label="Toggle heart"
                              Class="aria-pressed:bg-transparent aria-pressed:*:[svg]:fill-foreground aria-pressed:*:[svg]:stroke-foreground">
                 <LucideIcon Name="Heart" data-icon="inline-start" />
                 Heart
             </ToggleGroupItem>
-            <ToggleGroupItem Value="bookmark" aria-label="Toggle bookmark"
+            <ToggleGroupItem Value="@("bookmark")" aria-label="Toggle bookmark"
                              Class="aria-pressed:bg-transparent aria-pressed:*:[svg]:fill-foreground aria-pressed:*:[svg]:stroke-foreground">
                 <LucideIcon Name="Bookmark" data-icon="inline-start" />
                 Bookmark
@@ -6376,37 +6376,37 @@ public static class ExampleCode
 
         ["LayoutDocs|Filter"] =
             """
-        <ToggleGroup Type="ToggleGroupType.Single" DefaultValue="all" Variant="ToggleVariant.Outline" Size="ToggleSize.Sm">
-            <ToggleGroupItem Value="all" aria-label="All">All</ToggleGroupItem>
-            <ToggleGroupItem Value="active" aria-label="Active">Active</ToggleGroupItem>
-            <ToggleGroupItem Value="completed" aria-label="Completed">Completed</ToggleGroupItem>
-            <ToggleGroupItem Value="archived" aria-label="Archived">Archived</ToggleGroupItem>
+        <ToggleGroup TItem="string" Type="ToggleGroupType.Single" DefaultValue="@("all")" Variant="ToggleVariant.Outline" Size="ToggleSize.Sm">
+            <ToggleGroupItem Value="@("all")" aria-label="All">All</ToggleGroupItem>
+            <ToggleGroupItem Value="@("active")" aria-label="Active">Active</ToggleGroupItem>
+            <ToggleGroupItem Value="@("completed")" aria-label="Completed">Completed</ToggleGroupItem>
+            <ToggleGroupItem Value="@("archived")" aria-label="Archived">Archived</ToggleGroupItem>
         </ToggleGroup>
         """,
 
         ["LayoutDocs|Date Range"] =
             """
-        <ToggleGroup Type="ToggleGroupType.Single" DefaultValue="today" Variant="ToggleVariant.Outline"
+        <ToggleGroup TItem="string" Type="ToggleGroupType.Single" DefaultValue="@("today")" Variant="ToggleVariant.Outline"
                      Size="ToggleSize.Sm" Spacing="2">
-            <ToggleGroupItem Value="today" aria-label="Today">Today</ToggleGroupItem>
-            <ToggleGroupItem Value="week" aria-label="This Week">This Week</ToggleGroupItem>
-            <ToggleGroupItem Value="month" aria-label="This Month">This Month</ToggleGroupItem>
-            <ToggleGroupItem Value="year" aria-label="This Year">This Year</ToggleGroupItem>
+            <ToggleGroupItem Value="@("today")" aria-label="Today">Today</ToggleGroupItem>
+            <ToggleGroupItem Value="@("week")" aria-label="This Week">This Week</ToggleGroupItem>
+            <ToggleGroupItem Value="@("month")" aria-label="This Month">This Month</ToggleGroupItem>
+            <ToggleGroupItem Value="@("year")" aria-label="This Year">This Year</ToggleGroupItem>
         </ToggleGroup>
         """,
 
         ["LayoutDocs|Sort"] =
             """
-        <ToggleGroup Type="ToggleGroupType.Single" DefaultValue="newest" Variant="ToggleVariant.Outline" Size="ToggleSize.Sm">
-            <ToggleGroupItem Value="newest" aria-label="Newest">
+        <ToggleGroup TItem="string" Type="ToggleGroupType.Single" DefaultValue="@("newest")" Variant="ToggleVariant.Outline" Size="ToggleSize.Sm">
+            <ToggleGroupItem Value="@("newest")" aria-label="Newest">
                 <LucideIcon Name="ArrowDown" data-icon="inline-start" />
                 Newest
             </ToggleGroupItem>
-            <ToggleGroupItem Value="oldest" aria-label="Oldest">
+            <ToggleGroupItem Value="@("oldest")" aria-label="Oldest">
                 <LucideIcon Name="ArrowUp" data-icon="inline-start" />
                 Oldest
             </ToggleGroupItem>
-            <ToggleGroupItem Value="popular" aria-label="Popular">
+            <ToggleGroupItem Value="@("popular")" aria-label="Popular">
                 <LucideIcon Name="TrendingUp" data-icon="inline-start" />
                 Popular
             </ToggleGroupItem>
@@ -6417,33 +6417,33 @@ public static class ExampleCode
             """
         <div class="flex items-center gap-2" style="width: 100%; max-width: 520px">
             <Input Type="search" Placeholder="Search..." Class="flex-1" />
-            <Select DefaultValue="all">
+            <Select TItem="string" DefaultValue="@("all")">
                 <SelectTrigger Class="w-32"><SelectValue /></SelectTrigger>
                 <SelectContent>
                     <SelectGroup>
-                        <SelectItem Value="all">All</SelectItem>
-                        <SelectItem Value="active">Active</SelectItem>
-                        <SelectItem Value="archived">Archived</SelectItem>
+                        <SelectItem Value="@("all")">All</SelectItem>
+                        <SelectItem Value="@("active")">Active</SelectItem>
+                        <SelectItem Value="@("archived")">Archived</SelectItem>
                     </SelectGroup>
                 </SelectContent>
             </Select>
-            <ToggleGroup Type="ToggleGroupType.Single" DefaultValue="grid" Variant="ToggleVariant.Outline">
-                <ToggleGroupItem Value="grid" aria-label="Grid view">Grid</ToggleGroupItem>
-                <ToggleGroupItem Value="list" aria-label="List view">List</ToggleGroupItem>
+            <ToggleGroup TItem="string" Type="ToggleGroupType.Single" DefaultValue="@("grid")" Variant="ToggleVariant.Outline">
+                <ToggleGroupItem Value="@("grid")" aria-label="Grid view">Grid</ToggleGroupItem>
+                <ToggleGroupItem Value="@("list")" aria-label="List view">List</ToggleGroupItem>
             </ToggleGroup>
         </div>
         """,
 
         ["LayoutDocs|Vertical"] =
             """
-        <ToggleGroup Type="ToggleGroupType.Multiple" Orientation="ShadcnOrientation.Vertical" Spacing="2">
-            <ToggleGroupItem Value="bold" aria-label="Toggle bold">
+        <ToggleGroup TItem="string" Type="ToggleGroupType.Multiple" Orientation="ShadcnOrientation.Vertical" Spacing="2">
+            <ToggleGroupItem Value="@("bold")" aria-label="Toggle bold">
                 <LucideIcon Name="Bold" />
             </ToggleGroupItem>
-            <ToggleGroupItem Value="italic" aria-label="Toggle italic">
+            <ToggleGroupItem Value="@("italic")" aria-label="Toggle italic">
                 <LucideIcon Name="Italic" />
             </ToggleGroupItem>
-            <ToggleGroupItem Value="underline" aria-label="Toggle underline">
+            <ToggleGroupItem Value="@("underline")" aria-label="Toggle underline">
                 <LucideIcon Name="Underline" />
             </ToggleGroupItem>
         </ToggleGroup>
@@ -6451,26 +6451,26 @@ public static class ExampleCode
 
         ["LayoutDocs|Vertical Outline"] =
             """
-        <ToggleGroup Variant="ToggleVariant.Outline" Type="ToggleGroupType.Single" DefaultValue="all"
+        <ToggleGroup TItem="string" Variant="ToggleVariant.Outline" Type="ToggleGroupType.Single" DefaultValue="@("all")"
                      Orientation="ShadcnOrientation.Vertical" Size="ToggleSize.Sm">
-            <ToggleGroupItem Value="all" aria-label="Toggle all">All</ToggleGroupItem>
-            <ToggleGroupItem Value="active" aria-label="Toggle active">Active</ToggleGroupItem>
-            <ToggleGroupItem Value="completed" aria-label="Toggle completed">Completed</ToggleGroupItem>
-            <ToggleGroupItem Value="archived" aria-label="Toggle archived">Archived</ToggleGroupItem>
+            <ToggleGroupItem Value="@("all")" aria-label="Toggle all">All</ToggleGroupItem>
+            <ToggleGroupItem Value="@("active")" aria-label="Toggle active">Active</ToggleGroupItem>
+            <ToggleGroupItem Value="@("completed")" aria-label="Toggle completed">Completed</ToggleGroupItem>
+            <ToggleGroupItem Value="@("archived")" aria-label="Toggle archived">Archived</ToggleGroupItem>
         </ToggleGroup>
         """,
 
         ["LayoutDocs|Vertical Outline With Icons"] =
             """
-        <ToggleGroup Variant="ToggleVariant.Outline" Type="ToggleGroupType.Multiple"
+        <ToggleGroup TItem="string" Variant="ToggleVariant.Outline" Type="ToggleGroupType.Multiple"
                      Orientation="ShadcnOrientation.Vertical" Size="ToggleSize.Sm">
-            <ToggleGroupItem Value="bold" aria-label="Toggle bold">
+            <ToggleGroupItem Value="@("bold")" aria-label="Toggle bold">
                 <LucideIcon Name="Bold" />
             </ToggleGroupItem>
-            <ToggleGroupItem Value="italic" aria-label="Toggle italic">
+            <ToggleGroupItem Value="@("italic")" aria-label="Toggle italic">
                 <LucideIcon Name="Italic" />
             </ToggleGroupItem>
-            <ToggleGroupItem Value="underline" aria-label="Toggle underline">
+            <ToggleGroupItem Value="@("underline")" aria-label="Toggle underline">
                 <LucideIcon Name="Underline" />
             </ToggleGroupItem>
         </ToggleGroup>
@@ -6478,12 +6478,12 @@ public static class ExampleCode
 
         ["LayoutDocs|Vertical With Spacing"] =
             """
-        <ToggleGroup Type="ToggleGroupType.Single" Size="ToggleSize.Sm" DefaultValue="top"
+        <ToggleGroup TItem="string" Type="ToggleGroupType.Single" Size="ToggleSize.Sm" DefaultValue="@("top")"
                      Orientation="ShadcnOrientation.Vertical" Spacing="2">
-            <ToggleGroupItem Value="top" aria-label="Toggle top">Top</ToggleGroupItem>
-            <ToggleGroupItem Value="bottom" aria-label="Toggle bottom">Bottom</ToggleGroupItem>
-            <ToggleGroupItem Value="left" aria-label="Toggle left">Left</ToggleGroupItem>
-            <ToggleGroupItem Value="right" aria-label="Toggle right">Right</ToggleGroupItem>
+            <ToggleGroupItem Value="@("top")" aria-label="Toggle top">Top</ToggleGroupItem>
+            <ToggleGroupItem Value="@("bottom")" aria-label="Toggle bottom">Bottom</ToggleGroupItem>
+            <ToggleGroupItem Value="@("left")" aria-label="Toggle left">Left</ToggleGroupItem>
+            <ToggleGroupItem Value="@("right")" aria-label="Toggle right">Right</ToggleGroupItem>
         </ToggleGroup>
         """,
 
@@ -6491,22 +6491,22 @@ public static class ExampleCode
             """
         <Field Class="w-full max-w-sm">
             <FieldLabel>Font Weight</FieldLabel>
-            <ToggleGroup Type="ToggleGroupType.Single" Value="@_toggleGroupFontWeight"
+            <ToggleGroup TItem="string" Type="ToggleGroupType.Single" Value="@_toggleGroupFontWeight"
                          ValueChanged="@(value => _toggleGroupFontWeight = value ?? string.Empty)"
                          Variant="ToggleVariant.Outline" Spacing="2" Size="ToggleSize.Lg">
-                <ToggleGroupItem Value="light" aria-label="Light" Class="flex size-16 flex-col items-center justify-center rounded-xl">
+                <ToggleGroupItem Value="@("light")" aria-label="Light" Class="flex size-16 flex-col items-center justify-center rounded-xl">
                     <span class="text-2xl leading-none font-light">Aa</span>
                     <span class="text-xs text-muted-foreground">Light</span>
                 </ToggleGroupItem>
-                <ToggleGroupItem Value="normal" aria-label="Normal" Class="flex size-16 flex-col items-center justify-center rounded-xl">
+                <ToggleGroupItem Value="@("normal")" aria-label="Normal" Class="flex size-16 flex-col items-center justify-center rounded-xl">
                     <span class="text-2xl leading-none font-normal">Aa</span>
                     <span class="text-xs text-muted-foreground">Normal</span>
                 </ToggleGroupItem>
-                <ToggleGroupItem Value="medium" aria-label="Medium" Class="flex size-16 flex-col items-center justify-center rounded-xl">
+                <ToggleGroupItem Value="@("medium")" aria-label="Medium" Class="flex size-16 flex-col items-center justify-center rounded-xl">
                     <span class="text-2xl leading-none font-medium">Aa</span>
                     <span class="text-xs text-muted-foreground">Medium</span>
                 </ToggleGroupItem>
-                <ToggleGroupItem Value="bold" aria-label="Bold" Class="flex size-16 flex-col items-center justify-center rounded-xl">
+                <ToggleGroupItem Value="@("bold")" aria-label="Bold" Class="flex size-16 flex-col items-center justify-center rounded-xl">
                     <span class="text-2xl leading-none font-bold">Aa</span>
                     <span class="text-xs text-muted-foreground">Bold</span>
                 </ToggleGroupItem>
@@ -6521,10 +6521,10 @@ public static class ExampleCode
             """
         <Card Class="mx-auto w-full max-w-[16rem] gap-2" Size="CardSize.Sm">
             <CardHeader>
-                <Tabs DefaultValue="explorer">
+                <Tabs TItem="string" DefaultValue="@("explorer")">
                     <TabsList Class="w-full">
-                        <TabsTrigger Value="explorer">Explorer</TabsTrigger>
-                        <TabsTrigger Value="settings">Outline</TabsTrigger>
+                        <TabsTrigger Value="@("explorer")">Explorer</TabsTrigger>
+                        <TabsTrigger Value="@("settings")">Outline</TabsTrigger>
                     </TabsList>
                 </Tabs>
             </CardHeader>
@@ -7080,15 +7080,15 @@ public static class ExampleCode
         <Field Class="w-full max-w-sm">
             <Label For="amount">Amount</Label>
             <ButtonGroup>
-                <Select DefaultValue="$">
+                <Select TItem="string" DefaultValue="@("$")">
                     <SelectTrigger>
                         <SelectValue />
                     </SelectTrigger>
                     <SelectContent Align="start">
                         <SelectGroup>
-                            <SelectItem Value="$">$</SelectItem>
-                            <SelectItem Value="в‚¬">в‚¬</SelectItem>
-                            <SelectItem Value="ВЈ">ВЈ</SelectItem>
+                            <SelectItem Value="@("$")">$</SelectItem>
+                            <SelectItem Value="@("в‚¬")">в‚¬</SelectItem>
+                            <SelectItem Value="@("ВЈ")">ВЈ</SelectItem>
                         </SelectGroup>
                     </SelectContent>
                 </Select>
@@ -7168,15 +7168,15 @@ public static class ExampleCode
             """
         <div style="width: 100%; max-width: 420px">
             <ButtonGroup>
-                <Select DefaultValue="hours">
+                <Select TItem="string" DefaultValue="@("hours")">
                     <SelectTrigger id="duration">
                         <SelectValue Placeholder="Select duration" />
                     </SelectTrigger>
                     <SelectContent Align="start">
                         <SelectGroup>
-                            <SelectItem Value="hours">Hours</SelectItem>
-                            <SelectItem Value="days">Days</SelectItem>
-                            <SelectItem Value="weeks">Weeks</SelectItem>
+                            <SelectItem Value="@("hours")">Hours</SelectItem>
+                            <SelectItem Value="@("days")">Days</SelectItem>
+                            <SelectItem Value="@("weeks")">Weeks</SelectItem>
                         </SelectGroup>
                     </SelectContent>
                 </Select>
@@ -8997,30 +8997,30 @@ public static class ExampleCode
         <FieldGroup Class="w-full max-w-md">
             <Field>
                 <FieldLabel For="select-basic">Basic Select</FieldLabel>
-                <Select>
+                <Select TItem="string">
                     <SelectTrigger id="select-basic">
                         <SelectValue Placeholder="Choose an option" />
                     </SelectTrigger>
                     <SelectContent>
                         <SelectGroup>
-                            <SelectItem Value="option1">Option 1</SelectItem>
-                            <SelectItem Value="option2">Option 2</SelectItem>
-                            <SelectItem Value="option3">Option 3</SelectItem>
+                            <SelectItem Value="@("option1")">Option 1</SelectItem>
+                            <SelectItem Value="@("option2")">Option 2</SelectItem>
+                            <SelectItem Value="@("option3")">Option 3</SelectItem>
                         </SelectGroup>
                     </SelectContent>
                 </Select>
             </Field>
             <Field>
                 <FieldLabel For="select-country">Country</FieldLabel>
-                <Select>
+                <Select TItem="string">
                     <SelectTrigger id="select-country">
                         <SelectValue Placeholder="Select your country" />
                     </SelectTrigger>
                     <SelectContent>
                         <SelectGroup>
-                            <SelectItem Value="us">United States</SelectItem>
-                            <SelectItem Value="uk">United Kingdom</SelectItem>
-                            <SelectItem Value="ca">Canada</SelectItem>
+                            <SelectItem Value="@("us")">United States</SelectItem>
+                            <SelectItem Value="@("uk")">United Kingdom</SelectItem>
+                            <SelectItem Value="@("ca")">Canada</SelectItem>
                         </SelectGroup>
                     </SelectContent>
                 </Select>
@@ -9029,30 +9029,30 @@ public static class ExampleCode
             <Field>
                 <FieldLabel For="select-timezone">Timezone</FieldLabel>
                 <FieldDescription>Choose your local timezone for accurate scheduling.</FieldDescription>
-                <Select>
+                <Select TItem="string">
                     <SelectTrigger id="select-timezone">
                         <SelectValue Placeholder="Select timezone" />
                     </SelectTrigger>
                     <SelectContent>
                         <SelectGroup>
-                            <SelectItem Value="utc">UTC</SelectItem>
-                            <SelectItem Value="est">Eastern Time</SelectItem>
-                            <SelectItem Value="pst">Pacific Time</SelectItem>
+                            <SelectItem Value="@("utc")">UTC</SelectItem>
+                            <SelectItem Value="@("est")">Eastern Time</SelectItem>
+                            <SelectItem Value="@("pst")">Pacific Time</SelectItem>
                         </SelectGroup>
                     </SelectContent>
                 </Select>
             </Field>
             <Field data-invalid="true">
                 <FieldLabel For="select-invalid">Invalid Select</FieldLabel>
-                <Select>
+                <Select TItem="string">
                     <SelectTrigger id="select-invalid" aria-invalid="true">
                         <SelectValue Placeholder="This field has an error" />
                     </SelectTrigger>
                     <SelectContent>
                         <SelectGroup>
-                            <SelectItem Value="option1">Option 1</SelectItem>
-                            <SelectItem Value="option2">Option 2</SelectItem>
-                            <SelectItem Value="option3">Option 3</SelectItem>
+                            <SelectItem Value="@("option1")">Option 1</SelectItem>
+                            <SelectItem Value="@("option2")">Option 2</SelectItem>
+                            <SelectItem Value="@("option3")">Option 3</SelectItem>
                         </SelectGroup>
                     </SelectContent>
                 </Select>
@@ -9060,15 +9060,15 @@ public static class ExampleCode
             </Field>
             <Field data-disabled="true">
                 <FieldLabel For="select-disabled-field">Disabled Field</FieldLabel>
-                <Select Disabled="true">
+                <Select TItem="string" Disabled="true">
                     <SelectTrigger id="select-disabled-field">
                         <SelectValue Placeholder="Cannot select" />
                     </SelectTrigger>
                     <SelectContent>
                         <SelectGroup>
-                            <SelectItem Value="option1">Option 1</SelectItem>
-                            <SelectItem Value="option2">Option 2</SelectItem>
-                            <SelectItem Value="option3">Option 3</SelectItem>
+                            <SelectItem Value="@("option1")">Option 1</SelectItem>
+                            <SelectItem Value="@("option2")">Option 2</SelectItem>
+                            <SelectItem Value="@("option3")">Option 3</SelectItem>
                         </SelectGroup>
                     </SelectContent>
                 </Select>
@@ -9138,17 +9138,17 @@ public static class ExampleCode
         <FieldGroup Class="w-full max-w-md">
             <FieldSet>
                 <FieldLegend Variant="FieldLegendVariant.Label">Subscription Plan</FieldLegend>
-                <RadioGroup DefaultValue="free">
+                <RadioGroup TItem="string" DefaultValue="@("free")">
                     <Field Orientation="FieldOrientation.Horizontal">
-                        <RadioGroupItem Value="free" id="radio-free" />
+                        <RadioGroupItem Value="@("free")" id="radio-free" />
                         <FieldLabel For="radio-free">Free Plan</FieldLabel>
                     </Field>
                     <Field Orientation="FieldOrientation.Horizontal">
-                        <RadioGroupItem Value="pro" id="radio-pro" />
+                        <RadioGroupItem Value="@("pro")" id="radio-pro" />
                         <FieldLabel For="radio-pro">Pro Plan</FieldLabel>
                     </Field>
                     <Field Orientation="FieldOrientation.Horizontal">
-                        <RadioGroupItem Value="enterprise" id="radio-enterprise" />
+                        <RadioGroupItem Value="@("enterprise")" id="radio-enterprise" />
                         <FieldLabel For="radio-enterprise">Enterprise</FieldLabel>
                     </Field>
                 </RadioGroup>
@@ -9156,34 +9156,34 @@ public static class ExampleCode
             <FieldSet>
                 <FieldLegend Variant="FieldLegendVariant.Label">Battery Level</FieldLegend>
                 <FieldDescription>Choose your preferred battery level.</FieldDescription>
-                <RadioGroup>
+                <RadioGroup TItem="string">
                     <Field Orientation="FieldOrientation.Horizontal">
-                        <RadioGroupItem Value="high" id="battery-high" />
+                        <RadioGroupItem Value="@("high")" id="battery-high" />
                         <FieldLabel For="battery-high">High</FieldLabel>
                     </Field>
                     <Field Orientation="FieldOrientation.Horizontal">
-                        <RadioGroupItem Value="medium" id="battery-medium" />
+                        <RadioGroupItem Value="@("medium")" id="battery-medium" />
                         <FieldLabel For="battery-medium">Medium</FieldLabel>
                     </Field>
                     <Field Orientation="FieldOrientation.Horizontal">
-                        <RadioGroupItem Value="low" id="battery-low" />
+                        <RadioGroupItem Value="@("low")" id="battery-low" />
                         <FieldLabel For="battery-low">Low</FieldLabel>
                     </Field>
                 </RadioGroup>
             </FieldSet>
-            <RadioGroup Class="gap-6">
+            <RadioGroup TItem="string" Class="gap-6">
                 <Field Orientation="FieldOrientation.Horizontal">
-                    <RadioGroupItem Value="option1" id="radio-content-1" />
+                    <RadioGroupItem Value="@("option1")" id="radio-content-1" />
                     <FieldContent>
                         <FieldLabel For="radio-content-1">Enable Touch ID</FieldLabel>
                         <FieldDescription>Enable Touch ID to quickly unlock your device.</FieldDescription>
                     </FieldContent>
                 </Field>
             </RadioGroup>
-            <RadioGroup Class="gap-3">
+            <RadioGroup TItem="string" Class="gap-3">
                 <FieldLabel For="radio-title-1">
                     <Field Orientation="FieldOrientation.Horizontal">
-                        <RadioGroupItem Value="title1" id="radio-title-1" />
+                        <RadioGroupItem Value="@("title1")" id="radio-title-1" />
                         <FieldContent>
                             <FieldTitle>Enable Touch ID</FieldTitle>
                             <FieldDescription>Enable Touch ID to quickly unlock your device.</FieldDescription>
@@ -9193,26 +9193,26 @@ public static class ExampleCode
             </RadioGroup>
             <FieldSet>
                 <FieldLegend Variant="FieldLegendVariant.Label">Invalid Radio Group</FieldLegend>
-                <RadioGroup>
+                <RadioGroup TItem="string">
                     <Field data-invalid="true" Orientation="FieldOrientation.Horizontal">
-                        <RadioGroupItem Value="invalid1" id="radio-invalid-1" aria-invalid="true" />
+                        <RadioGroupItem Value="@("invalid1")" id="radio-invalid-1" aria-invalid="true" />
                         <FieldLabel For="radio-invalid-1">Invalid Option 1</FieldLabel>
                     </Field>
                     <Field data-invalid="true" Orientation="FieldOrientation.Horizontal">
-                        <RadioGroupItem Value="invalid2" id="radio-invalid-2" aria-invalid="true" />
+                        <RadioGroupItem Value="@("invalid2")" id="radio-invalid-2" aria-invalid="true" />
                         <FieldLabel For="radio-invalid-2">Invalid Option 2</FieldLabel>
                     </Field>
                 </RadioGroup>
             </FieldSet>
             <FieldSet>
                 <FieldLegend Variant="FieldLegendVariant.Label">Disabled Radio Group</FieldLegend>
-                <RadioGroup Disabled="true">
+                <RadioGroup TItem="string" Disabled="true">
                     <Field data-disabled="true" Orientation="FieldOrientation.Horizontal">
-                        <RadioGroupItem Value="disabled1" id="radio-disabled-1" Disabled="true" />
+                        <RadioGroupItem Value="@("disabled1")" id="radio-disabled-1" Disabled="true" />
                         <FieldLabel For="radio-disabled-1">Disabled Option 1</FieldLabel>
                     </Field>
                     <Field data-disabled="true" Orientation="FieldOrientation.Horizontal">
-                        <RadioGroupItem Value="disabled2" id="radio-disabled-2" Disabled="true" />
+                        <RadioGroupItem Value="@("disabled2")" id="radio-disabled-2" Disabled="true" />
                         <FieldLabel For="radio-disabled-2">Disabled Option 2</FieldLabel>
                     </Field>
                 </RadioGroup>
@@ -9486,15 +9486,15 @@ public static class ExampleCode
                     <FieldLabel For="horizontal-select">Favorite Fruit</FieldLabel>
                     <FieldDescription>Choose your favorite fruit.</FieldDescription>
                 </FieldContent>
-                <Select>
+                <Select TItem="string">
                     <SelectTrigger id="horizontal-select">
                         <SelectValue Placeholder="Select a fruit" />
                     </SelectTrigger>
                     <SelectContent>
                         <SelectGroup>
-                            <SelectItem Value="apple">Apple</SelectItem>
-                            <SelectItem Value="banana">Banana</SelectItem>
-                            <SelectItem Value="orange">Orange</SelectItem>
+                            <SelectItem Value="@("apple")">Apple</SelectItem>
+                            <SelectItem Value="@("banana")">Banana</SelectItem>
+                            <SelectItem Value="@("orange")">Orange</SelectItem>
                         </SelectGroup>
                     </SelectContent>
                 </Select>
@@ -9942,9 +9942,9 @@ public static class ExampleCode
 
         ["NavigationMenuDocs|With Viewport"] =
             """
-        <NavigationMenu>
+        <NavigationMenu TItem="string">
             <NavigationMenuList>
-                <NavigationMenuItem>
+                <NavigationMenuItem TItem="string">
                     <NavigationMenuTrigger>Getting started</NavigationMenuTrigger>
                     <NavigationMenuContent>
                         <ul class="w-96">
@@ -9975,7 +9975,7 @@ public static class ExampleCode
                         </ul>
                     </NavigationMenuContent>
                 </NavigationMenuItem>
-                <NavigationMenuItem>
+                <NavigationMenuItem TItem="string">
                     <NavigationMenuTrigger>Components</NavigationMenuTrigger>
                     <NavigationMenuContent>
                         <ul class="grid w-[400px] gap-1 md:w-[500px] md:grid-cols-2 lg:w-[600px]">
@@ -9993,7 +9993,7 @@ public static class ExampleCode
                         </ul>
                     </NavigationMenuContent>
                 </NavigationMenuItem>
-                <NavigationMenuItem>
+                <NavigationMenuItem TItem="string">
                     <NavigationMenuLink Href="/docs" Class="@NavigationMenuVariants.Trigger">Documentation</NavigationMenuLink>
                 </NavigationMenuItem>
             </NavigationMenuList>
@@ -10002,12 +10002,12 @@ public static class ExampleCode
 
         ["NavigationMenuDocs|Without Viewport"] =
             """
-        <NavigationMenu Viewport="false">
+        <NavigationMenu TItem="string" Viewport="false">
             <NavigationMenuList>
-                <NavigationMenuItem>
+                <NavigationMenuItem TItem="string">
                     <NavigationMenuLink Href="/docs" Class="@NavigationMenuVariants.Trigger">Documentation</NavigationMenuLink>
                 </NavigationMenuItem>
-                <NavigationMenuItem>
+                <NavigationMenuItem TItem="string">
                     <NavigationMenuTrigger>List</NavigationMenuTrigger>
                     <NavigationMenuContent>
                         <ul class="w-72">
@@ -10034,7 +10034,7 @@ public static class ExampleCode
                         </ul>
                     </NavigationMenuContent>
                 </NavigationMenuItem>
-                <NavigationMenuItem>
+                <NavigationMenuItem TItem="string">
                     <NavigationMenuTrigger>Simple List</NavigationMenuTrigger>
                     <NavigationMenuContent>
                         <ul>
@@ -10046,7 +10046,7 @@ public static class ExampleCode
                         </ul>
                     </NavigationMenuContent>
                 </NavigationMenuItem>
-                <NavigationMenuItem>
+                <NavigationMenuItem TItem="string">
                     <NavigationMenuTrigger>With Icon</NavigationMenuTrigger>
                     <NavigationMenuContent>
                         <ul class="grid w-[200px]">
@@ -10674,11 +10674,11 @@ public static class ExampleCode
                 <ContextMenuContent>
                     <ContextMenuGroup>
                         <ContextMenuLabel>People</ContextMenuLabel>
-                        <ContextMenuRadioGroup Value="pedro">
-                            <ContextMenuRadioItem Value="pedro">
+                        <ContextMenuRadioGroup TItem="string" Value="@("pedro")">
+                            <ContextMenuRadioItem Value="@("pedro")">
                                 Pedro Duarte
                             </ContextMenuRadioItem>
-                            <ContextMenuRadioItem Value="colm">
+                            <ContextMenuRadioItem Value="@("colm")">
                                 Colm Tuite
                             </ContextMenuRadioItem>
                         </ContextMenuRadioGroup>
@@ -10686,10 +10686,10 @@ public static class ExampleCode
                     <ContextMenuSeparator />
                     <ContextMenuGroup>
                         <ContextMenuLabel>Theme</ContextMenuLabel>
-                        <ContextMenuRadioGroup Value="light">
-                            <ContextMenuRadioItem Value="light">Light</ContextMenuRadioItem>
-                            <ContextMenuRadioItem Value="dark">Dark</ContextMenuRadioItem>
-                            <ContextMenuRadioItem Value="system">System</ContextMenuRadioItem>
+                        <ContextMenuRadioGroup TItem="string" Value="@("light")">
+                            <ContextMenuRadioItem Value="@("light")">Light</ContextMenuRadioItem>
+                            <ContextMenuRadioItem Value="@("dark")">Dark</ContextMenuRadioItem>
+                            <ContextMenuRadioItem Value="@("system")">System</ContextMenuRadioItem>
                         </ContextMenuRadioGroup>
                     </ContextMenuGroup>
                 </ContextMenuContent>
@@ -10830,14 +10830,14 @@ public static class ExampleCode
                     <ContextMenuSeparator />
                     <ContextMenuGroup>
                         <ContextMenuLabel Inset="true">Theme</ContextMenuLabel>
-                        <ContextMenuRadioGroup Value="system">
-                            <ContextMenuRadioItem data-inset="true" Value="light">
+                        <ContextMenuRadioGroup TItem="string" Value="@("system")">
+                            <ContextMenuRadioItem data-inset="true" Value="@("light")">
                                 Light
                             </ContextMenuRadioItem>
-                            <ContextMenuRadioItem data-inset="true" Value="dark">
+                            <ContextMenuRadioItem data-inset="true" Value="@("dark")">
                                 Dark
                             </ContextMenuRadioItem>
-                            <ContextMenuRadioItem data-inset="true" Value="system">
+                            <ContextMenuRadioItem data-inset="true" Value="@("system")">
                                 System
                             </ContextMenuRadioItem>
                         </ContextMenuRadioGroup>
@@ -10985,10 +10985,10 @@ public static class ExampleCode
             <MenubarMenu>
                 <MenubarTrigger>Profiles</MenubarTrigger>
                 <MenubarContent>
-                    <MenubarRadioGroup Value="benoit">
-                        <MenubarRadioItem Value="andy">Andy</MenubarRadioItem>
-                        <MenubarRadioItem Value="benoit">Benoit</MenubarRadioItem>
-                        <MenubarRadioItem Value="luis">Luis</MenubarRadioItem>
+                    <MenubarRadioGroup TItem="string" Value="@("benoit")">
+                        <MenubarRadioItem Value="@("andy")">Andy</MenubarRadioItem>
+                        <MenubarRadioItem Value="@("benoit")">Benoit</MenubarRadioItem>
+                        <MenubarRadioItem Value="@("luis")">Luis</MenubarRadioItem>
                     </MenubarRadioGroup>
                     <MenubarSeparator />
                     <MenubarGroup>
@@ -11000,10 +11000,10 @@ public static class ExampleCode
             <MenubarMenu>
                 <MenubarTrigger>Theme</MenubarTrigger>
                 <MenubarContent>
-                    <MenubarRadioGroup Value="system">
-                        <MenubarRadioItem Value="light">Light</MenubarRadioItem>
-                        <MenubarRadioItem Value="dark">Dark</MenubarRadioItem>
-                        <MenubarRadioItem Value="system">System</MenubarRadioItem>
+                    <MenubarRadioGroup TItem="string" Value="@("system")">
+                        <MenubarRadioItem Value="@("light")">Light</MenubarRadioItem>
+                        <MenubarRadioItem Value="@("dark")">Dark</MenubarRadioItem>
+                        <MenubarRadioItem Value="@("system")">System</MenubarRadioItem>
                     </MenubarRadioGroup>
                 </MenubarContent>
             </MenubarMenu>
@@ -11338,10 +11338,10 @@ public static class ExampleCode
                     <MenubarSeparator />
                     <MenubarGroup>
                         <MenubarLabel Inset="true">Theme</MenubarLabel>
-                        <MenubarRadioGroup Value="system">
-                            <MenubarRadioItem data-inset="true" Value="light">Light</MenubarRadioItem>
-                            <MenubarRadioItem data-inset="true" Value="dark">Dark</MenubarRadioItem>
-                            <MenubarRadioItem data-inset="true" Value="system">System</MenubarRadioItem>
+                        <MenubarRadioGroup TItem="string" Value="@("system")">
+                            <MenubarRadioItem data-inset="true" Value="@("light")">Light</MenubarRadioItem>
+                            <MenubarRadioItem data-inset="true" Value="@("dark")">Dark</MenubarRadioItem>
+                            <MenubarRadioItem data-inset="true" Value="@("system")">System</MenubarRadioItem>
                         </MenubarRadioGroup>
                     </MenubarGroup>
                     <MenubarSeparator />
@@ -11493,28 +11493,28 @@ public static class ExampleCode
                         <NativeSelectOption Value="personalization">Personalization</NativeSelectOption>
                         <NativeSelectOption Value="security">Security</NativeSelectOption>
                     </NativeSelect>
-                    <Tabs DefaultValue="general">
+                    <Tabs TItem="string" DefaultValue="@("general")">
                         <TabsList Class="hidden w-full md:flex">
-                            <TabsTrigger Value="general">General</TabsTrigger>
-                            <TabsTrigger Value="notifications">Notifications</TabsTrigger>
-                            <TabsTrigger Value="personalization">Personalization</TabsTrigger>
-                            <TabsTrigger Value="security">Security</TabsTrigger>
+                            <TabsTrigger Value="@("general")">General</TabsTrigger>
+                            <TabsTrigger Value="@("notifications")">Notifications</TabsTrigger>
+                            <TabsTrigger Value="@("personalization")">Personalization</TabsTrigger>
+                            <TabsTrigger Value="@("security")">Security</TabsTrigger>
                         </TabsList>
                         <div class="border **:data-[slot=select-trigger]:min-w-[125px] min-h-[450px] rounded-md p-4">
-                            <TabsContent Value="general">
+                            <TabsContent Value="@("general")">
                                 <FieldSet>
                                     <FieldGroup>
                                         <Field Orientation="FieldOrientation.Horizontal">
                                             <FieldLabel>Theme</FieldLabel>
-                                            <Select DefaultValue="system">
+                                            <Select TItem="string" DefaultValue="@("system")">
                                                 <SelectTrigger>
                                                     <SelectValue Placeholder="Select" />
                                                 </SelectTrigger>
                                                 <SelectContent Align="end">
                                                     <SelectGroup>
-                                                        <SelectItem Value="light">Light</SelectItem>
-                                                        <SelectItem Value="dark">Dark</SelectItem>
-                                                        <SelectItem Value="system">System</SelectItem>
+                                                        <SelectItem Value="@("light")">Light</SelectItem>
+                                                        <SelectItem Value="@("dark")">Dark</SelectItem>
+                                                        <SelectItem Value="@("system")">System</SelectItem>
                                                     </SelectGroup>
                                                 </SelectContent>
                                             </Select>
@@ -11522,33 +11522,33 @@ public static class ExampleCode
                                         <FieldSeparator />
                                         <Field Orientation="FieldOrientation.Horizontal">
                                             <FieldLabel>Accent Color</FieldLabel>
-                                            <Select DefaultValue="default">
+                                            <Select TItem="string" DefaultValue="default">
                                                 <SelectTrigger>
                                                     <SelectValue Placeholder="Select" />
                                                 </SelectTrigger>
                                                 <SelectContent Align="end">
                                                     <SelectGroup>
-                                                        <SelectItem Value="default">
+                                                        <SelectItem Value="@("default")">
                                                             <div class="size-3 rounded-full bg-neutral-500 dark:bg-neutral-400" />
                                                             Default
                                                         </SelectItem>
-                                                        <SelectItem Value="red">
+                                                        <SelectItem Value="@("red")">
                                                             <div class="size-3 rounded-full bg-red-500 dark:bg-red-400" />
                                                             Red
                                                         </SelectItem>
-                                                        <SelectItem Value="blue">
+                                                        <SelectItem Value="@("blue")">
                                                             <div class="size-3 rounded-full bg-blue-500 dark:bg-blue-400" />
                                                             Blue
                                                         </SelectItem>
-                                                        <SelectItem Value="green">
+                                                        <SelectItem Value="@("green")">
                                                             <div class="size-3 rounded-full bg-green-500 dark:bg-green-400" />
                                                             Green
                                                         </SelectItem>
-                                                        <SelectItem Value="purple">
+                                                        <SelectItem Value="@("purple")">
                                                             <div class="size-3 rounded-full bg-purple-500 dark:bg-purple-400" />
                                                             Purple
                                                         </SelectItem>
-                                                        <SelectItem Value="pink">
+                                                        <SelectItem Value="@("pink")">
                                                             <div class="size-3 rounded-full bg-pink-500 dark:bg-pink-400" />
                                                             Pink
                                                         </SelectItem>
@@ -11566,33 +11566,33 @@ public static class ExampleCode
                                                     auto-detection.
                                                 </FieldDescription>
                                             </FieldContent>
-                                            <Select DefaultValue="en">
+                                            <Select TItem="string" DefaultValue="@("en")">
                                                 <SelectTrigger>
                                                     <SelectValue Placeholder="Select" />
                                                 </SelectTrigger>
                                                 <SelectContent Align="end" Position="SelectPosition.ItemAligned">
                                                     <SelectGroup>
-                                                        <SelectItem Value="auto">Auto</SelectItem>
+                                                        <SelectItem Value="@("auto")">Auto</SelectItem>
                                                     </SelectGroup>
                                                     <SelectSeparator />
                                                     <SelectGroup>
-                                                        <SelectItem Value="en">English</SelectItem>
-                                                        <SelectItem Value="es">Spanish</SelectItem>
-                                                        <SelectItem Value="fr">French</SelectItem>
-                                                        <SelectItem Value="de">German</SelectItem>
-                                                        <SelectItem Value="it">Italian</SelectItem>
-                                                        <SelectItem Value="pt">Portuguese</SelectItem>
-                                                        <SelectItem Value="ru">Russian</SelectItem>
-                                                        <SelectItem Value="zh">Chinese</SelectItem>
-                                                        <SelectItem Value="ja">Japanese</SelectItem>
-                                                        <SelectItem Value="ko">Korean</SelectItem>
-                                                        <SelectItem Value="ar">Arabic</SelectItem>
-                                                        <SelectItem Value="hi">Hindi</SelectItem>
-                                                        <SelectItem Value="bn">Bengali</SelectItem>
-                                                        <SelectItem Value="te">Telugu</SelectItem>
-                                                        <SelectItem Value="mr">Marathi</SelectItem>
-                                                        <SelectItem Value="kn">Kannada</SelectItem>
-                                                        <SelectItem Value="ml">Malayalam</SelectItem>
+                                                        <SelectItem Value="@("en")">English</SelectItem>
+                                                        <SelectItem Value="@("es")">Spanish</SelectItem>
+                                                        <SelectItem Value="@("fr")">French</SelectItem>
+                                                        <SelectItem Value="@("de")">German</SelectItem>
+                                                        <SelectItem Value="@("it")">Italian</SelectItem>
+                                                        <SelectItem Value="@("pt")">Portuguese</SelectItem>
+                                                        <SelectItem Value="@("ru")">Russian</SelectItem>
+                                                        <SelectItem Value="@("zh")">Chinese</SelectItem>
+                                                        <SelectItem Value="@("ja")">Japanese</SelectItem>
+                                                        <SelectItem Value="@("ko")">Korean</SelectItem>
+                                                        <SelectItem Value="@("ar")">Arabic</SelectItem>
+                                                        <SelectItem Value="@("hi")">Hindi</SelectItem>
+                                                        <SelectItem Value="@("bn")">Bengali</SelectItem>
+                                                        <SelectItem Value="@("te")">Telugu</SelectItem>
+                                                        <SelectItem Value="@("mr")">Marathi</SelectItem>
+                                                        <SelectItem Value="@("kn")">Kannada</SelectItem>
+                                                        <SelectItem Value="@("ml")">Malayalam</SelectItem>
                                                     </SelectGroup>
                                                 </SelectContent>
                                             </Select>
@@ -11600,20 +11600,20 @@ public static class ExampleCode
                                         <FieldSeparator />
                                         <Field Orientation="FieldOrientation.Horizontal">
                                             <FieldLabel>Voice</FieldLabel>
-                                            <Select DefaultValue="samantha">
+                                            <Select TItem="string" DefaultValue="@("samantha")">
                                                 <SelectTrigger>
                                                     <SelectValue Placeholder="Select" />
                                                 </SelectTrigger>
                                                 <SelectContent Align="end" Position="SelectPosition.ItemAligned">
                                                     <SelectGroup>
-                                                        <SelectItem Value="samantha">Samantha</SelectItem>
-                                                        <SelectItem Value="alex">Alex</SelectItem>
-                                                        <SelectItem Value="fred">Fred</SelectItem>
-                                                        <SelectItem Value="victoria">Victoria</SelectItem>
-                                                        <SelectItem Value="tom">Tom</SelectItem>
-                                                        <SelectItem Value="karen">Karen</SelectItem>
-                                                        <SelectItem Value="sam">Sam</SelectItem>
-                                                        <SelectItem Value="daniel">Daniel</SelectItem>
+                                                        <SelectItem Value="@("samantha")">Samantha</SelectItem>
+                                                        <SelectItem Value="@("alex")">Alex</SelectItem>
+                                                        <SelectItem Value="@("fred")">Fred</SelectItem>
+                                                        <SelectItem Value="@("victoria")">Victoria</SelectItem>
+                                                        <SelectItem Value="@("tom")">Tom</SelectItem>
+                                                        <SelectItem Value="@("karen")">Karen</SelectItem>
+                                                        <SelectItem Value="@("sam")">Sam</SelectItem>
+                                                        <SelectItem Value="@("daniel")">Daniel</SelectItem>
                                                     </SelectGroup>
                                                 </SelectContent>
                                             </Select>
@@ -11621,7 +11621,7 @@ public static class ExampleCode
                                     </FieldGroup>
                                 </FieldSet>
                             </TabsContent>
-                            <TabsContent Value="notifications">
+                            <TabsContent Value="@("notifications")">
                                 <FieldGroup>
                                     <FieldSet>
                                         <FieldLabel>Responses</FieldLabel>
@@ -11662,7 +11662,7 @@ public static class ExampleCode
                                     </FieldSet>
                                 </FieldGroup>
                             </TabsContent>
-                            <TabsContent Value="personalization">
+                            <TabsContent Value="@("personalization")">
                                 <FieldGroup>
                                     <Field Orientation="FieldOrientation.Responsive">
                                         <FieldLabel For="nickname">Nickname</FieldLabel>
@@ -11710,7 +11710,7 @@ public static class ExampleCode
                                     </FieldLabel>
                                 </FieldGroup>
                             </TabsContent>
-                            <TabsContent Value="security">
+                            <TabsContent Value="@("security")">
                                 <FieldGroup>
                                     <Field Orientation="FieldOrientation.Horizontal">
                                         <FieldContent>
@@ -12300,16 +12300,16 @@ public static class ExampleCode
             <DropdownMenuContent>
                 <DropdownMenuGroup>
                     <DropdownMenuLabel>Panel Position</DropdownMenuLabel>
-                    <DropdownMenuRadioGroup Value="bottom">
-                        <DropdownMenuRadioItem Value="top">
+                    <DropdownMenuRadioGroup TItem="string" Value="@("bottom")">
+                        <DropdownMenuRadioItem Value="@("top")">
                             <LucideIcon Name="ArrowUp" Class="size-4" />
                             Top
                         </DropdownMenuRadioItem>
-                        <DropdownMenuRadioItem Value="bottom">
+                        <DropdownMenuRadioItem Value="@("bottom")">
                             <LucideIcon Name="ArrowDown" Class="size-4" />
                             Bottom
                         </DropdownMenuRadioItem>
-                        <DropdownMenuRadioItem Value="right" Disabled="true">
+                        <DropdownMenuRadioItem Value="@("right")" Disabled="true">
                             <LucideIcon Name="ArrowRight" Class="size-4" />
                             Right
                         </DropdownMenuRadioItem>
@@ -12328,16 +12328,16 @@ public static class ExampleCode
             <DropdownMenuContent Class="min-w-56">
                 <DropdownMenuGroup>
                     <DropdownMenuLabel>Select Payment Method</DropdownMenuLabel>
-                    <DropdownMenuRadioGroup Value="card">
-                        <DropdownMenuRadioItem Value="card">
+                    <DropdownMenuRadioGroup TItem="string" Value="@("card")">
+                        <DropdownMenuRadioItem Value="@("card")">
                             <LucideIcon Name="CreditCard" Class="size-4" />
                             Credit Card
                         </DropdownMenuRadioItem>
-                        <DropdownMenuRadioItem Value="paypal">
+                        <DropdownMenuRadioItem Value="@("paypal")">
                             <LucideIcon Name="Wallet" Class="size-4" />
                             PayPal
                         </DropdownMenuRadioItem>
-                        <DropdownMenuRadioItem Value="bank">
+                        <DropdownMenuRadioItem Value="@("bank")">
                             <LucideIcon Name="Building2" Class="size-4" />
                             Bank Transfer
                         </DropdownMenuRadioItem>
@@ -12548,10 +12548,10 @@ public static class ExampleCode
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
                     <DropdownMenuLabel Inset="true">Theme</DropdownMenuLabel>
-                    <DropdownMenuRadioGroup Value="system">
-                        <DropdownMenuRadioItem data-inset="true" Value="light">Light</DropdownMenuRadioItem>
-                        <DropdownMenuRadioItem data-inset="true" Value="dark">Dark</DropdownMenuRadioItem>
-                        <DropdownMenuRadioItem data-inset="true" Value="system">System</DropdownMenuRadioItem>
+                    <DropdownMenuRadioGroup TItem="string" Value="@("system")">
+                        <DropdownMenuRadioItem data-inset="true" Value="@("light")">Light</DropdownMenuRadioItem>
+                        <DropdownMenuRadioItem data-inset="true" Value="@("dark")">Dark</DropdownMenuRadioItem>
+                        <DropdownMenuRadioItem data-inset="true" Value="@("system")">System</DropdownMenuRadioItem>
                     </DropdownMenuRadioGroup>
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
@@ -12819,6 +12819,439 @@ public static class ExampleCode
                 </DrawerFooter>
             </DrawerContent>
         </Drawer>
+        """,
+
+        ["P0ActionBarDocs|Text Selection"] =
+            """
+        <div class="flex w-full max-w-full flex-col gap-3">
+            <div id="action-bar-selection-text" class="rounded-md border p-4 text-sm leading-6">
+                Highlight a few words in this paragraph. The toolbar reports the selected text
+                and the viewport rectangle to the component, then positions itself next to the
+                selection without a .NET round-trip per mouse movement.
+            </div>
+            <ActionBar Open="_textOpen" OpenChanged="value => _textOpen = value"
+                       ContainerSelector="#action-bar-selection-text" ContentTemplate="@Summary"
+                       AriaLabel="Selection actions">
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm"
+                        OnClick="() => _textOpen = false">
+                    <CopyIcon Class="size-4" />
+                    Copy
+                </Button>
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm"
+                        OnClick="() => _textOpen = false">
+                    <SearchIcon Class="size-4" />
+                    Search
+                </Button>
+            </ActionBar>
+        </div>
+        """,
+
+        ["P0ActionBarDocs|Explicit Selection"] =
+            """
+        <div class="flex w-full max-w-full flex-col gap-3">
+            <div class="flex flex-col gap-2">
+                @foreach (var task in _tasks)
+                {
+                    <button type="button"
+                            class="@TaskClass(_selectedTasks.Contains(task))"
+                            @onclick="() => ToggleTask(task)">
+                        <CheckIcon Class="size-4" />
+                        @task
+                    </button>
+                }
+            </div>
+            <ActionBar Open="_explicitOpen" OpenChanged="HandleExplicitOpen"
+                       ObserveTextSelection="false" SelectionCount="_selectedTasks.Count"
+                       ContentTemplate="@Summary" AriaLabel="Task actions">
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm"
+                        OnClick="ClearExplicit">
+                    <CopyIcon Class="size-4" />
+                    Duplicate
+                </Button>
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm"
+                        OnClick="ClearExplicit">
+                    <XIcon Class="size-4" />
+                    Delete
+                </Button>
+            </ActionBar>
+        </div>
+        """,
+
+        ["P0ActionBarDocs|Bottom Position"] =
+            """
+        <div class="flex w-full max-w-full flex-col gap-3">
+            <div class="flex flex-wrap gap-2">
+                @foreach (var filter in _filters)
+                {
+                    <button type="button"
+                            class="@TaskClass(_bottomSelected.Contains(filter))"
+                            @onclick="() => ToggleBottom(filter)">
+                        @filter
+                    </button>
+                }
+            </div>
+            <ActionBar Open="_bottomOpen" OpenChanged="HandleBottomOpen"
+                       Position="ActionBarPosition.Bottom" SelectionCount="_bottomSelected.Count"
+                       ObserveTextSelection="false" ContentTemplate="@Summary"
+                       AriaLabel="Filter actions">
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm"
+                        OnClick="ClearBottom">
+                    Apply
+                </Button>
+                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
+                        OnClick="ClearBottom">
+                    Reset
+                </Button>
+            </ActionBar>
+        </div>
+        """,
+
+        ["P0BarcodeDocs|Code 128"] =
+            """
+        <Barcode Value="RADZEN-12345" Type="BarcodeType.Code128" Class="max-w-sm" />
+        """,
+
+        ["P0BarcodeDocs|EAN-13"] =
+            """
+        <Barcode Value="4006381333931" Type="BarcodeType.Ean13" Class="max-w-sm" />
+        """,
+
+        ["P0BarcodeDocs|Code 39"] =
+            """
+        <Barcode Value="CODE39" Type="BarcodeType.Code39" ShowChecksum="false"
+                 Class="max-w-sm" />
+        """,
+
+        ["P0BarcodeDocs|Styled With Checksum"] =
+            """
+        <div class="docs-preview-block">
+            <Barcode Value="96385074" Type="BarcodeType.Ean8"
+                     Width="320px" Height="96px" BarHeight="52"
+                     Foreground="#155e75" Background="#ecfeff"
+                     FontSize="13" TextMarginTop="8"
+                     ValueStyle="font-family: monospace; letter-spacing: 1px"
+                     Class="max-w-sm" />
+        </div>
+        """,
+
+        ["P0FileUploadDocs|Basic"] =
+            """
+        <FileUpload Class="w-full max-w-lg" />
+        """,
+
+        ["P0FileUploadDocs|Validation Limits"] =
+            """
+        <div class="w-full max-w-lg">
+            <FileUpload Accept=".png,.pdf" AllowedExtensions="@AllowedTypes"
+                        MaxFileSize="1048576" MaxFileCount="2"
+                        Rejected="@(rejection => _rejections.Add(rejection.Message))" />
+            @if (_rejections.Count > 0)
+            {
+                <ul class="mt-2 flex flex-col gap-1 text-xs text-destructive" aria-live="polite">
+                    @foreach (var rejection in _rejections)
+                    {
+                        <li>@rejection</li>
+                    }
+                </ul>
+            }
+        </div>
+        """,
+
+        ["P0FileUploadDocs|With Progress"] =
+            """
+        <FileUpload Class="w-full max-w-lg" UploadHandler="@SimulateUploadAsync" />
+        """,
+
+        ["P0FileUploadDocs|Single File"] =
+            """
+        <FileUpload Multiple="false" Accept="image/*" ChooseText="Choose an image"
+                    Class="w-full max-w-lg" />
+        """,
+
+        ["P0FileUploadDocs|Disabled"] =
+            """
+        <FileUpload Disabled="true" Class="w-full max-w-lg" />
+        """,
+
+        ["P0NumberFieldDocs|Basic"] =
+            """
+        <NumberField @bind-Value="_basic" Placeholder="Enter a number" AriaLabel="Amount"
+                     Class="w-full max-w-xs" />
+        """,
+
+        ["P0NumberFieldDocs|Min / Max / Step"] =
+            """
+        <div class="flex w-full max-w-xs flex-col gap-2">
+            <NumberField @bind-Value="_bounded" Min="10" Max="20" Step="@(0.5m)" Decimals="1"
+                         AriaLabel="Quantity" Class="w-full" />
+            <p class="text-sm text-muted-foreground">10 to 20 in 0.5 steps: @_bounded</p>
+        </div>
+        """,
+
+        ["P0NumberFieldDocs|Format and Culture"] =
+            """
+        <div class="flex w-full max-w-xs flex-col gap-2">
+            <NumberField @bind-Value="_formatted" Culture="@_german" Format="N2" Step="@(0.01m)"
+                         AriaLabel="Price" Class="w-full" />
+            <p class="text-sm text-muted-foreground">de-DE, "N2": @_formatted</p>
+        </div>
+        """,
+
+        ["P0NumberFieldDocs|Disabled"] =
+            """
+        <NumberField Value="42" Disabled="true" AriaLabel="Read only amount" Class="w-full max-w-xs" />
+        """,
+
+        ["P0PhoneInputDocs|Basic"] =
+            """
+        <div class="flex w-full max-w-sm flex-col gap-2">
+            <PhoneInput @bind-Value="_basic" />
+            <p class="text-muted-foreground text-sm">E.164: @(_basic ?? "—")</p>
+        </div>
+        """,
+
+        ["P0PhoneInputDocs|With Country List"] =
+            """
+        <div class="flex w-full max-w-sm flex-col gap-2">
+            <PhoneInput @bind-Value="_withCatalog" @bind-Country="_country" Countries="_countries" />
+            <p class="text-muted-foreground text-sm">
+                Country: @(_country ?? "—") · E.164: @(_withCatalog ?? "—")
+            </p>
+        </div>
+        """,
+
+        ["P0PhoneInputDocs|With Validation"] =
+            """
+        <div class="flex w-full max-w-sm flex-col gap-2">
+            <PhoneInput @ref="_validated" @bind-Value="_validatedPhone" />
+            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" OnClick="ValidatePhone">
+                Validate
+            </Button>
+            @if (_validationMessages is not null)
+            {
+                @if (_validationMessages.Count == 0)
+                {
+                    <p class="text-sm text-emerald-600">The number is valid.</p>
+                }
+                else
+                {
+                    @foreach (var message in _validationMessages)
+                    {
+                        <p class="text-destructive text-sm">@message</p>
+                    }
+                }
+            }
+        </div>
+        """,
+
+        ["P0PhoneInputDocs|Form / Disabled"] =
+            """
+        <form class="flex w-full max-w-sm flex-col gap-4">
+            <Field>
+                <FieldLabel For="phone-input-form">Phone</FieldLabel>
+                <PhoneInput id="phone-input-form" Name="phone" @bind-Value="_formPhone" />
+                <FieldDescription>The native name posts the canonical E.164 value.</FieldDescription>
+            </Field>
+            <Field data-disabled="true">
+                <FieldLabel For="phone-input-disabled">Disabled</FieldLabel>
+                <PhoneInput id="phone-input-disabled" Value="+14155552671" Disabled="true" />
+            </Field>
+        </form>
+        """,
+
+        ["P0RatingDocs|Basic"] =
+            """
+        <Rating @bind-Value="_basic" ShowValue="true" AriaLabel="Product rating" />
+        """,
+
+        ["P0RatingDocs|Half Precision"] =
+            """
+        <div class="flex flex-col gap-2">
+            <Rating @bind-Value="_half" Precision="0.5" ShowValue="true" AriaLabel="Half step rating" />
+            <p class="text-sm text-muted-foreground">Click the left half of a star for .5, the right half for the whole star.</p>
+        </div>
+        """,
+
+        ["P0RatingDocs|Read Only"] =
+            """
+        <Rating Value="4" ReadOnly="true" ShowValue="true" AriaLabel="Average rating" />
+        """,
+
+        ["P0RatingDocs|Clear and Custom Icon"] =
+            """
+        <div class="flex flex-col gap-2">
+            <Rating @bind-Value="_clearable" Max="5" ShowValue="true" AriaLabel="Clearable rating" />
+            <Rating @bind-Value="_heart" Max="5" Precision="0.5" ShowValue="true" AriaLabel="Heart rating">
+                <Icon>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20"
+                         fill="currentColor" class="size-5">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z" />
+                    </svg>
+                </Icon>
+                <EmptyIcon>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20"
+                         fill="none" stroke="currentColor" stroke-width="2" class="size-5">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z" />
+                    </svg>
+                </EmptyIcon>
+            </Rating>
+            <p class="text-sm text-muted-foreground">Clicking the current value clears it; the second row uses a heart icon.</p>
+        </div>
+        """,
+
+        ["P0ScrollSpyDocs|Basic"] =
+            """
+        <div class="flex w-full max-w-full gap-4">
+            <ScrollSpy Items="@_basicItems" ContainerSelector="#scroll-spy-basic" Offset="12"
+                       AriaLabel="Basic scroll spy" Class="w-40 shrink-0" />
+            <div id="scroll-spy-basic" class="h-64 flex-1 overflow-y-auto rounded-md border p-4">
+                <section id="scroll-spy-basic-one" class="mb-4">
+                    <h4 class="text-sm font-semibold">Overview</h4>
+                    <div class="mt-2 h-32 rounded-md bg-muted"></div>
+                </section>
+                <section id="scroll-spy-basic-two" class="mb-4">
+                    <h4 class="text-sm font-semibold">Configuration</h4>
+                    <div class="mt-2 h-32 rounded-md bg-muted"></div>
+                </section>
+                <section id="scroll-spy-basic-three" class="mb-4">
+                    <h4 class="text-sm font-semibold">Reference</h4>
+                    <div class="mt-2 h-32 rounded-md bg-muted"></div>
+                </section>
+            </div>
+        </div>
+        """,
+
+        ["P0ScrollSpyDocs|Offset And Horizontal"] =
+            """
+        <div class="flex w-full max-w-full flex-col gap-3">
+            <ScrollSpy Items="@_horizontalItems" ContainerSelector="#scroll-spy-horizontal" Offset="40"
+                       RootMargin="0px 0px -70% 0px" Orientation="ShadcnOrientation.Horizontal"
+                       AriaLabel="Horizontal scroll spy" />
+            <div id="scroll-spy-horizontal" class="h-64 overflow-y-auto rounded-md border p-4">
+                <section id="scroll-spy-horizontal-one" class="mb-4">
+                    <h4 class="text-sm font-semibold">Design</h4>
+                    <div class="mt-2 h-36 rounded-md bg-muted"></div>
+                </section>
+                <section id="scroll-spy-horizontal-two" class="mb-4">
+                    <h4 class="text-sm font-semibold">Build</h4>
+                    <div class="mt-2 h-36 rounded-md bg-muted"></div>
+                </section>
+                <section id="scroll-spy-horizontal-three" class="mb-4">
+                    <h4 class="text-sm font-semibold">Ship</h4>
+                    <div class="mt-2 h-36 rounded-md bg-muted"></div>
+                </section>
+            </div>
+        </div>
+        """,
+
+        ["P0ScrollSpyDocs|Custom Icons"] =
+            """
+        <div class="flex w-full max-w-full gap-4">
+            <ScrollSpy Items="@_iconItems" ContainerSelector="#scroll-spy-icons" Offset="12"
+                       ShowIndicator="true" AriaLabel="Scroll spy with icons" Class="w-48 shrink-0" />
+            <div id="scroll-spy-icons" class="h-64 flex-1 overflow-y-auto rounded-md border p-4">
+                <section id="scroll-spy-icons-introduction" class="mb-4">
+                    <h4 class="text-sm font-semibold">Introduction</h4>
+                    <div class="mt-2 h-32 rounded-md bg-muted"></div>
+                </section>
+                <section id="scroll-spy-icons-details" class="mb-4">
+                    <h4 class="text-sm font-semibold">Details</h4>
+                    <div class="mt-2 h-32 rounded-md bg-muted"></div>
+                </section>
+                <section id="scroll-spy-icons-summary" class="mb-4">
+                    <h4 class="text-sm font-semibold">Summary</h4>
+                    <div class="mt-2 h-32 rounded-md bg-muted"></div>
+                </section>
+            </div>
+        </div>
+        """,
+
+        ["P0SortableDocs|Basic"] =
+            """
+        <div class="w-full max-w-md">
+            <Sortable Items="@_items" Reorder="@OnReorder" AriaLabel="Task order" />
+        </div>
+        """,
+
+        ["P0SortableDocs|With Handle"] =
+            """
+        <div class="w-full max-w-md">
+            <Sortable Items="@_handleItems" Reorder="@OnReorder" AriaLabel="Task order"
+                      ShowHandle="true" HandleOnly="true" />
+        </div>
+        """,
+
+        ["P0SortableDocs|Horizontal"] =
+            """
+        <div class="w-full overflow-x-auto">
+            <Sortable Items="@_horizontalItems" Reorder="@OnReorder" AriaLabel="Steps"
+                      Axis="SortableAxis.Horizontal" />
+        </div>
+        """,
+
+        ["P0SortableDocs|Grid"] =
+            """
+        <div class="w-full max-w-lg">
+            <Sortable Items="@_gridItems" Reorder="@OnReorder" AriaLabel="Cards"
+                      Axis="SortableAxis.Grid" />
+        </div>
+        """,
+
+        ["P0TimePickerDocs|Basic"] =
+            """
+        <div class="flex w-full max-w-sm flex-col gap-2">
+            <TimePicker @bind-Value="_basic" Class="w-48" />
+            <p class="text-muted-foreground text-sm">Value: @Format(_basic)</p>
+        </div>
+        """,
+
+        ["P0TimePickerDocs|Seconds"] =
+            """
+        <div class="flex w-full max-w-sm flex-col gap-2">
+            <TimePicker @bind-Value="_seconds" ShowSeconds="true" Class="w-56" />
+            <p class="text-muted-foreground text-sm">Value: @Format(_seconds)</p>
+        </div>
+        """,
+
+        ["P0TimePickerDocs|12-hour"] =
+            """
+        <div class="flex w-full max-w-sm flex-col gap-2">
+            <TimePicker @bind-Value="_twelveHour" Use24Hour="false" Class="w-56" />
+            <p class="text-muted-foreground text-sm">Value: @Format(_twelveHour)</p>
+        </div>
+        """,
+
+        ["P0TimePickerDocs|Step and Bounds"] =
+            """
+        <div class="flex w-full max-w-sm flex-col gap-2">
+            <TimePicker @bind-Value="_step" MinuteStep="15" Min="_min" Max="_max" Class="w-48" />
+            <p class="text-muted-foreground text-sm">
+                Value: @Format(_step) · allowed 09:00–17:00 · step 15 minutes
+            </p>
+        </div>
+        """,
+
+        ["P0TreeDocs|Basic"] =
+            """
+        <Tree TValue="string" Items="@Files" AriaLabel="Project files"
+              SelectedValue="@_selected" SelectedValueChanged="@(value => _selected = value)" />
+        """,
+
+        ["P0TreeDocs|Checkable"] =
+            """
+        <Tree TValue="string" Items="@Files" AriaLabel="Project files" Checkable="true"
+              CheckedIds="@_checked" CheckedIdsChanged="@(ids => _checked = ids)" />
+        """,
+
+        ["P0TreeDocs|Lazy Loading"] =
+            """
+        <Tree TValue="string" Items="@_lazyRoots" AriaLabel="Remote tree"
+              ExpandAsync="@LoadChildrenAsync" />
+        """,
+
+        ["P0TreeDocs|Single Expand"] =
+            """
+        <Tree TValue="string" Items="@Files" AriaLabel="Project files" SingleExpand="true" ShowLines="true" />
         """,
 
         ["PrimitiveDocs|Variants & Sizes"] =
@@ -13361,7 +13794,7 @@ public static class ExampleCode
         ["PrimitiveDocs|Custom Spacing"] =
             """
         <div class="mx-auto grid w-full max-w-sm gap-4">
-            <ToggleGroup Type="ToggleGroupType.Single" Value="@_cardSpacing" ValueChanged="@OnCardSpacingChanged"
+            <ToggleGroup TItem="string" Type="ToggleGroupType.Single" Value="@_cardSpacing" ValueChanged="@OnCardSpacingChanged"
                          Variant="ToggleVariant.Outline" Size="ToggleSize.Sm" Class="justify-center">
                 <ToggleGroupItem Value="4">16px</ToggleGroupItem>
                 <ToggleGroupItem Value="5">20px</ToggleGroupItem>
@@ -13709,16 +14142,16 @@ public static class ExampleCode
                     </Field>
                     <Field>
                         <FieldLabel For="project-framework">Framework</FieldLabel>
-                        <Select>
+                        <Select TItem="string">
                             <SelectTrigger id="project-framework">
                                 <SelectValue Placeholder="Select a framework" />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectGroup>
-                                    <SelectItem Value="next">Next.js</SelectItem>
-                                    <SelectItem Value="remix">Remix</SelectItem>
-                                    <SelectItem Value="astro">Astro</SelectItem>
-                                    <SelectItem Value="nuxt">Nuxt</SelectItem>
+                                    <SelectItem Value="@("next")">Next.js</SelectItem>
+                                    <SelectItem Value="@("remix")">Remix</SelectItem>
+                                    <SelectItem Value="@("astro")">Astro</SelectItem>
+                                    <SelectItem Value="@("nuxt")">Nuxt</SelectItem>
                                 </SelectGroup>
                             </SelectContent>
                         </Select>
