@@ -43,13 +43,13 @@
         </div>
 
         <p class="flex flex-wrap justify-center gap-x-4 gap-y-1 text-graph-muted">
-            <span><span class="@ToneOf(GraphUptimeStatus.Ok)">@_mark[GraphUptimeStatus.Ok]</span> up</span>
-            <span><span class="@ToneOf(GraphUptimeStatus.Degraded)">@_mark[GraphUptimeStatus.Degraded]</span> slow</span>
-            <span><span class="@ToneOf(GraphUptimeStatus.Down)">@_mark[GraphUptimeStatus.Down]</span> down</span>
+            <span><span class="@ToneOf(GraphUptimeStatus.Ok)">@_mark[GraphUptimeStatus.Ok]</span> @ShadcnLocalizer.Get("UptimeOk")</span>
+            <span><span class="@ToneOf(GraphUptimeStatus.Degraded)">@_mark[GraphUptimeStatus.Degraded]</span> @ShadcnLocalizer.Get("UptimeSlow")</span>
+            <span><span class="@ToneOf(GraphUptimeStatus.Down)">@_mark[GraphUptimeStatus.Down]</span> @ShadcnLocalizer.Get("UptimeDown")</span>
         </p>
 
         <span class="sr-only">
-            @_percent percent uptime over @_known days@(!string.IsNullOrWhiteSpace(From) && !string.IsNullOrWhiteSpace(To) ? $", {From} to {To}" : null)
+            @ShadcnLocalizer.Format("GraphUptimeSpoken", _percent, _known)@(!string.IsNullOrWhiteSpace(From) && !string.IsNullOrWhiteSpace(To) ? ShadcnLocalizer.Format("GraphUptimeRange", string.Empty, From, To) : null)
         </span>
     </div>
 </Graph>

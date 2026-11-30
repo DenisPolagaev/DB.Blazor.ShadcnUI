@@ -9,7 +9,7 @@
 <Button DataSlot="carousel-next" Variant="@Variant" Size="@Size" Class="@Classes" Style="@Style"
         Disabled="@IsDisabled" OnClick="HandleClickAsync" @attributes="AdditionalAttributes">
     <ChevronRightIcon Class="cn-rtl-flip" />
-    <span class="sr-only">Next slide</span>
+    <span class="sr-only">@ShadcnLocalizer.Get("NextSlide")</span>
 </Button>
 
 @code {

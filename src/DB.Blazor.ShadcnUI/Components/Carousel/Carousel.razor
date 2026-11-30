@@ -4,7 +4,7 @@
 
 @* shadcn/ui renders exactly `relative` here: the root is only the positioning context for the
    arrow buttons. The class list is pinned by the parity tests, so nothing else is added. *@
-<div role="region" aria-roledescription="carousel" data-slot="carousel"
+<div role="region" aria-roledescription="@ShadcnLocalizer.Get("carousel")" data-slot="carousel"
      data-orientation="@Orientation.ToDataValue()" class="@Classes" style="@Style"
      @onkeydown="HandleKeyDownAsync" @attributes="AdditionalAttributes">
     <CascadingValue Value="this" IsFixed="true">

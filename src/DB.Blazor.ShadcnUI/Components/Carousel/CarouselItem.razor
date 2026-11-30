@@ -3,7 +3,7 @@
 @inherits ShadcnComponent
 @implements IDisposable
 
-<div role="group" aria-roledescription="slide" data-slot="carousel-item" class="@Classes" style="@Style"
+<div role="group" aria-roledescription="@ShadcnLocalizer.Get("slide")" data-slot="carousel-item" class="@Classes" style="@Style"
      @attributes="AdditionalAttributes">@ChildContent</div>
 
 @code {

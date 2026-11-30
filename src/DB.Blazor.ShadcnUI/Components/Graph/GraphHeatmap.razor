@@ -48,7 +48,7 @@
                 @if (Legend)
                 {
                     <p class="flex items-center gap-2 text-graph-muted">
-                        <span>Less</span>
+                        <span>@ShadcnLocalizer.Get("Less")</span>
                         <span aria-hidden="true" class="flex select-none">
                             @for (var index = 0; index < _ramp.Count; index++)
                             {
@@ -56,7 +56,7 @@
                                 <span class="w-[1ch] text-center @GraphClasses.Intensity(level, Palette)">@_ramp[index]</span>
                             }
                         </span>
-                        <span>More</span>
+                        <span>@ShadcnLocalizer.Get("More")</span>
                     </p>
                 }
             </div>

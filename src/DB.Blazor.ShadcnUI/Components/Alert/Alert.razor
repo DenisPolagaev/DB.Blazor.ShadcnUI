@@ -14,7 +14,7 @@
         @if (Dismissible)
         {
             <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" DataSlot="alert-dismiss"
-                    Class="cn-alert-dismiss absolute top-2 right-2" aria-label="Dismiss" OnClick="DismissAsync">
+                    Class="cn-alert-dismiss absolute top-2 right-2" aria-label="@ShadcnLocalizer.Get("Dismiss")" OnClick="DismissAsync">
                 <XIcon Class="size-4" />
             </Button>
         }

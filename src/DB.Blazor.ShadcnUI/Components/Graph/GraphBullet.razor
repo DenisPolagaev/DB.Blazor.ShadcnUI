@@ -18,7 +18,7 @@
 
                 <li class="grid grid-cols-[minmax(0,5rem)_minmax(0,1fr)_minmax(0,4.5rem)] items-center gap-x-2 graph-reveal sm:grid-cols-[minmax(0,7rem)_minmax(0,1fr)_minmax(0,7rem)] sm:gap-x-4"
                     style="@($"animation-delay:{Math.Min(index * 50, 300)}ms;")"
-                    aria-label="@($"{item.Label} {Format(item)}")">
+                    aria-label="@(ShadcnLocalizer.Format("GraphValueAria", item.Label, Format(item)))">
                     <span class="truncate text-foreground">@item.Label</span>
                     <span class="flex min-w-0 items-center">
                         <span aria-hidden="true" class="text-graph-frame">[</span>

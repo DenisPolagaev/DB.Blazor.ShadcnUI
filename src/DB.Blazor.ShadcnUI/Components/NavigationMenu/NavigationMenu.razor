@@ -5,7 +5,7 @@
 @implements INavigationMenuContext
 @typeparam TItem
 
-<nav aria-label="Main" dir="@Dir" data-slot="navigation-menu" data-viewport="@(Viewport ? "true" : "false")"
+<nav aria-label="@ShadcnLocalizer.Get("Main")" dir="@Dir" data-slot="navigation-menu" data-viewport="@(Viewport ? "true" : "false")"
      data-orientation="@Orientation.ToDataValue()" class="@Classes" style="@Style" @onkeydown="HandleKeyDownAsync"
      @onfocusout="HandleFocusOut" @attributes="AdditionalAttributes">
     <CascadingValue Value="this" IsFixed="true">

@@ -53,7 +53,7 @@
         }
 
         <span class="sr-only">
-            @_monthName @Year@(Today is int today ? $", today {today}" : null)@(_marks.Count > 0 ? $", marked {string.Join(", ", _marks.Keys.Order())}" : null)
+            @Spoken@(Today is int today ? ShadcnLocalizer.Format("GraphCalendarToday", string.Empty, today) : null)@(_marks.Count > 0 ? ShadcnLocalizer.Format("GraphCalendarMarked", string.Empty, string.Join(", ", _marks.Keys.Order())) : null)
         </span>
     </div>
 </Graph>
@@ -104,7 +104,7 @@
         _headers = WeekStartsOn == 1
             ? ["M", "T", "W", "T", "F", "S", "S"]
             : ["S", "M", "T", "W", "T", "F", "S"];
-        _monthName = first.ToString("MMMM", System.Globalization.CultureInfo.InvariantCulture);
+        _monthName = first.ToString("MMMM", ShadcnLocalizer.CurrentCulture);
 
         _marks.Clear();
         _notes.Clear();
@@ -139,6 +139,8 @@
             _weeks.Add(grid.Skip(index).Take(7).ToArray());
         }
 
-        Caption ??= first.ToString("MMMM yyyy", System.Globalization.CultureInfo.InvariantCulture);
+        Caption ??= first.ToString("MMMM yyyy", ShadcnLocalizer.CurrentCulture);
     }
+
+    private string Spoken => ShadcnLocalizer.Format("GraphCalendarSpoken", _monthName, Year);
 }

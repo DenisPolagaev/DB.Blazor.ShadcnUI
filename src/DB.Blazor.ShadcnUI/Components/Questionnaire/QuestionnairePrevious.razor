@@ -19,7 +19,7 @@
     protected override string LayoutClasses =>
         "cn-questionnaire-previous col-start-1 row-start-1 min-h-11 justify-self-start sm:min-h-0";
 
-    protected override string DefaultLabel => "Previous";
+    protected override string DefaultLabel => ShadcnLocalizer.Get("Previous");
 
     protected override Task NavigateAsync() => Root?.GoPreviousAsync() ?? Task.CompletedTask;
 }

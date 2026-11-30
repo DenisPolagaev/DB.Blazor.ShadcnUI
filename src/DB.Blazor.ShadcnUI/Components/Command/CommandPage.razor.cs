@@ -29,7 +29,7 @@ public partial class CommandPage : ShadcnComponent
 
     /// <summary>The accessible name of the back button.</summary>
     [Parameter]
-    public string BackLabel { get; set; } = "Back";
+    public string BackLabel { get; set; } = ShadcnLocalizer.Get("Back");
 
     /// <summary>The page's groups and items.</summary>
     [Parameter]

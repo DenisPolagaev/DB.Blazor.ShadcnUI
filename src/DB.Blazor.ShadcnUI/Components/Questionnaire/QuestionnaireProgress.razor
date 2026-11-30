@@ -5,7 +5,7 @@
 
 <div data-slot="questionnaire-progress"
      role="progressbar"
-     aria-label="Questionnaire progress"
+     aria-label="@ShadcnLocalizer.Get("QuestionnaireProgress")"
      aria-live="polite"
      aria-valuemin="@(Total > 0 ? 1 : (int?)null)"
      aria-valuemax="@(Total > 0 ? Total : (int?)null)"
@@ -29,7 +29,9 @@
 
     private bool Last => Root?.Last ?? false;
 
-    private string? Label => Total > 0 ? $"Question {Current} of {Total}" : null;
+    private string? Label => Total > 0
+        ? ShadcnLocalizer.Format("QuestionOf", Current, Total)
+        : null;
 
     private RenderFragment? TextLabel => Label is null
         ? null

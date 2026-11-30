@@ -20,7 +20,7 @@
     @if (ChildContent is null)
     {
         <ArrowDownIcon />
-        <span class="sr-only">@(Direction == MessageScrollerDirection.Start ? "Scroll to start" : "Scroll to end")</span>
+        <span class="sr-only">@ShadcnLocalizer.Get(Direction == MessageScrollerDirection.Start ? "ScrollToStart" : "ScrollToEnd")</span>
     }
     else
     {

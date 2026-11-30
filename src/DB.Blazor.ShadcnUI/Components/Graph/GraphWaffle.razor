@@ -36,7 +36,7 @@
         }
 
         <span class="sr-only">
-            @PercentText percent@(string.IsNullOrWhiteSpace(Caption) ? "." : $". {Caption}")
+            @ShadcnLocalizer.Format("GraphPercentSpoken", PercentText)@(string.IsNullOrWhiteSpace(Caption) ? "." : $". {Caption}")
         </span>
     </div>
 </Graph>

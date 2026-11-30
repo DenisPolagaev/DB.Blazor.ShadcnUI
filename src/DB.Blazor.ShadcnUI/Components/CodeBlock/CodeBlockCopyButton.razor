@@ -4,7 +4,7 @@
 
 <Button DataSlot="code-block-copy-button" Variant="@Variant" Size="@Size"
         data-copied="@(Copied ? "true" : null)"
-        aria-label="@(Copied ? "Copied" : "Copy")"
+        aria-label="@(Copied ? ShadcnLocalizer.Get("Copied") : ShadcnLocalizer.Get("Copy"))"
         Class="@Cn.Merge("cn-code-block-copy-button", Class)" style="@Style"
         Disabled="@Disabled" OnClick="HandleClickAsync" @attributes="AdditionalAttributes">
     @if (Copied)
@@ -16,7 +16,7 @@
         <CopyIcon />
     }
 </Button>
-<span aria-live="polite" class="sr-only">@(Copied ? "Copied" : "")</span>
+<span aria-live="polite" class="sr-only">@(Copied ? ShadcnLocalizer.Get("Copied") : "")</span>
 
 @code {
     [Inject] private IJSRuntime Js { get; set; } = default!;

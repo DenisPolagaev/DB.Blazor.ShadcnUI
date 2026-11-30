@@ -36,10 +36,10 @@ public static class BadgeStatusNames
     /// <summary>The human-readable status name, used for <c>aria-label</c> and as the default text.</summary>
     public static string ToLabel(this BadgeStatus status) => status switch
     {
-        BadgeStatus.Offline => "Offline",
-        BadgeStatus.Busy => "Busy",
-        BadgeStatus.Away => "Away",
-        _ => "Online",
+        BadgeStatus.Offline => ShadcnLocalizer.Get("Offline"),
+        BadgeStatus.Busy => ShadcnLocalizer.Get("Busy"),
+        BadgeStatus.Away => ShadcnLocalizer.Get("Away"),
+        _ => ShadcnLocalizer.Get("Online"),
     };
 
     /// <summary>The background utility of the status dot.</summary>

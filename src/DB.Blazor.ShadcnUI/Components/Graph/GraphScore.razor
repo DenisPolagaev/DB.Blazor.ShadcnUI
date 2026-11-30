@@ -17,7 +17,7 @@
 
             <li class="grid grid-cols-[minmax(0,11rem)_minmax(0,1fr)_6ch] items-baseline gap-x-3 graph-reveal sm:gap-x-4"
                 style="@($"animation-delay:{Math.Min(index * 50, 300)}ms;")"
-                aria-label="@($"{row.Label} {Format(value)} of {max}")">
+                aria-label="@(ShadcnLocalizer.Format("GraphScoreAria", row.Label, Format(value), max))">
                 <span class="@($"truncate {(row.Accent ? GraphClasses.Tone(GraphTone.Primary, Palette) : "text-foreground")}")">@row.Label</span>
                 <GraphTrack Class="justify-start gap-0.5">
                     @for (var dot = 0; dot < max; dot++)

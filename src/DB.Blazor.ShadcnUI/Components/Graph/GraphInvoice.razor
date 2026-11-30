@@ -13,7 +13,7 @@
                 @if (From is not null)
                 {
                     <div class="flex flex-col gap-1">
-                        <p class="font-mono tracking-wide text-graph-muted uppercase">From</p>
+                        <p class="font-mono tracking-wide text-graph-muted uppercase">@ShadcnLocalizer.Get("From")</p>
                         <p class="text-foreground">@From.Name</p>
                         @if (From.Lines is { Count: > 0 })
                         {
@@ -27,7 +27,7 @@
                 @if (To is not null)
                 {
                     <div class="flex flex-col gap-1">
-                        <p class="font-mono tracking-wide text-graph-muted uppercase">Bill to</p>
+                        <p class="font-mono tracking-wide text-graph-muted uppercase">@ShadcnLocalizer.Get("BillTo")</p>
                         <p class="text-foreground">@To.Name</p>
                         @if (To.Lines is { Count: > 0 })
                         {
@@ -58,16 +58,16 @@
             <table class="w-full border-separate border-spacing-0">
                 <thead>
                     <tr>
-                        <th class="px-0 pb-3 text-left font-normal text-graph-muted">Description</th>
+                        <th class="px-0 pb-3 text-left font-normal text-graph-muted">@ShadcnLocalizer.Get("Description")</th>
                         @if (_showQty)
                         {
-                            <th class="px-3 pb-3 text-right font-normal text-graph-muted">Qty</th>
+                            <th class="px-3 pb-3 text-right font-normal text-graph-muted">@ShadcnLocalizer.Get("Qty")</th>
                         }
                         @if (_showRate)
                         {
-                            <th class="px-3 pb-3 text-right font-normal text-graph-muted">Rate</th>
+                            <th class="px-3 pb-3 text-right font-normal text-graph-muted">@ShadcnLocalizer.Get("Rate")</th>
                         }
-                        <th class="px-0 pb-3 text-right font-normal text-graph-muted">Amount</th>
+                        <th class="px-0 pb-3 text-right font-normal text-graph-muted">@ShadcnLocalizer.Get("Amount")</th>
                     </tr>
                     <tr>
                         <th colspan="@_columns" class="p-0"><GraphRule /></th>

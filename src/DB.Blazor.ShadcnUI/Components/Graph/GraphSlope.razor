@@ -22,7 +22,7 @@
 
                 <li class="grid grid-cols-[minmax(0,1fr)_6.5rem_2rem_6.5rem] items-baseline gap-x-3 graph-reveal"
                     style="@($"animation-delay:{Math.Min(index * 50, 300)}ms;")"
-                    aria-label="@($"{row.Label} from {Format(row.From)} to {Format(row.To)}")">
+                    aria-label="@(ShadcnLocalizer.Format("GraphSlopeAria", row.Label, Format(row.From), Format(row.To)))">
                     <span class="truncate text-foreground">@row.Label</span>
                     <span class="text-right text-graph-muted tabular-nums">@Format(row.From)</span>
                     <span aria-hidden="true" class="text-center select-none @ArrowClass(up, down)">@(up || down ? "→" : "–")</span>

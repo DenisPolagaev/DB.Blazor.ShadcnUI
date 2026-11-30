@@ -187,4 +187,211 @@
   <data name="MoveDown" xml:space="preserve">
     <value>Move down</value>
   </data>
+  <data name="Dismiss" xml:space="preserve">
+    <value>Dismiss</value>
+  </data>
+  <data name="Online" xml:space="preserve">
+    <value>Online</value>
+  </data>
+  <data name="Offline" xml:space="preserve">
+    <value>Offline</value>
+  </data>
+  <data name="Busy" xml:space="preserve">
+    <value>Busy</value>
+  </data>
+  <data name="Away" xml:space="preserve">
+    <value>Away</value>
+  </data>
+  <data name="More" xml:space="preserve">
+    <value>More</value>
+  </data>
+  <data name="Breadcrumb" xml:space="preserve">
+    <value>Breadcrumb</value>
+  </data>
+  <data name="BreadcrumbNav" xml:space="preserve">
+    <value>breadcrumb</value>
+  </data>
+  <data name="carousel" xml:space="preserve">
+    <value>carousel</value>
+  </data>
+  <data name="slide" xml:space="preserve">
+    <value>slide</value>
+  </data>
+  <data name="NextSlide" xml:space="preserve">
+    <value>Next slide</value>
+  </data>
+  <data name="PreviousSlide" xml:space="preserve">
+    <value>Previous slide</value>
+  </data>
+  <data name="CommandPalette" xml:space="preserve">
+    <value>Command Palette</value>
+  </data>
+  <data name="CommandPaletteDescription" xml:space="preserve">
+    <value>Search for a command to run...</value>
+  </data>
+  <data name="Main" xml:space="preserve">
+    <value>Main</value>
+  </data>
+  <data name="pagination" xml:space="preserve">
+    <value>pagination</value>
+  </data>
+  <data name="MorePages" xml:space="preserve">
+    <value>More pages</value>
+  </data>
+  <data name="Notifications" xml:space="preserve">
+    <value>Notifications</value>
+  </data>
+  <data name="ToggleSidebar" xml:space="preserve">
+    <value>Toggle Sidebar</value>
+  </data>
+  <data name="Sidebar" xml:space="preserve">
+    <value>Sidebar</value>
+  </data>
+  <data name="SidebarDescription" xml:space="preserve">
+    <value>Displays the mobile sidebar.</value>
+  </data>
+  <data name="SpinnerLoading" xml:space="preserve">
+    <value>Loading</value>
+  </data>
+  <data name="QuestionnaireProgress" xml:space="preserve">
+    <value>Questionnaire progress</value>
+  </data>
+  <data name="QuestionOf" xml:space="preserve">
+    <value>Question {0} of {1}</value>
+  </data>
+  <data name="Skip" xml:space="preserve">
+    <value>Skip</value>
+  </data>
+  <data name="QuestionnaireErrorRequired" xml:space="preserve">
+    <value>Choose an answer to continue.</value>
+  </data>
+  <data name="QuestionnaireErrorOptional" xml:space="preserve">
+    <value>Choose an answer or skip this question.</value>
+  </data>
+  <data name="Messages" xml:space="preserve">
+    <value>Messages</value>
+  </data>
+  <data name="ScrollToStart" xml:space="preserve">
+    <value>Scroll to start</value>
+  </data>
+  <data name="ScrollToEnd" xml:space="preserve">
+    <value>Scroll to end</value>
+  </data>
+  <data name="OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Visitors" xml:space="preserve">
+    <value>Visitors</value>
+  </data>
+  <data name="Less" xml:space="preserve">
+    <value>Less</value>
+  </data>
+  <data name="From" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="BillTo" xml:space="preserve">
+    <value>Bill to</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="Qty" xml:space="preserve">
+    <value>Qty</value>
+  </data>
+  <data name="Rate" xml:space="preserve">
+    <value>Rate</value>
+  </data>
+  <data name="Amount" xml:space="preserve">
+    <value>Amount</value>
+  </data>
+  <data name="UptimeOk" xml:space="preserve">
+    <value>up</value>
+  </data>
+  <data name="UptimeSlow" xml:space="preserve">
+    <value>slow</value>
+  </data>
+  <data name="UptimeDown" xml:space="preserve">
+    <value>down</value>
+  </data>
+  <data name="GraphContributionSummary" xml:space="preserve">
+    <value>{0} contributions</value>
+  </data>
+  <data name="GraphActivitySpoken" xml:space="preserve">
+    <value>{0} contributions across {1} days</value>
+  </data>
+  <data name="GraphLocalTime" xml:space="preserve">
+    <value>local time {0}</value>
+  </data>
+  <data name="GraphElapsed" xml:space="preserve">
+    <value>elapsed {0}</value>
+  </data>
+  <data name="GraphSecondsAgo" xml:space="preserve">
+    <value>{0}s ago</value>
+  </data>
+  <data name="GraphMinutesAgo" xml:space="preserve">
+    <value>{0}m ago</value>
+  </data>
+  <data name="GraphHoursAgo" xml:space="preserve">
+    <value>{0}h ago</value>
+  </data>
+  <data name="GraphDaysAgo" xml:space="preserve">
+    <value>{0}d ago</value>
+  </data>
+  <data name="GraphRemaining" xml:space="preserve">
+    <value>remaining {0}</value>
+  </data>
+  <data name="GraphDone" xml:space="preserve">
+    <value>done</value>
+  </data>
+  <data name="GraphDoneOf" xml:space="preserve">
+    <value>{0} of {1} done</value>
+  </data>
+  <data name="GraphMatrixSpoken" xml:space="preserve">
+    <value>Matrix with {0} rows and {1} columns</value>
+  </data>
+  <data name="GraphPercentSpoken" xml:space="preserve">
+    <value>{0} percent</value>
+  </data>
+  <data name="GraphPlotSpoken" xml:space="preserve">
+    <value>{0} plot, {1} points, min {2}, max {3}</value>
+  </data>
+  <data name="GraphSparkSpoken" xml:space="preserve">
+    <value>Sparkline with {0} points</value>
+  </data>
+  <data name="GraphTreeSpoken" xml:space="preserve">
+    <value>Tree with {0} nodes</value>
+  </data>
+  <data name="GraphBoardSpoken" xml:space="preserve">
+    <value>{0}. {1} items.</value>
+  </data>
+  <data name="GraphGanttRange" xml:space="preserve">
+    <value>{0} from {1}% to {2}%</value>
+  </data>
+  <data name="GraphGanttComplete" xml:space="preserve">
+    <value>{0}, {1}% complete</value>
+  </data>
+  <data name="GraphScoreAria" xml:space="preserve">
+    <value>{0} {1} of {2}</value>
+  </data>
+  <data name="GraphSlopeAria" xml:space="preserve">
+    <value>{0} from {1} to {2}</value>
+  </data>
+  <data name="GraphValueAria" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
+  <data name="GraphUptimeSpoken" xml:space="preserve">
+    <value>{0} percent uptime over {1} days</value>
+  </data>
+  <data name="GraphUptimeRange" xml:space="preserve">
+    <value>{0}, {1} to {2}</value>
+  </data>
+  <data name="GraphCalendarSpoken" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
+  <data name="GraphCalendarToday" xml:space="preserve">
+    <value>{0}, today {1}</value>
+  </data>
+  <data name="GraphCalendarMarked" xml:space="preserve">
+    <value>{0}, marked {1}</value>
+  </data>
 </root>

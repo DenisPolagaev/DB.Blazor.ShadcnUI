@@ -23,10 +23,10 @@
     [Parameter] public bool DefaultOpen { get; set; }
 
     /// <summary>The screen-reader title of the palette.</summary>
-    [Parameter] public string Title { get; set; } = "Command Palette";
+    [Parameter] public string Title { get; set; } = ShadcnLocalizer.Get("CommandPalette");
 
     /// <summary>The screen-reader description of the palette.</summary>
-    [Parameter] public string Description { get; set; } = "Search for a command to run...";
+    [Parameter] public string Description { get; set; } = ShadcnLocalizer.Get("CommandPaletteDescription");
 
     /// <summary>Renders the dialog's close button.</summary>
     [Parameter] public bool ShowCloseButton { get; set; } = false;

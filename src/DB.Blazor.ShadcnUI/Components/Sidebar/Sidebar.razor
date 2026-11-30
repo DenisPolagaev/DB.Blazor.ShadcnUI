@@ -17,8 +17,8 @@ else if (Root?.IsMobile == true)
                       Class="w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden"
                       Style="--sidebar-width: 18rem">
             <SheetHeader Class="sr-only">
-                <SheetTitle>Sidebar</SheetTitle>
-                <SheetDescription>Displays the mobile sidebar.</SheetDescription>
+                <SheetTitle>@ShadcnLocalizer.Get("Sidebar")</SheetTitle>
+                <SheetDescription>@ShadcnLocalizer.Get("SidebarDescription")</SheetDescription>
             </SheetHeader>
             <div class="flex h-full w-full flex-col">@ChildContent</div>
         </SheetContent>

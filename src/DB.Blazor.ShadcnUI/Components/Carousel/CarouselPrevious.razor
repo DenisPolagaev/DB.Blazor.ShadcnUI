@@ -9,7 +9,7 @@
 <Button DataSlot="carousel-previous" Variant="@Variant" Size="@Size" Class="@Classes" Style="@Style"
         Disabled="@IsDisabled" OnClick="HandleClickAsync" @attributes="AdditionalAttributes">
     <ChevronLeftIcon Class="cn-rtl-flip" />
-    <span class="sr-only">Previous slide</span>
+    <span class="sr-only">@ShadcnLocalizer.Get("PreviousSlide")</span>
 </Button>
 
 @code {

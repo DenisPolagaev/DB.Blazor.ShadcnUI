@@ -2,7 +2,7 @@
 
 @inherits ShadcnComponent
 
-<PaginationLink Href="@Href" OnClick="OnClick" Size="ButtonSize.Default" aria-label="Go to next page"
+<PaginationLink Href="@Href" OnClick="OnClick" Size="ButtonSize.Default" aria-label="@ShadcnLocalizer.Get("GoToNextPage")"
                 Class="@Classes">
     <span class="cn-pagination-next-text hidden sm:block">@Text</span>
     <ChevronRightIcon Class="cn-rtl-flip" data-icon="inline-end" />
@@ -10,7 +10,7 @@
 
 @code {
     /// <summary>The label, <c>Next</c> by default.</summary>
-    [Parameter] public string Text { get; set; } = "Next";
+    [Parameter] public string Text { get; set; } = ShadcnLocalizer.Get("Next");
 
     [Parameter] public string? Href { get; set; }
 

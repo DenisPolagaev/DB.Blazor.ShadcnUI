@@ -24,7 +24,7 @@
         }
 
         <span class="sr-only">
-            Sparkline with @Data.Count points@(string.IsNullOrWhiteSpace(Caption) ? "." : $". {Caption}")
+            @ShadcnLocalizer.Format("GraphSparkSpoken", Data.Count)@(string.IsNullOrWhiteSpace(Caption) ? "." : $". {Caption}")
         </span>
     </div>
 </Graph>

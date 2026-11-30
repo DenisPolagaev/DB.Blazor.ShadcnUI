@@ -278,7 +278,7 @@ public class ChartTests : BunitContext
         Assert.Contains("w-1", Tokens(indicator.ClassName));
         Assert.Contains("--color-bg: #2563eb", indicator.GetAttribute("style")!);
 
-        var expected = 12486.ToString("N0", CultureInfo.CurrentCulture);
+        var expected = 12486.ToString("N0", ShadcnLocalizer.CurrentCulture);
         Assert.Contains(expected, root.TextContent);
     }
 

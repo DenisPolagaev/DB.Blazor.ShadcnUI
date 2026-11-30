@@ -33,7 +33,7 @@
 
                 <li class="grid grid-cols-[minmax(0,7rem)_minmax(0,1fr)] items-center gap-x-2 graph-reveal sm:gap-x-4"
                     style="@($"animation-delay:{Math.Min(index * 50, 300)}ms;{(Palette == GraphPalette.Mono && dim ? "--graph-opacity:.4;" : null)}")"
-                    aria-label="@($"{item.Label} from {Math.Round(item.Start * 100)}% to {Math.Round(item.End * 100)}%{(item.Complete is double c ? $", {Math.Round(c * 100)}% complete" : null)}")">
+                    aria-label="@AriaLabel(item)">
                     <span class="@($"truncate {(focused ? GraphClasses.Tone(GraphTone.Primary, Palette) : "text-foreground")}")">@item.Label</span>
                     <GraphTrack>
                         @for (var cell = 0; cell < Columns; cell++)
@@ -101,6 +101,18 @@
     [Parameter] public string Corner { get; set; } = "+";
 
     [Parameter] public string? BodyClass { get; set; }
+
+    private static string AriaLabel(GraphGanttItem item)
+    {
+        var label = ShadcnLocalizer.Format(
+            "GraphGanttRange",
+            item.Label,
+            Math.Round(item.Start * 100),
+            Math.Round(item.End * 100));
+        return item.Complete is double complete
+            ? ShadcnLocalizer.Format("GraphGanttComplete", label, Math.Round(complete * 100))
+            : label;
+    }
 
     protected override void OnParametersSet()
     {

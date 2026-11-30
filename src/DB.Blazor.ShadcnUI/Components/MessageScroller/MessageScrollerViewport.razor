@@ -27,7 +27,7 @@
     [Parameter] public string Role { get; set; } = "region";
 
     /// <summary>Accessible name; <c>Messages</c> by default.</summary>
-    [Parameter] public string? AriaLabel { get; set; } = "Messages";
+    [Parameter] public string? AriaLabel { get; set; } = ShadcnLocalizer.Get("Messages");
 
     /// <summary>Native <c>tabindex</c>; 0 so the transcript itself is keyboard scrollable.</summary>
     [Parameter] public int TabIndex { get; set; }

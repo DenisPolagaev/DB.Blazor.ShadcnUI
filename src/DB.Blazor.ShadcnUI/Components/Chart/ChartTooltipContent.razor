@@ -174,5 +174,5 @@
         return config ?? (NameKey is not null ? Context?.Config.Find(item.Key) : null);
     }
 
-    private static string FormatValue(double value) => value.ToString("N0", CultureInfo.CurrentCulture);
+    private static string FormatValue(double value) => value.ToString("N0", ShadcnLocalizer.CurrentCulture);
 }

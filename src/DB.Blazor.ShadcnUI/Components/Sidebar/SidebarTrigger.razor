@@ -5,7 +5,7 @@
 <Button DataSlot="sidebar-trigger" data-sidebar="trigger" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
         Class="@Cn.Merge("cn-sidebar-trigger", Class)" OnClick="HandleClickAsync" @attributes="AdditionalAttributes">
     <PanelLeftIcon Class="cn-rtl-flip" />
-    <span class="sr-only">Toggle Sidebar</span>
+    <span class="sr-only">@ShadcnLocalizer.Get("ToggleSidebar")</span>
 </Button>
 
 @code {

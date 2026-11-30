@@ -359,12 +359,12 @@ public partial class ChartRadial : ShadcnComponent, IChartSlotOwner
             ? Array.Empty<RadialSegment>()
             :
             [
-                new RadialSegment("visitors", "Visitors", Value, StartAngle, sweep, Color, path),
+                new RadialSegment("visitors", ShadcnLocalizer.Get("Visitors"), Value, StartAngle, sweep, Color, path),
             ];
 
         return
         [
-            new RadialRing(0, "Visitors", InnerRadius, OuterRadius, background, segments),
+            new RadialRing(0, ShadcnLocalizer.Get("Visitors"), InnerRadius, OuterRadius, background, segments),
         ];
     }
 

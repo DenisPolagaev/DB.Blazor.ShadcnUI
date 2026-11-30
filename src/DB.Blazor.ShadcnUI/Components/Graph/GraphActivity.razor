@@ -61,7 +61,7 @@
                 @if (Legend)
                 {
                     <p class="flex items-center gap-2 text-graph-muted">
-                        <span>Less</span>
+                        <span>@ShadcnLocalizer.Get("Less")</span>
                         <span aria-hidden="true" class="flex select-none">
                             @for (var index = 0; index < _ramp.Count; index++)
                             {
@@ -69,13 +69,13 @@
                                 <span class="@($"w-[1ch] text-center {GraphClasses.Intensity(level, Palette)}")">@_ramp[index]</span>
                             }
                         </span>
-                        <span>More</span>
+                        <span>@ShadcnLocalizer.Get("More")</span>
                     </p>
                 }
             </div>
         }
 
-        <span class="sr-only">@_total contributions across @Days.Count days@(string.IsNullOrWhiteSpace(Caption) ? null : $". {Caption}")</span>
+        <span class="sr-only">@ShadcnLocalizer.Format("GraphActivitySpoken", GraphData.Number(_total, 0), Days.Count)@(string.IsNullOrWhiteSpace(Caption) ? null : $". {Caption}")</span>
     </div>
 </Graph>
 
@@ -134,7 +134,7 @@
         _quiet = _ramp[0];
         _peak = Max ?? Math.Max(0d, Days.Select(day => day.Count).DefaultIfEmpty(0d).Max());
         _total = Days.Sum(day => day.Count);
-        _summary = $"{GraphData.Number(_total, 0)} contributions";
+        _summary = ShadcnLocalizer.Format("GraphContributionSummary", GraphData.Number(_total, 0));
         _dayLabels = WeekStartsOn == 1
             ? ["M", "", "W", "", "F", "", ""]
             : ["", "M", "", "W", "", "F", ""];
@@ -171,7 +171,7 @@
         for (var index = 0; index < _weeks.Count; index++)
         {
             var start = _weeks[index].Days.FirstOrDefault(cell => cell.InRange && cell.Date.Day == 1);
-            _months.Add(start is null ? string.Empty : start.Date.ToString("MMM", System.Globalization.CultureInfo.InvariantCulture));
+            _months.Add(start is null ? string.Empty : start.Date.ToString("MMM", ShadcnLocalizer.CurrentCulture));
         }
     }
 

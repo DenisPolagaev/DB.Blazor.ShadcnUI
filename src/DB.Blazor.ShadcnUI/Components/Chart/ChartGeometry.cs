@@ -185,7 +185,7 @@ internal static class ChartGeometry
 
     /// <summary>Formats an axis tick label; small steps keep their significant digits.</summary>
     public static string TickLabel(double value) =>
-        double.IsFinite(value) ? value.ToString("0.######", CultureInfo.InvariantCulture) : "0";
+        double.IsFinite(value) ? value.ToString("0.######", ShadcnLocalizer.CurrentCulture) : "0";
 
     /// <summary>
     /// Builds an SVG sector path: an outer arc, an optional inner arc (a doughnut hole) and the two

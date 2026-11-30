@@ -41,8 +41,10 @@
         }
     </div>
     <span class="sr-only">
-        @string.Join(", ", _columns.Select(column => $"{column.Title}: {column.Items.Count}")).
-        @_columns.Sum(column => column.Items.Count) items.
+        @ShadcnLocalizer.Format(
+            "GraphBoardSpoken",
+            string.Join(", ", _columns.Select(column => $"{column.Title}: {column.Items.Count}")),
+            _columns.Sum(column => column.Items.Count))
     </span>
 </Graph>
 

@@ -11,7 +11,7 @@
             <GraphCheckRow Entry="Items[index]" Palette="Palette" Delay="@Math.Min(index * 50, 300)" />
         }
     </ul>
-    <span class="sr-only">@_done of @_total done</span>
+    <span class="sr-only">@ShadcnLocalizer.Format("GraphDoneOf", _done, _total)</span>
 </Graph>
 
 @code {

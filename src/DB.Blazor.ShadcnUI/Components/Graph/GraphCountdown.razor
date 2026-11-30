@@ -14,7 +14,7 @@
             <p class="text-graph-muted">@Caption</p>
         }
     </div>
-    <span class="sr-only">@(_finished ? Done : $"remaining {ValueText}")</span>
+    <span class="sr-only">@(_finished ? Done : ShadcnLocalizer.Format("GraphRemaining", ValueText))</span>
 </Graph>
 
 @code {
@@ -28,7 +28,7 @@
     [Parameter] public DateTimeOffset? To { get; set; }
 
     /// <summary>What to show when the countdown reaches zero.</summary>
-    [Parameter] public string Done { get; set; } = "done";
+    [Parameter] public string Done { get; set; } = ShadcnLocalizer.Get("GraphDone");
 
     [Parameter] public string? Caption { get; set; }
 

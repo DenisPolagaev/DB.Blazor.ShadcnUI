@@ -40,16 +40,16 @@
 
     private string ValueText => Kind switch
     {
-        GraphTimerKind.Clock => DateTimeOffset.Now.ToString("HH:mm:ss"),
+        GraphTimerKind.Clock => DateTimeOffset.Now.ToString("HH:mm:ss", ShadcnLocalizer.CurrentCulture),
         GraphTimerKind.Ago => FormatAgo(Elapsed),
         _ => FormatHms(Elapsed),
     };
 
     private string Spoken => Kind switch
     {
-        GraphTimerKind.Clock => $"local time {ValueText}",
+        GraphTimerKind.Clock => ShadcnLocalizer.Format("GraphLocalTime", ValueText),
         GraphTimerKind.Ago => ValueText,
-        _ => $"elapsed {ValueText}",
+        _ => ShadcnLocalizer.Format("GraphElapsed", ValueText),
     };
 
     private TimeSpan Elapsed
@@ -91,17 +91,17 @@
     {
         if (elapsed.TotalSeconds < 60)
         {
-            return $"{Math.Max(0, (int)elapsed.TotalSeconds)}s ago";
+            return ShadcnLocalizer.Format("GraphSecondsAgo", Math.Max(0, (int)elapsed.TotalSeconds));
         }
 
         if (elapsed.TotalMinutes < 60)
         {
-            return $"{(int)elapsed.TotalMinutes}m ago";
+            return ShadcnLocalizer.Format("GraphMinutesAgo", (int)elapsed.TotalMinutes);
         }
 
         return elapsed.TotalHours < 48
-            ? $"{(int)elapsed.TotalHours}h ago"
-            : $"{(int)elapsed.TotalDays}d ago";
+            ? ShadcnLocalizer.Format("GraphHoursAgo", (int)elapsed.TotalHours)
+            : ShadcnLocalizer.Format("GraphDaysAgo", (int)elapsed.TotalDays);
     }
 
     /// <summary>Stops the ticker.</summary>

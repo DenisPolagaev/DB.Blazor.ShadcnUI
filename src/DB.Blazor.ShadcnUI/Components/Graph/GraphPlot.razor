@@ -58,7 +58,7 @@
         }
 
         <span class="sr-only">
-            @Variant.ToString().ToLowerInvariant() plot, @Values.Count points, min @Format(_min), max @Format(_max)
+            @ShadcnLocalizer.Format("GraphPlotSpoken", Variant.ToString().ToLowerInvariant(), Values.Count, Format(_min), Format(_max))
         </span>
     </div>
 </Graph>

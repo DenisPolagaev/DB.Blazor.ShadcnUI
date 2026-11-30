@@ -554,7 +554,7 @@ public partial class ChartPie : IChartSlotOwner
     internal string SliceText(PieSlice slice) => SliceLabels switch
     {
         ChartPieLabelMode.Name => slice.Label,
-        ChartPieLabelMode.Percent => (slice.Percent * 100).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + "%",
+        ChartPieLabelMode.Percent => (slice.Percent * 100).ToString("0.#", ShadcnLocalizer.CurrentCulture) + "%",
         _ => ChartGeometry.TickLabel(slice.Value),
     };
 

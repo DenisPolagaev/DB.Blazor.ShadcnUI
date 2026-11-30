@@ -15,9 +15,9 @@
     /// <summary>Custom error text; when omitted the primitive's default message is used.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
-    private string DefaultMessage => Item?.Required == true
-        ? "Choose an answer to continue."
-        : "Choose an answer or skip this question.";
+    private string DefaultMessage => ShadcnLocalizer.Get(Item?.Required == true
+        ? "QuestionnaireErrorRequired"
+        : "QuestionnaireErrorOptional");
 
     private RenderFragment Content => ChildContent ?? (RenderFragment)(builder => builder.AddContent(0, DefaultMessage));
 

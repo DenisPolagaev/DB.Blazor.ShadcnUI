@@ -268,13 +268,13 @@ public static class GraphData
     public static string Number(double value, int digits = 2) =>
         value.ToString(
             digits <= 0 ? "#,##0" : $"#,##0.{new string('#', digits)}",
-            CultureInfo.InvariantCulture);
+            ShadcnLocalizer.CurrentCulture);
 
-    /// <summary>An invariant number without thousands separators, like <c>String(n)</c>.</summary>
+    /// <summary>A number without thousands separators, like <c>String(n)</c>, in the UI culture.</summary>
     public static string Plain(double value, int digits = 1) =>
         value.ToString(
             digits <= 0 ? "0" : $"0.{new string('#', digits)}",
-            CultureInfo.InvariantCulture);
+            ShadcnLocalizer.CurrentCulture);
 
     /// <summary>A signed delta, using the typographic minus mdxcn renders.</summary>
     public static string Signed(double value)

@@ -187,4 +187,211 @@
   <data name="MoveDown" xml:space="preserve">
     <value>Переместить вниз</value>
   </data>
+  <data name="Dismiss" xml:space="preserve">
+    <value>Закрыть</value>
+  </data>
+  <data name="Online" xml:space="preserve">
+    <value>В сети</value>
+  </data>
+  <data name="Offline" xml:space="preserve">
+    <value>Не в сети</value>
+  </data>
+  <data name="Busy" xml:space="preserve">
+    <value>Занят</value>
+  </data>
+  <data name="Away" xml:space="preserve">
+    <value>Отошёл</value>
+  </data>
+  <data name="More" xml:space="preserve">
+    <value>Ещё</value>
+  </data>
+  <data name="Breadcrumb" xml:space="preserve">
+    <value>Навигационная цепочка</value>
+  </data>
+  <data name="BreadcrumbNav" xml:space="preserve">
+    <value>навигационная цепочка</value>
+  </data>
+  <data name="carousel" xml:space="preserve">
+    <value>карусель</value>
+  </data>
+  <data name="slide" xml:space="preserve">
+    <value>слайд</value>
+  </data>
+  <data name="NextSlide" xml:space="preserve">
+    <value>Следующий слайд</value>
+  </data>
+  <data name="PreviousSlide" xml:space="preserve">
+    <value>Предыдущий слайд</value>
+  </data>
+  <data name="CommandPalette" xml:space="preserve">
+    <value>Командная палитра</value>
+  </data>
+  <data name="CommandPaletteDescription" xml:space="preserve">
+    <value>Найдите команду для выполнения…</value>
+  </data>
+  <data name="Main" xml:space="preserve">
+    <value>Основная</value>
+  </data>
+  <data name="pagination" xml:space="preserve">
+    <value>пагинация</value>
+  </data>
+  <data name="MorePages" xml:space="preserve">
+    <value>Ещё страницы</value>
+  </data>
+  <data name="Notifications" xml:space="preserve">
+    <value>Уведомления</value>
+  </data>
+  <data name="ToggleSidebar" xml:space="preserve">
+    <value>Переключить боковую панель</value>
+  </data>
+  <data name="Sidebar" xml:space="preserve">
+    <value>Боковая панель</value>
+  </data>
+  <data name="SidebarDescription" xml:space="preserve">
+    <value>Показывает мобильную боковую панель.</value>
+  </data>
+  <data name="SpinnerLoading" xml:space="preserve">
+    <value>Загрузка</value>
+  </data>
+  <data name="QuestionnaireProgress" xml:space="preserve">
+    <value>Прогресс опроса</value>
+  </data>
+  <data name="QuestionOf" xml:space="preserve">
+    <value>Вопрос {0} из {1}</value>
+  </data>
+  <data name="Skip" xml:space="preserve">
+    <value>Пропустить</value>
+  </data>
+  <data name="QuestionnaireErrorRequired" xml:space="preserve">
+    <value>Выберите ответ, чтобы продолжить.</value>
+  </data>
+  <data name="QuestionnaireErrorOptional" xml:space="preserve">
+    <value>Выберите ответ или пропустите этот вопрос.</value>
+  </data>
+  <data name="Messages" xml:space="preserve">
+    <value>Сообщения</value>
+  </data>
+  <data name="ScrollToStart" xml:space="preserve">
+    <value>Прокрутить в начало</value>
+  </data>
+  <data name="ScrollToEnd" xml:space="preserve">
+    <value>Прокрутить в конец</value>
+  </data>
+  <data name="OK" xml:space="preserve">
+    <value>ОК</value>
+  </data>
+  <data name="Visitors" xml:space="preserve">
+    <value>Посетители</value>
+  </data>
+  <data name="Less" xml:space="preserve">
+    <value>Меньше</value>
+  </data>
+  <data name="From" xml:space="preserve">
+    <value>От</value>
+  </data>
+  <data name="BillTo" xml:space="preserve">
+    <value>Плательщик</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Описание</value>
+  </data>
+  <data name="Qty" xml:space="preserve">
+    <value>Кол-во</value>
+  </data>
+  <data name="Rate" xml:space="preserve">
+    <value>Цена</value>
+  </data>
+  <data name="Amount" xml:space="preserve">
+    <value>Сумма</value>
+  </data>
+  <data name="UptimeOk" xml:space="preserve">
+    <value>работает</value>
+  </data>
+  <data name="UptimeSlow" xml:space="preserve">
+    <value>медленно</value>
+  </data>
+  <data name="UptimeDown" xml:space="preserve">
+    <value>недоступно</value>
+  </data>
+  <data name="GraphContributionSummary" xml:space="preserve">
+    <value>Вклад: {0}</value>
+  </data>
+  <data name="GraphActivitySpoken" xml:space="preserve">
+    <value>Вклад: {0} за {1} дн.</value>
+  </data>
+  <data name="GraphLocalTime" xml:space="preserve">
+    <value>местное время {0}</value>
+  </data>
+  <data name="GraphElapsed" xml:space="preserve">
+    <value>прошло {0}</value>
+  </data>
+  <data name="GraphSecondsAgo" xml:space="preserve">
+    <value>{0} с назад</value>
+  </data>
+  <data name="GraphMinutesAgo" xml:space="preserve">
+    <value>{0} мин назад</value>
+  </data>
+  <data name="GraphHoursAgo" xml:space="preserve">
+    <value>{0} ч назад</value>
+  </data>
+  <data name="GraphDaysAgo" xml:space="preserve">
+    <value>{0} дн назад</value>
+  </data>
+  <data name="GraphRemaining" xml:space="preserve">
+    <value>осталось {0}</value>
+  </data>
+  <data name="GraphDone" xml:space="preserve">
+    <value>готово</value>
+  </data>
+  <data name="GraphDoneOf" xml:space="preserve">
+    <value>Выполнено {0} из {1}</value>
+  </data>
+  <data name="GraphMatrixSpoken" xml:space="preserve">
+    <value>Матрица: {0} строк, {1} столбцов</value>
+  </data>
+  <data name="GraphPercentSpoken" xml:space="preserve">
+    <value>{0} процентов</value>
+  </data>
+  <data name="GraphPlotSpoken" xml:space="preserve">
+    <value>График {0}: {1} точек, минимум {2}, максимум {3}</value>
+  </data>
+  <data name="GraphSparkSpoken" xml:space="preserve">
+    <value>Спарклайн: {0} точек</value>
+  </data>
+  <data name="GraphTreeSpoken" xml:space="preserve">
+    <value>Дерево: {0} узлов</value>
+  </data>
+  <data name="GraphBoardSpoken" xml:space="preserve">
+    <value>{0}. Всего элементов: {1}.</value>
+  </data>
+  <data name="GraphGanttRange" xml:space="preserve">
+    <value>{0}: с {1}% по {2}%</value>
+  </data>
+  <data name="GraphGanttComplete" xml:space="preserve">
+    <value>{0}, готово {1}%</value>
+  </data>
+  <data name="GraphScoreAria" xml:space="preserve">
+    <value>{0}: {1} из {2}</value>
+  </data>
+  <data name="GraphSlopeAria" xml:space="preserve">
+    <value>{0}: с {1} по {2}</value>
+  </data>
+  <data name="GraphValueAria" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="GraphUptimeSpoken" xml:space="preserve">
+    <value>Доступность {0}% за {1} дн.</value>
+  </data>
+  <data name="GraphUptimeRange" xml:space="preserve">
+    <value>{0}, с {1} по {2}</value>
+  </data>
+  <data name="GraphCalendarSpoken" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
+  <data name="GraphCalendarToday" xml:space="preserve">
+    <value>{0}, сегодня {1}</value>
+  </data>
+  <data name="GraphCalendarMarked" xml:space="preserve">
+    <value>{0}, отмечено {1}</value>
+  </data>
 </root>

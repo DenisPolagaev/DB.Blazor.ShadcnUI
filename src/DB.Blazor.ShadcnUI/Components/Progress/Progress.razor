@@ -100,7 +100,7 @@
     /// <summary>The rounded percentage shown by <see cref="ShowValue"/>; <c>null</c> when indeterminate.</summary>
     private string? ValueLabel => Fraction is double fraction
         ? string.Concat(
-            Math.Round(fraction * 100d, MidpointRounding.AwayFromZero).ToString("0", CultureInfo.InvariantCulture),
+            Math.Round(fraction * 100d, MidpointRounding.AwayFromZero).ToString("0", ShadcnLocalizer.CurrentCulture),
             "%")
         : null;
 

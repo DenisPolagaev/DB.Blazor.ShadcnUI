@@ -67,8 +67,8 @@ public sealed class ShadcnDialogService : IShadcnDialogService
     {
         var parameters = new Dictionary<string, object?>(StringComparer.Ordinal)
         {
-            ["ConfirmText"] = confirmText ?? "OK",
-            ["CancelText"] = cancelText ?? "Cancel",
+            ["ConfirmText"] = confirmText ?? ShadcnLocalizer.Get("OK"),
+            ["CancelText"] = cancelText ?? ShadcnLocalizer.Get("Cancel"),
             ["ConfirmVariant"] = confirmVariant ?? ButtonVariant.Default,
         };
 
