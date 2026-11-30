@@ -7,9 +7,17 @@
     <CascadingValue Value="this" IsFixed="true">
         @ChildContent
     </CascadingValue>
+    @if (!string.IsNullOrEmpty(Name) && SelectedValue is not null)
+    {
+        @* Radix's bubble input: the selected value posts with a native form. *@
+        <input data-slot="radio-group-input" type="hidden" name="@Name" value="@SelectedValue" />
+    }
 </div>
 
 @code {
+    /// <summary>Native form field name; the selected value posts with the form while one is selected.</summary>
+    [Parameter] public string? Name { get; set; }
+
     private string? Classes => MergeClass("cn-radio-group w-full");
 }
 

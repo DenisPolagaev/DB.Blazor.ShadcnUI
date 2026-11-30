@@ -58,7 +58,7 @@ public class ComboboxCreatableTests : BunitContext
         var create = cut.Find("[data-slot='combobox-create']");
         Assert.Equal("option", create.GetAttribute("role"));
         Assert.Equal("false", create.GetAttribute("aria-selected"));
-        Assert.Equal("Создать «react»", create.TextContent.Trim());
+        Assert.Equal("Create \"react\"", create.TextContent.Trim());
     }
 
     [Fact]

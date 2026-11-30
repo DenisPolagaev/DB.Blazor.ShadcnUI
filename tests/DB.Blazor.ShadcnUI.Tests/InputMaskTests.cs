@@ -320,6 +320,41 @@ public class InputMaskTests : BunitContext
         Assert.Empty(JSInterop.Invocations["import"]);
     }
 
+    [Fact]
+    public void Input_WithMaskAndANativeValueType_IgnoresTheMask()
+    {
+        var cut = Render<Input>(parameters => parameters
+            .Add(p => p.Value, "1234")
+            .Add(p => p.Mask, "00/00")
+            .Add(p => p.Type, "number"));
+
+        var input = cut.Find("input");
+        Assert.Equal("1234", input.GetAttribute("value"));
+        Assert.Null(input.GetAttribute("pattern"));
+        Assert.Null(input.GetAttribute("inputmode"));
+        Assert.Null(input.GetAttribute("maxlength"));
+        Assert.Null(input.GetAttribute("placeholder"));
+        Assert.Null(cut.Instance.UnmaskedValue);
+    }
+
+    [Theory]
+    [InlineData("text")]
+    [InlineData("search")]
+    [InlineData("tel")]
+    [InlineData("url")]
+    [InlineData("email")]
+    [InlineData("password")]
+    public void Input_WithMaskAndATextEntryType_KeepsTheMask(string type)
+    {
+        var cut = Render<Input>(parameters => parameters
+            .Add(p => p.Value, "1234")
+            .Add(p => p.Mask, "00/00")
+            .Add(p => p.Type, type));
+
+        Assert.Equal("12/34", cut.Find("input").GetAttribute("value"));
+        Assert.Equal("1234", cut.Instance.UnmaskedValue);
+    }
+
     private sealed class FormModel
     {
         public string? Phone { get; set; }

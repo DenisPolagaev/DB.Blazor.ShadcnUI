@@ -1,11 +1,11 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @inherits ShadcnComponent
 
-<div data-slot="input-otp" class="@ContainerClasses" style="@Style" @attributes="AdditionalAttributes">
+<div data-slot="input-otp" class="@ContainerClasses" style="@Style">
     <input @ref="_input" type="@Type" inputmode="@InputMode" pattern="@HtmlPattern" autocomplete="@Autocomplete" maxlength="@SlotCount"
            value="@Current" disabled="@Disabled" data-pattern="@MaskPattern" data-index-map="@IndexMap"
            class="cn-input-otp-input absolute inset-0 h-full w-full cursor-text bg-transparent text-transparent caret-transparent outline-none disabled:cursor-not-allowed"
-           @oninput="HandleInputAsync" @onfocus="HandleFocus" @onblur="HandleBlur" />
+           @oninput="HandleInputAsync" @onfocus="HandleFocus" @onblur="HandleBlur" @attributes="AdditionalAttributes" />
     <CascadingValue Value="this" IsFixed="true">
         @if (Layout is { Count: > 0 } layout)
         {

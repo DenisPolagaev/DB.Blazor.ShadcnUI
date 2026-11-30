@@ -589,6 +589,78 @@ public class FormControlTests : BunitContext
         Assert.Equal(3, cut.FindAll("[data-slot='input-otp-slot']").Count);
     }
 
+    [Fact]
+    public void Checkbox_WithName_RendersAHiddenFormInput()
+    {
+        var cut = Render<Checkbox>(parameters => parameters
+            .Add(p => p.Name, "terms")
+            .Add(p => p.Value, "accepted")
+            .Add(p => p.Checked, false));
+
+        var input = cut.Find("input[data-slot='checkbox-input']");
+        Assert.Equal("terms", input.GetAttribute("name"));
+        Assert.Equal("accepted", input.GetAttribute("value"));
+        Assert.False(input.HasAttribute("checked"));
+
+        cut.Find("button").Click();
+
+        Assert.True(cut.Find("input[data-slot='checkbox-input']").HasAttribute("checked"));
+    }
+
+    [Fact]
+    public void Checkbox_WithoutName_RendersNoHiddenInput()
+    {
+        var cut = Render<Checkbox>(parameters => parameters.Add(p => p.Checked, true));
+
+        Assert.Empty(cut.FindAll("input[data-slot='checkbox-input']"));
+    }
+
+    [Fact]
+    public void Switch_WithName_RendersAHiddenFormInput()
+    {
+        var cut = Render<Switch>(parameters => parameters
+            .Add(p => p.Name, "notifications")
+            .Add(p => p.Checked, false));
+
+        var input = cut.Find("input[data-slot='switch-input']");
+        Assert.Equal("notifications", input.GetAttribute("name"));
+        Assert.Equal("on", input.GetAttribute("value"));
+        Assert.False(input.HasAttribute("checked"));
+
+        cut.Find("button").Click();
+
+        Assert.True(cut.Find("input[data-slot='switch-input']").HasAttribute("checked"));
+    }
+
+    [Fact]
+    public void RadioGroup_WithName_PostsTheSelectedValue()
+    {
+        var cut = Render<RadioGroup>(parameters => parameters
+            .Add(p => p.Name, "plan")
+            .Add(p => p.DefaultValue, "a")
+            .AddChildContent(builder =>
+            {
+                AddRadioItem(builder, 0, "a");
+                AddRadioItem(builder, 10, "b");
+            }));
+
+        var input = cut.Find("input[data-slot='radio-group-input']");
+        Assert.Equal("plan", input.GetAttribute("name"));
+        Assert.Equal("a", input.GetAttribute("value"));
+
+        cut.FindAll("button")[1].Click();
+
+        Assert.Equal("b", cut.Find("input[data-slot='radio-group-input']").GetAttribute("value"));
+    }
+
+    [Fact]
+    public void RadioGroup_WithoutName_RendersNoHiddenInput()
+    {
+        var cut = RenderRadioGroup();
+
+        Assert.Empty(cut.FindAll("input[data-slot='radio-group-input']"));
+    }
+
     private IRenderedComponent<RadioGroup> RenderRadioGroup()
     {
         return Render<RadioGroup>(parameters => parameters

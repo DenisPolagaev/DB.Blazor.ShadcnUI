@@ -27,6 +27,17 @@ internal static class MaskFormatter
     /// <summary>True when <paramref name="mask"/> contains at least one character.</summary>
     public static bool HasMask(string? mask) => !string.IsNullOrEmpty(mask);
 
+    /// <summary>
+    /// True when the native input <paramref name="type"/> can carry a masked value. Browsers reject
+    /// arbitrary strings for <c>number</c>/<c>date</c>/<c>time</c>/<c>color</c>/<c>file</c> inputs,
+    /// so a mask on those types is ignored instead of producing a value the element cannot hold.
+    /// </summary>
+    public static bool SupportsMask(string? type) => type?.ToLowerInvariant() switch
+    {
+        null or "" or "text" or "search" or "tel" or "url" or "email" or "password" => true,
+        _ => false,
+    };
+
     /// <summary>True for the three token characters of the mask alphabet.</summary>
     public static bool IsToken(char value) => value is '0' or 'A' or '*';
 

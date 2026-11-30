@@ -3,6 +3,6 @@
 @inherits ShadcnComponent
 
 <input data-slot="input-group-control" type="@Type" value="@DisplayValue" placeholder="@EffectivePlaceholder" disabled="@Disabled"
-       name="@Name" class="@Classes" style="@Style" inputmode="@EffectiveInputMode" pattern="@EffectivePattern"
+       readonly="@ReadOnly" name="@Name" class="@Classes" style="@Style" inputmode="@EffectiveInputMode" pattern="@EffectivePattern"
        maxlength="@EffectiveMaxLength" @ref="_input" @oninput="HandleInputAsync" @onfocus="OnFocus"
        @onclick="OnClick" @onkeydown="OnKeyDown" @attributes="AdditionalAttributes" />

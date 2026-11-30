@@ -83,19 +83,22 @@ public partial class Select : ShadcnFloatingRoot
 
     internal void Register(SelectItem item)
     {
-        if (_itemKeys.TryGetValue(item, out var previous) && !string.Equals(previous, item.Value, StringComparison.Ordinal))
+        var hadPrevious = _itemKeys.TryGetValue(item, out var previous);
+        var valueChanged = hadPrevious && !string.Equals(previous, item.Value, StringComparison.Ordinal);
+        if (valueChanged)
         {
-            _items.Remove(previous);
+            _items.Remove(previous!);
         }
 
         _itemKeys[item] = item.Value;
         var added = !_items.ContainsKey(item.Value);
         _items[item.Value] = item;
 
-        if (added)
+        if (added || valueChanged)
         {
             // The trigger is rendered before the list, so the selected item's content appears
-            // without waiting for a user interaction.
+            // without waiting for a user interaction, and a renamed item cannot leave a stale
+            // label behind (the selected value may no longer exist after the rename).
             Changed?.Invoke();
             _ = InvokeAsync(StateHasChanged);
         }

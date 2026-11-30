@@ -80,7 +80,10 @@ public partial class Input : ShadcnComponent, IAsyncDisposable
 
     /// <summary>
     /// Optional mask: <c>0</c> is a digit, <c>A</c> a letter, <c>*</c> a letter or digit, and any
-    /// other character is a literal. <c>null</c>/empty keeps the plain input unchanged.
+    /// other character is a literal. <c>null</c>/empty keeps the plain input unchanged. Masks
+    /// apply to text-entry types only (<c>text</c>, <c>search</c>, <c>tel</c>, <c>url</c>,
+    /// <c>email</c>, <c>password</c>); a type with its own value grammar such as <c>number</c> or
+    /// <c>date</c> ignores it because the browser rejects literal characters there.
     /// </summary>
     [Parameter]
     public string? Mask { get; set; }
@@ -101,18 +104,24 @@ public partial class Input : ShadcnComponent, IAsyncDisposable
     [Parameter]
     public string? InputMode { get; set; }
 
+    /// <summary>
+    /// The mask that actually applies. Native types with their own value grammar (<c>number</c>,
+    /// <c>date</c>, <c>time</c>, …) reject literal characters, so a mask on them is ignored.
+    /// </summary>
+    private string? EffectiveMask => MaskFormatter.SupportsMask(Type) ? Mask : null;
+
     /// <summary>The value written to the DOM: formatted when a mask is present, otherwise untouched.</summary>
-    private string? DisplayValue => MaskFormatter.HasMask(Mask) ? MaskFormatter.Apply(Mask, Value) : Value;
+    private string? DisplayValue => MaskFormatter.HasMask(EffectiveMask) ? MaskFormatter.Apply(EffectiveMask, Value) : Value;
 
     /// <summary>A mask asks for its skeleton unless the consumer supplied a placeholder.</summary>
     private string? EffectivePlaceholder =>
-        Placeholder ?? MaskFormatter.Placeholder(Mask, MaskPlaceholder);
+        Placeholder ?? MaskFormatter.Placeholder(EffectiveMask, MaskPlaceholder);
 
-    private string? EffectiveInputMode => MaskFormatter.InputMode(Mask, InputMode);
+    private string? EffectiveInputMode => MaskFormatter.InputMode(EffectiveMask, InputMode);
 
-    private string? EffectivePattern => MaskFormatter.Pattern(Mask);
+    private string? EffectivePattern => MaskFormatter.Pattern(EffectiveMask);
 
-    private string? EffectiveMaxLength => MaskFormatter.MaxLengthAttribute(Mask);
+    private string? EffectiveMaxLength => MaskFormatter.MaxLengthAttribute(EffectiveMask);
 
     private string? Classes => MergeClass("cn-input w-full min-w-0 outline-none file:inline-flex file:border-0 file:bg-transparent file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50");
 
@@ -121,18 +130,18 @@ public partial class Input : ShadcnComponent, IAsyncDisposable
     {
         base.OnParametersSet();
 
-        if (MaskFormatter.HasMask(Mask))
+        if (MaskFormatter.HasMask(EffectiveMask))
         {
             // The server-side fallback: every Value/Mask change re-derives the token string without
             // raising UnmaskedValueChanged (that callback is reserved for user edits).
-            UnmaskedValue = MaskFormatter.Unmask(Mask, Value);
+            UnmaskedValue = MaskFormatter.Unmask(EffectiveMask, Value);
         }
     }
 
     /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!MaskFormatter.HasMask(Mask) || Disabled || ReadOnly)
+        if (!MaskFormatter.HasMask(EffectiveMask) || Disabled || ReadOnly)
         {
             if (_bridge is not null)
             {
@@ -143,18 +152,19 @@ public partial class Input : ShadcnComponent, IAsyncDisposable
         }
 
         _bridge ??= new InputMaskBridge(CommitPasteAsync);
-        await _bridge.AttachAsync(Js, _input, Mask!, MaskPlaceholder);
+        await _bridge.AttachAsync(Js, _input, EffectiveMask!, MaskPlaceholder);
     }
 
     private async Task HandleInputAsync(ChangeEventArgs args)
     {
         var raw = args.Value?.ToString();
 
-        if (!MaskFormatter.HasMask(Mask))
+        if (!MaskFormatter.HasMask(EffectiveMask))
         {
             // The pre-mask behaviour, byte for byte: the native value is the model value.
             Value = raw;
             await ValueChanged.InvokeAsync(Value);
+            NotifyFieldChanged();
             return;
         }
 
@@ -165,7 +175,7 @@ public partial class Input : ShadcnComponent, IAsyncDisposable
             return;
         }
 
-        await CommitAsync(MaskFormatter.Apply(Mask, raw));
+        await CommitAsync(MaskFormatter.Apply(EffectiveMask, raw));
     }
 
     private Task CommitPasteAsync(string masked, string? unmasked)
@@ -180,7 +190,7 @@ public partial class Input : ShadcnComponent, IAsyncDisposable
 
     private async Task CommitAsync(string masked, string? unmasked = null)
     {
-        unmasked ??= MaskFormatter.Unmask(Mask, masked);
+        unmasked ??= MaskFormatter.Unmask(EffectiveMask, masked);
 
         if (string.Equals(masked, Value, StringComparison.Ordinal) &&
             string.Equals(unmasked, UnmaskedValue, StringComparison.Ordinal))
@@ -191,10 +201,13 @@ public partial class Input : ShadcnComponent, IAsyncDisposable
 
         Value = masked;
         UnmaskedValue = unmasked;
-        NotifyFieldChanged();
 
         await ValueChanged.InvokeAsync(masked);
         await UnmaskedValueChanged.InvokeAsync(unmasked);
+
+        // Notify after the bound model has been updated (like Blazor's InputBase), otherwise the
+        // DataAnnotations validator would run against the previous value and show a stale message.
+        NotifyFieldChanged();
 
         // A paste is committed from a JSInvokable callback, outside a component event, so the
         // renderer needs the explicit refresh; a normal input event already re-renders.

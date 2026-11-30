@@ -76,7 +76,7 @@ public partial class Combobox : ShadcnFloatingRoot
 
     /// <summary>Format of the create option; <c>{0}</c> is replaced with the candidate value.</summary>
     [Parameter]
-    public string CreateLabel { get; set; } = "Создать «{0}»";
+    public string CreateLabel { get; set; } = "Create \"{0}\"";
 
     /// <summary>
     /// Normalizes a created value; return <c>null</c> (or an empty/whitespace string) to reject it.

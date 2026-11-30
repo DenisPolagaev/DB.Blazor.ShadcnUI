@@ -434,6 +434,51 @@ public class ComponentMarkupTests : BunitContext
     }
 
     [Fact]
+    public void Select_TriggerRefreshesWhenAnItemValueIsRenamed()
+    {
+        static RenderFragment Tree(string firstValue, string firstLabel) => builder =>
+        {
+            builder.OpenComponent<SelectTrigger>(0);
+            builder.AddAttribute(1, "ChildContent", (RenderFragment)(trigger =>
+            {
+                trigger.OpenComponent<SelectValue>(0);
+                trigger.AddAttribute(1, "Placeholder", "Select a fruit");
+                trigger.CloseComponent();
+            }));
+            builder.CloseComponent();
+
+            builder.OpenComponent<SelectContent>(3);
+            builder.AddAttribute(4, "ChildContent", (RenderFragment)(content =>
+            {
+                var items = new[] { (Value: firstValue, Label: firstLabel), (Value: "banana", Label: "Banana") };
+                for (var index = 0; index < items.Length; index++)
+                {
+                    var (value, label) = items[index];
+                    content.OpenComponent<SelectItem>(index * 4);
+                    content.AddAttribute((index * 4) + 1, "Value", value);
+                    content.AddAttribute((index * 4) + 2, "ChildContent", (RenderFragment)(item => item.AddContent(0, label)));
+                    content.CloseComponent();
+                }
+            }));
+            builder.CloseComponent();
+        };
+
+        var cut = Render<Select>(parameters => parameters
+            .Add(p => p.DefaultValue, "apple")
+            .Add(p => p.ChildContent, Tree("apple", "Apple")));
+
+        Assert.Equal("Apple", cut.Find("[data-slot='select-value']").TextContent.Trim());
+
+        // The selected item is renamed to a value that already exists, so its old key disappears and
+        // the trigger must fall back to the placeholder instead of keeping the stale label.
+        cut.Render(parameters => parameters
+            .Add(p => p.DefaultValue, "apple")
+            .Add(p => p.ChildContent, Tree("banana", "Banana")));
+
+        Assert.Equal("Select a fruit", cut.Find("[data-slot='select-value']").TextContent.Trim());
+    }
+
+    [Fact]
     public void FieldError_RendersChildrenAndErrors()
     {
         var withChild = Render<FieldError>(parameters => parameters.AddChildContent("Please select a fruit."));

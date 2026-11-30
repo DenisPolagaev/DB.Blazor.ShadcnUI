@@ -311,13 +311,16 @@ export function bindInputMask(input, dotnet, options = {}) {
     const raw = binding.input.value ?? "";
     const start = binding.input.selectionStart ?? 0;
     const end = binding.input.selectionEnd ?? start;
-    const filled = unmask(mask, raw).length;
-    const removed = unmask(mask, raw.slice(start, end)).length;
-    const added = unmask(mask, data).length;
+    // Measure the whole value, not the inserted text: a mask can place tokens in different
+    // columns (`00-AA`), so a character that is invalid for the first token may still fill the
+    // slot under the caret. Replacing a selection also has to free its characters first.
+    const withoutSelection = unmask(mask, raw.slice(0, start) + raw.slice(end)).length;
+    const inserted = raw.slice(0, start) + data + raw.slice(end);
+    const accepted = unmask(mask, inserted).length;
 
     // Reject characters that cannot fill a token and insertions past the mask capacity. The
     // `input` listener would undo them anyway; blocking here avoids a one-frame flicker.
-    if (added === 0 || filled - removed + added > tokenCount(mask)) {
+    if (accepted <= withoutSelection || accepted > tokenCount(mask)) {
       event.preventDefault();
     }
   };
