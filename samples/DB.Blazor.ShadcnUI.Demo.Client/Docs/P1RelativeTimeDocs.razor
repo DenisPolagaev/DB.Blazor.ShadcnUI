@@ -1,0 +1,72 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@if (Slug == "relative-time")
+{
+    <DocPage Title="Relative Time"
+             Description="A semantic time element that phrases an instant as “3 minutes ago” or “in 2 hours”, with a live ticker and an absolute tooltip."
+             Code="@RelativeCode" Usage="@RelativeUsage">
+        <Preview>
+            <div class="flex flex-col gap-2 text-sm">
+                <RelativeTime Value="_published" AriaLabel="Published" />
+                <RelativeTime Value="_scheduled" AriaLabel="Scheduled" />
+            </div>
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Past and Future</h3>
+            <DocExample Page="P1RelativeTimeDocs" Title="Past and Future" BodyClass="docs-preview-body">
+                <div class="flex flex-col gap-2 text-sm">
+                    <RelativeTime Value="_published" AriaLabel="Published" />
+                    <RelativeTime Value="_scheduled" AriaLabel="Scheduled" />
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Styles</h3>
+            <DocExample Page="P1RelativeTimeDocs" Title="Styles" BodyClass="docs-preview-body">
+                <div class="grid gap-2 text-sm">
+                    <div class="flex items-center gap-3">
+                        <span class="w-16 text-xs text-muted-foreground">Long</span>
+                        <RelativeTime Value="_published" Style="RelativeTimeStyle.Long" />
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="w-16 text-xs text-muted-foreground">Short</span>
+                        <RelativeTime Value="_published" Style="RelativeTimeStyle.Short" />
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="w-16 text-xs text-muted-foreground">Narrow</span>
+                        <RelativeTime Value="_published" Style="RelativeTimeStyle.Narrow" />
+                    </div>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Auto Update</h3>
+            <DocExample Page="P1RelativeTimeDocs" Title="Auto Update" BodyClass="docs-preview-body">
+                <div class="flex flex-col gap-2 text-sm">
+                    <RelativeTime Value="_ticking" UpdateInterval="TimeSpan.FromSeconds(1)"
+                                  AriaLabel="Live relative time" />
+                    <p class="text-xs text-muted-foreground">
+                        The phrase ticks once a second; the timer stops when the component is disposed.
+                    </p>
+                </div>
+            </DocExample>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    /// <summary>The component slug from the route.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private readonly DateTimeOffset _published = DateTimeOffset.Now.AddMinutes(-8);
+    private readonly DateTimeOffset _scheduled = DateTimeOffset.Now.AddHours(3);
+    private readonly DateTimeOffset _ticking = DateTimeOffset.Now.AddSeconds(-12);
+
+    private const string RelativeCode = """
+<RelativeTime Value="DateTimeOffset.Now.AddMinutes(-8)" />
+""";
+
+    private const string RelativeUsage = """
+@using DB.Blazor.ShadcnUI.Components
+
+<RelativeTime Value="postedAt" UpdateAutomatically="true" Style="RelativeTimeStyle.Short" />
+""";
+}

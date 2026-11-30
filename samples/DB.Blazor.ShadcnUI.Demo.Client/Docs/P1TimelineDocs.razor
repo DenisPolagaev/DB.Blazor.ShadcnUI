@@ -1,0 +1,92 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@if (Slug == "timeline")
+{
+    <DocPage Title="Timeline"
+             Description="A data-driven ordered timeline with markers, connectors, semantic times and active, completed, error and muted states."
+             Code="@TimelineCode" Usage="@TimelineUsage">
+        <Preview>
+            <Timeline Items="_vertical" AriaLabel="Release history" Class="max-w-xl" />
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Vertical</h3>
+            <DocExample Page="P1TimelineDocs" Title="Vertical" BodyClass="docs-preview-body">
+                <Timeline Items="_vertical" AriaLabel="Release history" Class="max-w-xl" />
+            </DocExample>
+
+            <h3 class="docs-example-title">Alternating</h3>
+            <DocExample Page="P1TimelineDocs" Title="Alternating" BodyClass="docs-preview-body">
+                <Timeline Items="_vertical" Alternating="true" AriaLabel="Alternating release history"
+                          Class="max-w-2xl" />
+            </DocExample>
+
+            <h3 class="docs-example-title">States</h3>
+            <DocExample Page="P1TimelineDocs" Title="States" BodyClass="docs-preview-body">
+                <Timeline Items="_states" AriaLabel="Build states" Class="max-w-xl" />
+            </DocExample>
+
+            <h3 class="docs-example-title">Horizontal</h3>
+            <DocExample Page="P1TimelineDocs" Title="Horizontal" BodyClass="docs-preview-body">
+                <div class="w-full overflow-x-auto">
+                    <Timeline Items="_horizontal" Orientation="ShadcnOrientation.Horizontal"
+                              AriaLabel="Horizontal release steps" Class="min-w-[36rem]" />
+                </div>
+            </DocExample>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    /// <summary>The component slug from the route.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private readonly IReadOnlyList<TimelineItem> _vertical =
+    [
+        new("scaffold", "Project scaffolded", "The Blazor solution and the first component land.",
+            DateTimeOffset.Now.AddDays(-12), State: TimelineItemState.Completed, Meta: "Denis"),
+        new("tokens", "Design tokens", "The Tailwind theme and the shadcn colour variables are wired.",
+            DateTimeOffset.Now.AddDays(-8), State: TimelineItemState.Completed, Meta: "Denis"),
+        new("components", "Components", "Forms, overlays and navigation are ported and tested.",
+            DateTimeOffset.Now.AddDays(-3), State: TimelineItemState.Active, Meta: "In review"),
+        new("release", "First release", "Version 0.2.0 is published to NuGet.",
+            DateTimeOffset.Now.AddDays(2), State: TimelineItemState.Default, Meta: "Planned"),
+    ];
+
+    private readonly IReadOnlyList<TimelineItem> _states =
+    [
+        new("draft", "Draft", "The change is waiting for an owner.", DateTimeOffset.Now.AddHours(-4),
+            State: TimelineItemState.Muted),
+        new("building", "Building", "The pipeline is running.", DateTimeOffset.Now.AddHours(-3),
+            State: TimelineItemState.Active),
+        new("passed", "Tests passed", "All 1,128 tests are green.", DateTimeOffset.Now.AddHours(-2),
+            State: TimelineItemState.Completed),
+        new("failed", "Deploy failed", "The staging slot rejected the bundle.", DateTimeOffset.Now.AddHours(-1),
+            State: TimelineItemState.Error),
+    ];
+
+    private readonly IReadOnlyList<TimelineItem> _horizontal =
+    [
+        new("plan", "Plan", "Scope", DateTimeOffset.Now.AddDays(-3), State: TimelineItemState.Completed),
+        new("build", "Build", "Implement", DateTimeOffset.Now.AddDays(-2), State: TimelineItemState.Completed),
+        new("verify", "Verify", "Test", DateTimeOffset.Now.AddDays(-1), State: TimelineItemState.Active),
+        new("ship", "Ship", "Release", DateTimeOffset.Now, State: TimelineItemState.Default),
+    ];
+
+    private const string TimelineCode = """
+<Timeline Items="events" AriaLabel="Release history" />
+""";
+
+    private const string TimelineUsage = """
+@using DB.Blazor.ShadcnUI.Components
+
+<Timeline Items="events" Orientation="ShadcnOrientation.Vertical" Alternating="false" />
+
+@code {
+    private IReadOnlyList<TimelineItem> events =
+    [
+        new("build", "Build", "Compile the project", DateTimeOffset.Now, State: TimelineItemState.Completed),
+        new("test", "Test", "Run the suite", DateTimeOffset.Now, State: TimelineItemState.Active),
+    ];
+}
+""";
+}
