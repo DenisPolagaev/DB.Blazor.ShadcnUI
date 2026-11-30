@@ -599,16 +599,6 @@ html[data-accent-kind="gradient"] .graph-title-ink {
     [data-slot="hover-card-content"], [data-slot="tooltip-content"])[data-state="closed"] {
     animation-fill-mode: forwards !important;
   }
-  /* ScrollArea: Radix drives its own scrollbar from JavaScript; the port keeps the markup and
-     lets the browser scroll the viewport (the scrollbar element stays hidden). */
-  [data-slot="scroll-area-viewport"] {
-    overflow: auto;
-  }
-
-  [data-slot="scroll-area-scrollbar"] {
-    display: none;
-  }
-
   /* Select viewport: Radix hides the native scrollbar with an injected style tag; the port keeps
      the same scroll container (the popper viewport has a trigger-height class Radix overrides
      with `flex: 1`), so the bar is hidden here instead. */
@@ -655,6 +645,22 @@ html[data-accent-kind="gradient"] .graph-title-ink {
     top: 50%;
     transform: translateY(-50%) rotate(90deg);
   }
+}
+
+/* ScrollArea: Radix drives its own scrollbar from JavaScript, so the port lets the browser scroll
+   the viewport and renders the scrollbar element for markup parity only. The rule must stay
+   unlayered: the utilities are imported without a layer on purpose (see the header), and a layered
+   rule loses to the `flex` utility in the scrollbar's own class list — the element would then show
+   up as a second, static bar underneath the viewport. The native bar is themed thin so it matches
+   the Radix one (`bg-border` thumb, transparent track). */
+[data-slot="scroll-area-viewport"] {
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+[data-slot="scroll-area-scrollbar"] {
+  display: none;
 }
 
 /* tw-animate-css honors the user's motion preference; scope it to component subtrees so the

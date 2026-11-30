@@ -151,7 +151,13 @@ test.describe("navigation and layout", () => {
 
   test("scroll area scrolls its viewport", async ({ page }) => {
     await openDocs(page, "scroll-area", "scroll-area");
-    const viewport = firstPreviewBody(page).locator("[data-slot='scroll-area-viewport']").first();
+    const body = firstPreviewBody(page);
+    const viewport = body.locator("[data-slot='scroll-area-viewport']").first();
+
+    // Radix renders and drives the scrollbar from JavaScript; the port keeps the markup for
+    // parity but lets the browser paint a thin native bar. The parity element must stay hidden —
+    // a layered `display:none` would lose to its `flex` utility and show a second, static bar.
+    await expect(body.locator("[data-slot='scroll-area-scrollbar']").first()).toBeHidden();
 
     const scrollable = await viewport.evaluate((element) => element.scrollHeight > element.clientHeight + 1);
     expect(scrollable).toBe(true);
