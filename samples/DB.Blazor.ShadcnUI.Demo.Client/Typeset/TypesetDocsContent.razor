@@ -22,7 +22,7 @@
                     </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent Side="bottom" Align="end" Class="w-48">
-                    <DropdownMenuRadioGroup Value="@Framework.ToString()" ValueChanged="SelectFrameworkAsync">
+                    <DropdownMenuRadioGroup TItem="string" Value="@Framework.ToString()" ValueChanged="SelectFrameworkAsync">
                         @foreach (var option in TypesetDocsGenerator.Frameworks)
                         {
                             <DropdownMenuRadioItem Value="@option.Value.ToString()">@option.Label</DropdownMenuRadioItem>

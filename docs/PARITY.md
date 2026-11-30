@@ -202,6 +202,15 @@ renderer: Lucide/Tabler/Hugeicons at `stroke-width="2"` (shadcn's Hugeicons usag
 linecap/linejoin on the glyphs rather than on the `<svg>`; Phosphor/Remixicon are filled at
 `fill="currentColor"`.
 
+The `<svg>` itself carries what the upstream component emits: `width`/`height` (24, `1em` for
+Phosphor - `ShadcnIcon.Size` overrides it), the source `viewBox`, the fill/stroke attributes and the
+library's own class list (`lucide lucide-<name>`, `tabler-icon tabler-icon-<name>`, `remixicon`;
+Hugeicons and Phosphor add none) merged with the caller's `Class`. Sizing in components still comes
+from the stylesheet (`[&_svg:not([class*='size-'])]:size-4`), exactly as upstream, so the rendered
+class list never conflicts with it. The port also marks its icons
+`aria-hidden="true" focusable="false"`: they are decorative, and the upstream components leave that
+to the caller.
+
 ## Designer pages (demo)
 
 The demo ports the two upstream builders as real pages, not mockups:

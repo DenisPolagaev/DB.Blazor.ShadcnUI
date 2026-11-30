@@ -25,7 +25,7 @@ public class NavigationMenuTests : BunitContext
     [Fact]
     public void NavigationMenu_RendersTheWholeFamilyAndRootData()
     {
-        var cut = Render<NavigationMenu>(parameters => parameters.AddChildContent(Menu(twoItems: true)));
+        var cut = Render<NavigationMenu<string>>(parameters => parameters.AddChildContent(Menu(twoItems: true)));
 
         var root = cut.Find("[data-slot='navigation-menu']");
         Assert.Equal("nav", root.LocalName);
@@ -58,7 +58,7 @@ public class NavigationMenuTests : BunitContext
     [Fact]
     public void NavigationMenu_ClickOpensTheContentInsideTheViewportOnly()
     {
-        var cut = Render<NavigationMenu>(parameters => parameters.AddChildContent(Menu(twoItems: true)));
+        var cut = Render<NavigationMenu<string>>(parameters => parameters.AddChildContent(Menu(twoItems: true)));
 
         cut.Find("[data-slot='navigation-menu-trigger']").Click();
         cut.WaitForAssertion(() =>
@@ -89,7 +89,7 @@ public class NavigationMenuTests : BunitContext
     [Fact]
     public void NavigationMenu_SecondClickClosesAndKeepsTheContentForTheExitAnimation()
     {
-        var cut = Render<NavigationMenu>(parameters => parameters.AddChildContent(Menu()));
+        var cut = Render<NavigationMenu<string>>(parameters => parameters.AddChildContent(Menu()));
 
         cut.Find("[data-slot='navigation-menu-trigger']").Click();
         cut.WaitForAssertion(() =>
@@ -110,7 +110,7 @@ public class NavigationMenuTests : BunitContext
     [Fact]
     public void NavigationMenu_SwitchingItemsSetsTheRadixMotionAttributes()
     {
-        var cut = Render<NavigationMenu>(parameters => parameters.AddChildContent(Menu(twoItems: true)));
+        var cut = Render<NavigationMenu<string>>(parameters => parameters.AddChildContent(Menu(twoItems: true)));
 
         cut.FindAll("[data-slot='navigation-menu-trigger']")[0].Click();
         cut.WaitForAssertion(() =>
@@ -143,7 +143,7 @@ public class NavigationMenuTests : BunitContext
     [Fact]
     public void NavigationMenu_ViewportFalseRendersTheContentInlineInTheItem()
     {
-        var cut = Render<NavigationMenu>(parameters => parameters
+        var cut = Render<NavigationMenu<string>>(parameters => parameters
             .Add(component => component.Viewport, false)
             .AddChildContent(Menu()));
 
@@ -167,7 +167,7 @@ public class NavigationMenuTests : BunitContext
     [Fact]
     public void NavigationMenu_LinkReflectsActive()
     {
-        var active = Render<NavigationMenu>(parameters => parameters
+        var active = Render<NavigationMenu<string>>(parameters => parameters
             .Add(component => component.DefaultValue, "products")
             .AddChildContent(Menu(activeLink: true)));
 
@@ -177,7 +177,7 @@ public class NavigationMenuTests : BunitContext
         Assert.Equal("page", link.GetAttribute("aria-current"));
         Assert.Contains("cn-navigation-menu-link", link.ClassName);
 
-        var inactive = Render<NavigationMenu>(parameters => parameters
+        var inactive = Render<NavigationMenu<string>>(parameters => parameters
             .Add(component => component.DefaultValue, "products")
             .AddChildContent(Menu(activeLink: false)));
 
@@ -189,7 +189,7 @@ public class NavigationMenuTests : BunitContext
     [Fact]
     public void NavigationMenu_ClickingALinkClosesTheOpenItem()
     {
-        var cut = Render<NavigationMenu>(parameters => parameters
+        var cut = Render<NavigationMenu<string>>(parameters => parameters
             .Add(component => component.DefaultValue, "products")
             .AddChildContent(Menu()));
 
@@ -204,10 +204,10 @@ public class NavigationMenuTests : BunitContext
     [Fact]
     public void NavigationMenu_IndicatorIsVisibleOnlyWhileAnItemIsOpen()
     {
-        var closed = Render<NavigationMenu>(parameters => parameters.AddChildContent(Menu()));
+        var closed = Render<NavigationMenu<string>>(parameters => parameters.AddChildContent(Menu()));
         Assert.Equal("hidden", closed.Find("[data-slot='navigation-menu-indicator']").GetAttribute("data-state"));
 
-        var open = Render<NavigationMenu>(parameters => parameters
+        var open = Render<NavigationMenu<string>>(parameters => parameters
             .Add(component => component.DefaultValue, "products")
             .AddChildContent(Menu()));
 
@@ -220,7 +220,7 @@ public class NavigationMenuTests : BunitContext
     [Fact]
     public void NavigationMenu_KeyboardOpensAndEscapeCloses()
     {
-        var cut = Render<NavigationMenu>(parameters => parameters.AddChildContent(Menu()));
+        var cut = Render<NavigationMenu<string>>(parameters => parameters.AddChildContent(Menu()));
 
         cut.Find("[data-slot='navigation-menu-trigger']").KeyDown(new KeyboardEventArgs { Key = "Enter" });
         cut.WaitForAssertion(() =>
@@ -238,7 +238,7 @@ public class NavigationMenuTests : BunitContext
     [Fact]
     public void NavigationMenu_ArrowDownOpensAClosedTrigger()
     {
-        var cut = Render<NavigationMenu>(parameters => parameters.AddChildContent(Menu()));
+        var cut = Render<NavigationMenu<string>>(parameters => parameters.AddChildContent(Menu()));
 
         cut.Find("[data-slot='navigation-menu-trigger']").KeyDown(new KeyboardEventArgs { Key = "ArrowDown" });
         cut.WaitForAssertion(() =>
@@ -250,7 +250,7 @@ public class NavigationMenuTests : BunitContext
     [Fact]
     public void NavigationMenu_ConsumerClassOverridesTheTriggerDefault()
     {
-        var cut = Render<NavigationMenu>(parameters => parameters.AddChildContent(Menu(triggerClass: "h-12 px-8")));
+        var cut = Render<NavigationMenu<string>>(parameters => parameters.AddChildContent(Menu(triggerClass: "h-12 px-8")));
 
         var trigger = cut.Find("[data-slot='navigation-menu-trigger']");
         Assert.Contains("h-12", trigger.ClassName);
@@ -262,7 +262,7 @@ public class NavigationMenuTests : BunitContext
     [Fact]
     public void NavigationMenu_AutomaticActivationOpensOnHover()
     {
-        var cut = Render<NavigationMenu>(parameters => parameters
+        var cut = Render<NavigationMenu<string>>(parameters => parameters
             .Add(component => component.DelayDuration, 0)
             .AddChildContent(Menu()));
 
@@ -277,7 +277,7 @@ public class NavigationMenuTests : BunitContext
     [Fact]
     public void NavigationMenu_ManualActivationIgnoresHoverButStillTogglesOnClick()
     {
-        var cut = Render<NavigationMenu>(parameters => parameters
+        var cut = Render<NavigationMenu<string>>(parameters => parameters
             .Add(component => component.ActivationMode, NavigationMenuActivationMode.Manual)
             .Add(component => component.DelayDuration, 0)
             .AddChildContent(Menu()));
@@ -299,7 +299,7 @@ public class NavigationMenuTests : BunitContext
     [Fact]
     public void NavigationMenu_ClickAfterFocusOpenedAnotherItemKeepsTheNewItemOpen()
     {
-        var cut = Render<NavigationMenu>(parameters => parameters.AddChildContent(Menu(twoItems: true)));
+        var cut = Render<NavigationMenu<string>>(parameters => parameters.AddChildContent(Menu(twoItems: true)));
         var triggers = cut.FindAll("[data-slot='navigation-menu-trigger']");
 
         triggers[0].Click();
@@ -323,7 +323,7 @@ public class NavigationMenuTests : BunitContext
     private static RenderFragment Menu(bool twoItems = false, string? triggerClass = null, bool activeLink = true) =>
         builder =>
         {
-            builder.OpenComponent<NavigationMenuList>(0);
+            builder.OpenComponent<NavigationMenuList<string>>(0);
             builder.AddAttribute(1, "ChildContent", (RenderFragment)(list =>
             {
                 AddItem(list, 0, "products", "Products", triggerClass, activeLink);
@@ -334,7 +334,7 @@ public class NavigationMenuTests : BunitContext
             }));
             builder.CloseComponent();
 
-            builder.OpenComponent<NavigationMenuIndicator>(2);
+            builder.OpenComponent<NavigationMenuIndicator<string>>(2);
             builder.CloseComponent();
         };
 
@@ -346,11 +346,11 @@ public class NavigationMenuTests : BunitContext
         string? triggerClass,
         bool activeLink)
     {
-        list.OpenComponent<NavigationMenuItem>(sequence);
+        list.OpenComponent<NavigationMenuItem<string>>(sequence);
         list.AddAttribute(sequence + 1, "Value", value);
         list.AddAttribute(sequence + 2, "ChildContent", (RenderFragment)(item =>
         {
-            item.OpenComponent<NavigationMenuTrigger>(0);
+            item.OpenComponent<NavigationMenuTrigger<string>>(0);
             if (triggerClass is not null)
             {
                 item.AddAttribute(1, "Class", triggerClass);
@@ -359,10 +359,10 @@ public class NavigationMenuTests : BunitContext
             item.AddAttribute(2, "ChildContent", (RenderFragment)(trigger => trigger.AddContent(0, label)));
             item.CloseComponent();
 
-            item.OpenComponent<NavigationMenuContent>(3);
+            item.OpenComponent<NavigationMenuContent<string>>(3);
             item.AddAttribute(4, "ChildContent", (RenderFragment)(content =>
             {
-                content.OpenComponent<NavigationMenuLink>(0);
+                content.OpenComponent<NavigationMenuLink<string>>(0);
                 content.AddAttribute(1, "Active", activeLink);
                 content.AddAttribute(2, "Href", "/" + value);
                 content.AddAttribute(3, "ChildContent", (RenderFragment)(link => link.AddContent(0, label + " content")));
@@ -380,7 +380,7 @@ public class NavigationMenuTests : BunitContext
 
         protected override void BuildRenderTree(RenderTreeBuilder builder)
         {
-            builder.OpenComponent<NavigationMenu>(0);
+            builder.OpenComponent<NavigationMenu<string>>(0);
             builder.AddAttribute(1, "Value", OpenValue);
             builder.AddAttribute(2, "ValueChanged", EventCallback.Factory.Create<string>(this, value =>
             {

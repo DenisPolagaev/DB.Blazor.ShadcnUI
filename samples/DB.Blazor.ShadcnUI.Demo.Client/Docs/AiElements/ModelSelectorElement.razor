@@ -1,4 +1,4 @@
-﻿@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
 
 @* Port of content/docs/ai-elements/radix/model-selector.mdx. Two radio menus inside the field's
    block-end addon: one picks the model, the other picks the effort. *@
@@ -32,7 +32,7 @@
                                     </InputGroupButton>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent Align="start" Class="w-48">
-                                    <DropdownMenuRadioGroup Value="@_model" ValueChanged="@(value => _model = value ?? Models[0].Id)">
+                                    <DropdownMenuRadioGroup TItem="string" Value="@_model" ValueChanged="@(value => _model = value ?? Models[0].Id)">
                                         @for (var index = 0; index < Providers.Length; index++)
                                         {
                                             var provider = Providers[index];
@@ -64,7 +64,7 @@
                                 <DropdownMenuContent Align="start" Class="w-36">
                                     <DropdownMenuGroup>
                                         <DropdownMenuLabel>Effort</DropdownMenuLabel>
-                                        <DropdownMenuRadioGroup Value="@_effort" ValueChanged="@(value => _effort = value ?? Efforts[1].Id)">
+                                        <DropdownMenuRadioGroup TItem="string" Value="@_effort" ValueChanged="@(value => _effort = value ?? Efforts[1].Id)">
                                             @foreach (var effort in Efforts)
                                             {
                                                 <DropdownMenuRadioItem Value="@effort.Id">@effort.Name</DropdownMenuRadioItem>
@@ -115,7 +115,7 @@
                         </InputGroupButton>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent Align="start">
-                        <DropdownMenuRadioGroup Value="@model" ValueChanged="@(value => model = value)">
+                        <DropdownMenuRadioGroup TItem="string" Value="@model" ValueChanged="@(value => model = value)">
                             <DropdownMenuGroup>
                                 <DropdownMenuLabel>OpenAI</DropdownMenuLabel>
                                 <DropdownMenuRadioItem Value="gpt-5">GPT-5</DropdownMenuRadioItem>
@@ -132,7 +132,7 @@
                         </InputGroupButton>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent Align="start">
-                        <DropdownMenuRadioGroup Value="@effort" ValueChanged="@(value => effort = value)">
+                        <DropdownMenuRadioGroup TItem="string" Value="@effort" ValueChanged="@(value => effort = value)">
                             <DropdownMenuRadioItem Value="low">Low</DropdownMenuRadioItem>
                             <DropdownMenuRadioItem Value="medium">Medium</DropdownMenuRadioItem>
                             <DropdownMenuRadioItem Value="high">High</DropdownMenuRadioItem>
@@ -203,7 +203,7 @@
                         </InputGroupButton>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent Align="start" Class="w-48">
-                        <DropdownMenuRadioGroup Value="@_model">
+                        <DropdownMenuRadioGroup TItem="string" Value="@_model">
                             <DropdownMenuGroup>
                                 <DropdownMenuLabel>OpenAI</DropdownMenuLabel>
                                 <DropdownMenuRadioItem Value="gpt-5">GPT-5</DropdownMenuRadioItem>
@@ -224,7 +224,7 @@
                     <DropdownMenuContent Align="start" Class="w-36">
                         <DropdownMenuGroup>
                             <DropdownMenuLabel>Effort</DropdownMenuLabel>
-                            <DropdownMenuRadioGroup Value="@_effort">
+                            <DropdownMenuRadioGroup TItem="string" Value="@_effort">
                                 <DropdownMenuRadioItem Value="low">Low</DropdownMenuRadioItem>
                                 <DropdownMenuRadioItem Value="medium">Medium</DropdownMenuRadioItem>
                                 <DropdownMenuRadioItem Value="high">High</DropdownMenuRadioItem>

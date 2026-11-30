@@ -660,11 +660,11 @@ else if (Slug == "context-menu")
                         <ContextMenuContent>
                             <ContextMenuGroup>
                                 <ContextMenuLabel>People</ContextMenuLabel>
-                                <ContextMenuRadioGroup Value="pedro">
-                                    <ContextMenuRadioItem Value="pedro">
+                                <ContextMenuRadioGroup TItem="string" Value="@("pedro")">
+                                    <ContextMenuRadioItem Value="@("pedro")">
                                         Pedro Duarte
                                     </ContextMenuRadioItem>
-                                    <ContextMenuRadioItem Value="colm">
+                                    <ContextMenuRadioItem Value="@("colm")">
                                         Colm Tuite
                                     </ContextMenuRadioItem>
                                 </ContextMenuRadioGroup>
@@ -672,10 +672,10 @@ else if (Slug == "context-menu")
                             <ContextMenuSeparator />
                             <ContextMenuGroup>
                                 <ContextMenuLabel>Theme</ContextMenuLabel>
-                                <ContextMenuRadioGroup Value="light">
-                                    <ContextMenuRadioItem Value="light">Light</ContextMenuRadioItem>
-                                    <ContextMenuRadioItem Value="dark">Dark</ContextMenuRadioItem>
-                                    <ContextMenuRadioItem Value="system">System</ContextMenuRadioItem>
+                                <ContextMenuRadioGroup TItem="string" Value="@("light")">
+                                    <ContextMenuRadioItem Value="@("light")">Light</ContextMenuRadioItem>
+                                    <ContextMenuRadioItem Value="@("dark")">Dark</ContextMenuRadioItem>
+                                    <ContextMenuRadioItem Value="@("system")">System</ContextMenuRadioItem>
                                 </ContextMenuRadioGroup>
                             </ContextMenuGroup>
                         </ContextMenuContent>
@@ -816,14 +816,14 @@ else if (Slug == "context-menu")
                             <ContextMenuSeparator />
                             <ContextMenuGroup>
                                 <ContextMenuLabel Inset="true">Theme</ContextMenuLabel>
-                                <ContextMenuRadioGroup Value="system">
-                                    <ContextMenuRadioItem data-inset="true" Value="light">
+                                <ContextMenuRadioGroup TItem="string" Value="@("system")">
+                                    <ContextMenuRadioItem data-inset="true" Value="@("light")">
                                         Light
                                     </ContextMenuRadioItem>
-                                    <ContextMenuRadioItem data-inset="true" Value="dark">
+                                    <ContextMenuRadioItem data-inset="true" Value="@("dark")">
                                         Dark
                                     </ContextMenuRadioItem>
-                                    <ContextMenuRadioItem data-inset="true" Value="system">
+                                    <ContextMenuRadioItem data-inset="true" Value="@("system")">
                                         System
                                     </ContextMenuRadioItem>
                                 </ContextMenuRadioGroup>
@@ -875,9 +875,9 @@ else if (Slug == "menubar")
                         <MenubarCheckboxItem @bind-Checked="_menubarBookmarks">Show Bookmarks</MenubarCheckboxItem>
                         <MenubarCheckboxItem @bind-Checked="_menubarFullUrls">Show Full URLs</MenubarCheckboxItem>
                         <MenubarSeparator />
-                        <MenubarRadioGroup @bind-Value="_menubarPerson">
-                            <MenubarRadioItem Value="pedro">Pedro Duarte</MenubarRadioItem>
-                            <MenubarRadioItem Value="colm">Colm Tuite</MenubarRadioItem>
+                        <MenubarRadioGroup TItem="string" @bind-Value="_menubarPerson">
+                            <MenubarRadioItem Value="@("pedro")">Pedro Duarte</MenubarRadioItem>
+                            <MenubarRadioItem Value="@("colm")">Colm Tuite</MenubarRadioItem>
                         </MenubarRadioGroup>
                     </MenubarContent>
                 </MenubarMenu>
@@ -1027,10 +1027,10 @@ else if (Slug == "menubar")
                     <MenubarMenu>
                         <MenubarTrigger>Profiles</MenubarTrigger>
                         <MenubarContent>
-                            <MenubarRadioGroup Value="benoit">
-                                <MenubarRadioItem Value="andy">Andy</MenubarRadioItem>
-                                <MenubarRadioItem Value="benoit">Benoit</MenubarRadioItem>
-                                <MenubarRadioItem Value="luis">Luis</MenubarRadioItem>
+                            <MenubarRadioGroup TItem="string" Value="@("benoit")">
+                                <MenubarRadioItem Value="@("andy")">Andy</MenubarRadioItem>
+                                <MenubarRadioItem Value="@("benoit")">Benoit</MenubarRadioItem>
+                                <MenubarRadioItem Value="@("luis")">Luis</MenubarRadioItem>
                             </MenubarRadioGroup>
                             <MenubarSeparator />
                             <MenubarGroup>
@@ -1042,10 +1042,10 @@ else if (Slug == "menubar")
                     <MenubarMenu>
                         <MenubarTrigger>Theme</MenubarTrigger>
                         <MenubarContent>
-                            <MenubarRadioGroup Value="system">
-                                <MenubarRadioItem Value="light">Light</MenubarRadioItem>
-                                <MenubarRadioItem Value="dark">Dark</MenubarRadioItem>
-                                <MenubarRadioItem Value="system">System</MenubarRadioItem>
+                            <MenubarRadioGroup TItem="string" Value="@("system")">
+                                <MenubarRadioItem Value="@("light")">Light</MenubarRadioItem>
+                                <MenubarRadioItem Value="@("dark")">Dark</MenubarRadioItem>
+                                <MenubarRadioItem Value="@("system")">System</MenubarRadioItem>
                             </MenubarRadioGroup>
                         </MenubarContent>
                     </MenubarMenu>
@@ -1380,10 +1380,10 @@ else if (Slug == "menubar")
                             <MenubarSeparator />
                             <MenubarGroup>
                                 <MenubarLabel Inset="true">Theme</MenubarLabel>
-                                <MenubarRadioGroup Value="system">
-                                    <MenubarRadioItem data-inset="true" Value="light">Light</MenubarRadioItem>
-                                    <MenubarRadioItem data-inset="true" Value="dark">Dark</MenubarRadioItem>
-                                    <MenubarRadioItem data-inset="true" Value="system">System</MenubarRadioItem>
+                                <MenubarRadioGroup TItem="string" Value="@("system")">
+                                    <MenubarRadioItem data-inset="true" Value="@("light")">Light</MenubarRadioItem>
+                                    <MenubarRadioItem data-inset="true" Value="@("dark")">Dark</MenubarRadioItem>
+                                    <MenubarRadioItem data-inset="true" Value="@("system")">System</MenubarRadioItem>
                                 </MenubarRadioGroup>
                             </MenubarGroup>
                             <MenubarSeparator />
@@ -2488,16 +2488,16 @@ else if (Slug == "dropdown-menu")
                     <DropdownMenuContent>
                         <DropdownMenuGroup>
                             <DropdownMenuLabel>Panel Position</DropdownMenuLabel>
-                            <DropdownMenuRadioGroup Value="bottom">
-                                <DropdownMenuRadioItem Value="top">
+                            <DropdownMenuRadioGroup TItem="string" Value="@("bottom")">
+                                <DropdownMenuRadioItem Value="@("top")">
                                     <LucideIcon Name="ArrowUp" Class="size-4" />
                                     Top
                                 </DropdownMenuRadioItem>
-                                <DropdownMenuRadioItem Value="bottom">
+                                <DropdownMenuRadioItem Value="@("bottom")">
                                     <LucideIcon Name="ArrowDown" Class="size-4" />
                                     Bottom
                                 </DropdownMenuRadioItem>
-                                <DropdownMenuRadioItem Value="right" Disabled="true">
+                                <DropdownMenuRadioItem Value="@("right")" Disabled="true">
                                     <LucideIcon Name="ArrowRight" Class="size-4" />
                                     Right
                                 </DropdownMenuRadioItem>
@@ -2516,16 +2516,16 @@ else if (Slug == "dropdown-menu")
                     <DropdownMenuContent Class="min-w-56">
                         <DropdownMenuGroup>
                             <DropdownMenuLabel>Select Payment Method</DropdownMenuLabel>
-                            <DropdownMenuRadioGroup Value="card">
-                                <DropdownMenuRadioItem Value="card">
+                            <DropdownMenuRadioGroup TItem="string" Value="@("card")">
+                                <DropdownMenuRadioItem Value="@("card")">
                                     <LucideIcon Name="CreditCard" Class="size-4" />
                                     Credit Card
                                 </DropdownMenuRadioItem>
-                                <DropdownMenuRadioItem Value="paypal">
+                                <DropdownMenuRadioItem Value="@("paypal")">
                                     <LucideIcon Name="Wallet" Class="size-4" />
                                     PayPal
                                 </DropdownMenuRadioItem>
-                                <DropdownMenuRadioItem Value="bank">
+                                <DropdownMenuRadioItem Value="@("bank")">
                                     <LucideIcon Name="Building2" Class="size-4" />
                                     Bank Transfer
                                 </DropdownMenuRadioItem>
@@ -2736,10 +2736,10 @@ else if (Slug == "dropdown-menu")
                         <DropdownMenuSeparator />
                         <DropdownMenuGroup>
                             <DropdownMenuLabel Inset="true">Theme</DropdownMenuLabel>
-                            <DropdownMenuRadioGroup Value="system">
-                                <DropdownMenuRadioItem data-inset="true" Value="light">Light</DropdownMenuRadioItem>
-                                <DropdownMenuRadioItem data-inset="true" Value="dark">Dark</DropdownMenuRadioItem>
-                                <DropdownMenuRadioItem data-inset="true" Value="system">System</DropdownMenuRadioItem>
+                            <DropdownMenuRadioGroup TItem="string" Value="@("system")">
+                                <DropdownMenuRadioItem data-inset="true" Value="@("light")">Light</DropdownMenuRadioItem>
+                                <DropdownMenuRadioItem data-inset="true" Value="@("dark")">Dark</DropdownMenuRadioItem>
+                                <DropdownMenuRadioItem data-inset="true" Value="@("system")">System</DropdownMenuRadioItem>
                             </DropdownMenuRadioGroup>
                         </DropdownMenuGroup>
                         <DropdownMenuSeparator />

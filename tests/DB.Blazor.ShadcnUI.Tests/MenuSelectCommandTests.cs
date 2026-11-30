@@ -101,7 +101,7 @@ public class MenuSelectCommandTests : BunitContext
             builder.OpenComponent<DropdownMenuContent>(10);
             builder.AddAttribute(11, "ChildContent", (RenderFragment)(content =>
             {
-                content.OpenComponent<DropdownMenuRadioGroup>(0);
+                content.OpenComponent<DropdownMenuRadioGroup<string>>(0);
                 content.AddAttribute(1, "Value", "top");
                 content.AddAttribute(2, "ValueChanged",
                     EventCallback.Factory.Create<string?>(this, value => selected = value));
@@ -535,7 +535,7 @@ public class MenuSelectCommandTests : BunitContext
         string value,
         string text)
     {
-        builder.OpenComponent<DropdownMenuRadioItem>(sequence);
+        builder.OpenComponent<DropdownMenuRadioItem<string>>(sequence);
         builder.AddAttribute(sequence + 1, "Value", value);
         builder.AddAttribute(sequence + 2, "ChildContent", (RenderFragment)(item => item.AddContent(0, text)));
         builder.CloseComponent();
@@ -554,13 +554,13 @@ public class MenuSelectCommandTests : BunitContext
                     AddWith<MenubarCheckboxItem>(content, 10,
                         item => item.AddContent(0, "Bookmarks"),
                         (item, sequence) => item.AddAttribute(sequence, "Checked", true));
-                    AddWith<MenubarRadioGroup>(content, 20,
+                    AddWith<MenubarRadioGroup<string>>(content, 20,
                         group =>
                         {
-                            AddWith<MenubarRadioItem>(group, 0,
+                            AddWith<MenubarRadioItem<string>>(group, 0,
                                 item => item.AddContent(0, "Top"),
                                 (item, sequence) => item.AddAttribute(sequence, "Value", "top"));
-                            AddWith<MenubarRadioItem>(group, 10,
+                            AddWith<MenubarRadioItem<string>>(group, 10,
                                 item => item.AddContent(0, "Bottom"),
                                 (item, sequence) => item.AddAttribute(sequence, "Value", "bottom"));
                         },

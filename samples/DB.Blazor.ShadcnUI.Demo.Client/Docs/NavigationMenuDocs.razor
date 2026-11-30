@@ -6,7 +6,7 @@
              Code="@NavigationMenuCode" Usage="@NavigationMenuUsage">
         <Preview>
             <div class="docs-preview-block">
-                <NavigationMenu>
+                <NavigationMenu TItem="string">
                     <NavigationMenuList>
                         <NavigationMenuItem>
                             <NavigationMenuTrigger>Getting started</NavigationMenuTrigger>
@@ -67,7 +67,7 @@
         <Examples>
             <h3 class="docs-example-title">With Viewport</h3>
             <DocExample Page="NavigationMenuDocs" Title="With Viewport" BodyClass="docs-preview-body docs-preview-block">
-                <NavigationMenu>
+                <NavigationMenu TItem="string">
                     <NavigationMenuList>
                         <NavigationMenuItem>
                             <NavigationMenuTrigger>Getting started</NavigationMenuTrigger>
@@ -127,7 +127,7 @@
 
             <h3 class="docs-example-title">Without Viewport</h3>
             <DocExample Page="NavigationMenuDocs" Title="Without Viewport" BodyClass="docs-preview-body docs-preview-block">
-                <NavigationMenu Viewport="false">
+                <NavigationMenu TItem="string" Viewport="false">
                     <NavigationMenuList>
                         <NavigationMenuItem>
                             <NavigationMenuLink Href="/docs" Class="@NavigationMenuVariants.Trigger">Documentation</NavigationMenuLink>
@@ -219,7 +219,7 @@
         """
         @using DB.Blazor.ShadcnUI.Components
 
-        <NavigationMenu>
+        <NavigationMenu TItem="string">
             <NavigationMenuList>
                 <NavigationMenuItem>
                     <NavigationMenuTrigger>Getting started</NavigationMenuTrigger>
@@ -238,7 +238,7 @@
 
     private const string NavigationMenuCode =
         """
-        <NavigationMenu Viewport="true" Orientation="ShadcnOrientation.Horizontal"
+        <NavigationMenu TItem="string" Viewport="true" Orientation="ShadcnOrientation.Horizontal"
                         DelayDuration="200" SkipDelayDuration="300"
                         ActivationMode="NavigationMenuActivationMode.Automatic">
             <NavigationMenuList>

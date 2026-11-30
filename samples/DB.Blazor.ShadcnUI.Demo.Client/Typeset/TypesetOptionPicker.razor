@@ -15,7 +15,7 @@
             </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent Side="bottom" Align="start" Class="max-h-96 w-56 overflow-y-auto">
-            <DropdownMenuRadioGroup Value="@Value" ValueChanged="@HandleValueChangedAsync">
+            <DropdownMenuRadioGroup TItem="string" Value="@Value" ValueChanged="@HandleValueChangedAsync">
                 @foreach (var group in Groups)
                 {
                     @if (group.Label is not null)

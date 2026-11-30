@@ -1,4 +1,4 @@
-﻿@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
 
 @* Port of content/docs/ai-elements/radix/prompt-input.mdx. The attach button is a label around
    the framework's InputFile, so it opens the picker without an interop call; chosen files become
@@ -56,7 +56,7 @@
                                     </InputGroupButton>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent Align="start" Class="w-48">
-                                    <DropdownMenuRadioGroup Value="@_model" ValueChanged="@(value => _model = value ?? Models[0].Id)">
+                                    <DropdownMenuRadioGroup TItem="string" Value="@_model" ValueChanged="@(value => _model = value ?? Models[0].Id)">
                                         @for (var index = 0; index < Providers.Length; index++)
                                         {
                                             var provider = Providers[index];
@@ -88,7 +88,7 @@
                                 <DropdownMenuContent Align="start" Class="w-36">
                                     <DropdownMenuGroup>
                                         <DropdownMenuLabel>Effort</DropdownMenuLabel>
-                                        <DropdownMenuRadioGroup Value="@_effort" ValueChanged="@(value => _effort = value ?? Efforts[1].Id)">
+                                        <DropdownMenuRadioGroup TItem="string" Value="@_effort" ValueChanged="@(value => _effort = value ?? Efforts[1].Id)">
                                             @foreach (var effort in Efforts)
                                             {
                                                 <DropdownMenuRadioItem Value="@effort.Id">@effort.Name</DropdownMenuRadioItem>
@@ -236,7 +236,7 @@
                             </InputGroupButton>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent Align="start" Class="w-48">
-                            <DropdownMenuRadioGroup Value="gpt-5">
+                            <DropdownMenuRadioGroup TItem="string" Value="gpt-5">
                                 <DropdownMenuGroup>
                                     <DropdownMenuLabel>OpenAI</DropdownMenuLabel>
                                     <DropdownMenuRadioItem Value="gpt-5">GPT-5</DropdownMenuRadioItem>
@@ -257,7 +257,7 @@
                         <DropdownMenuContent Align="start" Class="w-36">
                             <DropdownMenuGroup>
                                 <DropdownMenuLabel>Effort</DropdownMenuLabel>
-                                <DropdownMenuRadioGroup Value="medium">
+                                <DropdownMenuRadioGroup TItem="string" Value="medium">
                                     <DropdownMenuRadioItem Value="low">Low</DropdownMenuRadioItem>
                                     <DropdownMenuRadioItem Value="medium">Medium</DropdownMenuRadioItem>
                                     <DropdownMenuRadioItem Value="high">High</DropdownMenuRadioItem>
