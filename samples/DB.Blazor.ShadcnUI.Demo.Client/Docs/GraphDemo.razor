@@ -5,6 +5,35 @@
 
 @switch (Slug)
 {
+    case "spark":
+        <GraphSpark Title="Latency" Values="_sparkValues" Caption="last point is the accent" />
+        break;
+    case "heatmap":
+        <GraphHeatmap Title="Deploys" Columns="_heatColumns" Rows="_heatRows" Palette="GraphPalette.Duo" />
+        break;
+    case "waterfall":
+        <GraphWaterfall Title="Margin" Items="_waterfall" />
+        break;
+    case "funnel":
+        <GraphFunnel Title="Install" Steps="_funnel" />
+        break;
+    case "waffle":
+        <GraphWaffle Title="Coverage" Value="0.73" Caption="73 of 100 tests green" />
+        break;
+    case "slope":
+        <GraphSlope Title="Traffic" FromLabel="2025" ToLabel="2026" Items="_slope" />
+        break;
+    case "uptime":
+        <GraphUptime Title="API" DaysText="ok*40 degraded ok*20 down*2 ok*27" From="Jun 1" To="Aug 29" />
+        break;
+    case "diff":
+        <GraphDiff Title="Bundle" Rows="_diffRows" Footer="_diffFooter" />
+        break;
+    case "invoice":
+        <GraphInvoice Title="Invoice 0041" From="_invoiceFrom" To="_invoiceTo" Meta="_invoiceMeta"
+                      Items="_invoiceItems" Totals="_invoiceTotals"
+                      Note="Net 30. Wire to the account on file." />
+        break;
     case "bars":
         <GraphBars Title="Bundle size" From="_barsFrom" To="_barsTo" Processor="v2 → v3" />
         break;
@@ -86,6 +115,79 @@
 }
 
 @code {
+    private static readonly double[] _sparkValues = [2, 3, 4, 3, 6, 5, 8, 7, 9, 6, 10, 8];
+
+    private static readonly string[] _heatColumns = ["0", "4", "8", "12", "16", "20"];
+
+    private static readonly GraphHeatmapRow[] _heatRows =
+    [
+        new("Mon", [0, 1, 4, 8, 6, 1]),
+        new("Tue", [0, 0, 5, 9, 4, 2]),
+        new("Wed", [1, 0, 6, 12, 5, 1]),
+        new("Thu", [0, 2, 4, 7, 8, 3]),
+        new("Fri", [0, 1, 3, 5, 2, 0]),
+        new("Sat", [0, 0, 1, 0, 0, 0]),
+        new("Sun", [0, 0, 0, 1, 0, 0]),
+    ];
+
+    private static readonly GraphWaterfallItem[] _waterfall =
+    [
+        new("Revenue", 48, Kind: GraphWaterfallKind.Start),
+        new("Refunds", -6),
+        new("Hosting", -4),
+        new("Profit", 38),
+    ];
+
+    private static readonly GraphFunnelStep[] _funnel =
+    [
+        new("docs", 12400, "12,400"),
+        new("copy", 4100, "4,100"),
+        new("ship", 860, "860"),
+    ];
+
+    private static readonly GraphSlopeItem[] _slope =
+    [
+        new("docs", 8200, 12400),
+        new("copy", 5100, 4100),
+        new("ship", 640, 860),
+    ];
+
+    private static readonly GraphDiffRow[] _diffRows =
+    [
+        new("vendor", "84 kb"),
+        new("app", "31 kb", GraphDiffSign.Add),
+        new("sourcemaps", "12 kb", GraphDiffSign.Remove),
+    ];
+
+    private static readonly GraphDiffRow _diffFooter = new("shipped", "103 kb");
+
+    private static readonly GraphInvoiceParty _invoiceFrom =
+        new("mdxcn", ["kshv.me", "GSTIN 29AXXXXX1234Z5"]);
+
+    private static readonly GraphInvoiceParty _invoiceTo =
+        new("Acme Studio", ["14 Market Street", "San Francisco, CA"]);
+
+    private static readonly GraphInvoiceMeta[] _invoiceMeta =
+    [
+        new("No.", "0041"),
+        new("Issued", "Mar 12, 2026"),
+        new("Due", "Apr 11, 2026"),
+    ];
+
+    private static readonly GraphInvoiceItem[] _invoiceItems =
+    [
+        new("Design system", "4,200", "1", "4,200"),
+        new("Motion pass", "1,800", "1", "1,800"),
+        new("Docs rewrite", "1,440", "8h", "180"),
+    ];
+
+    private static readonly GraphInvoiceTotal[] _invoiceTotals =
+    [
+        new("Subtotal", "7,440"),
+        new("Tax", "0"),
+        new("Amount due", "7,440", Accent: true),
+    ];
+
     private static readonly GraphSeries _barsFrom = new("before", new double[] { 3, 4, 3, 5, 4 }, Large: false);
     private static readonly GraphSeries _barsTo = new("after", new double[] { 2, 3, 2, 3, 2 }, Large: false);
 

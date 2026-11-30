@@ -64,7 +64,7 @@ test.describe("Graph docs section", () => {
     await expect(graphLabel).toHaveCount(1);
     const group = graphLabel.locator("xpath=following-sibling::ul[1]");
     await expect(group.locator("a")).toHaveCount(GRAPHS.length + 1);
-    await expect(group.locator("a").first()).toHaveText("Introduction");
+    await expect(group.locator("a").first()).toHaveText("Overview");
     await expect(group.locator("a").first()).toHaveAttribute("href", "/docs/graph");
     for (let index = 0; index < GRAPHS.length; index++) {
       await expect(group.locator("a").nth(index + 1)).toHaveAttribute(
@@ -77,13 +77,14 @@ test.describe("Graph docs section", () => {
     await expect(page.locator(".site-nav a[href='/charts']")).toHaveCount(0);
   });
 
-  test("the index lists every graph and the docs page renders each one", async ({ page }) => {
+  test("the overview lists every graph and the docs page renders each one", async ({ page }) => {
     test.setTimeout(240_000);
     const errors = watchErrors(page);
 
     await open(page, "/docs/graph");
-    await expect(page.locator(".docs-article h1")).toHaveText("Graph");
-    await expect(page.locator(".docs-card-grid .docs-card")).toHaveCount(GRAPHS.length);
+    await expect(page.locator("h1.charts-title")).toHaveText("Graph Overview");
+    await expect(page.locator(".graph-overview-card")).toHaveCount(GRAPHS.length);
+    await expect(page.locator(".graph-overview-card figure[data-slot='graph']")).toHaveCount(GRAPHS.length);
 
     for (const slug of GRAPHS) {
       await open(page, `/docs/graph/${slug}`);

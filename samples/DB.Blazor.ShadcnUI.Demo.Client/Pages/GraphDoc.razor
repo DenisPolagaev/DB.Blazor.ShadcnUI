@@ -4,11 +4,11 @@
 @page "/docs/graph"
 @page "/docs/graph/{Slug}"
 
-<PageTitle>@(Entry?.Name ?? "Graph") — shadcn/ui for Blazor</PageTitle>
+<PageTitle>@(Entry?.Name ?? "Graph Overview") — shadcn/ui for Blazor</PageTitle>
 
 @if (string.IsNullOrEmpty(Slug))
 {
-    <GraphsIndex />
+    <GraphOverview />
 }
 else if (Entry is not null)
 {
