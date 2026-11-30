@@ -178,7 +178,8 @@ public partial class CreateCustomizer
 
     private async Task RandomizeAsync() => await CommitAsync(State.Randomize());
 
-    private Task ResetAsync() => CommitAsync(State.Reset() with { Item = State.Item, Template = State.Template });
+    private Task ResetAsync() => CommitAsync(
+        State.Reset() with { Item = State.Item, Template = State.Template, Dark = State.Dark });
 
     private async Task UndoAsync()
     {

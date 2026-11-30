@@ -172,7 +172,16 @@ public class CreateTests : BunitContext
     [Fact]
     public void QueryString_SerializesThePresetAndTheNonVisualParams()
     {
-        var state = CreateState.Default with { Item = "preview-03", Rtl = true, Pointer = true, Template = "maui-blazor" };
+        var state = CreateState.Default with
+        {
+            Item = "preview-03",
+            Rtl = true,
+            Pointer = true,
+            Dark = true,
+            Size = 80,
+            Template = "maui-blazor",
+        };
+
         var query = state.ToQueryString();
 
         Assert.Contains("preset=b0", query, StringComparison.Ordinal);
@@ -180,10 +189,24 @@ public class CreateTests : BunitContext
         Assert.Contains("template=maui-blazor", query, StringComparison.Ordinal);
         Assert.Contains("rtl=true", query, StringComparison.Ordinal);
         Assert.Contains("pointer=true", query, StringComparison.Ordinal);
+        Assert.Contains("dark=true", query, StringComparison.Ordinal);
+        Assert.Contains("size=80", query, StringComparison.Ordinal);
         Assert.DoesNotContain("base=", query, StringComparison.Ordinal);
 
         var parsed = CreateState.Parse(query);
         Assert.Equal(state, parsed);
+        Assert.True(parsed.Dark);
+        Assert.Equal(80, parsed.Size);
+    }
+
+    [Fact]
+    public void PresetCode_DoesNotCarryTheNonVisualParams()
+    {
+        // The dark mode, the zoom and the template are URL state; they must not change the preset.
+        var light = CreateState.Default;
+        var dark = light with { Dark = true, Size = 80, Template = CreateTemplates.BlazorWebAssembly };
+
+        Assert.Equal(light.Preset, dark.Preset);
     }
 
     [Fact]

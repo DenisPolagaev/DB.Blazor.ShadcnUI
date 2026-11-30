@@ -289,6 +289,51 @@ test.describe("create page", () => {
     await expect(previewFrame(page).locator("[data-slot='create-preview-root']")).toHaveClass(/\bdark\b/, {
       timeout: 30_000,
     });
+    // The mode is URL state, so a shared or reloaded URL keeps it.
+    await expect.poll(() => page.url()).toContain("dark=true");
+
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await expect(page.locator(".create-customizer")).toBeVisible({ timeout: 30_000 });
+    await expect(previewFrame(page).locator("[data-slot='create-preview-root']")).toHaveClass(/\bdark\b/, {
+      timeout: 30_000,
+    });
+
+    expectNoErrors(errors);
+  });
+
+  test("the size param zooms the preview document", async ({ page }) => {
+    test.setTimeout(120_000);
+    const errors = watchErrors(page);
+    await openCreate(page, "/create?preset=b0&size=80");
+
+    // The `size` param is the iframe zoom: 80% lays the document out at 125% of its width.
+    await expect
+      .poll(async () =>
+        await previewFrame(page)
+          .locator("html")
+          .evaluate((element) => getComputedStyle(element).zoom),
+      )
+      .toBe("0.8");
+
+    expectNoErrors(errors);
+  });
+
+  test("the customizer menus follow the menu color", async ({ page }) => {
+    test.setTimeout(120_000);
+    const errors = watchErrors(page);
+    await openCreate(page);
+    await expect.poll(() => page.url(), { timeout: 30_000 }).toContain("preset=");
+
+    // Solid (the default): the popover markup ships cn-menu-translucent, the page removes it.
+    await openPicker(page, "style");
+    await expect(page.locator("[data-slot='dropdown-menu-content']")).not.toHaveClass(/cn-menu-translucent/);
+    await page.keyboard.press("Escape");
+    await expect(page.locator("[data-slot='dropdown-menu-content']")).toHaveCount(0);
+
+    await choose(page, "menuColor", "Translucent");
+
+    await openPicker(page, "style");
+    await expect(page.locator("[data-slot='dropdown-menu-content']")).toHaveClass(/cn-menu-translucent/);
 
     expectNoErrors(errors);
   });

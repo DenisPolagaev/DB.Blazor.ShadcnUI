@@ -7,6 +7,7 @@
 
 let menuObserver = null;
 let menuState = null;
+let menuScope = null;
 let shortcutHandler = null;
 let shortcutCommandHandler = null;
 let forwardedKeyHandler = null;
@@ -167,7 +168,12 @@ function applyMenuColor() {
     return;
   }
 
-  const elements = document.querySelectorAll(MENU_SELECTOR);
+  const root = menuScope ? document.querySelector(menuScope) : document.body;
+  if (!root) {
+    return;
+  }
+
+  const elements = root.querySelectorAll(MENU_SELECTOR);
   if (elements.length === 0) {
     return;
   }
@@ -224,8 +230,10 @@ function applyMenuColor() {
 /**
  * Applies the menu color to every `.cn-menu-target`, including menus rendered later.
  * @param {string} menuColor default | inverted | default-translucent | inverted-translucent
+ * @param {string} [scope] a CSS selector limiting the menus (the Create chrome uses `.create-page`
+ *   so the site header keeps its own menus); omit for the whole document (the preview frame)
  */
-export function initMenuColor(menuColor) {
+export function initMenuColor(menuColor, scope) {
   disposeMenuColor();
 
   menuState = {
@@ -233,6 +241,14 @@ export function initMenuColor(menuColor) {
     translucent:
       menuColor === "default-translucent" || menuColor === "inverted-translucent",
   };
+  menuScope = scope || null;
+
+  const root = menuScope ? document.querySelector(menuScope) : document.body;
+  if (!root) {
+    menuState = null;
+    menuScope = null;
+    return;
+  }
 
   applyMenuColor();
 
@@ -252,7 +268,7 @@ export function initMenuColor(menuColor) {
       }
     }
   });
-  menuObserver.observe(document.body, { childList: true, subtree: true });
+  menuObserver.observe(root, { childList: true, subtree: true });
 }
 
 /** Stops observing menu elements. */
@@ -263,6 +279,7 @@ export function disposeMenuColor() {
   }
 
   menuState = null;
+  menuScope = null;
 }
 
 /**

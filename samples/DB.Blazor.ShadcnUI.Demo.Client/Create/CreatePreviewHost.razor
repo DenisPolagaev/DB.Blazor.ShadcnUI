@@ -59,13 +59,8 @@
     [Parameter]
     public EventCallback<CreateState> StateChanged { get; set; }
 
-    /// <summary>True when the iframe runs in dark mode.</summary>
-    [Parameter]
-    public bool Dark { get; set; }
-
-    /// <summary>Raised when the floating switch flips the light/dark mode.</summary>
-    [Parameter]
-    public EventCallback<bool> DarkChanged { get; set; }
+    /// <summary>True when the iframe runs in dark mode (part of <see cref="State"/>).</summary>
+    private bool Dark => State.Dark;
 
     /// <inheritdoc />
     protected override void OnParametersSet()
@@ -81,7 +76,7 @@
         _lastPayload = null;
         var item = Uri.EscapeDataString(State.Item);
         var query = State.ToQueryString(includeTemplate: false);
-        _src = $"/preview/create/{item}{query}{(Dark ? "&dark=true" : string.Empty)}";
+        _src = $"/preview/create/{item}{query}";
     }
 
     /// <inheritdoc />
@@ -106,8 +101,7 @@
         }
     }
 
-    private string Payload() =>
-        State.ToQueryString(includeTemplate: false) + (Dark ? "&dark=true" : string.Empty);
+    private string Payload() => State.ToQueryString(includeTemplate: false);
 
     private async Task SelectItemAsync(string item)
     {
@@ -124,9 +118,9 @@
 
     private async Task ToggleDarkAsync()
     {
-        if (DarkChanged.HasDelegate)
+        if (StateChanged.HasDelegate)
         {
-            await DarkChanged.InvokeAsync(!Dark);
+            await StateChanged.InvokeAsync(State with { Dark = !State.Dark });
         }
     }
 
