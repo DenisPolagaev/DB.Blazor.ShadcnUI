@@ -3,10 +3,36 @@
 @inherits ShadcnComponent
 
 <div data-slot="combobox-empty" class="@Cn.Merge("cn-combobox-empty", Class)" style="@Style"
-     @attributes="AdditionalAttributes">@ChildContent</div>
+     @attributes="AdditionalAttributes">
+    @if (Root is { IsCreateVisible: true })
+    {
+        <div role="option" data-slot="combobox-create" aria-selected="false" tabindex="0"
+             class="@CreateClasses" @onclick="CreateAsync" @onkeydown="HandleKeyDownAsync">@Root.CreateText</div>
+    }
+    @ChildContent
+</div>
 
 @code {
     [CascadingParameter] private Combobox? Root { get; set; }
 
     [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private string? CreateClasses => MergeClass(
+        "cn-combobox-item cn-combobox-create relative flex w-full cursor-default items-center outline-hidden select-none");
+
+    private async Task CreateAsync(Microsoft.AspNetCore.Components.Web.MouseEventArgs _)
+    {
+        if (Root is not null)
+        {
+            await Root.CreateFromInputAsync();
+        }
+    }
+
+    private async Task HandleKeyDownAsync(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs args)
+    {
+        if (Root is not null && (args.Key is "Enter" or " "))
+        {
+            await Root.CreateFromInputAsync();
+        }
+    }
 }

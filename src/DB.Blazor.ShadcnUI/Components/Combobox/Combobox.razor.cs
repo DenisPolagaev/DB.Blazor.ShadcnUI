@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
@@ -66,6 +67,34 @@ public partial class Combobox : ShadcnFloatingRoot
     [Parameter]
     public bool Disabled { get; set; }
 
+    /// <summary>
+    /// Allows creating values from the typed text. Only meaningful together with
+    /// <see cref="Multiple"/>: a single combobox ignores it, like the source's tags input.
+    /// </summary>
+    [Parameter]
+    public bool Creatable { get; set; }
+
+    /// <summary>Format of the create option; <c>{0}</c> is replaced with the candidate value.</summary>
+    [Parameter]
+    public string CreateLabel { get; set; } = "Создать «{0}»";
+
+    /// <summary>
+    /// Normalizes a created value; return <c>null</c> (or an empty/whitespace string) to reject it.
+    /// When absent the trimmed input is used as-is.
+    /// </summary>
+    [Parameter]
+    public Func<string, string?>? OnCreate { get; set; }
+
+    /// <summary>Maximum number of selected values; <c>null</c> means no limit.</summary>
+    [Parameter]
+    public int? MaxItems { get; set; }
+
+    /// <summary>Separators that split pasted text into several values; <c>[","]</c> by default.</summary>
+    [Parameter]
+    public IReadOnlyList<string>? Delimiters { get; set; }
+
+    private static readonly string[] DefaultDelimiters = [","];
+
     /// <inheritdoc />
     protected override string SlotName => "combobox";
 
@@ -104,6 +133,33 @@ public partial class Combobox : ShadcnFloatingRoot
     public bool IsSelected(string? value) => Multiple
         ? SelectedValues.Contains(value ?? string.Empty, StringComparer.Ordinal)
         : string.Equals(SelectedValue, value, StringComparison.Ordinal);
+
+    /// <summary>True when new values may be created from the typed text (multiple, enabled only).</summary>
+    public bool CanCreate => Creatable && Multiple && !Disabled;
+
+    /// <summary>The trimmed typed text that would become a new value, or <c>null</c> when empty.</summary>
+    public string? CreateCandidate
+    {
+        get
+        {
+            var text = SearchValue?.Trim();
+            return string.IsNullOrEmpty(text) ? null : text;
+        }
+    }
+
+    /// <summary>True when the selection has reached <see cref="MaxItems"/>.</summary>
+    public bool IsAtMaxItems => MaxItems is { } max && SelectedValues.Count >= max;
+
+    /// <summary>True when the create option is rendered in the empty state.</summary>
+    public bool IsCreateVisible => CanCreate && IsEmpty && !IsAtMaxItems && !HasValue(CreateCandidate);
+
+    /// <summary>The text of the create option, built from <see cref="CreateLabel"/>.</summary>
+    public string CreateText =>
+        string.Format(CultureInfo.CurrentCulture, CreateLabel, CreateCandidate ?? string.Empty);
+
+    /// <summary>True when <paramref name="value"/> is already selected (ordinal comparison).</summary>
+    public bool HasValue(string? value) =>
+        value is not null && SelectedValues.Contains(value, StringComparer.Ordinal);
 
     /// <summary>The label of the selected value, or <c>null</c>.</summary>
     public string? TextOf(string? value) =>
@@ -229,6 +285,11 @@ public partial class Combobox : ShadcnFloatingRoot
             var next = SelectedValues.ToList();
             if (!next.Remove(item.Value ?? string.Empty))
             {
+                if (IsAtMaxItems)
+                {
+                    return;
+                }
+
                 next.Add(item.Value ?? string.Empty);
             }
 
@@ -343,6 +404,163 @@ public partial class Combobox : ShadcnFloatingRoot
         {
             _uncontrolledValues.Clear();
             _uncontrolledValues.AddRange(next);
+        }
+
+        Changed?.Invoke();
+        await ValuesChanged.InvokeAsync(next);
+        await InvokeAsync(StateHasChanged);
+    }
+
+    /// <summary>True when <paramref name="text"/> contains one of the configured <see cref="Delimiters"/>.</summary>
+    public bool ContainsDelimiter(string? text) =>
+        !string.IsNullOrEmpty(text)
+        && EffectiveDelimiters.Any(delimiter => !string.IsNullOrEmpty(delimiter)
+            && text.Contains(delimiter, StringComparison.Ordinal));
+
+    /// <summary>Splits delimited text into trimmed, non-empty candidates.</summary>
+    public IReadOnlyList<string> SplitValues(string? text)
+    {
+        if (string.IsNullOrEmpty(text))
+        {
+            return [];
+        }
+
+        var delimiters = EffectiveDelimiters.Where(delimiter => !string.IsNullOrEmpty(delimiter)).ToArray();
+        string[] parts = delimiters.Length == 0
+            ? [text]
+            : text.Split(delimiters, StringSplitOptions.None);
+        return parts.Select(part => part.Trim()).Where(part => part.Length > 0).ToArray();
+    }
+
+    /// <summary>Adds pasted text split by the delimiters; true when at least one value was added.</summary>
+    public Task<bool> AddPastedTextAsync(string? text)
+    {
+        var values = SplitValues(text);
+        return values.Count == 0 ? Task.FromResult(false) : AddCreatedValuesAsync(values);
+    }
+
+    /// <summary>
+    /// Creates the given values: trims them, applies <see cref="OnCreate"/>, drops rejected and
+    /// duplicate (ordinal) values, respects <see cref="MaxItems"/> and notifies once per call.
+    /// </summary>
+    /// <returns>True when at least one value was added.</returns>
+    public async Task<bool> AddCreatedValuesAsync(IEnumerable<string?> values)
+    {
+        if (!CanCreate || values is null)
+        {
+            return false;
+        }
+
+        var next = SelectedValues.ToList();
+        var added = false;
+        foreach (var raw in values)
+        {
+            if (IsAtMaxItemsFor(next))
+            {
+                break;
+            }
+
+            if (string.IsNullOrWhiteSpace(raw))
+            {
+                continue;
+            }
+
+            var candidate = raw.Trim();
+            var normalized = OnCreate is null ? candidate : OnCreate(candidate);
+            if (string.IsNullOrWhiteSpace(normalized) || next.Contains(normalized, StringComparer.Ordinal))
+            {
+                continue;
+            }
+
+            next.Add(normalized);
+            added = true;
+        }
+
+        if (!added)
+        {
+            return false;
+        }
+
+        await CommitValuesAsync(next);
+        return true;
+    }
+
+    /// <summary>Creates a value from the current input text (Enter or a create-option click).</summary>
+    public Task<bool> CreateFromInputAsync() =>
+        CreateCandidate is { } candidate ? AddCreatedValuesAsync([candidate]) : Task.FromResult(false);
+
+    /// <summary>
+    /// Handles Enter in a creatable input: selects an exact match, otherwise creates the typed text.
+    /// Without <see cref="Creatable"/> it selects the keyboard highlight, like before.
+    /// </summary>
+    public async Task SubmitInputAsync()
+    {
+        if (CanCreate && CreateCandidate is { } candidate)
+        {
+            var exact = _items.FirstOrDefault(item => !item.Disabled && Matches(item)
+                && (string.Equals(item.Value, candidate, StringComparison.Ordinal)
+                    || string.Equals(item.TextValue, candidate, StringComparison.Ordinal)));
+            if (exact is not null)
+            {
+                if (IsSelected(exact.Value))
+                {
+                    await ResetSearchAsync();
+                }
+                else
+                {
+                    await SelectItemAsync(exact);
+                }
+
+                return;
+            }
+
+            // A rejected or duplicate value keeps the input, so the user can correct it.
+            await CreateFromInputAsync();
+            return;
+        }
+
+        await SelectHighlightedAsync();
+    }
+
+    /// <summary>Removes the last selected value (Backspace in an empty creatable input).</summary>
+    public async Task RemoveLastValueAsync()
+    {
+        var values = SelectedValues;
+        if (!Multiple || values.Count == 0)
+        {
+            return;
+        }
+
+        await RemoveValueAsync(values[^1]);
+    }
+
+    private IReadOnlyList<string> EffectiveDelimiters =>
+        Delimiters is { Count: > 0 } ? Delimiters : DefaultDelimiters;
+
+    private bool IsAtMaxItemsFor(IReadOnlyCollection<string> values) =>
+        MaxItems is { } max && values.Count >= max;
+
+    /// <summary>Stores the next set of values and clears the typed text; notifies exactly once.</summary>
+    private async Task CommitValuesAsync(IReadOnlyList<string> next)
+    {
+        if (ValuesChanged.HasDelegate)
+        {
+            Values = next;
+        }
+        else
+        {
+            _uncontrolledValues.Clear();
+            _uncontrolledValues.AddRange(next);
+        }
+
+        _query = null;
+        _filter = null;
+        _highlightedValue = null;
+        _highlightOnOpen = false;
+        if (InputValueChanged.HasDelegate)
+        {
+            InputValue = null;
+            await InputValueChanged.InvokeAsync(null);
         }
 
         Changed?.Invoke();
