@@ -12934,6 +12934,41 @@ public static class ExampleCode
         </div>
         """,
 
+        ["P0ColorPickerDocs|Basic"] =
+            """
+        <div class="flex flex-col gap-2">
+            <ColorPicker @bind-Value="_basic" Class="w-fit" />
+            <span class="text-sm text-muted-foreground">Value: @_basic</span>
+        </div>
+        """,
+
+        ["P0ColorPickerDocs|Alpha and Swatches"] =
+            """
+        <div class="flex flex-col gap-2">
+            <ColorPicker @bind-Value="_alpha" ShowAlpha="true" Swatches="_swatches" Class="w-fit" />
+            <span class="text-sm text-muted-foreground">Value: @_alpha</span>
+        </div>
+        """,
+
+        ["P0ColorPickerDocs|Form"] =
+            """
+        <EditForm Model="_model">
+            <DataAnnotationsValidator />
+            <FieldGroup Class="max-w-sm">
+                <Field>
+                    <FieldLabel For="color-picker-accent">Accent color</FieldLabel>
+                    <ColorPicker id="color-picker-accent" @bind-Value="_model.Accent"
+                                 Placeholder="Pick an accent" />
+                    <FieldDescription>Used for buttons and links.</FieldDescription>
+                </Field>
+                <Field>
+                    <FieldLabel For="color-picker-disabled">Locked color</FieldLabel>
+                    <ColorPicker id="color-picker-disabled" Value="#0f172a" Disabled="true" />
+                </Field>
+            </FieldGroup>
+        </EditForm>
+        """,
+
         ["P0FileUploadDocs|Basic"] =
             """
         <FileUpload Class="w-full max-w-lg" />
@@ -13194,6 +13229,53 @@ public static class ExampleCode
         <div class="w-full max-w-lg">
             <Sortable Items="@_gridItems" Reorder="@OnReorder" AriaLabel="Cards"
                       Axis="SortableAxis.Grid" />
+        </div>
+        """,
+
+        ["P0StepperDocs|Basic"] =
+            """
+        <Stepper Step="_step" StepChanged="value => _step = value" StepCount="3" Class="max-w-xl">
+            <StepperItem Index="0" Title="Account" />
+            <StepperItem Index="1" Title="Address" />
+            <StepperItem Index="2" Title="Review" />
+        </Stepper>
+        """,
+
+        ["P0StepperDocs|Vertical"] =
+            """
+        <Stepper Step="_verticalStep" StepChanged="value => _verticalStep = value" StepCount="3"
+                 Orientation="ShadcnOrientation.Vertical" Class="max-w-sm">
+            <StepperItem Index="0" Title="Create an account" Description="Enter your email and password." />
+            <StepperItem Index="1" Title="Choose a plan" Description="Pick the plan that fits your team." />
+            <StepperItem Index="2" Title="Invite members" Description="Send invitations to your colleagues." />
+        </Stepper>
+        """,
+
+        ["P0StepperDocs|With Descriptions"] =
+            """
+        <Stepper Step="_descriptionStep" StepChanged="value => _descriptionStep = value" StepCount="4"
+                 Class="max-w-3xl">
+            <StepperItem Index="0" Title="Profile" Description="Name and photo" />
+            <StepperItem Index="1" Title="Billing" Description="Payment method" Optional="true" />
+            <StepperItem Index="2" Title="Team" Description="Invite people" Optional="true" />
+            <StepperItem Index="3" Title="Done" Description="Start using the app" />
+        </Stepper>
+        """,
+
+        ["P0StepperDocs|Validation"] =
+            """
+        <div class="flex w-full max-w-3xl flex-col gap-4">
+            <Stepper Step="_validationStep" StepChanged="value => _validationStep = value" StepCount="3"
+                     Linear="true">
+                <StepperItem Index="0" Title="Details" />
+                <StepperItem Index="1" Title="Payment" Error="_paymentError" />
+                <StepperItem Index="2" Title="Confirm" Disabled="_confirmDisabled" />
+            </Stepper>
+            <div class="flex gap-2">
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm"
+                        OnClick="() => _validationStep = Math.Max(0, _validationStep - 1)">Back</Button>
+                <Button Size="ButtonSize.Sm" OnClick="AdvanceValidation">Continue</Button>
+            </div>
         </div>
         """,
 

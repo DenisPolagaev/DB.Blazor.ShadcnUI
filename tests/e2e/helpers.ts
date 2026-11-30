@@ -89,10 +89,9 @@ export async function computedStyle(page: Page, selector: string, property: stri
 
 /** A docs example section by its upstream title. */
 export function example(page: Page, title: string) {
-  return page
-    .locator(".docs-example")
-    .filter({ has: page.locator(`h3.docs-example-title:text-is("${title}")`) })
-    .first();
+  // The docs render the example title as a sibling before its card, not inside it
+  // (`<h3>…</h3><div class="docs-example">`), so match the adjacent card.
+  return page.locator(`h3.docs-example-title:text-is("${title}") + .docs-example`).first();
 }
 
 /** The n-th preview card of a docs page (0 is the canonical first example). */

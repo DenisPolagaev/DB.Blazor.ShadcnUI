@@ -25,6 +25,14 @@ public partial class StepperItem : ShadcnComponent, IDisposable
     [CascadingParameter]
     private StepperContext? Context { get; set; }
 
+    /// <summary>
+    /// The root's active index as a cascading value. Reading it here subscribes the item to the
+    /// notification the root emits when the step changes; the shared context object itself is fixed,
+    /// so without this subscriber the remaining items would keep their previous <c>data-state</c>.
+    /// </summary>
+    [CascadingParameter(Name = "StepperActiveIndex")]
+    private int CascadedActiveIndex { get; set; }
+
     /// <summary>The 0-based step index (used when <see cref="Value"/> is not set).</summary>
     [Parameter]
     public int Index { get; set; }
@@ -75,7 +83,7 @@ public partial class StepperItem : ShadcnComponent, IDisposable
     public bool IsActive => Status == StepperItemState.Active;
 
     /// <summary>True when the root's active index points at this item, even when it is in the error state.</summary>
-    public bool IsCurrent => Context?.ActiveIndex == EffectiveIndex;
+    public bool IsCurrent => Context is not null && CascadedActiveIndex == EffectiveIndex;
 
     /// <summary>True when the trigger is disabled.</summary>
     public bool IsDisabled => Disabled;

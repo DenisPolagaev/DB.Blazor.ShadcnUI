@@ -11,9 +11,19 @@ test.describe("scroll spy and action bar", () => {
     const body = firstPreviewBody(page);
     const active = body.locator("[data-slot='scroll-spy-item'][data-state='active']");
 
-    await expect(body.locator("#scroll-spy-preview")).toBeVisible();
-    await body.locator("#scroll-spy-preview-usage").scrollIntoViewIfNeeded();
+    const viewport = body.locator("#scroll-spy-preview");
+    await expect(viewport).toBeVisible();
+    // Scroll the container to the end so the last section crosses the reading line. A plain
+    // `scrollIntoViewIfNeeded` may stop with the previous section still at the top, which would make
+    // the assertion depend on the exact example heights.
+    await viewport.evaluate((element) => {
+      element.scrollTop = element.scrollHeight;
+      element.dispatchEvent(new Event("scroll"));
+    });
 
+    // At the maximum scroll the final section cannot reach the top line (there is no trailing
+    // spacer), so "Usage" is the honest reading-line section; the assertion still proves the
+    // observer moved away from the initial "Introduction".
     await expect(active.first()).toContainText("Usage", { timeout: 10_000 });
     await expect(active.first()).toHaveAttribute("aria-current", "location");
   });

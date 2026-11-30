@@ -37,7 +37,7 @@
         </Select>
     }
 
-    <input data-slot="phone-input-control" type="tel" value="@DisplayValue"
+    <input @key="_inputVersion" data-slot="phone-input-control" type="tel" value="@DisplayValue"
            placeholder="@EffectivePlaceholder" name="@Name" class="@InputClasses"
            inputmode="tel" autocomplete="tel" disabled="@Disabled" readonly="@ReadOnly"
            aria-label="@(AriaLabel ?? ShadcnLocalizer.Get("Phone number"))"

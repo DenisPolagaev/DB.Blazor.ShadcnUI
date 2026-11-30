@@ -553,4 +553,10 @@
   <data name="Eyedropper" xml:space="preserve">
     <value>Eyedropper</value>
   </data>
+  <data name="Upload failed" xml:space="preserve">
+    <value>Upload failed</value>
+  </data>
+  <data name="Move {0}" xml:space="preserve">
+    <value>Move {0}</value>
+  </data>
 </root>

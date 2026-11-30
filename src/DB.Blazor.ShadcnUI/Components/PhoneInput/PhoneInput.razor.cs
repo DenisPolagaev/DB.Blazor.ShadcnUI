@@ -32,6 +32,7 @@ public partial class PhoneInput : ShadcnComponent
     private PhoneCountry _selected = PhoneCountries.UnitedStates;
     private string _digits = string.Empty;
     private string? _rawPlusText;
+    private int _inputVersion;
     private string? _lastValue;
     private string? _lastCountryParameter;
 
@@ -405,6 +406,17 @@ public partial class PhoneInput : ShadcnComponent
         _selected = country;
         _digits = digits;
 
+        // The displayed value is formatted, so a paste of the already-bound number can leave the
+        // canonical Value unchanged while the DOM still shows the raw digits. Blazor only patches an
+        // attribute when the render-tree value changes, so force the input to be recreated in that
+        // one case; ordinary typing changes Value and keeps the same element/focus.
+        var canonical = ToE164(country, digits);
+        if (string.Equals(canonical, Value, StringComparison.Ordinal) &&
+            !string.Equals(raw, DisplayValue, StringComparison.Ordinal))
+        {
+            _inputVersion++;
+        }
+
         if (countryChanged)
         {
             Country = country.Iso2;
@@ -412,7 +424,7 @@ public partial class PhoneInput : ShadcnComponent
             await CountryChanged.InvokeAsync(country.Iso2);
         }
 
-        await CommitValueAsync(ToE164(country, digits));
+        await CommitValueAsync(canonical);
     }
 
     private async Task OnCountrySelectedAsync(PhoneCountry? country)

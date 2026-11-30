@@ -3,9 +3,14 @@
 @inherits ShadcnComponent
 
 <CascadingValue Value="_context" IsFixed="true">
+    @* The active index is a second, non-fixed cascading value: mutating the context object does
+       not notify the items (the reference is unchanged), so without this every item except the one
+       that handled the click would keep its stale state until some unrelated render. *@
+    <CascadingValue Value="_active" Name="StepperActiveIndex">
     <div role="tablist" data-slot="stepper" data-orientation="@Orientation.ToDataValue()"
          data-invalid="@(Invalid ? "true" : null)" aria-invalid="@(Invalid ? "true" : null)"
          aria-orientation="@Orientation.ToDataValue()" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
         @ChildContent
     </div>
+    </CascadingValue>
 </CascadingValue>

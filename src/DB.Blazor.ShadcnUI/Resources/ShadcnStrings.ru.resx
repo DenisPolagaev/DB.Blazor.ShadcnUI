@@ -553,4 +553,10 @@
   <data name="Eyedropper" xml:space="preserve">
     <value>Пипетка</value>
   </data>
+  <data name="Upload failed" xml:space="preserve">
+    <value>Не удалось загрузить</value>
+  </data>
+  <data name="Move {0}" xml:space="preserve">
+    <value>Переместить {0}</value>
+  </data>
 </root>

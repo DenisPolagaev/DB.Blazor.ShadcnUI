@@ -30,7 +30,11 @@
 
 @code {
     private string? Classes => MergeClass(
-        "cn-action-bar fixed z-50 flex max-w-[calc(100vw-2rem)] items-center gap-1 rounded-lg border bg-background p-1 shadow-lg");
+        Cn.Join(
+            "cn-action-bar fixed z-50 max-w-[calc(100vw-2rem)] items-center gap-1 rounded-lg border bg-background p-1 shadow-lg",
+            // `hidden`/`flex` are exclusive: putting `flex` in the base list would override the
+            // user-agent `[hidden] { display: none }` and leave the closed bar visible.
+            IsOpen ? "flex" : "hidden"));
 
     private string SelectionClasses =>
         "cn-action-bar-selection flex items-center gap-2 px-2 text-sm font-medium";
