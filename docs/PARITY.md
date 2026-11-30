@@ -330,9 +330,10 @@ What remains is a deliberate scope boundary rather than a missing behaviour:
   and negative bars, legends, tooltips, radar grids/radius axes and radial rings/text. Pie and radial
   angles use Recharts' convention (`startAngle` 0 at three o'clock, counter-clockwise), radial data
   rows start at the innermost ring, the bars use Recharts' 10 % category gap / four-pixel bar gap,
-  the value axis mirrors `getNiceTickValues`, and the docs bundle uses the upstream blue chart
-  palette. Known deltas: replaying Recharts' negative radar `margin`s and radial `cornerRadius` is
-  not modelled; tooltip `labelKey` is expressed through the payload label. Every component example is a `DocExample` card
+  the value axis mirrors `getNiceTickValues`, and the `/charts` gallery uses the upstream blue
+  chart palette (every other page keeps the neutral preset). Known deltas: replaying Recharts'
+  negative radar `margin`s and radial `cornerRadius` is not modelled; tooltip `labelKey` is
+  expressed through the payload label. Every component example is a `DocExample` card
   with the upstream Preview/Code toggle; the shown code is the example's own Razor markup (generated
   into `Docs/ExampleCode.cs` by `scripts/port-example-cards.mjs`), highlighted by the same optional
   shiki bridge.

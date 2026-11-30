@@ -39,6 +39,30 @@ test.describe("chart gallery", () => {
     expect(errors).toEqual([]);
   });
 
+  test("the blue chart palette is scoped to the gallery", async ({ page }) => {
+    await openCharts(page, "/charts/area");
+
+    const rootToken = await page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue("--chart-1").trim(),
+    );
+    const galleryToken = await page.locator(".charts-page").evaluate(el =>
+      getComputedStyle(el).getPropertyValue("--chart-1").trim(),
+    );
+    expect(galleryToken).not.toBe(rootToken);
+
+    // The component docs render charts with the library's neutral preset, not the gallery blue.
+    await page.goto("/docs/components/chart", { waitUntil: "domcontentloaded" });
+    await waitForBlazor(page);
+    const docsRoot = await page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue("--chart-1").trim(),
+    );
+    expect(docsRoot).toBe(rootToken);
+    const docsChart = await page.locator("[data-chart]").first().evaluate(el =>
+      getComputedStyle(el).getPropertyValue("--chart-1").trim(),
+    );
+    expect(docsChart).toBe(rootToken);
+  });
+
   test("each chart card toggles to its Razor source", async ({ page }) => {
     test.setTimeout(600_000);
 
