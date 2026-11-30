@@ -1,0 +1,76 @@
+using System.Globalization;
+using System.Resources;
+
+namespace DB.Blazor.ShadcnUI;
+
+/// <summary>
+/// The library's UI-string localizer. Every label and <c>aria-*</c> a component renders goes through
+/// this class, so a host can translate the whole toolkit by setting <see cref="Culture"/> (or by
+/// calling <see cref="UseCurrentCulture"/> once per request in Blazor Server).
+/// </summary>
+/// <remarks>
+/// <para>
+/// English is the default on purpose: the component tests pin the shipped markup, and a machine or
+/// CI runner whose UI culture is Russian must not change what the library renders unless the host
+/// explicitly asks for it. Hosts that want the request culture call <see cref="UseCurrentCulture"/>
+/// from their layout/startup, or assign <see cref="Culture"/> themselves.
+/// </para>
+/// <para>
+/// Keys are the English source strings, so a missing translation falls back to the key and a new
+/// component can be localized incrementally: <c>ShadcnLocalizer.Format("Page {0} of {1}", …)</c>
+/// renders English until the same key is added to each <c>.resx</c>.
+/// </para>
+/// </remarks>
+public static class ShadcnLocalizer
+{
+    private static readonly ResourceManager Resources = new(
+        "DB.Blazor.ShadcnUI.Resources.ShadcnStrings",
+        typeof(ShadcnLocalizer).Assembly);
+
+    /// <summary>The culture used by every component; <c>null</c> means English.</summary>
+    public static CultureInfo? Culture { get; set; }
+
+    /// <summary>
+    /// True when <see cref="Culture"/> is an RTL culture. Components that flip an icon or a
+    /// direction-dependent class can use it without injecting anything.
+    /// </summary>
+    public static bool IsRightToLeft => CurrentCulture.TextInfo.IsRightToLeft;
+
+    /// <summary>The effective UI culture (English when <see cref="Culture"/> is not set).</summary>
+    public static CultureInfo CurrentCulture => Culture ?? CultureInfo.GetCultureInfo("en");
+
+    /// <summary>Uses the ambient UI culture for every subsequent render.</summary>
+    public static void UseCurrentCulture() => Culture = CultureInfo.CurrentUICulture;
+
+    /// <summary>Uses English for every subsequent render (the default).</summary>
+    public static void UseEnglish() => Culture = null;
+
+    /// <summary>
+    /// Returns the translation for <paramref name="key"/>, or the key itself when the resource is
+    /// missing. The lookup uses <see cref="CurrentCulture"/>.
+    /// </summary>
+    public static string Get(string key) => Get(key, CurrentCulture);
+
+    /// <summary>Returns the translation for <paramref name="key"/> in <paramref name="culture"/>.</summary>
+    public static string Get(string key, CultureInfo culture)
+    {
+        ArgumentNullException.ThrowIfNull(key);
+        ArgumentNullException.ThrowIfNull(culture);
+
+        return Resources.GetString(key, culture) ?? key;
+    }
+
+    /// <summary>Formats the translation of <paramref name="key"/> with the current culture.</summary>
+    public static string Format(string key, params object?[] arguments) =>
+        string.Format(CurrentCulture, Get(key), arguments);
+
+    /// <summary>Formats the translation of <paramref name="key"/> with <paramref name="culture"/>.</summary>
+    public static string Format(CultureInfo culture, string key, params object?[] arguments)
+    {
+        ArgumentNullException.ThrowIfNull(culture);
+        return string.Format(culture, Get(key, culture), arguments);
+    }
+
+    /// <summary>Shorthand for <see cref="Get(string)"/>.</summary>
+    public static string L(string key) => Get(key);
+}
