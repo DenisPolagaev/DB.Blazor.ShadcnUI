@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
     <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
@@ -393,5 +393,32 @@
   </data>
   <data name="GraphCalendarMarked" xml:space="preserve">
     <value>{0}, отмечено {1}</value>
+  </data>
+  <data name="Tree" xml:space="preserve">
+    <value>Дерево</value>
+  </data>
+  <data name="SortableList" xml:space="preserve">
+    <value>Список с сортировкой</value>
+  </data>
+  <data name="SortableItem" xml:space="preserve">
+    <value>элемент списка</value>
+  </data>
+  <data name="Move" xml:space="preserve">
+    <value>Переместить {0}</value>
+  </data>
+  <data name="SortableInstructions" xml:space="preserve">
+    <value>Нажмите Space или Enter, чтобы взять элемент. Стрелки перемещают его, Space или Enter — отпускают, Escape — отменяет.</value>
+  </data>
+  <data name="SortableGrabbed" xml:space="preserve">
+    <value>Взят {0}, позиция {1} из {2}.</value>
+  </data>
+  <data name="SortableMoved" xml:space="preserve">
+    <value>{0}, позиция {1} из {2}.</value>
+  </data>
+  <data name="SortableDropped" xml:space="preserve">
+    <value>{0} отпущен на позиции {1} из {2}.</value>
+  </data>
+  <data name="SortableCancelled" xml:space="preserve">
+    <value>Отменено. {0} вернулся на исходную позицию.</value>
   </data>
 </root>

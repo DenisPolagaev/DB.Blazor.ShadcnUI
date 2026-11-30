@@ -1,0 +1,132 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@if (Slug == "tree")
+{
+    <DocPage Title="Tree" Description="A hierarchical list with keyboard navigation, selection, checkboxes and lazy children."
+             Code="@Code" Usage="@Usage">
+        <Preview>
+            <div class="docs-preview-block">
+                <Tree TValue="string" Items="@Files" AriaLabel="Project files"
+                      SelectedValue="@_selected" SelectedValueChanged="@(value => _selected = value)" />
+                <p class="text-sm text-muted-foreground">Selected: @(_selected ?? "none")</p>
+            </div>
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Basic</h3>
+            <DocExample Page="P0TreeDocs" Title="Basic" BodyClass="docs-preview-body">
+                <Tree TValue="string" Items="@Files" AriaLabel="Project files"
+                      SelectedValue="@_selected" SelectedValueChanged="@(value => _selected = value)" />
+            </DocExample>
+
+            <h3 class="docs-example-title">Checkable</h3>
+            <DocExample Page="P0TreeDocs" Title="Checkable" BodyClass="docs-preview-body">
+                <Tree TValue="string" Items="@Files" AriaLabel="Project files" Checkable="true"
+                      CheckedIds="@_checked" CheckedIdsChanged="@(ids => _checked = ids)" />
+            </DocExample>
+
+            <h3 class="docs-example-title">Lazy Loading</h3>
+            <DocExample Page="P0TreeDocs" Title="Lazy Loading" BodyClass="docs-preview-body">
+                <Tree TValue="string" Items="@_lazyRoots" AriaLabel="Remote tree"
+                      ExpandAsync="@LoadChildrenAsync" />
+            </DocExample>
+
+            <h3 class="docs-example-title">Single Expand</h3>
+            <DocExample Page="P0TreeDocs" Title="Single Expand" BodyClass="docs-preview-body">
+                <Tree TValue="string" Items="@Files" AriaLabel="Project files" SingleExpand="true" ShowLines="true" />
+            </DocExample>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    [Parameter] public string Slug { get; set; } = string.Empty;
+
+    private string? _selected = "app";
+    private IReadOnlySet<string> _checked = new HashSet<string> { "app" };
+
+    private static readonly TreeItem<string>[] Files =
+    [
+        new()
+        {
+            Id = "src",
+            Label = "src",
+            Value = "src",
+            HasChildren = true,
+            Icon = FolderIcon(),
+            Children =
+            [
+                new() { Id = "components", Label = "components", Value = "components", HasChildren = true, Icon = FolderIcon(),
+                    Children =
+                    [
+                        new() { Id = "button", Label = "button.tsx", Value = "button" },
+                        new() { Id = "card", Label = "card.tsx", Value = "card" },
+                    ] },
+                new() { Id = "app", Label = "app.tsx", Value = "app" },
+                new() { Id = "styles", Label = "styles.css", Value = "styles" },
+            ],
+        },
+        new()
+        {
+            Id = "public",
+            Label = "public",
+            Value = "public",
+            HasChildren = true,
+            Icon = FolderIcon(),
+            Children =
+            [
+                new() { Id = "favicon", Label = "favicon.ico", Value = "favicon" },
+            ],
+        },
+        new() { Id = "package", Label = "package.json", Value = "package" },
+    ];
+
+    private readonly TreeItem<string>[] _lazyRoots =
+    [
+        new() { Id = "remote", Label = "Remote workspace", Value = "remote", HasChildren = true, Icon = FolderIcon() },
+    ];
+
+    private static async Task<IReadOnlyList<TreeItem<string>>> LoadChildrenAsync(TreeItem<string> item)
+    {
+        await Task.Delay(400);
+        return item.Id switch
+        {
+            "remote" =>
+            [
+                new() { Id = "remote-docs", Label = "docs", Value = "docs", HasChildren = true, Icon = FolderIcon() },
+                new() { Id = "remote-readme", Label = "README.md", Value = "readme" },
+            ],
+            "remote-docs" =>
+            [
+                new() { Id = "remote-intro", Label = "introduction.mdx", Value = "intro" },
+                new() { Id = "remote-api", Label = "api.mdx", Value = "api" },
+            ],
+            _ => [],
+        };
+    }
+
+    private static RenderFragment FolderIcon() => builder =>
+    {
+        builder.OpenComponent<LucideIcon>(0);
+        builder.AddAttribute(1, "Name", "Folder");
+        builder.AddAttribute(2, "Class", "size-4");
+        builder.CloseComponent();
+    };
+
+    private const string Code = """
+<Tree TValue="string" Items="@Files" AriaLabel="Project files"
+      SelectedValue="@selected" SelectedValueChanged="@(value => selected = value)" />
+""";
+
+    private const string Usage = """
+@using DB.Blazor.ShadcnUI.Components
+
+<Tree TValue="string" Items="@Files" AriaLabel="Project files"
+      SelectedValue="@selected" SelectedValueChanged="@(value => selected = value)" />
+
+@code {
+    private string? selected;
+    private TreeItem<string>[] Files = [ /* ... */ ];
+}
+""";
+}
+

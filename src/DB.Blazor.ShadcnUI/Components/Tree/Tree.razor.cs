@@ -1,0 +1,1180 @@
+using System.Globalization;
+using System.Linq.Expressions;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Forms;
+using Microsoft.AspNetCore.Components.Rendering;
+using Microsoft.AspNetCore.Components.Web;
+using Microsoft.JSInterop;
+
+namespace DB.Blazor.ShadcnUI.Components;
+
+/// <summary>
+/// shadcn/ui <c>Tree</c> (ReUI): a data-driven, ARIA tree with roving focus, single or multiple
+/// selection, tri-state checkboxes and lazy child loading.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The React component is a thin skin over <c>@headless-tree/core</c>. This port keeps the
+/// behaviour a Blazor consumer needs — expand/collapse, selection, checking and the keyboard
+/// contract — and uses the <see cref="TreeItem{TValue}"/> model instead of the headless-tree
+/// instance. The tree root is <c>role="tree"</c>; every node is a <c>role="treeitem"</c> followed
+/// by its nested <c>role="group"</c>.
+/// </para>
+/// <para>
+/// State is controlled where a parameter is supplied (<see cref="SelectedValue"/>,
+/// <see cref="SelectedValues"/>, <see cref="CheckedIds"/>, <see cref="ExpandedIds"/>) and
+/// uncontrolled otherwise; the <c>IsExpanded</c>/<c>IsChecked</c>/<c>IsSelected</c> flags of
+/// <see cref="TreeItem{TValue}"/> seed the uncontrolled state.
+/// </para>
+/// <para>
+/// <c>dp-tree.js</c> owns only the two things the renderer cannot do cheaply: moving DOM focus to a
+/// node after a keyboard command, and preventing the page from scrolling under the tree.
+/// </para>
+/// </remarks>
+/// <typeparam name="TValue">
+/// The value reported by selection. For a value type use a nullable type (<c>int?</c>) when
+/// "nothing selected" must be representable.
+/// </typeparam>
+public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
+{
+    private const string ModulePath = "./_content/DB.Blazor.ShadcnUI/dp-tree.js";
+    private const int IndentPerLevel = 16;
+
+    private readonly HashSet<string> _expanded = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _checked = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _selected = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, IReadOnlyList<TreeItem<TValue>>> _lazyChildren = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _loadedLazy = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _loading = new(StringComparer.Ordinal);
+
+    private IReadOnlyList<TreeItem<TValue>>? _itemsReference;
+    private IReadOnlySet<string>? _expandedReference;
+    private IReadOnlySet<string>? _checkedReference;
+    private IReadOnlyList<TValue>? _selectedValuesReference;
+    private TValue? _selectedValueReference;
+    private bool _hasSelectedValueReference;
+    private string? _focusedKey;
+    private string? _pendingFocus;
+    private ElementReference _root;
+    private IJSObjectReference? _module;
+    private bool _bound;
+    private bool _disposed;
+    private string? _renderedFocusKey;
+
+    /// <summary>Injected JS runtime used by <c>dp-tree.js</c>.</summary>
+    [Inject]
+    private IJSRuntime Js { get; set; } = default!;
+
+    /// <summary>The root nodes of the tree.</summary>
+    [Parameter]
+    public IReadOnlyList<TreeItem<TValue>>? Items { get; set; }
+
+    /// <summary>Whether the user can select one node, several or none (single by default).</summary>
+    [Parameter]
+    public TreeSelectionMode SelectionMode { get; set; } = TreeSelectionMode.Single;
+
+    /// <summary>Controlled single selection. Use <c>@bind-SelectedValue</c>.</summary>
+    [Parameter]
+    public TValue? SelectedValue { get; set; }
+
+    /// <summary>Raised when a single selection changes.</summary>
+    [Parameter]
+    public EventCallback<TValue?> SelectedValueChanged { get; set; }
+
+    /// <summary>Controlled multiple selection (used by <see cref="TreeSelectionMode.Multiple"/>).</summary>
+    [Parameter]
+    public IReadOnlyList<TValue>? SelectedValues { get; set; }
+
+    /// <summary>Raised with the selected values when multiple selection changes.</summary>
+    [Parameter]
+    public EventCallback<IReadOnlyList<TValue>> SelectedValuesChanged { get; set; }
+
+    /// <summary>Shows a tri-state checkbox in front of every checkable node.</summary>
+    [Parameter]
+    public bool Checkable { get; set; }
+
+    /// <summary>Checking a branch also checks every descendant.</summary>
+    [Parameter]
+    public bool AllowCheckChildren { get; set; } = true;
+
+    /// <summary>Checking every child also checks the ancestors (a partially checked parent is mixed).</summary>
+    [Parameter]
+    public bool AllowCheckParents { get; set; } = true;
+
+    /// <summary>Controlled set of checked node ids. Use <c>@bind-CheckedIds</c>.</summary>
+    [Parameter]
+    public IReadOnlySet<string>? CheckedIds { get; set; }
+
+    /// <summary>Raised with the checked ids after a checkbox click.</summary>
+    [Parameter]
+    public EventCallback<IReadOnlySet<string>> CheckedIdsChanged { get; set; }
+
+    /// <summary>Only one branch stays open: expanding a node collapses its siblings.</summary>
+    [Parameter]
+    public bool SingleExpand { get; set; }
+
+    /// <summary>
+    /// Loads the children of a node on first expansion. The node must have
+    /// <see cref="TreeItem{TValue}.HasChildren"/> set; the returned list is cached and the callback
+    /// is not invoked again for that node.
+    /// </summary>
+    [Parameter]
+    public Func<TreeItem<TValue>, Task<IReadOnlyList<TreeItem<TValue>>>>? ExpandAsync { get; set; }
+
+    /// <summary>Controlled set of expanded node ids. Use <c>@bind-ExpandedIds</c>.</summary>
+    [Parameter]
+    public IReadOnlySet<string>? ExpandedIds { get; set; }
+
+    /// <summary>Raised with the expanded ids after an expand or collapse.</summary>
+    [Parameter]
+    public EventCallback<IReadOnlySet<string>> ExpandedIdsChanged { get; set; }
+
+    /// <summary>Disables the whole tree (all clicks and keys are ignored).</summary>
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    /// <summary>Draws a connector line beside the nested groups.</summary>
+    [Parameter]
+    public bool ShowLines { get; set; }
+
+    /// <summary>Accessible name of the tree root; localizes to "Tree" by default.</summary>
+    [Parameter]
+    public string? AriaLabel { get; set; }
+
+    /// <summary>
+    /// Replaces the default label content. The toggle, icon and checkbox stay in place; the
+    /// template renders the node's own content.
+    /// </summary>
+    [Parameter]
+    public RenderFragment<TreeItem<TValue>>? ItemTemplate { get; set; }
+
+    /// <summary>Alias of <see cref="ItemTemplate"/> for the upstream <c>TreeItemView</c> name.</summary>
+    [Parameter]
+    public RenderFragment<TreeItem<TValue>>? TreeItemView { get; set; }
+
+    /// <summary>The effective item template: <see cref="ItemTemplate"/> or <see cref="TreeItemView"/>.</summary>
+    private RenderFragment<TreeItem<TValue>>? EffectiveItemTemplate => ItemTemplate ?? TreeItemView;
+
+    /// <summary>
+    /// Expression for validation messages and <c>aria-invalid</c> inside an <c>EditForm</c>.
+    /// Selection notifies the <see cref="EditContext"/> field.
+    /// </summary>
+    [Parameter]
+    public Expression<Func<TValue?>>? ValueExpression { get; set; }
+
+    [CascadingParameter]
+    private EditContext? CurrentEditContext { get; set; }
+
+    /// <summary>The ids currently expanded.</summary>
+    public IReadOnlySet<string> CurrentExpandedIds => new HashSet<string>(_expanded, StringComparer.Ordinal);
+
+    /// <summary>The ids currently checked.</summary>
+    public IReadOnlySet<string> CurrentCheckedIds => new HashSet<string>(_checked, StringComparer.Ordinal);
+
+    /// <summary>The ids currently selected (single select keeps at most one).</summary>
+    public IReadOnlySet<string> CurrentSelectedIds => new HashSet<string>(_selected, StringComparer.Ordinal);
+
+    /// <summary>True when the bound <see cref="ValueExpression"/> currently has validation messages.</summary>
+    public bool IsInvalid =>
+        ValueExpression is not null
+        && CurrentEditContext is not null
+        && CurrentEditContext.GetValidationMessages(FieldIdentifier.Create(ValueExpression)).Any();
+
+    /// <inheritdoc />
+    protected override string SlotName => "tree";
+
+    /// <summary>The root rows, rebuilt from <see cref="Items"/> and the current state.</summary>
+    private IReadOnlyList<TreeRow> Rows => BuildRows(Items ?? [], 1, null);
+
+    private string EffectiveAriaLabel => AriaLabel ?? ShadcnLocalizer.Get("Tree");
+
+    private string? Classes => MergeClass("cn-tree flex w-full flex-col gap-0.5 text-sm outline-none");
+
+    private RenderFragment RowsFragment => builder =>
+    {
+        var rows = Rows;
+        var visible = Flatten(rows);
+        _renderedFocusKey = FindRow(visible, _focusedKey) is { Item.Disabled: false } focused
+            ? focused.Key
+            : (visible.FirstOrDefault(row => !row.Item.Disabled) ?? visible.FirstOrDefault())?.Key;
+        RenderRows(builder, rows);
+        _renderedFocusKey = null;
+    };
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        if (!ReferenceEquals(_itemsReference, Items))
+        {
+            _itemsReference = Items;
+            SeedFromItems(Items);
+        }
+
+        if (ExpandedIds is not null && !ReferenceEquals(_expandedReference, ExpandedIds))
+        {
+            _expandedReference = ExpandedIds;
+            _expanded.Clear();
+            _expanded.UnionWith(ExpandedIds);
+        }
+
+        if (CheckedIds is not null && !ReferenceEquals(_checkedReference, CheckedIds))
+        {
+            _checkedReference = CheckedIds;
+            _checked.Clear();
+            _checked.UnionWith(CheckedIds);
+            ExpandCheckedBranches();
+        }
+
+        if (SelectionMode == TreeSelectionMode.Multiple && SelectedValues is not null
+            && !ReferenceEquals(_selectedValuesReference, SelectedValues))
+        {
+            _selectedValuesReference = SelectedValues;
+            _selected.Clear();
+            foreach (var value in SelectedValues)
+            {
+                if (FindKeyByValue(value) is { } key)
+                {
+                    _selected.Add(key);
+                }
+            }
+        }
+        else if (!_hasSelectedValueReference
+                 || !EqualityComparer<TValue?>.Default.Equals(_selectedValueReference, SelectedValue))
+        {
+            _hasSelectedValueReference = true;
+            _selectedValueReference = SelectedValue;
+            if (SelectionMode == TreeSelectionMode.Single && FindKeyByValue(SelectedValue) is { } key)
+            {
+                _selected.Clear();
+                _selected.Add(key);
+            }
+        }
+    }
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        try
+        {
+            if (!_bound)
+            {
+                _module ??= await ShadcnJs.ImportAsync(Js, ModulePath);
+                if (_module is null)
+                {
+                    return;
+                }
+
+                await ShadcnJs.InvokeVoidAsync(_module, "bindTree", _root);
+                _bound = true;
+            }
+
+            if (_pendingFocus is { } key)
+            {
+                _pendingFocus = null;
+                await ShadcnJs.InvokeVoidAsync(_module!, "focusTreeItem", _root, key);
+            }
+
+            // An initially expanded lazy branch has no children yet: load the first one now and
+            // let the next render pick up the following branch if any.
+            var pendingLoad = Flatten(Rows).FirstOrDefault(row =>
+                row.IsExpanded
+                && row.HasChildren
+                && ExpandAsync is not null
+                && !_loadedLazy.Contains(row.Key)
+                && !_loading.Contains(row.Key));
+            if (pendingLoad is not null)
+            {
+                await EnsureExpandedAsync(pendingLoad);
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (Exception exception) when (IsInteropFailure(exception))
+        {
+            _bound = false;
+        }
+    }
+
+    /// <inheritdoc />
+    public async ValueTask DisposeAsync()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _disposed = true;
+
+        if (_bound && _module is not null)
+        {
+            try
+            {
+                await ShadcnJs.InvokeVoidAsync(_module, "unbindTree", _root);
+            }
+            catch (Exception exception) when (IsInteropFailure(exception))
+            {
+            }
+        }
+
+        GC.SuppressFinalize(this);
+    }
+
+    private static bool IsInteropFailure(Exception exception) =>
+        exception is JSException
+            or InvalidOperationException
+            or JSDisconnectedException
+            or ObjectDisposedException
+            or NotSupportedException;
+
+    /// <summary>Expands or collapses a node, loading its lazy children on the first expansion.</summary>
+    public async Task ToggleExpandAsync(TreeItem<TValue> item)
+    {
+        var row = FindRow(Rows, KeyOf(item));
+        if (row is not null)
+        {
+            await ToggleExpandAsync(row);
+        }
+    }
+
+    /// <summary>Expands a node (and loads its lazy children when needed).</summary>
+    public async Task ExpandNodeAsync(TreeItem<TValue> item)
+    {
+        var row = FindRow(Rows, KeyOf(item));
+        if (row is null || Disabled || row.Item.Disabled || !row.HasChildren)
+        {
+            return;
+        }
+
+        await EnsureExpandedAsync(row);
+        await PublishExpandedAsync();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    /// <summary>Collapses a node and its descendants.</summary>
+    public Task CollapseAsync(TreeItem<TValue> item)
+    {
+        var row = FindRow(Rows, KeyOf(item));
+        if (row is null)
+        {
+            return Task.CompletedTask;
+        }
+
+        CollapseBranch(row);
+        return PublishExpandedAsync();
+    }
+
+    private async Task ToggleExpandAsync(TreeRow row)
+    {
+        if (Disabled || row.Item.Disabled || !row.HasChildren)
+        {
+            return;
+        }
+
+        _focusedKey = row.Key;
+        _pendingFocus = row.Key;
+
+        if (row.IsExpanded)
+        {
+            CollapseBranch(row);
+            await PublishExpandedAsync();
+            await InvokeAsync(StateHasChanged);
+            return;
+        }
+
+        await EnsureExpandedAsync(row);
+        if (SingleExpand)
+        {
+            foreach (var sibling in SiblingsOf(row))
+            {
+                if (!string.Equals(sibling.Key, row.Key, StringComparison.Ordinal))
+                {
+                    CollapseBranch(sibling);
+                }
+            }
+        }
+
+        await PublishExpandedAsync();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task EnsureExpandedAsync(TreeRow row)
+    {
+        if (row.HasChildren && ExpandAsync is not null && !_loadedLazy.Contains(row.Key))
+        {
+            _loading.Add(row.Key);
+            await InvokeAsync(StateHasChanged);
+            try
+            {
+                var children = await ExpandAsync(row.Item);
+                _lazyChildren[row.Key] = children ?? [];
+                _loadedLazy.Add(row.Key);
+            }
+            catch (Exception)
+            {
+                // A failed load leaves the node collapsed; the consumer's callback owns reporting.
+                _lazyChildren[row.Key] = [];
+                _loadedLazy.Add(row.Key);
+            }
+            finally
+            {
+                _loading.Remove(row.Key);
+            }
+        }
+
+        _expanded.Add(row.Key);
+    }
+
+    private void CollapseBranch(TreeRow row)
+    {
+        _expanded.Remove(row.Key);
+        foreach (var child in row.Children)
+        {
+            CollapseBranch(child);
+        }
+    }
+
+    private async Task ToggleCheckAsync(TreeRow row)
+    {
+        if (!Checkable || Disabled || row.Item.Disabled || !row.Item.Checkable)
+        {
+            return;
+        }
+
+        _focusedKey = row.Key;
+        _pendingFocus = row.Key;
+
+        var target = !row.IsChecked;
+        SetBranchChecked(row, target);
+        if (AllowCheckParents)
+        {
+            UpdateAncestors(row.Parent);
+        }
+
+        await CheckedIdsChanged.InvokeAsync(CurrentCheckedIds);
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private void SetBranchChecked(TreeRow row, bool value)
+    {
+        SetChecked(row.Key, value);
+        row.IsChecked = value;
+        row.IsIndeterminate = false;
+        if (!AllowCheckChildren)
+        {
+            return;
+        }
+
+        foreach (var child in row.Children)
+        {
+            SetBranchChecked(child, value);
+        }
+    }
+
+    private void SetChecked(string key, bool value)
+    {
+        if (value)
+        {
+            _checked.Add(key);
+        }
+        else
+        {
+            _checked.Remove(key);
+        }
+    }
+
+    private void UpdateAncestors(TreeRow? parent)
+    {
+        while (parent is not null)
+        {
+            var allChecked = parent.Children.Count > 0
+                && parent.Children.All(child => child.IsChecked && !child.IsIndeterminate);
+            SetChecked(parent.Key, allChecked);
+            parent = parent.Parent;
+        }
+    }
+
+    private void ExpandCheckedBranches()
+    {
+        foreach (var row in FlattenAll(Rows))
+        {
+            if (row.HasChildren && row.IsChecked)
+            {
+                foreach (var child in row.Children)
+                {
+                    SetBranchChecked(child, true);
+                }
+            }
+        }
+    }
+
+    private async Task SelectAsync(TreeRow row)
+    {
+        if (Disabled || row.Item.Disabled || SelectionMode == TreeSelectionMode.None)
+        {
+            return;
+        }
+
+        if (SelectionMode == TreeSelectionMode.Multiple)
+        {
+            if (!_selected.Remove(row.Key))
+            {
+                _selected.Add(row.Key);
+            }
+
+            var values = SelectedValuesForCurrent();
+            await SelectedValuesChanged.InvokeAsync(values);
+        }
+        else
+        {
+            _selected.Clear();
+            _selected.Add(row.Key);
+            SelectedValue = row.Item.Value;
+            await SelectedValueChanged.InvokeAsync(SelectedValue);
+        }
+
+        NotifyFieldChanged();
+    }
+
+    private IReadOnlyList<TValue> SelectedValuesForCurrent()
+    {
+        var values = new List<TValue>();
+        foreach (var row in FlattenAll(Rows))
+        {
+            if (_selected.Contains(row.Key))
+            {
+                values.Add(row.Item.Value!);
+            }
+        }
+
+        return values;
+    }
+
+    private void NotifyFieldChanged()
+    {
+        if (CurrentEditContext is not null && ValueExpression is not null)
+        {
+            CurrentEditContext.NotifyFieldChanged(FieldIdentifier.Create(ValueExpression));
+        }
+    }
+
+    private async Task HandleRowClickAsync(TreeRow row)
+    {
+        if (Disabled || row.Item.Disabled)
+        {
+            return;
+        }
+
+        _focusedKey = row.Key;
+        _pendingFocus = row.Key;
+        await SelectAsync(row);
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task HandleToggleClickAsync(TreeRow row)
+    {
+        await ToggleExpandAsync(row);
+    }
+
+    private async Task HandleCheckClickAsync(TreeRow row)
+    {
+        await ToggleCheckAsync(row);
+    }
+
+    private void HandleFocusAsync(TreeRow row)
+    {
+        if (!Disabled && !row.Item.Disabled)
+        {
+            _focusedKey = row.Key;
+        }
+    }
+
+    private async Task HandleKeyDownAsync(KeyboardEventArgs args)
+    {
+        if (Disabled)
+        {
+            return;
+        }
+
+        var rows = Flatten(Rows);
+        if (rows.Count == 0)
+        {
+            return;
+        }
+
+        var current = FindRow(rows, _focusedKey)
+                      ?? rows.FirstOrDefault(row => !row.Item.Disabled)
+                      ?? rows[0];
+        var index = rows.IndexOf(current);
+        if (index < 0)
+        {
+            return;
+        }
+
+        switch (args.Key)
+        {
+            case "ArrowDown":
+                MoveFocus(rows, current, 1);
+                break;
+            case "ArrowUp":
+                MoveFocus(rows, current, -1);
+                break;
+            case "ArrowRight":
+                await HandleArrowRightAsync(rows, current, index);
+                break;
+            case "ArrowLeft":
+                await HandleArrowLeftAsync(current);
+                break;
+            case "Home":
+                Focus(rows.FirstOrDefault(row => !row.Item.Disabled) ?? rows[0]);
+                break;
+            case "End":
+                Focus(rows.LastOrDefault(row => !row.Item.Disabled) ?? rows[^1]);
+                break;
+            case "Enter":
+                await SelectAsync(current);
+                if (current.HasChildren)
+                {
+                    await ToggleExpandAsync(current);
+                }
+                else
+                {
+                    await InvokeAsync(StateHasChanged);
+                }
+
+                break;
+            case " ":
+            case "Space":
+                await SelectAsync(current);
+                if (Checkable)
+                {
+                    await ToggleCheckAsync(current);
+                }
+                else
+                {
+                    await InvokeAsync(StateHasChanged);
+                }
+
+                break;
+            case "*":
+                await ExpandSiblingsAsync(current);
+                break;
+            default:
+                return;
+        }
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task HandleArrowRightAsync(IReadOnlyList<TreeRow> rows, TreeRow current, int index)
+    {
+        if (!current.HasChildren)
+        {
+            return;
+        }
+
+        if (!current.IsExpanded)
+        {
+            await EnsureExpandedAsync(current);
+            await PublishExpandedAsync();
+            Focus(current);
+            return;
+        }
+
+        if (index + 1 < rows.Count && ReferenceEquals(rows[index + 1].Parent, current))
+        {
+            Focus(rows[index + 1]);
+        }
+    }
+
+    private async Task HandleArrowLeftAsync(TreeRow current)
+    {
+        if (current.IsExpanded)
+        {
+            CollapseBranch(current);
+            await PublishExpandedAsync();
+            Focus(current);
+            return;
+        }
+
+        if (current.Parent is { } parent)
+        {
+            Focus(parent);
+        }
+    }
+
+    private async Task ExpandSiblingsAsync(TreeRow current)
+    {
+        var siblings = SiblingsOf(current);
+        foreach (var sibling in siblings)
+        {
+            if (!sibling.Item.Disabled && sibling.HasChildren)
+            {
+                await EnsureExpandedAsync(sibling);
+            }
+        }
+
+        await PublishExpandedAsync();
+    }
+
+    private void MoveFocus(List<TreeRow> rows, TreeRow current, int direction)
+    {
+        if (rows.Count == 0)
+        {
+            return;
+        }
+
+        var index = rows.IndexOf(current);
+        for (var step = 1; step <= rows.Count; step++)
+        {
+            var candidateIndex = ((index + (direction * step)) % rows.Count + rows.Count) % rows.Count;
+            var candidate = rows[candidateIndex];
+            if (!candidate.Item.Disabled)
+            {
+                Focus(candidate);
+                return;
+            }
+        }
+    }
+
+    private void Focus(TreeRow row)
+    {
+        _focusedKey = row.Key;
+        _pendingFocus = row.Key;
+    }
+
+    private IReadOnlyList<TreeRow> SiblingsOf(TreeRow row) =>
+        row.Parent?.Children ?? Rows;
+
+    private async Task PublishExpandedAsync()
+    {
+        await ExpandedIdsChanged.InvokeAsync(CurrentExpandedIds);
+    }
+
+    private void SeedFromItems(IReadOnlyList<TreeItem<TValue>>? items)
+    {
+        if (items is null)
+        {
+            return;
+        }
+
+        foreach (var item in Walk(items))
+        {
+            var key = KeyOf(item);
+            if (item.IsExpanded)
+            {
+                _expanded.Add(key);
+            }
+
+            if (item.IsChecked)
+            {
+                _checked.Add(key);
+            }
+
+            if (item.IsSelected)
+            {
+                _selected.Add(key);
+                if (SelectionMode == TreeSelectionMode.Single && _selected.Count == 1)
+                {
+                    SelectedValue = item.Value;
+                }
+            }
+        }
+    }
+
+    private IEnumerable<TreeItem<TValue>> Walk(IReadOnlyList<TreeItem<TValue>> items)
+    {
+        foreach (var item in items)
+        {
+            yield return item;
+            foreach (var child in Walk(ChildrenOf(item)))
+            {
+                yield return child;
+            }
+        }
+    }
+
+    private IReadOnlyList<TreeItem<TValue>> ChildrenOf(TreeItem<TValue> item) =>
+        _lazyChildren.TryGetValue(KeyOf(item), out var children) ? children : item.Children;
+
+    private bool HasChildren(TreeItem<TValue> item)
+    {
+        var key = KeyOf(item);
+        return item.HasChildren
+               || item.Children.Count > 0
+               || (_lazyChildren.TryGetValue(key, out var children) && children.Count > 0)
+               || (ExpandAsync is not null && _loadedLazy.Contains(key) && _lazyChildren[key].Count > 0);
+    }
+
+    private TreeRow? FindRow(IEnumerable<TreeRow> rows, string? key)
+    {
+        if (key is null)
+        {
+            return null;
+        }
+
+        foreach (var row in rows)
+        {
+            if (string.Equals(row.Key, key, StringComparison.Ordinal))
+            {
+                return row;
+            }
+
+            if (FindRow(row.Children, key) is { } nested)
+            {
+                return nested;
+            }
+        }
+
+        return null;
+    }
+
+    private string? FindKeyByValue(TValue? value)
+    {
+        foreach (var row in FlattenAll(Rows))
+        {
+            if (EqualityComparer<TValue?>.Default.Equals(row.Item.Value, value))
+            {
+                return row.Key;
+            }
+        }
+
+        return null;
+    }
+
+    private static List<TreeRow> FlattenAll(IReadOnlyList<TreeRow> rows)
+    {
+        var result = new List<TreeRow>();
+        AddAll(rows, result);
+        return result;
+    }
+
+    private static void AddAll(IReadOnlyList<TreeRow> rows, List<TreeRow> result)
+    {
+        foreach (var row in rows)
+        {
+            result.Add(row);
+            AddAll(row.Children, result);
+        }
+    }
+
+    private List<TreeRow> Flatten(IReadOnlyList<TreeRow> rows)
+    {
+        var result = new List<TreeRow>();
+        AddVisible(rows, result);
+        return result;
+    }
+
+    private static void AddVisible(IReadOnlyList<TreeRow> rows, List<TreeRow> result)
+    {
+        foreach (var row in rows)
+        {
+            result.Add(row);
+            if (row.IsExpanded)
+            {
+                AddVisible(row.Children, result);
+            }
+        }
+    }
+
+    private List<TreeRow> BuildRows(
+        IReadOnlyList<TreeItem<TValue>> items,
+        int level,
+        TreeRow? parent)
+    {
+        var rows = new List<TreeRow>(items.Count);
+        foreach (var item in items)
+        {
+            var key = KeyOf(item);
+            var row = new TreeRow(item, key, level, parent)
+            {
+                HasChildren = HasChildren(item),
+                IsExpanded = _expanded.Contains(key),
+                IsLoading = _loading.Contains(key),
+            };
+
+            var children = ChildrenOf(item);
+            if (children.Count > 0)
+            {
+                row.Children = BuildRows(children, level + 1, row);
+            }
+
+            row.IsChecked = _checked.Contains(key);
+            row.IsSelected = _selected.Contains(key);
+            row.IsIndeterminate = item.IsIndeterminate
+                || (AllowCheckParents && !row.IsChecked && row.HasChildren
+                    && row.Children.Any(child => child.IsChecked || child.IsIndeterminate));
+            rows.Add(row);
+        }
+
+        return rows;
+    }
+
+    private static string KeyOf(TreeItem<TValue> item) =>
+        string.IsNullOrWhiteSpace(item.Id) ? item.Label : item.Id;
+
+    private static string LabelOf(TreeItem<TValue> item) =>
+        !string.IsNullOrWhiteSpace(item.Label)
+            ? item.Label
+            : item.Value?.ToString() ?? item.Id;
+
+    private void RenderRows(RenderTreeBuilder builder, IReadOnlyList<TreeRow> rows)
+    {
+        foreach (var row in rows)
+        {
+            RenderRow(builder, row);
+        }
+    }
+
+    private void RenderRow(RenderTreeBuilder builder, TreeRow row)
+    {
+        var sequence = 0;
+        var tabindex = string.Equals(_renderedFocusKey, row.Key, StringComparison.Ordinal)
+                       && !row.Item.Disabled
+                       && !Disabled
+            ? 0
+            : -1;
+
+        builder.OpenElement(sequence++, "div");
+        builder.AddAttribute(sequence++, "role", "treeitem");
+        builder.AddAttribute(sequence++, "data-slot", "tree-item");
+        builder.AddAttribute(sequence++, "data-tree-key", row.Key);
+        builder.AddAttribute(sequence++, "data-level", row.Level.ToString(CultureInfo.InvariantCulture));
+        builder.AddAttribute(sequence++, "aria-level", row.Level.ToString(CultureInfo.InvariantCulture));
+        if (row.HasChildren)
+        {
+            builder.AddAttribute(sequence++, "aria-expanded", row.IsExpanded ? "true" : "false");
+        }
+
+        if (SelectionMode != TreeSelectionMode.None)
+        {
+            builder.AddAttribute(sequence++, "aria-selected", row.IsSelected ? "true" : "false");
+        }
+
+        if (Checkable && row.Item.Checkable)
+        {
+            builder.AddAttribute(
+                sequence++,
+                "aria-checked",
+                row.IsIndeterminate ? "mixed" : row.IsChecked ? "true" : "false");
+        }
+
+        if (row.Item.Disabled || Disabled)
+        {
+            builder.AddAttribute(sequence++, "aria-disabled", "true");
+            builder.AddAttribute(sequence++, "data-disabled", "true");
+        }
+
+        builder.AddAttribute(sequence++, "tabindex", tabindex.ToString(CultureInfo.InvariantCulture));
+        builder.AddAttribute(sequence++, "class", "cn-tree-item flex w-full flex-col outline-none");
+        builder.AddAttribute(
+            sequence++,
+            "onclick",
+            EventCallback.Factory.Create<MouseEventArgs>(this, () => HandleRowClickAsync(row)));
+        builder.AddAttribute(
+            sequence++,
+            "onfocus",
+            EventCallback.Factory.Create<FocusEventArgs>(this, () => HandleFocusAsync(row)));
+        builder.AddAttribute(
+            sequence++,
+            "onkeydown",
+            EventCallback.Factory.Create<KeyboardEventArgs>(this, HandleKeyDownAsync));
+
+        builder.OpenElement(sequence++, "span");
+        builder.AddAttribute(sequence++, "data-slot", "tree-item-content");
+        builder.AddAttribute(sequence++, "class", ContentClasses(row));
+        builder.AddAttribute(
+            sequence++,
+            "style",
+            $"padding-inline-start: {(row.Level * IndentPerLevel).ToString(CultureInfo.InvariantCulture)}px");
+
+        if (row.HasChildren)
+        {
+            builder.OpenElement(sequence++, "button");
+            builder.AddAttribute(sequence++, "type", "button");
+            builder.AddAttribute(sequence++, "data-slot", "tree-item-toggle");
+            builder.AddAttribute(sequence++, "tabindex", "-1");
+            builder.AddAttribute(
+                sequence++,
+                "aria-label",
+                ShadcnLocalizer.Get(row.IsExpanded ? "Collapse" : "Expand"));
+            builder.AddAttribute(sequence++, "disabled", row.Item.Disabled || Disabled);
+            builder.AddAttribute(
+                sequence++,
+                "class",
+                "cn-tree-item-toggle inline-flex size-5 shrink-0 items-center justify-center rounded-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-50");
+            builder.AddAttribute(
+                sequence++,
+                "onclick",
+                EventCallback.Factory.Create<MouseEventArgs>(this, () => HandleToggleClickAsync(row)));
+            builder.AddEventStopPropagationAttribute(sequence++, "onclick", true);
+
+            if (row.IsLoading)
+            {
+                builder.OpenComponent<LoaderIcon>(sequence++);
+                builder.AddAttribute(sequence++, "Class", "size-4 animate-spin");
+                builder.AddAttribute(sequence++, "data-slot", "tree-loading");
+                builder.CloseComponent();
+            }
+            else
+            {
+                builder.OpenComponent<ChevronRightIcon>(sequence++);
+                builder.AddAttribute(
+                    sequence++,
+                    "Class",
+                    row.IsExpanded ? "size-4 rotate-90 transition-transform" : "size-4 transition-transform");
+                builder.CloseComponent();
+            }
+
+            builder.CloseElement();
+        }
+        else
+        {
+            builder.OpenElement(sequence++, "span");
+            builder.AddAttribute(sequence++, "data-slot", "tree-item-spacer");
+            builder.AddAttribute(sequence++, "aria-hidden", "true");
+            builder.AddAttribute(sequence++, "class", "size-5 shrink-0");
+            builder.CloseElement();
+        }
+
+        if (row.Item.Icon is { } icon)
+        {
+            builder.OpenElement(sequence++, "span");
+            builder.AddAttribute(sequence++, "data-slot", "tree-item-icon");
+            builder.AddAttribute(sequence++, "aria-hidden", "true");
+            builder.AddAttribute(sequence++, "class", "cn-tree-item-icon inline-flex size-4 shrink-0 items-center justify-center text-muted-foreground");
+            if (icon is RenderFragment fragment)
+            {
+                builder.AddContent(sequence++, fragment);
+            }
+            else
+            {
+                builder.AddContent(sequence++, icon.ToString());
+            }
+
+            builder.CloseElement();
+        }
+
+        builder.OpenElement(sequence++, "span");
+        builder.AddAttribute(sequence++, "data-slot", "tree-item-label");
+        builder.AddAttribute(sequence++, "class", "cn-tree-item-label min-w-0 flex-1 truncate");
+        if (EffectiveItemTemplate is not null)
+        {
+            builder.AddContent(sequence++, EffectiveItemTemplate(row.Item));
+        }
+        else
+        {
+            builder.AddContent(sequence++, LabelOf(row.Item));
+        }
+
+        builder.CloseElement();
+
+        if (Checkable && row.Item.Checkable)
+        {
+            builder.OpenElement(sequence++, "span");
+            builder.AddAttribute(sequence++, "role", "checkbox");
+            builder.AddAttribute(sequence++, "data-slot", "tree-checkbox");
+            builder.AddAttribute(sequence++, "tabindex", "-1");
+            builder.AddAttribute(
+                sequence++,
+                "aria-checked",
+                row.IsIndeterminate ? "mixed" : row.IsChecked ? "true" : "false");
+            builder.AddAttribute(
+                sequence++,
+                "data-state",
+                row.IsIndeterminate ? "indeterminate" : row.IsChecked ? "checked" : "unchecked");
+            builder.AddAttribute(
+                sequence++,
+                "class",
+                "cn-tree-checkbox inline-flex size-4 shrink-0 items-center justify-center rounded-[4px] border border-input text-current");
+            builder.AddAttribute(
+                sequence++,
+                "onclick",
+                EventCallback.Factory.Create<MouseEventArgs>(this, () => HandleCheckClickAsync(row)));
+            builder.AddEventStopPropagationAttribute(sequence++, "onclick", true);
+
+            if (row.IsIndeterminate)
+            {
+                builder.OpenComponent<MinusIcon>(sequence++);
+                builder.AddAttribute(sequence++, "Class", "size-3");
+                builder.CloseComponent();
+            }
+            else if (row.IsChecked)
+            {
+                builder.OpenComponent<CheckIcon>(sequence++);
+                builder.AddAttribute(sequence++, "Class", "size-3");
+                builder.CloseComponent();
+            }
+
+            builder.CloseElement();
+        }
+
+        builder.CloseElement();
+        builder.CloseElement();
+
+        if (row.IsExpanded && row.Children.Count > 0)
+        {
+            builder.OpenElement(sequence++, "div");
+            builder.AddAttribute(sequence++, "role", "group");
+            builder.AddAttribute(sequence++, "data-slot", "tree-group");
+            builder.AddAttribute(
+                sequence++,
+                "class",
+                ShowLines ? "cn-tree-group ms-4 border-l border-border/60 ps-1" : "cn-tree-group");
+            RenderRows(builder, row.Children);
+            builder.CloseElement();
+        }
+    }
+
+    private static string ContentClasses(TreeRow row)
+    {
+        var classes = "cn-tree-item-content flex min-h-8 items-center gap-1.5 rounded-md px-2 py-1 select-none";
+        if (row.IsSelected)
+        {
+            classes += " bg-accent text-accent-foreground";
+        }
+        else
+        {
+            classes += " hover:bg-accent/60";
+        }
+
+        if (row.Item.Disabled)
+        {
+            classes += " pointer-events-none opacity-50";
+        }
+
+        return classes;
+    }
+
+    private sealed class TreeRow(
+        TreeItem<TValue> item,
+        string key,
+        int level,
+        TreeRow? parent)
+    {
+        public TreeItem<TValue> Item { get; } = item;
+
+        public string Key { get; } = key;
+
+        public int Level { get; } = level;
+
+        public TreeRow? Parent { get; } = parent;
+
+        public List<TreeRow> Children { get; set; } = [];
+
+        public bool HasChildren { get; set; }
+
+        public bool IsExpanded { get; set; }
+
+        public bool IsChecked { get; set; }
+
+        public bool IsSelected { get; set; }
+
+        public bool IsIndeterminate { get; set; }
+
+        public bool IsLoading { get; set; }
+    }
+}

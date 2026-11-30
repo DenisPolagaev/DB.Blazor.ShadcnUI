@@ -1,0 +1,126 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@if (Slug == "sortable")
+{
+    <DocPage Title="Sortable" Description="A pointer- and keyboard-driven reorderable list with an animated placeholder."
+             Code="@Code" Usage="@Usage">
+        <Preview>
+            <div class="docs-preview-block max-w-md">
+                <Sortable Items="@_items" Reorder="@OnReorder" AriaLabel="Task order" />
+            </div>
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Basic</h3>
+            <DocExample Page="P0SortableDocs" Title="Basic" BodyClass="docs-preview-body">
+                <div class="w-full max-w-md">
+                    <Sortable Items="@_items" Reorder="@OnReorder" AriaLabel="Task order" />
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">With Handle</h3>
+            <DocExample Page="P0SortableDocs" Title="With Handle" BodyClass="docs-preview-body">
+                <div class="w-full max-w-md">
+                    <Sortable Items="@_handleItems" Reorder="@OnReorder" AriaLabel="Task order"
+                              ShowHandle="true" HandleOnly="true" />
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Horizontal</h3>
+            <DocExample Page="P0SortableDocs" Title="Horizontal" BodyClass="docs-preview-body">
+                <div class="w-full overflow-x-auto">
+                    <Sortable Items="@_horizontalItems" Reorder="@OnReorder" AriaLabel="Steps"
+                              Axis="SortableAxis.Horizontal" />
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Grid</h3>
+            <DocExample Page="P0SortableDocs" Title="Grid" BodyClass="docs-preview-body">
+                <div class="w-full max-w-lg">
+                    <Sortable Items="@_gridItems" Reorder="@OnReorder" AriaLabel="Cards"
+                              Axis="SortableAxis.Grid" />
+                </div>
+            </DocExample>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    [Parameter] public string Slug { get; set; } = string.Empty;
+
+    private List<SortableItem> _items =
+    [
+        new() { Id = "design", Label = "Design the API" },
+        new() { Id = "implement", Label = "Implement the component" },
+        new() { Id = "test", Label = "Write the tests" },
+        new() { Id = "docs", Label = "Publish the docs" },
+    ];
+
+    private readonly List<SortableItem> _handleItems =
+    [
+        new() { Id = "inbox", Label = "Inbox" },
+        new() { Id = "today", Label = "Today" },
+        new() { Id = "upcoming", Label = "Upcoming" },
+        new() { Id = "someday", Label = "Someday" },
+    ];
+
+    private readonly List<SortableItem> _horizontalItems =
+    [
+        new() { Id = "plan", Label = "Plan" },
+        new() { Id = "build", Label = "Build" },
+        new() { Id = "review", Label = "Review" },
+        new() { Id = "ship", Label = "Ship" },
+    ];
+
+    private readonly List<SortableItem> _gridItems =
+    [
+        new() { Id = "one", Label = "One" },
+        new() { Id = "two", Label = "Two" },
+        new() { Id = "three", Label = "Three" },
+        new() { Id = "four", Label = "Four" },
+        new() { Id = "five", Label = "Five" },
+        new() { Id = "six", Label = "Six" },
+    ];
+
+    private void OnReorder(SortableReorderEventArgs args)
+    {
+        foreach (var list in new[] { _items, _handleItems, _horizontalItems, _gridItems })
+        {
+            if (args.OldIndex < list.Count && ReferenceEquals(list[args.OldIndex], args.Item))
+            {
+                list.RemoveAt(args.OldIndex);
+                list.Insert(args.NewIndex, args.Item);
+                return;
+            }
+        }
+    }
+
+    private const string Code = """
+<Sortable Items="@items" Reorder="@OnReorder" AriaLabel="Task order" />
+
+@code {
+    private List<SortableItem> items = [ new() { Id = "a", Label = "First" } ];
+    private void OnReorder(SortableReorderEventArgs args) { /* apply args.OldIndex/NewIndex */ }
+}
+""";
+
+    private const string Usage = """
+@using DB.Blazor.ShadcnUI.Components
+
+<Sortable Items="@items" Reorder="@OnReorder" AriaLabel="Task order" />
+
+@code {
+    private List<SortableItem> items =
+    [
+        new() { Id = "design", Label = "Design the API" },
+        new() { Id = "implement", Label = "Implement the component" },
+    ];
+
+    private void OnReorder(SortableReorderEventArgs args)
+    {
+        var item = items[args.OldIndex];
+        items.RemoveAt(args.OldIndex);
+        items.Insert(args.NewIndex, item);
+    }
+}
+""";
+}

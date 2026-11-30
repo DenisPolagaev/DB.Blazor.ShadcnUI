@@ -1,0 +1,27 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+@typeparam TValue
+
+@* A data-driven tree: Items is the ReUI/headless-tree model, and the rows are rendered recursively
+   below. The root is the only element that carries the consumer's class/style/attributes. *@
+<div @ref="_root" data-slot="tree" role="tree"
+     aria-label="@EffectiveAriaLabel"
+     aria-multiselectable="@(SelectionMode == TreeSelectionMode.Multiple ? "true" : null)"
+     aria-disabled="@(Disabled ? "true" : null)"
+     aria-invalid="@(IsInvalid ? "true" : null)"
+     data-invalid="@(IsInvalid ? "true" : null)"
+     data-selection-mode="@SelectionMode.ToString().ToLowerInvariant()"
+     data-show-lines="@(ShowLines ? "true" : null)"
+     class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    @if (Rows.Count == 0)
+    {
+        <div data-slot="tree-empty" class="cn-tree-empty px-2 py-1.5 text-sm text-muted-foreground">
+            @ShadcnLocalizer.Get("NoResults")
+        </div>
+    }
+    else
+    {
+        @RowsFragment
+    }
+</div>

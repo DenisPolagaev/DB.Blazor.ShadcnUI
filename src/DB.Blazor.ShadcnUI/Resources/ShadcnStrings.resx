@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
     <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
@@ -393,5 +393,32 @@
   </data>
   <data name="GraphCalendarMarked" xml:space="preserve">
     <value>{0}, marked {1}</value>
+  </data>
+  <data name="Tree" xml:space="preserve">
+    <value>Tree</value>
+  </data>
+  <data name="SortableList" xml:space="preserve">
+    <value>Sortable list</value>
+  </data>
+  <data name="SortableItem" xml:space="preserve">
+    <value>sortable item</value>
+  </data>
+  <data name="Move" xml:space="preserve">
+    <value>Move {0}</value>
+  </data>
+  <data name="SortableInstructions" xml:space="preserve">
+    <value>Press Space or Enter to pick up an item. Use the arrow keys to move it, Space or Enter to drop it, or Escape to cancel.</value>
+  </data>
+  <data name="SortableGrabbed" xml:space="preserve">
+    <value>Grabbed {0}, position {1} of {2}.</value>
+  </data>
+  <data name="SortableMoved" xml:space="preserve">
+    <value>{0}, position {1} of {2}.</value>
+  </data>
+  <data name="SortableDropped" xml:space="preserve">
+    <value>Dropped {0} at position {1} of {2}.</value>
+  </data>
+  <data name="SortableCancelled" xml:space="preserve">
+    <value>Cancelled. {0} is back at its original position.</value>
   </data>
 </root>

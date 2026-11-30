@@ -1,0 +1,65 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+
+@* `role="list"`/`listitem` keeps the native list semantics while the module adds the drag and
+   keyboard behaviour. All movement is DOM-first; .NET hears only the final drop. *@
+<div @ref="_root" data-slot="sortable" role="list"
+     aria-label="@EffectiveAriaLabel"
+     aria-describedby="@InstructionsId"
+     aria-disabled="@(Disabled ? "true" : null)"
+     data-axis="@Axis.ToDataValue()"
+     data-disabled="@(Disabled ? "true" : null)"
+     data-handle-only="@(HandleOnly ? "true" : null)"
+     data-animated="@(Animated ? "true" : null)"
+     class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    <div id="@InstructionsId" data-slot="sortable-instructions" class="sr-only">
+        @ShadcnLocalizer.Get("SortableInstructions")
+    </div>
+
+    @if (Contexts() is { Count: 0 })
+    {
+        <div data-slot="sortable-empty" class="cn-sortable-empty rounded-md border border-dashed border-border p-4 text-sm text-muted-foreground">
+            @ShadcnLocalizer.Get("NoResults")
+        </div>
+    }
+    else
+    {
+        @foreach (var context in Contexts())
+        {
+            <div id="@ItemId(context.Index)" data-slot="sortable-item" role="listitem"
+                 data-id="@context.Item.Id" data-index="@context.Index"
+                 data-disabled="@(context.Disabled ? "true" : null)"
+                 aria-disabled="@(context.Disabled ? "true" : null)"
+                 aria-roledescription="@ShadcnLocalizer.Get("SortableItem")"
+                 tabindex="@(context.Disabled || Disabled ? "-1" : "0")"
+                 class="@ItemClasses(context)" @key="context.Item.Id">
+                @if (ShowHandle)
+                {
+                    <button type="button" data-slot="sortable-handle"
+                            aria-label="@HandleLabel(context.Item)"
+                            aria-controls="@ItemId(context.Index)"
+                            disabled="@(context.Disabled || Disabled)"
+                            class="cn-sortable-handle inline-flex size-7 shrink-0 cursor-grab touch-none items-center justify-center rounded-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-50">
+                        <MoreHorizontalIcon Class="size-4" />
+                    </button>
+                }
+
+                <span data-slot="sortable-item-content" class="cn-sortable-item-content min-w-0 flex-1">
+                    @if (ItemTemplate is not null)
+                    {
+                        @ItemTemplate(context)
+                    }
+                    else
+                    {
+                        <span data-slot="sortable-item-label">@ItemLabel(context.Item)</span>
+                    }
+                </span>
+            </div>
+        }
+    }
+
+    <div data-slot="sortable-announcement" role="status" aria-live="polite" aria-atomic="true" class="sr-only"></div>
+
+    @ChildContent
+</div>
