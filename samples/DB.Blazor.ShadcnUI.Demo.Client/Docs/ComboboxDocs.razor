@@ -373,6 +373,39 @@
                 </Combobox>
             </DocExample>
 
+            <h3 class="docs-example-title">Creatable Multiple</h3>
+            <DocExample Page="ComboboxDocs" Title="Creatable Multiple" BodyClass="docs-preview-body">
+                <Combobox Multiple="true" Creatable="true" MaxItems="5" AutoHighlight="true"
+                          DefaultValues="@(new[] { "design" })"
+                          OnCreate="@(value => string.IsNullOrWhiteSpace(value) ? null : value.Trim().ToLowerInvariant())">
+                    <ComboboxChips Class="w-full max-w-xs">
+                        <ComboboxValue>
+                            <MultipleContent Context="values">
+                                @foreach (var value in values)
+                                {
+                                    <ComboboxChip Value="@value">@value</ComboboxChip>
+                                }
+                            </MultipleContent>
+                        </ComboboxValue>
+                        <ComboboxChipsInput Placeholder="Add a tag..." />
+                    </ComboboxChips>
+                    <ComboboxContent>
+                        <ComboboxEmpty>No tags yet — type to create one.</ComboboxEmpty>
+                        <ComboboxList>
+                            <ComboboxGroup>
+                                <ComboboxLabel>Tags</ComboboxLabel>
+                                <ComboboxCollection>
+                                    @foreach (var tag in _comboboxTags)
+                                    {
+                                        <ComboboxItem Value="@tag">@tag</ComboboxItem>
+                                    }
+                                </ComboboxCollection>
+                            </ComboboxGroup>
+                        </ComboboxList>
+                    </ComboboxContent>
+                </Combobox>
+            </DocExample>
+
             <h3 class="docs-example-title">With Custom Item Rendering</h3>
             <DocExample Page="ComboboxDocs" Title="With Custom Item Rendering" BodyClass="docs-preview-body">
                 <Combobox>
@@ -503,6 +536,8 @@
     [Parameter] public string Slug { get; set; } = string.Empty;
 
     private static readonly string[] _comboboxFrameworks = ["Next.js", "SvelteKit", "Nuxt.js", "Remix", "Astro"];
+
+    private static readonly string[] _comboboxTags = ["design", "docs", "blazor", "ui"];
 
     private static readonly string[] _comboboxDisabledFrameworks = ["Nuxt.js", "Remix"];
 

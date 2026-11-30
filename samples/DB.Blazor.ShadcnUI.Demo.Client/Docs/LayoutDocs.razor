@@ -3826,6 +3826,24 @@ else if (Slug == "input-otp")
                     <FieldError Errors="@(new[] { "Invalid code. Please try again." })" />
                 </Field>
             </DocExample>
+
+            <h3 class="docs-example-title">Pattern</h3>
+            <DocExample Page="LayoutDocs" Title="Pattern" BodyClass="docs-preview-body">
+                <Field Class="w-full max-w-sm">
+                    <FieldLabel For="otp-pattern">Pattern</FieldLabel>
+                    <FieldDescription>Slots and the separator are built from the pattern.</FieldDescription>
+                    <InputOTP id="otp-pattern" Pattern="##-##" />
+                </Field>
+            </DocExample>
+
+            <h3 class="docs-example-title">Pattern with Letters</h3>
+            <DocExample Page="LayoutDocs" Title="Pattern with Letters" BodyClass="docs-preview-body">
+                <Field Class="w-full max-w-sm">
+                    <FieldLabel For="otp-pattern-letters">Pattern with Letters</FieldLabel>
+                    <FieldDescription>Three letters and three digits.</FieldDescription>
+                    <InputOTP id="otp-pattern-letters" Pattern="AAA-###" />
+                </Field>
+            </DocExample>
         </Examples>
     </DocPage>
 }

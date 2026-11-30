@@ -469,6 +469,24 @@ else if (Slug == "badge")
                     <Badge Class="bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300">Red</Badge>
                 </div>
             </DocExample>
+
+            <h3 class="docs-example-title">Status</h3>
+            <DocExample Page="PrimitiveDocs" Title="Status" BodyClass="docs-preview-body">
+                <div class="flex flex-wrap items-center gap-2">
+                    <Badge Status="BadgeStatus.Online">Online</Badge>
+                    <Badge Status="BadgeStatus.Busy">Busy</Badge>
+                    <Badge Status="BadgeStatus.Away">Away</Badge>
+                    <Badge Status="BadgeStatus.Offline">Offline</Badge>
+                    <Badge Status="BadgeStatus.Online" Pulse="true">Live</Badge>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Overflow</h3>
+            <DocExample Page="PrimitiveDocs" Title="Overflow" BodyClass="docs-preview-body">
+                <div class="w-full max-w-xs">
+                    <BadgeOverflow Max="3" Items="@(new[] { "alpha", "beta", "gamma", "delta", "epsilon" })" />
+                </div>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -975,6 +993,38 @@ else if (Slug == "alert")
                         <Button Class="w-full">Create project</Button>
                     </CardFooter>
                 </Card>
+            </DocExample>
+
+            <h3 class="docs-example-title">Banner</h3>
+            <DocExample Page="PrimitiveDocs" Title="Banner" BodyClass="docs-preview-body">
+                <div class="mx-auto flex w-full max-w-md flex-col gap-4">
+                    @if (_bannerVisible)
+                    {
+                        <Alert Variant="AlertVariant.Banner" Dismissible="true"
+                               OnDismiss="() => _bannerVisible = false">
+                            <AlertTitle>Your subscription expires soon</AlertTitle>
+                            <AlertDescription>Renew before May 1 to keep your projects running.</AlertDescription>
+                        </Alert>
+                    }
+                    else
+                    {
+                        <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm"
+                                @onclick="() => _bannerVisible = true">Show banner</Button>
+                    }
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Banner with Icon</h3>
+            <DocExample Page="PrimitiveDocs" Title="Banner with Icon" BodyClass="docs-preview-body">
+                <div class="mx-auto flex w-full max-w-md flex-col gap-4">
+                    <Alert Variant="AlertVariant.Banner">
+                        <Icon><LucideIcon Name="Info" /></Icon>
+                        <ChildContent>
+                            <AlertTitle>Heads up</AlertTitle>
+                            <AlertDescription>A new version of the library is available.</AlertDescription>
+                        </ChildContent>
+                    </Alert>
+                </div>
             </DocExample>
         </Examples>
     </DocPage>
@@ -1556,6 +1606,20 @@ else if (Slug == "progress")
                     </ItemGroup>
                 </div>
             </DocExample>
+
+            <h3 class="docs-example-title">Circular</h3>
+            <DocExample Page="PrimitiveDocs" Title="Circular" BodyClass="docs-preview-body">
+                <div class="flex flex-wrap items-center gap-6">
+                    <Progress Shape="ProgressShape.Circle" Size="96" ShowValue="true" Value="72" />
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Gauge</h3>
+            <DocExample Page="PrimitiveDocs" Title="Gauge" BodyClass="docs-preview-body">
+                <div class="flex flex-wrap items-center gap-6">
+                    <Progress Shape="ProgressShape.Gauge" Value="40" />
+                </div>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -1774,6 +1838,8 @@ else if (Slug == "kbd")
     [Parameter] public string? Slug { get; set; }
 
     private string _cardSpacing = "4";
+
+    private bool _bannerVisible = true;
 
     private double _progressValue = 50;
 

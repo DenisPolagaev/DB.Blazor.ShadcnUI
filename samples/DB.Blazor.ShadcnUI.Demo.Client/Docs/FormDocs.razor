@@ -81,6 +81,24 @@
                 </div>
             </DocExample>
 
+            <h3 class="docs-example-title">Masked Date</h3>
+            <DocExample Page="FormDocs" Title="Masked Date" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-sm flex-col gap-2">
+                    <Input Mask="00/00/0000" MaskPlaceholder="@('_')" @bind-UnmaskedValue="_unmasked"
+                           InputMode="numeric" aria-label="Date" />
+                    <p class="text-sm text-muted-foreground">Unmasked: @_unmasked</p>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Masked Phone</h3>
+            <DocExample Page="FormDocs" Title="Masked Phone" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-sm flex-col gap-2">
+                    <Input Mask="+0 (000) 000-00-00" MaskPlaceholder="@('_')" @bind-UnmaskedValue="_phoneUnmasked"
+                           InputMode="numeric" aria-label="Phone" />
+                    <p class="text-sm text-muted-foreground">Unmasked: @_phoneUnmasked</p>
+                </div>
+            </DocExample>
+
             <h3 class="docs-example-title">With Select</h3>
             <DocExample Page="FormDocs" Title="With Select" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-sm gap-2">
@@ -1113,6 +1131,9 @@ else if (Slug == "select")
 
 @code {
     [Parameter] public string? Slug { get; set; }
+
+    private string? _unmasked;
+    private string? _phoneUnmasked;
 
     private const string InputCode = """
 <Input Type="email" Placeholder="Email" />
