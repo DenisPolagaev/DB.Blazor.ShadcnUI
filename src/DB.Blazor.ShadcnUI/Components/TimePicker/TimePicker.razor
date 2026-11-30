@@ -1,0 +1,141 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+
+@*
+    Port of ReUI's `time-picker`. Upstream depends on a full date library for parsing, localized
+    labels and the grid; this port keeps a small C# parser/formatter (`TimePicker.TryParse` and
+    `TimePicker.Format`), reuses the library `Popover`/`Button` primitives and commits values
+    immediately (no `requireConfirm` draft mode). The popover is a controlled shell so `Open` is
+    two-way bindable, and the columns are plain listboxes scrolled into view by focusing the
+    selected option after opening.
+*@
+
+<div data-slot="time-picker" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    <Popover @ref="_popover" Open="Open" OpenChanged="HandleOpenChangedAsync">
+        <div class="relative flex w-full min-w-0 items-center">
+            <input data-slot="time-picker-input" type="text" value="@_text" placeholder="@EffectivePlaceholder"
+                   name="@Name" class="@InputClasses" inputmode="numeric" autocomplete="off"
+                   disabled="@Disabled" readonly="@ReadOnly" @ref="_input"
+                   aria-label="@(AriaLabel ?? ShadcnLocalizer.Get("Select time"))"
+                   aria-keyshortcuts="Alt+ArrowDown"
+                   aria-invalid="@(IsInvalid ? "true" : null)" data-invalid="@(IsInvalid ? "true" : null)"
+                   @oninput="HandleInputAsync" @onblur="HandleBlurAsync" @onkeydown="HandleKeyDownAsync" />
+
+            <PopoverTrigger>
+                <Button Type="button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                        DataSlot="time-picker-trigger" Disabled="Disabled"
+                        Class="absolute end-1 top-1/2 -translate-y-1/2"
+                        aria-label="@ShadcnLocalizer.Get("Open time picker")">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                         stroke-linejoin="round" aria-hidden="true" focusable="false" class="size-4">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                </Button>
+            </PopoverTrigger>
+        </div>
+
+        <PopoverContent Class="w-auto p-0" Side="bottom" Align="start">
+            <div data-slot="time-picker-content" class="cn-time-picker-content flex w-fit flex-col">
+                <div dir="ltr" data-slot="time-picker-columns" class="flex divide-x">
+                    <div data-slot="time-picker-column" data-type="hour"
+                         class="cn-time-picker-column flex min-w-16 flex-1 flex-col">
+                        <div data-slot="time-picker-column-label"
+                             class="text-muted-foreground px-2 pb-1 pt-2 text-center text-xs select-none">
+                            @ShadcnLocalizer.Get("Hour")
+                        </div>
+                        <div role="listbox" aria-label="@ShadcnLocalizer.Get("Hour")"
+                             class="flex h-40 flex-col gap-1 overflow-y-auto overscroll-contain px-1 py-1 outline-none">
+                            @foreach (var option in HourOptions)
+                            {
+                                var selected = SelectedHour == option.Value;
+                                <div role="option" tabindex="-1" data-slot="time-picker-option"
+                                     data-value="@option.Value" aria-selected="@(selected ? "true" : "false")"
+                                     class="@OptionClasses(selected)" @ref="_hourRefs[option.Value]"
+                                     @onclick="() => SelectHourAsync(option.Value)">@option.Label</div>
+                            }
+                        </div>
+                    </div>
+
+                    <div data-slot="time-picker-column" data-type="minute"
+                         class="cn-time-picker-column flex min-w-16 flex-1 flex-col">
+                        <div data-slot="time-picker-column-label"
+                             class="text-muted-foreground px-2 pb-1 pt-2 text-center text-xs select-none">
+                            @ShadcnLocalizer.Get("Minute")
+                        </div>
+                        <div role="listbox" aria-label="@ShadcnLocalizer.Get("Minute")"
+                             class="flex h-40 flex-col gap-1 overflow-y-auto overscroll-contain px-1 py-1 outline-none">
+                            @foreach (var option in MinuteOptions)
+                            {
+                                var selected = SelectedMinute == option.Value;
+                                <div role="option" tabindex="-1" data-slot="time-picker-option"
+                                     data-value="@option.Value" aria-selected="@(selected ? "true" : "false")"
+                                     class="@OptionClasses(selected)" @ref="_minuteRefs[option.Value]"
+                                     @onclick="() => SelectMinuteAsync(option.Value)">@option.Label</div>
+                            }
+                        </div>
+                    </div>
+
+                    @if (ShowSeconds)
+                    {
+                        <div data-slot="time-picker-column" data-type="second"
+                             class="cn-time-picker-column flex min-w-16 flex-1 flex-col">
+                            <div data-slot="time-picker-column-label"
+                                 class="text-muted-foreground px-2 pb-1 pt-2 text-center text-xs select-none">
+                                @ShadcnLocalizer.Get("Second")
+                            </div>
+                            <div role="listbox" aria-label="@ShadcnLocalizer.Get("Second")"
+                                 class="flex h-40 flex-col gap-1 overflow-y-auto overscroll-contain px-1 py-1 outline-none">
+                                @foreach (var option in SecondOptions)
+                                {
+                                    var selected = SelectedSecond == option.Value;
+                                    <div role="option" tabindex="-1" data-slot="time-picker-option"
+                                         data-value="@option.Value" aria-selected="@(selected ? "true" : "false")"
+                                         class="@OptionClasses(selected)" @ref="_secondRefs[option.Value]"
+                                         @onclick="() => SelectSecondAsync(option.Value)">@option.Label</div>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    @if (!Use24Hour)
+                    {
+                        <div data-slot="time-picker-column" data-type="period"
+                             class="cn-time-picker-column flex min-w-16 flex-1 flex-col">
+                            <div data-slot="time-picker-column-label"
+                                 class="text-muted-foreground px-2 pb-1 pt-2 text-center text-xs select-none">
+                                @ShadcnLocalizer.Get("AM/PM")
+                            </div>
+                            <div role="listbox" aria-label="@ShadcnLocalizer.Get("AM/PM")"
+                                 class="flex h-40 flex-col gap-1 overflow-y-auto overscroll-contain px-1 py-1 outline-none">
+                                @foreach (var option in PeriodOptions)
+                                {
+                                    var selected = SelectedPeriod == option.Value;
+                                    <div role="option" tabindex="-1" data-slot="time-picker-option"
+                                         data-value="@option.Value" aria-selected="@(selected ? "true" : "false")"
+                                         class="@OptionClasses(selected)"
+                                         @onclick="() => SelectPeriodAsync(option.Value)">@option.Label</div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <div data-slot="time-picker-footer"
+                     class="flex items-center justify-between gap-2 border-t p-1.5">
+                    <Button Type="button" Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
+                            DataSlot="time-picker-clear" Disabled="@(Disabled || ReadOnly)"
+                            Class="text-muted-foreground" OnClick="ClearAsync">
+                        @ShadcnLocalizer.Get("Clear")
+                    </Button>
+                    <Button Type="button" Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm"
+                            DataSlot="time-picker-done" Disabled="Disabled" OnClick="ClosePickerAsync">
+                        @ShadcnLocalizer.Get("Done")
+                    </Button>
+                </div>
+            </div>
+        </PopoverContent>
+    </Popover>
+</div>

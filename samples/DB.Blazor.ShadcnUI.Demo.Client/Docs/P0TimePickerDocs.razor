@@ -1,0 +1,86 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@if (Slug == "time-picker")
+{
+    <DocPage Title="Time Picker"
+             Description="A typable time field with scrollable hour, minute, second and AM/PM columns, steps and bounds."
+             Code="@TimePickerCode" Usage="@TimePickerUsage">
+        <Preview>
+            <div class="flex w-full max-w-sm flex-col gap-2">
+                <TimePicker @bind-Value="_time" Class="w-48" />
+                <p class="text-muted-foreground text-sm">Value: @Format(_time)</p>
+            </div>
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Basic</h3>
+            <DocExample Page="P0TimePickerDocs" Title="Basic" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-sm flex-col gap-2">
+                    <TimePicker @bind-Value="_basic" Class="w-48" />
+                    <p class="text-muted-foreground text-sm">Value: @Format(_basic)</p>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Seconds</h3>
+            <DocExample Page="P0TimePickerDocs" Title="Seconds" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-sm flex-col gap-2">
+                    <TimePicker @bind-Value="_seconds" ShowSeconds="true" Class="w-56" />
+                    <p class="text-muted-foreground text-sm">Value: @Format(_seconds)</p>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">12-hour</h3>
+            <DocExample Page="P0TimePickerDocs" Title="12-hour" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-sm flex-col gap-2">
+                    <TimePicker @bind-Value="_twelveHour" Use24Hour="false" Class="w-56" />
+                    <p class="text-muted-foreground text-sm">Value: @Format(_twelveHour)</p>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Step and Bounds</h3>
+            <DocExample Page="P0TimePickerDocs" Title="Step and Bounds" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-sm flex-col gap-2">
+                    <TimePicker @bind-Value="_step" MinuteStep="15" Min="_min" Max="_max" Class="w-48" />
+                    <p class="text-muted-foreground text-sm">
+                        Value: @Format(_step) · allowed 09:00–17:00 · step 15 minutes
+                    </p>
+                </div>
+            </DocExample>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    /// <summary>The component slug from the route.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private TimeOnly? _time = new(10, 30);
+    private TimeOnly? _basic = new(9, 0);
+    private TimeOnly? _seconds = new(14, 45, 30);
+    private TimeOnly? _twelveHour = new(18, 15);
+    private TimeOnly? _step = new(12, 0);
+    private TimeOnly _min = new(9, 0);
+    private TimeOnly _max = new(17, 0);
+
+    private static string Format(TimeOnly? value) =>
+        value is { } time ? time.ToString("HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture) : "—";
+
+    private const string TimePickerUsage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <TimePicker @bind-Value="time" />
+        """;
+
+    private const string TimePickerCode =
+        """
+        <TimePicker @bind-Value="time" />
+
+        <TimePicker ShowSeconds="true" @bind-Value="time" />
+
+        <TimePicker Use24Hour="false" @bind-Value="time" />
+
+        <TimePicker MinuteStep="15" Min="min" Max="max" @bind-Value="time" />
+
+        <TimePicker @bind-Value="time" @bind-Open="open" />
+        """;
+}

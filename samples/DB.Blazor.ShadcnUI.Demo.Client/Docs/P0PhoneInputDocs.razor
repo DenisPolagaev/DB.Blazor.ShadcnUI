@@ -1,0 +1,116 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@if (Slug == "phone-input")
+{
+    <DocPage Title="Phone Input"
+             Description="A phone field with a country selector, progressive national formatting, E.164 output and compact validation."
+             Code="@PhoneInputCode" Usage="@PhoneInputUsage">
+        <Preview>
+            <div class="flex w-full max-w-sm flex-col gap-2">
+                <PhoneInput @bind-Value="_phone" />
+                <p class="text-muted-foreground text-sm">E.164: @(_phone ?? "—")</p>
+            </div>
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Basic</h3>
+            <DocExample Page="P0PhoneInputDocs" Title="Basic" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-sm flex-col gap-2">
+                    <PhoneInput @bind-Value="_basic" />
+                    <p class="text-muted-foreground text-sm">E.164: @(_basic ?? "—")</p>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">With Country List</h3>
+            <DocExample Page="P0PhoneInputDocs" Title="With Country List" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-sm flex-col gap-2">
+                    <PhoneInput @bind-Value="_withCatalog" @bind-Country="_country" Countries="_countries" />
+                    <p class="text-muted-foreground text-sm">
+                        Country: @(_country ?? "—") · E.164: @(_withCatalog ?? "—")
+                    </p>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">With Validation</h3>
+            <DocExample Page="P0PhoneInputDocs" Title="With Validation" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-sm flex-col gap-2">
+                    <PhoneInput @ref="_validated" @bind-Value="_validatedPhone" />
+                    <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" OnClick="ValidatePhone">
+                        Validate
+                    </Button>
+                    @if (_validationMessages is not null)
+                    {
+                        @if (_validationMessages.Count == 0)
+                        {
+                            <p class="text-sm text-emerald-600">The number is valid.</p>
+                        }
+                        else
+                        {
+                            @foreach (var message in _validationMessages)
+                            {
+                                <p class="text-destructive text-sm">@message</p>
+                            }
+                        }
+                    }
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Form / Disabled</h3>
+            <DocExample Page="P0PhoneInputDocs" Title="Form / Disabled" BodyClass="docs-preview-body">
+                <form class="flex w-full max-w-sm flex-col gap-4">
+                    <Field>
+                        <FieldLabel For="phone-input-form">Phone</FieldLabel>
+                        <PhoneInput id="phone-input-form" Name="phone" @bind-Value="_formPhone" />
+                        <FieldDescription>The native name posts the canonical E.164 value.</FieldDescription>
+                    </Field>
+                    <Field data-disabled="true">
+                        <FieldLabel For="phone-input-disabled">Disabled</FieldLabel>
+                        <PhoneInput id="phone-input-disabled" Value="+14155552671" Disabled="true" />
+                    </Field>
+                </form>
+            </DocExample>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    /// <summary>The component slug from the route.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private string? _phone = "+14155552671";
+    private string? _basic = "+442079460958";
+    private string? _withCatalog;
+    private string? _country = "US";
+    private string? _validatedPhone = "+1415";
+    private string? _formPhone = "+14155552671";
+    private PhoneInput? _validated;
+    private IReadOnlyList<string>? _validationMessages;
+
+    private readonly IReadOnlyList<PhoneCountry> _countries =
+    [
+        PhoneCountries.FindByIso2(PhoneCountries.All, "US")!,
+        PhoneCountries.FindByIso2(PhoneCountries.All, "GB")!,
+        PhoneCountries.FindByIso2(PhoneCountries.All, "DE")!,
+        PhoneCountries.FindByIso2(PhoneCountries.All, "JP")!,
+    ];
+
+    private void ValidatePhone() => _validationMessages = _validated?.Validate() ?? [];
+
+    private const string PhoneInputUsage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <PhoneInput @bind-Value="phone" />
+        """;
+
+    private const string PhoneInputCode =
+        """
+        <PhoneInput @bind-Value="phone" @bind-Country="country" />
+
+        <PhoneInput Value="+14155552671" Disabled="true" />
+
+        <PhoneInput Countries="catalog" Name="phone" @bind-Value="phone" />
+
+        // Validation
+        var errors = phoneInput.Validate();
+        """;
+}

@@ -1,0 +1,46 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+
+@*
+    Port of ReUI's `phone-input`. Upstream wraps `react-phone-number-input` + `libphonenumber-js`
+    for the metadata table and flags; this port uses the compact `PhoneCountry` catalog, the
+    library's own `Select` shell and a C# mask formatter, so no npm/JS dependency is added.
+    Unsupported upstream behaviour: number-type metadata (mobile/fixed-line), per-region prefix
+    rules, as-you-type country search inside the selector, and the library's "International" row.
+*@
+
+<div data-slot="phone-input" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    @if (ShowCountrySelect)
+    {
+        <Select TItem="PhoneCountry" Value="_selected" ValueChanged="OnCountrySelectedAsync"
+                Disabled="IsDisabled">
+            <SelectTrigger Class="@CountryTriggerClasses" aria-label="@ShadcnLocalizer.Get("Country")">
+                <span aria-hidden="true">@_selected.Flag</span>
+                <span class="tabular-nums">@_selected.DialCode</span>
+            </SelectTrigger>
+            <SelectContent Class="max-h-72">
+                <SelectGroup>
+                    @foreach (var country in Catalog)
+                    {
+                        <SelectItem TItem="PhoneCountry" Value="@country"
+                                    TextValue="@($"{country.Name} {country.DialCode}")">
+                            <span class="flex w-full items-center gap-2">
+                                <span aria-hidden="true">@country.Flag</span>
+                                <span class="flex-1 text-sm">@country.Name</span>
+                                <span class="text-muted-foreground text-sm">@country.DialCode</span>
+                            </span>
+                        </SelectItem>
+                    }
+                </SelectGroup>
+            </SelectContent>
+        </Select>
+    }
+
+    <input data-slot="phone-input-control" type="tel" value="@DisplayValue"
+           placeholder="@EffectivePlaceholder" name="@Name" class="@InputClasses"
+           inputmode="tel" autocomplete="tel" disabled="@Disabled" readonly="@ReadOnly"
+           aria-label="@(AriaLabel ?? ShadcnLocalizer.Get("Phone number"))"
+           aria-invalid="@(IsInvalid ? "true" : null)" data-invalid="@(IsInvalid ? "true" : null)"
+           @oninput="HandleInputAsync" @onblur="HandleBlur" />
+</div>
