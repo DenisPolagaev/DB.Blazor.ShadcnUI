@@ -11,6 +11,10 @@
 // Weak on purpose: a binding whose unbind never arrived (a closed circuit) must stay collectable.
 const bindings = new WeakMap();
 
+// A scroll position this close to the end counts as "at the end": fractional scrollTop values and
+// zoom rounding drift make an exact comparison unreliable.
+const SCROLL_END_TOLERANCE = 2;
+
 function toNumber(value, fallback) {
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : fallback;
@@ -86,6 +90,33 @@ function topWithin(element, container) {
 }
 
 /**
+ * True when the scroll target has been scrolled all the way down. The last section cannot always
+ * reach the reading line (a short final section, or a section shorter than the container), so the
+ * bottom edge is the only signal that the reader has reached the end of the content.
+ *
+ * @param {Element|null} container the scroll container, or `null` for the viewport.
+ */
+function isAtScrollEnd(container) {
+  let position;
+  let size;
+  let total;
+  if (container) {
+    position = container.scrollTop;
+    size = container.clientHeight;
+    total = container.scrollHeight;
+  } else {
+    const root = document.scrollingElement ?? document.documentElement;
+    position = window.scrollY;
+    size = window.innerHeight || root.clientHeight;
+    total = root.scrollHeight;
+  }
+
+  // An element that does not overflow has no scroll range: it is always at its (only) position,
+  // but that is not a reason to activate the last section.
+  return total > size + SCROLL_END_TOLERANCE && position + size >= total - SCROLL_END_TOLERANCE;
+}
+
+/**
  * Binds one scroll spy: observes the item sections, reports the active value and handles the
  * smooth scroll a link click asks for. Calling it twice re-binds from scratch.
  *
@@ -137,8 +168,30 @@ export function bindScrollSpy(root, dotnet, options = {}) {
     endTimer: 0,
   };
 
+  const commit = (element) => {
+    if (!element) {
+      return;
+    }
+
+    const value = state.values.get(element);
+    if (!value || value === state.active) {
+      return;
+    }
+
+    state.active = value;
+    notify(dotnet, "OnActiveIdChanged", value);
+  };
+
   const reveal = () => {
     if (Date.now() < state.suppressUntil || state.observed.length === 0) {
+      return;
+    }
+
+    // At the bottom the last section is flush with the end of the scroll range and may sit below
+    // the reading line forever; report it anyway, or the reader who scrolled to the very end is
+    // still told they are in the section before it.
+    if (state.observed.length > 1 && isAtScrollEnd(container)) {
+      commit(state.observed[state.observed.length - 1]);
       return;
     }
 
@@ -171,19 +224,7 @@ export function bindScrollSpy(root, dotnet, options = {}) {
     }
 
     // Still nothing: the viewport is above the first section, so the first link is the honest one.
-    candidate ??= state.observed[0];
-
-    if (!candidate) {
-      return;
-    }
-
-    const value = state.values.get(candidate);
-    if (!value || value === state.active) {
-      return;
-    }
-
-    state.active = value;
-    notify(dotnet, "OnActiveIdChanged", value);
+    commit(candidate ?? state.observed[0]);
   };
 
   const scheduleReveal = () => {

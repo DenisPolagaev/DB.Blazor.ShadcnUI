@@ -21,11 +21,18 @@ test.describe("scroll spy and action bar", () => {
       element.dispatchEvent(new Event("scroll"));
     });
 
-    // At the maximum scroll the final section cannot reach the top line (there is no trailing
-    // spacer), so "Usage" is the honest reading-line section; the assertion still proves the
-    // observer moved away from the initial "Introduction".
-    await expect(active.first()).toContainText("Usage", { timeout: 10_000 });
+    // At the maximum scroll the final section rests against the bottom edge and cannot cross the
+    // reading line (there is no trailing spacer), but it is still the section the reader reached:
+    // the spy must not stop one item short.
+    await expect(active.first()).toContainText("API Reference", { timeout: 10_000 });
     await expect(active.first()).toHaveAttribute("aria-current", "location");
+
+    // Scrolling away from the bottom resumes line-based tracking (the bottom rule must not stick).
+    await viewport.evaluate((element) => {
+      element.scrollTop = 0;
+      element.dispatchEvent(new Event("scroll"));
+    });
+    await expect(active.first()).toContainText("Introduction", { timeout: 10_000 });
   });
 
   test("clicking a scroll-spy link jumps to its section", async ({ page }) => {
@@ -36,6 +43,10 @@ test.describe("scroll spy and action bar", () => {
 
     await link.click();
 
+    await expect(link).toHaveAttribute("data-state", "active");
+    // The programmatic scroll clamps at the bottom for the last link; after the settle-time reveal
+    // the highlight must stay on the clicked section instead of falling back to its predecessor.
+    await page.waitForTimeout(1_200);
     await expect(link).toHaveAttribute("data-state", "active");
     await expect
       .poll(async () => viewport.evaluate((element) => (element as HTMLElement).scrollTop))
