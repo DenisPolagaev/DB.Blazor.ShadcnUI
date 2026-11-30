@@ -1,0 +1,72 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@if (Slug == "rating")
+{
+    <DocPage Title="Rating" Description="A star rating with hover preview, half-step precision, click-to-clear and keyboard control."
+             Code="@RatingCode" Usage="@RatingUsage">
+        <Preview>
+            <Rating @bind-Value="_preview" ShowValue="true" AriaLabel="Product rating" />
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Basic</h3>
+            <DocExample Page="P0RatingDocs" Title="Basic" BodyClass="docs-preview-body">
+                <Rating @bind-Value="_basic" ShowValue="true" AriaLabel="Product rating" />
+            </DocExample>
+
+            <h3 class="docs-example-title">Half Precision</h3>
+            <DocExample Page="P0RatingDocs" Title="Half Precision" BodyClass="docs-preview-body">
+                <div class="flex flex-col gap-2">
+                    <Rating @bind-Value="_half" Precision="0.5" ShowValue="true" AriaLabel="Half step rating" />
+                    <p class="text-sm text-muted-foreground">Click the left half of a star for .5, the right half for the whole star.</p>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Read Only</h3>
+            <DocExample Page="P0RatingDocs" Title="Read Only" BodyClass="docs-preview-body">
+                <Rating Value="4" ReadOnly="true" ShowValue="true" AriaLabel="Average rating" />
+            </DocExample>
+
+            <h3 class="docs-example-title">Clear and Custom Icon</h3>
+            <DocExample Page="P0RatingDocs" Title="Clear and Custom Icon" BodyClass="docs-preview-body">
+                <div class="flex flex-col gap-2">
+                    <Rating @bind-Value="_clearable" Max="5" ShowValue="true" AriaLabel="Clearable rating" />
+                    <Rating @bind-Value="_heart" Max="5" Precision="0.5" ShowValue="true" AriaLabel="Heart rating">
+                        <Icon>
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20"
+                                 fill="currentColor" class="size-5">
+                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z" />
+                            </svg>
+                        </Icon>
+                        <EmptyIcon>
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20"
+                                 fill="none" stroke="currentColor" stroke-width="2" class="size-5">
+                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z" />
+                            </svg>
+                        </EmptyIcon>
+                    </Rating>
+                    <p class="text-sm text-muted-foreground">Clicking the current value clears it; the second row uses a heart icon.</p>
+                </div>
+            </DocExample>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    [Parameter] public string? Slug { get; set; }
+
+    private double _preview = 3d;
+    private double _basic;
+    private double _half = 2.5d;
+    private double _clearable = 3d;
+    private double _heart = 4.5d;
+
+    private const string RatingCode = """
+<Rating @bind-Value="rating" Max="5" ShowValue="true" />
+""";
+
+    private const string RatingUsage = """
+@using DB.Blazor.ShadcnUI.Components
+
+<Rating @bind-Value="rating" Precision="0.5" AllowClear="true" />
+""";
+}

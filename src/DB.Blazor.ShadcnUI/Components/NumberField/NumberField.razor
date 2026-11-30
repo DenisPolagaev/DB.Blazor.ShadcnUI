@@ -1,0 +1,42 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+
+@* ReUI's NumberField is a Base UI field: a bordered group with a decrement button, a centred
+   numeric input and an increment button, plus a scrub area. The port keeps the group geometry and
+   the stepper contract, drops the scrub area (it needs pointer capture and a custom cursor), and
+   does the parsing/formatting in C# instead of a JS locale formatter. The input is a text input
+   with `inputmode="decimal"`: `type="number"` rejects `"1 234,56"` before the component can see
+   it, which is the exact reason this component exists. *@
+<div data-slot="number-field" data-disabled="@(Disabled ? "true" : null)" data-invalid="@(IsInvalid ? "true" : null)"
+     class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    <InputGroup Class="@GroupClasses">
+        @if (ShowSteppers)
+        {
+            <Button Type="button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs" DataSlot="number-field-decrement"
+                    Class="@StepperClasses" Disabled="@DecrementDisabled" aria-label="@DecreaseLabel"
+                    OnClick="@(_ => DecrementAsync())">
+                <MinusIcon Class="size-3.5" />
+            </Button>
+        }
+
+        <input data-slot="input-group-control" data-number-field-input type="text" value="@RenderedText"
+               placeholder="@Placeholder" name="@Name" inputmode="decimal" autocomplete="off" spellcheck="false"
+               role="spinbutton" aria-label="@AriaLabel" aria-invalid="@(IsInvalid ? "true" : null)"
+               aria-valuemin="@(Min?.ToString(CultureInfo.InvariantCulture))"
+               aria-valuemax="@(Max?.ToString(CultureInfo.InvariantCulture))"
+               aria-valuenow="@(Value?.ToString(CultureInfo.InvariantCulture))"
+               disabled="@Disabled" readonly="@ReadOnly" class="@InputClasses"
+               @oninput="HandleInputAsync" @onfocus="HandleFocusAsync" @onblur="HandleBlurAsync"
+               @onkeydown="HandleKeyDownAsync" />
+
+        @if (ShowSteppers)
+        {
+            <Button Type="button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs" DataSlot="number-field-increment"
+                    Class="@StepperClasses" Disabled="@IncrementDisabled" aria-label="@IncreaseLabel"
+                    OnClick="@(_ => IncrementAsync())">
+                <PlusIcon Class="size-3.5" />
+            </Button>
+        }
+    </InputGroup>
+</div>

@@ -1,0 +1,64 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+@using System.Globalization
+
+@if (Slug == "number-field")
+{
+    <DocPage Title="Number Field" Description="A numeric input with steppers, bounds, stepping, rounding and culture-aware formatting."
+             Code="@NumberFieldCode" Usage="@NumberFieldUsage">
+        <Preview>
+            <NumberField @bind-Value="_preview" Min="0" Max="100" Placeholder="0" AriaLabel="Amount"
+                         Class="w-full max-w-xs" />
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Basic</h3>
+            <DocExample Page="P0NumberFieldDocs" Title="Basic" BodyClass="docs-preview-body">
+                <NumberField @bind-Value="_basic" Placeholder="Enter a number" AriaLabel="Amount"
+                             Class="w-full max-w-xs" />
+            </DocExample>
+
+            <h3 class="docs-example-title">Min / Max / Step</h3>
+            <DocExample Page="P0NumberFieldDocs" Title="Min / Max / Step" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-xs flex-col gap-2">
+                    <NumberField @bind-Value="_bounded" Min="10" Max="20" Step="@(0.5m)" Decimals="1"
+                                 AriaLabel="Quantity" Class="w-full" />
+                    <p class="text-sm text-muted-foreground">10 to 20 in 0.5 steps: @_bounded</p>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Format and Culture</h3>
+            <DocExample Page="P0NumberFieldDocs" Title="Format and Culture" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-xs flex-col gap-2">
+                    <NumberField @bind-Value="_formatted" Culture="@_german" Format="N2" Step="@(0.01m)"
+                                 AriaLabel="Price" Class="w-full" />
+                    <p class="text-sm text-muted-foreground">de-DE, "N2": @_formatted</p>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Disabled</h3>
+            <DocExample Page="P0NumberFieldDocs" Title="Disabled" BodyClass="docs-preview-body">
+                <NumberField Value="42" Disabled="true" AriaLabel="Read only amount" Class="w-full max-w-xs" />
+            </DocExample>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    [Parameter] public string? Slug { get; set; }
+
+    private readonly CultureInfo _german = new("de-DE");
+
+    private decimal? _preview = 25m;
+    private decimal? _basic;
+    private decimal? _bounded = 12.5m;
+    private decimal? _formatted = 1234.5m;
+
+    private const string NumberFieldCode = """
+<NumberField @bind-Value="amount" Min="0" Max="100" Placeholder="0" />
+""";
+
+    private const string NumberFieldUsage = """
+@using DB.Blazor.ShadcnUI.Components
+
+<NumberField @bind-Value="amount" Min="0" Max="100" Step="0.5" Decimals="2" />
+""";
+}
