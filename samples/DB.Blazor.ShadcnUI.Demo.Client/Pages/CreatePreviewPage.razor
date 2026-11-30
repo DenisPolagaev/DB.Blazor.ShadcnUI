@@ -109,6 +109,8 @@
             await _module.InvokeVoidAsync("initMenuColor", _state.MenuColor);
             _dotNetRef = DotNetObjectReference.Create(this);
             await _module.InvokeVoidAsync("listenPreviewParams", _dotNetRef);
+            // Undo/redo/random/reset keep working while the keyboard focus is inside the frame.
+            await _module.InvokeVoidAsync("forwardShortcuts");
         }
         catch (Exception)
         {
@@ -162,6 +164,7 @@
 
         try
         {
+            await _module.InvokeVoidAsync("disposeForwardedShortcuts");
             await _module.InvokeVoidAsync("disposePreviewParams");
             await _module.InvokeVoidAsync("disposeMenuColor");
             await _module.DisposeAsync();

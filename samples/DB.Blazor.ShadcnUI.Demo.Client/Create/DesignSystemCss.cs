@@ -96,6 +96,11 @@ public static class DesignSystemCss
     }
 
     /// <summary>The <c>--font-sans</c>, <c>--font-heading</c> and <c>--font-mono</c> variables of <paramref name="state"/>.</summary>
+    /// <remarks>
+    /// Every face the chain references is defined here too (<c>--font-inter</c>, <c>--font-lora</c>,
+    /// ...). Without the definition the chain would be invalid at computed-value time and the page
+    /// would fall back to the browser font instead of the picked face.
+    /// </remarks>
     public static IReadOnlyDictionary<string, string> FontVariables(
         CreateState state,
         IReadOnlyList<CreateFontOption>? fonts)
@@ -103,19 +108,35 @@ public static class DesignSystemCss
         var catalog = fonts is { Count: > 0 } ? fonts : CreateOptions.Fonts;
         var body = CreateOptions.FindFont(catalog, state.Font) ?? catalog[0];
         var mono = CreateOptions.FindFont(catalog, "geist-mono") ?? body;
-
         var heading = string.Equals(state.FontHeading, "inherit", StringComparison.Ordinal)
-            ? $"var(--font-{body.Value})"
-            : CreateOptions.FindFont(catalog, state.FontHeading) is { } headingFont
-                ? $"var(--font-{headingFont.Value}), {headingFont.Family}"
-                : $"var(--font-{body.Value})";
+            ? null
+            : CreateOptions.FindFont(catalog, state.FontHeading);
 
-        return new Dictionary<string, string>(StringComparer.Ordinal)
+        var variables = new Dictionary<string, string>(StringComparer.Ordinal);
+        DefineFace(variables, body);
+        DefineFace(variables, heading ?? body);
+        DefineFace(variables, mono);
+
+        variables["font-sans"] = $"var(--font-{body.Value}), {body.Family}";
+        variables["font-heading"] = heading is null
+            ? $"var(--font-{body.Value})"
+            : $"var(--font-{heading.Value}), {heading.Family}";
+        variables["font-mono"] = $"var(--font-{mono.Value}), {mono.Family}";
+        return variables;
+
+        // Google Fonts exposes the static family name (no "Variable" suffix), so the face starts
+        // with it and keeps the upstream stack as the fallback.
+        static void DefineFace(Dictionary<string, string> variables, CreateFontOption font)
         {
-            ["font-sans"] = $"var(--font-{body.Value}), {body.Family}",
-            ["font-heading"] = heading,
-            ["font-mono"] = $"var(--font-{mono.Value}), {mono.Family}",
-        };
+            var google = string.IsNullOrWhiteSpace(font.GoogleFamily) ? font.Title : font.GoogleFamily;
+            variables.TryAdd($"font-{font.Value}", $"'{google}', {FallbackStack(font.Family)}");
+        }
+
+        static string FallbackStack(string family)
+        {
+            var comma = family.IndexOf(',', StringComparison.Ordinal);
+            return comma < 0 ? "sans-serif" : family[(comma + 1)..].Trim();
+        }
     }
 
     /// <summary>The wrapper-scoped CSS the preview iframe injects.</summary>
@@ -136,9 +157,14 @@ public static class DesignSystemCss
             root[pair.Key] = pair.Value;
         }
 
+        // The frame document is a normal demo page (its own body font), so the picked body face only
+        // shows when the design-system root applies the variable itself.
         return BuildRule(PreviewRootSelector, root)
             + "\n"
-            + BuildRule(PreviewRootSelector + ".dark", merged.Dark);
+            + BuildRule(PreviewRootSelector + ".dark", merged.Dark)
+            + "\n"
+            + PreviewRootSelector
+            + " {\n  font-family: var(--font-sans);\n}\n";
     }
 
     /// <summary>The full preset CSS the "Get Code" dialog shows: tokens, fonts and style guidance.</summary>

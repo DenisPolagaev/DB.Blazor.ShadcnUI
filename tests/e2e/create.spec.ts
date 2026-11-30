@@ -221,6 +221,49 @@ test.describe("create page", () => {
     expectNoErrors(errors);
   });
 
+  test("keyboard shortcuts move the preset, the URL and the visible UI together", async ({ page }) => {
+    test.setTimeout(120_000);
+    const errors = watchErrors(page);
+    await openCreate(page);
+
+    const before = await presetCode(page);
+    const presetSlug = (code: string) => new URL(page.url()).searchParams.get("preset");
+
+    // The shortcut listener is installed with the first URL rewrite.
+    await expect.poll(() => page.url(), { timeout: 30_000 }).toContain("preset=");
+
+    // `r` randomizes; the JsInvokable entry point has to re-render, not only rewrite the URL.
+    await page.locator("[data-slot='create-menu-trigger']").focus();
+    await page.keyboard.press("r");
+    await expect.poll(() => presetCode(page)).not.toBe(before);
+    const shuffled = await presetCode(page);
+    expect(presetSlug(shuffled)).toBe(shuffled.replace("--preset ", ""));
+
+    // Ctrl+Z steps back and the pickers show the restored preset too.
+    await page.keyboard.press("Control+z");
+    await expect.poll(() => presetCode(page)).toBe(before);
+    expect(presetSlug(before)).toBe(before.replace("--preset ", ""));
+
+    expectNoErrors(errors);
+  });
+
+  test("shortcuts forwarded from the preview iframe work", async ({ page }) => {
+    test.setTimeout(120_000);
+    const errors = watchErrors(page);
+    await openCreate(page);
+
+    const before = await presetCode(page);
+
+    // The frame installs its forwarder with the preview module; then focus it and shuffle.
+    const frame = previewFrame(page);
+    await expect(frame.locator("html")).toHaveAttribute("data-dp-create-shortcuts", "1", { timeout: 30_000 });
+    await frame.locator("body").click({ position: { x: 6, y: 6 } });
+    await page.keyboard.press("r");
+    await expect.poll(() => presetCode(page)).not.toBe(before);
+
+    expectNoErrors(errors);
+  });
+
   test("a preset URL restores the design system", async ({ page }) => {
     test.setTimeout(120_000);
     const errors = watchErrors(page);

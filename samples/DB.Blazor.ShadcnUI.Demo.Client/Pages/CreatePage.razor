@@ -7,7 +7,7 @@
    The customizer, the iframe and the preset state live in this folder like the Typeset builder;
    this page owns the URL state, the undo history, the keyboard shortcuts and the welcome dialog. *@
 
-<PageTitle>Create вЂ” shadcn/ui for Blazor</PageTitle>
+<PageTitle>Create — shadcn/ui for Blazor</PageTitle>
 
 <div class="create-page">
     <div class="create-designer">
@@ -83,6 +83,9 @@
 
         _lastUri = uri;
         _state = CreateState.Parse(new Uri(uri).Query);
+        // A real navigation (a preset deep link, the header link) starts a fresh history; undo must
+        // not walk back into the state of the previous document.
+        _history.Clear();
     }
 
     /// <inheritdoc />
@@ -225,6 +228,10 @@
                 await ResetAsync();
                 break;
         }
+
+        // A JSInvokable call is not a Blazor event handler: without this the state and the URL move
+        // but the customizer and the preview keep rendering the previous preset.
+        await InvokeAsync(StateHasChanged);
     }
 
     /// <inheritdoc />

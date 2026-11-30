@@ -14,8 +14,8 @@ public static class CreateSnippets
     public static string Usage(CreateState state)
     {
         var builder = new StringBuilder();
-        builder.AppendLine("@* The preset root classes carry the style, base color and RTL mode. *@");
-        builder.Append("<div class=\"").Append(state.StyleClass).Append(' ').Append(state.BaseColorClass).Append('"');
+        builder.AppendLine("@* The preset root classes carry the style, base color, font and RTL mode. *@");
+        builder.Append("<div class=\"").Append(state.StyleClass).Append(' ').Append(state.BaseColorClass).Append(" font-sans\"");
         if (state.Rtl)
         {
             builder.Append(" dir=\"rtl\"");
@@ -108,7 +108,7 @@ public static class CreateSnippets
         builder.Append(Indent(css, 8));
         builder.AppendLine("    </style>");
         builder.AppendLine("</head>");
-        builder.AppendLine("<body class=\"bg-background text-foreground\">");
+        builder.AppendLine("<body class=\"bg-background text-foreground font-sans\">");
         builder.AppendLine("    <Routes @rendermode=\"InteractiveServer\" />");
         builder.AppendLine("    <script src=\"_framework/blazor.web.js\"></script>");
         builder.AppendLine("</body>");
@@ -132,7 +132,7 @@ public static class CreateSnippets
         builder.Append(Indent(css, 8));
         builder.AppendLine("    </style>");
         builder.AppendLine("</head>");
-        builder.AppendLine("<body class=\"bg-background text-foreground\">");
+        builder.AppendLine("<body class=\"bg-background text-foreground font-sans\">");
         builder.AppendLine("    <div id=\"app\">");
         builder.AppendLine("        <Routes />");
         builder.AppendLine("    </div>");
@@ -171,7 +171,7 @@ public static class CreateSnippets
         builder.Append(Indent(css, 8));
         builder.AppendLine("    </style>");
         builder.AppendLine("</head>");
-        builder.AppendLine("<body class=\"bg-background text-foreground\">");
+        builder.AppendLine("<body class=\"bg-background text-foreground font-sans\">");
         builder.AppendLine("    <div id=\"app\">");
         builder.AppendLine("        <Routes />");
         builder.AppendLine("    </div>");
