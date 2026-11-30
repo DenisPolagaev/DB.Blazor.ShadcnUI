@@ -22,6 +22,33 @@ public partial class DropdownMenuRadioGroup<TItem> : ShadcnComponent
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>
+    /// Declarative items: when set, the group is generated from this collection instead of the
+    /// <c>DropdownMenuRadioItem</c> children.
+    /// </summary>
+    [Parameter]
+    public IEnumerable<TItem>? Items { get; set; }
+
+    /// <summary>Item content when <see cref="Items"/> is set; defaults to <see cref="ToStringFunc"/>.</summary>
+    [Parameter]
+    public RenderFragment<TItem>? ItemTemplate { get; set; }
+
+    /// <summary>Disables an item generated from <see cref="Items"/>.</summary>
+    [Parameter]
+    public Func<TItem, bool>? ItemDisabled { get; set; }
+
+    /// <summary>Converts an item to text for the default item content.</summary>
+    [Parameter]
+    public Func<TItem?, string?>? ToStringFunc { get; set; }
+
+    internal string? TextOf(TItem item) =>
+        ToStringFunc?.Invoke(item) ?? (item is null ? null : item.ToString());
+
+    internal RenderFragment RenderItemContent(TItem item) =>
+        ItemTemplate is not null
+            ? ItemTemplate(item)
+            : content => content.AddContent(0, TextOf(item));
+
     private IEqualityComparer<TItem> ItemComparer => Comparer ?? EqualityComparer<TItem>.Default;
 
     /// <summary>True when <paramref name="value"/> is selected.</summary>

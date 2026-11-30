@@ -207,7 +207,7 @@ public class ComponentMarkupTests : BunitContext
             .Add(p => p.DefaultValue, "one")
             .AddChildContent(builder =>
             {
-                builder.OpenComponent<TabsList<string>>(0);
+                builder.OpenComponent<TabsList>(0);
                 builder.AddAttribute(1, "ChildContent", (RenderFragment)(list =>
                 {
                     list.OpenComponent<TabsTrigger<string>>(0);
@@ -262,11 +262,11 @@ public class ComponentMarkupTests : BunitContext
                     builder.AddAttribute((index * 4) + 1, "Value", value);
                     builder.AddAttribute((index * 4) + 2, "ChildContent", (RenderFragment)(item =>
                     {
-                        item.OpenComponent<AccordionTrigger<string>>(0);
+                        item.OpenComponent<AccordionTrigger>(0);
                         item.AddAttribute(1, "ChildContent", (RenderFragment)(trigger => trigger.AddContent(0, "Trigger " + value)));
                         item.CloseComponent();
 
-                        item.OpenComponent<AccordionContent<string>>(2);
+                        item.OpenComponent<AccordionContent>(2);
                         item.AddAttribute(3, "ChildContent", (RenderFragment)(content => content.AddContent(0, "Content " + value)));
                         item.CloseComponent();
                     }));
@@ -438,16 +438,16 @@ public class ComponentMarkupTests : BunitContext
     {
         static RenderFragment Tree(string firstValue, string firstLabel) => builder =>
         {
-            builder.OpenComponent<SelectTrigger<string>>(0);
+            builder.OpenComponent<SelectTrigger>(0);
             builder.AddAttribute(1, "ChildContent", (RenderFragment)(trigger =>
             {
-                trigger.OpenComponent<SelectValue<string>>(0);
+                trigger.OpenComponent<SelectValue>(0);
                 trigger.AddAttribute(1, "Placeholder", "Select a fruit");
                 trigger.CloseComponent();
             }));
             builder.CloseComponent();
 
-            builder.OpenComponent<SelectContent<string>>(3);
+            builder.OpenComponent<SelectContent>(3);
             builder.AddAttribute(4, "ChildContent", (RenderFragment)(content =>
             {
                 var items = new[] { (Value: firstValue, Label: firstLabel), (Value: "banana", Label: "Banana") };
@@ -551,17 +551,17 @@ public class ComponentMarkupTests : BunitContext
 
     private static RenderFragment SelectTree(SelectSize size = SelectSize.Default, string? disabledValue = null) => builder =>
     {
-        builder.OpenComponent<SelectTrigger<string>>(0);
+        builder.OpenComponent<SelectTrigger>(0);
         builder.AddAttribute(1, "Size", size);
         builder.AddAttribute(2, "ChildContent", (RenderFragment)(trigger =>
         {
-            trigger.OpenComponent<SelectValue<string>>(0);
+            trigger.OpenComponent<SelectValue>(0);
             trigger.AddAttribute(1, "Placeholder", "Select a fruit");
             trigger.CloseComponent();
         }));
         builder.CloseComponent();
 
-        builder.OpenComponent<SelectContent<string>>(3);
+        builder.OpenComponent<SelectContent>(3);
         builder.AddAttribute(4, "ChildContent", (RenderFragment)(content =>
         {
             foreach (var (value, label, index) in new[] { ("apple", "Apple", 0), ("banana", "Banana", 1) })
@@ -890,7 +890,7 @@ public class ComponentMarkupTests : BunitContext
         var cut = Render<Combobox<string>>(parameters => parameters
             .AddChildContent(builder =>
             {
-                builder.OpenComponent<ComboboxInput<string>>(0);
+                builder.OpenComponent<ComboboxInput>(0);
                 builder.AddAttribute(1, "Placeholder", "Select a framework");
                 builder.CloseComponent();
             }));
@@ -907,11 +907,11 @@ public class ComponentMarkupTests : BunitContext
         var cut = Render<Combobox<string>>(parameters => parameters
             .AddChildContent(builder =>
             {
-                builder.OpenComponent<ComboboxInput<string>>(0);
+                builder.OpenComponent<ComboboxInput>(0);
                 builder.AddAttribute(1, "Placeholder", "Select a framework");
                 builder.CloseComponent();
 
-                builder.OpenComponent<ComboboxContent<string>>(2);
+                builder.OpenComponent<ComboboxContent>(2);
                 builder.AddAttribute(3, "ChildContent", (RenderFragment)(content =>
                 {
                     content.OpenComponent<ComboboxList>(0);

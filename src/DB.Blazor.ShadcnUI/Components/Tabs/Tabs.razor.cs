@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Rendering;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
@@ -15,7 +16,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// same key handling lives in <c>TabsTrigger</c> — Home/End, Arrow keys, wrap-around, and
 /// skipping disabled tabs.
 /// </remarks>
-public partial class Tabs<TItem> : ShadcnComponent
+public partial class Tabs<TItem> : ShadcnComponent, ITabsContext
 {
     private readonly List<TabsTrigger<TItem>> _triggers = [];
     private readonly List<(TItem? Value, string TriggerId, string ContentId)> _ids = [];
@@ -47,6 +48,75 @@ public partial class Tabs<TItem> : ShadcnComponent
     /// <summary><c>TabsList</c> and <c>TabsContent</c> children.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>
+    /// Declarative tabs: when set, the triggers and panels are generated from this collection
+    /// instead of the manual <c>TabsTrigger</c>/<c>TabsContent</c> children.
+    /// </summary>
+    [Parameter]
+    public IEnumerable<TItem>? Items { get; set; }
+
+    /// <summary>Trigger content when <see cref="Items"/> is set; defaults to <see cref="ToStringFunc"/>.</summary>
+    [Parameter]
+    public RenderFragment<TItem>? ItemTemplate { get; set; }
+
+    /// <summary>Panel content when <see cref="Items"/> is set; defaults to <see cref="ToStringFunc"/>.</summary>
+    [Parameter]
+    public RenderFragment<TItem>? ContentTemplate { get; set; }
+
+    /// <summary>Disables a generated trigger.</summary>
+    [Parameter]
+    public Func<TItem, bool>? ItemDisabled { get; set; }
+
+    /// <summary>Converts a tab value to text for the default trigger and panel content.</summary>
+    [Parameter]
+    public Func<TItem?, string?>? ToStringFunc { get; set; }
+
+    /// <summary>Generated triggers; <c>null</c> for manual children.</summary>
+    public RenderFragment? TriggersContent => Items is null ? null : BuildTriggersContent;
+
+    /// <summary>Generated panels; <c>null</c> for manual children.</summary>
+    public RenderFragment? PanelsContent => Items is null ? null : BuildPanelsContent;
+
+    private void BuildTriggersContent(RenderTreeBuilder builder)
+    {
+        var sequence = 0;
+        foreach (var item in Items!)
+        {
+            builder.OpenComponent<TabsTrigger<TItem>>(sequence);
+            builder.AddAttribute(sequence + 1, "Value", item);
+            builder.AddAttribute(sequence + 2, "Disabled", ItemDisabled?.Invoke(item) ?? false);
+            builder.AddAttribute(sequence + 3, "ChildContent", RenderItemContent(item));
+            builder.CloseComponent();
+            sequence += 10;
+        }
+    }
+
+    private void BuildPanelsContent(RenderTreeBuilder builder)
+    {
+        var sequence = 0;
+        foreach (var item in Items!)
+        {
+            builder.OpenComponent<TabsContent<TItem>>(sequence);
+            builder.AddAttribute(sequence + 1, "Value", item);
+            builder.AddAttribute(sequence + 2, "ChildContent", RenderContent(item));
+            builder.CloseComponent();
+            sequence += 10;
+        }
+    }
+
+    internal string? TextOf(TItem item) =>
+        ToStringFunc?.Invoke(item) ?? (item is null ? null : item.ToString());
+
+    private RenderFragment RenderItemContent(TItem item) =>
+        ItemTemplate is not null
+            ? ItemTemplate(item)
+            : content => content.AddContent(0, TextOf(item));
+
+    private RenderFragment RenderContent(TItem item) =>
+        ContentTemplate is not null
+            ? ContentTemplate(item)
+            : content => content.AddContent(0, TextOf(item));
 
     private IEqualityComparer<TItem> ItemComparer => Comparer ?? EqualityComparer<TItem>.Default;
 

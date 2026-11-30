@@ -2,7 +2,6 @@
 
 @inherits ShadcnComponent
 @implements IDisposable
-@typeparam TItem
 
 <InputGroup id="@Root?.TriggerId" Class="@Cn.Merge("cn-combobox-input w-auto", Class)" style="@Style">
     <InputGroupInput Value="@Root?.InputText" ValueChanged="HandleInputAsync"
@@ -26,16 +25,16 @@
         }
         @if (ShowClear && Root is not null)
         {
-            <ComboboxClear TItem="TItem" disabled="@Root.Disabled" />
+            <ComboboxClear disabled="@Root.Disabled" />
         }
     </InputGroupAddon>
     @ChildContent
 </InputGroup>
 
 @code {
-    private Combobox<TItem>? _root;
+    private IComboboxContext? _root;
 
-    [CascadingParameter] private Combobox<TItem>? Root { get; set; }
+    [CascadingParameter] private IComboboxContext? Root { get; set; }
 
     protected override void OnInitialized()
     {

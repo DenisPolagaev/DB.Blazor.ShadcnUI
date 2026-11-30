@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Rendering;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
@@ -16,12 +17,18 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// native options must stay available); here the list is rendered with <c>hidden</c> when closed,
 /// which gives the same effect without a document fragment.
 /// </remarks>
-public partial class Select<TItem> : ShadcnFloatingRoot
+public partial class Select<TItem> : ShadcnFloatingRoot, ISelectContext
 {
     private readonly List<SelectItem<TItem>> _items = [];
     private readonly Dictionary<SelectItem<TItem>, TItem?> _itemKeys = [];
     private TItem? _uncontrolledValue;
     private TItem? _notifiedValue;
+
+    event Action? ISelectContext.Changed
+    {
+        add => Changed += value;
+        remove => Changed -= value;
+    }
 
     /// <summary>
     /// Raised when the selection or the item registry changes. Nested descendants
@@ -80,6 +87,25 @@ public partial class Select<TItem> : ShadcnFloatingRoot
     [Parameter]
     public string? AutoComplete { get; set; }
 
+    /// <summary>
+    /// Declarative items: when set, the list is generated from this collection instead of the
+    /// <c>SelectItem</c> children. The manual children remain supported by leaving this <c>null</c>.
+    /// </summary>
+    [Parameter]
+    public IEnumerable<TItem>? Items { get; set; }
+
+    /// <summary>Item content when <see cref="Items"/> is set; defaults to <see cref="ToStringFunc"/>.</summary>
+    [Parameter]
+    public RenderFragment<TItem>? ItemTemplate { get; set; }
+
+    /// <summary>Disables an item generated from <see cref="Items"/>.</summary>
+    [Parameter]
+    public Func<TItem, bool>? ItemDisabled { get; set; }
+
+    /// <summary>Placeholder used by the default shell when <see cref="Items"/> is set and no child content is given.</summary>
+    [Parameter]
+    public string? Placeholder { get; set; }
+
     /// <inheritdoc />
     protected override string SlotName => "select";
 
@@ -98,6 +124,33 @@ public partial class Select<TItem> : ShadcnFloatingRoot
     /// <summary>The selected item's children, or <c>null</c> when nothing (or an unknown value) is selected.</summary>
     public RenderFragment? SelectedContent =>
         SelectedValue is not null && FindItem(SelectedValue) is { } item ? item.ChildContent : null;
+
+    /// <summary>The generated list for <see cref="Items"/>; <c>null</c> for manual children.</summary>
+    public RenderFragment? ItemsContent => Items is null ? null : BuildItemsContent;
+
+    /// <summary>The text of an item generated from <see cref="Items"/>.</summary>
+    internal string? TextOf(TItem item) =>
+        ToStringFunc?.Invoke(item) ?? (item is null ? null : item.ToString());
+
+    private void BuildItemsContent(RenderTreeBuilder builder)
+    {
+        var sequence = 0;
+        foreach (var item in Items!)
+        {
+            builder.OpenComponent<SelectItem<TItem>>(sequence);
+            builder.AddAttribute(sequence + 1, "Value", item);
+            builder.AddAttribute(sequence + 2, "TextValue", TextOf(item));
+            builder.AddAttribute(sequence + 3, "Disabled", ItemDisabled?.Invoke(item) ?? false);
+            builder.AddAttribute(sequence + 4, "ChildContent", RenderItemContent(item));
+            builder.CloseComponent();
+            sequence += 10;
+        }
+    }
+
+    private RenderFragment RenderItemContent(TItem item) =>
+        ItemTemplate is not null
+            ? ItemTemplate(item)
+            : content => content.AddContent(0, TextOf(item));
 
     /// <inheritdoc />
     protected override void OnParametersSet()

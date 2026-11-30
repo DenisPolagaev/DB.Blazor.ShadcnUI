@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Rendering;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
@@ -11,7 +12,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// The type of the selected value(s). For a value type use a nullable type (<c>int?</c>, <c>Guid?</c>)
 /// so the "nothing selected" state can be represented.
 /// </typeparam>
-public partial class Combobox<TItem> : ShadcnFloatingRoot
+public partial class Combobox<TItem> : ShadcnFloatingRoot, IComboboxContext
 {
     private readonly List<ComboboxItem<TItem>> _items = [];
     private readonly List<TItem> _uncontrolledValues = [];
@@ -25,6 +26,12 @@ public partial class Combobox<TItem> : ShadcnFloatingRoot
     private DateTime _focusOpenIgnoredUntil;
     private TItem? _highlightedValue;
     private string? _lastSearch;
+
+    event Action? IComboboxContext.Changed
+    {
+        add => Changed += value;
+        remove => Changed -= value;
+    }
 
     /// <summary>Raised when the value or the visible item set changes; items re-render from it.</summary>
     internal event Action? Changed;
@@ -114,6 +121,25 @@ public partial class Combobox<TItem> : ShadcnFloatingRoot
     [Parameter]
     public IReadOnlyList<string>? Delimiters { get; set; }
 
+    /// <summary>
+    /// Declarative items: when set, the list is generated from this collection instead of the
+    /// <c>ComboboxItem</c> children. The manual children remain supported by leaving this <c>null</c>.
+    /// </summary>
+    [Parameter]
+    public IEnumerable<TItem>? Items { get; set; }
+
+    /// <summary>Item content when <see cref="Items"/> is set; defaults to <see cref="ToStringFunc"/>.</summary>
+    [Parameter]
+    public RenderFragment<TItem>? ItemTemplate { get; set; }
+
+    /// <summary>Disables an item generated from <see cref="Items"/>.</summary>
+    [Parameter]
+    public Func<TItem, bool>? ItemDisabled { get; set; }
+
+    /// <summary>Placeholder used by the default shell when <see cref="Items"/> is set and no child content is given.</summary>
+    [Parameter]
+    public string? Placeholder { get; set; }
+
     private static readonly string[] DefaultDelimiters = [","];
 
     /// <inheritdoc />
@@ -179,6 +205,29 @@ public partial class Combobox<TItem> : ShadcnFloatingRoot
     /// <summary>The text of the create option, built from <see cref="CreateLabel"/>.</summary>
     public string CreateText =>
         string.Format(CultureInfo.CurrentCulture, CreateLabel, CreateCandidate ?? string.Empty);
+
+    /// <summary>The generated list for <see cref="Items"/>; <c>null</c> for manual children.</summary>
+    public RenderFragment? ItemsContent => Items is null ? null : BuildItemsContent;
+
+    private void BuildItemsContent(RenderTreeBuilder builder)
+    {
+        var sequence = 0;
+        foreach (var item in Items!)
+        {
+            builder.OpenComponent<ComboboxItem<TItem>>(sequence);
+            builder.AddAttribute(sequence + 1, "Value", item);
+            builder.AddAttribute(sequence + 2, "Text", TextOf(item));
+            builder.AddAttribute(sequence + 3, "Disabled", ItemDisabled?.Invoke(item) ?? false);
+            builder.AddAttribute(sequence + 4, "ChildContent", RenderItemContent(item));
+            builder.CloseComponent();
+            sequence += 10;
+        }
+    }
+
+    private RenderFragment RenderItemContent(TItem item) =>
+        ItemTemplate is not null
+            ? ItemTemplate(item)
+            : content => content.AddContent(0, TextOf(item));
 
     /// <summary>True when <paramref name="value"/> is already selected.</summary>
     public bool HasValue(TItem? value) =>
@@ -258,6 +307,7 @@ public partial class Combobox<TItem> : ShadcnFloatingRoot
         Changed?.Invoke();
         await InputValueChanged.InvokeAsync(value);
         await ShowAsyncIfClosedAsync();
+        Changed?.Invoke();
         await InvokeAsync(StateHasChanged);
     }
 
@@ -294,6 +344,7 @@ public partial class Combobox<TItem> : ShadcnFloatingRoot
         }
 
         await ShowAsync();
+        Changed?.Invoke();
         if ((AutoHighlight || highlightFirst) && _highlightedValue is null)
         {
             _highlightedValue = VisibleEnabledItems().Select(item => item.Value).FirstOrDefault();

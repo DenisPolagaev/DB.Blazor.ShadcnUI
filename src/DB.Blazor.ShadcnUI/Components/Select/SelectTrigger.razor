@@ -1,7 +1,6 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @inherits ShadcnComponent
 @implements IAsyncDisposable
-@typeparam TItem
 
 <button @ref="_trigger" type="button" id="@Root?.TriggerId" role="combobox" aria-controls="@Root?.ContentId"
         aria-expanded="@(Root?.IsOpen == true ? "true" : "false")"
@@ -16,7 +15,7 @@
 </button>
 
 @code {
-    [CascadingParameter] private Select<TItem>? Root { get; set; }
+    [CascadingParameter] private ISelectContext? Root { get; set; }
 
     [Inject] private IJSRuntime Js { get; set; } = default!;
 

@@ -5,20 +5,41 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// <summary>
 /// shadcn/ui <c>SelectContent</c>: the listbox panel, the list viewport and the two scroll buttons.
 /// </summary>
-/// <typeparam name="TItem">The type of the select's value.</typeparam>
 /// <remarks>
 /// The panel is mounted while the select is closed (with the <c>hidden</c> attribute) so the items
 /// keep registering their content for <c>SelectValue</c> and the native form options, the
 /// same way Radix keeps them in a detached fragment. Placement is either <c>item-aligned</c> (the
 /// shadcn default: the checked item sits over the trigger) or <c>popper</c>.
 /// </remarks>
-public partial class SelectContent<TItem> : ShadcnDismissableBase
+public partial class SelectContent : ShadcnDismissableBase
 {
     private ElementReference _panel;
 
     /// <summary>The select root this content belongs to.</summary>
     [CascadingParameter]
-    public Select<TItem>? Root { get; set; }
+    public ISelectContext? Root { get; set; }
+
+    /// <inheritdoc />
+    protected override void OnInitialized()
+    {
+        if (Root is not null)
+        {
+            Root.Changed += OnRootChanged;
+        }
+    }
+
+    private void OnRootChanged() => _ = InvokeAsync(StateHasChanged);
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        if (Root is not null)
+        {
+            Root.Changed -= OnRootChanged;
+        }
+
+        GC.SuppressFinalize(this);
+    }
 
     /// <summary>Radix <c>position</c>: <c>item-aligned</c> by default, or <c>popper</c>.</summary>
     [Parameter]

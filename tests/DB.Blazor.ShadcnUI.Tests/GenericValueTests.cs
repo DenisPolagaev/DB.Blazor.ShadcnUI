@@ -35,15 +35,15 @@ public class GenericValueTests : BunitContext
                 EventCallback.Factory.Create<Person?>(this, value => changed = value));
             parameters.AddChildContent(builder =>
             {
-                builder.OpenComponent<SelectTrigger<Person>>(0);
+                builder.OpenComponent<SelectTrigger>(0);
                 builder.AddAttribute(1, "ChildContent", (RenderFragment)(trigger =>
                 {
-                    trigger.OpenComponent<SelectValue<Person>>(0);
+                    trigger.OpenComponent<SelectValue>(0);
                     trigger.CloseComponent();
                 }));
                 builder.CloseComponent();
 
-                builder.OpenComponent<SelectContent<Person>>(10);
+                builder.OpenComponent<SelectContent>(10);
                 builder.AddAttribute(11, "ChildContent", (RenderFragment)(content =>
                 {
                     AddSelectItem(content, 0, alice);
@@ -104,10 +104,10 @@ public class GenericValueTests : BunitContext
                 EventCallback.Factory.Create<Person?>(this, value => changed = value));
             parameters.AddChildContent(builder =>
             {
-                builder.OpenComponent<ComboboxInput<Person>>(0);
+                builder.OpenComponent<ComboboxInput>(0);
                 builder.CloseComponent();
 
-                builder.OpenComponent<ComboboxContent<Person>>(10);
+                builder.OpenComponent<ComboboxContent>(10);
                 builder.AddAttribute(11, "ChildContent", (RenderFragment)(content =>
                 {
                     content.OpenComponent<ComboboxList>(0);
@@ -150,7 +150,7 @@ public class GenericValueTests : BunitContext
             parameters.Add(p => p.DefaultValue, first);
             parameters.AddChildContent(builder =>
             {
-                builder.OpenComponent<TabsList<Person>>(0);
+                builder.OpenComponent<TabsList>(0);
                 builder.AddAttribute(1, "ChildContent", (RenderFragment)(list =>
                 {
                     AddTabTrigger(list, 0, first, "One");
@@ -199,6 +199,313 @@ public class GenericValueTests : BunitContext
         Assert.Equal("open", cut.FindAll("[data-slot='accordion-item']")[1].GetAttribute("data-state"));
     }
 
+    [Fact]
+    public void DropdownMenuRadioGroup_RecordValue_RaisesTheRecord()
+    {
+        var alice = new Person(1, "Alice");
+        var bob = new Person(2, "Bob");
+        Person? changed = null;
+
+        var cut = Render<DropdownMenuRadioGroup<Person>>(parameters =>
+        {
+            parameters.Add(p => p.Value, alice);
+            parameters.Add(p => p.ValueChanged,
+                EventCallback.Factory.Create<Person?>(this, value => changed = value));
+            parameters.AddChildContent(builder =>
+            {
+                AddDropdownRadioItem(builder, 0, alice, "Alice");
+                AddDropdownRadioItem(builder, 10, bob, "Bob");
+            });
+        });
+
+        Assert.Equal("checked", cut.FindAll("[data-slot='dropdown-menu-radio-item']")[0].GetAttribute("data-state"));
+
+        cut.FindAll("[data-slot='dropdown-menu-radio-item']")[1].Click();
+
+        Assert.Equal(bob, changed);
+    }
+
+    [Fact]
+    public void MenubarRadioGroup_NullableInt_RaisesTheTypedValue()
+    {
+        int? changed = null;
+
+        var cut = Render<MenubarRadioGroup<int?>>(parameters =>
+        {
+            parameters.Add(p => p.Value, (int?)1);
+            parameters.Add(p => p.ValueChanged,
+                EventCallback.Factory.Create<int?>(this, value => changed = value));
+            parameters.AddChildContent(builder =>
+            {
+                AddMenubarRadioItem(builder, 0, 1);
+                AddMenubarRadioItem(builder, 10, 2);
+            });
+        });
+
+        Assert.Equal("checked", cut.FindAll("[data-slot='menubar-radio-item']")[0].GetAttribute("data-state"));
+
+        cut.FindAll("[data-slot='menubar-radio-item']")[1].Click();
+
+        Assert.Equal(2, changed);
+    }
+
+    [Fact]
+    public void ContextMenuRadioGroup_RecordValue_RaisesTheRecord()
+    {
+        var alice = new Person(1, "Alice");
+        var bob = new Person(2, "Bob");
+        Person? changed = null;
+
+        var cut = Render<ContextMenuRadioGroup<Person>>(parameters =>
+        {
+            parameters.Add(p => p.Value, alice);
+            parameters.Add(p => p.ValueChanged,
+                EventCallback.Factory.Create<Person?>(this, value => changed = value));
+            parameters.AddChildContent(builder =>
+            {
+                AddContextRadioItem(builder, 0, alice, "Alice");
+                AddContextRadioItem(builder, 10, bob, "Bob");
+            });
+        });
+
+        Assert.Equal("checked", cut.FindAll("[data-slot='context-menu-radio-item']")[0].GetAttribute("data-state"));
+
+        cut.FindAll("[data-slot='context-menu-radio-item']")[1].Click();
+
+        Assert.Equal(bob, changed);
+    }
+
+    [Fact]
+    public void NavigationMenu_RecordValue_OpensTheMatchingContent()
+    {
+        var alice = new Person(1, "Alice");
+        var bob = new Person(2, "Bob");
+
+        var cut = Render<NavigationMenu<Person>>(parameters =>
+        {
+            parameters.AddChildContent(builder =>
+            {
+                builder.OpenComponent<NavigationMenuList>(0);
+                builder.AddAttribute(1, "ChildContent", (RenderFragment)(list =>
+                {
+                    AddNavItem(list, 0, alice, "Alice", "Alice content");
+                    AddNavItem(list, 10, bob, "Bob", "Bob content");
+                }));
+                builder.CloseComponent();
+            });
+        });
+
+        cut.FindAll("[data-slot='navigation-menu-trigger']")[1].Click();
+
+        Assert.Equal(bob, cut.Instance.CurrentValue);
+        cut.WaitForAssertion(() =>
+        {
+            Assert.Equal("open", cut.FindAll("[data-slot='navigation-menu-trigger']")[1].GetAttribute("data-state"));
+            Assert.Contains("Bob content", cut.Markup);
+        });
+    }
+
+    [Fact]
+    public void Select_Items_GeneratesOptionsAndSelects()
+    {
+        var alice = new Person(1, "Alice");
+        var bob = new Person(2, "Bob");
+        Person? changed = null;
+
+        var cut = Render<Select<Person>>(parameters =>
+        {
+            parameters.Add(p => p.Items, new[] { alice, bob });
+            parameters.Add(p => p.ItemTemplate,
+                (RenderFragment<Person>)(person => content => content.AddContent(0, person.Name)));
+            parameters.Add(p => p.ValueChanged,
+                EventCallback.Factory.Create<Person?>(this, value => changed = value));
+        });
+
+        Assert.Equal(2, cut.FindAll("[data-slot='select-item']").Count);
+
+        cut.FindAll("[data-slot='select-item']")[1].Click();
+
+        Assert.Equal(bob, changed);
+        cut.WaitForAssertion(() =>
+            Assert.Equal("Bob", cut.Find("[data-slot='select-value']").TextContent.Trim()));
+    }
+
+    [Fact]
+    public void Combobox_Items_GeneratesOptionsAndFilters()
+    {
+        var alice = new Person(1, "Alice");
+        var bob = new Person(2, "Bob");
+        Person? changed = null;
+
+        var cut = Render<Combobox<Person>>(parameters =>
+        {
+            parameters.Add(p => p.Items, new[] { alice, bob });
+            parameters.Add(p => p.ToStringFunc, (Func<Person?, string?>)(person => person?.Name));
+            parameters.Add(p => p.ItemTemplate,
+                (RenderFragment<Person>)(person => content => content.AddContent(0, person.Name)));
+            parameters.Add(p => p.ValueChanged,
+                EventCallback.Factory.Create<Person?>(this, value => changed = value));
+        });
+
+        cut.Find("input[role='combobox']").Input("Bo");
+
+        Assert.NotNull(cut.Instance.ItemsContent);
+        Assert.True(cut.Instance.IsOpen);
+        Assert.Equal(2, cut.Instance.Items!.Count());
+
+        cut.WaitForAssertion(() =>
+        {
+            var items = cut.FindAll("[data-slot='combobox-item']");
+            Assert.Single(items);
+            Assert.Equal("Bob", items[0].TextContent.Trim());
+        });
+
+        cut.Find("[data-slot='combobox-item']").Click();
+
+        Assert.Equal(bob, changed);
+    }
+
+    [Fact]
+    public void RadioGroup_Items_GeneratesOptionsAndSelects()
+    {
+        int? changed = null;
+
+        var cut = Render<RadioGroup<int?>>(parameters =>
+        {
+            parameters.Add(p => p.Items, new int?[] { 1, 2 });
+            parameters.Add(p => p.ItemTemplate,
+                (RenderFragment<int?>)(value => content => content.AddContent(0, $"Option {value}")));
+            parameters.Add(p => p.ValueChanged,
+                EventCallback.Factory.Create<int?>(this, value => changed = value));
+        });
+
+        Assert.Equal(2, cut.FindAll("[data-slot='radio-group-item']").Count);
+
+        cut.FindAll("[data-slot='radio-group-item']")[1].Click();
+
+        Assert.Equal(2, changed);
+    }
+
+    [Fact]
+    public void Accordion_Items_GeneratesItemsAndPanels()
+    {
+        var first = new Person(1, "One");
+        var second = new Person(2, "Two");
+
+        var cut = Render<Accordion<Person>>(parameters =>
+        {
+            parameters.Add(p => p.Items, new[] { first, second });
+            parameters.Add(p => p.ItemTemplate,
+                (RenderFragment<Person>)(person => content => content.AddContent(0, person.Name)));
+            parameters.Add(p => p.ContentTemplate,
+                (RenderFragment<Person>)(person => content => content.AddContent(0, $"{person.Name} content")));
+        });
+
+        Assert.Equal(2, cut.FindAll("[data-slot='accordion-item']").Count);
+
+        cut.FindAll("[data-slot='accordion-trigger']")[1].Click();
+
+        Assert.Equal("open", cut.FindAll("[data-slot='accordion-item']")[1].GetAttribute("data-state"));
+        Assert.Contains("Two content", cut.Markup);
+    }
+
+    [Fact]
+    public void Tabs_Items_GeneratesTriggersAndPanels()
+    {
+        var first = new Person(1, "One");
+        var second = new Person(2, "Two");
+
+        var cut = Render<Tabs<Person>>(parameters =>
+        {
+            parameters.Add(p => p.Items, new[] { first, second });
+            parameters.Add(p => p.ItemTemplate,
+                (RenderFragment<Person>)(person => content => content.AddContent(0, person.Name)));
+            parameters.Add(p => p.ContentTemplate,
+                (RenderFragment<Person>)(person => content => content.AddContent(0, $"{person.Name} panel")));
+        });
+
+        Assert.Equal(2, cut.FindAll("[data-slot='tabs-trigger']").Count);
+        Assert.Equal(2, cut.FindAll("[data-slot='tabs-content']").Count);
+
+        cut.FindAll("[data-slot='tabs-trigger']")[1].Click();
+
+        Assert.Equal("active", cut.FindAll("[data-slot='tabs-trigger']")[1].GetAttribute("data-state"));
+        Assert.Contains("Two panel", cut.Markup);
+    }
+
+    [Fact]
+    public void NavigationMenu_Items_GeneratesItemsAndContent()
+    {
+        var first = new Person(1, "One");
+        var second = new Person(2, "Two");
+
+        var cut = Render<NavigationMenu<Person>>(parameters =>
+        {
+            parameters.Add(p => p.Items, new[] { first, second });
+            parameters.Add(p => p.ItemTemplate,
+                (RenderFragment<Person>)(person => content => content.AddContent(0, person.Name)));
+            parameters.Add(p => p.ContentTemplate,
+                (RenderFragment<Person>)(person => content => content.AddContent(0, $"{person.Name} content")));
+        });
+
+        Assert.Equal(2, cut.FindAll("[data-slot='navigation-menu-trigger']").Count);
+
+        cut.FindAll("[data-slot='navigation-menu-trigger']")[1].Click();
+
+        cut.WaitForAssertion(() =>
+        {
+            Assert.Equal("open", cut.FindAll("[data-slot='navigation-menu-trigger']")[1].GetAttribute("data-state"));
+            Assert.Contains("Two content", cut.Markup);
+        });
+    }
+
+    [Fact]
+    public void ToggleGroup_Items_GeneratesOptionsAndSelects()
+    {
+        var alice = new Person(1, "Alice");
+        var bob = new Person(2, "Bob");
+        Person? changed = null;
+
+        var cut = Render<ToggleGroup<Person>>(parameters =>
+        {
+            parameters.Add(p => p.Type, ToggleGroupType.Single);
+            parameters.Add(p => p.Items, new[] { alice, bob });
+            parameters.Add(p => p.ItemTemplate,
+                (RenderFragment<Person>)(person => content => content.AddContent(0, person.Name)));
+            parameters.Add(p => p.ValueChanged,
+                EventCallback.Factory.Create<Person?>(this, value => changed = value));
+        });
+
+        Assert.Equal(2, cut.FindAll("[data-slot='toggle-group-item']").Count);
+
+        cut.FindAll("[data-slot='toggle-group-item']")[1].Click();
+
+        Assert.Equal(bob, changed);
+    }
+
+    [Fact]
+    public void DropdownMenuRadioGroup_Items_GeneratesOptionsAndSelects()
+    {
+        var alice = new Person(1, "Alice");
+        var bob = new Person(2, "Bob");
+        Person? changed = null;
+
+        var cut = Render<DropdownMenuRadioGroup<Person>>(parameters =>
+        {
+            parameters.Add(p => p.Items, new[] { alice, bob });
+            parameters.Add(p => p.ItemTemplate,
+                (RenderFragment<Person>)(person => content => content.AddContent(0, person.Name)));
+            parameters.Add(p => p.ValueChanged,
+                EventCallback.Factory.Create<Person?>(this, value => changed = value));
+        });
+
+        Assert.Equal(2, cut.FindAll("[data-slot='dropdown-menu-radio-item']").Count);
+
+        cut.FindAll("[data-slot='dropdown-menu-radio-item']")[1].Click();
+
+        Assert.Equal(bob, changed);
+    }
+
     private static void AddSelectItem(RenderTreeBuilder builder, int sequence, Person person)
     {
         builder.OpenComponent<SelectItem<Person>>(sequence);
@@ -244,12 +551,52 @@ public class GenericValueTests : BunitContext
         builder.AddAttribute(sequence + 1, "Value", value);
         builder.AddAttribute(sequence + 2, "ChildContent", (RenderFragment)(item =>
         {
-            item.OpenComponent<AccordionTrigger<Person>>(sequence + 3);
+            item.OpenComponent<AccordionTrigger>(sequence + 3);
             item.AddAttribute(sequence + 4, "ChildContent", (RenderFragment)(trigger => trigger.AddContent(0, text)));
             item.CloseComponent();
 
-            item.OpenComponent<AccordionContent<Person>>(sequence + 5);
+            item.OpenComponent<AccordionContent>(sequence + 5);
             item.AddAttribute(sequence + 6, "ChildContent", (RenderFragment)(content => content.AddContent(0, text)));
+            item.CloseComponent();
+        }));
+        builder.CloseComponent();
+    }
+
+    private static void AddDropdownRadioItem(RenderTreeBuilder builder, int sequence, Person value, string text)
+    {
+        builder.OpenComponent<DropdownMenuRadioItem<Person>>(sequence);
+        builder.AddAttribute(sequence + 1, "Value", value);
+        builder.AddAttribute(sequence + 2, "ChildContent", (RenderFragment)(content => content.AddContent(0, text)));
+        builder.CloseComponent();
+    }
+
+    private static void AddMenubarRadioItem(RenderTreeBuilder builder, int sequence, int? value)
+    {
+        builder.OpenComponent<MenubarRadioItem<int?>>(sequence);
+        builder.AddAttribute(sequence + 1, "Value", value);
+        builder.CloseComponent();
+    }
+
+    private static void AddContextRadioItem(RenderTreeBuilder builder, int sequence, Person value, string text)
+    {
+        builder.OpenComponent<ContextMenuRadioItem<Person>>(sequence);
+        builder.AddAttribute(sequence + 1, "Value", value);
+        builder.AddAttribute(sequence + 2, "ChildContent", (RenderFragment)(content => content.AddContent(0, text)));
+        builder.CloseComponent();
+    }
+
+    private static void AddNavItem(RenderTreeBuilder builder, int sequence, Person value, string label, string content)
+    {
+        builder.OpenComponent<NavigationMenuItem<Person>>(sequence);
+        builder.AddAttribute(sequence + 1, "Value", value);
+        builder.AddAttribute(sequence + 2, "ChildContent", (RenderFragment)(item =>
+        {
+            item.OpenComponent<NavigationMenuTrigger>(sequence + 3);
+            item.AddAttribute(sequence + 4, "ChildContent", (RenderFragment)(trigger => trigger.AddContent(0, label)));
+            item.CloseComponent();
+
+            item.OpenComponent<NavigationMenuContent>(sequence + 5);
+            item.AddAttribute(sequence + 6, "ChildContent", (RenderFragment)(panel => panel.AddContent(0, content)));
             item.CloseComponent();
         }));
         builder.CloseComponent();

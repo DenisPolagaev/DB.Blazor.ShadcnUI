@@ -1,7 +1,6 @@
 @namespace DB.Blazor.ShadcnUI.Components
 
 @inherits ShadcnComponent
-@typeparam TItem
 
 <Button id="@Root?.TriggerId" DataSlot="combobox-trigger" Variant="@Variant" Size="@Size"
         Class="@Cn.Merge("cn-combobox-trigger", Class)" OnClick="ToggleAsync" @attributes="AdditionalAttributes">
@@ -10,7 +9,7 @@
 </Button>
 
 @code {
-    [CascadingParameter] private Combobox<TItem>? Root { get; set; }
+    [CascadingParameter] private IComboboxContext? Root { get; set; }
 
     /// <summary>Button variant of the trigger.</summary>
     [Parameter] public ButtonVariant Variant { get; set; } = ButtonVariant.Outline;

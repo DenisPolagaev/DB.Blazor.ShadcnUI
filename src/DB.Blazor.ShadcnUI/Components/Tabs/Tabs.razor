@@ -2,12 +2,22 @@
 
 @inherits ShadcnComponent
 @typeparam TItem
-@attribute [CascadingTypeParameter(nameof(TItem))]
 
 <div data-slot="tabs" data-orientation="@Orientation.ToDataValue()" class="@Classes" style="@Style"
      @attributes="AdditionalAttributes">
     <CascadingValue Value="this" IsFixed="true">
-        @ChildContent
+        @if (ChildContent is null && Items is not null)
+        {
+            <TabsList />
+        }
+        else
+        {
+            @ChildContent
+        }
+        @if (Items is not null)
+        {
+            @PanelsContent
+        }
     </CascadingValue>
 </div>
 

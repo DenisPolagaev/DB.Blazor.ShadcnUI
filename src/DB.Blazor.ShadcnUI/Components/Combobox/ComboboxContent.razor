@@ -1,14 +1,14 @@
 @namespace DB.Blazor.ShadcnUI.Components
 
 @inherits ShadcnDismissableBase
-@typeparam TItem
+@implements IDisposable
 
 @if (Root is { IsVisible: true })
 {
     <div @ref="_panel" data-slot="combobox-content" data-state="@(Root.IsOpen ? "open" : "closed")"
          data-chips="@(Root.Multiple ? "true" : null)" data-empty="@(Root.IsEmpty ? "true" : null)"
          id="@Root.ContentId" class="@Classes" style="@StyleWith("position: fixed", "left: 0", "top: 0", "visibility: hidden")" @attributes="AdditionalAttributes">
-        @ChildContent
+        @(Root.ItemsContent ?? ChildContent)
     </div>
 }
 

@@ -1,6 +1,7 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @inherits ShadcnComponent
 @implements IDisposable
+@implements INavigationMenuItemContext
 @typeparam TItem
 
 <li data-slot="navigation-menu-item" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
@@ -35,14 +36,8 @@
     /// <summary>DOM id of the content, referenced by the trigger's <c>aria-controls</c>.</summary>
     public string ContentId => $"{ElementId}-content";
 
-    /// <summary>The trigger of this item (registered by <c>NavigationMenuTrigger</c>).</summary>
-    internal NavigationMenuTrigger<TItem>? Trigger { get; set; }
-
-    /// <summary>The content of this item (registered by <c>NavigationMenuContent</c>).</summary>
-    internal NavigationMenuContent<TItem>? Content { get; set; }
-
     /// <summary>The trigger's element, used by the viewport to position the indicator.</summary>
-    internal ElementReference? TriggerElement => Trigger?.Element;
+    internal ElementReference? TriggerElement => _triggerElement;
 
     /// <summary>Skips the next focus-open (set when Escape restores focus to the trigger).</summary>
     internal bool SkipNextFocusOpen { get; set; }
@@ -71,8 +66,8 @@
     /// <inheritdoc />
     public void Dispose()
     {
-        Trigger = null;
-        Content = null;
+        _triggerElement = null;
+        _content = null;
         Root?.UnregisterItem(this);
         GC.SuppressFinalize(this);
     }
@@ -90,4 +85,29 @@
     }
 
     private string? Classes => MergeClass("cn-navigation-menu-item relative");
+
+    private ElementReference? _triggerElement;
+    private INavigationMenuContentContext? _content;
+
+    object? INavigationMenuItemContext.ItemValue => ItemValue;
+
+    bool INavigationMenuItemContext.IsActive => IsActive;
+
+    bool INavigationMenuItemContext.Open => IsActive;
+
+    bool INavigationMenuItemContext.SkipNextFocusOpen
+    {
+        get => SkipNextFocusOpen;
+        set => SkipNextFocusOpen = value;
+    }
+
+    INavigationMenuContentContext? INavigationMenuItemContext.Content
+    {
+        get => _content;
+        set => _content = value;
+    }
+
+    void INavigationMenuItemContext.SetTriggerElement(ElementReference? element) => _triggerElement = element;
+
+    ElementReference? INavigationMenuItemContext.TriggerElement => _triggerElement;
 }

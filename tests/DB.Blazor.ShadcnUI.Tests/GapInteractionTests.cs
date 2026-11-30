@@ -328,10 +328,10 @@ public class GapInteractionTests : BunitContext
     {
         return Render<Combobox<string>>(parameters => parameters.AddChildContent(builder =>
         {
-            builder.OpenComponent<ComboboxInput<string>>(0);
+            builder.OpenComponent<ComboboxInput>(0);
             builder.CloseComponent();
 
-            builder.OpenComponent<ComboboxContent<string>>(10);
+            builder.OpenComponent<ComboboxContent>(10);
             builder.AddAttribute(11, "ChildContent", (RenderFragment)(content =>
             {
                 AddComboboxGroup(content, 0, "America", "New York", "Toronto");
@@ -367,7 +367,7 @@ public class GapInteractionTests : BunitContext
         string label,
         params string[] items)
     {
-        builder.OpenComponent<ComboboxGroup<string>>(sequence);
+        builder.OpenComponent<ComboboxGroup>(sequence);
         builder.AddAttribute(sequence + 1, "ChildContent", (RenderFragment)(group =>
         {
             group.OpenComponent<ComboboxLabel>(0);

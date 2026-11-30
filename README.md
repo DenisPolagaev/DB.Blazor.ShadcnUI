@@ -101,10 +101,12 @@ navigation, modals and menus.
 
 ### Generic value families
 
-`Select`, `Combobox`, `RadioGroup`, `ToggleGroup`, `Tabs` and `Accordion` are generic over the
-value they select: `Select<TItem>`, `Combobox<TItem>`, and so on. `TItem` is inferred from
-`Value`/`DefaultValue`/`Values`; when a root is used without any of them (for example a purely
-uncontrolled `Select`), pass it explicitly: `<Select TItem="string">`.
+`Select`, `Combobox`, `RadioGroup`, `ToggleGroup`, `Tabs`, `Accordion` and `NavigationMenu` are
+generic over the value they select: `Select<TItem>`, `Combobox<TItem>`, and so on. The radio
+groups inside `DropdownMenu`, `Menubar` and `ContextMenu` (`DropdownMenuRadioGroup<TItem>` and
+their items) work the same way. `TItem` is inferred from `Value`/`DefaultValue`/`Values`; when a
+root is used without any of them (for example a purely uncontrolled `Select`), pass it explicitly:
+`<Select TItem="string">`.
 
 ```razor
 <Select TItem="User" @bind-Value="_selectedUser" Comparer="UserComparer.Instance">
@@ -122,15 +124,55 @@ uncontrolled `Select`), pass it explicitly: `<Select TItem="string">`.
 
 - `Comparer` (`IEqualityComparer<TItem>`) controls equality; the default handles records and
   `IEquatable<T>`.
+- Only the roots and the value-bearing parts (`SelectItem<TItem>`, `TabsTrigger<TItem>`,
+  `AccordionItem<TItem>`, …) are generic. The shell parts (`SelectTrigger`, `SelectValue`,
+  `TabsList`, `AccordionContent`, `NavigationMenuViewport`, …) are non-generic and read a
+  non-generic context interface, so there is no cascaded type parameter to clash between nested
+  component families.
 - In a generic component Razor parses the attribute value as a C# expression for type inference, so
   a literal string is written `Value="@("apple")"`. A typed variable (`Value="@user"`) needs no
   wrapper; this is also why an uncontrolled root has to say `TItem="string"` explicitly.
+- A value-bearing part with no `Value` of its own cannot infer `TItem`, so write it explicitly:
+  `<ComboboxValue TItem="User" />`, or `<NavigationMenuItem TItem="string">` when the item has no
+  value.
 - `ToStringFunc` turns a value into text where the DOM still needs a string (the hidden native
   `<select>` in `Select`, the input and filter in `Combobox`); it defaults to `ToString()`.
 - `Combobox.OnCreate` maps typed text to a `TItem` for `Creatable`; `Select.ValueFactory` maps the
   hidden native select's text back to `TItem` for plain-form posts.
 - For a value type use a nullable type (`TItem="int?"` or `Guid?`) so "nothing selected" can be
   represented.
+- `NavigationMenuItem.Value` is required when `NavigationMenu` uses a non-string `TItem`; a string
+  menu still generates an id when the value is omitted (with `TItem="string"` on the item). `null`
+  (or the old `""`) means closed.
+### Declarative items
+
+Every value family also accepts `Items` as an alternative to the manual item children. The
+`ItemTemplate`/`ContentTemplate` render fragments and `ItemDisabled` selector are optional; the
+default label comes from `ToStringFunc` (or `ToString()`).
+
+```razor
+<Select Items="_users" ItemTemplate="u => @u.Name" @bind-Value="_user" Placeholder="Select a user" />
+
+<Combobox Items="_users" ToStringFunc="u => u.Name" ItemTemplate="u => @u.Name"
+          @bind-Value="_user" Placeholder="Search a user..." />
+
+<RadioGroup Items="_options" ItemTemplate="o => @o.Label" @bind-Value="_option" />
+
+<Tabs Items="_tabs" ItemTemplate="t => @t.Title" ContentTemplate="t => @t.Body" />
+
+<Accordion Items="_faqs" ItemTemplate="f => @f.Question" ContentTemplate="f => @f.Answer" />
+
+<NavigationMenu Items="_sections" ItemTemplate="s => @s.Title" ContentTemplate="s => @s.Body" />
+```
+
+- With `Items` set, the manual children of the same list are ignored. Leave `Items` unset to keep
+  the original `<SelectItem>` / `<TabsTrigger>` / `<AccordionItem>` markup.
+- `Select` and `Combobox` still render the default trigger/input/content shell when `ChildContent`
+  is empty; pass a custom shell if you need custom trigger or panel classes.
+- `Tabs` and `NavigationMenu` render a default list when `ChildContent` is empty; a custom
+  `<TabsList />` or `<NavigationMenuList />` still works and receives the generated items.
+- `ContentTemplate` is used by `Tabs`, `Accordion` and `NavigationMenu`; `ItemTemplate` is the
+  visible trigger/label for every family.
 
 ### Icon libraries
 

@@ -2,6 +2,7 @@
 
 @inherits ShadcnComponent
 @implements IDisposable
+@implements IComboboxItem
 @typeparam TItem
 
 @if (Visible)
@@ -23,11 +24,11 @@
 
 @code {
     private Combobox<TItem>? _root;
-    private ComboboxGroup<TItem>? _group;
+    private ComboboxGroup? _group;
 
     [CascadingParameter] private Combobox<TItem>? Root { get; set; }
 
-    [CascadingParameter] private ComboboxGroup<TItem>? Group { get; set; }
+    [CascadingParameter] private ComboboxGroup? Group { get; set; }
 
     /// <summary>The value this option represents.</summary>
     [Parameter, EditorRequired] public TItem? Value { get; set; }
@@ -47,7 +48,7 @@
     private bool Selected => Root?.IsSelected(Value) ?? false;
 
     /// <summary>True when the item matches the current query; the owning group reads it too.</summary>
-    internal bool Visible => Root is null || Root.Matches(this);
+    public bool Visible => Root is null || Root.Matches(this);
 
     private bool IsHighlighted => Root?.IsHighlighted(this) ?? false;
 

@@ -1,7 +1,6 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @inherits ShadcnComponent
 @implements IAsyncDisposable
-@typeparam TItem
 
 @if (Root is { } root && root.ViewportMounted)
 {
@@ -27,7 +26,7 @@
     private IJSObjectReference? _module;
     private string? _lastSync;
 
-    [CascadingParameter] private NavigationMenu<TItem>? Root { get; set; }
+    [CascadingParameter] private INavigationMenuContext? Root { get; set; }
 
     [Inject] private IJSRuntime Js { get; set; } = default!;
 
@@ -51,8 +50,19 @@
         // The helper resolves the active content, the indicator and the open trigger from the
         // viewport element itself, so it only has to run when the open item (and therefore the
         // active content) changed. A size change inside an unchanged content is followed by the
-        // module's own ResizeObserver.
-        var sync = $"{Root.CurrentValue}|{Root.ViewportMounted}";
+        // module's own ResizeObserver. The active index is used instead of the value's ToString(),
+        // so an arbitrary TItem does not have to override it.
+        var activeIndex = -1;
+        for (var index = 0; index < Root.Items.Count; index++)
+        {
+            if (Root.Items[index].IsActive)
+            {
+                activeIndex = index;
+                break;
+            }
+        }
+
+        var sync = $"{activeIndex}|{Root.ViewportMounted}";
         if (!firstRender && string.Equals(sync, _lastSync, StringComparison.Ordinal))
         {
             return;

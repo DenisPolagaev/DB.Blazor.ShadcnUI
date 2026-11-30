@@ -2,7 +2,6 @@
 
 @inherits ShadcnComponent
 @implements IDisposable
-@typeparam TItem
 
 <input data-slot="combobox-chip-input" value="@Root?.SearchValue" placeholder="@Placeholder"
        disabled="@Disabled" class="@Cn.Merge("cn-combobox-chip-input min-w-16 flex-1 outline-none", Class)"
@@ -12,9 +11,9 @@
        aria-autocomplete="list" role="combobox" @attributes="AdditionalAttributes" />
 
 @code {
-    private Combobox<TItem>? _root;
+    private IComboboxContext? _root;
 
-    [CascadingParameter] private Combobox<TItem>? Root { get; set; }
+    [CascadingParameter] private IComboboxContext? Root { get; set; }
 
     protected override void OnInitialized()
     {

@@ -3,14 +3,35 @@ using Microsoft.AspNetCore.Components;
 namespace DB.Blazor.ShadcnUI.Components;
 
 /// <summary>shadcn/ui <c>ComboboxContent</c>: the positioned popup of the filtered list.</summary>
-/// <typeparam name="TItem">The type of the combobox's value.</typeparam>
-public partial class ComboboxContent<TItem> : ShadcnDismissableBase
+public partial class ComboboxContent : ShadcnDismissableBase
 {
     private ElementReference _panel;
 
     /// <summary>The combobox root this content belongs to.</summary>
     [CascadingParameter]
-    public Combobox<TItem>? Root { get; set; }
+    public IComboboxContext? Root { get; set; }
+
+    /// <inheritdoc />
+    protected override void OnInitialized()
+    {
+        if (Root is not null)
+        {
+            Root.Changed += OnRootChanged;
+        }
+    }
+
+    private void OnRootChanged() => _ = InvokeAsync(StateHasChanged);
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        if (Root is not null)
+        {
+            Root.Changed -= OnRootChanged;
+        }
+
+        GC.SuppressFinalize(this);
+    }
 
     /// <summary>Preferred side, <c>bottom</c> by default.</summary>
     [Parameter]

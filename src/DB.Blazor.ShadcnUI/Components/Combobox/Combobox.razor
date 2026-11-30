@@ -2,8 +2,15 @@
 
 @inherits ShadcnFloatingRoot
 @typeparam TItem
-@attribute [CascadingTypeParameter(nameof(TItem))]
 
 <CascadingValue Value="this" IsFixed="true">
-    @ChildContent
+    @if (ChildContent is null && Items is not null)
+    {
+        <ComboboxInput Placeholder="@Placeholder" />
+        <ComboboxContent />
+    }
+    else
+    {
+        @ChildContent
+    }
 </CascadingValue>

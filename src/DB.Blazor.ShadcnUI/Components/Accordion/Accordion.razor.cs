@@ -68,6 +68,42 @@ public partial class Accordion<TItem> : ShadcnComponent
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>
+    /// Declarative items: when set, the accordion is generated from this collection instead of the
+    /// <c>AccordionItem</c> children. The manual children remain supported by leaving this <c>null</c>.
+    /// </summary>
+    [Parameter]
+    public IEnumerable<TItem>? Items { get; set; }
+
+    /// <summary>Trigger content when <see cref="Items"/> is set; defaults to <see cref="ToStringFunc"/>.</summary>
+    [Parameter]
+    public RenderFragment<TItem>? ItemTemplate { get; set; }
+
+    /// <summary>Panel content when <see cref="Items"/> is set; defaults to <see cref="ToStringFunc"/>.</summary>
+    [Parameter]
+    public RenderFragment<TItem>? ContentTemplate { get; set; }
+
+    /// <summary>Disables an item generated from <see cref="Items"/>.</summary>
+    [Parameter]
+    public Func<TItem, bool>? ItemDisabled { get; set; }
+
+    /// <summary>Converts an item to text for the default trigger and panel content.</summary>
+    [Parameter]
+    public Func<TItem?, string?>? ToStringFunc { get; set; }
+
+    internal string? TextOf(TItem item) =>
+        ToStringFunc?.Invoke(item) ?? (item is null ? null : item.ToString());
+
+    internal RenderFragment RenderItemContent(TItem item) =>
+        ItemTemplate is not null
+            ? ItemTemplate(item)
+            : content => content.AddContent(0, TextOf(item));
+
+    internal RenderFragment RenderContent(TItem item) =>
+        ContentTemplate is not null
+            ? ContentTemplate(item)
+            : content => content.AddContent(0, TextOf(item));
+
     private IEqualityComparer<TItem> ItemComparer => Comparer ?? EqualityComparer<TItem>.Default;
 
     /// <summary>Root class list for the <c>nova</c> style.</summary>

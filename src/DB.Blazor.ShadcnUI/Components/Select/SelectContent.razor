@@ -1,6 +1,6 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @inherits ShadcnDismissableBase
-@typeparam TItem
+@implements IDisposable
 
 <div @ref="_panel" role="listbox" tabindex="-1" id="@Root?.ContentId"
      data-slot="select-content" data-position="@(Position == SelectPosition.Popper ? "popper" : "item-aligned")" data-align-trigger="@(Position == SelectPosition.ItemAligned ? "true" : null)" data-state="@(Root?.IsOpen == true ? "open" : "closed")"
@@ -9,7 +9,7 @@
     <SelectScrollUpButton />
     <div data-position="@(Position == SelectPosition.Popper ? "popper" : "item-aligned")" class="@ViewportClasses"
          style="position: relative; flex: 1; min-height: 0; overflow: hidden auto;">
-        @ChildContent
+        @(Root?.ItemsContent ?? ChildContent)
     </div>
     <SelectScrollDownButton />
 </div>

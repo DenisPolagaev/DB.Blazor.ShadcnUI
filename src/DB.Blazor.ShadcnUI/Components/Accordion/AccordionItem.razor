@@ -1,6 +1,7 @@
 @namespace DB.Blazor.ShadcnUI.Components
 
 @inherits ShadcnComponent
+@implements IAccordionItemContext
 @typeparam TItem
 
 <div data-slot="accordion-item" data-state="@(Open ? "open" : "closed")" data-disabled="@(Disabled ? "true" : null)"
@@ -31,6 +32,8 @@
     public string ContentId => $"{ElementId}-content";
 
     internal Task ToggleAsync() => Disabled || Owner is null ? Task.CompletedTask : Owner.ToggleAsync(Value);
+
+    Task IAccordionItemContext.ToggleAsync() => ToggleAsync();
 
     private string? Classes => MergeClass("cn-accordion-item");
 }

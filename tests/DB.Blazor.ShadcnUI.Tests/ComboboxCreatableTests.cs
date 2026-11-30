@@ -163,7 +163,7 @@ public class ComboboxCreatableTests : BunitContext
                 last = next;
             });
 
-        await cut.InvokeAsync(() => cut.FindComponent<ComboboxChipsInput<string>>().Instance.HandlePasteAsync("a, b, c"));
+        await cut.InvokeAsync(() => cut.FindComponent<ComboboxChipsInput>().Instance.HandlePasteAsync("a, b, c"));
 
         Assert.Equal(new[] { "a", "b", "c" }, cut.Instance.SelectedValues);
         Assert.Equal(3, cut.FindAll("[data-slot='combobox-chip']").Count);
@@ -281,25 +281,25 @@ public class ComboboxCreatableTests : BunitContext
             {
                 if (multiple)
                 {
-                    builder.OpenComponent<ComboboxChips<string>>(0);
+                    builder.OpenComponent<ComboboxChips>(0);
                     builder.AddAttribute(1, "ChildContent", (RenderFragment)(chips =>
                     {
                         Add<ComboboxValue<string>>(chips, 0);
-                        Add<ComboboxChipsInput<string>>(chips, 5);
+                        Add<ComboboxChipsInput>(chips, 5);
                     }));
                     builder.CloseComponent();
                 }
                 else
                 {
-                    builder.OpenComponent<ComboboxInput<string>>(0);
+                    builder.OpenComponent<ComboboxInput>(0);
                     builder.AddAttribute(1, "Placeholder", "Select a framework");
                     builder.CloseComponent();
                 }
 
-                builder.OpenComponent<ComboboxContent<string>>(10);
+                builder.OpenComponent<ComboboxContent>(10);
                 builder.AddAttribute(11, "ChildContent", (RenderFragment)(content =>
                 {
-                    Add<ComboboxEmpty<string>>(content, 0, empty => empty.AddContent(0, "No items found."));
+                    Add<ComboboxEmpty>(content, 0, empty => empty.AddContent(0, "No items found."));
                     Add<ComboboxList>(content, 5, list =>
                     {
                         var sequence = 0;

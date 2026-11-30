@@ -215,7 +215,7 @@
             <DocExample Page="ComboboxDocs" Title="Combobox in Popup" BodyClass="docs-preview-body">
                 <Combobox TItem="string" DefaultValue="@(_comboboxCountries[0].Code)">
                     <ComboboxTrigger Variant="ButtonVariant.Outline" Class="w-64 justify-between font-normal">
-                        <ComboboxValue />
+                        <ComboboxValue TItem="string" />
                     </ComboboxTrigger>
                     <ComboboxContent>
                         <ComboboxInput ShowTrigger="false" Placeholder="Search" />
@@ -268,7 +268,7 @@
             <DocExample Page="ComboboxDocs" Title="Combobox Multiple" BodyClass="docs-preview-body">
                 <Combobox TItem="string" Multiple="true" AutoHighlight="true" DefaultValues="@(new[] { _comboboxFrameworks[0] })">
                     <ComboboxChips Class="w-full max-w-xs">
-                        <ComboboxValue />
+                        <ComboboxValue TItem="string" />
                         <ComboboxChipsInput />
                     </ComboboxChips>
                     <ComboboxContent>
@@ -288,7 +288,7 @@
                 <Combobox TItem="string" Multiple="true" AutoHighlight="true" Disabled="true"
                           DefaultValues="@(new[] { _comboboxFrameworks[0], _comboboxFrameworks[1] })">
                     <ComboboxChips Class="w-full max-w-xs">
-                        <ComboboxValue />
+                        <ComboboxValue TItem="string" />
                         <ComboboxChipsInput Disabled="true" />
                     </ComboboxChips>
                     <ComboboxContent>
@@ -309,7 +309,7 @@
                     <Combobox TItem="string" Multiple="true" AutoHighlight="true"
                               DefaultValues="@(new[] { _comboboxFrameworks[0], _comboboxFrameworks[1] })">
                         <ComboboxChips>
-                            <ComboboxValue />
+                            <ComboboxValue TItem="string" />
                             <ComboboxChipsInput aria-invalid="true" />
                         </ComboboxChips>
                         <ComboboxContent>
@@ -327,7 +327,7 @@
                         <Combobox TItem="string" Multiple="true" AutoHighlight="true"
                                   DefaultValues="@(new[] { _comboboxFrameworks[0], _comboboxFrameworks[1], _comboboxFrameworks[2] })">
                             <ComboboxChips>
-                                <ComboboxValue />
+                                <ComboboxValue TItem="string" />
                                 <ComboboxChipsInput id="combobox-multiple-invalid" aria-invalid="true" />
                             </ComboboxChips>
                             <ComboboxContent>
@@ -351,7 +351,7 @@
                 <Combobox TItem="string" Multiple="true" AutoHighlight="true"
                           DefaultValues="@(new[] { _comboboxFrameworks[0], _comboboxFrameworks[1] })">
                     <ComboboxChips Class="w-full max-w-xs">
-                        <ComboboxValue>
+                        <ComboboxValue TItem="string">
                             <MultipleContent Context="values">
                                 @foreach (var value in values)
                                 {
@@ -379,7 +379,7 @@
                           DefaultValues="@(new[] { "design" })"
                           OnCreate="@(value => string.IsNullOrWhiteSpace(value) ? null : value.Trim().ToLowerInvariant())">
                     <ComboboxChips Class="w-full max-w-xs">
-                        <ComboboxValue>
+                        <ComboboxValue TItem="string">
                             <MultipleContent Context="values">
                                 @foreach (var value in values)
                                 {

@@ -1,17 +1,25 @@
 @namespace DB.Blazor.ShadcnUI.Components
+@using Microsoft.AspNetCore.Components.Rendering
 @inherits ShadcnComponent
 @implements IDisposable
+@implements INavigationMenuContext
 @typeparam TItem
-@attribute [CascadingTypeParameter(nameof(TItem))]
 
 <nav aria-label="Main" dir="@Dir" data-slot="navigation-menu" data-viewport="@(Viewport ? "true" : "false")"
      data-orientation="@Orientation.ToDataValue()" class="@Classes" style="@Style" @onkeydown="HandleKeyDownAsync"
      @onfocusout="HandleFocusOut" @attributes="AdditionalAttributes">
     <CascadingValue Value="this" IsFixed="true">
-        @ChildContent
+        @if (ChildContent is null && Items is not null)
+        {
+            <NavigationMenuList />
+        }
+        else
+        {
+            @ChildContent
+        }
         @if (Viewport)
         {
-            <NavigationMenuViewport TItem="TItem" />
+            <NavigationMenuViewport />
         }
     </CascadingValue>
 </nav>
@@ -21,6 +29,7 @@
     private const int ExitAnimationMilliseconds = 100;
 
     private readonly List<NavigationMenuItem<TItem>> _items = [];
+    private readonly List<INavigationMenuItemContext> _itemContexts = [];
 
     private TItem? _uncontrolledValue;
     private TItem? _previousValue;
@@ -87,8 +96,27 @@
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
-    /// <summary>True when <see cref="Value"/> drives the open item (Radix's controlled <c>value</c>).</summary>
-    internal bool IsControlled => Value is not null;
+    /// <summary>
+    /// Declarative items: when set, the menu items (trigger + content) are generated from this
+    /// collection instead of the manual <c>NavigationMenuItem</c> children.
+    /// </summary>
+    [Parameter]
+    public IEnumerable<TItem>? Items { get; set; }
+
+    /// <summary>Trigger content when <see cref="Items"/> is set; defaults to <see cref="ToStringFunc"/>.</summary>
+    [Parameter]
+    public RenderFragment<TItem>? ItemTemplate { get; set; }
+
+    /// <summary>Panel content when <see cref="Items"/> is set; defaults to <see cref="ToStringFunc"/>.</summary>
+    [Parameter]
+    public RenderFragment<TItem>? ContentTemplate { get; set; }
+
+    /// <summary>Converts an item to text for the default trigger and panel content.</summary>
+    [Parameter]
+    public Func<TItem?, string?>? ToStringFunc { get; set; }
+
+    /// <summary>True when <see cref="ValueChanged"/> drives the open item (Radix's controlled <c>value</c>).</summary>
+    internal bool IsControlled => ValueChanged.HasDelegate;
 
     /// <summary>The item value that is open; <c>null</c> means closed.</summary>
     internal TItem? CurrentValue => IsControlled ? Value : _uncontrolledValue;
@@ -97,7 +125,7 @@
     internal TItem? PreviousValue => _previousValue;
 
     /// <summary>True while an item is open.</summary>
-    internal bool IsOpen => CurrentValue is not null;
+    internal bool IsOpen => HasValue(CurrentValue);
 
     /// <summary>True while the viewport is rendered: open, or playing its exit animation.</summary>
     internal bool ViewportMounted => IsOpen || _viewportClosing;
@@ -108,16 +136,62 @@
     /// <summary><c>data-orientation</c> value.</summary>
     internal string OrientationValue => Orientation.ToDataValue();
 
-    /// <summary>Items in render (registration) order — Radix's collection order.</summary>
-    internal IReadOnlyList<NavigationMenuItem<TItem>> Items => _items;
+    /// <summary>Items in render (registration) order - Radix's collection order.</summary>
+    internal IReadOnlyList<NavigationMenuItem<TItem>> RegisteredItems => _items;
+
+    /// <summary>Generated item list for <see cref="Items"/>; <c>null</c> for manual children.</summary>
+    public RenderFragment? ItemsContent => Items is null ? null : BuildItemsContent;
+
+    private void BuildItemsContent(RenderTreeBuilder builder)
+    {
+        var sequence = 0;
+        foreach (var item in Items!)
+        {
+            builder.OpenComponent<NavigationMenuItem<TItem>>(sequence);
+            builder.AddAttribute(sequence + 1, "Value", item);
+            builder.AddAttribute(sequence + 2, "ChildContent", (RenderFragment)(menuItem =>
+            {
+                menuItem.OpenComponent<NavigationMenuTrigger>(sequence + 3);
+                menuItem.AddAttribute(sequence + 4, "ChildContent", RenderItemContent(item));
+                menuItem.CloseComponent();
+
+                menuItem.OpenComponent<NavigationMenuContent>(sequence + 5);
+                menuItem.AddAttribute(sequence + 6, "ChildContent", RenderContent(item));
+                menuItem.CloseComponent();
+            }));
+            builder.CloseComponent();
+            sequence += 10;
+        }
+    }
+
+    internal string? TextOf(TItem item) =>
+        ToStringFunc?.Invoke(item) ?? (item is null ? null : item.ToString());
+
+    private RenderFragment RenderItemContent(TItem item) =>
+        ItemTemplate is not null
+            ? ItemTemplate(item)
+            : content => content.AddContent(0, TextOf(item));
+
+    private RenderFragment RenderContent(TItem item) =>
+        ContentTemplate is not null
+            ? ContentTemplate(item)
+            : content => content.AddContent(0, TextOf(item));
 
     internal IEqualityComparer<TItem> ItemComparer => Comparer ?? EqualityComparer<TItem>.Default;
 
     /// <summary>True when both values are the same item.</summary>
     internal bool ValuesEqual(TItem? left, TItem? right) => ItemComparer.Equals(left!, right!);
 
+    /// <summary>
+    /// True when <paramref name="value"/> represents an open item. <c>null</c> is closed; an empty
+    /// string is also closed, which keeps the old <c>""</c> sentinel working for a controlled
+    /// string menu.
+    /// </summary>
+    internal bool HasValue(TItem? value) =>
+        value is not null && (value is not string text || text.Length > 0);
+
     /// <summary>True when <paramref name="value"/> is the open item.</summary>
-    internal bool IsActive(TItem? value) => CurrentValue is not null && ValuesEqual(CurrentValue, value);
+    internal bool IsActive(TItem? value) => HasValue(CurrentValue) && ValuesEqual(CurrentValue, value);
 
     /// <summary>The item whose content is open.</summary>
     internal NavigationMenuItem<TItem>? ActiveItem => _items.FirstOrDefault(item => item.IsActive);
@@ -159,6 +233,7 @@
         }
 
         _items.Add(item);
+        _itemContexts.Add(item);
         RefreshWhenRendered();
     }
 
@@ -166,6 +241,7 @@
     {
         if (_items.Remove(item))
         {
+            _itemContexts.Remove(item);
             RefreshWhenRendered();
         }
     }
@@ -191,7 +267,7 @@
     internal async Task SetValueAsync(TItem? value)
     {
         var current = CurrentValue;
-        if (ValuesEqual(current, value))
+        if (ValuesEqual(current, value) || (!HasValue(current) && !HasValue(value)))
         {
             return;
         }
@@ -201,11 +277,11 @@
         Cancel(ref _skipCts);
 
         _previousValue = current;
-        _exiting = current is not null;
-        _viewportClosing = value is null && _exiting;
+        _exiting = HasValue(current);
+        _viewportClosing = !HasValue(value) && _exiting;
         ScheduleExit();
 
-        if (value is not null)
+        if (HasValue(value))
         {
             // Radix clears the skip-delay window as soon as a new item opens, so switching between
             // triggers stays instant until the menu has been closed for `skipDelayDuration`.
@@ -468,4 +544,56 @@
 
     private string? Classes =>
         MergeClass("cn-navigation-menu group/navigation-menu relative flex max-w-max flex-1 items-center justify-center");
+
+    private static TItem? ToItem(object? value) => value is TItem item ? item : default;
+
+    event Action? INavigationMenuContext.StateChanged
+    {
+        add => StateChanged += value;
+        remove => StateChanged -= value;
+    }
+
+    bool INavigationMenuContext.IsOpen => IsOpen;
+
+    bool INavigationMenuContext.ViewportMounted => ViewportMounted;
+
+    bool INavigationMenuContext.IsRtl => IsRtl;
+
+    string INavigationMenuContext.OrientationValue => OrientationValue;
+
+    IReadOnlyList<INavigationMenuItemContext> INavigationMenuContext.Items => _itemContexts;
+
+    INavigationMenuItemContext? INavigationMenuContext.ActiveItem => ActiveItem;
+
+    INavigationMenuItemContext? INavigationMenuContext.ExitingItem => ExitingItem;
+
+    object? INavigationMenuContext.CurrentValue => CurrentValue;
+
+    object? INavigationMenuContext.PreviousValue => PreviousValue;
+
+    bool INavigationMenuContext.IsActive(object? value) => IsActive(ToItem(value));
+
+    bool INavigationMenuContext.IsContentMounted(object? value) => IsContentMounted(ToItem(value));
+
+    bool INavigationMenuContext.ValuesEqual(object? left, object? right) => ValuesEqual(ToItem(left), ToItem(right));
+
+    bool INavigationMenuContext.HasValue(object? value) => HasValue(ToItem(value));
+
+    Task INavigationMenuContext.SetValueAsync(object? value) => SetValueAsync(ToItem(value));
+
+    Task INavigationMenuContext.TriggerEnterAsync(object? value) => TriggerEnterAsync(ToItem(value));
+
+    void INavigationMenuContext.TriggerLeave() => TriggerLeave();
+
+    void INavigationMenuContext.ContentEnter() => ContentEnter();
+
+    void INavigationMenuContext.ContentLeave() => ContentLeave();
+
+    Task INavigationMenuContext.ItemSelectAsync(object? value) => ItemSelectAsync(ToItem(value));
+
+    Task INavigationMenuContext.CloseForEscapeAsync() => CloseForEscapeAsync();
+
+    Task INavigationMenuContext.DismissAsync() => DismissAsync();
+
+    void INavigationMenuContext.RefreshWhenRendered() => RefreshWhenRendered();
 }

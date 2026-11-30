@@ -2,11 +2,22 @@
 
 @inherits ShadcnComponent
 @typeparam TItem
-@attribute [CascadingTypeParameter(nameof(TItem))]
 
 <div role="group" data-slot="dropdown-menu-radio-group" class="@Class" style="@Style"
      @attributes="AdditionalAttributes">
     <CascadingValue Value="this" IsFixed="true">
-        @ChildContent
+        @if (Items is not null)
+        {
+            @foreach (var item in Items)
+            {
+                <DropdownMenuRadioItem TItem="TItem" Value="@item" Disabled="@(ItemDisabled?.Invoke(item) ?? false)">
+                    @RenderItemContent(item)
+                </DropdownMenuRadioItem>
+            }
+        }
+        else
+        {
+            @ChildContent
+        }
     </CascadingValue>
 </div>

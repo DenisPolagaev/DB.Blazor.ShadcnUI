@@ -243,7 +243,7 @@ public class MenuSelectCommandTests : BunitContext
             .AddChildContent(builder =>
             {
                 AddSelectTrigger(builder, "Select a fruit");
-                builder.OpenComponent<SelectContent<string>>(10);
+                builder.OpenComponent<SelectContent>(10);
                 builder.AddAttribute(11, "Position", SelectPosition.Popper);
                 builder.AddAttribute(12, "ChildContent", (RenderFragment)(content =>
                 {
@@ -289,7 +289,7 @@ public class MenuSelectCommandTests : BunitContext
             .AddChildContent(builder =>
             {
                 AddSelectTrigger(builder, "Select a fruit");
-                builder.OpenComponent<SelectContent<string>>(10);
+                builder.OpenComponent<SelectContent>(10);
                 builder.AddAttribute(11, "ChildContent", (RenderFragment)(content =>
                 {
                     AddSelectItem(content, 0, "apple", "Apple");
@@ -310,7 +310,7 @@ public class MenuSelectCommandTests : BunitContext
             .AddChildContent(builder =>
             {
                 AddSelectTrigger(builder, "Select a fruit");
-                builder.OpenComponent<SelectContent<string>>(10);
+                builder.OpenComponent<SelectContent>(10);
                 builder.AddAttribute(11, "ChildContent", (RenderFragment)(content =>
                 {
                     AddSelectItem(content, 0, "apple", "Apple");
@@ -330,7 +330,7 @@ public class MenuSelectCommandTests : BunitContext
             .AddChildContent(builder =>
             {
                 AddSelectTrigger(builder, "Select a fruit");
-                builder.OpenComponent<SelectContent<string>>(10);
+                builder.OpenComponent<SelectContent>(10);
                 builder.AddAttribute(11, "ChildContent", (RenderFragment)(content =>
                 {
                     AddSelectItem(content, 0, "apple", "Apple");
@@ -468,7 +468,7 @@ public class MenuSelectCommandTests : BunitContext
             .Add(p => p.Disabled, true)
             .AddChildContent(builder =>
             {
-                builder.OpenComponent<ComboboxInput<string>>(0);
+                builder.OpenComponent<ComboboxInput>(0);
                 builder.AddAttribute(1, "ShowTrigger", true);
                 builder.CloseComponent();
             }));
@@ -583,10 +583,10 @@ public class MenuSelectCommandTests : BunitContext
         Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder builder,
         string placeholder)
     {
-        builder.OpenComponent<SelectTrigger<string>>(0);
+        builder.OpenComponent<SelectTrigger>(0);
         builder.AddAttribute(1, "ChildContent", (RenderFragment)(trigger =>
         {
-            trigger.OpenComponent<SelectValue<string>>(0);
+            trigger.OpenComponent<SelectValue>(0);
             trigger.AddAttribute(1, "Placeholder", placeholder);
             trigger.CloseComponent();
         }));
@@ -658,7 +658,7 @@ public class MenuSelectCommandTests : BunitContext
             .Add(p => p.Multiple, multiple)
             .AddChildContent(builder =>
             {
-                builder.OpenComponent<ComboboxInput<string>>(0);
+                builder.OpenComponent<ComboboxInput>(0);
                 builder.AddAttribute(1, "Placeholder", "Select a framework");
                 builder.AddAttribute(2, "ShowClear", showClear);
                 builder.CloseComponent();
@@ -666,11 +666,11 @@ public class MenuSelectCommandTests : BunitContext
                 builder.OpenComponent<ComboboxValue<string>>(5);
                 builder.CloseComponent();
 
-                builder.OpenComponent<ComboboxContent<string>>(10);
+                builder.OpenComponent<ComboboxContent>(10);
                 builder.AddAttribute(11, "ChildContent", (RenderFragment)(content =>
                 {
-                    Add<ComboboxEmpty<string>>(content, 0, empty => empty.AddContent(0, "No framework found."));
-                    Add<ComboboxGroup<string>>(content, 5, group =>
+                    Add<ComboboxEmpty>(content, 0, empty => empty.AddContent(0, "No framework found."));
+                    Add<ComboboxGroup>(content, 5, group =>
                     {
                         Add<ComboboxLabel>(group, 0, label => label.AddContent(0, "Frameworks"));
                         AddComboboxItem(group, 5, "Next.js");

@@ -1,7 +1,6 @@
 @namespace DB.Blazor.ShadcnUI.Components
 
 @inherits ShadcnComponent
-@typeparam TItem
 
 <InputGroupButton DataSlot="combobox-clear" Variant="ButtonVariant.Ghost" Size="InputGroupButtonSize.IconXs"
                   aria-label="Clear" Class="@Cn.Merge("cn-combobox-clear", Class)" OnClick="ClearAsync" @attributes="AdditionalAttributes">
@@ -9,7 +8,7 @@
 </InputGroupButton>
 
 @code {
-    [CascadingParameter] private Combobox<TItem>? Root { get; set; }
+    [CascadingParameter] private IComboboxContext? Root { get; set; }
 
     private async Task ClearAsync(Microsoft.AspNetCore.Components.Web.MouseEventArgs _)
     {

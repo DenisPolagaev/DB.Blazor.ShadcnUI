@@ -1,7 +1,7 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @inherits ShadcnComponent
 @implements IDisposable
-@typeparam TItem
+@implements INavigationMenuContentContext
 
 @if (!ViewportMode && Mounted)
 {
@@ -11,9 +11,9 @@
 @code {
     private string? _previousMotion;
 
-    [CascadingParameter] private NavigationMenuItem<TItem>? Item { get; set; }
+    [CascadingParameter] private INavigationMenuItemContext? Item { get; set; }
 
-    [CascadingParameter] private NavigationMenu<TItem>? Root { get; set; }
+    [CascadingParameter] private INavigationMenuContext? Root { get; set; }
 
     /// <summary>The panel content.</summary>
     [Parameter]
@@ -53,7 +53,6 @@
             var isSelected = root.ValuesEqual(value, root.CurrentValue);
             var wasSelected = previousIndex >= 0
                 && previousIndex == values.FindIndex(candidate => root.ValuesEqual(candidate, value));
-
             if (!isSelected && !wasSelected)
             {
                 return _previousMotion;
@@ -78,8 +77,7 @@
     }
 
     internal RenderFragment Body => builder =>
-    {
-        var motion = Motion;
+    {        var motion = Motion;
         builder.OpenElement(0, "div");
         builder.AddAttribute(1, "data-slot", "navigation-menu-content");
         builder.AddAttribute(2, "data-state", DataState);
@@ -160,6 +158,8 @@
 
         GC.SuppressFinalize(this);
     }
+
+    RenderFragment INavigationMenuContentContext.Body => Body;
 
     private string? Classes => MergeClass("cn-navigation-menu-content top-0 left-0 w-full group-data-[viewport=false]/navigation-menu:top-full group-data-[viewport=false]/navigation-menu:mt-1.5 group-data-[viewport=false]/navigation-menu:overflow-hidden **:data-[slot=navigation-menu-link]:focus:ring-0 **:data-[slot=navigation-menu-link]:focus:outline-none md:absolute md:w-auto");
 }

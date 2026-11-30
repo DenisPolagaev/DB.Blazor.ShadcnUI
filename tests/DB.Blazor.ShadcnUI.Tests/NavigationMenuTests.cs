@@ -323,7 +323,7 @@ public class NavigationMenuTests : BunitContext
     private static RenderFragment Menu(bool twoItems = false, string? triggerClass = null, bool activeLink = true) =>
         builder =>
         {
-            builder.OpenComponent<NavigationMenuList<string>>(0);
+            builder.OpenComponent<NavigationMenuList>(0);
             builder.AddAttribute(1, "ChildContent", (RenderFragment)(list =>
             {
                 AddItem(list, 0, "products", "Products", triggerClass, activeLink);
@@ -334,7 +334,7 @@ public class NavigationMenuTests : BunitContext
             }));
             builder.CloseComponent();
 
-            builder.OpenComponent<NavigationMenuIndicator<string>>(2);
+            builder.OpenComponent<NavigationMenuIndicator>(2);
             builder.CloseComponent();
         };
 
@@ -350,7 +350,7 @@ public class NavigationMenuTests : BunitContext
         list.AddAttribute(sequence + 1, "Value", value);
         list.AddAttribute(sequence + 2, "ChildContent", (RenderFragment)(item =>
         {
-            item.OpenComponent<NavigationMenuTrigger<string>>(0);
+            item.OpenComponent<NavigationMenuTrigger>(0);
             if (triggerClass is not null)
             {
                 item.AddAttribute(1, "Class", triggerClass);
@@ -359,10 +359,10 @@ public class NavigationMenuTests : BunitContext
             item.AddAttribute(2, "ChildContent", (RenderFragment)(trigger => trigger.AddContent(0, label)));
             item.CloseComponent();
 
-            item.OpenComponent<NavigationMenuContent<string>>(3);
+            item.OpenComponent<NavigationMenuContent>(3);
             item.AddAttribute(4, "ChildContent", (RenderFragment)(content =>
             {
-                content.OpenComponent<NavigationMenuLink<string>>(0);
+                content.OpenComponent<NavigationMenuLink>(0);
                 content.AddAttribute(1, "Active", activeLink);
                 content.AddAttribute(2, "Href", "/" + value);
                 content.AddAttribute(3, "ChildContent", (RenderFragment)(link => link.AddContent(0, label + " content")));

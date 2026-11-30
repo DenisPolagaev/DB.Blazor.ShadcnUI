@@ -2,11 +2,23 @@
 
 @inherits ShadcnComponent
 @typeparam TItem
-@attribute [CascadingTypeParameter(nameof(TItem))]
 
 <div data-slot="accordion" data-orientation="vertical" class="@RootClasses" style="@Style" @attributes="AdditionalAttributes">
     <CascadingValue Value="this" IsFixed="true">
-        @ChildContent
+        @if (Items is not null)
+        {
+            @foreach (var item in Items)
+            {
+                <AccordionItem TItem="TItem" Value="@item" Disabled="@(ItemDisabled?.Invoke(item) ?? false)">
+                    <AccordionTrigger>@RenderItemContent(item)</AccordionTrigger>
+                    <AccordionContent>@RenderContent(item)</AccordionContent>
+                </AccordionItem>
+            }
+        }
+        else
+        {
+            @ChildContent
+        }
     </CascadingValue>
 </div>
 

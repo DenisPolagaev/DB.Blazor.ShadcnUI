@@ -282,7 +282,7 @@ public class LayoutNavigationTests : BunitContext
             .Add(p => p.Orientation, ShadcnOrientation.Vertical)
             .AddChildContent(builder =>
             {
-                AddWith<TabsList<string>>(builder, 0, TabTriggers(), (list, sequence) =>
+                AddWith<TabsList>(builder, 0, TabTriggers(), (list, sequence) =>
                     list.AddAttribute(sequence, "Variant", TabsListVariant.Line));
                 TabPanels()(builder);
             }));
@@ -537,11 +537,11 @@ public class LayoutNavigationTests : BunitContext
 
     private static RenderFragment AccordionItemBody(string value) => item =>
     {
-        item.OpenComponent<AccordionTrigger<string>>(0);
+        item.OpenComponent<AccordionTrigger>(0);
         item.AddAttribute(1, "ChildContent", (RenderFragment)(trigger => trigger.AddContent(0, $"Trigger {value}")));
         item.CloseComponent();
 
-        item.OpenComponent<AccordionContent<string>>(5);
+        item.OpenComponent<AccordionContent>(5);
         item.AddAttribute(6, "ChildContent", (RenderFragment)(content => content.AddContent(0, $"Content {value}")));
         item.CloseComponent();
     };
@@ -552,7 +552,7 @@ public class LayoutNavigationTests : BunitContext
             .Add(p => p.DefaultValue, "one")
             .AddChildContent(builder =>
             {
-                builder.OpenComponent<TabsList<string>>(0);
+                builder.OpenComponent<TabsList>(0);
                 builder.AddAttribute(1, "ChildContent", TabTriggers(disabledSecond));
                 builder.CloseComponent();
                 TabPanels()(builder);

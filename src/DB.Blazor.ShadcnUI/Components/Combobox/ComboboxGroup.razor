@@ -2,7 +2,6 @@
 
 @inherits ShadcnComponent
 @implements IDisposable
-@typeparam TItem
 
 @* Base UI hides a group (its label and separator included) as soon as every item in it is
    filtered out. The port tracks the items the group owns and sets the native `hidden` attribute,
@@ -15,9 +14,9 @@
 </div>
 
 @code {
-    private readonly List<ComboboxItem<TItem>> _items = [];
+    private readonly List<IComboboxItem> _items = [];
 
-    [CascadingParameter] private Combobox<TItem>? Root { get; set; }
+    [CascadingParameter] private IComboboxContext? Root { get; set; }
 
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
@@ -33,7 +32,7 @@
         }
     }
 
-    internal void Register(ComboboxItem<TItem> item)
+    internal void Register(IComboboxItem item)
     {
         if (_items.Contains(item))
         {
@@ -44,7 +43,7 @@
         _ = InvokeAsync(StateHasChanged);
     }
 
-    internal void Unregister(ComboboxItem<TItem> item) => _items.Remove(item);
+    internal void Unregister(IComboboxItem item) => _items.Remove(item);
 
     private void OnRootChanged() => _ = InvokeAsync(StateHasChanged);
 
