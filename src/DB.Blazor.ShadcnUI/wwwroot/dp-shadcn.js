@@ -156,6 +156,46 @@ function triggerElement(triggerId) {
 }
 
 /**
+ * Places the tooltip arrow on the resolved side. The style presets render a square
+ * `[data-slot=tooltip-arrow]` (Radix's Arrow is positioned by the popper); the presets only carry
+ * the size and rotation, so the side-dependent offset lives here. The inline `translate`/`rotate`
+ * reset is required because Tailwind v4 emits those as the individual transform properties.
+ */
+function placeArrow(panel, side) {
+  const arrow = panel.querySelector?.('[data-slot="tooltip-arrow"]');
+  if (!arrow) {
+    return;
+  }
+
+  arrow.style.position = "absolute";
+  arrow.style.top = "";
+  arrow.style.right = "";
+  arrow.style.bottom = "";
+  arrow.style.left = "";
+  arrow.style.translate = "none";
+  arrow.style.rotate = "none";
+
+  const half = (arrow.offsetWidth || 10) / 2;
+  if (side === "top") {
+    arrow.style.bottom = `${-half}px`;
+    arrow.style.left = "50%";
+    arrow.style.transform = "translateX(-50%) rotate(45deg)";
+  } else if (side === "bottom") {
+    arrow.style.top = `${-half}px`;
+    arrow.style.left = "50%";
+    arrow.style.transform = "translateX(-50%) rotate(45deg)";
+  } else if (side === "left") {
+    arrow.style.right = `${-half}px`;
+    arrow.style.top = "50%";
+    arrow.style.transform = "translateY(-50%) rotate(45deg)";
+  } else if (side === "right") {
+    arrow.style.left = `${-half}px`;
+    arrow.style.top = "50%";
+    arrow.style.transform = "translateY(-50%) rotate(45deg)";
+  }
+}
+
+/**
  * Places a floating panel next to its trigger.
  * `originVar` is the CSS variable the shadcn class list reads (e.g.
  * `--radix-popover-content-transform-origin`), so `origin-(--radix-…)` keeps working.
@@ -235,6 +275,7 @@ export function positionFloating(triggerId, panel, options = {}) {
   panel.dataset.positioned = "true";
   panel.style.visibility = "";
   panel.dataset.side = resolved;
+  placeArrow(panel, resolved);
 
   if (options.originVar) {
     const originX =

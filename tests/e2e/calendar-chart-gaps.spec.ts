@@ -133,8 +133,18 @@ test.describe("calendar and chart gaps", () => {
     expect(svgBox).not.toBeNull();
     expect(Math.abs(svgBox!.width - containerBox!.width)).toBeLessThanOrEqual(2);
 
-    // Hovering the third band renders the HTML tooltip over that band.
-    await svg.locator("rect[data-slot='chart-hover']").nth(2).hover();
+    // Hovering the third band renders the HTML tooltip over that band. Recharts anchors the
+    // category axis at the band and the value axis at the pointer, offset by 10 px and flipped
+    // when the box would leave the plot.
+    const band = svg.locator("rect[data-slot='chart-hover']").nth(2);
+    const bandBox = await band.boundingBox();
+    expect(bandBox).not.toBeNull();
+    const pointer = {
+      x: bandBox!.x + bandBox!.width / 2,
+      y: bandBox!.y + bandBox!.height * 0.75,
+    };
+    await page.mouse.move(pointer.x, pointer.y);
+
     const tooltip = container.locator("[data-slot='chart-tooltip']").first();
     await expect(tooltip).toBeVisible();
     await expect(tooltip).toContainText("March");
@@ -146,6 +156,12 @@ test.describe("calendar and chart gaps", () => {
     expect(tooltipBox!.x + tooltipBox!.width).toBeLessThanOrEqual(
       containerBox!.x + containerBox!.width + 1,
     );
+
+    // The band is centered under the pointer (no flip on the third of six categories).
+    expect(Math.abs(tooltipBox!.x - (pointer.x + 10))).toBeLessThanOrEqual(2);
+    const below = Math.abs(tooltipBox!.y - (pointer.y + 10));
+    const above = Math.abs(tooltipBox!.y + tooltipBox!.height - (pointer.y - 10));
+    expect(Math.min(below, above)).toBeLessThanOrEqual(2);
 
     const legend = container.locator("[data-slot='chart-legend-content']").first();
     await expect(legend).toBeVisible();

@@ -205,9 +205,33 @@ public class ChartTests : BunitContext
         Assert.Contains("186", tooltip.TextContent);
         Assert.Contains("Mobile", tooltip.TextContent);
         Assert.Contains("--chart-tooltip-left", tooltip.GetAttribute("style")!);
+        // The tooltip is positioned inside a layer that mirrors the SVG's letterboxed content box.
+        var anchor = cut.Find("[data-slot='chart-tooltip-anchor']");
+        Assert.Contains("aspect-ratio", anchor.ParentElement!.GetAttribute("style")!);
 
         cut.Find("rect[data-slot='chart-hover']").MouseOut();
         Assert.Empty(cut.FindAll("[data-slot='chart-tooltip']"));
+    }
+
+    [Fact]
+    public void HorizontalBarTooltip_FollowsTheHoveredRow()
+    {
+        var cut = Render<ChartContainer>(parameters => parameters
+            .Add(p => p.Config, Config)
+            .AddChildContent(builder =>
+            {
+                builder.OpenComponent<Chart>(0);
+                builder.AddAttribute(1, "Data", Months);
+                builder.AddAttribute(2, "Series", Bars());
+                builder.AddAttribute(3, "Layout", ChartLayout.Vertical);
+                builder.CloseComponent();
+            }));
+
+        cut.FindAll("rect[data-slot='chart-hover']")[1].MouseOver();
+
+        var tooltip = cut.Find("[data-slot='chart-tooltip']");
+        Assert.Equal("vertical", tooltip.GetAttribute("data-layout"));
+        Assert.Contains("--chart-tooltip-top", tooltip.GetAttribute("style")!);
     }
 
     [Fact]
@@ -629,7 +653,7 @@ public class ChartTests : BunitContext
         {
             var after = cut.Find("[data-slot='chart-tooltip']").GetAttribute("style");
             Assert.NotEqual(before, after);
-            Assert.Contains("left:", after);
+            Assert.Contains("--chart-tooltip-left", after);
         });
     }
 
@@ -872,9 +896,9 @@ public class ChartTests : BunitContext
         Assert.Equal(4, cut.FindAll("polygon[data-slot='chart-radar-grid']").Count);
         Assert.Equal(2, cut.FindAll("polygon[data-slot='chart-radar-polygon']").Count);
         Assert.Equal(Months.Length, cut.FindAll("text[data-slot='chart-radar-label']").Count);
-        Assert.Equal(Months.Length, cut.FindAll("circle[data-slot='chart-radar-hover']").Count);
+        Assert.Equal(Months.Length, cut.FindAll("path[data-slot='chart-radar-hover']").Count);
 
-        cut.FindAll("circle[data-slot='chart-radar-hover']")[0].MouseOver();
+        cut.FindAll("path[data-slot='chart-radar-hover']")[0].MouseOver();
 
         var tooltip = cut.Find("[data-slot='chart-tooltip']");
         Assert.Contains("January", tooltip.TextContent);
@@ -882,7 +906,7 @@ public class ChartTests : BunitContext
         Assert.Contains("186", tooltip.TextContent);
         Assert.Contains("Mobile", tooltip.TextContent);
 
-        cut.FindAll("circle[data-slot='chart-radar-hover']")[0].MouseOut();
+        cut.FindAll("path[data-slot='chart-radar-hover']")[0].MouseOut();
         Assert.Empty(cut.FindAll("[data-slot='chart-tooltip']"));
     }
 

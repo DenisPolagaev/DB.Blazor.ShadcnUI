@@ -210,7 +210,7 @@
 
         try
         {
-            _module ??= await Js.InvokeAsync<IJSObjectReference>("import", ModulePath);
+            _module ??= await ShadcnJs.ImportAsync(Js, ModulePath);
             if (_module is null)
             {
                 // A hand-written JS runtime mock can answer the import with null: the initial

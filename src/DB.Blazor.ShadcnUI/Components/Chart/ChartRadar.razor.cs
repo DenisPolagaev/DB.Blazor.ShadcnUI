@@ -410,6 +410,31 @@ public partial class ChartRadar : ShadcnComponent, IChartSlotOwner
     private ChartGeometry.Point PointAt(int index, double fraction) =>
         ChartGeometry.Polar(CenterX, CenterY, Radius * fraction, Angle(index));
 
+    /// <summary>
+    /// The transparent hit sector of one radar category: the whole wedge from the center to the
+    /// outer ring. Recharts activates a radar category from the pointer's angle, so a tooltip is
+    /// available anywhere in the chart; a small circle at the outer tip (the previous hit target)
+    /// missed most of the surface.
+    /// </summary>
+    private string HoverSector(int index)
+    {
+        if (Data.Count == 0)
+        {
+            return string.Empty;
+        }
+
+        var step = 360d / Data.Count;
+        if (!double.IsFinite(step) || step <= 0)
+        {
+            return string.Empty;
+        }
+
+        // Radar angles run clockwise from twelve o'clock; the sector helper uses Recharts'
+        // counter-clockwise-from-three-o'clock convention.
+        var start = 90 - Angle(index) - (step / 2);
+        return ChartGeometry.Sector(CenterX, CenterY, Radius, 0, start, step);
+    }
+
     private double Angle(int index) => Data.Count == 0 ? 0 : index * 360d / Data.Count;
 
     private string LabelFor(ChartSeries series) =>

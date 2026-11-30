@@ -1,5 +1,6 @@
 using System.Text;
 using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
@@ -24,12 +25,15 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// port adds them so tests and consumers can target the engine's output without matching on tags
 /// or presentation attributes.
 /// </remarks>
-public partial class Chart : IChartSlotOwner
+public partial class Chart : IChartSlotOwner, IAsyncDisposable
 {
     private const double DefaultMarginLeft = 36;
     private const double DefaultMarginRight = 8;
     private const double DefaultMarginTop = 8;
     private const double DefaultMarginBottom = 24;
+
+    /// <summary>Razor-class-library asset path of the pointer/tooltip placement script.</summary>
+    private const string TooltipModulePath = "./_content/DB.Blazor.ShadcnUI/dp-chart.js";
 
     private readonly List<List<BarSeriesEntry>> _barGroups = new();
     private IReadOnlyList<double> _ticks = new double[] { 0, 1 };
@@ -39,6 +43,15 @@ public partial class Chart : IChartSlotOwner
     private ChartTooltip? _tooltipSlot;
     private ChartLegend? _legendSlot;
     private bool _tooltipDefaultsApplied;
+
+    private ElementReference _root;
+    private IJSObjectReference? _module;
+    private bool _tooltipBound;
+    private bool _disposed;
+
+    /// <summary>Injected JS runtime, used to follow the pointer with the HTML tooltip.</summary>
+    [Inject]
+    private IJSRuntime Js { get; set; } = default!;
 
     // Geometry memo: the SVG paths are rebuilt from Data/Series and the container size only. A
     // hover/focus re-render changes nothing but _activeIndex, so without the memo every pointer
@@ -279,7 +292,51 @@ public partial class Chart : IChartSlotOwner
             }
 
             var percent = BandCenter(index) / LayoutWidth * 100;
-            return Math.Clamp(percent, 8, 92);
+            return percent;
+        }
+    }
+
+    /// <summary>
+    /// The vertical position of the tooltip for a horizontal bar chart: the center of the active
+    /// category's band, as a percentage of the drawing height. A vertical-layout chart has no
+    /// horizontal category position, so the tooltip follows the hovered row instead of sitting at
+    /// the top of the chart.
+    /// </summary>
+    internal double ActiveTooltipTopPercent
+    {
+        get
+        {
+            if (Layout != ChartLayout.Vertical
+                || _activeIndex is not int index
+                || Data.Count == 0
+                || LayoutHeight <= 0)
+            {
+                return 0;
+            }
+
+            var percent = BandCenter(index) / LayoutHeight * 100;
+            return percent;
+        }
+    }
+
+    /// <summary>
+    /// The CSS of the HTML layer that hosts the tooltip: the same aspect ratio as the SVG viewBox,
+    /// the height of the SVG's content box, and the plot rectangle as percentages of that layer.
+    /// The SVG is letterboxed horizontally when the legend shortens it, and percentage coordinates
+    /// inside this layer match the drawing. dp-chart.js uses the plot rectangle to flip the tooltip
+    /// around the pointer like Recharts does.
+    /// </summary>
+    internal string TooltipLayerStyle
+    {
+        get
+        {
+            var width = LayoutWidth > 0 ? LayoutWidth : 1;
+            var height = LayoutHeight > 0 ? LayoutHeight : 1;
+            return $"aspect-ratio: {N(width)} / {N(height)}; " +
+                   $"--chart-plot-left: {N(PlotLeft / width * 100)}%; " +
+                   $"--chart-plot-top: {N(PlotTop / height * 100)}%; " +
+                   $"--chart-plot-right: {N(PlotRight / width * 100)}%; " +
+                   $"--chart-plot-bottom: {N(PlotBottom / height * 100)}%";
         }
     }
 
@@ -530,6 +587,56 @@ public partial class Chart : IChartSlotOwner
         {
             _activeIndex = null;
         }
+    }
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || _disposed)
+        {
+            return;
+        }
+
+        try
+        {
+            _module ??= await ShadcnJs.ImportAsync(Js, TooltipModulePath);
+            if (_module is null)
+            {
+                // A hand-written JS runtime mock can answer the import with null: the tooltip then
+                // keeps its markup-only fallback instead of following the pointer.
+                return;
+            }
+
+            await ShadcnJs.InvokeVoidAsync(_module, "bindChartTooltip", _root);
+            _tooltipBound = true;
+        }
+        catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException)
+        {
+            // Prerender or a disconnected circuit: the tooltip markup still renders.
+        }
+    }
+
+    /// <inheritdoc />
+    public async ValueTask DisposeAsync()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _disposed = true;
+        if (_tooltipBound && _module is not null)
+        {
+            try
+            {
+                await ShadcnJs.InvokeVoidAsync(_module, "unbindChartTooltip", _root);
+            }
+            catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException)
+            {
+            }
+        }
+
+        GC.SuppressFinalize(this);
     }
 
     /// <summary>

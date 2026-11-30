@@ -91,7 +91,6 @@ public abstract class ShadcnDismissableBase : ShadcnComponent, IAsyncDisposable
         }
 
         _panel = panel;
-        _attached = true;
 
         try
         {
@@ -113,9 +112,14 @@ public abstract class ShadcnDismissableBase : ShadcnComponent, IAsyncDisposable
                 itemAligned = _itemAligned,
                 fixedPosition = _fixedPosition,
             });
+            // Only a completed open may short-circuit the next render: a failed interop (the
+            // circuit is not ready yet, the module is still loading) must be retried, otherwise
+            // the panel stays at its pre-render `visibility: hidden` forever.
+            _attached = true;
         }
         catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException)
         {
+            _attached = false;
         }
     }
 

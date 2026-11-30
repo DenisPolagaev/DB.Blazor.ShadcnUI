@@ -2,7 +2,11 @@
 
 @if (Owner.ActivePayload is { } payload)
 {
-    <div data-slot="chart-tooltip" class="pointer-events-none absolute top-2 z-10" style="@Css">
+    @* The anchor wrapper is positioned imperatively by dp-chart.js, which follows Recharts:
+       the category axis is the current band, the value axis is the pointer, and the box flips
+       around the pointer when it would leave the plot. *@
+    <div data-slot="chart-tooltip" data-layout="@LayoutName"
+         class="pointer-events-none absolute top-0 left-0" style="@Css">
         @if (Owner.TooltipSlot is { Content: { } content })
         {
             @(content(payload))
@@ -30,8 +34,11 @@
     [Parameter]
     public Chart Owner { get; set; } = default!;
 
+    /// <summary>The category-axis anchor; the other axis comes from the pointer in dp-chart.js.</summary>
     private string Css =>
-        $"--chart-tooltip-left: {ChartGeometry.Number(Owner.ActiveTooltipPercent)}%; " +
-        $"left: {ChartGeometry.Number(Owner.ActiveTooltipPercent)}%; " +
-        "transform: translate(-50%, 0)";
+        Owner.Layout == ChartLayout.Vertical
+            ? $"--chart-tooltip-top: {ChartGeometry.Number(Owner.ActiveTooltipTopPercent)}%"
+            : $"--chart-tooltip-left: {ChartGeometry.Number(Owner.ActiveTooltipPercent)}%";
+
+    private string LayoutName => Owner.Layout == ChartLayout.Vertical ? "vertical" : "horizontal";
 }

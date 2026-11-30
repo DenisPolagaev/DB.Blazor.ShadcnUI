@@ -1,10 +1,163 @@
 // Recharts' ResponsiveContainer equivalent: report a chart container's content-box size to .NET so
-// the chart can redraw in the measured box instead of staying in a fixed viewBox.
+// the chart can redraw in the measured box instead of staying in a fixed viewBox. The same module
+// positions a cartesian chart's HTML tooltip next to the pointer.
 //
 // The module is deliberately tiny and self-contained. It owns one ResizeObserver per container,
 // coalesces reports to two decimals, and never throws into Blazor when the circuit is gone.
 
 const entries = new WeakMap();
+
+/**
+ * Chart tooltip placement (the port of Recharts' TooltipBoundingBox):
+ * - the category axis is fixed at the active band (`--chart-tooltip-left` for a horizontal
+ *   layout, `--chart-tooltip-top` for a vertical one);
+ * - the value axis follows the pointer (or the plot center for a `defaultIndex` tooltip);
+ * - the box is offset by 10 px and flipped to the other side of the pointer when it would leave
+ *   the plot rectangle.
+ * The chart binds this once; the tooltip element only exists while a category is active.
+ */
+const tooltipRoots = new WeakMap();
+
+function chartPercent(style, name, fallback) {
+  const value = Number.parseFloat(style.getPropertyValue(name));
+  return Number.isFinite(value) ? value / 100 : fallback;
+}
+
+function placeChartTooltip(entry) {
+  const anchor = entry.root.querySelector('[data-slot="chart-tooltip-anchor"]');
+  if (!anchor) {
+    return;
+  }
+
+  const host = anchor.querySelector('[data-slot="chart-tooltip"]');
+  const layer = anchor.parentElement;
+  if (!host || !layer) {
+    return;
+  }
+
+  const layerRect = layer.getBoundingClientRect();
+  const width = layerRect.width;
+  const height = layerRect.height;
+  const tooltipWidth = host.offsetWidth;
+  const tooltipHeight = host.offsetHeight;
+  if (!(width > 0) || !(height > 0) || !(tooltipWidth > 0) || !(tooltipHeight > 0)) {
+    return;
+  }
+
+  const hostStyle = getComputedStyle(host);
+  const layerStyle = getComputedStyle(layer);
+  const vertical = host.getAttribute("data-layout") === "vertical";
+  const band = Number.parseFloat(
+    hostStyle.getPropertyValue(vertical ? "--chart-tooltip-top" : "--chart-tooltip-left"),
+  );
+
+  const plotLeft = width * chartPercent(layerStyle, "--chart-plot-left", 0);
+  const plotTop = height * chartPercent(layerStyle, "--chart-plot-top", 0);
+  const plotRight = width * chartPercent(layerStyle, "--chart-plot-right", 1);
+  const plotBottom = height * chartPercent(layerStyle, "--chart-plot-bottom", 1);
+
+  const pointerX = entry.hasPointer ? entry.clientX - layerRect.left : (plotLeft + plotRight) / 2;
+  const pointerY = entry.hasPointer ? entry.clientY - layerRect.top : (plotTop + plotBottom) / 2;
+  const x = vertical ? pointerX : width * (Number.isFinite(band) ? band / 100 : 0.5);
+  const y = vertical ? height * (Number.isFinite(band) ? band / 100 : 0.5) : pointerY;
+
+  const offset = 10;
+
+  const left = x + offset + tooltipWidth > plotRight
+    ? Math.max(x - tooltipWidth - offset, plotLeft)
+    : Math.max(x + offset, plotLeft);
+  const top = y + offset + tooltipHeight > plotBottom
+    ? Math.max(y - tooltipHeight - offset, plotTop)
+    : Math.max(y + offset, plotTop);
+
+  anchor.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
+  anchor.style.visibility = "visible";
+}
+
+/**
+ * Binds the pointer-driven placement of a cartesian chart's tooltip. Safe to call repeatedly for
+ * the same root; `unbindChartTooltip` releases the listeners and the mutation observer.
+ */
+export function bindChartTooltip(root) {
+  if (!root || tooltipRoots.has(root)) {
+    return;
+  }
+
+  const entry = {
+    root,
+    clientX: 0,
+    clientY: 0,
+    hasPointer: false,
+    frame: 0,
+    schedule() {
+      if (entry.frame) {
+        return;
+      }
+      entry.frame = requestAnimationFrame(() => {
+        entry.frame = 0;
+        placeChartTooltip(entry);
+      });
+    },
+  };
+
+  entry.onMove = (event) => {
+    entry.clientX = event.clientX;
+    entry.clientY = event.clientY;
+    entry.hasPointer = true;
+    entry.schedule();
+  };
+  entry.onLeave = () => {
+    entry.hasPointer = false;
+    entry.schedule();
+  };
+
+  root.addEventListener("pointermove", entry.onMove);
+  root.addEventListener("pointerleave", entry.onLeave);
+
+  entry.observer = new MutationObserver((records) => {
+    for (const record of records) {
+      const target = record.target;
+      // The transform/visibility written by placeChartTooltip must not re-trigger placement.
+      if (target instanceof Element && target.getAttribute("data-slot") === "chart-tooltip-anchor") {
+        continue;
+      }
+      entry.schedule();
+      break;
+    }
+  });
+  entry.observer.observe(root, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+    attributes: true,
+    attributeFilter: ["style"],
+  });
+
+  if (typeof ResizeObserver !== "undefined") {
+    entry.resizeObserver = new ResizeObserver(() => entry.schedule());
+    entry.resizeObserver.observe(root);
+  }
+
+  tooltipRoots.set(root, entry);
+  entry.schedule();
+}
+
+/** Releases the tooltip placement binding for a chart container. */
+export function unbindChartTooltip(root) {
+  const entry = root && tooltipRoots.get(root);
+  if (!entry) {
+    return;
+  }
+
+  root.removeEventListener("pointermove", entry.onMove);
+  root.removeEventListener("pointerleave", entry.onLeave);
+  entry.observer?.disconnect();
+  entry.resizeObserver?.disconnect();
+  if (entry.frame) {
+    cancelAnimationFrame(entry.frame);
+  }
+  tooltipRoots.delete(root);
+}
 
 function report(entry, width, height) {
   if (!(width > 0) || !(height > 0) || !Number.isFinite(width) || !Number.isFinite(height)) {
