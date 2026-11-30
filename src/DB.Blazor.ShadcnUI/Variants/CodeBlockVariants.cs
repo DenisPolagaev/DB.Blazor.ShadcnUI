@@ -7,6 +7,8 @@ public enum CodeBlockVariant
     Default,
     /// <summary><c>destructive</c></summary>
     Destructive,
+    /// <summary><c>terminal</c> — a shell session with a prompt, an optional caret and typing lines.</summary>
+    Terminal,
 }
 
 /// <summary>shadcn/ui <c>code-block</c> density (<c>size</c> prop).</summary>
@@ -38,12 +40,17 @@ public static class CodeBlockVariants
     public static string Get(CodeBlockVariant variant = CodeBlockVariant.Default) => variant switch
     {
         CodeBlockVariant.Destructive => "cn-code-block-variant-destructive",
+        CodeBlockVariant.Terminal => "cn-code-block-variant-terminal",
         _ => "cn-code-block-variant-default",
     };
 
     /// <summary>The <c>data-variant</c> value.</summary>
-    public static string ToDataValue(this CodeBlockVariant variant) =>
-        variant == CodeBlockVariant.Destructive ? "destructive" : "default";
+    public static string ToDataValue(this CodeBlockVariant variant) => variant switch
+    {
+        CodeBlockVariant.Destructive => "destructive",
+        CodeBlockVariant.Terminal => "terminal",
+        _ => "default",
+    };
 
     /// <summary>The <c>data-size</c> value.</summary>
     public static string ToDataValue(this CodeBlockSize size) => size == CodeBlockSize.Sm ? "sm" : "default";
