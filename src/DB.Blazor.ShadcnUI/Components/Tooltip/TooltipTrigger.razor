@@ -42,12 +42,12 @@
             _self ??= DotNetObjectReference.Create(this);
             if (firstRender)
             {
-                await _module.InvokeVoidAsync("bindHoverTrigger", _trigger, _self, new { contentId = Root?.ContentId });
+                await ShadcnJs.InvokeVoidAsync(_module, "bindHoverTrigger", _trigger, _self, new { contentId = Root?.ContentId });
             }
 
             // Radix attaches the content listeners when the panel mounts; the trigger renders in the
             // same batch, so this render is the moment the panel element exists (or disappears).
-            await _module.InvokeVoidAsync("syncHoverContent", Root?.TriggerId);
+            await ShadcnJs.InvokeVoidAsync(_module, "syncHoverContent", Root?.TriggerId);
         }
         catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException)
         {
@@ -118,22 +118,6 @@
         _pending?.Cancel();
         _pending?.Dispose();
         _self?.Dispose();
-        _ = DisposeModuleAsync();
     }
 
-    private async Task DisposeModuleAsync()
-    {
-        if (_module is null)
-        {
-            return;
-        }
-
-        try
-        {
-            await _module.DisposeAsync();
-        }
-        catch (Exception exception) when (exception is JSException or JSDisconnectedException or ObjectDisposedException)
-        {
-        }
-    }
 }

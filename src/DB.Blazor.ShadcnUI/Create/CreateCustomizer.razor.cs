@@ -252,9 +252,8 @@ public partial class CreateCustomizer
         // back to a hidden textarea on insecure origins.
         try
         {
-            var module = await Js.InvokeAsync<IJSObjectReference>(
-                "import", "/_content/DB.Blazor.ShadcnUI/dp-create.js");
-            await module.InvokeVoidAsync("copyText", text);
+            var module = await ShadcnJs.ImportAsync(Js, "./_content/DB.Blazor.ShadcnUI/dp-create.js");
+            await ShadcnJs.InvokeVoidAsync(module, "copyText", text);
             return;
         }
         catch (Exception)

@@ -44,7 +44,7 @@ public partial class Menubar : ShadcnComponent, IAsyncDisposable
         try
         {
             _module ??= await ShadcnJs.ImportAsync(Js);
-            await _module.InvokeVoidAsync("bindMenubar", _root);
+            await ShadcnJs.InvokeVoidAsync(_module, "bindMenubar", _root);
         }
         catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException)
         {
@@ -52,20 +52,11 @@ public partial class Menubar : ShadcnComponent, IAsyncDisposable
     }
 
     /// <inheritdoc />
-    public async ValueTask DisposeAsync()
+    public ValueTask DisposeAsync()
     {
-        if (_module is not null)
-        {
-            try
-            {
-                await _module.DisposeAsync();
-            }
-            catch (Exception exception) when (exception is JSException or JSDisconnectedException or ObjectDisposedException)
-            {
-            }
-        }
 
         GC.SuppressFinalize(this);
+        return ValueTask.CompletedTask;
     }
 
     private string? Classes => MergeClass("cn-menubar flex items-center");

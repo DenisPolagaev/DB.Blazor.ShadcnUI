@@ -20,7 +20,8 @@
     <!--
       BL0016 wants every JS interop call inside a try/catch. The library does exactly that at every
       call site (ShadcnOverlayBase / ShadcnDismissableBase attach and detach, and both tolerate a
-      prerendered page and a disconnected circuit); the analyzer cannot see through the helper.
+      prerendered page and a disconnected circuit); the analyzer cannot see through
+      `ShadcnJs.InvokeVoidAsync`, which is the single place a module call is issued from.
     -->
     <IsPackable>false</IsPackable>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>

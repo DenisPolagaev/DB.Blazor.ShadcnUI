@@ -129,7 +129,7 @@ public partial class SidebarProvider : ShadcnComponent, IAsyncDisposable
             _module ??= await ShadcnJs.ImportAsync(Js);
             _self ??= DotNetObjectReference.Create(this);
             _attached = true;
-            await _module.InvokeVoidAsync("bindSidebarProvider", ElementId, _self, new
+            await ShadcnJs.InvokeVoidAsync(_module, "bindSidebarProvider", ElementId, _self, new
             {
                 shortcut = Shortcut,
                 breakpoint = MobileBreakpoint,
@@ -145,7 +145,7 @@ public partial class SidebarProvider : ShadcnComponent, IAsyncDisposable
         try
         {
             _module ??= await ShadcnJs.ImportAsync(Js);
-            await _module.InvokeVoidAsync("setSidebarCookie", value);
+            await ShadcnJs.InvokeVoidAsync(_module, "setSidebarCookie", value);
         }
         catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException)
         {
@@ -167,7 +167,7 @@ public partial class SidebarProvider : ShadcnComponent, IAsyncDisposable
             {
                 if (_module is not null)
                 {
-                    await _module.InvokeVoidAsync("unbindSidebarProvider", ElementId);
+                    await ShadcnJs.InvokeVoidAsync(_module, "unbindSidebarProvider", ElementId);
                 }
             }
             catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException)
@@ -176,16 +176,6 @@ public partial class SidebarProvider : ShadcnComponent, IAsyncDisposable
         }
 
         _self?.Dispose();
-        if (_module is not null)
-        {
-            try
-            {
-                await _module.DisposeAsync();
-            }
-            catch (Exception exception) when (exception is JSException or JSDisconnectedException or ObjectDisposedException)
-            {
-            }
-        }
 
         GC.SuppressFinalize(this);
     }

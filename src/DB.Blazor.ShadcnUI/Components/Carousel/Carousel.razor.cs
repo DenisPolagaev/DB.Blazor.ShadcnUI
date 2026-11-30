@@ -344,7 +344,7 @@ public partial class Carousel : ShadcnComponent, IAsyncDisposable
             }
 
             _self ??= DotNetObjectReference.Create(this);
-            await _module.InvokeVoidAsync("bindCarousel", _viewport, _self, CreateOptions());
+            await ShadcnJs.InvokeVoidAsync(_module, "bindCarousel", _viewport, _self, CreateOptions());
             _boundOptions = CurrentOptions;
         }
         catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException)
@@ -374,7 +374,7 @@ public partial class Carousel : ShadcnComponent, IAsyncDisposable
         {
             // The reference identifies this instance: a stale unbind must not tear down a binding a
             // newer component instance owns on the same reused DOM element.
-            await _module.InvokeVoidAsync("unbindCarousel", viewport, _self);
+            await ShadcnJs.InvokeVoidAsync(_module, "unbindCarousel", viewport, _self);
         }
         catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException)
         {
@@ -397,19 +397,11 @@ public partial class Carousel : ShadcnComponent, IAsyncDisposable
             {
                 try
                 {
-                    await _module.InvokeVoidAsync("unbindCarousel", _viewport, _self);
+                    await ShadcnJs.InvokeVoidAsync(_module, "unbindCarousel", _viewport, _self);
                 }
                 catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException)
                 {
                 }
-            }
-
-            try
-            {
-                await _module.DisposeAsync();
-            }
-            catch (Exception exception) when (exception is JSException or JSDisconnectedException or ObjectDisposedException)
-            {
             }
         }
 
@@ -464,7 +456,7 @@ public partial class Carousel : ShadcnComponent, IAsyncDisposable
 
         try
         {
-            await _module.InvokeVoidAsync(method, [_viewport, .. arguments, CreateOptions()]);
+            await ShadcnJs.InvokeVoidAsync(_module, method, [_viewport, .. arguments, CreateOptions()]);
         }
         catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException)
         {

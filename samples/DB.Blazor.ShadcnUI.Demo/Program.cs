@@ -1,5 +1,7 @@
 using DB.Blazor.ShadcnUI.Demo.Client;
 using DB.Blazor.ShadcnUI.Demo.Components;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Trace;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -8,6 +10,39 @@ builder.Services.AddRazorComponents()
     .AddInteractiveWebAssemblyComponents();
 
 builder.Services.AddScoped<DB.Blazor.ShadcnUI.Components.ToastService>();
+
+// Component metrics and tracing (ASP.NET Core in .NET 10+): the meters below are the ones the
+// rendering performance guidance points at - diff duration/size, parameter updates, event handling
+// and circuit lifetime. Set OTEL_EXPORTER_OTLP_ENDPOINT (for example http://localhost:4317, the
+// Aspire dashboard / an OTel collector) to ship them; without an endpoint the instruments are still
+// created, so a profiler or a debugger can read them.
+var otlpEndpoint = Uri.TryCreate(
+    Environment.GetEnvironmentVariable("OTEL_EXPORTER_OTLP_ENDPOINT"), UriKind.Absolute, out var endpoint)
+    ? endpoint
+    : null;
+
+builder.Services.ConfigureOpenTelemetryMeterProvider(meterProvider =>
+{
+    meterProvider.AddMeter("Microsoft.AspNetCore.Components");
+    meterProvider.AddMeter("Microsoft.AspNetCore.Components.Lifecycle");
+    meterProvider.AddMeter("Microsoft.AspNetCore.Components.Server.Circuits");
+
+    if (otlpEndpoint is not null)
+    {
+        meterProvider.AddOtlpExporter(options => options.Endpoint = otlpEndpoint);
+    }
+});
+
+builder.Services.ConfigureOpenTelemetryTracerProvider(tracerProvider =>
+{
+    tracerProvider.AddSource("Microsoft.AspNetCore.Components");
+    tracerProvider.AddSource("Microsoft.AspNetCore.Components.Server.Circuits");
+
+    if (otlpEndpoint is not null)
+    {
+        tracerProvider.AddOtlpExporter(options => options.Endpoint = otlpEndpoint);
+    }
+});
 
 var app = builder.Build();
 

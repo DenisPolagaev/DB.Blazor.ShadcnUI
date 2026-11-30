@@ -32,7 +32,7 @@
         {
             _module ??= await ShadcnJs.ImportAsync(Js);
             _self ??= DotNetObjectReference.Create(this);
-            await _module.InvokeVoidAsync("bindHoverTrigger", _trigger, _self);
+            await ShadcnJs.InvokeVoidAsync(_module, "bindHoverTrigger", _trigger, _self);
         }
         catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException)
         {
@@ -112,22 +112,6 @@
         Cancel(ref _open);
         Cancel(ref _close);
         _self?.Dispose();
-        _ = DisposeModuleAsync();
     }
 
-    private async Task DisposeModuleAsync()
-    {
-        if (_module is null)
-        {
-            return;
-        }
-
-        try
-        {
-            await _module.DisposeAsync();
-        }
-        catch (Exception exception) when (exception is JSException or JSDisconnectedException or ObjectDisposedException)
-        {
-        }
-    }
 }

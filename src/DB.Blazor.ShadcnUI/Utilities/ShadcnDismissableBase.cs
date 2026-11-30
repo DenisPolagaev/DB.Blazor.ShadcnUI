@@ -97,7 +97,7 @@ public abstract class ShadcnDismissableBase : ShadcnComponent, IAsyncDisposable
         {
             _module ??= await ShadcnJs.ImportAsync(Js);
             _self ??= DotNetObjectReference.Create(this);
-            await _module.InvokeVoidAsync("openDismissable", panel, _self, new
+            await ShadcnJs.InvokeVoidAsync(_module, "openDismissable", panel, _self, new
             {
                 triggerId = _triggerId,
                 side = _side,
@@ -131,7 +131,7 @@ public abstract class ShadcnDismissableBase : ShadcnComponent, IAsyncDisposable
         {
             if (_module is not null)
             {
-                await _module.InvokeVoidAsync("closeDismissable", _contentId);
+                await ShadcnJs.InvokeVoidAsync(_module, "closeDismissable", _contentId);
             }
         }
         catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException)
@@ -151,16 +151,6 @@ public abstract class ShadcnDismissableBase : ShadcnComponent, IAsyncDisposable
         await HideAsync();
         _self?.Dispose();
 
-        if (_module is not null)
-        {
-            try
-            {
-                await _module.DisposeAsync();
-            }
-            catch (Exception exception) when (exception is JSException or JSDisconnectedException or ObjectDisposedException)
-            {
-            }
-        }
 
         GC.SuppressFinalize(this);
     }

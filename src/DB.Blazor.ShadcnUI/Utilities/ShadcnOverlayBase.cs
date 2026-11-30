@@ -58,7 +58,7 @@ public abstract class ShadcnOverlayBase : ShadcnComponent, IAsyncDisposable
         {
             _module ??= await ShadcnJs.ImportAsync(Js);
             _self ??= DotNetObjectReference.Create(this);
-            await _module.InvokeVoidAsync("openModal", panel, _self);
+            await ShadcnJs.InvokeVoidAsync(_module, "openModal", panel, _self);
         }
         catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException)
         {
@@ -82,7 +82,7 @@ public abstract class ShadcnOverlayBase : ShadcnComponent, IAsyncDisposable
             {
                 // By id, not by ElementReference: the panel node is already gone when a closing
                 // component detaches, and resolving a stale reference throws.
-                await _module.InvokeVoidAsync("closeModal", _panelId);
+                await ShadcnJs.InvokeVoidAsync(_module, "closeModal", _panelId);
             }
         }
         catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException)
@@ -102,16 +102,6 @@ public abstract class ShadcnOverlayBase : ShadcnComponent, IAsyncDisposable
         await HideModalAsync();
         _self?.Dispose();
 
-        if (_module is not null)
-        {
-            try
-            {
-                await _module.DisposeAsync();
-            }
-            catch (Exception exception) when (exception is JSException or JSDisconnectedException or ObjectDisposedException)
-            {
-            }
-        }
 
         GC.SuppressFinalize(this);
     }

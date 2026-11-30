@@ -288,7 +288,7 @@ public partial class ResizablePanelGroup : ShadcnComponent, IAsyncDisposable
         {
             try
             {
-                await _module.InvokeVoidAsync("unbindResizableGroup", _element);
+                await ShadcnJs.InvokeVoidAsync(_module, "unbindResizableGroup", _element);
             }
             catch (Exception exception) when (IsInteropFailure(exception))
             {
@@ -297,16 +297,6 @@ public partial class ResizablePanelGroup : ShadcnComponent, IAsyncDisposable
 
         _self?.Dispose();
 
-        if (_module is not null)
-        {
-            try
-            {
-                await _module.DisposeAsync();
-            }
-            catch (Exception exception) when (exception is JSException or JSDisconnectedException or ObjectDisposedException)
-            {
-            }
-        }
 
         GC.SuppressFinalize(this);
     }
@@ -337,7 +327,7 @@ public partial class ResizablePanelGroup : ShadcnComponent, IAsyncDisposable
             _self ??= DotNetObjectReference.Create(this);
             _bound = true;
             _boundSignature = signature;
-            await _module.InvokeVoidAsync("bindResizableGroup", _element, _self, new
+            await ShadcnJs.InvokeVoidAsync(_module, "bindResizableGroup", _element, _self, new
             {
                 groupId = GroupId,
                 orientation = Orientation.ToDataValue(),

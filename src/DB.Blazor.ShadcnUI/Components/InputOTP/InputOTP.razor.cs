@@ -170,7 +170,7 @@ public partial class InputOTP : ShadcnComponent, IAsyncDisposable
         {
             _module ??= await ShadcnJs.ImportAsync(Js);
             _self ??= DotNetObjectReference.Create(this);
-            await _module.InvokeVoidAsync("bindInputOtp", _input, _self);
+            await ShadcnJs.InvokeVoidAsync(_module, "bindInputOtp", _input, _self);
         }
         catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException)
         {
@@ -178,20 +178,11 @@ public partial class InputOTP : ShadcnComponent, IAsyncDisposable
     }
 
     /// <inheritdoc />
-    public async ValueTask DisposeAsync()
+    public ValueTask DisposeAsync()
     {
         _self?.Dispose();
-        if (_module is not null)
-        {
-            try
-            {
-                await _module.DisposeAsync();
-            }
-            catch (Exception exception) when (exception is JSException or JSDisconnectedException or ObjectDisposedException)
-            {
-            }
-        }
 
         GC.SuppressFinalize(this);
+        return ValueTask.CompletedTask;
     }
 }

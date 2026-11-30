@@ -7,6 +7,22 @@
     <NoDefaultLaunchSettingsFile>true</NoDefaultLaunchSettingsFile>
   </PropertyGroup>
 
+  <!--
+    Opt-in WASM publish switches (see docs/PERFORMANCE.md):
+      dotnet workload install wasm-tools
+      dotnet publish samples/DB.Blazor.ShadcnUI.Demo -c Release -p:BlazorWasmOptimized=true
+    AOT (native code instead of the interpreter) and invariant globalization both need the
+    `wasm-tools` workload, so they stay off by default: a plain `dotnet build`/`dotnet test` has to
+    work on a machine without it. The demo is English-only, so dropping the ICU data is safe; the
+    server project mirrors the switch so the prerender and the hydration format identically.
+  -->
+  <PropertyGroup Condition="'$(BlazorWasmOptimized)' == 'true'">
+    <RunAOTCompilation>true</RunAOTCompilation>
+    <WasmStripILAfterAOT>true</WasmStripILAfterAOT>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <InvariantTimezone>true</InvariantTimezone>
+  </PropertyGroup>
+
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />
   </ItemGroup>

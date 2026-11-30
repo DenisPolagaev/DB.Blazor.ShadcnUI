@@ -9,8 +9,17 @@
          components render in both hosting models. -->
   </PropertyGroup>
 
+  <!-- Matches the client project: one globalization mode for the prerender and the hydration.
+       Only switched on together with the WASM optimization flag (docs/PERFORMANCE.md). -->
+  <PropertyGroup Condition="'$(BlazorWasmOptimized)' == 'true'">
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <InvariantTimezone>true</InvariantTimezone>
+  </PropertyGroup>
+
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" />
+    <PackageReference Include="OpenTelemetry.Extensions.Hosting" />
+    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" />
   </ItemGroup>
 
   <ItemGroup>

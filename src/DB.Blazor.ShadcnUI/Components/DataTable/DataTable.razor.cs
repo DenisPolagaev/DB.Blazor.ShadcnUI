@@ -132,6 +132,34 @@ public partial class DataTable<TItem> : ShadcnComponent
     public string? Caption { get; set; }
 
     /// <summary>
+    /// Renders only the rows inside the scroll viewport (<c>Virtualize</c> instead of a plain
+    /// <c>foreach</c>). Off by default: it changes the DOM (spacer <c>tr</c> elements) and requires a
+    /// scrolling ancestor, so it is opt-in for tables that opt out of paging.
+    /// </summary>
+    /// <remarks>
+    /// ASP.NET Core's rendering guidance: for "a list or grid with thousands of entries" the
+    /// framework virtualizer keeps the rendering cost proportional to the viewport. The expanded
+    /// detail rows travel with their item, so a virtualized row can be two <c>tr</c> elements tall;
+    /// <see cref="VirtualizeItemSize"/> is the initial estimate before the first measurement.
+    /// </remarks>
+    [Parameter]
+    public bool Virtualize { get; set; }
+
+    /// <summary>Estimated row height in pixels used by <see cref="Virtualize"/> before measuring.</summary>
+    [Parameter]
+    public float VirtualizeItemSize { get; set; } = 44f;
+
+    /// <summary>
+    /// Extra rows rendered above and below the viewport by <see cref="Virtualize"/>.
+    /// </summary>
+    /// <remarks>
+    /// .NET 11 raised the framework default from 3 to 15 to make the average item height more
+    /// precise; a table row is comparatively tall and expensive, so the port keeps a small value.
+    /// </remarks>
+    [Parameter]
+    public int VirtualizeOverscanCount { get; set; } = 3;
+
+    /// <summary>
     /// Server-side pagination mode (TanStack's <c>manualPagination</c>): the table does not slice
     /// <see cref="Items"/>; the consumer pages and supplies <see cref="PageCount"/> or
     /// <see cref="RowCount"/>, and listens to <see cref="PaginationChanged"/>.
@@ -314,6 +342,10 @@ public partial class DataTable<TItem> : ShadcnComponent
         pinnedStart.AddRange(pinnedEnd);
         return pinnedStart;
     }
+
+    /// <summary>The rows as a collection: <c>Virtualize.Items</c> takes <see cref="ICollection{T}"/>.</summary>
+    private ICollection<DataTableRowView> VirtualRows =>
+        View.DisplayRows as ICollection<DataTableRowView> ?? View.DisplayRows.ToList();
 
     private IReadOnlyList<DataTableColumn<TItem>> HideableColumns
     {

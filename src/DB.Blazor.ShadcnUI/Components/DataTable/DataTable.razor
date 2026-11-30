@@ -1,6 +1,7 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @typeparam TItem
 @inherits ShadcnComponent
+@using Microsoft.AspNetCore.Components.Web.Virtualization
 
 @*
     Port-only markers: upstream has no data-table registry component (the Data Table guide
@@ -198,66 +199,22 @@
                         <TableCell Class="h-24 text-center" colspan="@ColumnCount">@EmptyText</TableCell>
                     </TableRow>
                 }
-                @foreach (var row in View.DisplayRows)
+                @if (Virtualize)
                 {
-                    if (row is DataTableGroupRow groupRow)
+                    @* Only the visible rows are rendered (ASP.NET Core virtualization guidance). The
+                       spacer is a `tr` because the items live inside a `tbody`; the scroll container
+                       is whatever ancestor scrolls (a max-height/overflow on the consumer's wrapper
+                       or the document root). *@
+                    <Virtualize Items="VirtualRows" Context="row" SpacerElement="tr"
+                                ItemSize="VirtualizeItemSize" OverscanCount="VirtualizeOverscanCount">
+                        @RowTemplate(row)
+                    </Virtualize>
+                }
+                else
+                {
+                    @foreach (var row in View.DisplayRows)
                     {
-                        <TableRow @key="@("group:" + groupRow.GroupKey)" data-group="@groupRow.GroupKey">
-                            <TableCell colspan="@ColumnCount" Class="bg-muted/50">
-                                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="-ml-2"
-                                        aria-label="@((groupRow.Collapsed ? "Expand group " : "Collapse group ") + groupRow.Label)"
-                                        aria-expanded="@(groupRow.Collapsed ? "false" : "true")"
-                                        OnClick="@(_ => ToggleGroup(groupRow.GroupKey))">
-                                    <ChevronRightIcon Class="@(groupRow.Collapsed ? "size-4" : "size-4 rotate-90")" />
-                                    @groupRow.Label
-                                </Button>
-                                <span class="ml-2 text-sm text-muted-foreground">@groupRow.Count</span>
-                            </TableCell>
-                        </TableRow>
-                    }
-                    else if (row is DataTableItemRow itemRow)
-                    {
-                        var leaf = itemRow.Leaf;
-                        var item = leaf.Item;
-                        var isSelected = leaf.RowId is not null && _selected.Contains(leaf.RowId);
-                        var expanded = IsRowExpanded(leaf);
-                        var expandable = CanExpandRow(item);
-                        <TableRow @key="leaf.Key" data-state="@(isSelected ? "selected" : null)"
-                                  data-expanded="@(expanded ? "true" : null)">
-                            @if (CanExpand)
-                            {
-                                <TableCell>
-                                    @if (expandable)
-                                    {
-                                        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs"
-                                                aria-label="@(expanded ? "Collapse row" : "Expand row")"
-                                                aria-expanded="@(expanded ? "true" : "false")"
-                                                OnClick="@(_ => ToggleRowExpandedAsync(leaf))">
-                                            <ChevronRightIcon Class="@(expanded ? "size-4 rotate-90" : "size-4")" />
-                                        </Button>
-                                    }
-                                </TableCell>
-                            }
-                            @if (CanSelect)
-                            {
-                                <TableCell>
-                                    <Checkbox Checked="@isSelected"
-                                              CheckedChanged="@(next => SetRowSelectedAsync(item, next))"
-                                              aria-label="Select row" />
-                                </TableCell>
-                            }
-                            @foreach (var column in VisibleColumns)
-                            {
-                                <TableCell @key="column.Id" Class="@CellClasses(column)"
-                                           data-pinned="@PinnedPosition(column)">@CellContent(column, item)</TableCell>
-                            }
-                        </TableRow>
-                        @if (CanExpand && expandable && expanded && RowDetail is not null)
-                        {
-                            <TableRow @key="@("detail:" + leaf.Key)" data-state="expanded">
-                                <TableCell colspan="@ColumnCount" Class="bg-muted/50">@RowDetail(item)</TableCell>
-                            </TableRow>
-                        }
+                        @RowTemplate(row)
                     }
                 }
             </TableBody>
@@ -322,6 +279,75 @@
         else
         {
             @HeaderContent(column)
+        }
+    </text>;
+
+    private RenderFragment<DataTableRowView>? _rowTemplate;
+
+    /// <summary>One body row: a group row, or an item row plus its expanded detail row.</summary>
+    /// <remarks>
+    /// Cached so the template itself is allocated once. The virtualized branch needs exactly the
+    /// same markup, which is why the row is a template instead of an inline loop body.
+    /// </remarks>
+    private RenderFragment<DataTableRowView> RowTemplate => _rowTemplate ??= row => @<text>
+        @if (row is DataTableGroupRow groupRow)
+        {
+            <TableRow @key="@("group:" + groupRow.GroupKey)" data-group="@groupRow.GroupKey">
+                <TableCell colspan="@ColumnCount" Class="bg-muted/50">
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="-ml-2"
+                            aria-label="@((groupRow.Collapsed ? "Expand group " : "Collapse group ") + groupRow.Label)"
+                            aria-expanded="@(groupRow.Collapsed ? "false" : "true")"
+                            OnClick="@(_ => ToggleGroup(groupRow.GroupKey))">
+                        <ChevronRightIcon Class="@(groupRow.Collapsed ? "size-4" : "size-4 rotate-90")" />
+                        @groupRow.Label
+                    </Button>
+                    <span class="ml-2 text-sm text-muted-foreground">@groupRow.Count</span>
+                </TableCell>
+            </TableRow>
+        }
+        else if (row is DataTableItemRow itemRow)
+        {
+            var leaf = itemRow.Leaf;
+            var item = leaf.Item;
+            var isSelected = leaf.RowId is not null && _selected.Contains(leaf.RowId);
+            var expanded = IsRowExpanded(leaf);
+            var expandable = CanExpandRow(item);
+            <TableRow @key="leaf.Key" data-state="@(isSelected ? "selected" : null)"
+                      data-expanded="@(expanded ? "true" : null)">
+                @if (CanExpand)
+                {
+                    <TableCell>
+                        @if (expandable)
+                        {
+                            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs"
+                                    aria-label="@(expanded ? "Collapse row" : "Expand row")"
+                                    aria-expanded="@(expanded ? "true" : "false")"
+                                    OnClick="@(_ => ToggleRowExpandedAsync(leaf))">
+                                <ChevronRightIcon Class="@(expanded ? "size-4 rotate-90" : "size-4")" />
+                            </Button>
+                        }
+                    </TableCell>
+                }
+                @if (CanSelect)
+                {
+                    <TableCell>
+                        <Checkbox Checked="@isSelected"
+                                  CheckedChanged="@(next => SetRowSelectedAsync(item, next))"
+                                  aria-label="Select row" />
+                    </TableCell>
+                }
+                @foreach (var column in VisibleColumns)
+                {
+                    <TableCell @key="column.Id" Class="@CellClasses(column)"
+                               data-pinned="@PinnedPosition(column)">@CellContent(column, item)</TableCell>
+                }
+            </TableRow>
+            @if (CanExpand && expandable && expanded && RowDetail is not null)
+            {
+                <TableRow @key="@("detail:" + leaf.Key)" data-state="expanded">
+                    <TableCell colspan="@ColumnCount" Class="bg-muted/50">@RowDetail(item)</TableCell>
+                </TableRow>
+            }
         }
     </text>;
 }
