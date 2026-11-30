@@ -1,4 +1,5 @@
 @namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+@using DB.Blazor.ShadcnUI.Demo.Client.Docs.Dialogs
 
 @if (Slug == "command")
 {
@@ -1855,6 +1856,17 @@ else if (Slug == "dialog")
                     </ResponsiveDialog>
                 </div>
             </DocExample>
+
+            <h3 class="docs-example-title">Dialog Service</h3>
+            <DocExample Page="OverlayDocs" Title="Dialog Service" BodyClass="docs-preview-body">
+                <div class="flex flex-wrap items-center gap-3">
+                    <Button Variant="ButtonVariant.Outline" DataSlot="dialog-service-edit"
+                            @onclick="EditCustomerAsync">Edit customer</Button>
+                    <Button Variant="ButtonVariant.Destructive" DataSlot="dialog-service-delete"
+                            @onclick="DeleteCustomerAsync">Delete</Button>
+                    <span data-slot="dialog-service-result" class="text-sm text-muted-foreground">@_dialogResult</span>
+                </div>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -3079,6 +3091,8 @@ else if (Slug == "drawer")
 @code {
     [Parameter] public string? Slug { get; set; }
 
+    [Inject] private IShadcnDialogService Dialogs { get; set; } = default!;
+
     private bool _commandOpen;
     private bool _commandShortcutsOpen;
     private bool _commandGroupsOpen;
@@ -3090,6 +3104,34 @@ else if (Slug == "drawer")
     private string? _menubarPerson = "pedro";
 
     private const string peduarte = "@peduarte";
+
+    private string? _dialogResult;
+
+    /// <summary>Opens the demo dialog and renders the value it closed with.</summary>
+    private async Task EditCustomerAsync()
+    {
+        var name = await Dialogs.ShowAsync<EditCustomerDialog, string>(
+            new Dictionary<string, object?> { ["Name"] = "Ada Lovelace" },
+            new DialogOptions
+            {
+                Title = "Edit customer",
+                Description = "Update the customer name, then save.",
+            });
+
+        _dialogResult = name is null ? "Cancelled" : $"Saved: {name}";
+    }
+
+    /// <summary>Asks for confirmation with a destructive action and renders the answer.</summary>
+    private async Task DeleteCustomerAsync()
+    {
+        var confirmed = await Dialogs.ConfirmAsync(
+            "Delete customer?",
+            "This action cannot be undone.",
+            confirmText: "Delete",
+            confirmVariant: ButtonVariant.Destructive);
+
+        _dialogResult = confirmed ? "Deleted" : "Cancelled";
+    }
 
     private const string CommandCode = """
 <DB.Blazor.ShadcnUI.Components.Command Class="max-w-sm rounded-lg border shadow-md">

@@ -1,3 +1,4 @@
+using DB.Blazor.ShadcnUI.Components;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 
 namespace DB.Blazor.ShadcnUI.Demo.Client;
@@ -10,7 +11,8 @@ internal static class Program
     private static async Task Main(string[] args)
     {
         var builder = WebAssemblyHostBuilder.CreateDefault(args);
-        builder.Services.AddScoped<DB.Blazor.ShadcnUI.Components.ToastService>();
+        builder.Services.AddScoped<ToastService>();
+        builder.Services.AddShadcnDialogs();
         await builder.Build().RunAsync();
     }
 }

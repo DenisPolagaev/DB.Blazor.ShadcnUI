@@ -1,0 +1,31 @@
+﻿@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs.Dialogs
+
+@* The dialog of the "Dialog Service" docs example: opened by IShadcnDialogService.ShowAsync and
+   settled through its typed handle. *@
+<div class="grid gap-2">
+    <Label For="edit-customer-name">Name</Label>
+    <Input id="edit-customer-name" @bind-Value="_name" Placeholder="Customer name" />
+</div>
+
+<DialogFooter>
+    <Button Variant="ButtonVariant.Outline" DataSlot="edit-customer-cancel" OnClick="OnCancel">Cancel</Button>
+    <Button DataSlot="edit-customer-save" OnClick="OnSave">Save</Button>
+</DialogFooter>
+
+@code {
+    /// <summary>The typed handle; the service passes it through the component parameters.</summary>
+    [Parameter, EditorRequired]
+    public DialogInstance<string> Dialog { get; set; } = default!;
+
+    /// <summary>The initial customer name.</summary>
+    [Parameter]
+    public string? Name { get; set; }
+
+    private string? _name;
+
+    protected override void OnInitialized() => _name = Name;
+
+    private void OnCancel() => Dialog.Cancel();
+
+    private void OnSave() => Dialog.Close(_name ?? string.Empty);
+}
