@@ -1,0 +1,39 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@* The built-in confirmation dialog of ConfirmAsync: the header comes from the ResponsiveDialog
+   options, so only the message (when used directly) and the two actions are rendered here. *@
+@if (!string.IsNullOrWhiteSpace(Message))
+{
+    <p data-slot="dialog-message" class="text-sm text-muted-foreground">@Message</p>
+}
+
+<DialogFooter>
+    <Button DataSlot="dialog-cancel" Variant="ButtonVariant.Outline" OnClick="OnCancel">@CancelText</Button>
+    <Button DataSlot="dialog-confirm" Variant="ConfirmVariant" OnClick="OnConfirm">@ConfirmText</Button>
+</DialogFooter>
+
+@code {
+    /// <summary>The typed handle the buttons settle.</summary>
+    [Parameter, EditorRequired]
+    public DialogInstance<bool> Dialog { get; set; } = default!;
+
+    /// <summary>Optional body text; <see cref="IShadcnDialogService.ConfirmAsync"/> uses the header instead.</summary>
+    [Parameter]
+    public string? Message { get; set; }
+
+    /// <summary>Label of the confirm button.</summary>
+    [Parameter]
+    public string ConfirmText { get; set; } = "OK";
+
+    /// <summary>Label of the cancel button.</summary>
+    [Parameter]
+    public string CancelText { get; set; } = "Cancel";
+
+    /// <summary>Visual variant of the confirm button.</summary>
+    [Parameter]
+    public ButtonVariant ConfirmVariant { get; set; } = ButtonVariant.Default;
+
+    private void OnConfirm() => Dialog.Close(true);
+
+    private void OnCancel() => Dialog.Close(false);
+}

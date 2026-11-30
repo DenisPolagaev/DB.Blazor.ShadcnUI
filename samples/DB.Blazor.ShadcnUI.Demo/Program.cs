@@ -1,3 +1,4 @@
+using DB.Blazor.ShadcnUI.Components;
 using DB.Blazor.ShadcnUI.Demo.Client;
 using DB.Blazor.ShadcnUI.Demo.Components;
 using OpenTelemetry.Metrics;
@@ -9,7 +10,8 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents()
     .AddInteractiveWebAssemblyComponents();
 
-builder.Services.AddScoped<DB.Blazor.ShadcnUI.Components.ToastService>();
+builder.Services.AddScoped<ToastService>();
+builder.Services.AddShadcnDialogs();
 
 // Component metrics and tracing (ASP.NET Core in .NET 10+): the meters below are the ones the
 // rendering performance guidance points at - diff duration/size, parameter updates, event handling

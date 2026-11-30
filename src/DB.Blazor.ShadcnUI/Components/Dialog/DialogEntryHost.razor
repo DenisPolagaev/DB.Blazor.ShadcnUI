@@ -1,0 +1,11 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@implements IDisposable
+
+@* One service request: a ResponsiveDialog (Dialog on desktop, Drawer below the breakpoint) whose
+   body is the requested component, mounted with DynamicComponent so the typed "Dialog" handle in
+   Request.Parameters is assigned by name. *@
+<ResponsiveDialog @ref="_dialog" Open="_open" OpenChanged="OnOpenChangedAsync"
+                  Title="@Request.Options.Title" Description="@Request.Options.Description"
+                  Breakpoint="Request.Options.Breakpoint" Class="@Request.Options.Class">
+    <DynamicComponent Type="Request.ComponentType" Parameters="Request.Parameters" />
+</ResponsiveDialog>

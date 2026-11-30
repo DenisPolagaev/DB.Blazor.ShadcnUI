@@ -1,0 +1,32 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@implements IDisposable
+@inject ShadcnDialogService Service
+
+@* The host of the dialog service: one ResponsiveDialog per queued request. It renders every open
+   request (several dialogs can stack) and unsubscribes on dispose. *@
+@foreach (var request in Service.Requests)
+{
+    <DialogEntryHost @key="request" Request="request" Service="Service" />
+}
+
+@code {
+    /// <inheritdoc />
+    protected override void OnInitialized() => Service.Changed += OnChanged;
+
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+
+    /// <inheritdoc />
+    /// <remarks>
+    /// A disposed host can no longer render: settle every still-pending request with <c>null</c> so
+    /// no caller's <c>await</c> hangs (for example when the circuit or the layout goes away).
+    /// </remarks>
+    public void Dispose()
+    {
+        Service.Changed -= OnChanged;
+
+        foreach (var request in Service.Requests.ToArray())
+        {
+            request.Dialog.ResolveCancel();
+        }
+    }
+}
