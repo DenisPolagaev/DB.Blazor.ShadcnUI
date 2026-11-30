@@ -2,44 +2,7 @@
 @using Microsoft.AspNetCore.Components.Web
 @inherits ShadcnComponent
 
-<input data-slot="input-group-control" type="@Type" value="@Value" placeholder="@Placeholder" disabled="@Disabled"
-       name="@Name" class="@Classes" style="@Style" @oninput="HandleInputAsync" @onfocus="OnFocus"
+<input data-slot="input-group-control" type="@Type" value="@DisplayValue" placeholder="@EffectivePlaceholder" disabled="@Disabled"
+       name="@Name" class="@Classes" style="@Style" inputmode="@EffectiveInputMode" pattern="@EffectivePattern"
+       maxlength="@EffectiveMaxLength" @ref="_input" @oninput="HandleInputAsync" @onfocus="OnFocus"
        @onclick="OnClick" @onkeydown="OnKeyDown" @attributes="AdditionalAttributes" />
-
-@code {
-    /// <summary>Native input type, <c>text</c> by default.</summary>
-    [Parameter] public string Type { get; set; } = "text";
-
-    /// <summary>Two-way bound value (<c>@bind-Value</c>).</summary>
-    [Parameter] public string? Value { get; set; }
-
-    /// <summary>Value change callback.</summary>
-    [Parameter] public EventCallback<string?> ValueChanged { get; set; }
-
-    /// <summary>Placeholder text.</summary>
-    [Parameter] public string? Placeholder { get; set; }
-
-    /// <summary>Native <c>name</c>.</summary>
-    [Parameter] public string? Name { get; set; }
-
-    /// <summary>Disables the input.</summary>
-    [Parameter] public bool Disabled { get; set; }
-
-    /// <summary>Focus handler (used by compositions such as Combobox).</summary>
-    [Parameter] public EventCallback<FocusEventArgs> OnFocus { get; set; }
-
-    /// <summary>Click handler (used by compositions such as Combobox).</summary>
-    [Parameter] public EventCallback<MouseEventArgs> OnClick { get; set; }
-
-    /// <summary>Keydown handler (used by compositions such as Combobox).</summary>
-    [Parameter] public EventCallback<KeyboardEventArgs> OnKeyDown { get; set; }
-
-    private async Task HandleInputAsync(ChangeEventArgs args)
-    {
-        Value = args.Value?.ToString();
-        await ValueChanged.InvokeAsync(Value);
-    }
-
-    private string? Classes => MergeClass("cn-input w-full min-w-0 outline-none file:inline-flex file:border-0 file:bg-transparent file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 cn-input-group-input flex-1");
-}
-
