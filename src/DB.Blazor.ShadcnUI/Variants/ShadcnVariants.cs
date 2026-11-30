@@ -62,6 +62,8 @@ public enum AlertVariant
     Default,
     /// <summary><c>destructive</c></summary>
     Destructive,
+    /// <summary><c>banner</c> — the full-width, square-edged strip (diceui <c>banner</c>).</summary>
+    Banner,
 }
 
 /// <summary>shadcn/ui <c>avatar.size</c>.</summary>
@@ -195,6 +197,14 @@ public static class ShadcnNames
         BadgeVariant.Outline => "outline",
         BadgeVariant.Ghost => "ghost",
         BadgeVariant.Link => "link",
+        _ => "default",
+    };
+
+    /// <summary><c>AlertVariant</c> → <c>data-variant</c>.</summary>
+    public static string ToDataValue(this AlertVariant value) => value switch
+    {
+        AlertVariant.Destructive => "destructive",
+        AlertVariant.Banner => "banner",
         _ => "default",
     };
 
