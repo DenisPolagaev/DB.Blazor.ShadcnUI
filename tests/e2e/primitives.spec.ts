@@ -117,3 +117,33 @@ test.describe("primitives", () => {
     await expect(page.locator("[data-slot='avatar-group']").first()).toBeVisible();
   });
 });
+
+/**
+ * The reduced-motion guard stops decoration, but a spinner is the only sign that work is still
+ * running: freezing it reads as a broken control. The spinner keeps turning (slower), while
+ * pulse/shimmer and the enter/exit animations stay suppressed.
+ */
+test.describe("reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("the spinner keeps turning while decorative motion stops", async ({ page }) => {
+    await openDocs(page, "spinner", "spinner");
+    const spinner = firstPreviewBody(page).locator("[data-slot='spinner']").first();
+
+    const before = await spinner.evaluate((element) => getComputedStyle(element).transform);
+    await page.waitForTimeout(250);
+    const after = await spinner.evaluate((element) => getComputedStyle(element).transform);
+    expect(after).not.toBe(before);
+
+    const spinnerStyle = await spinner.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return { duration: style.animationDuration, iterations: style.animationIterationCount };
+    });
+    expect(Number.parseFloat(spinnerStyle.duration)).toBeGreaterThan(0.1);
+    expect(spinnerStyle.iterations).toBe("infinite");
+
+    await openDocs(page, "skeleton", "skeleton");
+    const skeleton = firstPreviewBody(page).locator("[data-slot='skeleton']").first();
+    expect(await skeleton.evaluate((element) => getComputedStyle(element).animationIterationCount)).toBe("1");
+  });
+});

@@ -671,6 +671,17 @@ html[data-accent-kind="gradient"] .graph-title-ink {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+
+  /* A spinner is not decoration: its rotation is the only sign that work is still running, and a
+     frozen one reads as a broken control (see `Spinner`, the Tree's lazy-load row and the loading
+     toast). Keep it turning, just slower so the motion is gentler; the blanket rule above still
+     stops every other animation (enter/exit, pulse, shimmer). These selectors are more specific
+     than the `:where(…)` above, so they win without fighting the cascade. */
+  [data-slot].animate-spin,
+  [data-slot] .animate-spin {
+    animation-duration: 2s !important;
+    animation-iteration-count: infinite !important;
+  }
 }
 
 
