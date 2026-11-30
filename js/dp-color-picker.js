@@ -1,0 +1,140 @@
+// DB.Blazor.ShadcnUI — the color picker's browser half.
+//
+// The saturation/brightness area is a pointer surface: a press, a drag and a release map a point in
+// the element's box to two percentages and report them to .NET. Keyboard input stays in Blazor
+// (the element is focusable and handles the arrow keys there), so this module only keeps the drag.
+// The EyeDropper API is Chromium-only; the component asks `isEyeDropperSupported()` once and hides
+// its button when the browser has no native picker.
+//
+// Contract (called from ColorPicker):
+//   bindColorPicker(area, dotnet)
+//   unbindColorPicker(area)
+//   isEyeDropperSupported()
+//   openEyeDropper() -> "#rrggbb" | null
+//
+// The binding lives in a WeakMap keyed by the element, so a removed picker is collectable. A second
+// bind replaces the first, which keeps a re-opened popover from stacking listeners.
+
+const bindings = new WeakMap();
+
+function clamp(value) {
+  return Math.min(100, Math.max(0, value));
+}
+
+function report(binding, event) {
+  const rect = binding.area.getBoundingClientRect();
+  if (!rect.width || !rect.height) {
+    return;
+  }
+
+  const x = (event.clientX - rect.left) / rect.width;
+  const y = (event.clientY - rect.top) / rect.height;
+  const saturation = Math.round(clamp(x * 100));
+  const brightness = Math.round(clamp((1 - y) * 100));
+
+  if (typeof binding.dotnet?.invokeMethodAsync === "function") {
+    binding.dotnet
+      .invokeMethodAsync("OnColorAreaChanged", saturation, brightness)
+      .catch(() => undefined);
+  }
+}
+
+export function bindColorPicker(area, dotnet) {
+  if (!area || typeof area.addEventListener !== "function") {
+    return;
+  }
+
+  unbindColorPicker(area);
+
+  const binding = {
+    area,
+    dotnet: dotnet ?? null,
+    pointerId: null,
+    onPointerDown: null,
+    onPointerMove: null,
+    onPointerUp: null,
+    onPointerCancel: null,
+  };
+
+  binding.onPointerDown = (event) => {
+    if (event.button !== undefined && event.button !== 0) {
+      return;
+    }
+
+    binding.pointerId = event.pointerId ?? null;
+    try {
+      area.setPointerCapture?.(event.pointerId);
+    } catch {
+      // A synthetic or already-cancelled pointer cannot be captured; the drag still works.
+    }
+
+    event.preventDefault();
+    report(binding, event);
+  };
+
+  binding.onPointerMove = (event) => {
+    if (binding.pointerId === null) {
+      return;
+    }
+
+    if (binding.pointerId !== null && event.pointerId !== undefined && event.pointerId !== binding.pointerId) {
+      return;
+    }
+
+    event.preventDefault();
+    report(binding, event);
+  };
+
+  binding.onPointerUp = (event) => {
+    if (binding.pointerId === null) {
+      return;
+    }
+
+    binding.pointerId = null;
+    try {
+      area.releasePointerCapture?.(event.pointerId);
+    } catch {
+      // Nothing to release.
+    }
+  };
+
+  binding.onPointerCancel = binding.onPointerUp;
+
+  bindings.set(area, binding);
+  area.addEventListener("pointerdown", binding.onPointerDown);
+  area.addEventListener("pointermove", binding.onPointerMove);
+  area.addEventListener("pointerup", binding.onPointerUp);
+  area.addEventListener("pointercancel", binding.onPointerCancel);
+}
+
+export function unbindColorPicker(area) {
+  const binding = area ? bindings.get(area) : null;
+  if (!binding) {
+    return;
+  }
+
+  bindings.delete(area);
+  try {
+    area.removeEventListener("pointerdown", binding.onPointerDown);
+    area.removeEventListener("pointermove", binding.onPointerMove);
+    area.removeEventListener("pointerup", binding.onPointerUp);
+    area.removeEventListener("pointercancel", binding.onPointerCancel);
+  } catch {
+    // The element is already detached.
+  }
+
+  binding.dotnet = null;
+}
+
+export function isEyeDropperSupported() {
+  return typeof window !== "undefined" && typeof window.EyeDropper === "function";
+}
+
+export async function openEyeDropper() {
+  if (!isEyeDropperSupported()) {
+    return null;
+  }
+
+  const result = await new window.EyeDropper().open();
+  return result?.sRGBHex ?? null;
+}

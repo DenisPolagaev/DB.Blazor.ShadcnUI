@@ -1,0 +1,111 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@if (Slug == "stepper")
+{
+    <DocPage Title="Stepper" Description="A compound stepper for multi-step forms, with completed, error and optional steps."
+             Code="@StepperCode" Usage="@StepperUsage">
+        <Preview>
+            <Stepper Step="_step" StepChanged="value => _step = value" StepCount="3" Class="max-w-xl">
+                <StepperItem Index="0" Title="Account" Description="Your details" />
+                <StepperItem Index="1" Title="Address" Description="Where to ship" />
+                <StepperItem Index="2" Title="Review" Description="Confirm the order" />
+            </Stepper>
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Basic</h3>
+            <DocExample Page="P0StepperDocs" Title="Basic" BodyClass="docs-preview-body">
+                <Stepper Step="_step" StepChanged="value => _step = value" StepCount="3" Class="max-w-xl">
+                    <StepperItem Index="0" Title="Account" />
+                    <StepperItem Index="1" Title="Address" />
+                    <StepperItem Index="2" Title="Review" />
+                </Stepper>
+            </DocExample>
+
+            <h3 class="docs-example-title">Vertical</h3>
+            <DocExample Page="P0StepperDocs" Title="Vertical" BodyClass="docs-preview-body">
+                <Stepper Step="_verticalStep" StepChanged="value => _verticalStep = value" StepCount="3"
+                         Orientation="ShadcnOrientation.Vertical" Class="max-w-sm">
+                    <StepperItem Index="0" Title="Create an account" Description="Enter your email and password." />
+                    <StepperItem Index="1" Title="Choose a plan" Description="Pick the plan that fits your team." />
+                    <StepperItem Index="2" Title="Invite members" Description="Send invitations to your colleagues." />
+                </Stepper>
+            </DocExample>
+
+            <h3 class="docs-example-title">With Descriptions</h3>
+            <DocExample Page="P0StepperDocs" Title="With Descriptions" BodyClass="docs-preview-body">
+                <Stepper Step="_descriptionStep" StepChanged="value => _descriptionStep = value" StepCount="4"
+                         Class="max-w-3xl">
+                    <StepperItem Index="0" Title="Profile" Description="Name and photo" />
+                    <StepperItem Index="1" Title="Billing" Description="Payment method" Optional="true" />
+                    <StepperItem Index="2" Title="Team" Description="Invite people" Optional="true" />
+                    <StepperItem Index="3" Title="Done" Description="Start using the app" />
+                </Stepper>
+            </DocExample>
+
+            <h3 class="docs-example-title">Validation</h3>
+            <DocExample Page="P0StepperDocs" Title="Validation" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-3xl flex-col gap-4">
+                    <Stepper Step="_validationStep" StepChanged="value => _validationStep = value" StepCount="3"
+                             Linear="true">
+                        <StepperItem Index="0" Title="Details" />
+                        <StepperItem Index="1" Title="Payment" Error="_paymentError" />
+                        <StepperItem Index="2" Title="Confirm" Disabled="_confirmDisabled" />
+                    </Stepper>
+                    <div class="flex gap-2">
+                        <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm"
+                                OnClick="() => _validationStep = Math.Max(0, _validationStep - 1)">Back</Button>
+                        <Button Size="ButtonSize.Sm" OnClick="AdvanceValidation">Continue</Button>
+                    </div>
+                </div>
+            </DocExample>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    /// <summary>The component slug from the route.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private int _step;
+    private int _verticalStep;
+    private int _descriptionStep;
+    private int _validationStep;
+    private bool _paymentError;
+    private bool _confirmDisabled = true;
+
+    private void AdvanceValidation()
+    {
+        if (_validationStep == 1)
+        {
+            _paymentError = true;
+            return;
+        }
+
+        _validationStep = Math.Min(2, _validationStep + 1);
+        _confirmDisabled = _validationStep < 2;
+    }
+
+    private const string StepperUsage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <Stepper Step="step" StepChanged="value => step = value" StepCount="3">
+            <StepperItem Index="0" Title="Account" />
+            <StepperItem Index="1" Title="Address" />
+            <StepperItem Index="2" Title="Review" />
+        </Stepper>
+        """;
+
+    private const string StepperCode =
+        """
+        <Stepper Step="_step" StepChanged="value => _step = value" StepCount="3" Class="max-w-xl">
+            <StepperItem Index="0" Title="Account" Description="Your details" />
+            <StepperItem Index="1" Title="Address" Description="Where to ship" />
+            <StepperItem Index="2" Title="Review" Description="Confirm the order" />
+        </Stepper>
+
+        @code {
+            private int _step;
+        }
+        """;
+}

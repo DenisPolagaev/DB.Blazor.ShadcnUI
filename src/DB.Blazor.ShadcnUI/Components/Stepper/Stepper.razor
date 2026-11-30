@@ -1,0 +1,11 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+
+<CascadingValue Value="_context" IsFixed="true">
+    <div role="tablist" data-slot="stepper" data-orientation="@Orientation.ToDataValue()"
+         data-invalid="@(Invalid ? "true" : null)" aria-invalid="@(Invalid ? "true" : null)"
+         aria-orientation="@Orientation.ToDataValue()" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+        @ChildContent
+    </div>
+</CascadingValue>

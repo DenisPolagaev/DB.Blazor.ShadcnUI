@@ -511,4 +511,46 @@
   <data name="Barcode {0}" xml:space="preserve">
     <value>Barcode {0}</value>
   </data>
+  <data name="Optional" xml:space="preserve">
+    <value>Optional</value>
+  </data>
+  <data name="ColorPicker" xml:space="preserve">
+    <value>Color picker</value>
+  </data>
+  <data name="SaturationBrightness" xml:space="preserve">
+    <value>Saturation {0}%, brightness {1}%</value>
+  </data>
+  <data name="ColorArea" xml:space="preserve">
+    <value>Saturation and brightness</value>
+  </data>
+  <data name="Hue" xml:space="preserve">
+    <value>Hue</value>
+  </data>
+  <data name="Opacity" xml:space="preserve">
+    <value>Opacity</value>
+  </data>
+  <data name="HexColorValue" xml:space="preserve">
+    <value>Hex color value</value>
+  </data>
+  <data name="AlphaPercentage" xml:space="preserve">
+    <value>Alpha transparency percentage</value>
+  </data>
+  <data name="Red" xml:space="preserve">
+    <value>Red</value>
+  </data>
+  <data name="Green" xml:space="preserve">
+    <value>Green</value>
+  </data>
+  <data name="Blue" xml:space="preserve">
+    <value>Blue</value>
+  </data>
+  <data name="Swatches" xml:space="preserve">
+    <value>Swatches</value>
+  </data>
+  <data name="PickColorFromScreen" xml:space="preserve">
+    <value>Pick a color from the screen</value>
+  </data>
+  <data name="Eyedropper" xml:space="preserve">
+    <value>Eyedropper</value>
+  </data>
 </root>

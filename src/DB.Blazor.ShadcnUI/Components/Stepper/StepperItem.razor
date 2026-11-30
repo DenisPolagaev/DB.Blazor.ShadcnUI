@@ -1,0 +1,53 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+@implements IDisposable
+
+<div data-slot="stepper-item" data-state="@StateValue" data-orientation="@OrientationValue"
+     data-disabled="@(IsDisabled ? "true" : null)" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    <button type="button" data-slot="stepper-trigger" data-state="@StateValue" role="tab"
+            aria-selected="@(IsCurrent ? "true" : "false")" aria-current="@(IsCurrent ? "step" : null)"
+            aria-posinset="@(EffectiveIndex + 1)" aria-setsize="@SetSizeText"
+            aria-disabled="@(IsDisabled ? "true" : null)"
+            tabindex="@(IsDisabled ? "-1" : IsCurrent ? "0" : "-1")" disabled="@IsDisabled"
+            class="@TriggerClasses" @ref="_button" @onclick="HandleClickAsync" @onkeydown="HandleKeyDownAsync">
+        <span data-slot="stepper-indicator" data-state="@StateValue" class="@IndicatorClasses" aria-hidden="true">
+            @if (Status == StepperItemState.Completed)
+            {
+                <CheckIcon Class="size-3.5" />
+            }
+            else if (Status == StepperItemState.Error)
+            {
+                <TriangleAlertIcon Class="size-3.5" />
+            }
+            else
+            {
+                @(EffectiveIndex + 1)
+            }
+        </span>
+
+        <span data-slot="stepper-item-content" class="flex min-w-0 flex-col items-start">
+            @if (Title is not null)
+            {
+                <span data-slot="stepper-title" class="text-sm leading-none font-medium">@Title</span>
+            }
+            @if (Description is not null)
+            {
+                <span data-slot="stepper-description" class="text-sm text-muted-foreground">@Description</span>
+            }
+            @if (Optional)
+            {
+                <span data-slot="stepper-optional" class="text-xs text-muted-foreground">
+                    (@ShadcnLocalizer.L("Optional"))
+                </span>
+            }
+            @ChildContent
+        </span>
+    </button>
+
+    @if (ShowSeparator && !IsLast)
+    {
+        <div data-slot="stepper-separator" data-state="@SeparatorStateValue" data-orientation="@OrientationValue"
+             aria-hidden="true" class="@SeparatorClasses"></div>
+    }
+</div>

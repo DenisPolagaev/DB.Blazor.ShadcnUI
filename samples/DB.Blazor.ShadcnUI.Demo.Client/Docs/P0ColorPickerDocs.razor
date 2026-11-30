@@ -1,0 +1,89 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+@using System.ComponentModel.DataAnnotations
+
+@if (Slug == "color-picker")
+{
+    <DocPage Title="Color Picker" Description="A color picker with a saturation area, hue and alpha sliders, fields, swatches and the native eyedropper."
+             Code="@ColorPickerCode" Usage="@ColorPickerUsage">
+        <Preview>
+            <div class="flex flex-col gap-2">
+                <ColorPicker @bind-Value="_color" Class="w-fit" />
+                <span class="text-sm text-muted-foreground">Value: @_color</span>
+            </div>
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Basic</h3>
+            <DocExample Page="P0ColorPickerDocs" Title="Basic" BodyClass="docs-preview-body">
+                <div class="flex flex-col gap-2">
+                    <ColorPicker @bind-Value="_basic" Class="w-fit" />
+                    <span class="text-sm text-muted-foreground">Value: @_basic</span>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Alpha and Swatches</h3>
+            <DocExample Page="P0ColorPickerDocs" Title="Alpha and Swatches" BodyClass="docs-preview-body">
+                <div class="flex flex-col gap-2">
+                    <ColorPicker @bind-Value="_alpha" ShowAlpha="true" Swatches="_swatches" Class="w-fit" />
+                    <span class="text-sm text-muted-foreground">Value: @_alpha</span>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Form</h3>
+            <DocExample Page="P0ColorPickerDocs" Title="Form" BodyClass="docs-preview-body">
+                <EditForm Model="_model">
+                    <DataAnnotationsValidator />
+                    <FieldGroup Class="max-w-sm">
+                        <Field>
+                            <FieldLabel For="color-picker-accent">Accent color</FieldLabel>
+                            <ColorPicker id="color-picker-accent" @bind-Value="_model.Accent"
+                                         Placeholder="Pick an accent" />
+                            <FieldDescription>Used for buttons and links.</FieldDescription>
+                        </Field>
+                        <Field>
+                            <FieldLabel For="color-picker-disabled">Locked color</FieldLabel>
+                            <ColorPicker id="color-picker-disabled" Value="#0f172a" Disabled="true" />
+                        </Field>
+                    </FieldGroup>
+                </EditForm>
+            </DocExample>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    /// <summary>The component slug from the route.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private string? _color = "#3b82f6";
+    private string? _basic = "#ef4444";
+    private string? _alpha = "#8b5cf680";
+    private readonly ColorFormModel _model = new();
+
+    private readonly string[] _swatches =
+    [
+        "#ef4444", "#f97316", "#eab308", "#22c55e", "#06b6d4",
+        "#3b82f6", "#8b5cf6", "#d946ef", "#ec4899", "#0f172a",
+    ];
+
+    private const string ColorPickerUsage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <ColorPicker @bind-Value="color" />
+        """;
+
+    private const string ColorPickerCode =
+        """
+        <ColorPicker @bind-Value="_color" />
+
+        @code {
+            private string? _color = "#3b82f6";
+        }
+        """;
+
+    private sealed class ColorFormModel
+    {
+        [Required]
+        public string? Accent { get; set; } = "#3b82f6";
+    }
+}

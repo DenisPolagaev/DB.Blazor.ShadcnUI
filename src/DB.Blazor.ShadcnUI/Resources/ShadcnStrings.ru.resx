@@ -511,4 +511,46 @@
   <data name="Barcode {0}" xml:space="preserve">
     <value>Штрихкод {0}</value>
   </data>
+  <data name="Optional" xml:space="preserve">
+    <value>Необязательно</value>
+  </data>
+  <data name="ColorPicker" xml:space="preserve">
+    <value>Выбор цвета</value>
+  </data>
+  <data name="SaturationBrightness" xml:space="preserve">
+    <value>Насыщенность {0}%, яркость {1}%</value>
+  </data>
+  <data name="ColorArea" xml:space="preserve">
+    <value>Насыщенность и яркость</value>
+  </data>
+  <data name="Hue" xml:space="preserve">
+    <value>Оттенок</value>
+  </data>
+  <data name="Opacity" xml:space="preserve">
+    <value>Непрозрачность</value>
+  </data>
+  <data name="HexColorValue" xml:space="preserve">
+    <value>Значение цвета в HEX</value>
+  </data>
+  <data name="AlphaPercentage" xml:space="preserve">
+    <value>Прозрачность в процентах</value>
+  </data>
+  <data name="Red" xml:space="preserve">
+    <value>Красный</value>
+  </data>
+  <data name="Green" xml:space="preserve">
+    <value>Зелёный</value>
+  </data>
+  <data name="Blue" xml:space="preserve">
+    <value>Синий</value>
+  </data>
+  <data name="Swatches" xml:space="preserve">
+    <value>Образцы</value>
+  </data>
+  <data name="PickColorFromScreen" xml:space="preserve">
+    <value>Выбрать цвет на экране</value>
+  </data>
+  <data name="Eyedropper" xml:space="preserve">
+    <value>Пипетка</value>
+  </data>
 </root>
