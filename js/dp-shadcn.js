@@ -1874,6 +1874,84 @@ export function unbindSlider(root) {
 }
 
 const otpBindings = new WeakMap();
+const otpMarkerCharacters = "#A*";
+
+/** The slot markers of a segment mask (`#`, `A`, `*`), or null for a plain OTP input. */
+function otpMaskMarkers(input) {
+  const pattern = input?.dataset?.pattern;
+  if (!pattern) {
+    return null;
+  }
+
+  const markers = [];
+  for (const character of pattern) {
+    if (otpMarkerCharacters.includes(character)) {
+      markers.push(character);
+    }
+  }
+  return markers.length > 0 ? markers : null;
+}
+
+/** True when a slot marker accepts one character (`#` digit, `A` letter, `*` both). */
+function otpMaskAccepts(marker, character) {
+  if (marker === "#") {
+    return character >= "0" && character <= "9";
+  }
+  if (marker === "A") {
+    return /\p{L}/u.test(character);
+  }
+  if (marker === "*") {
+    return /[\p{L}\p{N}]/u.test(character);
+  }
+  return false;
+}
+
+/**
+ * Collapses raw input (typing, paste, autofill) to the compact value of a segment mask: separator
+ * literals, whitespace and characters the target slot does not accept are dropped. The caret is
+ * mapped to the same number of accepted characters.
+ */
+function otpNormalizeValue(value, markers, caret) {
+  const raw = String(value ?? "");
+  const target = caret === null || caret === undefined ? raw.length : caret;
+  let out = "";
+  let logical = 0;
+  let mapped = null;
+  for (let index = 0; index < raw.length; index += 1) {
+    if (index === target) {
+      mapped = out.length;
+    }
+    if (logical >= markers.length) {
+      continue;
+    }
+    const character = raw[index];
+    if (/\s/.test(character)) {
+      continue;
+    }
+    if (!otpMaskAccepts(markers[logical], character)) {
+      continue;
+    }
+    out += character;
+    logical += 1;
+  }
+  if (mapped === null) {
+    mapped = Math.min(target, out.length);
+  }
+  return { value: out, caret: Math.min(mapped, out.length) };
+}
+
+/** DOM slot position -> logical slot index (the mask may put literals between the slots). */
+function otpIndexMap(input) {
+  const raw = input?.dataset?.indexMap;
+  if (!raw) {
+    return null;
+  }
+  const map = raw
+    .split(",")
+    .map((value) => Number.parseInt(value, 10))
+    .filter((value) => Number.isInteger(value));
+  return map.length > 0 ? map : null;
+}
 
 /** The slots of an OTP input, in DOM order (their order is the value order). */
 function otpSlots(input) {
@@ -2034,10 +2112,62 @@ export function bindInputOtp(input, dotnet) {
   };
   document.addEventListener("selectionchange", state.onSelectionChange, true);
   input.addEventListener("input", () => {
+    const markers = otpMaskMarkers(input);
+    if (markers) {
+      const normalized = otpNormalizeValue(input.value, markers, input.selectionEnd);
+      if (normalized.value !== input.value) {
+        input.value = normalized.value;
+        applyOtpSelection(input, normalized.caret, normalized.caret, "none");
+      }
+    }
     sync(true);
     // Blazor writes the mirrored value after the event; re-apply the slot range once it landed.
     nextTick(restore);
     setTimeout(restore, 50);
+  });
+  input.addEventListener("keydown", (event) => {
+    const markers = otpMaskMarkers(input);
+    if (!markers || event.altKey || event.ctrlKey || event.metaKey) {
+      return;
+    }
+
+    const start = input.selectionStart;
+    const end = input.selectionEnd;
+    if (start === null || end === null) {
+      return;
+    }
+
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      const backwards = event.key === "ArrowLeft";
+      let target = start === end ? start + (backwards ? -1 : 1) : backwards ? start : end;
+      target = Math.max(0, Math.min(markers.length, target));
+      if (target < input.value.length) {
+        // Inside the value the caret always covers a slot, like input-otp.
+        applyOtpSelection(input, target, target + 1, backwards ? "backward" : "forward");
+      } else {
+        applyOtpSelection(input, target, target, "none");
+      }
+      event.preventDefault();
+      sync(false);
+      return;
+    }
+
+    if ((event.key === "Backspace" || event.key === "Delete") && start === end) {
+      // The separators are paint-only, so a collapsed caret deletes the neighbouring logical
+      // character directly instead of walking over a literal.
+      const index = event.key === "Backspace" ? start - 1 : start;
+      if (index < 0 || index >= input.value.length) {
+        return;
+      }
+
+      event.preventDefault();
+      const next = input.value.slice(0, index) + input.value.slice(index + 1);
+      input.value = next;
+      const caret = Math.min(index, next.length);
+      applyOtpSelection(input, caret, caret, "none");
+      sync(false);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    }
   });
   input.addEventListener("pointerdown", (event) => {
     state.pointer = { x: event.clientX, y: event.clientY, pointerType: event.pointerType, button: event.button };
@@ -2048,10 +2178,12 @@ export function bindInputOtp(input, dotnet) {
     if (!pointer || (pointer.pointerType === "mouse" && pointer.button !== 0)) {
       return;
     }
-    const index = otpSlotIndexAt(input, pointer.x, pointer.y);
-    if (index < 0) {
+    const domIndex = otpSlotIndexAt(input, pointer.x, pointer.y);
+    if (domIndex < 0) {
       return;
     }
+    const map = otpIndexMap(input);
+    const index = map && domIndex < map.length ? map[domIndex] : domIndex;
     // A click selects the slot's character; an empty trailing slot keeps the caret on that slot.
     if (index >= input.value.length) {
       applyOtpSelection(input, index, index, "none");
