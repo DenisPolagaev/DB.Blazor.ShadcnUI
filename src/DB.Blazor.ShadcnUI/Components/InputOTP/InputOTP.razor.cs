@@ -1,3 +1,4 @@
+using System.Text;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 
@@ -8,17 +9,30 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// the Blazor port keeps that shape: the input is transparent and the slots paint the value.
 /// </summary>
 /// <remarks>
+/// <para>
 /// <c>input-otp</c> never lets a collapsed caret sit between characters: the caret always covers one
 /// slot, so typing over an existing character replaces it. <c>dp-shadcn.js</c> normalises the real
 /// input's selection that way and reports it through <see cref="SetSelection"/>; the slots then paint
 /// the active range and the fake caret exactly like the React slot context.
+/// </para>
+/// <para>
+/// A <see cref="InputOTP.Pattern"/> made of <c>#</c>/<c>A</c>/<c>*</c> markers is a segment mask. The
+/// value stays compact (separators are never stored); the markup renders the separators as
+/// <c>input-otp-separator</c> literals between the slot groups. A pattern without markers keeps the
+/// historical regular-expression meaning, so existing call sites (for example
+/// <c>Pattern="^[0-9]$"</c>) behave exactly as before.
+/// </para>
 /// </remarks>
 public partial class InputOTP : ShadcnComponent, IAsyncDisposable
 {
+    private static readonly char[] MarkerChars = ['#', 'A', '*'];
+    private static readonly char[] RegexSyntaxChars = ['[', ']', '(', ')', '{', '}', '^', '$', '\\', '|', '+', '?'];
+
     private string? _internalValue;
     private bool _focused;
     private int? _selectionStart;
     private int? _selectionEnd;
+    private OtpMask? _mask;
     private ElementReference _input;
     private DotNetObjectReference<InputOTP>? _self;
     private IJSObjectReference? _module;
@@ -34,7 +48,7 @@ public partial class InputOTP : ShadcnComponent, IAsyncDisposable
     [Parameter]
     public EventCallback<string?> ValueChanged { get; set; }
 
-    /// <summary>Number of slots.</summary>
+    /// <summary>Number of slots; ignored when <see cref="Pattern"/> is a segment mask.</summary>
     [Parameter]
     public int Length { get; set; } = 6;
 
@@ -45,6 +59,26 @@ public partial class InputOTP : ShadcnComponent, IAsyncDisposable
     [Inject]
     private IJSRuntime Js { get; set; } = default!;
 
+    /// <summary>
+    /// The characters the pattern accepts, as a regular-expression character class. <c>null</c> when
+    /// no pattern is set. For a legacy regular-expression pattern this is the pattern itself.
+    /// </summary>
+    public string? AllowedChars { get; private set; }
+
+    /// <summary>The number of logical slots: the mask's markers, or <see cref="Length"/>.</summary>
+    public int SlotCount => _mask?.SlotCount ?? Math.Max(0, Length);
+
+    /// <summary>The pattern when it is a segment mask; <c>null</c> for a legacy regex or no pattern.</summary>
+    internal string? MaskPattern => _mask?.Pattern;
+
+    /// <summary>Logical slot index for every slot in DOM order, or <c>null</c> without a mask.</summary>
+    internal string? IndexMap => _mask is { SlotCount: > 0 } mask
+        ? string.Join(',', Enumerable.Range(0, mask.SlotCount))
+        : null;
+
+    /// <summary>Groups and separator literals of a segment mask, in render order.</summary>
+    internal IReadOnlyList<OtpLayoutItem>? Layout => _mask?.Layout;
+
     /// <summary>The current value, controlled or internal.</summary>
     public string Current => Value ?? _internalValue ?? string.Empty;
 
@@ -54,8 +88,15 @@ public partial class InputOTP : ShadcnComponent, IAsyncDisposable
     /// <summary>The end of the slot range the caret covers, or <c>null</c> while blurred.</summary>
     public int? SelectionEnd => _selectionEnd;
 
-    /// <summary>The character of the slot at <paramref name="index"/>.</summary>
+    /// <summary>The character of the logical slot at <paramref name="index"/>.</summary>
     public string CharAt(int index) => index >= 0 && index < Current.Length ? Current[index].ToString() : string.Empty;
+
+    /// <summary>The accessible name of a slot: <c>Character N of M</c> in logical order.</summary>
+    public string SlotAriaLabel(int index)
+    {
+        var position = index + 1;
+        return $"Character {position} of {Math.Max(SlotCount, position)}";
+    }
 
     /// <summary>True when the slot is part of the range the caret covers (input-otp's <c>isActive</c>).</summary>
     public bool IsActive(int index)
@@ -71,6 +112,22 @@ public partial class InputOTP : ShadcnComponent, IAsyncDisposable
     /// <summary>True when the active slot is empty and therefore paints the fake caret.</summary>
     public bool HasFakeCaret(int index) => IsActive(index) && CharAt(index).Length == 0;
 
+    private string? HtmlPattern => _mask is { } mask ? mask.HtmlPattern : Pattern;
+
+    private string? Autocomplete => IsNumericInput ? "one-time-code" : null;
+
+    private bool IsNumericInput => _mask is { } mask ? mask.AllDigits : IsLegacyNumericPattern;
+
+    private bool IsLegacyNumericPattern =>
+        string.IsNullOrEmpty(Pattern) || !Pattern.Any(char.IsLetter);
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        _mask = OtpMask.TryCreate(Pattern);
+        AllowedChars = _mask?.AllowedChars ?? Pattern;
+    }
+
     private async Task HandleInputAsync(ChangeEventArgs args) => await SetValueAsync(args.Value?.ToString());
 
     private void HandleFocus() => SetFocused(true);
@@ -81,17 +138,7 @@ public partial class InputOTP : ShadcnComponent, IAsyncDisposable
     {
         var previousLength = Current.Length;
         var collapsedAtEnd = _selectionStart is { } start && _selectionEnd == start && start >= previousLength;
-        var normalized = (value ?? string.Empty).Replace(" ", string.Empty);
-        if (!string.IsNullOrEmpty(Pattern))
-        {
-            normalized = string.Concat(normalized.Where(character =>
-                System.Text.RegularExpressions.Regex.IsMatch(character.ToString(), Pattern)));
-        }
-
-        if (normalized.Length > Length)
-        {
-            normalized = normalized[..Length];
-        }
+        var normalized = Normalize(value ?? string.Empty);
 
         _internalValue = normalized;
         if (ValueChanged.HasDelegate)
@@ -109,6 +156,43 @@ public partial class InputOTP : ShadcnComponent, IAsyncDisposable
         await ValueChanged.InvokeAsync(normalized);
         Changed?.Invoke();
         StateHasChanged();
+    }
+
+    private string Normalize(string value)
+    {
+        if (_mask is { } mask)
+        {
+            var builder = new StringBuilder(mask.SlotCount);
+            var logical = 0;
+            foreach (var character in value)
+            {
+                if (logical >= mask.SlotCount)
+                {
+                    break;
+                }
+
+                // Separators, whitespace and anything the slot does not accept are dropped; the
+                // next accepted character fills the next logical slot.
+                if (char.IsWhiteSpace(character) || !mask.IsAllowed(logical, character))
+                {
+                    continue;
+                }
+
+                builder.Append(character);
+                logical++;
+            }
+
+            return builder.ToString();
+        }
+
+        var normalized = value.Replace(" ", string.Empty);
+        if (!string.IsNullOrEmpty(Pattern))
+        {
+            normalized = string.Concat(normalized.Where(character =>
+                System.Text.RegularExpressions.Regex.IsMatch(character.ToString(), Pattern)));
+        }
+
+        return normalized.Length > Length ? normalized[..Math.Max(0, Length)] : normalized;
     }
 
     internal void SetFocused(bool focused)
@@ -134,8 +218,9 @@ public partial class InputOTP : ShadcnComponent, IAsyncDisposable
     /// </summary>
     private void SelectSlotForCaret()
     {
-        var start = Math.Min(Current.Length, Math.Max(0, Length - 1));
-        var end = Math.Min(Current.Length, Math.Max(start, Length));
+        var max = SlotCount;
+        var start = Math.Min(Current.Length, Math.Max(0, max - 1));
+        var end = Math.Min(Current.Length, Math.Max(start, max));
         _selectionStart = start;
         _selectionEnd = end;
     }
@@ -144,7 +229,7 @@ public partial class InputOTP : ShadcnComponent, IAsyncDisposable
     [JSInvokable]
     public void SetSelection(int start, int end)
     {
-        var max = Math.Max(0, Length);
+        var max = SlotCount;
         var nextStart = Math.Clamp(start, 0, max);
         var nextEnd = Math.Clamp(end, nextStart, max);
         if (_selectionStart == nextStart && _selectionEnd == nextEnd)
@@ -196,5 +281,173 @@ public partial class InputOTP : ShadcnComponent, IAsyncDisposable
         _self?.Dispose();
 
         GC.SuppressFinalize(this);
+    }
+
+    /// <summary>One render item of a segment mask: a run of slots or a separator literal.</summary>
+    internal sealed class OtpLayoutItem
+    {
+        public OtpLayoutItem(IReadOnlyList<int>? slots, string literal)
+        {
+            Slots = slots;
+            Literal = literal;
+        }
+
+        /// <summary>Logical slot indices of the group, or <c>null</c> for a separator.</summary>
+        public IReadOnlyList<int>? Slots { get; }
+
+        /// <summary>The separator text; empty for a slot group.</summary>
+        public string Literal { get; }
+    }
+
+    /// <summary>A parsed segment mask: markers, allowed characters and the render layout.</summary>
+    private sealed class OtpMask
+    {
+        private readonly IReadOnlyList<char> _markers;
+
+        private OtpMask(string pattern, IReadOnlyList<char> markers, IReadOnlyList<OtpLayoutItem> layout)
+        {
+            Pattern = pattern;
+            _markers = markers;
+            Layout = layout;
+            SlotCount = markers.Count;
+            AllDigits = markers.All(marker => marker == '#');
+            HtmlPattern = BuildHtmlPattern(markers);
+            AllowedChars = BuildAllowedChars(markers);
+        }
+
+        public string Pattern { get; }
+
+        public int SlotCount { get; }
+
+        /// <summary>True when every marker is <c>#</c>, i.e. the control is a numeric OTP.</summary>
+        public bool AllDigits { get; }
+
+        public IReadOnlyList<OtpLayoutItem> Layout { get; }
+
+        public string HtmlPattern { get; }
+
+        public string AllowedChars { get; }
+
+        public static OtpMask? TryCreate(string? pattern)
+        {
+            if (pattern is null || !IsSegmentPattern(pattern))
+            {
+                return null;
+            }
+
+            var markers = new List<char>();
+            var layout = new List<OtpLayoutItem>();
+            var slots = new List<int>();
+            var literal = new StringBuilder();
+
+            void FlushLiteral()
+            {
+                if (literal.Length == 0)
+                {
+                    return;
+                }
+
+                layout.Add(new OtpLayoutItem(null, literal.ToString()));
+                literal.Clear();
+            }
+
+            void FlushSlots()
+            {
+                if (slots.Count == 0)
+                {
+                    return;
+                }
+
+                layout.Add(new OtpLayoutItem(slots.ToArray(), string.Empty));
+                slots.Clear();
+            }
+
+            foreach (var character in pattern)
+            {
+                if (IsMarker(character))
+                {
+                    FlushLiteral();
+                    slots.Add(markers.Count);
+                    markers.Add(character);
+                }
+                else
+                {
+                    FlushSlots();
+                    literal.Append(character);
+                }
+            }
+
+            FlushSlots();
+            FlushLiteral();
+
+            return markers.Count == 0 ? null : new OtpMask(pattern, markers, layout);
+        }
+
+        public bool IsAllowed(int logicalIndex, char character)
+        {
+            if (logicalIndex < 0 || logicalIndex >= _markers.Count)
+            {
+                return false;
+            }
+
+            return _markers[logicalIndex] switch
+            {
+                '#' => character is >= '0' and <= '9',
+                'A' => char.IsLetter(character),
+                '*' => char.IsLetterOrDigit(character),
+                _ => false,
+            };
+        }
+
+        private static bool IsSegmentPattern(string? pattern)
+        {
+            if (string.IsNullOrEmpty(pattern) || pattern.IndexOfAny(MarkerChars) < 0)
+            {
+                return false;
+            }
+
+            // A pattern that still contains regex syntax (for example `^[0-9]$`) is the legacy
+            // validation pattern, not a segment mask.
+            return pattern.IndexOfAny(RegexSyntaxChars) < 0;
+        }
+
+        private static bool IsMarker(char character) => character is '#' or 'A' or '*';
+
+        private static string BuildHtmlPattern(IReadOnlyList<char> markers)
+        {
+            var classes = new StringBuilder();
+            if (markers.Contains('#'))
+            {
+                classes.Append("0-9");
+            }
+
+            if (markers.Contains('A') || markers.Contains('*'))
+            {
+                classes.Append("A-Za-z");
+            }
+
+            if (markers.Contains('*'))
+            {
+                classes.Append("0-9");
+            }
+
+            return $"[{classes}]{{{markers.Count}}}";
+        }
+
+        private static string BuildAllowedChars(IReadOnlyList<char> markers)
+        {
+            var classes = new StringBuilder();
+            if (markers.Contains('#') || markers.Contains('*'))
+            {
+                classes.Append("0-9");
+            }
+
+            if (markers.Contains('A') || markers.Contains('*'))
+            {
+                classes.Append("A-Za-z");
+            }
+
+            return $"[{classes}]";
+        }
     }
 }

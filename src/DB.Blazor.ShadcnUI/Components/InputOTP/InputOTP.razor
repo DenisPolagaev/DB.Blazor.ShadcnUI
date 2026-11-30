@@ -2,12 +2,35 @@
 @inherits ShadcnComponent
 
 <div data-slot="input-otp" class="@ContainerClasses" style="@Style" @attributes="AdditionalAttributes">
-    <input @ref="_input" type="@Type" inputmode="@InputMode" pattern="@Pattern" autocomplete="one-time-code" maxlength="@Length"
-           value="@Current" disabled="@Disabled"
+    <input @ref="_input" type="@Type" inputmode="@InputMode" pattern="@HtmlPattern" autocomplete="@Autocomplete" maxlength="@SlotCount"
+           value="@Current" disabled="@Disabled" data-pattern="@MaskPattern" data-index-map="@IndexMap"
            class="cn-input-otp-input absolute inset-0 h-full w-full cursor-text bg-transparent text-transparent caret-transparent outline-none disabled:cursor-not-allowed"
            @oninput="HandleInputAsync" @onfocus="HandleFocus" @onblur="HandleBlur" />
     <CascadingValue Value="this" IsFixed="true">
-        @ChildContent
+        @if (Layout is { Count: > 0 } layout)
+        {
+            @foreach (var item in layout)
+            {
+                if (item.Slots is { Count: > 0 } slots)
+                {
+                    <InputOTPGroup>
+                        @foreach (var index in slots)
+                        {
+                            <InputOTPSlot Index="index" />
+                        }
+                    </InputOTPGroup>
+                }
+                else
+                {
+                    <div data-slot="input-otp-separator" role="separator" aria-hidden="true"
+                         class="cn-input-otp-separator flex items-center">@item.Literal</div>
+                }
+            }
+        }
+        else
+        {
+            @ChildContent
+        }
     </CascadingValue>
 </div>
 
@@ -15,13 +38,19 @@
     /// <summary>Input type (<c>text</c>; the mobile keyboard hint follows it).</summary>
     [Parameter] public string Type { get; set; } = "text";
 
-    /// <summary>Validation pattern (input-otp's <c>pattern</c>); characters that do not match are dropped.</summary>
+    /// <summary>
+    /// Either a slot pattern or, when it contains no <c>#</c>/<c>A</c>/<c>*</c> marker, the legacy
+    /// regular expression: <c>#</c> a digit, <c>A</c> a letter, <c>*</c> a letter or digit, every
+    /// other character a literal separator. A pattern defines the slot count and the groups, so
+    /// <see cref="Length"/> is ignored while one is set.
+    /// </summary>
     [Parameter] public string? Pattern { get; set; }
 
     /// <summary>Container content: slots, groups, separators.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
-    private string InputMode => string.Equals(Type, "text", StringComparison.OrdinalIgnoreCase) ? "text" : "numeric";
+    private string InputMode => _mask is { } mask ? (mask.AllDigits ? "numeric" : "text")
+        : string.Equals(Type, "text", StringComparison.OrdinalIgnoreCase) ? "text" : "numeric";
 
     private string? ContainerClasses => MergeClass("cn-input-otp relative flex items-center has-disabled:opacity-50");
 }
