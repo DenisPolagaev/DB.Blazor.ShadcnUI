@@ -1,0 +1,12 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+
+@* One mounted ARIA live region. The element is rendered on the first render even when empty so
+   assistive technology has registered the region before the first message is injected; injecting a
+   live region together with its first message is a WCAG 4.1.3 failure. `sr-only` hides the region
+   visually without hiding it from the accessibility tree, and `Politeness=Off` leaves it mounted
+   with `aria-live="off"` instead of removing it. *@
+<div data-slot="live-region" role="@ResolvedRole" aria-live="@Politeness.ToAriaValue()"
+     aria-atomic="@AtomicValue" aria-relevant="@Relevant.ToAriaValue()" aria-label="@AriaLabel"
+     class="@Classes" style="@Style" @attributes="AdditionalAttributes">@ChildContent@CurrentMessage</div>

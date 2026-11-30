@@ -1,0 +1,110 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@if (Slug == "live-region")
+{
+    <DocPage Title="Live Region"
+             Description="A permanently mounted ARIA live region that announces status messages to assistive technology without moving focus."
+             Code="@Code" Usage="@Usage">
+        <Preview>
+            <div class="docs-preview-block">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="live-region-announce"
+                            class="inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground"
+                            @onclick="AnnouncePolitePreview">
+                        Announce
+                    </button>
+                    <span class="text-sm text-muted-foreground">The visible region updates when you press the button.</span>
+                </div>
+                <LiveRegion @ref="_previewRegion" Visible="true" AriaLabel="Notifications" Class="min-h-8 text-sm" />
+            </div>
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Polite</h3>
+            <DocExample Page="P1LiveRegionDocs" Title="Polite" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-full flex-col gap-3">
+                    <button type="button" id="live-region-polite-announce"
+                            class="inline-flex h-9 w-fit items-center justify-center rounded-md border px-4 text-sm font-medium"
+                            @onclick="AnnouncePolite">
+                        Save draft
+                    </button>
+                    <LiveRegion @ref="_politeRegion" Visible="true" AriaLabel="Draft status" />
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Assertive</h3>
+            <DocExample Page="P1LiveRegionDocs" Title="Assertive" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-full flex-col gap-3">
+                    <button type="button" id="live-region-assertive-announce"
+                            class="inline-flex h-9 w-fit items-center justify-center rounded-md border border-destructive px-4 text-sm font-medium text-destructive"
+                            @onclick="AnnounceAssertive">
+                        Expire session
+                    </button>
+                    <LiveRegion @ref="_assertiveRegion" Politeness="LiveRegionPoliteness.Assertive"
+                                Visible="true" AriaLabel="Urgent status" />
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Clear After</h3>
+            <DocExample Page="P1LiveRegionDocs" Title="Clear After" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-full flex-col gap-3">
+                    <button type="button" id="live-region-clear-announce"
+                            class="inline-flex h-9 w-fit items-center justify-center rounded-md border px-4 text-sm font-medium"
+                            @onclick="AnnounceAndClear">
+                        Copy link
+                    </button>
+                    <LiveRegion @ref="_clearRegion" Visible="true" ClearAfter="TimeSpan.FromSeconds(2)"
+                                AriaLabel="Copy status" />
+                </div>
+            </DocExample>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    /// <summary>The component slug from the route.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private LiveRegion? _previewRegion;
+    private LiveRegion? _politeRegion;
+    private LiveRegion? _assertiveRegion;
+    private LiveRegion? _clearRegion;
+
+    private void AnnouncePolitePreview() => _previewRegion?.Announce("Your changes were saved.");
+
+    private void AnnouncePolite() => _politeRegion?.Announce("Draft saved.");
+
+    private void AnnounceAssertive() => _assertiveRegion?.Announce("Your session expires in one minute.");
+
+    private void AnnounceAndClear() => _clearRegion?.Announce("Link copied to the clipboard.");
+
+    private const string Usage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <LiveRegion Message="@status" Politeness="LiveRegionPoliteness.Polite"
+                    Relevant="LiveRegionRelevant.AdditionsText" ClearAfter="TimeSpan.FromSeconds(3)" />
+
+        @code {
+            private string? status;
+
+            private void Save()
+            {
+                status = "Saved.";
+            }
+        }
+        """;
+
+    private const string Code =
+        """
+        <LiveRegion Message="@status" AriaLabel="Notifications" Visible="true" />
+
+        <LiveRegion @ref="region" Politeness="LiveRegionPoliteness.Assertive"
+                    ClearAfter="TimeSpan.FromSeconds(2)" />
+
+        @code {
+            private LiveRegion? region;
+
+            private void Notify() => region?.Announce("Session expires in one minute.");
+        }
+        """;
+}
