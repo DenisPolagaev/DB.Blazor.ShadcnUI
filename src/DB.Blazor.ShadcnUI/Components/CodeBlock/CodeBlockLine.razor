@@ -2,9 +2,17 @@
 @inherits ShadcnComponent
 
 <span data-slot="code-block-line" data-variant="@Variant.ToDataValue()" class="@Classes" style="@Style"
-      @attributes="AdditionalAttributes">
-    <span data-slot="code-block-line-content" class="min-w-0">@(string.IsNullOrEmpty(Text) ? "\n" : Text)@ChildContent</span>
-</span>
+      @attributes="AdditionalAttributes">@if (EffectivePrompt is not null)
+    {
+        <span data-slot="code-block-line-body" class="cn-code-block-line-body flex min-w-0 items-baseline gap-2">
+            <span data-slot="code-block-prompt" aria-hidden="true" class="cn-code-block-prompt select-none text-muted-foreground">@EffectivePrompt</span>
+            <span data-slot="code-block-line-content" class="min-w-0">@(string.IsNullOrEmpty(Text) ? "\n" : Text)@ChildContent</span>
+        </span>
+    }
+    else
+    {
+        <span data-slot="code-block-line-content" class="min-w-0">@(string.IsNullOrEmpty(Text) ? "\n" : Text)@ChildContent</span>
+    }</span>
 
 @code {
     /// <summary>Diff/highlight variant of the line.</summary>
@@ -13,7 +21,38 @@
     /// <summary>Plain line text; ignored when <see cref="ChildContent"/> is set.</summary>
     [Parameter] public string? Text { get; set; }
 
+    /// <summary>
+    /// Terminal prompt of this line, overriding the one inherited from the surrounding
+    /// <see cref="CodeBlock"/>; <see langword="null"/> hides it.
+    /// </summary>
+    [Parameter] public string? Prompt { get; set; }
+
+    /// <summary>Whether the consumer supplied <see cref="Prompt"/> on this instance.</summary>
+    private bool HasPromptParameter { get; set; }
+
+    /// <inheritdoc />
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        HasPromptParameter = false;
+        foreach (var parameter in parameters)
+        {
+            if (string.Equals(parameter.Name, nameof(Prompt), StringComparison.Ordinal))
+            {
+                HasPromptParameter = true;
+                break;
+            }
+        }
+
+        return base.SetParametersAsync(parameters);
+    }
+
     [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    [CascadingParameter] private CodeBlockContext? Parent { get; set; }
+
+    private string? EffectivePrompt => HasPromptParameter
+        ? Prompt
+        : Parent?.Variant == CodeBlockVariant.Terminal ? Parent.Prompt : null;
 
     private const string LineBase =
         "cn-code-block-line relative block min-h-lh after:absolute after:top-0 after:select-none " +

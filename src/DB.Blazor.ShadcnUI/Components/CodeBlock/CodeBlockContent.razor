@@ -3,7 +3,8 @@
 @implements IAsyncDisposable
 
 <pre @ref="_pre" data-slot="code-block-content" data-wrap="@(Wrap ? "true" : null)"
-     data-numbered="@(LineNumbers ? "true" : null)" dir="ltr" tabindex="0"
+     data-numbered="@(LineNumbers ? "true" : null)" data-variant="@TerminalDataVariant"
+     data-typing="@(TypingValue ? "true" : null)" dir="ltr" tabindex="0"
      style="@StyleWith(CounterReset)" class="@Classes">@if (HasLines)
     {
         <code data-slot="code-block-code"
@@ -11,10 +12,31 @@
             @for (var index = 0; index < SplitLines.Count; index++)
             {
                 var line = SplitLines[index];
-                <span data-slot="code-block-line" data-variant="@LineVariantAt(index).ToDataValue()"
-                      class="@LineClasses(index)">
-                    <span data-slot="code-block-line-content" class="min-w-0">@(line.Length == 0 ? "\n" : line)</span>
-                </span>
+                if (IsTerminal)
+                {
+                    <span data-slot="code-block-line" data-variant="@LineVariantAt(index).ToDataValue()"
+                          class="@LineClasses(index)" style="@LineStyle(index)">
+                        <span data-slot="code-block-line-body" class="cn-code-block-line-body flex min-w-0 items-baseline gap-2">
+                            @if (EffectivePrompt is not null)
+                            {
+                                <span data-slot="code-block-prompt" aria-hidden="true" class="cn-code-block-prompt select-none text-muted-foreground">@EffectivePrompt</span>
+                            }
+                            <span data-slot="code-block-line-content" class="min-w-0">@(line.Length == 0 ? "\n" : line)</span>
+                            @if (ShowCaretAt(index))
+                            {
+                                <span data-slot="code-block-caret" aria-hidden="true"
+                                      class="cn-code-block-caret inline-block h-4 w-2 bg-foreground animate-pulse motion-reduce:animate-none"></span>
+                            }
+                        </span>
+                    </span>
+                }
+                else
+                {
+                    <span data-slot="code-block-line" data-variant="@LineVariantAt(index).ToDataValue()"
+                          class="@LineClasses(index)">
+                        <span data-slot="code-block-line-content" class="min-w-0">@(line.Length == 0 ? "\n" : line)</span>
+                    </span>
+                }
             }
         </code>
     }
@@ -23,7 +45,7 @@
         <code data-slot="code-block-code"
               class="cn-code-block-code grid min-h-lh min-w-max content-start in-data-numbered:grid-cols-[auto_1fr] in-data-wrap:min-w-0">@if (ChildContent is not null)
             {
-                @ChildContent
+                <CascadingValue Value="ChildContext">@ChildContent</CascadingValue>
             }
             else
             {
@@ -33,6 +55,12 @@
 
 @code {
     [Inject] private IJSRuntime Js { get; set; } = default!;
+
+    private const string DefaultPrompt = "$";
+    private const int TypingStaggerMilliseconds = 60;
+
+    private const string TypingLineClasses =
+        "cn-code-block-line-typing animate-in fade-in-0 duration-300";
 
     private ElementReference _pre;
     private IJSObjectReference? _module;
@@ -70,11 +98,72 @@
     /// <summary>Per-line diff/highlight variants, in order.</summary>
     [Parameter] public IReadOnlyList<CodeBlockLineVariant>? LineVariants { get; set; }
 
+    /// <summary>Overrides the terminal variant inherited from <see cref="CodeBlock"/>.</summary>
+    [Parameter] public CodeBlockVariant? Variant { get; set; }
+
+    /// <summary>
+    /// Prompt prefixed to every terminal line; <see langword="null"/> hides it. When left unset,
+    /// the prompt of the surrounding <see cref="CodeBlock"/> is inherited (or <c>$</c>).
+    /// </summary>
+    [Parameter] public string? Prompt { get; set; }
+
+    /// <summary>Whether the consumer supplied <see cref="Prompt"/> on this instance.</summary>
+    private bool HasPromptParameter { get; set; }
+
+    /// <inheritdoc />
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        HasPromptParameter = false;
+        foreach (var parameter in parameters)
+        {
+            if (string.Equals(parameter.Name, nameof(Prompt), StringComparison.Ordinal))
+            {
+                HasPromptParameter = true;
+                break;
+            }
+        }
+
+        return base.SetParametersAsync(parameters);
+    }
+
+    /// <summary>Ends the last terminal line with a blinking caret.</summary>
+    [Parameter] public bool ShowCaret { get; set; }
+
+    /// <summary>Fades the terminal lines in one after another (CSS only, no JS).</summary>
+    [Parameter] public bool Typing { get; set; }
+
     /// <summary>Manual content (usually <see cref="CodeBlockLine"/> items); wins over <see cref="Code"/>.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
+    [CascadingParameter] private CodeBlockContext? Parent { get; set; }
+
     private bool HasLines => ChildContent is null && Code is not null &&
-        (LineNumbers || LineVariants is not null || !string.IsNullOrEmpty(Language));
+        (LineNumbers || LineVariants is not null || !string.IsNullOrEmpty(Language) || IsTerminal);
+
+    private CodeBlockVariant EffectiveVariant => Variant ?? Parent?.Variant ?? CodeBlockVariant.Default;
+
+    private bool IsTerminal => EffectiveVariant == CodeBlockVariant.Terminal;
+
+    private string? TerminalDataVariant => IsTerminal ? CodeBlockVariant.Terminal.ToDataValue() : null;
+
+    private bool TypingValue => IsTerminal && (Typing || Parent?.Typing == true);
+
+    private bool ShowCaretValue => IsTerminal && (ShowCaret || Parent?.ShowCaret == true);
+
+    /// <summary>The prompt of a terminal block; <see langword="null"/> outside the terminal variant.</summary>
+    private string? EffectivePrompt => !IsTerminal ? null
+        : HasPromptParameter ? Prompt
+        : Parent is null ? DefaultPrompt
+        : Parent.Prompt;
+
+    /// <summary>The context nested <see cref="CodeBlockLine"/> items inherit from manual content.</summary>
+    private CodeBlockContext ChildContext => new()
+    {
+        Variant = EffectiveVariant,
+        Prompt = EffectivePrompt,
+        ShowCaret = ShowCaretValue,
+        Typing = TypingValue,
+    };
 
     /// <summary>The code split into lines; rebuilt only when <see cref="Code"/> changes.</summary>
     /// <remarks>
@@ -102,11 +191,18 @@
     private CodeBlockLineVariant LineVariantAt(int index) =>
         LineVariants is not null && index < LineVariants.Count ? LineVariants[index] : CodeBlockLineVariant.Default;
 
-    private string LineClasses(int index) =>
-        LineClassByVariant[VariantTable.Index((int)LineVariantAt(index), LineClassByVariant.Length)];
+    private string LineClasses(int index) => Cx(
+        LineClassByVariant[VariantTable.Index((int)LineVariantAt(index), LineClassByVariant.Length)],
+        TypingValue ? TypingLineClasses : null)!;
 
-    private string? Classes => MergeClass(
-        "cn-code-block-content min-h-0 min-w-0 scroll-fade-x scrollbar-thin overflow-auto text-start font-mono outline-none data-wrap:scroll-fade-y data-wrap:wrap-break-word data-wrap:whitespace-pre-wrap");
+    private string? LineStyle(int index) =>
+        TypingValue ? $"animation-delay: {index * TypingStaggerMilliseconds}ms" : null;
+
+    private bool ShowCaretAt(int index) => ShowCaretValue && index == SplitLines.Count - 1;
+
+    private string? Classes => MergeClass(Cx(
+        "cn-code-block-content min-h-0 min-w-0 scroll-fade-x scrollbar-thin overflow-auto text-start font-mono outline-none data-wrap:scroll-fade-y data-wrap:wrap-break-word data-wrap:whitespace-pre-wrap",
+        TypingValue ? "cn-code-block-typing" : null));
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
