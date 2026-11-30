@@ -107,6 +107,32 @@ public enum DataTableColumnPinning
 }
 
 /// <summary>
+/// The aggregate a <c>DataTable&lt;TItem&gt;</c> footer cell shows for a column. The value is
+/// computed over the rows currently in scope: every filtered row for the table footer, or the
+/// rows of one group for a group footer.
+/// </summary>
+public enum DataTableAggregate
+{
+    /// <summary>The column has no footer aggregate.</summary>
+    None,
+
+    /// <summary>The sum of the numeric values; non-numeric and <c>null</c> values are skipped.</summary>
+    Sum,
+
+    /// <summary>The average of the numeric values; non-numeric and <c>null</c> values are skipped.</summary>
+    Average,
+
+    /// <summary>The number of non-<c>null</c> values.</summary>
+    Count,
+
+    /// <summary>The smallest value, compared with the table's value comparer.</summary>
+    Min,
+
+    /// <summary>The largest value, compared with the table's value comparer.</summary>
+    Max,
+}
+
+/// <summary>
 /// One column definition of a <c>DataTable&lt;TItem&gt;</c>.
 /// </summary>
 /// <remarks>
@@ -223,6 +249,36 @@ public sealed class DataTableColumn<TItem>
     /// column's <see cref="SortKey"/> value is used.
     /// </summary>
     public Func<TItem, string?>? GroupKey { get; init; }
+
+    /// <summary>
+    /// Footer aggregate shown in this column when <c>DataTable.ShowFooter</c> (or
+    /// <c>ShowGroupFooter</c>) is on. The value comes from <see cref="ExportValue"/> when set, then
+    /// <see cref="SortKey"/>, then <see cref="SearchText"/>/<see cref="FilterText"/>.
+    /// </summary>
+    public DataTableAggregate Aggregate { get; init; } = DataTableAggregate.None;
+
+    /// <summary>
+    /// Optional text rendered before the aggregate value (for example <c>Total</c>). The table does
+    /// not add a label on its own, so the footer stays a compact, numeric-aligned cell.
+    /// </summary>
+    public string? AggregateLabel { get; init; }
+
+    /// <summary>
+    /// .NET format string for a non-count aggregate (<c>N2</c>, <c>C0</c>, …), applied with
+    /// <see cref="ShadcnLocalizer.CurrentCulture"/>. Ignored by
+    /// <see cref="DataTableAggregate.Count"/> and when omitted the value uses its default format.
+    /// </summary>
+    public string? Format { get; init; }
+
+    /// <summary>
+    /// The value CSV/Excel export writes for this column, and the value the footer aggregates when
+    /// the column has an <see cref="Aggregate"/>. It exists because a cell is a
+    /// <c>RenderFragment</c> and its rendered HTML cannot be read back reliably: give the export a
+    /// plain value here. When omitted the export falls back to <see cref="SortKey"/>, then
+    /// <see cref="SearchText"/> and <see cref="FilterText"/>; a column with none of them exports an
+    /// empty cell.
+    /// </summary>
+    public Func<TItem, object?>? ExportValue { get; init; }
 
     /// <summary>Extra classes for every body cell of this column.</summary>
     public string? Class { get; init; }

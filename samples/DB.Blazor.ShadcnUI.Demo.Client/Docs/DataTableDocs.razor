@@ -1,5 +1,6 @@
 @namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
 @using System.Globalization
+@using System.Text
 
 @if (Slug == "data-table")
 {
@@ -67,6 +68,59 @@
                     <p class="text-sm text-muted-foreground">Selected filters: @FilterSummary.</p>
                 </div>
             </DocExample>
+
+            <h3 class="docs-example-title">Footer Aggregates</h3>
+            <DocExample Page="DataTableDocs" Title="Footer Aggregates" BodyClass="docs-preview-body docs-preview-block">
+                <DataTable TItem="PaymentRow" Items="_payments" Columns="_footerColumns"
+                           ShowFooter="true" ShowToolbar="false" ShowPagination="false"
+                           PageSize="5" Class="w-full" />
+                <p class="text-sm text-muted-foreground">
+                    The footer sums every filtered row, not just the five rows on the page.
+                </p>
+            </DocExample>
+
+            <h3 class="docs-example-title">Group Footer</h3>
+            <DocExample Page="DataTableDocs" Title="Group Footer" BodyClass="docs-preview-body docs-preview-block">
+                <DataTable TItem="PaymentRow" Items="_payments" Columns="_groupFooterColumns"
+                           Grouping='new[] { "status" }' ShowGroupFooter="true" ShowFooter="true"
+                           ShowToolbar="false" ShowPagination="false" PageSize="5" Class="w-full" />
+                <p class="text-sm text-muted-foreground">
+                    Each group closes with its own totals, scoped to that group's rows.
+                </p>
+            </DocExample>
+
+            <h3 class="docs-example-title">Export CSV and Excel</h3>
+            <DocExample Page="DataTableDocs" Title="Export CSV and Excel" BodyClass="docs-preview-body docs-preview-block">
+                <div class="flex w-full flex-col gap-3">
+                    <DataTable @ref="_exportTable" TItem="PaymentRow" Items="_payments" Columns="_exportColumns"
+                               ShowToolbar="false" ShowPagination="false" PageSize="5" Class="w-full" />
+                    <div class="flex flex-wrap items-center gap-2">
+                        <Button Variant="ButtonVariant.Outline" OnClick="ExportCsvAsync">Export CSV</Button>
+                        <Button Variant="ButtonVariant.Outline" OnClick="ExportExcelAsync">Export Excel</Button>
+                        @if (_csvDataUri is not null)
+                        {
+                            <a href="@_csvDataUri" download="payments.csv" class="text-sm underline">
+                                Download CSV file
+                            </a>
+                        }
+                        @if (_excelDataUri is not null)
+                        {
+                            <a href="@_excelDataUri" download="payments.xlsx" class="text-sm underline">
+                                Download Excel file
+                            </a>
+                        }
+                    </div>
+                    @if (_exportStatus is not null)
+                    {
+                        <p class="text-sm text-muted-foreground" data-testid="export-status">@_exportStatus</p>
+                    }
+                    @if (_csvPreview is not null)
+                    {
+                        <pre class="max-h-40 overflow-auto rounded-md border bg-muted/40 p-3 text-xs"
+                             data-testid="csv-preview">@_csvPreview</pre>
+                    }
+                </div>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -79,6 +133,11 @@
     private IReadOnlySet<string> _exampleSelected = new HashSet<string>();
     private IReadOnlyList<DataTableColumnFilter> _filterSelected = Array.Empty<DataTableColumnFilter>();
     private string? _lastEdit;
+    private DataTable<PaymentRow>? _exportTable;
+    private string? _csvPreview;
+    private string? _csvDataUri;
+    private string? _excelDataUri;
+    private string? _exportStatus;
 
     private readonly List<PaymentRow> _payments =
     [
@@ -100,6 +159,9 @@
     private IReadOnlyList<DataTableColumn<PaymentRow>> _visibilityColumns = [];
     private IReadOnlyList<DataTableColumn<PaymentRow>> _interactiveColumns = [];
     private IReadOnlyList<DataTableColumn<PaymentRow>> _filterColumns = [];
+    private IReadOnlyList<DataTableColumn<PaymentRow>> _footerColumns = [];
+    private IReadOnlyList<DataTableColumn<PaymentRow>> _groupFooterColumns = [];
+    private IReadOnlyList<DataTableColumn<PaymentRow>> _exportColumns = [];
 
     /// <inheritdoc />
     protected override void OnInitialized()
@@ -281,6 +343,153 @@
                 Cell = payment => @<span class="lowercase">@payment.Email</span>,
             },
         ];
+
+        _footerColumns =
+        [
+            new DataTableColumn<PaymentRow>
+            {
+                Id = "status",
+                Header = "Status",
+                Hideable = false,
+                Cell = payment => @<Badge Variant="@StatusVariant(payment.Status)">@payment.Status</Badge>,
+                ExportValue = payment => payment.Status,
+                Aggregate = DataTableAggregate.Count,
+                AggregateLabel = "Rows",
+            },
+            new DataTableColumn<PaymentRow>
+            {
+                Id = "email",
+                Header = "Email",
+                Cell = payment => @<span class="lowercase">@payment.Email</span>,
+                SortKey = payment => payment.Email,
+                SearchText = payment => payment.Email,
+                ExportValue = payment => payment.Email,
+            },
+            new DataTableColumn<PaymentRow>
+            {
+                Id = "amount",
+                Header = "Amount",
+                HeaderClass = "text-right",
+                Class = "text-right",
+                Cell = payment => @<div class="font-medium">@payment.Amount.ToString("C", CultureInfo.GetCultureInfo("en-US"))</div>,
+                SortKey = payment => payment.Amount,
+                ExportValue = payment => payment.Amount,
+                Aggregate = DataTableAggregate.Sum,
+                AggregateLabel = "Total",
+                Format = "N0",
+            },
+        ];
+
+        _groupFooterColumns =
+        [
+            new DataTableColumn<PaymentRow>
+            {
+                Id = "status",
+                Header = "Status",
+                Hideable = false,
+                Cell = payment => @<Badge Variant="@StatusVariant(payment.Status)">@payment.Status</Badge>,
+                SortKey = payment => payment.Status,
+                SearchText = payment => payment.Status,
+                GroupKey = payment => payment.Status,
+                ExportValue = payment => payment.Status,
+            },
+            new DataTableColumn<PaymentRow>
+            {
+                Id = "email",
+                Header = "Email",
+                Cell = payment => @<span class="lowercase">@payment.Email</span>,
+                SortKey = payment => payment.Email,
+                SearchText = payment => payment.Email,
+                ExportValue = payment => payment.Email,
+            },
+            new DataTableColumn<PaymentRow>
+            {
+                Id = "amount",
+                Header = "Amount",
+                HeaderClass = "text-right",
+                Class = "text-right",
+                Cell = payment => @<div class="font-medium">@payment.Amount.ToString("C", CultureInfo.GetCultureInfo("en-US"))</div>,
+                SortKey = payment => payment.Amount,
+                ExportValue = payment => payment.Amount,
+                Aggregate = DataTableAggregate.Sum,
+                AggregateLabel = "Total",
+                Format = "N0",
+            },
+        ];
+
+        _exportColumns =
+        [
+            new DataTableColumn<PaymentRow>
+            {
+                Id = "status",
+                Header = "Status",
+                Hideable = false,
+                Cell = payment => @<Badge Variant="@StatusVariant(payment.Status)">@payment.Status</Badge>,
+                SortKey = payment => payment.Status,
+                ExportValue = payment => payment.Status,
+            },
+            new DataTableColumn<PaymentRow>
+            {
+                Id = "email",
+                Header = "Email",
+                Cell = payment => @<span class="lowercase">@payment.Email</span>,
+                SortKey = payment => payment.Email,
+                ExportValue = payment => payment.Email,
+            },
+            new DataTableColumn<PaymentRow>
+            {
+                Id = "amount",
+                Header = "Amount",
+                HeaderClass = "text-right",
+                Class = "text-right",
+                Cell = payment => @<div class="font-medium">@payment.Amount.ToString("C", CultureInfo.GetCultureInfo("en-US"))</div>,
+                SortKey = payment => payment.Amount,
+                ExportValue = payment => payment.Amount,
+            },
+        ];
+    }
+
+    /// <summary>Exports every filtered row to CSV and exposes the returned text to the page.</summary>
+    private async Task ExportCsvAsync()
+    {
+        if (_exportTable is null)
+        {
+            return;
+        }
+
+        var csv = await _exportTable.ExportToCsvAsync(new DataTableExportOptions
+        {
+            Scope = DataTableExportScope.All,
+            FileName = "payments.csv",
+        });
+
+        _csvPreview = string.Join(
+            Environment.NewLine,
+            csv.Split("\r\n", StringSplitOptions.RemoveEmptyEntries).Take(4));
+        _csvDataUri = "data:text/csv;charset=utf-8," + Uri.EscapeDataString(csv);
+
+        var rows = csv.Split("\r\n", StringSplitOptions.RemoveEmptyEntries).Length - 1;
+        _exportStatus = $"CSV: {rows} rows, {Encoding.UTF8.GetByteCount(csv)} bytes. " +
+                        "The consumer owns the download.";
+    }
+
+    /// <summary>Exports the same rows to an .xlsx package and exposes it as a base64 data URI.</summary>
+    private async Task ExportExcelAsync()
+    {
+        if (_exportTable is null)
+        {
+            return;
+        }
+
+        var bytes = await _exportTable.ExportToExcelAsync(new DataTableExportOptions
+        {
+            Scope = DataTableExportScope.All,
+            FileName = "payments.xlsx",
+        });
+
+        _excelDataUri = "data:" + DataTableExportOptions.ExcelContentType + ";base64," +
+                        Convert.ToBase64String(bytes);
+        _exportStatus = $"Excel: {bytes.Length} bytes (.xlsx package). The consumer owns the download.";
     }
 
     private string FilterSummary => _filterSelected.Count == 0

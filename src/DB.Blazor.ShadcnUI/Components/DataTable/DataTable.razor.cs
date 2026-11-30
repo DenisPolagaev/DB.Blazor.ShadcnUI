@@ -619,7 +619,9 @@ public partial class DataTable<TItem> : ShadcnComponent
             filteredCount,
             selectedTotal,
             pageRowIds.Count > 0 && selectedOnPage == pageRowIds.Count,
-            selectedOnPage > 0 && selectedOnPage < pageRowIds.Count);
+            selectedOnPage > 0 && selectedOnPage < pageRowIds.Count,
+            ordered,
+            CollectPageItems(pageRoots));
     }
 
     private int ResolvePageCount(int rootCount)
@@ -714,6 +716,13 @@ public partial class DataTable<TItem> : ShadcnComponent
         foreach (var child in root.Children)
         {
             Flatten(child, rows);
+        }
+
+        if (ShowGroupFooter)
+        {
+            var items = new List<TItem>();
+            CollectRootItems(root, items);
+            rows.Add(new DataTableGroupFooterRow(root.Key, root.Label, items, root.Depth));
         }
     }
 
@@ -1122,6 +1131,12 @@ public partial class DataTable<TItem> : ShadcnComponent
 
     private sealed record DataTableGroupRow(string GroupKey, string Label, int Count, int Depth, bool Collapsed) : DataTableRowView(Depth);
 
+    private sealed record DataTableGroupFooterRow(
+        string GroupKey,
+        string Label,
+        IReadOnlyList<TItem> Items,
+        int Depth) : DataTableRowView(Depth);
+
     private sealed record DataTableRowRoot(
         string Key,
         DataTableLeaf? Leaf,
@@ -1131,7 +1146,12 @@ public partial class DataTable<TItem> : ShadcnComponent
         int Count,
         int Depth);
 
-    /// <summary>The rows visible for the current filter/sort/page plus the counts the footer needs.</summary>
+    /// <summary>
+    /// The rows visible for the current filter/sort/page plus the counts the footer needs, and the
+    /// two item lists exports and aggregates read: every filtered/sorted row
+    /// (<see cref="FilteredItems"/>) and the items of the current page (<see cref="PageItems"/>).
+    /// In <c>LoadData</c> mode both lists contain exactly the server-supplied <see cref="Items"/>.
+    /// </summary>
     private sealed record TableView(
         IReadOnlyList<DataTableRowView> DisplayRows,
         int Page,
@@ -1140,7 +1160,9 @@ public partial class DataTable<TItem> : ShadcnComponent
         int FilteredCount,
         int FilteredSelectedCount,
         bool AllPageSelected,
-        bool SomePageSelected);
+        bool SomePageSelected,
+        IReadOnlyList<TItem> FilteredItems,
+        IReadOnlyList<TItem> PageItems);
 }
 
 /// <summary>

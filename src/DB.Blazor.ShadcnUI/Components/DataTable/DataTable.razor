@@ -154,6 +154,42 @@
                     }
                 }
             </TableBody>
+            @if (ShowFooter)
+            {
+                <TableFooter>
+                    <TableRow data-slot="data-table-footer">
+                        @if (FooterTemplate is not null)
+                        {
+                            <TableCell data-slot="data-table-footer-cell" colspan="@ColumnCount" Class="font-medium">
+                                @FooterTemplate
+                            </TableCell>
+                        }
+                        else
+                        {
+                            @if (CanExpand)
+                            {
+                                <TableCell data-slot="data-table-footer-cell" />
+                            }
+                            @if (CanSelect)
+                            {
+                                <TableCell data-slot="data-table-footer-cell" />
+                            }
+                            @foreach (var column in VisibleColumns)
+                            {
+                                <TableCell @key="column.Id" data-slot="data-table-footer-cell"
+                                           Class="@Cx(CellClasses(column), "font-medium")"
+                                           style="@ColumnStyle(column)"
+                                           data-column-id="@column.Id"
+                                           data-aggregate="@AggregateName(column)"
+                                           data-pinned="@PinnedPosition(column)"
+                                           aria-label="@FooterAriaLabel(column)">
+                                    @FooterContent(column, View.FilteredItems)
+                                </TableCell>
+                            }
+                        }
+                    </TableRow>
+                </TableFooter>
+            }
         </Table>
     </div>
 
@@ -239,6 +275,33 @@
                     </Button>
                     <span class="ml-2 text-sm text-muted-foreground">@groupRow.Count</span>
                 </TableCell>
+            </TableRow>
+        }
+        else if (row is DataTableGroupFooterRow footerRow)
+        {
+            <TableRow @key="@("group-footer:" + footerRow.GroupKey)" data-slot="data-table-group-footer"
+                      data-group="@footerRow.GroupKey"
+                      aria-label="@ShadcnLocalizer.Format("Totals for {0}", footerRow.Label)">
+                @if (CanExpand)
+                {
+                    <TableCell data-slot="data-table-footer-cell" />
+                }
+                @if (CanSelect)
+                {
+                    <TableCell data-slot="data-table-footer-cell" />
+                }
+                @foreach (var column in VisibleColumns)
+                {
+                    <TableCell @key="column.Id" data-slot="data-table-footer-cell"
+                               Class="@Cx(CellClasses(column), "bg-muted/30 font-medium")"
+                               style="@ColumnStyle(column)"
+                               data-column-id="@column.Id"
+                               data-aggregate="@AggregateName(column)"
+                               data-pinned="@PinnedPosition(column)"
+                               aria-label="@FooterAriaLabel(column)">
+                        @FooterContent(column, footerRow.Items)
+                    </TableCell>
+                }
             </TableRow>
         }
         else if (row is DataTableItemRow itemRow)
