@@ -5,6 +5,7 @@
 @if (Owner is { IsVisible: true })
 {
     <div @ref="_panel" data-slot="@DataSlot" data-state="@(Owner.IsOpen ? "open" : "closed")"
+         data-no-animate="@(Owner.AnimationsEnabled ? null : "true")"
          id="@Owner.ContentId" class="@Class" style="@Style" @attributes="AdditionalAttributes">@ChildContent</div>
 }
 

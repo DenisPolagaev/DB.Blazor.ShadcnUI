@@ -546,6 +546,21 @@ html[data-accent-kind="gradient"] .graph-title-ink {
     height: 0;
   }
 
+  /* A panel that is already open on its first render has no measured height yet: the enter
+     keyframe's `var(--radix-accordion-content-height, ..., auto)` target falls back to `auto`,
+     which height cannot interpolate, so the browser jumps to the full height in one frame and
+     then replays the animation after `syncAccordion`. Hold the animation back and let the panel
+     take its natural height until the component sees the first real open-state transition
+     (`data-no-animate` is rendered only until then). The same applies to a default-open
+     Collapsible/Trace panel. */
+  [data-slot][data-no-animate] {
+    animation: none !important;
+  }
+
+  [data-slot][data-no-animate][data-state="open"] {
+    height: auto;
+  }
+
   /* The port positions a floating panel from JS after the Blazor render; until the placement has
      happened (`data-positioned` set by dp-shadcn.js) the enter animation must not run while the
      panel is still at its unpositioned coordinates. */

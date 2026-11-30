@@ -42,6 +42,21 @@ public class LayoutNavigationTests : BunitContext
     }
 
     [Fact]
+    public void Accordion_SkipsTheEnterAnimationForTheInitiallyOpenPanel()
+    {
+        var cut = RenderAccordion(AccordionType.Single, defaultValue: "first");
+
+        // No measured height exists on the first render, so an enter animation would jump to
+        // `auto`; both panels hold it back until the open state actually changes.
+        Assert.All(cut.FindAll("[data-slot='accordion-content']"), content => Assert.True(content.HasAttribute("data-no-animate")));
+
+        cut.FindAll("[data-slot='accordion-trigger']")[1].Click();
+
+        // The first toggle happens after the measurement, so its height target is real.
+        Assert.All(cut.FindAll("[data-slot='accordion-content']"), content => Assert.False(content.HasAttribute("data-no-animate")));
+    }
+
+    [Fact]
     public void Accordion_SingleSwitchesTheOpenItemAndCollapsibleClearsIt()
     {
         var cut = RenderAccordion(AccordionType.Single, defaultValue: "first", collapsible: true);
@@ -159,6 +174,30 @@ public class LayoutNavigationTests : BunitContext
         cut.WaitForAssertion(
             () => Assert.Empty(cut.FindAll("[data-slot='collapsible-content']")),
             TimeSpan.FromSeconds(2));
+    }
+
+    [Fact]
+    public void Collapsible_SkipsTheEnterAnimationForTheInitiallyOpenContent()
+    {
+        var cut = Render<Collapsible>(parameters => parameters
+            .Add(p => p.DefaultOpen, true)
+            .AddChildContent(builder =>
+            {
+                builder.OpenComponent<CollapsibleTrigger>(0);
+                builder.AddAttribute(1, "ChildContent", (RenderFragment)(trigger => trigger.AddContent(0, "Toggle")));
+                builder.CloseComponent();
+
+                builder.OpenComponent<CollapsibleContent>(5);
+                builder.AddAttribute(6, "ChildContent", (RenderFragment)(content => content.AddContent(0, "Body")));
+                builder.CloseComponent();
+            }));
+
+        Assert.True(cut.Find("[data-slot='collapsible-content']").HasAttribute("data-no-animate"));
+
+        cut.Find("[data-slot='collapsible-trigger']").Click();
+
+        // The close starts its exit animation: the state has changed, so the panel may animate.
+        Assert.False(cut.Find("[data-slot='collapsible-content']").HasAttribute("data-no-animate"));
     }
 
     [Fact]

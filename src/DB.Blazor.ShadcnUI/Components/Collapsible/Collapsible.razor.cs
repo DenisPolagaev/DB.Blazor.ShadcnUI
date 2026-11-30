@@ -16,6 +16,7 @@ public partial class Collapsible : ShadcnComponent
 {
     private bool _internalOpen;
     private bool _closing;
+    private bool? _previousOpen;
 
     /// <summary>Controlled open state.</summary>
     [Parameter]
@@ -46,6 +47,13 @@ public partial class Collapsible : ShadcnComponent
     /// <summary>True while the content is rendered — open, or playing its exit animation.</summary>
     public bool IsVisible => IsOpen || _closing;
 
+    /// <summary>
+    /// True once <see cref="IsOpen"/> has changed at least once. The first render of an open panel
+    /// has no measured height yet, so its height animation would resolve the CSS variable to
+    /// <c>auto</c> and jump; <see cref="CollapsibleContent"/> skips the animation until this is set.
+    /// </summary>
+    internal bool AnimationsEnabled { get; private set; }
+
     /// <summary>How long the exit animation runs before the content is removed (nova uses 200 ms).</summary>
     protected virtual int CloseAnimationMilliseconds => 200;
 
@@ -54,6 +62,20 @@ public partial class Collapsible : ShadcnComponent
     {
         _internalOpen = DefaultOpen;
         ContentId = $"{ElementId}-content";
+    }
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        // Controlled updates that bypass SetOpenAsync (the consumer rewrites Open) still have to
+        // enable animations once the state actually changes.
+        var open = IsOpen;
+        if (_previousOpen is { } previous && previous != open)
+        {
+            AnimationsEnabled = true;
+        }
+
+        _previousOpen = open;
     }
 
     /// <summary>Opens the collapsible.</summary>
@@ -79,6 +101,7 @@ public partial class Collapsible : ShadcnComponent
                 return;
             }
 
+            AnimationsEnabled = true;
             _closing = false;
             _internalOpen = true;
             if (OpenChanged.HasDelegate)
@@ -98,6 +121,7 @@ public partial class Collapsible : ShadcnComponent
 
         // `IsOpen` goes false at once (data-state="closed", the exit animation runs) while
         // `IsVisible` keeps the content mounted until the animation delay elapses.
+        AnimationsEnabled = true;
         _closing = true;
         _internalOpen = false;
         if (OpenChanged.HasDelegate)

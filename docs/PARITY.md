@@ -63,6 +63,13 @@ Four runtime behaviours make the preset's animation classes run in a Blazor rend
   ends, the port one frame later (the JS -> .NET render round-trip). Without
   `animation-fill-mode: forwards` on `[data-state="closed"]` panels the popup snapped back to
   `opacity: 1` for that frame - a visible blink right before it disappeared.
+* **A panel that is open on the first render does not play its enter animation.** Radix measures
+  the content in a layout effect before paint; the port's `syncAccordion` runs after the render.
+  Until it has measured, the keyframe target `var(--radix-accordion-content-height, …, auto)`
+  resolves to `auto`, which `height` cannot interpolate, so an initially open panel jumped to the
+  full height and then replayed the animation. `AccordionContent`/`CollapsibleContent` now render
+  `data-no-animate` until the open state actually changes; the CSS keeps such a panel at its
+  natural height and suppresses the animation.
 * **Panels are out of flow from the first render.** The port has no portal, so a popup is a child
   of its preview/container. Some preset class lists carry `relative`, so between the render and
   the `dp-shadcn.js` measurement the panel was a normal-flow block: it grew the container,
