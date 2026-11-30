@@ -1223,7 +1223,18 @@ export function openDismissable(el, dotnet, options = {}) {
   document.addEventListener("pointerdown", onDismissablePointerDown, true);
   document.addEventListener("keydown", onDismissableKeyDown, true);
   window.addEventListener("resize", entry.reposition);
-  window.addEventListener("scroll", entry.reposition, true);
+  // Scroll events do not bubble, so the capture listener also sees the panel's own lists scrolling
+  // (the country catalog, any long select). Re-placing then is wrong: the item-aligned placement
+  // measures the checked row against the trigger, so it would follow the scrolled row and drag the
+  // whole panel away from the trigger. Only an outer scroll (page, ancestor container) moves it.
+  entry.onWindowScroll = (event) => {
+    const target = event.target;
+    if (target instanceof Node && el.contains(target)) {
+      return;
+    }
+    entry.reposition();
+  };
+  window.addEventListener("scroll", entry.onWindowScroll, true);
 
   if (typeof ResizeObserver !== "undefined") {
     let scheduled = false;
@@ -1289,7 +1300,7 @@ export function openDismissable(el, dotnet, options = {}) {
 function teardownDismissable(entry, restoreFocus) {
   dismissables.delete(entry);
   window.removeEventListener("resize", entry.reposition);
-  window.removeEventListener("scroll", entry.reposition, true);
+  window.removeEventListener("scroll", entry.onWindowScroll, true);
   entry.resizeObserver?.disconnect();
   if (entry.menuSearch) {
     clearTimeout(entry.menuSearch.timer);

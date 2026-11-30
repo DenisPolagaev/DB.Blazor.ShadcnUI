@@ -39,6 +39,40 @@ test.describe("p0 phone and time inputs", () => {
     expect(errors).toEqual([]);
   });
 
+  test("scrolling the country list does not move the open panel", async ({ page }) => {
+    const errors = watchErrors(page);
+    await openDocs(page, "phone-input", "phone-input");
+
+    // The first example uses the full catalog, so the list overflows its panel.
+    const body = firstPreviewBody(page);
+    await body.locator("[data-slot='select-trigger']").first().click();
+
+    const content = body.locator("[data-slot='select-content'][data-state='open']").first();
+    await expect(content).toBeVisible();
+
+    const before = await content.boundingBox();
+    expect(before).not.toBeNull();
+
+    // A real wheel/trackpad scroll of the list reports a `scroll` event that reaches the window in
+    // the capture phase; the placement must ignore it, otherwise the item-aligned panel follows the
+    // scrolled row and drags itself away from the trigger.
+    await content.evaluate((panel) => {
+      const scroller = [panel, ...Array.from(panel.querySelectorAll<HTMLElement>("*"))].find(
+        (element) => element.scrollHeight > element.clientHeight + 1,
+      );
+      scroller?.scrollBy({ top: 240 });
+    });
+    await page.waitForTimeout(300);
+
+    const after = await content.boundingBox();
+    expect(after).not.toBeNull();
+    expect(Math.abs(after!.y - before!.y)).toBeLessThan(1);
+    expect(Math.abs(after!.x - before!.x)).toBeLessThan(1);
+    expect(Math.abs(after!.height - before!.height)).toBeLessThan(1);
+
+    expect(errors).toEqual([]);
+  });
+
   test("time typing commits on Enter and formats the value", async ({ page }) => {
     const errors = watchErrors(page);
     await openDocs(page, "time-picker", "time-picker");
