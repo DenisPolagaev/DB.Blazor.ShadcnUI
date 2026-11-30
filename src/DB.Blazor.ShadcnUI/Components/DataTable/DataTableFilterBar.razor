@@ -1,0 +1,111 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@typeparam TItem
+@inherits ShadcnComponent
+
+@*
+    The toolbar filter controls extracted from DataTable: text filters and the faceted popover, plus
+    the "Reset" action. DataTable passes its state and facet callbacks; on its own the component is
+    fully usable with explicit DataTableColumn.Facets (facet counts are then omitted) and reports
+    every change through SelectedChanged.
+*@
+<div data-slot="data-table-filter-bar" class="@Classes">
+    @foreach (var column in FilterColumns)
+    {
+        var selectedFacetValues = SelectedFacetValues(column);
+        if (HasColumnTextFilter(column))
+        {
+            <Input Value="@ColumnFilterText(column)"
+                   ValueChanged="@(value => SetTextAsync(column, value))"
+                   Placeholder="@ColumnFilterPlaceholder(column)" Class="max-w-sm"
+                   aria-label="@("Filter " + column.Header)" />
+        }
+        else if (HasColumnFacetedFilter(column))
+        {
+            <Popover>
+                <PopoverTrigger>
+                    <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="h-8 border-dashed"
+                            data-facet-column="@column.Id" aria-label="@("Filter " + column.Header)">
+                        <PlusIcon />
+                        @column.Header
+                        @if (selectedFacetValues.Count > 0)
+                        {
+                            <Separator Orientation="ShadcnOrientation.Vertical" Class="mx-2 h-4" />
+                            <Badge Variant="BadgeVariant.Secondary" Class="rounded-sm px-1 font-normal lg:hidden">
+                                @selectedFacetValues.Count
+                            </Badge>
+                            <div class="hidden gap-1 lg:flex">
+                                @if (selectedFacetValues.Count > 2)
+                                {
+                                    <Badge Variant="BadgeVariant.Secondary" Class="rounded-sm px-1 font-normal">
+                                        @selectedFacetValues.Count selected
+                                    </Badge>
+                                }
+                                else
+                                {
+                                    @foreach (var option in OptionsFor(column).Where(option => selectedFacetValues.Contains(option.Value)))
+                                    {
+                                        <Badge @key="option.Value" Variant="BadgeVariant.Secondary" Class="rounded-sm px-1 font-normal">
+                                            @option.DisplayLabel
+                                        </Badge>
+                                    }
+                                }
+                            </div>
+                        }
+                    </Button>
+                </PopoverTrigger>
+                <PopoverContent Class="w-[200px] p-0" Align="start">
+                    <DB.Blazor.ShadcnUI.Components.Command>
+                        <CommandInput Placeholder="@column.Header" />
+                        <CommandList>
+                            <CommandEmpty>No results found.</CommandEmpty>
+                            <CommandGroup>
+                                @foreach (var option in OptionsFor(column))
+                                {
+                                    var isSelected = selectedFacetValues.Contains(option.Value);
+                                    var count = CountFor(column, option.Value);
+                                    <CommandItem @key="option.Value" Value="@option.Value" data-facet-value="@option.Value"
+                                                 OnSelect="@(() => ToggleFacetAsync(column, option.Value))">
+                                        <div class="@(isSelected
+                                                          ? "flex size-4 items-center justify-center rounded-[4px] border border-primary bg-primary text-primary-foreground"
+                                                          : "flex size-4 items-center justify-center rounded-[4px] border border-input [&_svg]:invisible")">
+                                            <CheckIcon Class="size-3.5 text-primary-foreground" />
+                                        </div>
+                                        @if (option.Icon is not null)
+                                        {
+                                            @option.Icon
+                                        }
+                                        <span>@option.DisplayLabel</span>
+                                        @if (count > 0)
+                                        {
+                                            <span class="ml-auto flex size-4 items-center justify-center font-mono text-xs text-muted-foreground">
+                                                @count
+                                            </span>
+                                        }
+                                    </CommandItem>
+                                }
+                            </CommandGroup>
+                            @if (selectedFacetValues.Count > 0)
+                            {
+                                <CommandSeparator />
+                                <CommandGroup>
+                                    <CommandItem Class="justify-center text-center"
+                                                 OnSelect="@(() => ClearFacetAsync(column))">
+                                        Clear filters
+                                    </CommandItem>
+                                </CommandGroup>
+                            }
+                        </CommandList>
+                    </DB.Blazor.ShadcnUI.Components.Command>
+                </PopoverContent>
+            </Popover>
+        }
+    }
+    @if (HasFilters)
+    {
+        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
+                OnClick="@(_ => ResetAsync())" aria-label="Reset filters">
+            Reset
+            <XIcon />
+        </Button>
+    }
+</div>

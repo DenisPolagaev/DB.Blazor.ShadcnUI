@@ -364,24 +364,6 @@ public partial class DataTable<TItem> : ShadcnComponent
         }
     }
 
-    /// <summary>The columns that render a column-filter control in the toolbar.</summary>
-    private IReadOnlyList<DataTableColumn<TItem>> FilterColumns
-    {
-        get
-        {
-            var filters = new List<DataTableColumn<TItem>>();
-            foreach (var column in OrderedColumns)
-            {
-                if (HasColumnTextFilter(column) || HasColumnFacetedFilter(column))
-                {
-                    filters.Add(column);
-                }
-            }
-
-            return filters;
-        }
-    }
-
     /// <summary>The grouping columns resolved from <see cref="Grouping"/>, outer level first.</summary>
     private IReadOnlyList<DataTableColumn<TItem>> GroupColumns
     {

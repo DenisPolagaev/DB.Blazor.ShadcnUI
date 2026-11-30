@@ -196,4 +196,45 @@ public sealed class DataTableColumn<TItem>
 
     /// <summary>Extra classes for this column's header cell.</summary>
     public string? HeaderClass { get; init; }
+
+    /// <summary>
+    /// Preferred column width in pixels. Applied as an inline <c>width</c> on the column's
+    /// <c>col</c>, header and body cells, so it also works with sticky pinned columns.
+    /// </summary>
+    public double? Width { get; init; }
+
+    /// <summary>Lower bound of an interactive resize, in pixels. Defaults to 48 in the resize code.</summary>
+    public double? MinWidth { get; init; }
+
+    /// <summary>Upper bound of an interactive resize, in pixels. Unbounded when omitted.</summary>
+    public double? MaxWidth { get; init; }
+
+    /// <summary>
+    /// Whether the column shows a resize handle when <c>DataTable.EnableColumnResize</c> is on.
+    /// Defaults to <c>true</c>; the table-wide switch still has to be enabled.
+    /// </summary>
+    public bool Resizable { get; init; } = true;
+
+    /// <summary>
+    /// Whether the cell can enter inline-edit mode on double click or Enter. Editing additionally
+    /// requires <see cref="CellEditor"/>; without it the column stays read-only.
+    /// </summary>
+    public bool Editable { get; init; }
+
+    /// <summary>
+    /// Editor content rendered in place of the cell while it is being edited. The editor's
+    /// <c>input</c>/<c>change</c> events are captured by the table, so the committed
+    /// <see cref="DataTableCellEdit{TItem}.Value"/> is the editor's current value.
+    /// </summary>
+    public RenderFragment<TItem>? CellEditor { get; init; }
 }
+
+/// <summary>
+/// The payload of <c>DataTable.OnCellEdit</c>: the edited row item, the column id and the value
+/// captured from the editor. A custom editor that does not use a plain <c>input</c> element can
+/// keep its own state and ignore <see cref="Value"/>
+/// </summary>
+/// <param name="Item">The row item the cell belongs to.</param>
+/// <param name="ColumnId">The id of the edited <see cref="DataTableColumn{TItem}"/>.</param>
+/// <param name="Value">The text captured from the editor, when the table could observe it.</param>
+public sealed record DataTableCellEdit<TItem>(TItem Item, string ColumnId, string? Value);
