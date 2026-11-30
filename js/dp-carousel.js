@@ -188,6 +188,35 @@ function scrollBounds(viewport, orientation, rtl) {
 }
 
 /**
+ * The box a slide is aligned by: its border box without the inline start/end padding.
+ *
+ * The shadcn item carries the gap as padding (`-ml-4` on the track, `pl-4` on the item), so the
+ * border box is one gap wider than the slide content. Aligning the border box would leave every
+ * later slide inset by that gap and clipped at the opposite edge; aligning the content box makes a
+ * page step land exactly on the next slide, which is what embla does.
+ */
+function slideBox(item, orientation) {
+  const rect = item.getBoundingClientRect();
+  const view = item.ownerDocument?.defaultView;
+  const style = view?.getComputedStyle?.(item);
+  if (!style) {
+    return rect;
+  }
+
+  const vertical = orientation === "vertical";
+  const start = parseFloat(vertical ? style.paddingTop : style.paddingLeft) || 0;
+  const end = parseFloat(vertical ? style.paddingBottom : style.paddingRight) || 0;
+  return {
+    left: rect.left + (vertical ? 0 : start),
+    right: rect.right - (vertical ? 0 : end),
+    top: rect.top + (vertical ? start : 0),
+    bottom: rect.bottom - (vertical ? end : 0),
+    width: Math.max(0, rect.width - (vertical ? 0 : start + end)),
+    height: Math.max(0, rect.height - (vertical ? start + end : 0)),
+  };
+}
+
+/**
  * Distance between an item's aligned edge and the viewport's aligned edge along the axis. Zero
  * means "this item is the current snap". The calculation is purely geometric, so it is written
  * once for LTR and RTL: only the aligned edges are mirrored.
@@ -240,7 +269,7 @@ function nearestItemIndex(viewport, items, orientation, rtl, align) {
   let index = 0;
   let best = Infinity;
   for (let i = 0; i < items.length; i++) {
-    const rect = items[i].getBoundingClientRect();
+    const rect = slideBox(items[i], orientation);
     if (rect.width === 0 && rect.height === 0) {
       // A hidden slide is not a snap candidate.
       continue;
@@ -445,7 +474,7 @@ function itemDelta(viewport, item, orientation, rtl, align) {
   }
 
   const view = viewport.getBoundingClientRect();
-  return scrollDelta(edgeDelta(item.getBoundingClientRect(), view, orientation, rtl, align), orientation, rtl);
+  return scrollDelta(edgeDelta(slideBox(item, orientation), view, orientation, rtl, align), orientation, rtl);
 }
 
 /** Aligns one slide with the viewport, honouring the align option. */
@@ -657,11 +686,12 @@ function computeSnapIndices(binding) {
   const seen = new Set();
 
   for (let i = 0; i < items.length; i++) {
-    if (items[i].getBoundingClientRect().width === 0 && items[i].getBoundingClientRect().height === 0) {
+    const rect = slideBox(items[i], orientation);
+    if (rect.width === 0 && rect.height === 0) {
       continue;
     }
 
-    const delta = scrollDelta(edgeDelta(items[i].getBoundingClientRect(), view, orientation, rtl, options.align), orientation, rtl);
+    const delta = scrollDelta(edgeDelta(rect, view, orientation, rtl, options.align), orientation, rtl);
     const target = Math.round(clamp(current + delta, bounds.min, bounds.max));
     if (options.containScroll === "trimSnaps") {
       if (seen.has(target)) {

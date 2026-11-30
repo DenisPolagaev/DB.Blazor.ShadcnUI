@@ -15,6 +15,8 @@ type CarouselFixture = {
   itemWidths: number[];
   viewportWidth: number;
   options: Record<string, unknown>;
+  /** Adds the shadcn gap convention: a `padding-left` on each item and its negative track margin. */
+  itemPaddingStart?: number;
 };
 
 const CAROUSEL_MODULE = "/_content/DB.Blazor.ShadcnUI/dp-carousel.js";
@@ -23,7 +25,7 @@ const MESSAGE_SCROLLER_MODULE = "/_content/DB.Blazor.ShadcnUI/dp-message-scrolle
 /** Appends a real carousel fixture and binds the shipped module to it. */
 async function installCarousel(page: Page, fixture: CarouselFixture): Promise<void> {
   await page.evaluate(
-    async ({ itemWidths, viewportWidth, options, moduleUrl }) => {
+    async ({ itemWidths, viewportWidth, options, itemPaddingStart, moduleUrl }) => {
       const host = window as any;
       document.querySelectorAll("[data-e2e-fixture]").forEach((node) => node.remove());
 
@@ -38,12 +40,13 @@ async function installCarousel(page: Page, fixture: CarouselFixture): Promise<vo
       viewport.style.cssText = `overflow:hidden;width:${viewportWidth}px`;
 
       const track = document.createElement("div");
-      track.style.cssText = "display:flex";
+      track.style.cssText = `display:flex${itemPaddingStart ? `;margin-left:-${itemPaddingStart}px` : ""}`;
 
       itemWidths.forEach((width, index) => {
         const item = document.createElement("div");
         item.setAttribute("data-slot", "carousel-item");
-        item.style.cssText = `flex:0 0 ${width}px;height:40px`;
+        item.style.cssText =
+          `flex:0 0 ${width}px;height:40px${itemPaddingStart ? `;padding-left:${itemPaddingStart}px` : ""}`;
         item.textContent = String(index + 1);
         track.appendChild(item);
       });
@@ -236,6 +239,48 @@ test.describe("carousel parity gaps", () => {
     expect(middle).toBeGreaterThan(10);
     expect(middle).toBeLessThan(390);
     expect(Math.abs(end - 400)).toBeLessThan(2);
+  });
+
+  test("a padded slide (the shadcn gap) pages to its content edge, not its border box", async ({ page }) => {
+    await openDocs(page, "carousel", "carousel");
+
+    // The shadcn item carries the gap as `padding-left` (the track compensates with a negative
+    // margin): the slide content must land flush with the viewport after a page step, not inset
+    // by the gap and clipped at the opposite edge.
+    await installCarousel(page, {
+      itemWidths: [400, 400, 400],
+      viewportWidth: 384,
+      itemPaddingStart: 16,
+      options: {
+        orientation: "horizontal",
+        align: "start",
+        loop: false,
+        slidesToScroll: 1,
+        skipSnaps: true,
+        dragFree: false,
+        containScroll: "trimSnaps",
+      },
+    });
+
+    await page.waitForTimeout(100);
+    await nextCarousel(page);
+    await page.waitForTimeout(600);
+
+    const state = await page.evaluate(() => {
+      const fixture = (window as any).__carousel;
+      const items = Array.from(
+        fixture.viewport.querySelectorAll("[data-slot='carousel-item']"),
+      ) as HTMLElement[];
+      const paddingLeft = parseFloat(getComputedStyle(items[1]).paddingLeft);
+      return {
+        scrollLeft: fixture.viewport.scrollLeft as number,
+        contentLeft: items[1].getBoundingClientRect().left + paddingLeft,
+        viewportLeft: fixture.viewport.getBoundingClientRect().left,
+      };
+    });
+
+    expect(Math.abs(state.scrollLeft - 400)).toBeLessThan(2);
+    expect(Math.abs(state.contentLeft - state.viewportLeft)).toBeLessThan(2);
   });
 
   test("autoplay advances, pauses on hover and stops on interaction", async ({ page }) => {

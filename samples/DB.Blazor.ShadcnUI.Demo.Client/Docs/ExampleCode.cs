@@ -9772,15 +9772,16 @@ public static class ExampleCode
 
         ["MediaDocs|Basic"] =
             """
-        <Carousel Class="mx-auto max-w-xs sm:max-w-sm">
+        <Carousel Class="mx-auto w-full max-w-xs sm:max-w-sm">
             <CarouselContent>
                 @for (var index = 1; index <= 5; index++)
                 {
+                    var slide = index;
                     <CarouselItem>
                         <div class="p-1">
                             <Card>
                                 <CardContent Class="flex aspect-square items-center justify-center p-6">
-                                    <span class="text-4xl font-semibold">@index</span>
+                                    <span class="text-4xl font-semibold">@slide</span>
                                 </CardContent>
                             </Card>
                         </div>
@@ -9794,15 +9795,16 @@ public static class ExampleCode
 
         ["MediaDocs|Multiple"] =
             """
-        <Carousel Align="CarouselAlign.Start" Class="mx-auto max-w-xs sm:max-w-sm">
+        <Carousel Align="CarouselAlign.Start" Class="mx-auto w-full max-w-xs sm:max-w-sm">
             <CarouselContent>
                 @for (var index = 1; index <= 5; index++)
                 {
+                    var slide = index;
                     <CarouselItem Class="sm:basis-1/2 lg:basis-1/3">
                         <div class="p-1">
                             <Card>
                                 <CardContent Class="flex aspect-square items-center justify-center p-6">
-                                    <span class="text-3xl font-semibold">@index</span>
+                                    <span class="text-3xl font-semibold">@slide</span>
                                 </CardContent>
                             </Card>
                         </div>
@@ -9816,15 +9818,16 @@ public static class ExampleCode
 
         ["MediaDocs|With Gap"] =
             """
-        <Carousel Class="mx-auto max-w-xs sm:max-w-sm">
+        <Carousel Class="mx-auto w-full max-w-xs sm:max-w-sm">
             <CarouselContent Class="-ml-1">
                 @for (var index = 1; index <= 5; index++)
                 {
+                    var slide = index;
                     <CarouselItem Class="pl-1 md:basis-1/2">
                         <div class="p-1">
                             <Card>
                                 <CardContent Class="flex aspect-square items-center justify-center p-6">
-                                    <span class="text-2xl font-semibold">@index</span>
+                                    <span class="text-2xl font-semibold">@slide</span>
                                 </CardContent>
                             </Card>
                         </div>
