@@ -1,0 +1,241 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+
+@* `dp-editor.js` owns the DOM inside the content slot (typing, paste, table edits, the saved
+   selection); this markup is the stable skeleton it binds to. The toolbar issues commands through
+   the component, so a keyboard user, a pointer user and a .NET caller share one code path. *@
+<div @ref="_root" data-slot="rich-text-editor" data-mode="@(_sourceMode ? "source" : "wysiwyg")"
+     data-disabled="@(Disabled ? "true" : null)" data-readonly="@(ReadOnly ? "true" : null)"
+     data-invalid="@(IsInvalid ? "true" : null)"
+     aria-invalid="@(IsInvalid ? "true" : null)" aria-disabled="@(Disabled ? "true" : null)"
+     class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+
+    @if (ShowToolbar)
+    {
+        <div data-slot="rich-text-toolbar" role="toolbar" aria-label="@ToolbarLabel"
+             aria-disabled="@(CanEdit ? null : "true")" class="@ToolbarClasses">
+            <div data-slot="rich-text-toolbar-row" class="@ToolbarRowClasses">
+                <Button DataSlot="rich-text-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                        Disabled="@(!CanEdit)" OnClick="BoldAsync" data-command="bold"
+                        aria-label="@ShadcnLocalizer.Get("Bold")" title="@ShadcnLocalizer.Get("Bold")"
+                        aria-pressed="@Active("bold")">
+                    <span class="font-bold" aria-hidden="true">B</span>
+                </Button>
+                <Button DataSlot="rich-text-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                        Disabled="@(!CanEdit)" OnClick="ItalicAsync" data-command="italic"
+                        aria-label="@ShadcnLocalizer.Get("Italic")" title="@ShadcnLocalizer.Get("Italic")"
+                        aria-pressed="@Active("italic")">
+                    <span class="italic" aria-hidden="true">I</span>
+                </Button>
+                <Button DataSlot="rich-text-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                        Disabled="@(!CanEdit)" OnClick="UnderlineAsync" data-command="underline"
+                        aria-label="@ShadcnLocalizer.Get("Underline")" title="@ShadcnLocalizer.Get("Underline")"
+                        aria-pressed="@Active("underline")">
+                    <span class="underline" aria-hidden="true">U</span>
+                </Button>
+                <Button DataSlot="rich-text-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                        Disabled="@(!CanEdit)" OnClick="StrikeAsync" data-command="strike"
+                        aria-label="@ShadcnLocalizer.Get("Strikethrough")" title="@ShadcnLocalizer.Get("Strikethrough")"
+                        aria-pressed="@Active("strike")">
+                    <span class="line-through" aria-hidden="true">S</span>
+                </Button>
+
+                <Separator DataSlot="rich-text-separator" Orientation="ShadcnOrientation.Vertical" Class="mx-1 h-5" />
+
+                <Button DataSlot="rich-text-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                        Disabled="@(!CanEdit)" OnClick="Heading1Async" data-command="h1"
+                        aria-label="@ShadcnLocalizer.Get("Heading 1")" title="@ShadcnLocalizer.Get("Heading 1")"
+                        aria-pressed="@Active("h1")">
+                    <span class="text-[0.7rem] font-semibold" aria-hidden="true">H1</span>
+                </Button>
+                <Button DataSlot="rich-text-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                        Disabled="@(!CanEdit)" OnClick="Heading2Async" data-command="h2"
+                        aria-label="@ShadcnLocalizer.Get("Heading 2")" title="@ShadcnLocalizer.Get("Heading 2")"
+                        aria-pressed="@Active("h2")">
+                    <span class="text-[0.7rem] font-semibold" aria-hidden="true">H2</span>
+                </Button>
+
+                <Separator DataSlot="rich-text-separator" Orientation="ShadcnOrientation.Vertical" Class="mx-1 h-5" />
+
+                <Button DataSlot="rich-text-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                        Disabled="@(!CanEdit)" OnClick="BulletListAsync" data-command="bullet-list"
+                        aria-label="@ShadcnLocalizer.Get("Bulleted list")" title="@ShadcnLocalizer.Get("Bulleted list")"
+                        aria-pressed="@Active("unorderedList")">
+                    <span aria-hidden="true">•≡</span>
+                </Button>
+                <Button DataSlot="rich-text-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                        Disabled="@(!CanEdit)" OnClick="NumberedListAsync" data-command="numbered-list"
+                        aria-label="@ShadcnLocalizer.Get("Numbered list")" title="@ShadcnLocalizer.Get("Numbered list")"
+                        aria-pressed="@Active("orderedList")">
+                    <span aria-hidden="true">1≡</span>
+                </Button>
+                <Button DataSlot="rich-text-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                        Disabled="@(!CanEdit)" OnClick="BlockquoteAsync" data-command="blockquote"
+                        aria-label="@ShadcnLocalizer.Get("Blockquote")" title="@ShadcnLocalizer.Get("Blockquote")"
+                        aria-pressed="@Active("blockquote")">
+                    <span aria-hidden="true">❝</span>
+                </Button>
+                <Button DataSlot="rich-text-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                        Disabled="@(!CanEdit)" OnClick="CodeAsync" data-command="code"
+                        aria-label="@ShadcnLocalizer.Get("Code block")" title="@ShadcnLocalizer.Get("Code block")"
+                        aria-pressed="@Active("code")">
+                    <span class="font-mono text-[0.7rem]" aria-hidden="true">&lt;/&gt;</span>
+                </Button>
+
+                <Separator DataSlot="rich-text-separator" Orientation="ShadcnOrientation.Vertical" Class="mx-1 h-5" />
+
+                <Button DataSlot="rich-text-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                        Disabled="@(!CanEdit)" OnClick="ToggleLinkAsync" data-command="link"
+                        aria-label="@ShadcnLocalizer.Get("Link")" title="@ShadcnLocalizer.Get("Link")"
+                        aria-pressed="@Active("link")">
+                    <span aria-hidden="true">↗</span>
+                </Button>
+
+                @if (AllowTables)
+                {
+                    <Separator DataSlot="rich-text-separator" Orientation="ShadcnOrientation.Vertical" Class="mx-1 h-5" />
+
+                    <Button DataSlot="rich-text-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                            Disabled="@(!CanEdit)" OnClick="InsertTableAsync" data-command="insert-table"
+                            aria-label="@ShadcnLocalizer.Get("Insert table")" title="@ShadcnLocalizer.Get("Insert table")">
+                        <span aria-hidden="true">▦</span>
+                    </Button>
+                    <Button DataSlot="rich-text-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                            Disabled="@(!CanEdit)" OnClick="AddRowAsync" data-command="add-row"
+                            aria-label="@ShadcnLocalizer.Get("Add row")" title="@ShadcnLocalizer.Get("Add row")">
+                        <span class="text-[0.7rem]" aria-hidden="true">+R</span>
+                    </Button>
+                    <Button DataSlot="rich-text-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                            Disabled="@(!CanEdit)" OnClick="DeleteRowAsync" data-command="delete-row"
+                            aria-label="@ShadcnLocalizer.Get("Delete row")" title="@ShadcnLocalizer.Get("Delete row")">
+                        <span class="text-[0.7rem]" aria-hidden="true">−R</span>
+                    </Button>
+                    <Button DataSlot="rich-text-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                            Disabled="@(!CanEdit)" OnClick="AddColumnAsync" data-command="add-column"
+                            aria-label="@ShadcnLocalizer.Get("Add column")" title="@ShadcnLocalizer.Get("Add column")">
+                        <span class="text-[0.7rem]" aria-hidden="true">+C</span>
+                    </Button>
+                    <Button DataSlot="rich-text-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                            Disabled="@(!CanEdit)" OnClick="DeleteColumnAsync" data-command="delete-column"
+                            aria-label="@ShadcnLocalizer.Get("Delete column")" title="@ShadcnLocalizer.Get("Delete column")">
+                        <span class="text-[0.7rem]" aria-hidden="true">−C</span>
+                    </Button>
+                    <Button DataSlot="rich-text-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                            Disabled="@(!CanEdit)" OnClick="DeleteTableAsync" data-command="delete-table"
+                            aria-label="@ShadcnLocalizer.Get("Delete table")" title="@ShadcnLocalizer.Get("Delete table")">
+                        <span class="text-[0.7rem]" aria-hidden="true">✕T</span>
+                    </Button>
+                }
+
+                @if (AllowImages)
+                {
+                    <Separator DataSlot="rich-text-separator" Orientation="ShadcnOrientation.Vertical" Class="mx-1 h-5" />
+
+                    <Button DataSlot="rich-text-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                            Disabled="@(!CanEdit)" OnClick="ToggleImageAsync" data-command="insert-image"
+                            aria-label="@ShadcnLocalizer.Get("Insert image")" title="@ShadcnLocalizer.Get("Insert image")"
+                            aria-pressed="@(_imageOpen ? "true" : "false")">
+                        <span class="text-[0.7rem]" aria-hidden="true">IMG</span>
+                    </Button>
+                }
+
+                <Separator DataSlot="rich-text-separator" Orientation="ShadcnOrientation.Vertical" Class="mx-1 h-5" />
+
+                <Button DataSlot="rich-text-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                        Disabled="@(!CanEdit)" OnClick="UndoAsync" data-command="undo"
+                        aria-label="@ShadcnLocalizer.Get("Undo")" title="@ShadcnLocalizer.Get("Undo")">
+                    <span aria-hidden="true">↶</span>
+                </Button>
+                <Button DataSlot="rich-text-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                        Disabled="@(!CanEdit)" OnClick="RedoAsync" data-command="redo"
+                        aria-label="@ShadcnLocalizer.Get("Redo")" title="@ShadcnLocalizer.Get("Redo")">
+                    <span aria-hidden="true">↷</span>
+                </Button>
+                <Button DataSlot="rich-text-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                        Disabled="@(!CanEdit)" OnClick="RemoveFormatAsync" data-command="remove-format"
+                        aria-label="@ShadcnLocalizer.Get("Remove formatting")" title="@ShadcnLocalizer.Get("Remove formatting")">
+                    <span class="text-[0.7rem]" aria-hidden="true">Tx</span>
+                </Button>
+
+                <Separator DataSlot="rich-text-separator" Orientation="ShadcnOrientation.Vertical" Class="mx-1 h-5" />
+
+                <Button DataSlot="rich-text-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                        Disabled="@(!CanEdit)" OnClick="ToggleSourceAsync" data-command="toggle-source"
+                        aria-label="@ShadcnLocalizer.Get("HTML source")" title="@ShadcnLocalizer.Get("HTML source")"
+                        aria-pressed="@(_sourceMode ? "true" : "false")">
+                    <span class="font-mono text-[0.7rem]" aria-hidden="true">&lt;/&gt;</span>
+                </Button>
+
+                @ToolbarExtra
+            </div>
+
+            @if (_linkOpen)
+            {
+                <div data-slot="rich-text-toolbar-form" class="@ToolbarFormClasses">
+                    <input data-slot="rich-text-link-input" type="url" value="@_linkUrl"
+                           aria-label="@ShadcnLocalizer.Get("Link URL")" placeholder="@ShadcnLocalizer.Get("Paste a link")"
+                           class="@ToolbarInputClasses" @oninput="HandleLinkInput" />
+                    <Button DataSlot="rich-text-button" Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm"
+                            Disabled="@(!CanEdit)" OnClick="ApplyLinkAsync" data-command="link-apply">
+                        @ShadcnLocalizer.Get("Apply")
+                    </Button>
+                    <Button DataSlot="rich-text-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
+                            Disabled="@(!CanEdit)" OnClick="RemoveLinkAsync" data-command="link-remove">
+                        @ShadcnLocalizer.Get("Remove")
+                    </Button>
+                    <Button DataSlot="rich-text-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
+                            Disabled="@(!CanEdit)" OnClick="CloseToolbarForms" data-command="close-form">
+                        @ShadcnLocalizer.Get("Cancel")
+                    </Button>
+                </div>
+            }
+
+            @if (_imageOpen)
+            {
+                <div data-slot="rich-text-toolbar-form" class="@ToolbarFormClasses">
+                    <input data-slot="rich-text-image-input" type="url" value="@_imageUrl"
+                           aria-label="@ShadcnLocalizer.Get("Image URL")" placeholder="@ShadcnLocalizer.Get("Paste an image URL")"
+                           class="@ToolbarInputClasses" @oninput="HandleImageInput" />
+                    <Button DataSlot="rich-text-button" Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm"
+                            Disabled="@(!CanEdit)" OnClick="InsertImageAsync" data-command="image-insert">
+                        @ShadcnLocalizer.Get("Insert")
+                    </Button>
+                    <Button DataSlot="rich-text-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
+                            Disabled="@(!CanEdit)" OnClick="CloseToolbarForms" data-command="close-form">
+                        @ShadcnLocalizer.Get("Cancel")
+                    </Button>
+                </div>
+            }
+        </div>
+    }
+
+    @if (_sourceMode)
+    {
+        <div data-slot="rich-text-source-panel" class="@SourcePanelClasses">
+            <textarea data-slot="rich-text-source" aria-label="@ShadcnLocalizer.Get("HTML source")"
+                      spellcheck="false" class="@SourceClasses" style="@SourceStyle"
+                      value="@_sourceDraft" @oninput="HandleSourceInput"></textarea>
+            <div data-slot="rich-text-source-actions" class="flex items-center justify-end gap-1 border-t border-input p-1">
+                <Button DataSlot="rich-text-button" Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm"
+                        Disabled="@(!CanEdit)" OnClick="ApplySourceAsync" data-command="source-apply">
+                    @ShadcnLocalizer.Get("Apply")
+                </Button>
+                <Button DataSlot="rich-text-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
+                        Disabled="@(!CanEdit)" OnClick="CancelSourceAsync" data-command="source-cancel">
+                    @ShadcnLocalizer.Get("Cancel")
+                </Button>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div data-slot="rich-text-content" role="textbox" aria-multiline="true"
+             aria-label="@EffectiveAriaLabel" aria-placeholder="@Placeholder"
+             aria-readonly="@(ReadOnly ? "true" : null)" aria-disabled="@(Disabled ? "true" : null)"
+             aria-invalid="@(IsInvalid ? "true" : null)"
+             tabindex="@(CanEdit ? "0" : "-1")" contenteditable="@(CanEdit ? "true" : "false")"
+             spellcheck="true" data-placeholder="@Placeholder"
+             class="@ContentClasses" style="@ContentStyle">@((MarkupString)(_renderHtml ?? string.Empty))</div>
+    }
+</div>

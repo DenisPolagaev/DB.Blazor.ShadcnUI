@@ -1,0 +1,128 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@page "/docs/components/rich-text-editor"
+
+@if (string.IsNullOrEmpty(Slug) || Slug == "rich-text-editor")
+{
+    <DocPage Title="Rich Text Editor"
+             Description="A contenteditable rich-text field with a formatting toolbar, plain-text paste, an HTML source view and table commands."
+             Code="@Code" Usage="@Usage">
+        <Preview>
+            <div class="docs-preview-block flex w-full max-w-2xl flex-col gap-2">
+                <RichTextEditor @bind-Value="_basic" Placeholder="Write something…" AriaLabel="Message" />
+                <span class="text-sm text-muted-foreground">@Status(_basic)</span>
+            </div>
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Basic</h3>
+            <DocExample Page="P1RichTextEditorDocs" Title="Basic" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-2xl flex-col gap-2">
+                    <RichTextEditor @bind-Value="_basicExample" Placeholder="Write something…" AriaLabel="Message" />
+                    <span class="text-sm text-muted-foreground">@Status(_basicExample)</span>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">With tables</h3>
+            <DocExample Page="P1RichTextEditorDocs" Title="With tables" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-2xl flex-col gap-2">
+                    <RichTextEditor @bind-Value="_tableExample" AllowTables="true" Height="280px"
+                                     Placeholder="Insert a table and edit its cells…" AriaLabel="Table content" />
+                    <span class="text-sm text-muted-foreground">@Status(_tableExample)</span>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Source and HTML</h3>
+            <DocExample Page="P1RichTextEditorDocs" Title="Source and HTML" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-2xl flex-col gap-2">
+                    <RichTextEditor @ref="_sourceEditor" @bind-Value="_sourceExample" Height="260px"
+                                     Placeholder="Toggle the source view…" AriaLabel="HTML content" />
+                    <div class="flex items-center gap-2">
+                        <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" OnClick="LoadSampleAsync">
+                            Load sample
+                        </Button>
+                        <span class="text-sm text-muted-foreground">@Status(_sourceExample)</span>
+                    </div>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Disabled and read only</h3>
+            <DocExample Page="P1RichTextEditorDocs" Title="Disabled and read only" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-2xl flex-col gap-3">
+                    <div class="flex flex-col gap-1">
+                        <span class="text-xs font-medium text-muted-foreground">Disabled</span>
+                        <RichTextEditor Value="@ReadOnlySample" Disabled="true" Height="140px" AriaLabel="Disabled content" />
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <span class="text-xs font-medium text-muted-foreground">Read only</span>
+                        <RichTextEditor Value="@ReadOnlySample" ReadOnly="true" ShowToolbar="true" Height="140px"
+                                         AriaLabel="Read only content" />
+                    </div>
+                </div>
+            </DocExample>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    /// <summary>The component slug when the page is rendered through <c>ComponentDoc</c>.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private RichTextEditor? _sourceEditor;
+    private string? _basic;
+    private string? _basicExample;
+    private string? _tableExample;
+    private string? _sourceExample;
+
+    private const string ReadOnlySample = """
+        <h2>Release notes</h2>
+        <p>The editor renders <strong>trusted</strong> HTML. A host that accepts untrusted input supplies
+        the <code>SanitizeHtml</code> delegate — the library ships no sanitizer package.</p>
+        <blockquote>Paste is converted to plain text by default.</blockquote>
+        """;
+
+    private static string Status(string? html) =>
+        string.IsNullOrWhiteSpace(html)
+            ? "Empty value."
+            : $"HTML · {html.Length} characters";
+
+    private async Task LoadSampleAsync()
+    {
+        if (_sourceEditor is null)
+        {
+            return;
+        }
+
+        await _sourceEditor.SetHtmlAsync(
+            """
+            <h2>Source view</h2>
+            <p>Every toolbar command and the HTML textarea share one <em>HTML</em> value.</p>
+            <ul><li>Bold, italic, underline, strike</li><li>Headings, lists and quotes</li></ul>
+            """);
+    }
+
+    private const string Code = """
+        <RichTextEditor @bind-Value="html" Placeholder="Write something…" Height="240px" />
+
+        @code {
+            private string? html = "<p>Hello <strong>world</strong></p>";
+        }
+        """;
+
+    private const string Usage = """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <RichTextEditor @bind-Value="model.Body"
+                        ValueExpression="() => model.Body"
+                        Placeholder="Write something…"
+                        AllowTables="true" />
+
+        @code {
+            private readonly Model model = new();
+
+            private sealed class Model
+            {
+                public string? Body { get; set; }
+            }
+        }
+        """;
+}
