@@ -17,8 +17,13 @@ namespace DB.Blazor.ShadcnUI.Components;
 public partial class Combobox<TItem> : ShadcnFloatingRoot, IComboboxContext, IDisposable
 {
     private readonly List<ComboboxItem<TItem>> _items = [];
+    private readonly List<TItem> _providedItems = [];
     private readonly List<TItem> _uncontrolledValues = [];
     private readonly List<TItem> _lastValues = [];
+    private CancellationTokenSource? _filterCts;
+    private int _filterVersion;
+    private bool _isLoading;
+    private bool _wasOpen;
     private readonly EditContextValidationWatcher _validationWatcher;
     private TItem? _uncontrolledValue;
     private TItem? _lastValue;
@@ -168,6 +173,59 @@ public partial class Combobox<TItem> : ShadcnFloatingRoot, IComboboxContext, IDi
     [Parameter]
     public string? Placeholder { get; set; }
 
+    /// <summary>
+    /// How the typed text becomes the option list. <see cref="ComboboxFilterMode.Client"/> filters
+    /// <see cref="Items"/> by label; <see cref="ComboboxFilterMode.Manual"/> leaves the list
+    /// untouched; <see cref="ComboboxFilterMode.Server"/> calls <see cref="ItemsProvider"/>.
+    /// Setting <see cref="ItemsProvider"/> implies server mode even when this parameter is left at
+    /// its default.
+    /// </summary>
+    [Parameter]
+    public ComboboxFilterMode FilterMode { get; set; } = ComboboxFilterMode.Client;
+
+    /// <summary>Debounce before a server request is sent, in milliseconds (300 by default; 0 = immediate).</summary>
+    [Parameter]
+    public int FilterDelay { get; set; } = 300;
+
+    /// <summary>
+    /// Minimum non-whitespace characters before a server request is sent. Shorter input clears the
+    /// provided results; opening the list with empty input still requests the first page.
+    /// </summary>
+    [Parameter]
+    public int MinLength { get; set; } = 1;
+
+    /// <summary>Opens the list when the input receives focus; <c>true</c> by default.</summary>
+    [Parameter]
+    public bool OpenOnFocus { get; set; } = true;
+
+    /// <summary>Server-side options loader; setting it enables server filtering.</summary>
+    [Parameter]
+    public ComboboxItemsProvider<TItem>? ItemsProvider { get; set; }
+
+    /// <summary>Maximum options requested from <see cref="ItemsProvider"/> per call (50 by default).</summary>
+    [Parameter]
+    public int ItemsProviderTake { get; set; } = 50;
+
+    /// <summary>Custom client-side match; receives the item and the trimmed query.</summary>
+    [Parameter]
+    public Func<TItem, string, bool>? CustomFilter { get; set; }
+
+    /// <summary>Text of the built-in empty state; localized “No results.” when omitted.</summary>
+    [Parameter]
+    public string? EmptyText { get; set; }
+
+    /// <summary>Template for the built-in empty state; replaces <see cref="EmptyText"/> when set.</summary>
+    [Parameter]
+    public RenderFragment? EmptyTemplate { get; set; }
+
+    /// <summary>Text of the built-in loading state; localized “Loading” when omitted.</summary>
+    [Parameter]
+    public string? LoadingText { get; set; }
+
+    /// <summary>Template for the built-in loading state; replaces the spinner/label when set.</summary>
+    [Parameter]
+    public RenderFragment? LoadingTemplate { get; set; }
+
     private static readonly string[] DefaultDelimiters = [","];
 
     /// <inheritdoc />
@@ -200,8 +258,20 @@ public partial class Combobox<TItem> : ShadcnFloatingRoot, IComboboxContext, IDi
     /// <summary>The text shown by the input: the typed query or the selected item's label.</summary>
     public string? InputText => SearchValue ?? (Multiple ? null : TextOf(SelectedValue));
 
+    /// <summary>True when a server-side request is in flight.</summary>
+    public bool IsLoading => _isLoading;
+
+    /// <summary>True when the component filters through <see cref="ItemsProvider"/>.</summary>
+    private bool IsServerMode => FilterMode == ComboboxFilterMode.Server || ItemsProvider is not null;
+
+    /// <summary>True when the consumer filters the list itself.</summary>
+    private bool IsManualMode => FilterMode == ComboboxFilterMode.Manual && !IsServerMode;
+
+    /// <summary>The items currently rendered: provider results in server mode, <see cref="Items"/> otherwise.</summary>
+    private IReadOnlyList<TItem> EffectiveItems => IsServerMode ? _providedItems : Items?.ToArray() ?? Array.Empty<TItem>();
+
     /// <summary>True when no registered item matches the current query.</summary>
-    public bool IsEmpty => !_items.Any(item => Matches(item));
+    public bool IsEmpty => !IsLoading && !_items.Any(item => Matches(item));
 
     /// <summary>True when the bound field currently has validation messages.</summary>
     public bool IsInvalid => EditContextBridge.IsInvalid(CurrentEditContext, BoundExpression);
@@ -243,13 +313,14 @@ public partial class Combobox<TItem> : ShadcnFloatingRoot, IComboboxContext, IDi
     public string CreateText =>
         string.Format(CultureInfo.CurrentCulture, CreateLabel, CreateCandidate ?? string.Empty);
 
-    /// <summary>The generated list for <see cref="Items"/>; <c>null</c> for manual children.</summary>
-    public RenderFragment? ItemsContent => Items is null ? null : BuildItemsContent;
+    /// <summary>The generated list for <see cref="Items"/> or <see cref="ItemsProvider"/>; <c>null</c> for manual children.</summary>
+    public RenderFragment? ItemsContent =>
+        Items is null && ItemsProvider is null ? null : BuildItemsContent;
 
     private void BuildItemsContent(RenderTreeBuilder builder)
     {
         var sequence = 0;
-        foreach (var item in Items!)
+        foreach (var item in EffectiveItems)
         {
             builder.OpenComponent<ComboboxItem<TItem>>(sequence);
             builder.AddAttribute(sequence + 1, "Value", item);
@@ -258,6 +329,31 @@ public partial class Combobox<TItem> : ShadcnFloatingRoot, IComboboxContext, IDi
             builder.AddAttribute(sequence + 4, "ChildContent", RenderItemContent(item));
             builder.CloseComponent();
             sequence += 10;
+        }
+
+        if (IsLoading)
+        {
+            builder.OpenComponent<ComboboxLoading>(sequence);
+            if (LoadingTemplate is not null)
+            {
+                builder.AddAttribute(sequence + 1, "ChildContent", LoadingTemplate);
+            }
+
+            if (LoadingText is not null)
+            {
+                builder.AddAttribute(sequence + 2, "Text", LoadingText);
+            }
+
+            builder.CloseComponent();
+        }
+        else if (IsEmpty)
+        {
+            builder.OpenComponent<ComboboxEmpty>(sequence);
+            builder.AddAttribute(
+                sequence + 1,
+                "ChildContent",
+                EmptyTemplate ?? (content => content.AddContent(0, EmptyText ?? ShadcnLocalizer.Get("NoResults"))));
+            builder.CloseComponent();
         }
     }
 
@@ -286,12 +382,25 @@ public partial class Combobox<TItem> : ShadcnFloatingRoot, IComboboxContext, IDi
     /// <summary>True when the item matches the current query.</summary>
     public bool Matches(ComboboxItem<TItem> item)
     {
+        // Server results and manually filtered lists are already the answer: re-filtering them by
+        // label would hide provider matches whose label does not contain the query.
+        if (IsServerMode || IsManualMode)
+        {
+            return true;
+        }
+
         // The filter is a snapshot of the query, not the query itself: selecting an item clears the
         // input while the popup is still playing its exit animation, and the list must not re-expand
         // under the user during those 100 ms.
         var query = _filter;
-        return string.IsNullOrWhiteSpace(query)
-            || (item.Label ?? string.Empty).Contains(query, StringComparison.OrdinalIgnoreCase);
+        if (string.IsNullOrWhiteSpace(query))
+        {
+            return true;
+        }
+
+        return CustomFilter is not null
+            ? CustomFilter(item.Value!, query.Trim())
+            : (item.Label ?? string.Empty).Contains(query, StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>True when the item is the keyboard highlight.</summary>
@@ -321,7 +430,7 @@ public partial class Combobox<TItem> : ShadcnFloatingRoot, IComboboxContext, IDi
 
     internal void Unregister(ComboboxItem<TItem> item) => _items.Remove(item);
 
-    /// <summary>Updates the search text and filters the list.</summary>
+    /// <summary>Updates the search text and filters the list (locally, manually or through the provider).</summary>
     public async Task SetInputValueAsync(string? value)
     {
         if (InputValueChanged.HasDelegate)
@@ -334,11 +443,36 @@ public partial class Combobox<TItem> : ShadcnFloatingRoot, IComboboxContext, IDi
         }
 
         _lastSearch = value;
-        _filter = value;
-        if (AutoHighlight)
+        var search = value?.Trim() ?? string.Empty;
+
+        if (IsServerMode)
         {
-            _highlightedValue = VisibleEnabledItems().Select(item => item.Value).FirstOrDefault();
-            _highlightOnOpen = _highlightedValue is null;
+            _filter = null;
+            if (search.Length < Math.Max(0, MinLength))
+            {
+                CancelProviderRequest();
+                _providedItems.Clear();
+                _isLoading = false;
+                _highlightedValue = default;
+            }
+            else
+            {
+                QueueProviderRequest(value);
+            }
+        }
+        else if (IsManualMode)
+        {
+            _filter = null;
+            CancelProviderRequest();
+        }
+        else
+        {
+            _filter = value;
+            if (AutoHighlight)
+            {
+                _highlightedValue = VisibleEnabledItems().Select(item => item.Value).FirstOrDefault();
+                _highlightOnOpen = _highlightedValue is null;
+            }
         }
 
         Changed?.Invoke();
@@ -348,9 +482,84 @@ public partial class Combobox<TItem> : ShadcnFloatingRoot, IComboboxContext, IDi
         await InvokeAsync(StateHasChanged);
     }
 
+    private void CancelProviderRequest()
+    {
+        _filterVersion++;
+        _filterCts?.Cancel();
+        _filterCts?.Dispose();
+        _filterCts = null;
+    }
+
+    private void QueueProviderRequest(string? search)
+    {
+        if (ItemsProvider is null)
+        {
+            return;
+        }
+
+        CancelProviderRequest();
+        var cancellation = new CancellationTokenSource();
+        _filterCts = cancellation;
+        var version = _filterVersion;
+        _isLoading = true;
+        _highlightedValue = default;
+        Changed?.Invoke();
+        _ = LoadProviderItemsAsync(search, version, cancellation.Token);
+    }
+
+    private async Task LoadProviderItemsAsync(string? search, int version, CancellationToken cancellationToken)
+    {
+        try
+        {
+            if (FilterDelay > 0)
+            {
+                await Task.Delay(FilterDelay, cancellationToken);
+            }
+
+            var result = await ItemsProvider!.Invoke(
+                new ComboboxItemsQuery(search ?? string.Empty, 0, Math.Max(1, ItemsProviderTake)),
+                cancellationToken);
+
+            if (cancellationToken.IsCancellationRequested || version != _filterVersion)
+            {
+                return;
+            }
+
+            _providedItems.Clear();
+            _providedItems.AddRange(result.Items);
+            _isLoading = false;
+            if (AutoHighlight)
+            {
+                _highlightedValue = VisibleEnabledItems().Select(item => item.Value).FirstOrDefault();
+                _highlightOnOpen = _highlightedValue is null;
+            }
+
+            Changed?.Invoke();
+            await InvokeAsync(StateHasChanged);
+        }
+        catch (OperationCanceledException)
+        {
+            // A newer search or disposal replaced this request.
+        }
+        catch
+        {
+            if (version == _filterVersion)
+            {
+                _isLoading = false;
+                Changed?.Invoke();
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+    }
+
     /// <summary>Opens the list from a focus event.</summary>
     public Task OpenFromFocusAsync()
     {
+        if (!OpenOnFocus)
+        {
+            return Task.CompletedTask;
+        }
+
         // Closing the list returns focus to the input. That focus must not reopen it: the panel
         // would remount in the same frame the exit animation unmounts it, and the popup visibly
         // flickers back for one frame. Only a deliberate focus (Tab) or a click opens the list.
@@ -378,6 +587,11 @@ public partial class Combobox<TItem> : ShadcnFloatingRoot, IComboboxContext, IDi
         {
             await ResetSearchAsync();
             _highlightOnOpen = AutoHighlight || highlightFirst;
+            if (IsServerMode)
+            {
+                _providedItems.Clear();
+                QueueProviderRequest(null);
+            }
         }
 
         await ShowAsync();
@@ -509,6 +723,17 @@ public partial class Combobox<TItem> : ShadcnFloatingRoot, IComboboxContext, IDi
         {
             InputValue = null;
             await InputValueChanged.InvokeAsync(null);
+        }
+
+        if (IsServerMode)
+        {
+            CancelProviderRequest();
+            _providedItems.Clear();
+            _isLoading = false;
+            if (!Disabled)
+            {
+                QueueProviderRequest(null);
+            }
         }
 
         _highlightedValue = default;
@@ -860,8 +1085,26 @@ public partial class Combobox<TItem> : ShadcnFloatingRoot, IComboboxContext, IDi
     }
 
     /// <inheritdoc />
+    protected override Task OnAfterRenderAsync(bool firstRender)
+    {
+        var open = IsOpen;
+        var search = SearchValue?.Trim() ?? string.Empty;
+        var mayLoad = (search.Length == 0 && OpenOnFocus) || search.Length >= Math.Max(0, MinLength);
+        if (open && !_wasOpen && mayLoad && IsServerMode && !_isLoading && ItemsProvider is not null)
+        {
+            // Opening through the chevron does not go through OpenFromInputAsync; request the
+            // initial page here so the first paint of the panel is not an empty list.
+            QueueProviderRequest(SearchValue);
+        }
+
+        _wasOpen = open;
+        return base.OnAfterRenderAsync(firstRender);
+    }
+
+    /// <inheritdoc />
     public void Dispose()
     {
+        CancelProviderRequest();
         _validationWatcher.Dispose();
         GC.SuppressFinalize(this);
     }

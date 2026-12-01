@@ -652,4 +652,298 @@
   <data name="Time" xml:space="preserve">
     <value>Time</value>
   </data>
+  <data name="Add column" xml:space="preserve">
+    <value>Add column</value>
+  </data>
+  <data name="Add row" xml:space="preserve">
+    <value>Add row</value>
+  </data>
+  <data name="Apply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="Blockquote" xml:space="preserve">
+    <value>Blockquote</value>
+  </data>
+  <data name="Bold" xml:space="preserve">
+    <value>Bold</value>
+  </data>
+  <data name="Bulleted list" xml:space="preserve">
+    <value>Bulleted list</value>
+  </data>
+  <data name="Code block" xml:space="preserve">
+    <value>Code block</value>
+  </data>
+  <data name="Delete column" xml:space="preserve">
+    <value>Delete column</value>
+  </data>
+  <data name="Delete row" xml:space="preserve">
+    <value>Delete row</value>
+  </data>
+  <data name="Delete table" xml:space="preserve">
+    <value>Delete table</value>
+  </data>
+  <data name="Due date" xml:space="preserve">
+    <value>Due date</value>
+  </data>
+  <data name="Heading 1" xml:space="preserve">
+    <value>Heading 1</value>
+  </data>
+  <data name="Heading 2" xml:space="preserve">
+    <value>Heading 2</value>
+  </data>
+  <data name="HTML source" xml:space="preserve">
+    <value>HTML source</value>
+  </data>
+  <data name="Image URL" xml:space="preserve">
+    <value>Image URL</value>
+  </data>
+  <data name="Insert" xml:space="preserve">
+    <value>Insert</value>
+  </data>
+  <data name="Insert image" xml:space="preserve">
+    <value>Insert image</value>
+  </data>
+  <data name="Insert table" xml:space="preserve">
+    <value>Insert table</value>
+  </data>
+  <data name="Invoice" xml:space="preserve">
+    <value>Invoice</value>
+  </data>
+  <data name="Italic" xml:space="preserve">
+    <value>Italic</value>
+  </data>
+  <data name="Link" xml:space="preserve">
+    <value>Link</value>
+  </data>
+  <data name="Link URL" xml:space="preserve">
+    <value>Link URL</value>
+  </data>
+  <data name="Numbered list" xml:space="preserve">
+    <value>Numbered list</value>
+  </data>
+  <data name="Paste a link" xml:space="preserve">
+    <value>Paste a link</value>
+  </data>
+  <data name="Paste an image URL" xml:space="preserve">
+    <value>Paste an image URL</value>
+  </data>
+  <data name="Redo" xml:space="preserve">
+    <value>Redo</value>
+  </data>
+  <data name="Remove formatting" xml:space="preserve">
+    <value>Remove formatting</value>
+  </data>
+  <data name="Rich text editor" xml:space="preserve">
+    <value>Rich text editor</value>
+  </data>
+  <data name="Strikethrough" xml:space="preserve">
+    <value>Strikethrough</value>
+  </data>
+  <data name="Subtotal" xml:space="preserve">
+    <value>Subtotal</value>
+  </data>
+  <data name="Tax" xml:space="preserve">
+    <value>Tax</value>
+  </data>
+  <data name="Text formatting" xml:space="preserve">
+    <value>Text formatting</value>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>Total</value>
+  </data>
+  <data name="Underline" xml:space="preserve">
+    <value>Underline</value>
+  </data>
+  <data name="Default microphone" xml:space="preserve">
+    <value>Default microphone</value>
+  </data>
+  <data name="Exit fullscreen" xml:space="preserve">
+    <value>Exit fullscreen</value>
+  </data>
+  <data name="Fullscreen" xml:space="preserve">
+    <value>Fullscreen</value>
+  </data>
+  <data name="Listening" xml:space="preserve">
+    <value>Listening</value>
+  </data>
+  <data name="Live audio waveform" xml:space="preserve">
+    <value>Live audio waveform</value>
+  </data>
+  <data name="Live waveform is not supported in this browser" xml:space="preserve">
+    <value>Live waveform is not supported in this browser</value>
+  </data>
+  <data name="Local" xml:space="preserve">
+    <value>Local</value>
+  </data>
+  <data name="Media player" xml:space="preserve">
+    <value>Media player</value>
+  </data>
+  <data name="Microphone" xml:space="preserve">
+    <value>Microphone</value>
+  </data>
+  <data name="Microphone is not available" xml:space="preserve">
+    <value>Microphone is not available</value>
+  </data>
+  <data name="Mute" xml:space="preserve">
+    <value>Mute</value>
+  </data>
+  <data name="Network" xml:space="preserve">
+    <value>Network</value>
+  </data>
+  <data name="No voices available" xml:space="preserve">
+    <value>No voices available</value>
+  </data>
+  <data name="Not listening" xml:space="preserve">
+    <value>Not listening</value>
+  </data>
+  <data name="Pause" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="Paused" xml:space="preserve">
+    <value>Paused</value>
+  </data>
+  <data name="Play" xml:space="preserve">
+    <value>Play</value>
+  </data>
+  <data name="Playback error" xml:space="preserve">
+    <value>Playback error</value>
+  </data>
+  <data name="Playback rate" xml:space="preserve">
+    <value>Playback rate</value>
+  </data>
+  <data name="Playing" xml:space="preserve">
+    <value>Playing</value>
+  </data>
+  <data name="Playlist" xml:space="preserve">
+    <value>Playlist</value>
+  </data>
+  <data name="Preview" xml:space="preserve">
+    <value>Preview</value>
+  </data>
+  <data name="Preview is not supported in this browser" xml:space="preserve">
+    <value>Preview is not supported in this browser</value>
+  </data>
+  <data name="Seek" xml:space="preserve">
+    <value>Seek</value>
+  </data>
+  <data name="Select a voice…" xml:space="preserve">
+    <value>Select a voice…</value>
+  </data>
+  <data name="Speech recognition failed" xml:space="preserve">
+    <value>Speech recognition failed</value>
+  </data>
+  <data name="Speech recognition is not supported in this browser" xml:space="preserve">
+    <value>Speech recognition is not supported in this browser</value>
+  </data>
+  <data name="Start listening" xml:space="preserve">
+    <value>Start listening</value>
+  </data>
+  <data name="Start microphone" xml:space="preserve">
+    <value>Start microphone</value>
+  </data>
+  <data name="Stop listening" xml:space="preserve">
+    <value>Stop listening</value>
+  </data>
+  <data name="Stop microphone" xml:space="preserve">
+    <value>Stop microphone</value>
+  </data>
+  <data name="Tap the microphone to start dictating" xml:space="preserve">
+    <value>Tap the microphone to start dictating</value>
+  </data>
+  <data name="Unknown language" xml:space="preserve">
+    <value>Unknown language</value>
+  </data>
+  <data name="Unmute" xml:space="preserve">
+    <value>Unmute</value>
+  </data>
+  <data name="Voice input" xml:space="preserve">
+    <value>Voice input</value>
+  </data>
+  <data name="Voice picker" xml:space="preserve">
+    <value>Voice picker</value>
+  </data>
+  <data name="Volume" xml:space="preserve">
+    <value>Volume</value>
+  </data>
+  <data name="All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Clear search" xml:space="preserve">
+    <value>Clear search</value>
+  </data>
+  <data name="Close tour" xml:space="preserve">
+    <value>Close tour</value>
+  </data>
+  <data name="Dark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="Default" xml:space="preserve">
+    <value>Default</value>
+  </data>
+  <data name="Emoji" xml:space="preserve">
+    <value>Emoji</value>
+  </data>
+  <data name="Emoji categories" xml:space="preserve">
+    <value>Emoji categories</value>
+  </data>
+  <data name="Light" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="Medium" xml:space="preserve">
+    <value>Medium</value>
+  </data>
+  <data name="Medium-dark" xml:space="preserve">
+    <value>Medium-dark</value>
+  </data>
+  <data name="Medium-light" xml:space="preserve">
+    <value>Medium-light</value>
+  </data>
+  <data name="No emoji found" xml:space="preserve">
+    <value>No emoji found</value>
+  </data>
+  <data name="Pick an emoji" xml:space="preserve">
+    <value>Pick an emoji</value>
+  </data>
+  <data name="Product tour" xml:space="preserve">
+    <value>Product tour</value>
+  </data>
+  <data name="Search emoji" xml:space="preserve">
+    <value>Search emoji</value>
+  </data>
+  <data name="Skin tone" xml:space="preserve">
+    <value>Skin tone</value>
+  </data>
+  <data name="Step {0} of {1}" xml:space="preserve">
+    <value>Step {0} of {1}</value>
+  </data>
+  <data name="Try another word or a shortcode" xml:space="preserve">
+    <value>Try another word or a shortcode</value>
+  </data>
+  <data name="At most {0} files can be attached." xml:space="preserve">
+    <value>At most {0} files can be attached.</value>
+  </data>
+  <data name="Attach files" xml:space="preserve">
+    <value>Attach files</value>
+  </data>
+  <data name="Character count" xml:space="preserve">
+    <value>Character count</value>
+  </data>
+  <data name="Drop files to attach" xml:space="preserve">
+    <value>Drop files to attach</value>
+  </data>
+  <data name="Message prompt" xml:space="preserve">
+    <value>Message prompt</value>
+  </data>
+  <data name="Send" xml:space="preserve">
+    <value>Send</value>
+  </data>
+  <data name="Stop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="The file could not be read." xml:space="preserve">
+    <value>The file could not be read.</value>
+  </data>
+  <data name="The file must be {0} or smaller." xml:space="preserve">
+    <value>The file must be {0} or smaller.</value>
+  </data>
 </root>

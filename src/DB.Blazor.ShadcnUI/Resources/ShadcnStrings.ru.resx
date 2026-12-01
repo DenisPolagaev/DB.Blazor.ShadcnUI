@@ -652,4 +652,298 @@
   <data name="Time" xml:space="preserve">
     <value>Время</value>
   </data>
+  <data name="Add column" xml:space="preserve">
+    <value>Добавить столбец</value>
+  </data>
+  <data name="Add row" xml:space="preserve">
+    <value>Добавить строку</value>
+  </data>
+  <data name="Apply" xml:space="preserve">
+    <value>Применить</value>
+  </data>
+  <data name="Blockquote" xml:space="preserve">
+    <value>Цитата</value>
+  </data>
+  <data name="Bold" xml:space="preserve">
+    <value>Жирный</value>
+  </data>
+  <data name="Bulleted list" xml:space="preserve">
+    <value>Маркированный список</value>
+  </data>
+  <data name="Code block" xml:space="preserve">
+    <value>Блок кода</value>
+  </data>
+  <data name="Delete column" xml:space="preserve">
+    <value>Удалить столбец</value>
+  </data>
+  <data name="Delete row" xml:space="preserve">
+    <value>Удалить строку</value>
+  </data>
+  <data name="Delete table" xml:space="preserve">
+    <value>Удалить таблицу</value>
+  </data>
+  <data name="Due date" xml:space="preserve">
+    <value>Срок оплаты</value>
+  </data>
+  <data name="Heading 1" xml:space="preserve">
+    <value>Заголовок 1</value>
+  </data>
+  <data name="Heading 2" xml:space="preserve">
+    <value>Заголовок 2</value>
+  </data>
+  <data name="HTML source" xml:space="preserve">
+    <value>HTML-код</value>
+  </data>
+  <data name="Image URL" xml:space="preserve">
+    <value>URL изображения</value>
+  </data>
+  <data name="Insert" xml:space="preserve">
+    <value>Вставить</value>
+  </data>
+  <data name="Insert image" xml:space="preserve">
+    <value>Вставить изображение</value>
+  </data>
+  <data name="Insert table" xml:space="preserve">
+    <value>Вставить таблицу</value>
+  </data>
+  <data name="Invoice" xml:space="preserve">
+    <value>Счёт</value>
+  </data>
+  <data name="Italic" xml:space="preserve">
+    <value>Курсив</value>
+  </data>
+  <data name="Link" xml:space="preserve">
+    <value>Ссылка</value>
+  </data>
+  <data name="Link URL" xml:space="preserve">
+    <value>URL ссылки</value>
+  </data>
+  <data name="Numbered list" xml:space="preserve">
+    <value>Нумерованный список</value>
+  </data>
+  <data name="Paste a link" xml:space="preserve">
+    <value>Вставьте ссылку</value>
+  </data>
+  <data name="Paste an image URL" xml:space="preserve">
+    <value>Вставьте URL изображения</value>
+  </data>
+  <data name="Redo" xml:space="preserve">
+    <value>Повторить</value>
+  </data>
+  <data name="Remove formatting" xml:space="preserve">
+    <value>Убрать форматирование</value>
+  </data>
+  <data name="Rich text editor" xml:space="preserve">
+    <value>Текстовый редактор</value>
+  </data>
+  <data name="Strikethrough" xml:space="preserve">
+    <value>Зачёркнутый</value>
+  </data>
+  <data name="Subtotal" xml:space="preserve">
+    <value>Промежуточный итог</value>
+  </data>
+  <data name="Tax" xml:space="preserve">
+    <value>Налог</value>
+  </data>
+  <data name="Text formatting" xml:space="preserve">
+    <value>Форматирование текста</value>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>Итого</value>
+  </data>
+  <data name="Underline" xml:space="preserve">
+    <value>Подчёркнутый</value>
+  </data>
+  <data name="Default microphone" xml:space="preserve">
+    <value>Микрофон по умолчанию</value>
+  </data>
+  <data name="Exit fullscreen" xml:space="preserve">
+    <value>Выйти из полноэкранного режима</value>
+  </data>
+  <data name="Fullscreen" xml:space="preserve">
+    <value>Полный экран</value>
+  </data>
+  <data name="Listening" xml:space="preserve">
+    <value>Слушаю</value>
+  </data>
+  <data name="Live audio waveform" xml:space="preserve">
+    <value>Живая звуковая волна</value>
+  </data>
+  <data name="Live waveform is not supported in this browser" xml:space="preserve">
+    <value>Живая звуковая волна не поддерживается в этом браузере</value>
+  </data>
+  <data name="Local" xml:space="preserve">
+    <value>Локальный</value>
+  </data>
+  <data name="Media player" xml:space="preserve">
+    <value>Медиаплеер</value>
+  </data>
+  <data name="Microphone" xml:space="preserve">
+    <value>Микрофон</value>
+  </data>
+  <data name="Microphone is not available" xml:space="preserve">
+    <value>Микрофон недоступен</value>
+  </data>
+  <data name="Mute" xml:space="preserve">
+    <value>Выключить звук</value>
+  </data>
+  <data name="Network" xml:space="preserve">
+    <value>Сетевой</value>
+  </data>
+  <data name="No voices available" xml:space="preserve">
+    <value>Нет доступных голосов</value>
+  </data>
+  <data name="Not listening" xml:space="preserve">
+    <value>Не слушаю</value>
+  </data>
+  <data name="Pause" xml:space="preserve">
+    <value>Пауза</value>
+  </data>
+  <data name="Paused" xml:space="preserve">
+    <value>Приостановлено</value>
+  </data>
+  <data name="Play" xml:space="preserve">
+    <value>Воспроизвести</value>
+  </data>
+  <data name="Playback error" xml:space="preserve">
+    <value>Ошибка воспроизведения</value>
+  </data>
+  <data name="Playback rate" xml:space="preserve">
+    <value>Скорость воспроизведения</value>
+  </data>
+  <data name="Playing" xml:space="preserve">
+    <value>Воспроизведение</value>
+  </data>
+  <data name="Playlist" xml:space="preserve">
+    <value>Плейлист</value>
+  </data>
+  <data name="Preview" xml:space="preserve">
+    <value>Прослушать</value>
+  </data>
+  <data name="Preview is not supported in this browser" xml:space="preserve">
+    <value>Предпрослушивание не поддерживается в этом браузере</value>
+  </data>
+  <data name="Seek" xml:space="preserve">
+    <value>Перемотка</value>
+  </data>
+  <data name="Select a voice…" xml:space="preserve">
+    <value>Выберите голос…</value>
+  </data>
+  <data name="Speech recognition failed" xml:space="preserve">
+    <value>Не удалось распознать речь</value>
+  </data>
+  <data name="Speech recognition is not supported in this browser" xml:space="preserve">
+    <value>Распознавание речи не поддерживается в этом браузере</value>
+  </data>
+  <data name="Start listening" xml:space="preserve">
+    <value>Начать прослушивание</value>
+  </data>
+  <data name="Start microphone" xml:space="preserve">
+    <value>Включить микрофон</value>
+  </data>
+  <data name="Stop listening" xml:space="preserve">
+    <value>Остановить прослушивание</value>
+  </data>
+  <data name="Stop microphone" xml:space="preserve">
+    <value>Выключить микрофон</value>
+  </data>
+  <data name="Tap the microphone to start dictating" xml:space="preserve">
+    <value>Нажмите на микрофон, чтобы начать диктовку</value>
+  </data>
+  <data name="Unknown language" xml:space="preserve">
+    <value>Неизвестный язык</value>
+  </data>
+  <data name="Unmute" xml:space="preserve">
+    <value>Включить звук</value>
+  </data>
+  <data name="Voice input" xml:space="preserve">
+    <value>Голосовой ввод</value>
+  </data>
+  <data name="Voice picker" xml:space="preserve">
+    <value>Выбор голоса</value>
+  </data>
+  <data name="Volume" xml:space="preserve">
+    <value>Громкость</value>
+  </data>
+  <data name="All" xml:space="preserve">
+    <value>Все</value>
+  </data>
+  <data name="Clear search" xml:space="preserve">
+    <value>Очистить поиск</value>
+  </data>
+  <data name="Close tour" xml:space="preserve">
+    <value>Закрыть тур</value>
+  </data>
+  <data name="Dark" xml:space="preserve">
+    <value>Тёмный</value>
+  </data>
+  <data name="Default" xml:space="preserve">
+    <value>По умолчанию</value>
+  </data>
+  <data name="Emoji" xml:space="preserve">
+    <value>Эмодзи</value>
+  </data>
+  <data name="Emoji categories" xml:space="preserve">
+    <value>Категории эмодзи</value>
+  </data>
+  <data name="Light" xml:space="preserve">
+    <value>Светлый</value>
+  </data>
+  <data name="Medium" xml:space="preserve">
+    <value>Средний</value>
+  </data>
+  <data name="Medium-dark" xml:space="preserve">
+    <value>Средний тёмный</value>
+  </data>
+  <data name="Medium-light" xml:space="preserve">
+    <value>Средний светлый</value>
+  </data>
+  <data name="No emoji found" xml:space="preserve">
+    <value>Эмодзи не найдены</value>
+  </data>
+  <data name="Pick an emoji" xml:space="preserve">
+    <value>Выберите эмодзи</value>
+  </data>
+  <data name="Product tour" xml:space="preserve">
+    <value>Тур по продукту</value>
+  </data>
+  <data name="Search emoji" xml:space="preserve">
+    <value>Поиск эмодзи</value>
+  </data>
+  <data name="Skin tone" xml:space="preserve">
+    <value>Тон кожи</value>
+  </data>
+  <data name="Step {0} of {1}" xml:space="preserve">
+    <value>Шаг {0} из {1}</value>
+  </data>
+  <data name="Try another word or a shortcode" xml:space="preserve">
+    <value>Попробуйте другое слово или shortcode</value>
+  </data>
+  <data name="At most {0} files can be attached." xml:space="preserve">
+    <value>Можно прикрепить не более {0} файлов.</value>
+  </data>
+  <data name="Attach files" xml:space="preserve">
+    <value>Прикрепить файлы</value>
+  </data>
+  <data name="Character count" xml:space="preserve">
+    <value>Количество символов</value>
+  </data>
+  <data name="Drop files to attach" xml:space="preserve">
+    <value>Перетащите файлы, чтобы прикрепить</value>
+  </data>
+  <data name="Message prompt" xml:space="preserve">
+    <value>Поле сообщения</value>
+  </data>
+  <data name="Send" xml:space="preserve">
+    <value>Отправить</value>
+  </data>
+  <data name="Stop" xml:space="preserve">
+    <value>Остановить</value>
+  </data>
+  <data name="The file could not be read." xml:space="preserve">
+    <value>Не удалось прочитать файл.</value>
+  </data>
+  <data name="The file must be {0} or smaller." xml:space="preserve">
+    <value>Размер файла не должен превышать {0}.</value>
+  </data>
 </root>

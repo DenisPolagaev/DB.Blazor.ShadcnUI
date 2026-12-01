@@ -4,7 +4,7 @@
 @typeparam TItem
 
 <CascadingValue Value="this" IsFixed="true">
-    @if (ChildContent is null && Items is not null)
+    @if (ChildContent is null && (Items is not null || ItemsProvider is not null))
     {
         <ComboboxInput Placeholder="@Placeholder" />
         <ComboboxContent />

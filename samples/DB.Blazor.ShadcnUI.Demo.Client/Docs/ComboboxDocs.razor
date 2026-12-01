@@ -527,6 +527,25 @@
                     </ComboboxContent>
                 </Combobox>
             </DocExample>
+
+            <h3 class="docs-example-title">Server Search</h3>
+            <DocExample Page="ComboboxDocs" Title="Server Search" BodyClass="docs-preview-body">
+                <Combobox TItem="string" ItemsProvider="LoadFrameworksAsync"
+                          FilterDelay="250" MinLength="1" Class="w-full max-w-xs">
+                    <ComboboxInput Placeholder="Search frameworks" />
+                    <ComboboxContent />
+                </Combobox>
+            </DocExample>
+
+            <h3 class="docs-example-title">Custom Filter</h3>
+            <DocExample Page="ComboboxDocs" Title="Custom Filter" BodyClass="docs-preview-body">
+                <Combobox TItem="string" Items="@_comboboxFrameworks" AutoHighlight="true"
+                          CustomFilter="@((item, query) => item.StartsWith(query, StringComparison.OrdinalIgnoreCase))"
+                          Class="w-full max-w-xs">
+                    <ComboboxInput Placeholder="Starts with…" />
+                    <ComboboxContent />
+                </Combobox>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -540,6 +559,18 @@
     private static readonly string[] _comboboxTags = ["design", "docs", "blazor", "ui"];
 
     private static readonly string[] _comboboxDisabledFrameworks = ["Nuxt.js", "Remix"];
+
+    private async Task<ComboboxItemsResult<string>> LoadFrameworksAsync(
+        ComboboxItemsQuery query,
+        CancellationToken cancellationToken)
+    {
+        await Task.Delay(250, cancellationToken);
+        var matches = _comboboxFrameworks
+            .Where(framework => framework.Contains(query.Search, StringComparison.OrdinalIgnoreCase))
+            .Take(query.Take)
+            .ToArray();
+        return new ComboboxItemsResult<string>(matches, matches.Length);
+    }
 
     private static readonly (string Label, string[] Items)[] _comboboxTimezones =
     [
