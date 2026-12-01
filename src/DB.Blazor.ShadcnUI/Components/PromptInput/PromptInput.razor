@@ -1,0 +1,129 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@using Microsoft.AspNetCore.Components.Forms
+
+@inherits ShadcnComponent
+
+@* The composer is a plain flex frame: the textarea grows through `dp-prompt-input.js`, the files
+   arrive through the native <InputFile> behind the attach label, and the same input is stretched
+   over the frame only while a file drag is in flight, so a browser drop lands on a real file input. *@
+
+<div data-slot="prompt-input" data-disabled="@(Disabled ? "true" : null)"
+     data-streaming="@(IsStreaming ? "true" : null)" data-dragging="@(_isDragging ? "true" : null)"
+     class="@Classes" style="@Style" @onclick="HandleFrameClickAsync" @attributes="AdditionalAttributes"
+     @ondragenter="HandleDragEnter" @ondragenter:preventDefault
+     @ondragover="HandleDragOver" @ondragover:preventDefault
+     @ondragleave="HandleDragLeave"
+     @ondrop="HandleDrop" @ondrop:preventDefault>
+    @if (ShowAttachments && VisibleAttachments.Count > 0)
+    {
+        <div data-slot="prompt-input-attachments" class="flex min-w-0 flex-wrap items-center gap-1.5 px-1 pt-1">
+            @foreach (var attachment in VisibleAttachments)
+            {
+                <Attachment Size="AttachmentSize.Sm" data-id="@attachment.Id">
+                    @if (!string.IsNullOrEmpty(attachment.PreviewUrl))
+                    {
+                        <AttachmentMedia Variant="AttachmentMediaVariant.Image">
+                            <img src="@attachment.PreviewUrl" alt="" class="size-full object-cover" />
+                        </AttachmentMedia>
+                    }
+                    else
+                    {
+                        <AttachmentMedia>
+                            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none"
+                                 stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                 stroke-linejoin="round" class="size-3.5">
+                                <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+                                <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+                            </svg>
+                        </AttachmentMedia>
+                    }
+                    <AttachmentContent>
+                        <AttachmentTitle>@attachment.Name</AttachmentTitle>
+                        <AttachmentDescription>@attachment.SizeLabel</AttachmentDescription>
+                    </AttachmentContent>
+                    <AttachmentActions>
+                        <Button DataSlot="attachment-action" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs"
+                                aria-label="@ShadcnLocalizer.Format("RemoveFile", attachment.Name)"
+                                title="@ShadcnLocalizer.Get("Remove")" Disabled="@Disabled"
+                                OnClick="() => RemoveAttachmentAsync(attachment)">
+                            <XIcon Class="size-3.5" />
+                        </Button>
+                    </AttachmentActions>
+                </Attachment>
+            }
+        </div>
+    }
+
+    <textarea @ref="_textarea" @key="_version" data-slot="prompt-input-textarea" rows="1" name="@Name"
+              placeholder="@Placeholder" value="@Value" disabled="@Disabled"
+              maxlength="@(MaxLength > 0 ? MaxLength : null)" aria-label="@EffectiveAriaLabel"
+              aria-invalid="@(IsInvalid ? "true" : null)" data-invalid="@(IsInvalid ? "true" : null)"
+              class="@TextareaClasses" @oninput="HandleInputAsync" @onkeydown="HandleKeyDownAsync"></textarea>
+
+    <div data-slot="prompt-input-actions" class="flex min-w-0 items-center justify-between gap-2 px-1 pb-0.5">
+        <div class="flex min-w-0 items-center gap-1">
+            @if (ShowAttachments)
+            {
+                <label class="relative inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring"
+                       title="@ShadcnLocalizer.Get("Attach files")">
+                    <PlusIcon Class="size-4" />
+                    <InputFile data-slot="prompt-input-file" class="absolute inset-0 size-full cursor-pointer opacity-0"
+                               multiple="@(Multiple ? "multiple" : null)" accept="@Accept"
+                               disabled="@(Disabled ? "disabled" : null)"
+                               aria-label="@ShadcnLocalizer.Get("Attach files")"
+                               OnChange="HandleInputFileChangeAsync" />
+                </label>
+            }
+            @Actions
+        </div>
+
+        <div class="flex shrink-0 items-center gap-1.5">
+            @if (MaxLength > 0)
+            {
+                <span data-slot="prompt-input-counter" aria-label="@ShadcnLocalizer.Get("Character count")"
+                      class="text-xs tabular-nums text-muted-foreground data-[over=true]:text-destructive"
+                      data-over="@(IsOverLimit ? "true" : null)">
+                    @CounterText
+                </span>
+            }
+            @if (IsStreaming)
+            {
+                <Button DataSlot="prompt-input-stop" Size="ButtonSize.IconSm" Variant="ButtonVariant.Secondary"
+                        aria-label="@ShadcnLocalizer.Get("Stop")" title="@ShadcnLocalizer.Get("Stop")"
+                        OnClick="HandleStopAsync">
+                    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="currentColor"
+                         class="size-3.5"><rect x="6" y="6" width="12" height="12" rx="1.5" /></svg>
+                </Button>
+            }
+            else
+            {
+                <Button DataSlot="prompt-input-submit" Size="ButtonSize.IconSm" Variant="ButtonVariant.Default"
+                        aria-label="@ShadcnLocalizer.Get("Send")" title="@ShadcnLocalizer.Get("Send")"
+                        Disabled="@(!CanSubmit)" OnClick="HandleSubmitAsync">
+                    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                         class="size-3.5">
+                        <path d="m5 12 7-7 7 7" />
+                        <path d="M12 19V5" />
+                    </svg>
+                </Button>
+            }
+        </div>
+    </div>
+
+    @if (Footer is not null)
+    {
+        <div data-slot="prompt-input-footer" class="px-1 pb-0.5">@Footer</div>
+    }
+
+    @if (_isDragging)
+    {
+        <div data-slot="prompt-input-dropzone"
+             class="absolute inset-0 z-20 flex items-center justify-center rounded-3xl border-2 border-dashed border-ring bg-background/85 text-sm font-medium">
+            <span>@ShadcnLocalizer.Get("Drop files to attach")</span>
+            <InputFile class="absolute inset-0 size-full cursor-pointer opacity-0" multiple="@(Multiple ? "multiple" : null)"
+                       accept="@Accept" tabindex="-1" OnChange="HandleDropFilesAsync" />
+        </div>
+    }
+</div>

@@ -21,6 +21,9 @@
          browser-wasm RID and has no ASP.NET Core runtime pack for it (NETSDK1082). The Components
          packages are the portable way to get ComponentBase, CascadingValue and IJSRuntime. -->
     <PackageReference Include="Microsoft.AspNetCore.Components.Web" />
+    <!-- Markdown -> HTML for the <Markdown> component. Consumer-facing: the public ToHtml helper
+         and the MarkdownOptions record are built on this pipeline. -->
+    <PackageReference Include="Markdig" />
     <SupportedPlatform Include="browser" />
   </ItemGroup>
 

@@ -1,0 +1,175 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@implements IDisposable
+
+@if (Slug == "markdown")
+{
+    <DocPage Title="Markdown"
+             Description="Renders Markdown with Markdig: headings, lists, tables, task lists, autolinks and code blocks with a copy button, plus a throttled streaming mode."
+             Code="@Code" Usage="@Usage">
+        <Preview>
+            <div class="docs-preview-block w-full">
+                <Markdown Content="@BasicSample" AriaLabel="Markdown answer" Class="max-w-2xl" />
+            </div>
+        </Preview>
+
+        <Examples>
+            <h3 class="docs-example-title">Basic</h3>
+            <DocExample Page="P1MarkdownDocs" Title="Basic" BodyClass="docs-preview-body">
+                <div class="w-full max-w-2xl">
+                    <Markdown Content="@BasicSample" AriaLabel="Basic Markdown" />
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">GFM</h3>
+            <DocExample Page="P1MarkdownDocs" Title="GFM" BodyClass="docs-preview-body">
+                <div class="w-full max-w-2xl">
+                    <Markdown Content="@GfmSample" AriaLabel="GFM Markdown" />
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Streaming</h3>
+            <DocExample Page="P1MarkdownDocs" Title="Streaming" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-2xl flex-col gap-3">
+                    <div class="flex items-center gap-2">
+                        <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm"
+                                OnClick="StreamAsync" Disabled="@_isStreaming">
+                            @(_isStreaming ? "Streaming..." : "Stream answer")
+                        </Button>
+                        <span class="text-xs text-muted-foreground">
+                            Rendered at most every 50 ms while tokens arrive.
+                        </span>
+                    </div>
+                    <Markdown Content="@_streamed" Streaming="@_isStreaming"
+                              StreamingIntervalMs="50" AriaLabel="Streamed Markdown" />
+                </div>
+            </DocExample>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    /// <summary>The component slug from the route.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private const string BasicSample =
+        """
+        ## Release notes
+
+        The `Markdown` component renders **bold**, *italic*, `inline code` and [links](https://example.com).
+
+        - Pipe tables, task lists and autolinks
+        - Code fences with a copy button
+        - Raw HTML off by default
+
+        ```cs
+        var answer = Markdown.ToHtml(source);
+        Console.WriteLine(answer);
+        ```
+        """;
+
+    private const string GfmSample =
+        """
+        | Component | Status | Tests |
+        | --- | --- | --- |
+        | PromptInput | done | 22 |
+        | Markdown | done | 22 |
+
+        - [x] Pipe tables
+        - [x] Task lists
+        - [ ] Footnotes
+
+        Bare autolinks work too: https://example.com/docs
+        """;
+
+    private const string StreamedAnswer =
+        "Here is the plan.\n\n"
+        + "1. Parse the document with Markdig.\n"
+        + "2. Coalesce renders while tokens arrive.\n"
+        + "3. Render the final value immediately.\n\n"
+        + "| Step | Budget |\n| --- | --- |\n| Parse | 1 ms |\n| Render | 2 ms |\n\n"
+        + "```ts\nconst markdown = new Markdown();\n```\n";
+
+    private string _streamed = string.Empty;
+    private bool _isStreaming;
+    private CancellationTokenSource? _cts;
+
+    private async Task StreamAsync()
+    {
+        _cts?.Cancel();
+        _cts?.Dispose();
+        _cts = new CancellationTokenSource();
+        var token = _cts.Token;
+
+        _streamed = string.Empty;
+        _isStreaming = true;
+        StateHasChanged();
+
+        var builder = new System.Text.StringBuilder();
+        foreach (var chunk in Chunks(StreamedAnswer, 12))
+        {
+            if (token.IsCancellationRequested)
+            {
+                return;
+            }
+
+            builder.Append(chunk);
+            _streamed = builder.ToString();
+            await InvokeAsync(StateHasChanged);
+
+            try
+            {
+                await Task.Delay(70, token);
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+        }
+
+        // The final value is rendered in the same render once Streaming is off.
+        _isStreaming = false;
+        _streamed = StreamedAnswer;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private static IEnumerable<string> Chunks(string value, int size)
+    {
+        for (var index = 0; index < value.Length; index += size)
+        {
+            yield return value.Substring(index, Math.Min(size, value.Length - index));
+        }
+    }
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        _cts?.Cancel();
+        _cts?.Dispose();
+    }
+
+    private const string Usage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <Markdown Content="answer" AriaLabel="Assistant answer" />
+
+        @* tokens arriving one by one *@
+        <Markdown Content="@answer" Streaming="@isStreaming" StreamingIntervalMs="50" />
+        """;
+
+    private const string Code =
+        """
+        <Markdown Content="@answer" Gfm="true" AutoLinks="true" AllowHtml="false"
+                  AriaLabel="Assistant answer" CodeBlockRenderer="RenderCode" />
+
+        @code {
+            private string answer = "## Release notes\n\n| Step | Budget |\n| --- | --- |\n| Parse | 1 ms |";
+
+            private RenderFragment RenderCode(string code) => builder =>
+            {
+                builder.AddContent(0, code);
+            };
+        }
+        """;
+}

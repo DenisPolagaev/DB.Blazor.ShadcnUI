@@ -1,0 +1,39 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+
+@* Rendered by Markdig into alternating HTML runs and code-blocks; only the code blocks are Blazor
+   components (an interactive copy button), everything else is one MarkupString per run. *@
+
+<div data-slot="markdown" data-streaming="@(Streaming ? "true" : null)" aria-label="@AriaLabel"
+     class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    @foreach (var segment in _segments)
+    {
+        if (segment.Code is not null)
+        {
+            <div data-slot="markdown-code" data-language="@segment.Language"
+                 class="cn-markdown-code relative my-3">
+                @if (CodeBlockRenderer is not null)
+                {
+                    @CodeBlockRenderer(segment.Code)
+                }
+                else
+                {
+                    <CodeBlock>
+                        <CodeBlockHeader>
+                            <CodeBlockTitle>@(string.IsNullOrEmpty(segment.Language) ? "text" : segment.Language)</CodeBlockTitle>
+                            <CodeBlockActions>
+                                <CodeBlockCopyButton Value="@segment.Code" />
+                            </CodeBlockActions>
+                        </CodeBlockHeader>
+                        <CodeBlockContent Code="@segment.Code" Language="@segment.Language" />
+                    </CodeBlock>
+                }
+            </div>
+        }
+        else
+        {
+            @((MarkupString)segment.Html!)
+        }
+    }
+</div>

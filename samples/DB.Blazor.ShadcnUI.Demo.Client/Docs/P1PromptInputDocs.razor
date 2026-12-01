@@ -1,0 +1,161 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@if (Slug == "prompt-input")
+{
+    <DocPage Title="Prompt Input"
+             Description="The chat composer of prompt-kit: an auto-growing textarea, attachments, a character counter, action slots and a send or stop button."
+             Code="@Code" Usage="@Usage">
+        <Preview>
+            <div class="docs-preview-block w-full">
+                <PromptInput @bind-Value="_preview" Placeholder="Ask the agent to change your code..."
+                             AriaLabel="Message the agent" MaxLength="2000"
+                             Submitted="@(submit => OnSubmitted(submit, "preview"))" Class="max-w-2xl" />
+                @if (_lastSubmission.Length > 0)
+                {
+                    <p class="mt-2 text-sm text-muted-foreground">@_lastSubmission</p>
+                }
+            </div>
+        </Preview>
+
+        <Examples>
+            <h3 class="docs-example-title">Basic</h3>
+            <DocExample Page="P1PromptInputDocs" Title="Basic" BodyClass="docs-preview-body">
+                <div class="w-full max-w-2xl">
+                    <PromptInput @bind-Value="_basic" Placeholder="Send a message..."
+                                 AriaLabel="Basic composer" MaxLength="500" MaxHeight="160"
+                                 Submitted="@(submit => OnSubmitted(submit, "basic"))" />
+                    @if (_basicStatus.Length > 0)
+                    {
+                        <p class="mt-2 text-sm text-muted-foreground">@_basicStatus</p>
+                    }
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Attachments</h3>
+            <DocExample Page="P1PromptInputDocs" Title="Attachments" BodyClass="docs-preview-body">
+                <div class="w-full max-w-2xl">
+                    <PromptInput @bind-Value="_attachments" Placeholder="Attach a screenshot or a log..."
+                                 AriaLabel="Composer with attachments" Accept="image/*,.log,.txt"
+                                 MaxFileCount="3" MaxFileSize="2097152"
+                                 @bind-Attachments="_files" Rejected="@OnRejected">
+                        <Actions>
+                            <span class="text-xs text-muted-foreground">@_files.Count/3 files</span>
+                        </Actions>
+                        <Footer>
+                            <span class="text-xs text-muted-foreground">PNG, JPG, LOG or TXT up to 2 MB.</span>
+                        </Footer>
+                    </PromptInput>
+                    @if (_rejection.Length > 0)
+                    {
+                        <p role="alert" class="mt-2 text-sm text-destructive">@_rejection</p>
+                    }
+                    @if (_attachmentStatus.Length > 0)
+                    {
+                        <p class="mt-2 text-sm text-muted-foreground">@_attachmentStatus</p>
+                    }
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Streaming</h3>
+            <DocExample Page="P1PromptInputDocs" Title="Streaming" BodyClass="docs-preview-body">
+                <div class="w-full max-w-2xl">
+                    <PromptInput @bind-Value="_streaming" Placeholder="The agent is answering..."
+                                 AriaLabel="Streaming composer" IsStreaming="@_isStreaming"
+                                 Stopped="@Stop" Submitted="@StartStreaming" ShowAttachments="false">
+                        <Actions>
+                            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm"
+                                    OnClick="ToggleStreaming">
+                                @(_isStreaming ? "Streaming" : "Idle")
+                            </Button>
+                        </Actions>
+                    </PromptInput>
+                    <p class="mt-2 text-sm text-muted-foreground">
+                        While streaming, the send button is replaced by stop.
+                    </p>
+                </div>
+            </DocExample>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    /// <summary>The component slug from the route.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private string _preview = string.Empty;
+    private string _basic = string.Empty;
+    private string _attachments = string.Empty;
+    private string _streaming = string.Empty;
+    private string _lastSubmission = string.Empty;
+    private string _basicStatus = string.Empty;
+    private string _attachmentStatus = string.Empty;
+    private string _rejection = string.Empty;
+    private bool _isStreaming;
+    private IReadOnlyList<PromptAttachment> _files = [];
+
+    private void OnSubmitted(PromptSubmit submit, string target)
+    {
+        var attachments = submit.Attachments.Count == 0 ? "no files" : $"{submit.Attachments.Count} file(s)";
+        var line = $"Sent \"{submit.Text}\" with {attachments}.";
+
+        if (target == "basic")
+        {
+            _basicStatus = line;
+        }
+        else
+        {
+            _lastSubmission = line;
+        }
+    }
+
+    private void OnRejected(PromptInputRejection rejection) => _rejection = $"{rejection.FileName}: {rejection.Message}";
+
+    private void StartStreaming(PromptSubmit submit)
+    {
+        _isStreaming = true;
+        _attachmentStatus = string.Empty;
+    }
+
+    private void Stop() => _isStreaming = false;
+
+    private void ToggleStreaming() => _isStreaming = !_isStreaming;
+
+    private const string Usage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <PromptInput @bind-Value="text" @bind-Attachments="files"
+                     Placeholder="Ask the agent..." MaxLength="2000"
+                     Submitted="OnSubmit" Stopped="OnStop" IsStreaming="@isStreaming" />
+
+        @code {
+            private string? text;
+            private IReadOnlyList<PromptAttachment> files = [];
+            private bool isStreaming;
+
+            private void OnSubmit(PromptSubmit submit)
+            {
+                // send submit.Text and submit.Attachments, then start streaming
+                isStreaming = true;
+            }
+
+            private void OnStop() => isStreaming = false;
+        }
+        """;
+
+    private const string Code =
+        """
+        <PromptInput @bind-Value="text" @bind-Attachments="files"
+                     Placeholder="Attach a screenshot or a log..."
+                     Accept="image/*,.log,.txt" MaxFileCount="3" MaxFileSize="2097152"
+                     Rejected="OnRejected" Submitted="OnSubmit" Stopped="OnStop"
+                     IsStreaming="@isStreaming">
+            <Actions>
+                <span class="text-xs text-muted-foreground">@files.Count/3 files</span>
+            </Actions>
+            <Footer>
+                <span class="text-xs text-muted-foreground">PNG, JPG, LOG or TXT up to 2 MB.</span>
+            </Footer>
+        </PromptInput>
+        """;
+}
