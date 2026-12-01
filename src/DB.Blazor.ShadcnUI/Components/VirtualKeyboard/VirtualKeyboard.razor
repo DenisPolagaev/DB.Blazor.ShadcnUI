@@ -1,0 +1,66 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+
+@*
+    A virtual keyboard with the Radzen key layout/metrics but the library's tokens and
+    `data-slot` contract. The target input is edited by `wwwroot/dp-virtual-keyboard.js`;
+    without that module the C# fallback still maintains `Value`.
+*@
+
+<div @ref="_root" data-slot="virtual-keyboard" data-layout="@Layout.ToDataValue()"
+     data-state="@(ShowPanel ? "open" : "closed")" data-inline="@(Inline ? "true" : null)"
+     data-disabled="@(Disabled ? "true" : null)" data-readonly="@(ReadOnly ? "true" : null)"
+     aria-hidden="@(ShowPanel ? null : "true")" class="@RootClasses" style="@Style"
+     @attributes="AdditionalAttributes">
+    @if (ShowPanel)
+    {
+        <div data-slot="virtual-keyboard-panel" role="group" aria-label="@EffectiveAriaLabel"
+             aria-roledescription="virtual keyboard" aria-disabled="@(Disabled ? "true" : null)"
+             aria-readonly="@(ReadOnly ? "true" : null)" aria-describedby="@StatusId"
+             class="@PanelClasses">
+            <div data-slot="virtual-keyboard-header" class="flex items-center justify-between gap-2 px-1">
+                <span class="text-xs font-medium tracking-wide text-muted-foreground uppercase">@LayoutName</span>
+                @if (ShowClose)
+                {
+                    <button type="button" data-slot="virtual-keyboard-close"
+                            class="inline-flex size-6 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+                            aria-label="@ShadcnLocalizer.Get("Close keyboard")" disabled="@Disabled"
+                            @onclick="CloseAsync">
+                        <XIcon Class="size-3.5" />
+                    </button>
+                }
+            </div>
+
+            <div data-slot="virtual-keyboard-section" class="flex flex-col gap-1.5">
+                @foreach (var row in _rows)
+                {
+                    <div data-slot="virtual-keyboard-row" class="flex justify-center gap-1.5">
+                        @foreach (var item in row)
+                        {
+                            var cap = item;
+                            var toggle = cap.Kind is VirtualKeyboardKeyKind.Shift or VirtualKeyboardKeyKind.CapsLock
+                                or VirtualKeyboardKeyKind.Control or VirtualKeyboardKeyKind.Alt;
+                            <button type="button" data-slot="virtual-keyboard-key"
+                                    data-vk-index="@cap.Index" data-key="@cap.Kind.ToDataValue()"
+                                    data-char="@cap.Text"
+                                    data-active="@(IsModifierActive(cap.Kind) ? "true" : null)"
+                                    aria-label="@cap.AriaLabel"
+                                    aria-pressed="@(toggle ? (IsModifierActive(cap.Kind) ? "true" : "false") : null)"
+                                    tabindex="@(cap.Index == _activeIndex ? 0 : -1)"
+                                    class="@KeyClasses(cap)" disabled="@Disabled"
+                                    @onclick="() => HandleClickAsync(cap.Index)"
+                                    @onfocus="() => _activeIndex = cap.Index"
+                                    @onkeydown="args => HandleKeyDownAsync(args, cap.Index)">
+                                <span class="pointer-events-none leading-none">@DisplayLabel(cap)</span>
+                            </button>
+                        }
+                    </div>
+                }
+            </div>
+
+            <span id="@StatusId" data-slot="virtual-keyboard-status"
+                  class="sr-only" role="status" aria-live="polite">@_announcement</span>
+        </div>
+    }
+</div>

@@ -1,0 +1,120 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@using DB.Blazor.ShadcnUI.Components
+
+@if (Slug == "virtual-keyboard")
+{
+    <DocPage Title="Virtual Keyboard"
+             Description="An on-screen keyboard for kiosk, touch and HMI screens with QWERTY, AZERTY, QWERTZ, numeric and phone layouts, sticky modifiers and caret-aware input binding."
+             Code="@VirtualKeyboardCode" Usage="@VirtualKeyboardUsage">
+        <Preview>
+            <div class="flex w-full max-w-3xl flex-col gap-3">
+                <Input @bind-Value="_value" Placeholder="Type with the keyboard" aria-label="Keyboard value" />
+                <VirtualKeyboard Inline="true" @bind-Value="_value" OnKey="RememberKey" />
+                <p class="text-sm text-muted-foreground">Value: @(_value ?? "—") · Last key: @(_lastKey ?? "—")</p>
+            </div>
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Basic</h3>
+            <DocExample Page="P3VirtualKeyboardDocs" Title="Basic" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-3xl flex-col gap-3">
+                    <Input @bind-Value="_basic" Placeholder="Type with the keyboard" aria-label="Basic value" />
+                    <VirtualKeyboard Inline="true" @bind-Value="_basic" OnKey="RememberBasicKey" />
+                    <p class="text-sm text-muted-foreground">
+                        Value: @(_basic ?? "—") · Last key: @(_lastBasicKey ?? "—")
+                    </p>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Layouts</h3>
+            <DocExample Page="P3VirtualKeyboardDocs" Title="Layouts" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-3xl flex-col gap-3">
+                    <div class="flex flex-wrap gap-2">
+                        <Button Variant="@LayoutVariant(_layout, VirtualKeyboardLayout.Qwerty)" Size="ButtonSize.Sm"
+                                OnClick="() => _layout = VirtualKeyboardLayout.Qwerty">QWERTY</Button>
+                        <Button Variant="@LayoutVariant(_layout, VirtualKeyboardLayout.Azerty)" Size="ButtonSize.Sm"
+                                OnClick="() => _layout = VirtualKeyboardLayout.Azerty">AZERTY</Button>
+                        <Button Variant="@LayoutVariant(_layout, VirtualKeyboardLayout.Qwertz)" Size="ButtonSize.Sm"
+                                OnClick="() => _layout = VirtualKeyboardLayout.Qwertz">QWERTZ</Button>
+                        <Button Variant="@LayoutVariant(_layout, VirtualKeyboardLayout.Numeric)" Size="ButtonSize.Sm"
+                                OnClick="() => _layout = VirtualKeyboardLayout.Numeric">Numeric</Button>
+                        <Button Variant="@LayoutVariant(_layout, VirtualKeyboardLayout.Phone)" Size="ButtonSize.Sm"
+                                OnClick="() => _layout = VirtualKeyboardLayout.Phone">Phone</Button>
+                    </div>
+                    <Input @bind-Value="_layoutValue" Placeholder="Layout value" aria-label="Layout value" />
+                    <VirtualKeyboard Inline="true" Layout="_layout" @bind-Value="_layoutValue" />
+                    <p class="text-sm text-muted-foreground">Value: @(_layoutValue ?? "—")</p>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Popover And Target</h3>
+            <DocExample Page="P3VirtualKeyboardDocs" Title="Popover And Target" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-xl flex-col gap-3">
+                    <Input id="virtual-keyboard-target" @bind-Value="_targetValue"
+                           Placeholder="Focus the keyboard target" aria-label="Keyboard target" />
+                    <div class="flex items-center gap-2">
+                        <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" OnClick="ToggleOpen">
+                            @(_open ? "Hide keyboard" : "Show keyboard")
+                        </Button>
+                        <span class="text-sm text-muted-foreground">@(_targetValue ?? "—")</span>
+                    </div>
+                    <VirtualKeyboard TargetId="virtual-keyboard-target" @bind-Open="_open"
+                                     @bind-Value="_targetValue" />
+                </div>
+            </DocExample>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    /// <summary>The component slug from the route.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private string? _value = "Hello";
+    private string? _basic;
+    private string? _layoutValue = "42";
+    private string? _targetValue = "";
+    private string? _lastKey;
+    private string? _lastBasicKey;
+    private bool _open;
+    private VirtualKeyboardLayout _layout = VirtualKeyboardLayout.Qwerty;
+
+    private static ButtonVariant LayoutVariant(VirtualKeyboardLayout current, VirtualKeyboardLayout candidate) =>
+        current == candidate ? ButtonVariant.Default : ButtonVariant.Outline;
+
+    private void RememberKey(VirtualKeyboardKeyEventArgs args) =>
+        _lastKey = $"{args.Kind} {args.Label}";
+
+    private void RememberBasicKey(VirtualKeyboardKeyEventArgs args) =>
+        _lastBasicKey = $"{args.Kind} {args.Label}";
+
+    private void ToggleOpen() => _open = !_open;
+
+    private const string VirtualKeyboardUsage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <VirtualKeyboard Inline="true" @bind-Value="value" />
+        """;
+
+    private const string VirtualKeyboardCode =
+        """
+        <!-- Inline keyboard bound to a model -->
+        <Input @bind-Value="value" />
+        <VirtualKeyboard Inline="true" @bind-Value="value" OnKey="OnKey" />
+
+        <!-- Floating keyboard that edits an input at its caret -->
+        <Input id="name-target" @bind-Value="name" />
+        <VirtualKeyboard TargetId="name-target" @bind-Open="open" @bind-Value="name" />
+
+        <!-- Layout presets -->
+        <VirtualKeyboard Layout="VirtualKeyboardLayout.Azerty" @bind-Value="value" />
+        <VirtualKeyboard Layout="VirtualKeyboardLayout.Numeric" @bind-Value="amount" />
+        <VirtualKeyboard Layout="VirtualKeyboardLayout.Phone" @bind-Value="phone" />
+
+        void OnKey(VirtualKeyboardKeyEventArgs args)
+        {
+            // args.Kind, args.Label, args.Value, args.Caret, args.Shift, args.CapsLock
+        }
+        """;
+}
