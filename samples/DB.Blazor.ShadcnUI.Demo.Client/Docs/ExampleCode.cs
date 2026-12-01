@@ -5084,6 +5084,38 @@ public static class ExampleCode
         </div>
         """,
 
+        ["DataTableDocs|Filter Operators and Advanced Mode"] =
+            """
+        <DataTable TItem="PaymentRow" Items="_payments" Columns="_operatorColumns"
+                   FilterMode="DataTableFilterMode.Advanced" ShowGlobalFilter="false"
+                   PageSize="10" ShowPagination="false" Class="w-full" />
+        <p class="text-sm text-muted-foreground">
+            Every column opens a popover with its allowed operators. Status is an enum lookup;
+            amount compares numerically; a second condition joins the first with AND or OR.
+        </p>
+        """,
+
+        ["DataTableDocs|State Persistence"] =
+            """
+        <div class="flex w-full flex-col gap-3">
+            <DataTable @ref="_stateTable" TItem="PaymentRow" Items="_payments" Columns="_sortableColumns"
+                       State="_tableState" StateChanged="OnTableStateChanged"
+                       PageSize="3" Class="w-full" />
+            <div class="flex flex-wrap items-center gap-2">
+                <Button Variant="ButtonVariant.Outline" OnClick="SaveStateAsync" data-testid="state-save">
+                    Save state
+                </Button>
+                <Button Variant="ButtonVariant.Outline" OnClick="RestoreStateAsync" data-testid="state-restore">
+                    Restore state
+                </Button>
+                <Button Variant="ButtonVariant.Ghost" OnClick="ClearSavedStateAsync" data-testid="state-clear">
+                    Clear saved state
+                </Button>
+                <span class="text-sm text-muted-foreground" data-testid="state-status">@_stateStatus</span>
+            </div>
+        </div>
+        """,
+
         ["FormDocs|Basic"] =
             """
         <Input Type="email" Placeholder="Email" Class="w-full max-w-sm" />
@@ -13779,6 +13811,63 @@ public static class ExampleCode
             </EditForm>
             <span class="text-sm text-muted-foreground">@_formStatus</span>
         </div>
+        """,
+
+        ["P1ThemeServiceDocs|Provider"] =
+            """
+        <div class="flex w-full flex-col gap-2">
+            <p class="text-sm">
+                Wrap the layout once. The provider reads the stored theme, applies it
+                to <code>&lt;html&gt;</code> and cascades the resolved
+                <code>ShadcnTheme</code> to every component below it.
+            </p>
+            <ShadcnThemeProvider>
+                <div class="flex items-center gap-2">
+                    <ThemeToggle />
+                    <span class="text-muted-foreground text-sm">Cascaded theme owner</span>
+                </div>
+            </ShadcnThemeProvider>
+        </div>
+        """,
+
+        ["P1ThemeServiceDocs|Theme Toggle"] =
+            """
+        <div class="flex w-full items-center gap-3">
+            <ThemeToggle id="theme-toggle-example" AriaLabel="Toggle theme example" />
+            <span class="text-muted-foreground text-sm">
+                One click flips light/dark; <code>system</code> becomes dark on the first click.
+            </span>
+        </div>
+        """,
+
+        ["P1ThemeServiceDocs|WCAG Contrast"] =
+            """
+        <div class="flex w-full flex-col gap-2">
+            <p class="text-sm">
+                <code>ShadcnThemeContrast.Wcag</code> writes
+                <code>data-contrast="wcag"</code>. The overlay raises token contrast,
+                keeps placeholders readable and gives every component a 4 px focus ring.
+            </p>
+            <div class="flex flex-wrap items-center gap-2">
+                <Button id="theme-contrast-example" Variant="ButtonVariant.Outline"
+                        OnClick="SetWcagAsync">
+                    Apply WCAG
+                </Button>
+                <Button Variant="ButtonVariant.Ghost" OnClick="ResetContrastAsync">
+                    Reset
+                </Button>
+            </div>
+        </div>
+        """,
+
+        ["P1ThemeServiceDocs|One preset instead of the all-in-one bundle"] =
+            """
+        <p class="text-sm">
+            <code>wwwroot/dp-shadcn.css</code> still ships every preset for existing
+            consumers. New apps can load one ~430 KB file from
+            <code>presets/</code> instead; <code>nova-wcag.css</code> is the
+            WCAG-ready nova entry point.
+        </p>
         """,
 
         ["P1TimelineDocs|Vertical"] =

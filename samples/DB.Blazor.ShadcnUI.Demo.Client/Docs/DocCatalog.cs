@@ -104,6 +104,7 @@ public static class DocCatalog
         new("table", "Table", "A responsive table component."),
         new("tabs", "Tabs", "A set of layered sections of content — known as tab panels — that are displayed one at a time."),
         new("textarea", "Textarea", "Displays a form textarea or a component that looks like a textarea."),
+        new("theme-service", "Theme Service", "Preset, dark-mode and WCAG persistence with cookie and query-string support."),
         new("time-picker", "Time Picker", "A time field with an editable input and hour, minute and second columns."),
         new("timeline", "Timeline", "A vertical or horizontal timeline of events with states and rich content."),
         new("toast", "Toast", "A succinct message that is displayed temporarily."),

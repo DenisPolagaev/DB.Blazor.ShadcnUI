@@ -133,9 +133,9 @@ public partial class EventCalendar : ShadcnComponent, IAsyncDisposable
     [Parameter]
     public EventCallback<DateOnly> DateClicked { get; set; }
 
-    /// <summary>The culture used for month, weekday and time formatting; the current culture by default.</summary>
+    /// <summary>The culture used for month, weekday and time formatting; the localizer culture by default.</summary>
     [Parameter]
-    public CultureInfo Culture { get; set; } = CultureInfo.CurrentCulture;
+    public CultureInfo? Culture { get; set; }
 
     /// <summary>First day of the week; the culture's setting by default.</summary>
     [Parameter]
@@ -164,7 +164,7 @@ public partial class EventCalendar : ShadcnComponent, IAsyncDisposable
     private IReadOnlyList<(EventCalendarView View, string Label, bool Active)> ViewOptions =>
         ViewOrder.Select(view => (view, view.ToLabel(), view == _view)).ToArray();
 
-    private CultureInfo EffectiveCulture => Culture;
+    private CultureInfo EffectiveCulture => Culture ?? ShadcnLocalizer.CurrentCulture;
 
     private DayOfWeek EffectiveWeekStartsOn =>
         WeekStartsOn ?? EffectiveCulture.DateTimeFormat.FirstDayOfWeek;

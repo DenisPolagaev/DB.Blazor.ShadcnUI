@@ -29,8 +29,7 @@
         <Examples>
             <h3 class="docs-example-title">Provider</h3>
             <div class="docs-example">
-                <div class="docs-preview">
-                    <div class="docs-preview-body">
+                <DocExample Page="P1ThemeServiceDocs" Title="Provider" BodyClass="docs-preview-body">
                         <div class="flex w-full flex-col gap-2">
                             <p class="text-sm">
                                 Wrap the layout once. The provider reads the stored theme, applies it
@@ -44,8 +43,7 @@
                                 </div>
                             </ShadcnThemeProvider>
                         </div>
-                    </div>
-                </div>
+                    </DocExample>
                 <CodeBlock Class="docs-code-card">
                     <CodeBlockHeader>
                         <CodeBlockTitle>MainLayout.razor</CodeBlockTitle>
@@ -59,16 +57,14 @@
 
             <h3 class="docs-example-title">Theme Toggle</h3>
             <div class="docs-example">
-                <div class="docs-preview">
-                    <div class="docs-preview-body">
+                <DocExample Page="P1ThemeServiceDocs" Title="Theme Toggle" BodyClass="docs-preview-body">
                         <div class="flex w-full items-center gap-3">
                             <ThemeToggle id="theme-toggle-example" AriaLabel="Toggle theme example" />
                             <span class="text-muted-foreground text-sm">
                                 One click flips light/dark; <code>system</code> becomes dark on the first click.
                             </span>
                         </div>
-                    </div>
-                </div>
+                    </DocExample>
                 <CodeBlock Class="docs-code-card">
                     <CodeBlockHeader>
                         <CodeBlockTitle>Header actions</CodeBlockTitle>
@@ -82,8 +78,7 @@
 
             <h3 class="docs-example-title">WCAG Contrast</h3>
             <div class="docs-example">
-                <div class="docs-preview">
-                    <div class="docs-preview-body">
+                <DocExample Page="P1ThemeServiceDocs" Title="WCAG Contrast" BodyClass="docs-preview-body">
                         <div class="flex w-full flex-col gap-2">
                             <p class="text-sm">
                                 <code>ShadcnThemeContrast.Wcag</code> writes
@@ -100,8 +95,7 @@
                                 </Button>
                             </div>
                         </div>
-                    </div>
-                </div>
+                    </DocExample>
                 <CodeBlock Class="docs-code-card">
                     <CodeBlockHeader>
                         <CodeBlockTitle>Settings.razor</CodeBlockTitle>
@@ -114,16 +108,14 @@
             </div>
             <h3 class="docs-example-title">One preset instead of the all-in-one bundle</h3>
             <div class="docs-example">
-                <div class="docs-preview">
-                    <div class="docs-preview-body">
+                <DocExample Page="P1ThemeServiceDocs" Title="One preset instead of the all-in-one bundle" BodyClass="docs-preview-body">
                         <p class="text-sm">
                             <code>wwwroot/dp-shadcn.css</code> still ships every preset for existing
                             consumers. New apps can load one ~430 KB file from
                             <code>presets/</code> instead; <code>nova-wcag.css</code> is the
                             WCAG-ready nova entry point.
                         </p>
-                    </div>
-                </div>
+                    </DocExample>
                 <CodeBlock Class="docs-code-card">
                     <CodeBlockHeader>
                         <CodeBlockTitle>App.razor</CodeBlockTitle>

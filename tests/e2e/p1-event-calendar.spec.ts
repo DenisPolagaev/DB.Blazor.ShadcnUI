@@ -45,7 +45,7 @@ test.describe("event calendar", () => {
     await openDocs(page, "event-calendar", "event-calendar");
 
     const appointment = firstPreviewBody(page)
-      .locator("[data-slot='event-calendar-appointment'][data-id='review']")
+      .locator("[data-slot='event-calendar-appointment'][data-id='design-review']")
       .first();
     await appointment.click();
     await expect(appointment).toBeVisible();

@@ -366,7 +366,7 @@ export function bindTour(card, overlay, dotnet, options = {}) {
   const onScroll = () => schedule();
   const onResize = () => schedule();
 
-  card.addEventListener("keydown", onKeyDown);
+  document.addEventListener("keydown", onKeyDown);
   document.addEventListener("pointerdown", onPointerDown, true);
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onResize, { passive: true });
@@ -402,7 +402,7 @@ export function unbindTour(card) {
   }
 
   const { onKeyDown, onPointerDown, onScroll, onResize } = state.listeners ?? {};
-  card.removeEventListener("keydown", onKeyDown);
+  document.removeEventListener("keydown", onKeyDown);
   document.removeEventListener("pointerdown", onPointerDown, true);
   window.removeEventListener("scroll", onScroll);
   window.removeEventListener("resize", onResize);
