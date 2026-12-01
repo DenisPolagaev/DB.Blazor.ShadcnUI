@@ -3,7 +3,8 @@
 @inherits ShadcnComponent
 @typeparam TItem
 
-<div data-slot="tabs" data-orientation="@Orientation.ToDataValue()" class="@Classes" style="@Style"
+<div @ref="_root" data-slot="tabs" data-orientation="@Orientation.ToDataValue()" class="@Classes" style="@Style"
+     data-overflow="@OverflowDataValue" data-reorderable="@(ReorderEnabled ? "true" : null)"
      @attributes="AdditionalAttributes">
     <CascadingValue Value="this" IsFixed="true">
         @if (ChildContent is null && Items is not null)
@@ -24,4 +25,3 @@
 @code {
     private string? Classes => MergeClass("cn-tabs group/tabs flex data-horizontal:flex-col");
 }
-

@@ -688,6 +688,46 @@ else if (Slug == "tabs")
                     </div>
                 </Tabs>
             </DocExample>
+
+            <h3 class="docs-example-title">Closable</h3>
+            <DocExample Page="DataDocs" Title="Closable" BodyClass="docs-preview-body">
+                <Tabs TItem="string" Items="@closableTabs" DefaultValue="@("Overview")"
+                      Closable="true" ShowCloseOnHover="true" Class="w-full max-w-md" />
+            </DocExample>
+
+            <h3 class="docs-example-title">Reorderable</h3>
+            <DocExample Page="DataDocs" Title="Reorderable" BodyClass="docs-preview-body">
+                <Tabs TItem="string" Items="@reorderableTabs" DefaultValue="@("Overview")"
+                      Reorderable="true" Class="w-full max-w-lg" />
+            </DocExample>
+
+            <h3 class="docs-example-title">Overflow</h3>
+            <DocExample Page="DataDocs" Title="Overflow" BodyClass="docs-preview-body">
+                <Tabs TItem="string" Items="@overflowTabs" DefaultValue="@("Overview")"
+                      OverflowMode="TabsOverflowMode.More" MaxVisibleTabs="3" Class="w-full max-w-md" />
+            </DocExample>
+
+            <h3 class="docs-example-title">Lazy</h3>
+            <DocExample Page="DataDocs" Title="Lazy" BodyClass="docs-preview-body docs-preview-block">
+                <Tabs TItem="string" DefaultValue="@("Account")">
+                    <TabsList>
+                        <TabsTrigger Value="@("Account")">Account</TabsTrigger>
+                        <TabsTrigger Value="@("Billing")">Billing</TabsTrigger>
+                        <TabsTrigger Value="@("Security")">Security</TabsTrigger>
+                    </TabsList>
+                    <div class="border rounded-lg p-4">
+                        <TabsContent Value="@("Account")" Lazy="true" KeepMounted="true">
+                            Account settings are mounted because this panel is selected first.
+                        </TabsContent>
+                        <TabsContent Value="@("Billing")" Lazy="true" KeepMounted="true">
+                            Billing mounts on the first visit and stays mounted afterwards.
+                        </TabsContent>
+                        <TabsContent Value="@("Security")" Lazy="true" KeepMounted="true">
+                            Security mounts on the first visit and stays mounted afterwards.
+                        </TabsContent>
+                    </div>
+                </Tabs>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -1117,6 +1157,10 @@ else if (Slug == "accordion")
     [Parameter] public string? Slug { get; set; }
 
     private const string peduarte = "@peduarte";
+
+    private readonly string[] closableTabs = ["Overview", "Analytics", "Reports"];
+    private readonly string[] reorderableTabs = ["Overview", "Analytics", "Reports", "Settings"];
+    private readonly string[] overflowTabs = ["Overview", "Analytics", "Reports", "Settings", "Archive", "Trash"];
 
     private const string TableCode = """
 <Table>
