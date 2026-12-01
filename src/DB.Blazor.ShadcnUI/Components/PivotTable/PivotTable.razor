@@ -1,0 +1,304 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@typeparam TItem
+@inherits ShadcnComponent
+
+@*
+    A real <table> built on the shadcn Table tokens: sticky headers, the expander chevron and the
+    numeric alignment are inline styles, so the component needs no JavaScript. Port-only slots:
+    pivot-table (root), pivot-row-header, pivot-column-header, pivot-cell, pivot-total and
+    pivot-expander.
+*@
+@{
+    var view = BuildView();
+    var columnCount = Rows.Count + view.Leaves.Count + (HasRowTotals ? Measures.Count : 0);
+    var hasData = Items.Count > 0 && Measures.Count > 0;
+}
+
+<div data-slot="pivot-table" data-density="@DensityName"
+     data-expandable="@(Expandable ? "true" : "false")" data-sortable="@(Sortable ? "true" : "false")"
+     class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    <div class="overflow-hidden rounded-md border">
+        <Table aria-label="@AriaLabel">
+            <TableHeader>
+                @for (var headerIndex = 0; headerIndex < HeaderRowCount; headerIndex++)
+                {
+                    var rowIndex = headerIndex;
+                    <TableRow data-slot="pivot-header-row" data-level="@rowIndex">
+                        @if (rowIndex == 0)
+                        {
+                            @for (var rowFieldIndex = 0; rowFieldIndex < Rows.Count; rowFieldIndex++)
+                            {
+                                var rowField = Rows[rowFieldIndex];
+                                var rowSort = EffectiveRowSort(rowField);
+                                <th scope="col" rowspan="@HeaderRowCount" data-slot="pivot-column-header"
+                                    data-field="@rowField.Id"
+                                    aria-sort="@(Sortable ? AriaSort(rowSort) : null)"
+                                    class="@Cx("cn-table-head align-bottom", HeaderCellClass)"
+                                    style="@(HeaderCellStyle(rowIndex) + (rowFieldIndex == 0 ? " left: 0; z-index: 40;" : null))">
+                                    @if (Sortable)
+                                    {
+                                        <button type="button" class="inline-flex items-center gap-1 font-medium"
+                                                aria-label="@("Sort by " + rowField.Header)"
+                                                data-slot="pivot-sort" data-field="@rowField.Id"
+                                                @onclick="@(_ => ToggleRowSort(rowField))">
+                                            @rowField.Header
+                                            @if (rowSort != PivotSortDirection.None)
+                                            {
+                                                <span aria-hidden="true">@(rowSort == PivotSortDirection.Ascending ? "\u2191" : "\u2193")</span>
+                                            }
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        @rowField.Header
+                                    }
+                                </th>
+                            }
+                        }
+
+                        @if (Columns.Count > 0 && rowIndex < Columns.Count)
+                        {
+                            @foreach (var group in HeaderGroups(rowIndex, view.Leaves))
+                            {
+                                var columnField = group.Field;
+                                var columnSort = EffectiveColumnSort(columnField);
+                                <th scope="col" colspan="@group.Span" data-slot="pivot-column-header"
+                                    data-field="@columnField.Id" data-level="@rowIndex"
+                                    aria-sort="@(Sortable ? AriaSort(columnSort) : null)"
+                                    class="@Cx("cn-table-head text-right", HeaderCellClass)"
+                                    style="@HeaderCellStyle(rowIndex)">
+                                    @if (Sortable)
+                                    {
+                                        <button type="button" class="inline-flex items-center gap-1 font-medium"
+                                                aria-label="@("Sort by " + columnField.Header)"
+                                                data-slot="pivot-sort" data-field="@columnField.Id"
+                                                @onclick="@(_ => ToggleColumnSort(columnField))">
+                                            @group.Label
+                                            @if (columnSort != PivotSortDirection.None)
+                                            {
+                                                <span aria-hidden="true">@(columnSort == PivotSortDirection.Ascending ? "\u2191" : "\u2193")</span>
+                                            }
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        @group.Label
+                                    }
+                                </th>
+                            }
+                        }
+                        else if (rowIndex == MeasureHeaderRowIndex)
+                        {
+                            @foreach (var leaf in view.Leaves)
+                            {
+                                var measure = leaf.Measure;
+                                var measureSort = EffectiveValueSort(measure);
+                                <th scope="col" data-slot="pivot-column-header" data-measure="@measure.Id"
+                                    aria-sort="@(Sortable ? AriaSort(measureSort) : null)"
+                                    class="@Cx("cn-table-head text-right", HeaderCellClass)"
+                                    style="@HeaderCellStyle(rowIndex)">
+                                    @if (Sortable)
+                                    {
+                                        <button type="button" class="inline-flex items-center gap-1 font-medium"
+                                                aria-label="@("Sort by " + measure.Header)"
+                                                data-slot="pivot-sort" data-measure="@measure.Id"
+                                                @onclick="@(_ => ToggleValueSort(measure))">
+                                            @measure.Header
+                                            @if (measureSort != PivotSortDirection.None)
+                                            {
+                                                <span aria-hidden="true">@(measureSort == PivotSortDirection.Ascending ? "\u2191" : "\u2193")</span>
+                                            }
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        @measure.Header
+                                    }
+                                </th>
+                            }
+
+                            @if (HasRowTotals)
+                            {
+                                @foreach (var measure in Measures)
+                                {
+                                    <th scope="col" data-slot="pivot-column-header" data-total-header="true"
+                                        data-measure="@measure.Id"
+                                        class="@Cx("cn-table-head text-right", HeaderCellClass)"
+                                        style="@HeaderCellStyle(rowIndex)">@TotalHeaderLabel</th>
+                                }
+                            }
+                        }
+                    </TableRow>
+                }
+            </TableHeader>
+
+            <TableBody>
+                @if (!hasData)
+                {
+                    <TableRow data-slot="pivot-row" data-empty="true">
+                        <td colspan="@Math.Max(1, columnCount)" data-slot="pivot-empty"
+                            class="cn-table-cell text-center text-muted-foreground">@EmptyText</td>
+                    </TableRow>
+                }
+                else
+                {
+                    @foreach (var node in view.VisibleRows)
+                    {
+                        var expanded = IsExpanded(node);
+                        var canExpand = Expandable && node.Children.Count > 0;
+                        <TableRow data-slot="pivot-row" data-depth="@node.Depth" data-label="@node.Label"
+                                  data-row-path="@node.DisplayPath"
+                                  data-expanded="@(canExpand ? (expanded ? "true" : "false") : null)">
+                            @for (var rowLevel = 0; rowLevel < Rows.Count; rowLevel++)
+                            {
+                                if (rowLevel == node.Depth)
+                                {
+                                    <th scope="row" data-slot="pivot-row-header" data-field="@Rows[rowLevel].Id"
+                                        data-depth="@node.Depth"
+                                        class="@Cx("cn-table-head font-normal", HeaderCellClass)"
+                                        style="@RowHeaderStyle(node.Depth)">
+                                        <span class="inline-flex items-center gap-1">
+                                            @if (canExpand)
+                                            {
+                                                <button type="button" data-slot="pivot-expander"
+                                                        aria-expanded="@(expanded ? "true" : "false")"
+                                                        aria-label="@((expanded ? "Collapse " : "Expand ") + node.Label)"
+                                                        class="inline-flex size-5 items-center justify-center rounded-sm hover:bg-muted focus-visible:outline-none"
+                                                        @onclick="@(_ => ToggleRow(node))">
+                                                    <ChevronRightIcon Class="size-4"
+                                                                      Style="@(expanded ? "transform: rotate(90deg); transition: transform 150ms ease;" : "transform: rotate(0deg); transition: transform 150ms ease;")" />
+                                                </button>
+                                            }
+                                            else if (node.Children.Count > 0)
+                                            {
+                                                <span style="display: inline-block; width: 1.25rem;" aria-hidden="true"></span>
+                                            }
+                                            <span>@node.Label</span>
+                                        </span>
+                                    </th>
+                                }
+                                else
+                                {
+                                    <th scope="row" data-slot="pivot-row-header" data-empty="true"
+                                        class="@Cx("cn-table-head", HeaderCellClass)" aria-hidden="true"></th>
+                                }
+                            }
+
+                            @for (var leafIndex = 0; leafIndex < view.Leaves.Count; leafIndex++)
+                            {
+                                var leaf = view.Leaves[leafIndex];
+                                var value = node.Values[leafIndex];
+                                <td data-slot="pivot-cell" data-column-path="@ColumnPath(leaf)"
+                                    data-measure="@leaf.Measure.Id" data-row-path="@node.PathKey"
+                                    class="@Cx("cn-table-cell text-right", BodyCellClass)"
+                                    style="@NumericStyle">
+                                    @if (CellTemplate is not null)
+                                    {
+                                        @CellTemplate(CreateCellContext(node, leaf, value, false))
+                                    }
+                                    else if (value is null)
+                                    {
+                                        <span class="text-muted-foreground" aria-hidden="true">&#8212;</span>
+                                    }
+                                    else
+                                    {
+                                        @FormatValue(value, leaf.Measure)
+                                    }
+                                </td>
+                            }
+
+                            @if (HasRowTotals)
+                            {
+                                @for (var measureIndex = 0; measureIndex < Measures.Count; measureIndex++)
+                                {
+                                    var measure = Measures[measureIndex];
+                                    var total = ShowRowTotals ? node.Totals[measureIndex] : null;
+                                    <td data-slot="pivot-total" data-total="row" data-measure="@measure.Id"
+                                        data-row-path="@node.PathKey"
+                                        class="@Cx("cn-table-cell text-right font-medium", BodyCellClass)"
+                                        style="@NumericStyle">
+                                        @if (CellTemplate is not null)
+                                        {
+                                            @CellTemplate(CreateTotalContext(node, measure, total, true))
+                                        }
+                                        else if (total is null)
+                                        {
+                                            <span class="text-muted-foreground" aria-hidden="true">&#8212;</span>
+                                        }
+                                        else
+                                        {
+                                            @FormatValue(total, measure)
+                                        }
+                                    </td>
+                                }
+                            }
+                        </TableRow>
+                    }
+                }
+            </TableBody>
+
+            @if (hasData && HasFooter && view.Leaves.Count > 0)
+            {
+                <TableFooter>
+                    <TableRow data-slot="pivot-total-row">
+                        @if (Rows.Count > 0)
+                        {
+                            <th scope="row" data-slot="pivot-row-header" colspan="@Rows.Count"
+                                data-total="footer-label"
+                                class="@Cx("cn-table-head font-medium", HeaderCellClass)"
+                                style="position: sticky; left: 0; z-index: 2; background-color: var(--muted);">
+                                @(ShowColumnTotals ? "Total" : "Grand total")
+                            </th>
+                        }
+
+                        @foreach (var leaf in view.Leaves)
+                        {
+                            var total = ShowColumnTotals ? ColumnTotal(leaf) : null;
+                            <td data-slot="pivot-total" data-total="column" data-column-path="@ColumnPath(leaf)"
+                                data-measure="@leaf.Measure.Id"
+                                class="@Cx("cn-table-cell text-right font-medium", BodyCellClass)"
+                                style="@NumericStyle">
+                                @if (CellTemplate is not null)
+                                {
+                                    @CellTemplate(CreateColumnTotalContext(leaf, total))
+                                }
+                                else if (total is null)
+                                {
+                                    <span class="text-muted-foreground" aria-hidden="true">&#8212;</span>
+                                }
+                                else
+                                {
+                                    @FormatValue(total, leaf.Measure)
+                                }
+                            </td>
+                        }
+
+                        @if (HasRowTotals)
+                        {
+                            @foreach (var measure in Measures)
+                            {
+                                var grand = ShowGrandTotal ? GrandTotal(measure) : null;
+                                <td data-slot="pivot-total" data-total="grand" data-measure="@measure.Id"
+                                    class="@Cx("cn-table-cell text-right font-medium", BodyCellClass)"
+                                    style="@NumericStyle">
+                                    @if (CellTemplate is not null)
+                                    {
+                                        @CellTemplate(CreateGrandTotalContext(measure, grand))
+                                    }
+                                    else if (grand is null)
+                                    {
+                                        <span class="text-muted-foreground" aria-hidden="true">&#8212;</span>
+                                    }
+                                    else
+                                    {
+                                        @FormatValue(grand, measure)
+                                    }
+                                </td>
+                            }
+                        }
+                    </TableRow>
+                </TableFooter>
+            }
+        </Table>
+    </div>
+</div>

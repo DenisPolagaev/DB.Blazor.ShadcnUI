@@ -1,0 +1,144 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+@using System.Globalization
+
+@if (Slug == "pivot-table")
+{
+    <DocPage Title="Pivot Table"
+             Description="A data-driven pivot table that groups rows and columns, aggregates one or more measures, expands nested groups and totals the result."
+             Code="@PivotCode" Usage="@PivotUsage">
+        <Preview>
+            <PivotTable TItem="Sale" Items="_sales" Rows="_rows" Columns="_columns" Measures="_measures"
+                        AriaLabel="Sales by region and year" />
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Regional sales</h3>
+            <DocExample Page="P2PivotTableDocs" Title="Regional sales" BodyClass="docs-preview-body">
+                <PivotTable TItem="Sale" Items="_sales" Rows="_rows" Columns="_columns" Measures="_measures"
+                            AriaLabel="Sales by region and year" />
+            </DocExample>
+
+            <h3 class="docs-example-title">Nested rows</h3>
+            <DocExample Page="P2PivotTableDocs" Title="Nested rows" BodyClass="docs-preview-body">
+                <PivotTable TItem="Sale" Items="_sales" Rows="_nestedRows" Columns="_columns"
+                            Measures="_nestedMeasures" AriaLabel="Sales by region and category" />
+            </DocExample>
+
+            <h3 class="docs-example-title">Custom cells</h3>
+            <DocExample Page="P2PivotTableDocs" Title="Custom cells" BodyClass="docs-preview-body">
+                <PivotTable TItem="Sale" Items="_sales" Rows="_rows" Columns="_columns" Measures="_formattedMeasures"
+                            Density="DataTableDensity.Compact" AriaLabel="Formatted sales by region and year">
+                    <CellTemplate Context="cell">
+                        <span data-testid="pivot-amount"
+                              class="inline-flex items-center rounded-md bg-muted px-2 py-0.5 font-mono text-xs">
+                            @cell.FormattedValue
+                        </span>
+                    </CellTemplate>
+                </PivotTable>
+            </DocExample>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    /// <summary>The component slug from the route.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private sealed record Sale(string Region, string Category, int Year, decimal Amount);
+
+    private readonly Sale[] _sales =
+    [
+        new("North", "Software", 2024, 1200m),
+        new("North", "Software", 2025, 800m),
+        new("North", "Hardware", 2024, 300m),
+        new("South", "Software", 2024, 500m),
+        new("South", "Hardware", 2025, 900m),
+    ];
+
+    private readonly PivotField<Sale>[] _rows =
+    [
+        new() { Id = "region", Header = "Region", Key = sale => sale.Region },
+    ];
+
+    private readonly PivotField<Sale>[] _nestedRows =
+    [
+        new() { Id = "region", Header = "Region", Key = sale => sale.Region },
+        new() { Id = "category", Header = "Category", Key = sale => sale.Category },
+    ];
+
+    private readonly PivotField<Sale>[] _columns =
+    [
+        new() { Id = "year", Header = "Year", Key = sale => sale.Year.ToString(CultureInfo.InvariantCulture) },
+    ];
+
+    private readonly PivotMeasure<Sale>[] _measures =
+    [
+        new()
+        {
+            Id = "amount",
+            Header = "Revenue",
+            Value = sale => sale.Amount,
+            Format = "N0",
+        },
+    ];
+
+    private readonly PivotMeasure<Sale>[] _nestedMeasures =
+    [
+        new()
+        {
+            Id = "amount",
+            Header = "Revenue",
+            Value = sale => sale.Amount,
+            Aggregate = PivotAggregate.Sum,
+            Format = "N0",
+        },
+        new()
+        {
+            Id = "deals",
+            Header = "Deals",
+            Value = sale => sale.Amount,
+            Aggregate = PivotAggregate.Count,
+        },
+    ];
+
+    private readonly PivotMeasure<Sale>[] _formattedMeasures =
+    [
+        new()
+        {
+            Id = "amount",
+            Header = "Revenue",
+            Value = sale => sale.Amount,
+            Aggregate = PivotAggregate.Sum,
+            Formatter = value => value.ToString("C0", CultureInfo.GetCultureInfo("en-US")),
+        },
+    ];
+
+    private const string PivotCode = """
+<PivotTable TItem="Sale" Items="_sales" Rows="_rows" Columns="_columns" Measures="_measures" />
+""";
+
+    private const string PivotUsage = """
+@using DB.Blazor.ShadcnUI.Components
+
+<PivotTable TItem="Sale" Items="_sales" Rows="_rows" Columns="_columns" Measures="_measures"
+            AriaLabel="Sales by region and year" />
+
+@code {
+    private record Sale(string Region, string Category, int Year, decimal Amount);
+
+    private readonly PivotField<Sale>[] _rows =
+    [
+        new() { Id = "region", Header = "Region", Key = sale => sale.Region },
+    ];
+
+    private readonly PivotField<Sale>[] _columns =
+    [
+        new() { Id = "year", Header = "Year", Key = sale => sale.Year.ToString() },
+    ];
+
+    private readonly PivotMeasure<Sale>[] _measures =
+    [
+        new() { Id = "amount", Header = "Revenue", Value = sale => sale.Amount, Format = "N0" },
+    ];
+}
+""";
+}
