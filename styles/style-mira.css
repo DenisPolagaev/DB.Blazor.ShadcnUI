@@ -1064,19 +1064,6 @@
     @apply text-muted-foreground hidden w-full justify-center py-2 text-center text-xs/relaxed group-data-empty/select-list:flex;
   }
 
-  /* MARK: Separator */
-  .cn-separator {
-    @apply bg-border shrink-0;
-  }
-
-  .cn-separator-horizontal {
-    @apply h-px w-full;
-  }
-
-  .cn-separator-vertical {
-    @apply h-full w-px;
-  }
-
   /* MARK: Sheet */
   .cn-sheet-overlay {
     @apply bg-black/80 supports-backdrop-filter:backdrop-blur-xs;

@@ -1217,19 +1217,6 @@
     @apply rounded-full;
   }
 
-  /* MARK: Separator */
-  .cn-separator {
-    @apply bg-border shrink-0;
-  }
-
-  .cn-separator-horizontal {
-    @apply h-px w-full;
-  }
-
-  .cn-separator-vertical {
-    @apply h-full w-px;
-  }
-
   /* MARK: Sheet */
   .cn-sheet-overlay {
     @apply bg-black/30 supports-backdrop-filter:backdrop-blur-sm;

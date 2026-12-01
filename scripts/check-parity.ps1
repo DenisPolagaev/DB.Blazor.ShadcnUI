@@ -90,14 +90,6 @@ $map = [ordered]@{
     'direction'       = 'Direction'
 }
 
-# Tokens the preset stylesheet provides for a component the registry source does not name
-# (the style's separator.tsx writes utilities, while style-<preset>.css also carries cn-separator).
-$knownExtras = @(
-    'cn-separator',
-    'cn-separator-horizontal',
-    'cn-separator-vertical'
-)
-
 # data-slot names of primitives that render no element (Radix Root/Portal/Provider, Base UI
 # Collection/Sub). They cannot appear in the port's markup because there is no DOM node.
 $renderlessSlots = @(
@@ -137,7 +129,7 @@ foreach ($name in $map.Keys) {
     $ownFiles += @(Get-ChildItem (Join-Path $srcRoot 'Variants') -Filter "$($map[$name])*.cs" -File | Select-Object -ExpandProperty FullName)
     if ($ownFiles.Count -eq 0) { continue }
 
-    $referenceTokens = @(Get-CnTokens $tsx | Where-Object { $knownExtras -notcontains $_ })
+    $referenceTokens = @(Get-CnTokens $tsx)
     $ownTokens = @($ownFiles | ForEach-Object { Get-CnTokens $_ } | Sort-Object -Unique)
 
     $missing = @($referenceTokens | Where-Object { $ownTokens -notcontains $_ })
