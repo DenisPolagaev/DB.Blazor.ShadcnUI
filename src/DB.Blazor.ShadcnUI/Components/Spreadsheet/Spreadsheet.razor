@@ -1,0 +1,154 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+
+@* The grid is a semantic table with a roving tabindex: only the active cell is in the tab order,
+   while the click/keyboard handlers move the selection. The formula bar is the same entry point as
+   a spreadsheet application's name box + fx field. *@
+<div data-slot="spreadsheet" data-readonly="@(ReadOnly ? "true" : null)"
+     data-editing="@(_editing ? "true" : null)" aria-label="@EffectiveAriaLabel"
+     aria-readonly="@(ReadOnly ? "true" : "false")" class="@Classes" style="@Style"
+     @attributes="AdditionalAttributes">
+    @if (ShowToolbar)
+    {
+        <div data-slot="spreadsheet-toolbar" role="toolbar" aria-label="Spreadsheet toolbar" class="@ToolbarClasses">
+            <button type="button" data-slot="spreadsheet-undo" class="@ToolbarButtonClasses" title="Undo"
+                    aria-label="Undo" disabled="@(!CanUndo || ReadOnly)" @onclick="UndoAsync">↶</button>
+            <button type="button" data-slot="spreadsheet-redo" class="@ToolbarButtonClasses" title="Redo"
+                    aria-label="Redo" disabled="@(!CanRedo || ReadOnly)" @onclick="RedoAsync">↷</button>
+            <span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
+            <button type="button" data-slot="spreadsheet-bold" class="@ToolbarButtonClasses" title="Bold"
+                    aria-label="Bold" aria-pressed="@(ActiveFormat.Bold ? "true" : "false")"
+                    disabled="@ReadOnly" @onclick="ToggleBoldAsync"><strong>B</strong></button>
+            <button type="button" data-slot="spreadsheet-align-left" class="@ToolbarButtonClasses"
+                    title="Align left" aria-label="Align left"
+                    aria-pressed="@(ActiveFormat.Alignment == SpreadsheetAlignment.Left ? "true" : "false")"
+                    disabled="@ReadOnly" @onclick="() => SetAlignmentAsync(SpreadsheetAlignment.Left)">⯇</button>
+            <button type="button" data-slot="spreadsheet-align-center" class="@ToolbarButtonClasses"
+                    title="Align centre" aria-label="Align centre"
+                    aria-pressed="@(ActiveFormat.Alignment == SpreadsheetAlignment.Center ? "true" : "false")"
+                    disabled="@ReadOnly" @onclick="() => SetAlignmentAsync(SpreadsheetAlignment.Center)">≡</button>
+            <button type="button" data-slot="spreadsheet-align-right" class="@ToolbarButtonClasses"
+                    title="Align right" aria-label="Align right"
+                    aria-pressed="@(ActiveFormat.Alignment == SpreadsheetAlignment.Right ? "true" : "false")"
+                    disabled="@ReadOnly" @onclick="() => SetAlignmentAsync(SpreadsheetAlignment.Right)">⯈</button>
+            <span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
+            <button type="button" data-slot="spreadsheet-number-format" class="@ToolbarButtonClasses"
+                    title="Cycle number format" aria-label="Cycle number format" disabled="@ReadOnly"
+                    @onclick="CycleNumberFormatAsync">@(ActiveFormat.NumberFormat ?? "General")</button>
+            <button type="button" data-slot="spreadsheet-clear" class="@ToolbarButtonClasses" title="Clear"
+                    aria-label="Clear selection" disabled="@ReadOnly" @onclick="ClearSelectionAsync">⌫</button>
+        </div>
+    }
+
+    @if (ShowFormulaBar)
+    {
+        <div data-slot="spreadsheet-formula-bar" class="@FormulaBarClasses">
+            <span data-slot="spreadsheet-name-box"
+                  class="cn-spreadsheet-name-box min-w-16 rounded-sm border border-border bg-muted px-2 py-1 text-center text-xs tabular-nums">
+                @_selection.ActiveReference
+            </span>
+            <span aria-hidden="true" class="px-1 text-xs italic text-muted-foreground">fx</span>
+            <input data-slot="spreadsheet-formula-input" type="text" aria-label="Formula bar"
+                   class="min-w-0 flex-1 bg-transparent px-1 py-1 font-mono text-sm outline-none placeholder:text-muted-foreground"
+                   value="@_formulaBarText" @oninput="OnFormulaBarInput"
+                   @onkeydown="OnFormulaBarKeyDownAsync" readonly="@ReadOnly" />
+        </div>
+    }
+
+    <div data-slot="spreadsheet-viewport" class="@ViewportClasses" style="max-height: 26rem">
+        <table data-slot="spreadsheet-grid" role="grid" aria-label="@EffectiveAriaLabel"
+               aria-rowcount="@RowCount" aria-colcount="@ColumnCount" aria-multiselectable="true"
+               class="@TableClasses">
+            <colgroup>
+                <col style="width: 3rem" />
+                @for (var column = 0; column < ColumnCount; column++)
+                {
+                    <col style="@($"width: {ColumnWidth(column)}")" />
+                }
+            </colgroup>
+            <thead>
+                <tr role="row">
+                    <th data-slot="spreadsheet-corner" scope="col" aria-hidden="true"
+                        class="sticky left-0 top-0 z-30 border-r border-b border-border bg-muted px-2 py-1"></th>
+                    @for (var column = 0; column < ColumnCount; column++)
+                    {
+                        <th data-slot="spreadsheet-column-header" data-column="@column" scope="col"
+                            role="columnheader" aria-colindex="@(column + 1)"
+                            class="sticky top-0 z-20 border-r border-b border-border bg-muted px-2 py-1 text-center text-xs font-medium text-muted-foreground">
+                            @SpreadsheetReference.ToColumnName(column)
+                        </th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @for (var row = 0; row < RowCount; row++)
+                {
+                    <tr role="row" data-row="@row" aria-rowindex="@(row + 2)">
+                        <th data-slot="spreadsheet-row-header" data-row="@row" scope="row" role="rowheader"
+                            aria-rowindex="@(row + 2)"
+                            class="sticky left-0 z-10 border-r border-b border-border bg-muted px-2 py-1 text-center text-xs font-medium tabular-nums text-muted-foreground">
+                            @(row + 1)
+                        </th>
+                        @for (var column = 0; column < ColumnCount; column++)
+                        {
+                            var rowIndex = row;
+                            var columnIndex = column;
+                            var reference = SpreadsheetReference.ToReference(rowIndex, columnIndex);
+                            var cell = FindCell(rowIndex, columnIndex);
+                            var active = rowIndex == _selection.FocusRow && columnIndex == _selection.FocusColumn;
+                            var selected = _selection.Contains(rowIndex, columnIndex);
+                            var editing = IsEditing(rowIndex, columnIndex);
+                            <td @ref="_cellReferences[reference]" data-slot="spreadsheet-cell" role="gridcell"
+                                data-reference="@reference" data-row="@rowIndex" data-column="@columnIndex"
+                                data-active="@(active ? "true" : null)" data-selected="@(selected ? "true" : null)"
+                                data-formula="@cell?.Formula" data-editing="@(editing ? "true" : null)"
+                                aria-colindex="@(columnIndex + 1)" aria-rowindex="@(rowIndex + 2)"
+                                aria-label="@reference" aria-selected="@(selected ? "true" : "false")"
+                                aria-readonly="@(ReadOnly || cell?.ReadOnly == true ? "true" : "false")"
+                                tabindex="@(active ? "0" : "-1")" class="@CellClasses(rowIndex, columnIndex, cell)"
+                                style="@CellStyle(cell)"
+                                @onclick="args => OnCellClickAsync(rowIndex, columnIndex, args)"
+                                @ondblclick="args => OnCellDoubleClickAsync(rowIndex, columnIndex, args)"
+                                @onkeydown="args => OnCellKeyDownAsync(rowIndex, columnIndex, args)">
+                                @if (editing)
+                                {
+                                    <input @ref="_editorReference" data-slot="spreadsheet-cell-editor"
+                                           type="text" aria-label="@($"Edit {reference}")"
+                                           aria-invalid="@(_editError is null ? null : "true")"
+                                           title="@_editError"
+                                           class="absolute inset-0 z-10 w-full bg-background px-2 py-1 font-mono text-sm outline-none ring-2 ring-inset ring-ring"
+                                           value="@_editText" @oninput="OnEditorInput"
+                                           @onclick:stopPropagation="true"
+                                           @onkeydown="OnEditorKeyDownAsync"
+                                           @onkeydown:stopPropagation="true"
+                                           @onblur="OnEditorBlurAsync" />
+                                }
+                                else
+                                {
+                                    <span data-slot="spreadsheet-cell-value" class="@CellTextClasses(cell)">@(cell is null ? string.Empty : GetDisplayValue(cell))</span>
+                                }
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (_sheets.Count > 1)
+    {
+        <div data-slot="spreadsheet-sheet-tabs" role="tablist" aria-label="Worksheets"
+             class="flex flex-wrap items-end gap-1 border-t border-border px-1 pt-1">
+            @for (var index = 0; index < _sheets.Count; index++)
+            {
+                var sheetIndex = index;
+                <button type="button" role="tab" data-slot="spreadsheet-sheet-tab"
+                        data-sheet-index="@sheetIndex" aria-selected="@(sheetIndex == _activeSheet ? "true" : "false")"
+                        class="@SheetTabClasses(sheetIndex)" @onclick="() => SwitchSheetAsync(sheetIndex)">
+                    @_sheets[sheetIndex].Name
+                </button>
+            }
+        </div>
+    }
+</div>

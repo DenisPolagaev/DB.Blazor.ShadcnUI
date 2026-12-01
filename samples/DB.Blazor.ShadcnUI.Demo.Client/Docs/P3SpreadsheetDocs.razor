@@ -1,0 +1,179 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@if (Slug == "spreadsheet")
+{
+    <DocPage Title="Spreadsheet"
+             Description="A compact A1 grid with formulas, range selection, keyboard navigation, copy/paste, undo/redo and CSV/XLSX round-trips."
+             Code="@SpreadsheetCode" Usage="@SpreadsheetUsage">
+        <Preview>
+            <Spreadsheet Worksheet="_budget" Rows="12" Columns="6" ActiveCell="B5"
+                         AriaLabel="Quarterly budget" />
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Basic</h3>
+            <DocExample Page="P3SpreadsheetDocs" Title="Basic" BodyClass="docs-preview-body">
+                <Spreadsheet Worksheet="_editable" Rows="10" Columns="5" AriaLabel="Editable plan" />
+            </DocExample>
+
+            <h3 class="docs-example-title">Formulas</h3>
+            <DocExample Page="P3SpreadsheetDocs" Title="Formulas" BodyClass="docs-preview-body">
+                <Spreadsheet Worksheet="_formulas" Rows="10" Columns="5" AriaLabel="Formula examples" />
+            </DocExample>
+
+            <h3 class="docs-example-title">Import &amp; Export</h3>
+            <DocExample Page="P3SpreadsheetDocs" Title="Import &amp; Export" BodyClass="docs-preview-body">
+                <div class="flex w-full flex-col gap-2">
+                    <Spreadsheet @ref="_io" Worksheet="_importExport" Rows="8" Columns="4"
+                                 AriaLabel="Import and export example" />
+                    <div class="flex flex-wrap items-center gap-1">
+                        <button type="button" data-slot="spreadsheet-export-csv" @onclick="ExportCsvAsync"
+                                class="rounded-md border border-border px-2 py-1 text-xs hover:bg-accent">
+                            Export CSV
+                        </button>
+                        <button type="button" data-slot="spreadsheet-export-xlsx" @onclick="ExportXlsxAsync"
+                                class="rounded-md border border-border px-2 py-1 text-xs hover:bg-accent">
+                            Export XLSX
+                        </button>
+                        <button type="button" data-slot="spreadsheet-import-csv" @onclick="ImportCsvAsync"
+                                class="rounded-md border border-border px-2 py-1 text-xs hover:bg-accent">
+                            Import sample CSV
+                        </button>
+                    </div>
+                    <pre data-slot="spreadsheet-export-output"
+                         class="max-h-32 overflow-auto rounded-md bg-muted p-2 text-xs">@_exportOutput</pre>
+                </div>
+            </DocExample>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    /// <summary>The component slug from the route.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private readonly SpreadsheetSheet _budget = BuildBudget();
+    private readonly SpreadsheetSheet _editable = BuildEditable();
+    private readonly SpreadsheetSheet _formulas = BuildFormulas();
+    private readonly SpreadsheetSheet _importExport = BuildImportExport();
+    private Spreadsheet? _io;
+    private string _exportOutput = "Exports are written into this preview; no download is started.";
+
+    private static SpreadsheetSheet BuildBudget()
+    {
+        var sheet = SpreadsheetSheet.FromValues(
+            "Budget",
+            ["Item", "Q1", "Q2"],
+            ["Hosting", 1200d, 1350d],
+            ["Design", 2400d, 1800d],
+            ["Support", 900d, 950d]);
+        sheet.EnsureCell(4, 0).Value = "Total";
+        sheet.EnsureCell(4, 1).Formula = "SUM(B2:B4)";
+        sheet.EnsureCell(4, 2).Formula = "SUM(C2:C4)";
+        sheet.EnsureCell(4, 0).Format = SpreadsheetFormat.Default with { Bold = true };
+        sheet.EnsureCell(4, 1).Format = SpreadsheetFormat.Default with { Bold = true, NumberFormat = "N0" };
+        sheet.EnsureCell(4, 2).Format = SpreadsheetFormat.Default with { Bold = true, NumberFormat = "N0" };
+        sheet.ColumnWidths = [140, 100, 100, 100, 100, 100];
+        return sheet;
+    }
+
+    private static SpreadsheetSheet BuildEditable()
+    {
+        var sheet = SpreadsheetSheet.FromValues(
+            "Plan",
+            ["Task", "Owner", "Hours"],
+            ["Port the grid", "DP", 12d],
+            ["Write the docs", "AM", 4d],
+            ["Add tests", "DP", 6d]);
+        sheet.ColumnWidths = [180, 100, 80, 100, 100];
+        return sheet;
+    }
+
+    private static SpreadsheetSheet BuildFormulas()
+    {
+        var sheet = SpreadsheetSheet.FromValues(
+            "Formulas",
+            ["Amount", "Rate", "Result"],
+            [1000d, 0.2d, null],
+            [800d, 0.15d, null],
+            [null, null, null]);
+        sheet.EnsureCell(1, 2).Formula = "A2*B2";
+        sheet.EnsureCell(2, 2).Formula = "A3*B3";
+        sheet.EnsureCell(3, 0).Value = "Total";
+        sheet.EnsureCell(3, 2).Formula = "SUM(C2:C3)";
+        sheet.EnsureCell(3, 0).Format = SpreadsheetFormat.Default with { Bold = true };
+        sheet.EnsureCell(3, 2).Format = SpreadsheetFormat.Default with { Bold = true, NumberFormat = "N2" };
+        sheet.ColumnWidths = [120, 100, 120, 100, 100];
+        return sheet;
+    }
+
+    private static SpreadsheetSheet BuildImportExport()
+    {
+        var sheet = SpreadsheetSheet.FromValues(
+            "Data",
+            ["Region", "Total", "Active"],
+            ["North", 120d, true],
+            ["South", 80d, true]);
+        sheet.ColumnWidths = [120, 100, 100, 100];
+        return sheet;
+    }
+
+    private async Task ExportCsvAsync()
+    {
+        if (_io is null)
+        {
+            return;
+        }
+
+        var csv = await _io.ExportCsvAsync();
+        _exportOutput = csv.Replace("\r\n", "\n", StringComparison.Ordinal);
+    }
+
+    private async Task ExportXlsxAsync()
+    {
+        if (_io is null)
+        {
+            return;
+        }
+
+        var bytes = await _io.ExportXlsxAsync();
+        _exportOutput = $"XLSX workbook: {bytes.Length} bytes, {_io.CurrentSheets.Count} worksheet(s).";
+    }
+
+    private async Task ImportCsvAsync()
+    {
+        if (_io is null)
+        {
+            return;
+        }
+
+        await _io.ImportCsvAsync("Region,Total,Active\r\nEast,140,TRUE\r\nWest,95,FALSE\r\n");
+        _exportOutput = "Imported the sample CSV into the Data worksheet.";
+    }
+
+    private const string SpreadsheetUsage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <Spreadsheet Worksheet="sheet" Rows="100" Columns="26" />
+
+        @code {
+            private readonly SpreadsheetSheet sheet = SpreadsheetSheet.FromValues(
+                "Budget",
+                ["Item", "Q1"],
+                ["Hosting", 1200d]);
+
+            // Set a formula without the leading '='.
+            protected override void OnInitialized() =>
+                sheet.EnsureCell(2, 1).Formula = "SUM(B2:B2)";
+        }
+        """;
+
+    private const string SpreadsheetCode =
+        """
+        <Spreadsheet Worksheet="sheet" Rows="20" Columns="8" />
+
+        <Spreadsheet Worksheet="sheet" ShowToolbar="false" ShowFormulaBar="false" ReadOnly="true" />
+
+        <Spreadsheet Sheets="sheets" ActiveCell="B2" SelectionChanged="OnSelection" />
+        """;
+}
