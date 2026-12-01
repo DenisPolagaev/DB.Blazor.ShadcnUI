@@ -6,14 +6,19 @@
    the layout, so the fixed overlay/panel behaves exactly as it does under a bare Dialog/Drawer.
    The rendered tree is the desktop Dialog until the module reports a mobile viewport (and on the
    prerender, where no window exists yet); the open state lives here, so a switch does not reset it.
-   The panel classes go to the DialogContent/DrawerContent — the same place upstream's
+   The panel classes go to the DialogContent/DrawerContent - the same place upstream's
    ResponsiveDialogContent puts its `className`. *@
 <div @ref="_host" data-slot="responsive-dialog" data-breakpoint="@EffectiveBreakpoint"
-     style="display: contents" @attributes="AdditionalAttributes">
+     data-side="@SideValue" class="@WrapperClass" style="display: contents" @attributes="AdditionalAttributes">
     @if (IsDesktop)
     {
         <Dialog Open="IsOpen" OpenChanged="OnInnerOpenChanged">
-            <DialogContent Class="@Class" Style="@Style">
+            <DialogContent Class="@Class" Style="@Style" WrapperClass="@WrapperClass" Side="Side"
+                           Width="@Width" Height="@Height" MinWidth="@MinWidth" MinHeight="@MinHeight"
+                           Draggable="Draggable" Resizable="Resizable"
+                           AutoFocusFirstElement="AutoFocusFirstElement" Modal="Modal" ZIndex="ZIndex"
+                           CloseOnOverlayClick="CloseOnOverlayClick" CloseOnEscape="CloseOnEscape"
+                           ShowCloseButton="ShowCloseButton">
                 @if (HasHeader)
                 {
                     <DialogHeader>
@@ -33,7 +38,7 @@
     }
     else
     {
-        <Drawer Open="IsOpen" OpenChanged="OnInnerOpenChanged">
+        <Drawer Open="IsOpen" OpenChanged="OnInnerOpenChanged" Direction="@DrawerDirection">
             <DrawerContent Class="@Class" Style="@Style">
                 @if (HasHeader)
                 {

@@ -32,6 +32,8 @@ public sealed class ShadcnDialogService : IShadcnDialogService
         where TDialog : IComponent
     {
         var dialog = new DialogInstance<TResult>();
+        var resolved = options ?? new DialogOptions();
+        dialog.Options = resolved;
         var values = parameters is null
             ? new Dictionary<string, object?>(StringComparer.Ordinal)
             : new Dictionary<string, object?>(parameters, StringComparer.Ordinal);
@@ -50,7 +52,7 @@ public sealed class ShadcnDialogService : IShadcnDialogService
             ComponentType = typeof(TDialog),
             Parameters = values,
             Dialog = dialog,
-            Options = options ?? new DialogOptions(),
+            Options = resolved,
         });
 
         return await dialog.GetResultAsync().ConfigureAwait(false);

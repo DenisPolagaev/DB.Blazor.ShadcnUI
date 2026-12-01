@@ -32,6 +32,13 @@ public abstract class ShadcnOverlayBase : ShadcnComponent, IAsyncDisposable
     protected abstract Task RequestDismissAsync();
 
     /// <summary>
+    /// Releases component-specific JS bindings after the shared modal state is detached. A panel
+    /// that imports its own module (for example the drag/resize module of <c>DialogContent</c>)
+    /// overrides this instead of re-implementing <see cref="IAsyncDisposable"/>.
+    /// </summary>
+    protected virtual ValueTask DisposeOverlayAsync() => default;
+
+    /// <summary>
     /// Keeps the JS state in sync with the render: attaches when the panel appears, detaches when
     /// the root closes. The content component itself stays alive while closed (only its markup is
     /// conditional), so <c>firstRender</c> is the wrong hook — this is called on every render.
@@ -104,6 +111,7 @@ public abstract class ShadcnOverlayBase : ShadcnComponent, IAsyncDisposable
 
         _disposed = true;
         await HideModalAsync();
+        await DisposeOverlayAsync();
         _self?.Dispose();
 
 

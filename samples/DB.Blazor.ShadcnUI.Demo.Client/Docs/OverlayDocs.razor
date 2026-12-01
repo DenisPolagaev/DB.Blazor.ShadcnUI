@@ -1859,12 +1859,28 @@ else if (Slug == "dialog")
 
             <h3 class="docs-example-title">Dialog Service</h3>
             <DocExample Page="OverlayDocs" Title="Dialog Service" BodyClass="docs-preview-body">
-                <div class="flex flex-wrap items-center gap-3">
-                    <Button Variant="ButtonVariant.Outline" DataSlot="dialog-service-edit"
-                            @onclick="EditCustomerAsync">Edit customer</Button>
-                    <Button Variant="ButtonVariant.Destructive" DataSlot="dialog-service-delete"
-                            @onclick="DeleteCustomerAsync">Delete</Button>
-                    <span data-slot="dialog-service-result" class="text-sm text-muted-foreground">@_dialogResult</span>
+                <div class="flex flex-col gap-3">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <Button Variant="ButtonVariant.Outline" DataSlot="dialog-service-edit"
+                                @onclick="EditCustomerAsync">Edit customer</Button>
+                        <Button Variant="ButtonVariant.Destructive" DataSlot="dialog-service-delete"
+                                @onclick="DeleteCustomerAsync">Delete</Button>
+                        <span data-slot="dialog-service-result" class="text-sm text-muted-foreground">@_dialogResult</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <Button Variant="ButtonVariant.Outline" DataSlot="dialog-service-sized"
+                                @onclick="OpenSizedDialogAsync">Sized 640 x 360</Button>
+                        <Button Variant="ButtonVariant.Outline" DataSlot="dialog-service-side"
+                                @onclick="OpenSideDialogAsync">End side sheet</Button>
+                        <Button Variant="ButtonVariant.Outline" DataSlot="dialog-service-drag"
+                                @onclick="OpenDraggableDialogAsync">Draggable and resizable</Button>
+                    </div>
+                    <p class="text-sm text-muted-foreground">
+                        <code>DialogOptions</code> carries the panel size, side, wrapper class, drag/resize
+                        toggles and the overlay/Escape/close-button flags through
+                        <code>ShowAsync</code>, <code>ConfirmAsync</code> and <code>DialogInstance.Options</code>.
+                        Drag the header strip or the bottom-right corner of the last dialog.
+                    </p>
                 </div>
             </DocExample>
         </Examples>
@@ -3131,6 +3147,58 @@ else if (Slug == "drawer")
             confirmVariant: ButtonVariant.Destructive);
 
         _dialogResult = confirmed ? "Deleted" : "Cancelled";
+    }
+
+    /// <summary>Opens a fixed-size confirmation through <c>DialogOptions.Width</c> and <c>Height</c>.</summary>
+    private async Task OpenSizedDialogAsync()
+    {
+        var confirmed = await Dialogs.ConfirmAsync(
+            "Sized dialog",
+            "The panel is 640 x 360, set inline from DialogOptions.Width and Height.",
+            confirmText: "Close",
+            options: new DialogOptions
+            {
+                Width = "640px",
+                Height = "360px",
+                MinWidth = "320px",
+                MinHeight = "240px",
+            });
+
+        _dialogResult = confirmed ? "Sized: closed" : "Sized: dismissed";
+    }
+
+    /// <summary>Docks the panel to the inline end, like a sheet.</summary>
+    private async Task OpenSideDialogAsync()
+    {
+        var confirmed = await Dialogs.ConfirmAsync(
+            "Filters",
+            "This panel is docked to the end edge and becomes a drawer below the breakpoint.",
+            confirmText: "Close",
+            options: new DialogOptions
+            {
+                Side = DialogSide.End,
+                Width = "420px",
+            });
+
+        _dialogResult = confirmed ? "Side sheet: closed" : "Side sheet: dismissed";
+    }
+
+    /// <summary>Enables the header drag strip and the resize handles.</summary>
+    private async Task OpenDraggableDialogAsync()
+    {
+        var confirmed = await Dialogs.ConfirmAsync(
+            "Drag and resize",
+            "Drag the header strip, then resize the panel from the bottom-right corner.",
+            confirmText: "Close",
+            options: new DialogOptions
+            {
+                Width = "520px",
+                Height = "360px",
+                Draggable = true,
+                Resizable = true,
+            });
+
+        _dialogResult = confirmed ? "Drag: closed" : "Drag: dismissed";
     }
 
     private const string CommandCode = """

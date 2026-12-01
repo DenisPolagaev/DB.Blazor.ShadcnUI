@@ -22,6 +22,6 @@ public sealed class DialogRequest
     /// <summary>The handle the component settles; the caller's await completes with it.</summary>
     public required DialogInstance Dialog { get; init; }
 
-    /// <summary>The <see cref="ResponsiveDialog"/> options (title, description, breakpoint, class).</summary>
+    /// <summary>The <see cref="ResponsiveDialog"/> options (header, size, side, breakpoint, close flags, class).</summary>
     public DialogOptions Options { get; init; } = new();
 }

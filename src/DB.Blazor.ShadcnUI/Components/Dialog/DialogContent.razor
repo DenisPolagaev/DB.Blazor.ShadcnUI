@@ -3,13 +3,24 @@
 
 @if (Root is { IsVisible: true })
 {
-    <div data-slot="dialog-portal">
+    <div data-slot="dialog-portal" class="@WrapperClass">
         <div data-slot="dialog-overlay" data-state="@(Root.IsOpen ? "open" : "closed")"
              class="cn-dialog-overlay fixed inset-0 isolate z-50"
-             @onclick="CloseAsync"></div>
-        <div @ref="_panel" role="dialog" aria-modal="true" tabindex="-1" data-slot="dialog-content"
-             data-state="@(Root.IsOpen ? "open" : "closed")" id="@Root.ContentId" aria-labelledby="@Root.TitleId"
-             aria-describedby="@Root.DescriptionId" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+             style="@OverlayStyle"
+             @onclick="OnOverlayClickAsync"></div>
+        <div @ref="_panel" role="dialog" aria-modal="@(Modal ? "true" : "false")" tabindex="-1" data-slot="dialog-content"
+             data-state="@(Root.IsOpen ? "open" : "closed")" data-side="@SideValue" id="@Root.ContentId"
+             aria-labelledby="@Root.TitleId" aria-describedby="@Root.DescriptionId"
+             class="@Classes" style="@PanelStyle" @attributes="AdditionalAttributes">
+            @if (Draggable)
+            {
+                @* A slim strip over the header: the panel can be moved without stealing clicks from the
+                   close button, which keeps the inline-end 3.5rem. The inline geometry keeps the hit
+                   area working even when the consumer's Tailwind build has not seen these utilities. *@
+                <div data-slot="dialog-drag-handle" aria-hidden="true"
+                     class="cn-dialog-drag-handle"
+                     style="position: absolute; top: 0; left: 0; width: calc(100% - 3.5rem); height: 2.5rem; cursor: move; touch-action: none; user-select: none"></div>
+            }
             @ChildContent
             @if (ShowCloseButton)
             {
@@ -18,13 +29,22 @@
                     <span class="sr-only">@ShadcnLocalizer.Get("Close")</span>
                 </Button>
             }
+            @if (Resizable)
+            {
+                <div data-slot="dialog-resize-handle" data-axis="e" aria-hidden="true"
+                     class="cn-dialog-resize-handle"
+                     style="position: absolute; top: 0; right: 0; width: 0.5rem; height: 100%; cursor: e-resize; touch-action: none"></div>
+                <div data-slot="dialog-resize-handle" data-axis="s" aria-hidden="true"
+                     class="cn-dialog-resize-handle"
+                     style="position: absolute; bottom: 0; left: 0; width: 100%; height: 0.5rem; cursor: s-resize; touch-action: none"></div>
+                <div data-slot="dialog-resize-handle" data-axis="se" aria-hidden="true"
+                     class="cn-dialog-resize-handle"
+                     style="position: absolute; right: 0; bottom: 0; width: 0.75rem; height: 0.75rem; cursor: se-resize; touch-action: none"></div>
+            }
         </div>
     </div>
 }
 
 @code {
-    private string? Classes => MergeClass("cn-dialog-content fixed top-1/2 left-1/2 z-50 w-full -translate-x-1/2 -translate-y-1/2 outline-none");
+    private string? Classes => MergeClass(BaseClasses);
 }
-
-
-

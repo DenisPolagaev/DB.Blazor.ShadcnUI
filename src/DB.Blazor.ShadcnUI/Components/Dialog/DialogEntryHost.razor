@@ -6,6 +6,16 @@
    Request.Parameters is assigned by name. *@
 <ResponsiveDialog @ref="_dialog" Open="_open" OpenChanged="OnOpenChangedAsync"
                   Title="@Request.Options.Title" Description="@Request.Options.Description"
-                  Breakpoint="Request.Options.Breakpoint" Class="@Request.Options.Class">
+                  Breakpoint="Request.Options.Breakpoint" Class="@Request.Options.Class"
+                  WrapperClass="@Request.Options.WrapperClass" Style="@Request.Options.Style"
+                  Width="@Request.Options.Width" Height="@Request.Options.Height"
+                  MinWidth="@Request.Options.MinWidth" MinHeight="@Request.Options.MinHeight"
+                  Side="Request.Options.Side" Draggable="Request.Options.Draggable"
+                  Resizable="Request.Options.Resizable"
+                  AutoFocusFirstElement="Request.Options.AutoFocusFirstElement"
+                  CloseOnOverlayClick="Request.Options.CloseOnOverlayClick"
+                  CloseOnEscape="Request.Options.CloseOnEscape"
+                  ShowCloseButton="Request.Options.ShowCloseButton" Modal="Request.Options.Modal"
+                  ZIndex="Request.Options.ZIndex">
     <DynamicComponent Type="Request.ComponentType" Parameters="Request.Parameters" />
 </ResponsiveDialog>

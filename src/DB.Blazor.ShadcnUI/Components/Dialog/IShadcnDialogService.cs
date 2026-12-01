@@ -24,7 +24,10 @@ public interface IShadcnDialogService
     /// Component parameters by name. The typed <c>Dialog</c> handle is added automatically; passing
     /// one yourself is an <see cref="ArgumentException"/>.
     /// </param>
-    /// <param name="options">Header, breakpoint and panel class options.</param>
+    /// <param name="options">
+    /// Header, size/style, side, breakpoint, drag/resize, focus and close flags; the same object is
+    /// exposed to the dialog component through <see cref="DialogInstance.Options"/>.
+    /// </param>
     Task<TResult?> ShowAsync<TDialog, TResult>(
         IDictionary<string, object?>? parameters = null,
         DialogOptions? options = null)
@@ -39,7 +42,7 @@ public interface IShadcnDialogService
     /// <param name="confirmText">Label of the confirm button, <c>OK</c> by default.</param>
     /// <param name="cancelText">Label of the cancel button, <c>Cancel</c> by default.</param>
     /// <param name="confirmVariant">Visual variant of the confirm button, <see cref="ButtonVariant.Default"/> by default.</param>
-    /// <param name="options">Optional breakpoint and panel class; the title and description are taken from the arguments.</param>
+    /// <param name="options">Optional breakpoint, size, side and close flags; the title and description are taken from the arguments.</param>
     Task<bool> ConfirmAsync(
         string title,
         string? description = null,

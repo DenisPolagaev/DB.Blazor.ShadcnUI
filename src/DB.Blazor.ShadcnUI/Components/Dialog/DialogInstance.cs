@@ -18,6 +18,12 @@ public class DialogInstance
     /// <summary>Raised by <see cref="Close(object?)"/> and <see cref="Cancel"/>: the host closes the panel.</summary>
     internal event Action? CloseRequested;
 
+    /// <summary>
+    /// The presentation options the dialog was opened with. The service fills this before the
+    /// component is rendered, so a dialog can read its own size/side/close flags.
+    /// </summary>
+    public DialogOptions Options { get; internal set; } = new();
+
     /// <summary>True once the dialog has a result (including a cancellation).</summary>
     public bool IsClosed => _completion.Task.IsCompleted;
 

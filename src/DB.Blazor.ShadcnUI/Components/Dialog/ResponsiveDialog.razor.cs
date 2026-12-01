@@ -73,6 +73,65 @@ public partial class ResponsiveDialog : ShadcnComponent, IAsyncDisposable
     [Parameter]
     public string? Description { get; set; }
 
+    /// <summary>Optional class list applied to the overlay/host wrapper instead of the panel.</summary>
+    [Parameter]
+    public string? WrapperClass { get; set; }
+
+    /// <summary>Panel width as a CSS length; below the breakpoint the drawer keeps its preset width.</summary>
+    [Parameter]
+    public string? Width { get; set; }
+
+    /// <summary>Panel height as a CSS length; below the breakpoint the drawer keeps its preset height.</summary>
+    [Parameter]
+    public string? Height { get; set; }
+
+    /// <summary>Minimum panel width as a CSS length.</summary>
+    [Parameter]
+    public string? MinWidth { get; set; }
+
+    /// <summary>Minimum panel height as a CSS length.</summary>
+    [Parameter]
+    public string? MinHeight { get; set; }
+
+    /// <summary>
+    /// Edge the desktop panel is docked to; <see cref="DialogSide.Center"/> by default. Below the
+    /// breakpoint the drawer slides from the matching edge.
+    /// </summary>
+    [Parameter]
+    public DialogSide Side { get; set; }
+
+    /// <summary>Enables pointer dragging of the desktop panel's header strip.</summary>
+    [Parameter]
+    public bool Draggable { get; set; }
+
+    /// <summary>Enables pointer resizing of the desktop panel.</summary>
+    [Parameter]
+    public bool Resizable { get; set; }
+
+    /// <summary>Focuses the first focusable element of the panel after it opens.</summary>
+    [Parameter]
+    public bool AutoFocusFirstElement { get; set; }
+
+    /// <summary>Closes the panel when the overlay is clicked; <see langword="true"/> by default.</summary>
+    [Parameter]
+    public bool CloseOnOverlayClick { get; set; } = true;
+
+    /// <summary>Closes the panel on Escape; <see langword="true"/> by default.</summary>
+    [Parameter]
+    public bool CloseOnEscape { get; set; } = true;
+
+    /// <summary>Renders the built-in close button of the desktop panel; <see langword="true"/> by default.</summary>
+    [Parameter]
+    public bool ShowCloseButton { get; set; } = true;
+
+    /// <summary>Applies the modal focus trap, scroll lock and Escape handling; <see langword="true"/> by default.</summary>
+    [Parameter]
+    public bool Modal { get; set; } = true;
+
+    /// <summary>Inline <c>z-index</c> of the desktop overlay and panel; 50 by default.</summary>
+    [Parameter]
+    public int ZIndex { get; set; } = 50;
+
     /// <summary>The dialog/drawer body, shared by both trees.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
@@ -91,6 +150,25 @@ public partial class ResponsiveDialog : ShadcnComponent, IAsyncDisposable
 
     /// <summary>True when there is a title or a description to render above the body.</summary>
     private bool HasHeader => !string.IsNullOrEmpty(Title) || !string.IsNullOrEmpty(Description);
+
+    /// <summary>The rendered <c>data-side</c> value of the host.</summary>
+    private string SideValue => Side switch
+    {
+        DialogSide.Start => "start",
+        DialogSide.End => "end",
+        DialogSide.Top => "top",
+        DialogSide.Bottom => "bottom",
+        _ => "center",
+    };
+
+    /// <summary>The drawer edge that matches the desktop side; centered dialogs use the bottom drawer.</summary>
+    private DrawerDirection DrawerDirection => Side switch
+    {
+        DialogSide.Start => DrawerDirection.Left,
+        DialogSide.End => DrawerDirection.Right,
+        DialogSide.Top => DrawerDirection.Top,
+        _ => DrawerDirection.Bottom,
+    };
 
     /// <inheritdoc />
     protected override void OnInitialized()
