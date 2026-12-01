@@ -1,0 +1,92 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@if (Slug == "dock")
+{
+    <DocPage Title="Dock"
+             Description="A floating bar of icons that magnify toward the pointer, with tooltips, an active dot and a flat touch fallback."
+             Code="@DockCode" Usage="@DockUsage">
+        <Preview>
+            <Dock Items="_system" AriaLabel="System dock" MaxScale="1.6" Magnetic="true" />
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Basic</h3>
+            <DocExample Page="P2DockDocs" Title="Basic" BodyClass="docs-preview-body">
+                <Dock AriaLabel="Application dock">
+                    <DockIcon Id="search" Label="Search" Active="true"><SearchIcon /></DockIcon>
+                    <DockIcon Id="copy" Label="Copy"><CopyIcon /></DockIcon>
+                    <DockIcon Id="info" Label="Info" Badge="2"><InfoIcon /></DockIcon>
+                    <DockIcon Id="check" Label="Tasks"><CheckIcon /></DockIcon>
+                </Dock>
+            </DocExample>
+
+            <h3 class="docs-example-title">Vertical</h3>
+            <DocExample Page="P2DockDocs" Title="Vertical" BodyClass="docs-preview-body">
+                <div class="flex h-72 items-center justify-start">
+                    <Dock Position="DockPosition.Left" AriaLabel="Editor tools" IconSize="36">
+                        <DockIcon Id="search" Label="Find" Active="true"><SearchIcon /></DockIcon>
+                        <DockIcon Id="copy" Label="Duplicate"><CopyIcon /></DockIcon>
+                        <DockIcon Id="info" Label="Details"><InfoIcon /></DockIcon>
+                    </Dock>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">With labels</h3>
+            <DocExample Page="P2DockDocs" Title="With labels" BodyClass="docs-preview-body">
+                <Dock Items="_labelled" ShowLabels="true" AriaLabel="Workspace dock" />
+            </DocExample>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    /// <summary>The component slug from the route.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private readonly IReadOnlyList<DockItem> _system =
+    [
+        new("finder", "Finder", Glyph("⌂"), Active: true),
+        new("search", "Search", Glyph("⌕")),
+        new("mail", "Mail", Glyph("✉"), Badge: "4"),
+        new("settings", "Settings", Glyph("⚙")),
+        new("trash", "Trash", Glyph("🗑")),
+    ];
+
+    private readonly IReadOnlyList<DockItem> _labelled =
+    [
+        new("home", "Home", Glyph("⌂"), Active: true),
+        new("files", "Files", Glyph("▤")),
+        new("people", "People", Glyph("☺"), Badge: "3"),
+        new("calendar", "Calendar", Glyph("▦")),
+    ];
+
+    private static RenderFragment Glyph(string value) => builder =>
+    {
+        builder.OpenElement(0, "span");
+        builder.AddAttribute(1, "class", "cn-dock-glyph");
+        builder.AddContent(2, value);
+        builder.CloseElement();
+    };
+
+    private const string DockCode = """
+<Dock Items="items" AriaLabel="Application dock" MaxScale="1.6" />
+""";
+
+    private const string DockUsage = """
+@using DB.Blazor.ShadcnUI.Components
+
+<Dock Items="items" AriaLabel="Application dock" MaxScale="1.5" Magnetic="true" />
+
+@code {
+    private IReadOnlyList<DockItem> items =
+    [
+        new("home", "Home", builder => builder.AddContent(0, "⌂"), Active: true),
+        new("search", "Search", builder => builder.AddContent(0, "⌕"), Badge: "4"),
+    ];
+}
+
+<Dock Position="DockPosition.Left" ShowLabels="true">
+    <DockIcon Label="Search"><SearchIcon /></DockIcon>
+    <DockIcon Label="Copy" Href="#copy"><CopyIcon /></DockIcon>
+</Dock>
+""";
+}

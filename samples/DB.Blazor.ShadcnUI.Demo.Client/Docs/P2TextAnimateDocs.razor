@@ -1,0 +1,69 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@if (Slug == "text-animate")
+{
+    <DocPage Title="Text Animate"
+             Description="Reveal text by word or character, type it, or rotate and morph between words with the Magic UI keyframes."
+             Code="@TextCode" Usage="@TextUsage">
+        <Preview>
+            <TextAnimate Text="Blur in by character" Mode="TextAnimateMode.PerCharacter"
+                         Animation="TextAnimateVariant.BlurInUp" Once="true" As="h2"
+                         Class="text-4xl font-semibold" />
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Typing</h3>
+            <DocExample Page="P2TextAnimateDocs" Title="Typing" BodyClass="docs-preview-body">
+                <TextAnimate Text="Hello World! 👋" Mode="TextAnimateMode.Typing" Delay="300"
+                             Duration="80" Loop="true" Cursor="true" As="span" Class="text-2xl font-medium" />
+            </DocExample>
+
+            <h3 class="docs-example-title">Rotate</h3>
+            <DocExample Page="P2TextAnimateDocs" Title="Rotate" BodyClass="docs-preview-body">
+                <div class="flex items-baseline gap-2 text-3xl font-semibold">
+                    <span>Build</span>
+                    <TextAnimate Items="_rotate" Mode="TextAnimateMode.Rotate" Loop="true"
+                                 Duration="1800" As="span" Class="text-primary" />
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Morph</h3>
+            <DocExample Page="P2TextAnimateDocs" Title="Morph" BodyClass="docs-preview-body">
+                <TextAnimate Items="_morph" Mode="TextAnimateMode.Morph" Loop="true"
+                             Duration="2200" As="h3" Class="text-2xl font-semibold" />
+            </DocExample>
+
+            <h3 class="docs-example-title">Per character</h3>
+            <DocExample Page="P2TextAnimateDocs" Title="Per character" BodyClass="docs-preview-body">
+                <TextAnimate Text="One grapheme at a time" Mode="TextAnimateMode.PerCharacter"
+                             Animation="TextAnimateVariant.SlideUp" Stagger="24" Delay="100"
+                             As="p" Class="text-lg" />
+            </DocExample>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    /// <summary>The component slug from the route.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private readonly string[] _rotate = ["faster", "accessible", "together", "once"];
+
+    private readonly string[] _morph = ["Design", "Compose", "Animate", "Ship"];
+
+    private const string TextCode = """
+<TextAnimate Text="Blur in by character" Mode="TextAnimateMode.PerCharacter"
+             Animation="TextAnimateVariant.BlurInUp" Once="true" As="h2" />
+""";
+
+    private const string TextUsage = """
+@using DB.Blazor.ShadcnUI.Components
+
+<TextAnimate Text="Hello World! 👋" Mode="TextAnimateMode.Typing" Duration="80" />
+
+<TextAnimate Items="words" Mode="TextAnimateMode.Rotate" Loop="true" As="h2" />
+
+@code {
+    private string[] words = ["faster", "accessible", "together"];
+}
+""";
+}

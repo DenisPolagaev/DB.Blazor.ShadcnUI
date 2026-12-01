@@ -1,0 +1,27 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnComponent
+
+@* Magic UI's Dock: a floating row of icons that grow toward the pointer. The spring lives in
+   `dp-dock.js`; this component owns the markup, the accessible names and the option snapshot. *@
+
+<style>@((MarkupString)DockStyles)</style>
+
+<nav @ref="_root" data-slot="dock" data-position="@PositionName" data-orientation="@OrientationName"
+     data-labels="@(ShowLabels ? "true" : null)" data-magnetic="@(Magnetic ? "true" : null)"
+     aria-label="@AccessibleLabel" class="@Classes" style="@RootStyle" @attributes="AdditionalAttributes">
+    <CascadingValue Value="Context" IsFixed="true">
+        <div data-slot="dock-items" class="cn-dock-items" role="list">
+            @if (Items is { Count: > 0 })
+            {
+                for (var index = 0; index < Items.Count; index++)
+                {
+                    <DockItemView Item="@Items[index]" Index="@index" />
+                }
+            }
+            else
+            {
+                @ChildContent
+            }
+        </div>
+    </CascadingValue>
+</nav>
