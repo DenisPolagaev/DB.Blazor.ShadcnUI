@@ -26,15 +26,23 @@ export async function waitForInteractive(page: Page): Promise<void> {
     return;
   }
 
-  for (let attempt = 0; attempt < 40; attempt++) {
-    if ((await page.locator(".docs-code-card").count()) > 0) {
-      break;
-    }
-    await codeTab.click({ force: true }).catch(() => undefined);
-    await page.waitForTimeout(250);
-  }
+  const card = page.locator(".docs-code-card").first();
+  // `expect.poll` replaces the old hand-rolled 250 ms sleep loop: it retries every 120 ms, exits as
+  // soon as the renderer answered the click, and costs nothing when hydration is already done.
+  await expect
+    .poll(
+      async () => {
+        if ((await card.count()) > 0) {
+          return true;
+        }
 
-  await expect(page.locator(".docs-code-card").first()).toBeVisible({ timeout: 5_000 });
+        await codeTab.click({ force: true }).catch(() => undefined);
+        return false;
+      },
+      { timeout: 15_000, intervals: [120] },
+    )
+    .toBe(true);
+
   await page.locator(".docs-tab", { hasText: "Preview" }).first().click({ force: true });
   await expect(page.locator(".docs-article .docs-preview .docs-preview-body").first()).toBeVisible();
 }

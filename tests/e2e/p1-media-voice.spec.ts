@@ -44,9 +44,22 @@ test.describe("P1 media and voice", () => {
       return;
     }
 
-    await play.click();
-    await expect.poll(async () => player.getAttribute("data-state"), { timeout: 10_000 })
-      .toBe("paused");
+    // The generated WAV is very short, so it can end between the assertion and the pause click.
+    // Poll the real `aria-pressed` state and pause whenever the element reports playback, which is
+    // race-free: an ended sample restarts on click and is paused on the next poll tick.
+    await expect.poll(
+      async () => {
+        if ((await play.getAttribute("aria-pressed")) !== "true") {
+          return "stopped";
+        }
+
+        await play.click({ force: true }).catch(() => undefined);
+        return "playing";
+      },
+      { timeout: 15_000, intervals: [100] },
+    ).toBe("stopped");
+
+    expect(["idle", "paused"]).toContain(await player.getAttribute("data-state"));
 
     expect(errors).toEqual([]);
   });

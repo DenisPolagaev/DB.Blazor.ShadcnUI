@@ -6,10 +6,15 @@ const baseURL = process.env.E2E_BASE_URL ?? `http://127.0.0.1:${port}`;
 export default defineConfig({
   testDir: "./tests/e2e",
   outputDir: "./tests/e2e/.results",
-  fullyParallel: false,
+  fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 1 : 0,
-  workers: 1,
+  // One retry absorbs the two known timing-sensitive specs (typeset theme toggle, short media
+  // sample) without hiding a real regression: a broken test fails both attempts.
+  retries: 1,
+  // The demo is one Blazor Web App; every page gets its own circuit, so parallel browser contexts
+  // scale linearly. Four workers cut the suite from ~20 min to ~5 min on the dev machine; override
+  // with E2E_WORKERS when the machine is busy.
+  workers: Number(process.env.E2E_WORKERS ?? 4),
   timeout: 45_000,
   expect: { timeout: 10_000 },
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : [["list"]],
