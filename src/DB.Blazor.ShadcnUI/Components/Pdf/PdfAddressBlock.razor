@@ -1,0 +1,61 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+
+@* A small labelled address block ("From", "Bill to"): an uppercase label, the party name and one
+   muted paragraph per line. *@
+<div data-slot="pdf-address-block" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    @if (!string.IsNullOrWhiteSpace(Title))
+    {
+        <p data-slot="pdf-address-title"
+           class="cn-pdf-address-title text-[0.7rem] font-semibold uppercase tracking-wide text-muted-foreground">
+            @Title
+        </p>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Name))
+    {
+        <p data-slot="pdf-address-name" class="cn-pdf-address-name text-sm font-medium">@Name</p>
+    }
+
+    @if (Lines is not null)
+    {
+        @foreach (var line in Lines)
+        {
+            if (!string.IsNullOrWhiteSpace(line))
+            {
+                <p data-slot="pdf-address-line" class="cn-pdf-address-line text-sm text-muted-foreground">
+                    @line
+                </p>
+            }
+        }
+    }
+
+    @if (ChildContent is not null)
+    {
+        <div data-slot="pdf-address-content" class="cn-pdf-address-content text-sm text-muted-foreground">
+            @ChildContent
+        </div>
+    }
+</div>
+
+@code {
+    /// <summary>The uppercase block label, e.g. <c>From</c> or <c>Bill to</c>.</summary>
+    [Parameter]
+    public string? Title { get; set; }
+
+    /// <summary>The party name, rendered in medium weight.</summary>
+    [Parameter]
+    public string? Name { get; set; }
+
+    /// <summary>Address, e-mail or phone lines; blank lines are skipped.</summary>
+    [Parameter]
+    public IReadOnlyList<string?>? Lines { get; set; }
+
+    /// <summary>Extra content under the lines.</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    private string? Classes => MergeClass(
+        "cn-pdf-address-block flex min-w-0 flex-col gap-1");
+}

@@ -1,0 +1,92 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+
+@* A plain semantic table for printed documents: string headers, string rows and optional per-column
+   alignment. No sorting, paging or selection — a document table is static by design. *@
+<table data-slot="pdf-table" data-zebra="@(Zebra ? "true" : null)" class="@Classes" style="@Style"
+       @attributes="AdditionalAttributes">
+    @if (!string.IsNullOrWhiteSpace(Caption))
+    {
+        <caption data-slot="pdf-table-caption" class="mt-2 text-xs text-muted-foreground">@Caption</caption>
+    }
+
+    @if (Headers is { Count: > 0 })
+    {
+        <thead data-slot="pdf-table-header" class="cn-pdf-table-header border-b border-border print:table-header-group">
+            <tr data-slot="pdf-table-head-row">
+                @for (var index = 0; index < Headers.Count; index++)
+                {
+                    var header = Headers[index];
+                    <th scope="col" class="@HeadClass(index)">@header</th>
+                }
+            </tr>
+        </thead>
+    }
+
+    <tbody data-slot="pdf-table-body" class="cn-pdf-table-body">
+        @foreach (var row in Rows ?? [])
+        {
+            if (row is null)
+            {
+                continue;
+            }
+
+            <tr data-slot="pdf-table-row" class="@RowClasses">
+                @for (var index = 0; index < ColumnCount; index++)
+                {
+                    <td class="@CellClass(index)">@CellAt(row, index)</td>
+                }
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    /// <summary>Column labels; when <c>null</c>/empty the table renders no header row.</summary>
+    [Parameter]
+    public IReadOnlyList<string?>? Headers { get; set; }
+
+    /// <summary>Body rows; each row is one cell per column (missing cells render blank).</summary>
+    [Parameter]
+    public IReadOnlyList<IReadOnlyList<string?>>? Rows { get; set; }
+
+    /// <summary>Optional per-column alignment; columns beyond the list are left aligned.</summary>
+    [Parameter]
+    public IReadOnlyList<PdfTableAlign>? ColumnAlign { get; set; }
+
+    /// <summary>An optional table caption.</summary>
+    [Parameter]
+    public string? Caption { get; set; }
+
+    /// <summary>Alternating row background, useful for long item lists.</summary>
+    [Parameter]
+    public bool Zebra { get; set; }
+
+    private int ColumnCount => Headers is { Count: > 0 } headers
+        ? headers.Count
+        : Rows is { Count: > 0 } rows
+            ? rows.Max(row => row?.Count ?? 0)
+            : 0;
+
+    private string? Classes => MergeClass(
+        "cn-pdf-table w-full caption-bottom border-collapse text-sm print:break-inside-auto");
+
+    private string? RowClasses => Cx(
+        "cn-pdf-table-row border-b border-border/60 transition-colors",
+        Zebra ? "even:bg-muted/40" : null);
+
+    private PdfTableAlign AlignAt(int index) =>
+        ColumnAlign is not null && index < ColumnAlign.Count ? ColumnAlign[index] : PdfTableAlign.Start;
+
+    private string? HeadClass(int index) => Cx(
+        "cn-pdf-table-head h-9 px-2 align-middle text-xs font-medium uppercase tracking-wide text-muted-foreground",
+        AlignAt(index).ToClass());
+
+    private string? CellClass(int index) => Cx(
+        "cn-pdf-table-cell px-2 py-2 align-middle",
+        AlignAt(index).ToClass());
+
+    private static string? CellAt(IReadOnlyList<string?> row, int index) =>
+        index < row.Count ? row[index] : null;
+}

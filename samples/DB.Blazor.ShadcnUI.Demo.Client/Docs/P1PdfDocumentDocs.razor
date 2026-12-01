@@ -1,0 +1,190 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@if (Slug == "pdf-document")
+{
+    <DocPage Title="PDF Document"
+             Description="A printable document family: page-sized HTML sheets, headers, sections, tables and totals that the browser prints to PDF — no binary writer and no JS layout."
+             Code="@Code" Usage="@Usage">
+        <Preview>
+            <div class="w-full overflow-x-auto">
+                <PdfDocument Title="Invoice INV-2026-001" Footer="Payment due within 30 days."
+                             ShowPageNumber="true">
+                    <PdfPage>
+                        <PdfInvoice InvoiceNumber="INV-2026-001"
+                                    InvoiceDate="February 17, 2026"
+                                    DueDate="March 17, 2026"
+                                    From="@Seller" To="@Buyer"
+                                    Items="@InvoiceItems" Tax="2537.50m"
+                                    Notes="Thank you for your business!" />
+                    </PdfPage>
+                </PdfDocument>
+            </div>
+        </Preview>
+
+        <Examples>
+            <h3 class="docs-example-title">Invoice</h3>
+            <DocExample Page="P1PdfDocumentDocs" Title="Invoice" BodyClass="docs-preview-body overflow-x-auto">
+                <PdfDocument Title="Invoice INV-2026-001" Footer="Payment due within 30 days."
+                             ShowPageNumber="true">
+                    <PdfPage>
+                        <PdfInvoice InvoiceNumber="INV-2026-001"
+                                    InvoiceDate="February 17, 2026"
+                                    DueDate="March 17, 2026"
+                                    From="@Seller" To="@Buyer"
+                                    Items="@InvoiceItems" Tax="2537.50m"
+                                    Notes="Thank you for your business!" />
+                    </PdfPage>
+                </PdfDocument>
+            </DocExample>
+
+            <h3 class="docs-example-title">Report Section</h3>
+            <DocExample Page="P1PdfDocumentDocs" Title="Report Section" BodyClass="docs-preview-body overflow-x-auto">
+                <PdfDocument Title="Quarterly Revenue Report" PageSize="PdfPageSize.Letter"
+                             Orientation="PdfOrientation.Landscape" Footer="Finance Ops · Q1 2026"
+                             ShowPageNumber="true">
+                    <PdfPage>
+                        <PdfHeader Title="Quarterly Revenue Report" Subtitle="Revenue, margin and expense control"
+                                   Meta="@ReportMeta" />
+                        <PdfSection Title="Highlights" Description="What changed this quarter" Columns="3">
+                            <p class="text-sm">Revenue accelerated after the enterprise expansion campaign.</p>
+                            <p class="text-sm">Gross margin improved on renegotiated infrastructure costs.</p>
+                            <p class="text-sm">Collections needs follow-up on two overdue accounts.</p>
+                        </PdfSection>
+                        <PdfTable Headers="@ReportHeaders" Rows="@ReportRows"
+                                  ColumnAlign="@ReportAlign" Zebra="true" Caption="Revenue by region" />
+                        <PdfTotals Items="@ReportTotals" />
+                    </PdfPage>
+                </PdfDocument>
+            </DocExample>
+
+            <h3 class="docs-example-title">Print</h3>
+            <DocExample Page="P1PdfDocumentDocs" Title="Print" BodyClass="docs-preview-body overflow-x-auto">
+                <div class="flex w-full flex-col gap-3">
+                    <div>
+                        <Button OnClick="PrintAsync" data-testid="pdf-print">Print to PDF</Button>
+                    </div>
+                    <PdfDocument @ref="_printDocument" Title="Print preview" Footer="Printed from the browser."
+                                 ShowPageNumber="true">
+                        <PdfPage>
+                            <PdfHeader Title="Delivery Note" Subtitle="DN-2026-014"
+                                       Meta="@PrintMeta" />
+                            <PdfSection Title="Contents">
+                                <PdfTable Headers="@DeliveryHeaders" Rows="@DeliveryRows" />
+                            </PdfSection>
+                        </PdfPage>
+                    </PdfDocument>
+                </div>
+            </DocExample>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    /// <summary>The component slug from the route.</summary>
+    [Parameter]
+    public string? Slug { get; set; }
+
+    private PdfDocument? _printDocument;
+
+    private static readonly PdfParty Seller =
+        new("pdfcn", new[] { "Nagpur, IN", "hello@pdfcn.app" });
+
+    private static readonly PdfParty Buyer =
+        new("Client Corp.", new[] { "456 Client Ave, Suite 2", "contact@clientcorp.com" });
+
+    private static readonly IReadOnlyList<PdfInvoiceLine> InvoiceItems =
+    [
+        new PdfInvoiceLine("Web Development", 1, 12_500m),
+        new PdfInvoiceLine("UI/UX Design", 1, 8_750m),
+        new PdfInvoiceLine("Consulting", 10, 1_500m),
+    ];
+
+    private static readonly IReadOnlyList<PdfMetaItem> ReportMeta =
+    [
+        new PdfMetaItem("Period", "Q1 2026"),
+        new PdfMetaItem("Generated", "February 23, 2026"),
+    ];
+
+    private static readonly IReadOnlyList<string?> ReportHeaders =
+        new string?[] { "Region", "Revenue", "Margin", "Status" };
+
+    private static readonly IReadOnlyList<IReadOnlyList<string?>> ReportRows =
+    [
+        new string?[] { "Enterprise", "$1,420,000", "63.2%", "On track" },
+        new string?[] { "SMB", "$780,000", "58.9%", "On track" },
+        new string?[] { "Collections", "$280,000", "41.0%", "At risk" },
+    ];
+
+    private static readonly IReadOnlyList<PdfTableAlign> ReportAlign =
+    [
+        PdfTableAlign.Start,
+        PdfTableAlign.End,
+        PdfTableAlign.End,
+        PdfTableAlign.End,
+    ];
+
+    private static readonly IReadOnlyList<PdfTotalItem> ReportTotals =
+    [
+        new PdfTotalItem("Revenue", "$2,480,000.00"),
+        new PdfTotalItem("Gross margin", "$1,532,640.00"),
+        new PdfTotalItem("Total variance", "+14.2% QoQ", Emphasized: true),
+    ];
+
+    private static readonly IReadOnlyList<PdfMetaItem> PrintMeta =
+    [
+        new PdfMetaItem("Date", "December 1, 2026"),
+        new PdfMetaItem("Carrier", "DHL Express"),
+    ];
+
+    private static readonly IReadOnlyList<string?> DeliveryHeaders =
+        new string?[] { "Item", "Qty" };
+
+    private static readonly IReadOnlyList<IReadOnlyList<string?>> DeliveryRows =
+    [
+        new string?[] { "ShadcnUI component kit", "1" },
+        new string?[] { "Printed documentation", "2" },
+    ];
+
+    private async Task PrintAsync()
+    {
+        if (_printDocument is not null)
+        {
+            await _printDocument.PrintAsync();
+        }
+    }
+
+    private const string Code = """
+        <PdfDocument Title="Invoice INV-2026-001" ShowPageNumber="true">
+            <PdfPage>
+                <PdfInvoice InvoiceNumber="INV-2026-001"
+                            InvoiceDate="February 17, 2026"
+                            DueDate="March 17, 2026"
+                            From="@seller" To="@buyer"
+                            Items="@items" Tax="2537.50m" />
+            </PdfPage>
+        </PdfDocument>
+        """;
+
+    private const string Usage = """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <PdfDocument @ref="document" Title="Report" PageSize="PdfPageSize.A4"
+                     Footer="Finance Ops" ShowPageNumber="true">
+            <PdfPage>
+                <PdfHeader Title="Quarterly Report" Meta="@meta" />
+                <PdfSection Title="Summary">
+                    <p>Revenue grew 14.2% quarter over quarter.</p>
+                </PdfSection>
+                <PdfTable Headers="@headers" Rows="@rows" />
+                <PdfTotals Items="@totals" />
+            </PdfPage>
+        </PdfDocument>
+
+        @code {
+            private PdfDocument? document;
+
+            // Prints the rendered HTML through the browser's own Save as PDF dialog.
+            private Task PrintAsync() => document?.PrintAsync() ?? Task.CompletedTask;
+        }
+        """;
+}

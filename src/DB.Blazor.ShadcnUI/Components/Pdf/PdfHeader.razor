@@ -1,0 +1,87 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+
+@* A document header: an optional logo, the title/subtitle block on the left and a label/value meta
+   column on the right (invoice number, date, due date — the pdfcn `logo-left` layout). *@
+<header data-slot="pdf-header" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    <div class="cn-pdf-header-main flex min-w-0 items-center gap-4">
+        @if (Logo is not null)
+        {
+            <div data-slot="pdf-header-logo" class="cn-pdf-header-logo shrink-0">@Logo</div>
+        }
+        else if (!string.IsNullOrWhiteSpace(LogoSrc))
+        {
+            <img data-slot="pdf-header-logo" src="@LogoSrc" alt="@LogoAlt"
+                 class="cn-pdf-header-logo size-12 shrink-0 rounded-sm object-contain" />
+        }
+
+        <div class="cn-pdf-header-titles flex min-w-0 flex-col gap-1">
+            @if (!string.IsNullOrWhiteSpace(Title))
+            {
+                <p data-slot="pdf-header-title" class="truncate text-2xl font-semibold leading-none tracking-tight">
+                    @Title
+                </p>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Subtitle))
+            {
+                <p data-slot="pdf-header-subtitle" class="text-sm text-muted-foreground">@Subtitle</p>
+            }
+
+            @if (ChildContent is not null)
+            {
+                <div data-slot="pdf-header-content" class="text-sm text-muted-foreground">@ChildContent</div>
+            }
+        </div>
+    </div>
+
+    @if (Meta is { Count: > 0 })
+    {
+        <dl data-slot="pdf-header-meta" class="cn-pdf-header-meta grid shrink-0 gap-2 text-right text-xs">
+            @foreach (var item in Meta)
+            {
+                <div data-slot="pdf-header-meta-item" class="flex flex-col gap-0.5">
+                    <dt class="font-medium uppercase tracking-wide text-muted-foreground">@item.Label</dt>
+                    @if (item.Value is not null)
+                    {
+                        <dd class="font-semibold text-foreground">@item.Value</dd>
+                    }
+                </div>
+            }
+        </dl>
+    }
+</header>
+
+@code {
+    /// <summary>The organisation or document name; omitted when only a logo is used.</summary>
+    [Parameter]
+    public string? Title { get; set; }
+
+    /// <summary>A one-line subtitle under the title, e.g. the company tagline or address.</summary>
+    [Parameter]
+    public string? Subtitle { get; set; }
+
+    /// <summary>An image URL for the logo; ignored when <see cref="Logo"/> is supplied.</summary>
+    [Parameter]
+    public string? LogoSrc { get; set; }
+
+    /// <summary>Alt text for <see cref="LogoSrc"/>; empty by default because the title carries the name.</summary>
+    [Parameter]
+    public string? LogoAlt { get; set; }
+
+    /// <summary>A custom logo fragment (an SVG, an <c>Avatar</c>, …), taking precedence over <see cref="LogoSrc"/>.</summary>
+    [Parameter]
+    public RenderFragment? Logo { get; set; }
+
+    /// <summary>Label/value pairs rendered right-aligned, e.g. invoice number, date and due date.</summary>
+    [Parameter]
+    public IReadOnlyList<PdfMetaItem>? Meta { get; set; }
+
+    /// <summary>Extra content under the title/subtitle.</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    private string? Classes => MergeClass(
+        "cn-pdf-header flex items-start justify-between gap-6 border-b border-border pb-4 print:break-inside-avoid");
+}

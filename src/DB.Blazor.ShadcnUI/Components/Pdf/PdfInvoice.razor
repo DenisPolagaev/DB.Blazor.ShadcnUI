@@ -1,0 +1,47 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+
+@* The invoice composite: header with the invoice number/date/due meta, the from/bill-to party row,
+   the line-item table and the subtotal/tax/total summary. It is a body primitive — wrap it in a
+   PdfDocument/PdfPage to print it. *@
+<div data-slot="pdf-invoice" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    <PdfHeader Title="@EffectiveTitle" Subtitle="@InvoiceNumber" Meta="@MetaItems"
+               LogoSrc="@LogoSrc" Logo="@Logo" />
+
+    @if (From is not null || To is not null)
+    {
+        <PdfSection Columns="2">
+            @if (From is not null)
+            {
+                <PdfAddressBlock Title="@(ShadcnLocalizer.Get("From"))" Name="@From.Name" Lines="@From.Lines" />
+            }
+
+            @if (To is not null)
+            {
+                <PdfAddressBlock Title="@(ShadcnLocalizer.Get("BillTo"))" Name="@To.Name" Lines="@To.Lines" />
+            }
+        </PdfSection>
+    }
+
+    @if (TableRows.Count > 0)
+    {
+        <PdfTable Headers="@TableHeaders" Rows="@TableRows" ColumnAlign="@TableAlign" Zebra="true" />
+    }
+
+    <PdfTotals Items="@TotalsItems" />
+
+    @if (!string.IsNullOrWhiteSpace(Notes))
+    {
+        <p data-slot="pdf-invoice-notes" class="cn-pdf-invoice-notes text-xs text-muted-foreground">@Notes</p>
+    }
+
+    @if (ChildContent is not null)
+    {
+        @ChildContent
+    }
+</div>
+
+@code {
+    private string? Classes => MergeClass("cn-pdf-invoice flex flex-col gap-6");
+}

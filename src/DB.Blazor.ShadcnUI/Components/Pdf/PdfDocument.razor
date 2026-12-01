@@ -1,0 +1,28 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+
+@* A printable document, not a binary PDF writer: the consumer prints the rendered HTML to PDF
+   through the browser (`PrintAsync()` → `window.print()`), and the `print:` utilities in the class
+   list strip the on-screen chrome (shadow, border, muted backdrop, page padding). The markup is
+   server-rendered and stable — no JS is involved in the layout. *@
+<div data-slot="pdf-document" role="document" data-page-size="@PageSize.ToDataValue()"
+     data-orientation="@Orientation.ToDataValue()" aria-label="@AriaLabel"
+     aria-labelledby="@(TitleIdOrNull)" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    @if (!string.IsNullOrWhiteSpace(Title))
+    {
+        <h1 id="@TitleId" data-slot="pdf-document-title" class="@TitleClasses">@Title</h1>
+    }
+
+    <CascadingValue Value="_context" IsFixed="true">
+        <div data-slot="pdf-document-body" class="cn-pdf-document-body flex w-full flex-col items-center gap-6 print:block print:gap-0">
+            @ChildContent
+        </div>
+
+        @if (HasFooter)
+        {
+            <PdfFooter Class="cn-pdf-document-footer w-full" Text="@Footer"
+                       Page="@(ShowPageNumber ? 1 : null)" PageCount="@(ShowPageNumber ? 1 : null)" />
+        }
+    </CascadingValue>
+</div>
