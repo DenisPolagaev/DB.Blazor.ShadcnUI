@@ -121,6 +121,38 @@
                     }
                 </div>
             </DocExample>
+
+            <h3 class="docs-example-title">Filter Operators and Advanced Mode</h3>
+            <DocExample Page="DataTableDocs" Title="Filter Operators and Advanced Mode" BodyClass="docs-preview-body docs-preview-block">
+                <DataTable TItem="PaymentRow" Items="_payments" Columns="_operatorColumns"
+                           FilterMode="DataTableFilterMode.Advanced" ShowGlobalFilter="false"
+                           PageSize="10" ShowPagination="false" Class="w-full" />
+                <p class="text-sm text-muted-foreground">
+                    Every column opens a popover with its allowed operators. Status is an enum lookup;
+                    amount compares numerically; a second condition joins the first with AND or OR.
+                </p>
+            </DocExample>
+
+            <h3 class="docs-example-title">State Persistence</h3>
+            <DocExample Page="DataTableDocs" Title="State Persistence" BodyClass="docs-preview-body docs-preview-block">
+                <div class="flex w-full flex-col gap-3">
+                    <DataTable @ref="_stateTable" TItem="PaymentRow" Items="_payments" Columns="_sortableColumns"
+                               State="_tableState" StateChanged="OnTableStateChanged"
+                               PageSize="3" Class="w-full" />
+                    <div class="flex flex-wrap items-center gap-2">
+                        <Button Variant="ButtonVariant.Outline" OnClick="SaveStateAsync" data-testid="state-save">
+                            Save state
+                        </Button>
+                        <Button Variant="ButtonVariant.Outline" OnClick="RestoreStateAsync" data-testid="state-restore">
+                            Restore state
+                        </Button>
+                        <Button Variant="ButtonVariant.Ghost" OnClick="ClearSavedStateAsync" data-testid="state-clear">
+                            Clear saved state
+                        </Button>
+                        <span class="text-sm text-muted-foreground" data-testid="state-status">@_stateStatus</span>
+                    </div>
+                </div>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -138,6 +170,10 @@
     private string? _csvDataUri;
     private string? _excelDataUri;
     private string? _exportStatus;
+    private DataTable<PaymentRow>? _stateTable;
+    private DataTableState? _tableState;
+    private DataTableState? _savedState;
+    private string _stateStatus = "No saved state.";
 
     private readonly List<PaymentRow> _payments =
     [
@@ -162,10 +198,13 @@
     private IReadOnlyList<DataTableColumn<PaymentRow>> _footerColumns = [];
     private IReadOnlyList<DataTableColumn<PaymentRow>> _groupFooterColumns = [];
     private IReadOnlyList<DataTableColumn<PaymentRow>> _exportColumns = [];
+    private IReadOnlyList<DataTableColumn<PaymentRow>> _operatorColumns = [];
 
     /// <inheritdoc />
     protected override void OnInitialized()
     {
+        _operatorColumns = CreateOperatorColumns();
+
         _columns =
         [
             new DataTableColumn<PaymentRow>
@@ -447,6 +486,119 @@
                 ExportValue = payment => payment.Amount,
             },
         ];
+    }
+
+    /// <summary>
+    /// The operator examples: a lookup enum filter, text operators and a numeric comparison that
+    /// reads the column's typed sort expression instead of its text.
+    /// </summary>
+    private IReadOnlyList<DataTableColumn<PaymentRow>> CreateOperatorColumns() =>
+    [
+        new DataTableColumn<PaymentRow>
+        {
+            Id = "status",
+            Header = "Status",
+            Hideable = false,
+            Cell = payment => @<Badge Variant="@StatusVariant(payment.Status)">@payment.Status</Badge>,
+            SearchText = payment => payment.Status,
+            SortKey = payment => payment.Status,
+            FilterKind = DataTableColumnFilterKind.Text,
+            FilterText = payment => payment.Status,
+            FilterOperators =
+            [
+                DataTableFilterOperator.Equals,
+                DataTableFilterOperator.NotEquals,
+                DataTableFilterOperator.In,
+                DataTableFilterOperator.NotIn,
+            ],
+            FilterLookup =
+            [
+                new DataTableFilterLookupData { Value = "success", Label = "Success" },
+                new DataTableFilterLookupData { Value = "processing", Label = "Processing" },
+                new DataTableFilterLookupData { Value = "failed", Label = "Failed" },
+                new DataTableFilterLookupData { Value = "pending", Label = "Pending" },
+            ],
+        },
+        new DataTableColumn<PaymentRow>
+        {
+            Id = "email",
+            Header = "Email",
+            Cell = payment => @<span class="lowercase">@payment.Email</span>,
+            SortKey = payment => payment.Email,
+            SearchText = payment => payment.Email,
+            FilterKind = DataTableColumnFilterKind.Text,
+            FilterText = payment => payment.Email,
+            FilterOperators =
+            [
+                DataTableFilterOperator.Contains,
+                DataTableFilterOperator.StartsWith,
+                DataTableFilterOperator.EndsWith,
+                DataTableFilterOperator.Equals,
+                DataTableFilterOperator.NotEquals,
+            ],
+        },
+        new DataTableColumn<PaymentRow>
+        {
+            Id = "amount",
+            Header = "Amount",
+            HeaderClass = "text-right",
+            Class = "text-right",
+            Cell = payment => @<div class="font-medium">@payment.Amount.ToString("C", CultureInfo.GetCultureInfo("en-US"))</div>,
+            SortKey = payment => payment.Amount,
+            SortExpression = payment => payment.Amount,
+            SearchText = payment => payment.Amount.ToString(CultureInfo.InvariantCulture),
+            FilterKind = DataTableColumnFilterKind.Text,
+            FilterText = payment => payment.Amount.ToString(CultureInfo.InvariantCulture),
+            FilterOperators =
+            [
+                DataTableFilterOperator.GreaterThan,
+                DataTableFilterOperator.GreaterThanOrEquals,
+                DataTableFilterOperator.LessThan,
+                DataTableFilterOperator.LessThanOrEquals,
+                DataTableFilterOperator.Equals,
+            ],
+        },
+    ];
+
+    /// <summary>Persists the current table state in the page (a real app would store it in localStorage or a user row).</summary>
+    private Task SaveStateAsync()
+    {
+        if (_stateTable is null)
+        {
+            return Task.CompletedTask;
+        }
+
+        _savedState = _stateTable.GetState();
+        _stateStatus = $"Saved page {_savedState.PageIndex + 1}, {_savedState.PageSize} rows per page.";
+        return Task.CompletedTask;
+    }
+
+    /// <summary>Restores the saved state through <see cref="DataTable{TItem}.LoadState"/>.</summary>
+    private async Task RestoreStateAsync()
+    {
+        if (_stateTable is null || _savedState is null)
+        {
+            _stateStatus = "Nothing saved yet.";
+            return;
+        }
+
+        await _stateTable.LoadState(_savedState);
+        _stateStatus = $"Restored page {_savedState.PageIndex + 1}, {_savedState.PageSize} rows per page.";
+    }
+
+    /// <summary>Forgets the saved state so the next restore reports that nothing was stored.</summary>
+    private Task ClearSavedStateAsync()
+    {
+        _savedState = null;
+        _stateStatus = "No saved state.";
+        return Task.CompletedTask;
+    }
+
+    /// <summary>Keeps the bound state in sync with every table change.</summary>
+    private void OnTableStateChanged(DataTableState state)
+    {
+        _tableState = state;
+        _stateStatus = $"Page {state.PageIndex + 1}, {state.PageSize} rows per page.";
     }
 
     /// <summary>Exports every filtered row to CSV and exposes the returned text to the page.</summary>

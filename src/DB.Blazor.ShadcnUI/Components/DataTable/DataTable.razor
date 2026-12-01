@@ -24,7 +24,9 @@
                                     SelectedChanged="OnFilterBarChangedAsync"
                                     OnReset="ResetColumnFiltersAsync"
                                     FacetOptions="FacetOptions"
-                                    FacetCount="FacetCount" />
+                                    FacetCount="FacetCount"
+                                    Mode="FilterMode"
+                                    ConditionMode="FilterConditionMode" />
             </div>
             <div class="flex items-center gap-2">
                 @if (HasHideableColumns)
@@ -43,7 +45,7 @@
                                 @foreach (var column in HideableColumns)
                                 {
                                     <DropdownMenuCheckboxItem @key="column.Id" Checked="@IsColumnVisible(column)"
-                                                              CheckedChanged="@(visible => SetColumnVisible(column, visible))"
+                                                              CheckedChanged="@(visible => SetColumnVisibleAsync(column, visible))"
                                                               Class="capitalize">@column.Id</DropdownMenuCheckboxItem>
                                 }
                             </DropdownMenuGroup>

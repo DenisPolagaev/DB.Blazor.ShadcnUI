@@ -9,9 +9,10 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// replacement for the <c>@tanstack/react-table</c> table the upstream Data Table guide builds.
 /// </summary>
 /// <remarks>
-/// Sorting (single and multi-column), global filtering, column filters (text and faceted),
-/// pagination, row selection, column visibility, column pinning, drag reordering, grouping, row
-/// expansion and the manual (server-side) modes all live here. Upstream has no data-table registry
+/// Sorting (single and multi-column), global filtering, column filters (text, faceted, operators and
+/// two-condition advanced groups), pagination, row selection, column visibility, column pinning,
+/// drag reordering, grouping, row expansion, the manual (server-side) modes and the persistable
+/// <see cref="DataTableState"/> all live here. Upstream has no data-table registry
 /// component (the docs guide composes one), so the wrappers carry port-only
 /// <c>data-slot="data-table*"</c> markers; the table itself still renders through
 /// <see cref="Table"/>, <see cref="TableHeader"/>, <see cref="TableBody"/>, <see cref="TableRow"/>,
@@ -39,6 +40,8 @@ public partial class DataTable<TItem> : ShadcnComponent
     private IReadOnlySet<string>? _selectedSnapshot;
     private IReadOnlySet<string>? _expandedSnapshot;
     private IReadOnlyList<string>? _columnOrderSnapshot;
+    private DataTableState? _stateSnapshot;
+    private IReadOnlyList<string>? _stateGrouping;
 
     /// <summary>The rows to display.</summary>
     [Parameter]
@@ -233,6 +236,43 @@ public partial class DataTable<TItem> : ShadcnComponent
     [Parameter]
     public EventCallback<IReadOnlyList<string>> ColumnOrderChanged { get; set; }
 
+    /// <summary>
+    /// How the toolbar renders column filters: the compact text/faceted controls
+    /// (<see cref="DataTableFilterMode.Simple"/>, the default and the previous behaviour) or an
+    /// operator popover per column (<see cref="DataTableFilterMode.Advanced"/>).
+    /// </summary>
+    [Parameter]
+    public DataTableFilterMode FilterMode { get; set; } = DataTableFilterMode.Simple;
+
+    /// <summary>
+    /// How many conditions an advanced filter popover offers: two (the default) or one for
+    /// <see cref="DataTableFilterMode.Simple"/>. Ignored when
+    /// <see cref="FilterMode"/> is <see cref="DataTableFilterMode.Simple"/>.
+    /// </summary>
+    [Parameter]
+    public DataTableFilterMode FilterConditionMode { get; set; } = DataTableFilterMode.Advanced;
+
+    /// <summary>
+    /// The complete table state (sorting, filters, page, visibility, order, widths, global filter,
+    /// grouping and selection). When supplied it wins over the individual parameters; the table
+    /// applies it on every new value and keeps it in sync through <see cref="StateChanged"/>.
+    /// </summary>
+    /// <remarks>
+    /// Precedence: <see cref="State"/> over <see cref="PageSize"/>, <see cref="GlobalFilter"/> and
+    /// <see cref="ColumnOrder"/>; the <see cref="DataTableState.HiddenColumns"/> list over each
+    /// column's <see cref="DataTableColumn{TItem}.Visible"/>; and
+    /// <see cref="DataTableState.ColumnWidths"/> over a declared
+    /// <see cref="DataTableColumn{TItem}.Width"/>. With <see cref="State"/> omitted the individual
+    /// parameters behave exactly as before. <see cref="LoadState"/> applies a state handed over
+    /// programmatically without requiring the parameter.
+    /// </remarks>
+    [Parameter]
+    public DataTableState? State { get; set; }
+
+    /// <summary>Raised with the new complete state after every page, sort, filter, visibility, order or width change.</summary>
+    [Parameter]
+    public EventCallback<DataTableState> StateChanged { get; set; }
+
     private string? Classes => MergeClass("w-full");
 
     private TableView View => _view ??= BuildView();
@@ -262,7 +302,7 @@ public partial class DataTable<TItem> : ShadcnComponent
     {
         get
         {
-            var order = ColumnOrder ?? _columnOrder;
+            var order = State is null ? ColumnOrder ?? _columnOrder : _columnOrder;
             if (order.Count == 0)
             {
                 return Columns;
@@ -364,19 +404,23 @@ public partial class DataTable<TItem> : ShadcnComponent
         }
     }
 
-    /// <summary>The grouping columns resolved from <see cref="Grouping"/>, outer level first.</summary>
+    /// <summary>The grouping state: an applied <see cref="DataTableState"/> wins over the parameter.</summary>
+    private IReadOnlyList<string>? EffectiveGrouping => _stateGrouping ?? Grouping;
+
+    /// <summary>The grouping columns resolved from <see cref="EffectiveGrouping"/>, outer level first.</summary>
     private IReadOnlyList<DataTableColumn<TItem>> GroupColumns
     {
         get
         {
-            if (Grouping is null || Grouping.Count == 0)
+            var grouping = EffectiveGrouping;
+            if (grouping is null || grouping.Count == 0)
             {
                 return Array.Empty<DataTableColumn<TItem>>();
             }
 
-            var columns = new List<DataTableColumn<TItem>>(Grouping.Count);
+            var columns = new List<DataTableColumn<TItem>>(grouping.Count);
             var seen = new HashSet<string>(StringComparer.Ordinal);
-            foreach (var id in Grouping)
+            foreach (var id in grouping)
             {
                 if (!seen.Add(id))
                 {
@@ -449,18 +493,27 @@ public partial class DataTable<TItem> : ShadcnComponent
             {
                 _facetFilters.Remove(id);
             }
+
+            foreach (var id in _advancedFilters.Keys.Where(id => !ids.Contains(id)).ToList())
+            {
+                _advancedFilters.Remove(id);
+            }
         }
 
         NormalizeColumnOrder();
 
-        if (_pageSizeParameter != PageSize)
+        if (State is null && _pageSizeParameter != PageSize)
         {
             _pageSizeParameter = PageSize;
             _pageSize = Math.Max(1, PageSize);
             _page = 1;
         }
+        else
+        {
+            _pageSizeParameter = PageSize;
+        }
 
-        if (!ReferenceEquals(_selectedSnapshot, SelectedIds))
+        if (State is null && !ReferenceEquals(_selectedSnapshot, SelectedIds))
         {
             _selectedSnapshot = SelectedIds;
             _selected.Clear();
@@ -470,7 +523,7 @@ public partial class DataTable<TItem> : ShadcnComponent
             }
         }
 
-        if (!ReferenceEquals(_expandedSnapshot, ExpandedRowIds))
+        if (State is null && !ReferenceEquals(_expandedSnapshot, ExpandedRowIds))
         {
             _expandedSnapshot = ExpandedRowIds;
             _expandedRows.Clear();
@@ -480,15 +533,149 @@ public partial class DataTable<TItem> : ShadcnComponent
             }
         }
 
-        if (GlobalFilter is not null && !string.Equals(GlobalFilter, _filter, StringComparison.Ordinal))
+        if (State is null && GlobalFilter is not null && !string.Equals(GlobalFilter, _filter, StringComparison.Ordinal))
         {
             _filter = GlobalFilter;
+        }
+
+        if (!ReferenceEquals(_stateSnapshot, State))
+        {
+            _stateSnapshot = State;
+            if (State is not null)
+            {
+                ApplyState(State);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Copies a <see cref="DataTableState"/> into the internal state. The state is authoritative:
+    /// page size, sorting, filters (including operators and advanced groups), hidden columns, column
+    /// order, widths, the global filter, grouping, selection and expansion all come from it. Unknown
+    /// column ids are ignored, so a persisted state survives a changed column set.
+    /// </summary>
+    private void ApplyState(DataTableState state)
+    {
+        _pageSize = Math.Max(1, state.PageSize);
+        _page = Math.Max(1, state.PageIndex + 1);
+
+        _sorting.Clear();
+        foreach (var descriptor in state.Sorting)
+        {
+            if (FindColumn(descriptor.ColumnId) is not null)
+            {
+                _sorting.Add(descriptor);
+            }
+        }
+
+        _hiddenColumns.Clear();
+        foreach (var id in state.HiddenColumns)
+        {
+            if (FindColumn(id) is not null)
+            {
+                _hiddenColumns.Add(id);
+            }
+        }
+
+        _columnOrder = new List<string>();
+        foreach (var id in state.ColumnOrder)
+        {
+            if (FindColumn(id) is not null)
+            {
+                _columnOrder.Add(id);
+            }
+        }
+
+        _columnWidths.Clear();
+        foreach (var entry in state.ColumnWidths)
+        {
+            if (FindColumn(entry.Key) is not null && double.IsFinite(entry.Value))
+            {
+                _columnWidths[entry.Key] = entry.Value;
+            }
+        }
+
+        _filter = state.GlobalFilter ?? string.Empty;
+        _stateGrouping = state.Grouping;
+
+        SetColumnFilters(state.ColumnFilters);
+
+        _selected.Clear();
+        if (state.SelectedIds is { } selected)
+        {
+            _selected.UnionWith(selected);
+        }
+        else if (SelectedIds is { } selectedParameter)
+        {
+            _selected.UnionWith(selectedParameter);
+        }
+
+        _expandedRows.Clear();
+        if (state.ExpandedRowIds is { } expanded)
+        {
+            _expandedRows.UnionWith(expanded);
+        }
+        else if (ExpandedRowIds is { } expandedParameter)
+        {
+            _expandedRows.UnionWith(expandedParameter);
+        }
+
+        NormalizeColumnOrder();
+        Invalidate();
+    }
+
+    /// <summary>
+    /// The current complete state. Call it after an action, or store the value
+    /// <see cref="StateChanged"/> reports; the result can be passed back through
+    /// <see cref="State"/> or <see cref="LoadState"/>.
+    /// </summary>
+    /// <returns>An immutable snapshot of sorting, filters, pagination, visibility, order, widths and global filter.</returns>
+    public DataTableState GetState() => new()
+    {
+        Sorting = SnapshotSorting(),
+        ColumnFilters = SnapshotColumnFilters(),
+        PageIndex = Math.Max(0, _page - 1),
+        PageSize = _pageSize,
+        HiddenColumns = _hiddenColumns.OrderBy(id => id, StringComparer.Ordinal).ToList(),
+        ColumnOrder = _columnOrder.ToList(),
+        ColumnWidths = SnapshotColumnWidths(),
+        GlobalFilter = _filter.Length == 0 ? null : _filter,
+        Grouping = EffectiveGrouping?.ToList(),
+        ExpandedRowIds = _expandedRows.OrderBy(id => id, StringComparer.Ordinal).ToList(),
+        SelectedIds = _selected.OrderBy(id => id, StringComparer.Ordinal).ToList(),
+    };
+
+    /// <summary>
+    /// Applies a state handed over programmatically (for example a user-preference row loaded after
+    /// the first render). Unlike <see cref="State"/> this does not have to be a parameter; the
+    /// method raises the matching <c>LoadData</c> request and re-renders. It does not echo the state
+    /// back through <see cref="StateChanged"/>, so a handler cannot start a feedback loop.
+    /// </summary>
+    /// <param name="state">The state to apply; it must not be <c>null</c>.</param>
+    /// <returns>A task that completes after the state is applied and the server request ran.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="state"/> is <c>null</c>.</exception>
+    public async Task LoadState(DataTableState state)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+
+        ApplyState(state);
+        _stateSnapshot = State;
+        StateHasChanged();
+        await RequestLoadDataAsync();
+    }
+
+    /// <summary>Raises <see cref="StateChanged"/> with <see cref="GetState"/> when a handler is attached.</summary>
+    private async Task RaiseStateChangedAsync()
+    {
+        if (StateChanged.HasDelegate)
+        {
+            await StateChanged.InvokeAsync(GetState());
         }
     }
 
     private void NormalizeColumnOrder()
     {
-        if (!ReferenceEquals(_columnOrderSnapshot, ColumnOrder))
+        if (State is null && !ReferenceEquals(_columnOrderSnapshot, ColumnOrder))
         {
             _columnOrderSnapshot = ColumnOrder;
             if (ColumnOrder is not null)
@@ -924,6 +1111,7 @@ public partial class DataTable<TItem> : ShadcnComponent
         await ResetPageAsync();
         await SortingChanged.InvokeAsync(SnapshotSorting());
         await RequestLoadDataAsync();
+        await RaiseStateChangedAsync();
     }
 
     private IReadOnlyList<DataTableSortDescriptor> SnapshotSorting() =>
@@ -956,6 +1144,7 @@ public partial class DataTable<TItem> : ShadcnComponent
         await ResetPageAsync();
         await GlobalFilterChanged.InvokeAsync(_filter);
         await RequestLoadDataAsync();
+        await RaiseStateChangedAsync();
     }
 
     private async Task OnPageSizeChangedAsync(string? value)
@@ -975,6 +1164,7 @@ public partial class DataTable<TItem> : ShadcnComponent
         Invalidate();
         await PaginationChanged.InvokeAsync(new DataTablePaginationState(0, _pageSize));
         await RequestLoadDataAsync();
+        await RaiseStateChangedAsync();
     }
 
     private async Task GoToPageAsync(int page)
@@ -989,25 +1179,26 @@ public partial class DataTable<TItem> : ShadcnComponent
         Invalidate();
         await PaginationChanged.InvokeAsync(new DataTablePaginationState(next - 1, _pageSize));
         await RequestLoadDataAsync();
+        await RaiseStateChangedAsync();
     }
 
-    private void SetColumnVisible(DataTableColumn<TItem> column, bool visible)
+    private async Task SetColumnVisibleAsync(DataTableColumn<TItem> column, bool visible)
     {
         if (!column.Hideable)
         {
             return;
         }
 
-        if (visible)
+        var changed = visible
+            ? _hiddenColumns.Remove(column.Id)
+            : _hiddenColumns.Add(column.Id);
+        if (!changed)
         {
-            _hiddenColumns.Remove(column.Id);
-        }
-        else
-        {
-            _hiddenColumns.Add(column.Id);
+            return;
         }
 
         Invalidate();
+        await RaiseStateChangedAsync();
     }
 
     private bool CanExpandRow(TItem item) => CanExpand && (RowCanExpand?.Invoke(item) ?? true);
@@ -1026,6 +1217,7 @@ public partial class DataTable<TItem> : ShadcnComponent
 
         Invalidate();
         await ExpandedRowIdsChanged.InvokeAsync(new HashSet<string>(_expandedRows, StringComparer.Ordinal));
+        await RaiseStateChangedAsync();
     }
 
     private void ToggleGroup(string groupKey)
@@ -1064,6 +1256,7 @@ public partial class DataTable<TItem> : ShadcnComponent
         _columnOrder = order;
         Invalidate();
         await ColumnOrderChanged.InvokeAsync(order);
+        await RaiseStateChangedAsync();
     }
 
     private string? PinnedPosition(DataTableColumn<TItem> column) => column.Pinning switch
@@ -1096,6 +1289,7 @@ public partial class DataTable<TItem> : ShadcnComponent
 
         Invalidate();
         await SelectedIdsChanged.InvokeAsync(new HashSet<string>(_selected, StringComparer.Ordinal));
+        await RaiseStateChangedAsync();
     }
 
     private async Task TogglePageSelectionAsync()
@@ -1121,6 +1315,7 @@ public partial class DataTable<TItem> : ShadcnComponent
 
         Invalidate();
         await SelectedIdsChanged.InvokeAsync(new HashSet<string>(_selected, StringComparer.Ordinal));
+        await RaiseStateChangedAsync();
     }
 
     private sealed record DataTableLeaf(TItem Item, string? RowId, string Key);

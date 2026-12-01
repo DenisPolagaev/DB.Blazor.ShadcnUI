@@ -104,7 +104,8 @@ public partial class DataTable<TItem> : IAsyncDisposable
         {
             foreach (var column in VisibleColumns)
             {
-                if (column.Width is not null || column.MinWidth is not null || column.MaxWidth is not null)
+                if (column.Width is not null || column.MinWidth is not null || column.MaxWidth is not null ||
+                    _columnWidths.ContainsKey(column.Id))
                 {
                     return true;
                 }
@@ -189,6 +190,7 @@ public partial class DataTable<TItem> : IAsyncDisposable
         _columnWidths[columnId] = clamped;
         StateHasChanged();
         await ColumnWidthsChanged.InvokeAsync(SnapshotColumnWidths());
+        await RaiseStateChangedAsync();
     }
 
     /// <summary>

@@ -147,31 +147,34 @@ public partial class DataTable<TItem>
                 .Append('\u001f');
         }
 
-        builder.Append('|');
-        foreach (var filter in SnapshotActiveColumnFilters())
-        {
-            builder.Append(filter.ColumnId).Append(':');
-            foreach (var value in filter.Values)
-            {
-                builder.Append(value).Append('\u001e');
-            }
-
-            builder.Append('\u001f');
-        }
+        builder.Append('|')
+            .Append(FiltersKey(SnapshotActiveColumnFilters()));
 
         return builder.ToString();
     }
 
     /// <summary>
-    /// The column filters a server should apply: text terms that are not empty, and faceted
-    /// selections with at least one value. Unlike <see cref="SnapshotColumnFilters"/> this omits the
-    /// empty text entries the toolbar keeps while a filter is cleared.
+    /// The column filters a server should apply: text terms that are not empty, faceted selections
+    /// with at least one value, and advanced groups with at least one active condition. Unlike
+    /// <see cref="SnapshotColumnFilters"/> this omits the empty text entries the toolbar keeps while
+    /// a filter is cleared.
     /// </summary>
     private IReadOnlyList<DataTableColumnFilter> SnapshotActiveColumnFilters()
     {
         var filters = new List<DataTableColumnFilter>();
         foreach (var column in Columns)
         {
+            if (_advancedFilters.TryGetValue(column.Id, out var group))
+            {
+                var filter = ToColumnFilter(column.Id, group);
+                if (filter.Values.Count > 0 || filter.Conditions.Any(condition => condition.IsActive))
+                {
+                    filters.Add(filter);
+                }
+
+                continue;
+            }
+
             if (_columnFilterText.TryGetValue(column.Id, out var text) && text.Length > 0)
             {
                 filters.Add(new DataTableColumnFilter(column.Id, new[] { text }));

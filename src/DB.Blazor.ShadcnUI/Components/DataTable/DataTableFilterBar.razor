@@ -7,105 +7,208 @@
     the "Reset" action. DataTable passes its state and facet callbacks; on its own the component is
     fully usable with explicit DataTableColumn.Facets (facet counts are then omitted) and reports
     every change through SelectedChanged.
+
+    In Advanced mode every filterable column gets one popover with an operator select, a value editor
+    and — when ConditionMode is Advanced — a second condition joined by AND/OR. Simple mode keeps the
+    upstream text input and faceted multi-select exactly as before.
 *@
 <div data-slot="data-table-filter-bar" class="@Classes">
-    @foreach (var column in FilterColumns)
+    @if (Mode == DataTableFilterMode.Advanced)
     {
-        var selectedFacetValues = SelectedFacetValues(column);
-        if (HasColumnTextFilter(column))
+        @foreach (var column in FilterColumns)
         {
-            <Input Value="@ColumnFilterText(column)"
-                   ValueChanged="@(value => SetTextAsync(column, value))"
-                   Placeholder="@ColumnFilterPlaceholder(column)" Class="max-w-sm"
-                   aria-label="@("Filter " + column.Header)" />
-        }
-        else if (HasColumnFacetedFilter(column))
-        {
+            var conditions = ConditionsFor(column);
+            var active = ActiveConditionCount(column);
             <Popover>
                 <PopoverTrigger>
                     <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="h-8 border-dashed"
-                            data-facet-column="@column.Id" aria-label="@("Filter " + column.Header)">
+                            data-advanced-filter="@column.Id" aria-label="@("Filter " + column.Header)">
                         <PlusIcon />
                         @column.Header
-                        @if (selectedFacetValues.Count > 0)
+                        @if (active > 0)
                         {
-                            <Separator Orientation="ShadcnOrientation.Vertical" Class="mx-2 h-4" />
-                            <Badge Variant="BadgeVariant.Secondary" Class="rounded-sm px-1 font-normal lg:hidden">
-                                @selectedFacetValues.Count
+                            <Badge Variant="BadgeVariant.Secondary" Class="ml-1 rounded-sm px-1 font-normal">
+                                @active
                             </Badge>
-                            <div class="hidden gap-1 lg:flex">
-                                @if (selectedFacetValues.Count > 2)
-                                {
-                                    <Badge Variant="BadgeVariant.Secondary" Class="rounded-sm px-1 font-normal">
-                                        @selectedFacetValues.Count selected
-                                    </Badge>
-                                }
-                                else
-                                {
-                                    @foreach (var option in OptionsFor(column).Where(option => selectedFacetValues.Contains(option.Value)))
-                                    {
-                                        <Badge @key="option.Value" Variant="BadgeVariant.Secondary" Class="rounded-sm px-1 font-normal">
-                                            @option.DisplayLabel
-                                        </Badge>
-                                    }
-                                }
-                            </div>
                         }
                     </Button>
                 </PopoverTrigger>
-                <PopoverContent Class="w-[200px] p-0" Align="start">
-                    <DB.Blazor.ShadcnUI.Components.Command>
-                        <CommandInput Placeholder="@column.Header" />
-                        <CommandList>
-                            <CommandEmpty>No results found.</CommandEmpty>
-                            <CommandGroup>
-                                @foreach (var option in OptionsFor(column))
+                <PopoverContent Class="w-[340px] space-y-3 p-3" Align="start">
+                    @for (var index = 0; index < conditions.Count; index++)
+                    {
+                        var conditionIndex = index;
+                        var condition = conditions[index];
+                        var op = condition.Operator ?? DefaultOperatorFor(column);
+                        @if (conditionIndex > 0)
+                        {
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs text-muted-foreground">Combine</span>
+                                <NativeSelect Value="@LogicalValue(LogicalFor(column))"
+                                              ValueChanged="@(value => SetLogicalOperatorAsync(column, value))"
+                                              Class="w-24" data-filter-logical="@column.Id"
+                                              aria-label="@("Combine filters for " + column.Header)">
+                                    <NativeSelectOption Value="And">AND</NativeSelectOption>
+                                    <NativeSelectOption Value="Or">OR</NativeSelectOption>
+                                </NativeSelect>
+                            </div>
+                        }
+                        <div class="flex items-center gap-2" data-filter-condition="@conditionIndex">
+                            <NativeSelect Value="@OperatorValue(condition, column)"
+                                          ValueChanged="@(value => SetConditionOperatorAsync(column, conditionIndex, value))"
+                                          Class="w-36" data-filter-operator="@column.Id"
+                                          data-filter-condition="@conditionIndex"
+                                          aria-label="@("Operator for " + column.Header)">
+                                @foreach (var option in OperatorsFor(column))
                                 {
-                                    var isSelected = selectedFacetValues.Contains(option.Value);
-                                    var count = CountFor(column, option.Value);
-                                    <CommandItem @key="option.Value" Value="@option.Value" data-facet-value="@option.Value"
-                                                 OnSelect="@(() => ToggleFacetAsync(column, option.Value))">
-                                        <div class="@(isSelected
-                                                          ? "flex size-4 items-center justify-center rounded-[4px] border border-primary bg-primary text-primary-foreground"
-                                                          : "flex size-4 items-center justify-center rounded-[4px] border border-input [&_svg]:invisible")">
-                                            <CheckIcon Class="size-3.5 text-primary-foreground" />
-                                        </div>
-                                        @if (option.Icon is not null)
-                                        {
-                                            @option.Icon
-                                        }
-                                        <span>@option.DisplayLabel</span>
-                                        @if (count > 0)
-                                        {
-                                            <span class="ml-auto flex size-4 items-center justify-center font-mono text-xs text-muted-foreground">
-                                                @count
-                                            </span>
-                                        }
-                                    </CommandItem>
+                                    <NativeSelectOption Value="@option.ToString()">@OperatorLabel(option)</NativeSelectOption>
                                 }
-                            </CommandGroup>
-                            @if (selectedFacetValues.Count > 0)
+                            </NativeSelect>
+                            @if (!IsNullOperator(op))
                             {
-                                <CommandSeparator />
-                                <CommandGroup>
-                                    <CommandItem Class="justify-center text-center"
-                                                 OnSelect="@(() => ClearFacetAsync(column))">
-                                        Clear filters
-                                    </CommandItem>
-                                </CommandGroup>
+                                @if (column.FilterLookup is { Count: > 0 } lookup)
+                                {
+                                    <NativeSelect Value="@ValueText(condition, op)"
+                                                  ValueChanged="@(value => SetConditionValueAsync(column, conditionIndex, value))"
+                                                  Class="flex-1" data-filter-value="@column.Id"
+                                                  data-filter-condition="@conditionIndex"
+                                                  aria-label="@("Value for " + column.Header)">
+                                        <NativeSelectOption Value="">Any</NativeSelectOption>
+                                        @foreach (var option in lookup)
+                                        {
+                                            <NativeSelectOption Value="@option.Value">@option.DisplayLabel</NativeSelectOption>
+                                        }
+                                    </NativeSelect>
+                                }
+                                else
+                                {
+                                    <Input Value="@ValueText(condition, op)"
+                                           ValueChanged="@(value => SetConditionValueAsync(column, conditionIndex, value))"
+                                           Placeholder="@(op is DataTableFilterOperator.In or DataTableFilterOperator.NotIn ? "a, b, c" : "Value")"
+                                           Class="flex-1" data-filter-value="@column.Id"
+                                           data-filter-condition="@conditionIndex"
+                                           aria-label="@("Value for " + column.Header)" />
+                                }
                             }
-                        </CommandList>
-                    </DB.Blazor.ShadcnUI.Components.Command>
+                        </div>
+                    }
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="w-full justify-center"
+                            OnClick="@(_ => ClearAdvancedAsync(column))" data-filter-clear="@column.Id"
+                            aria-label="@("Clear filter for " + column.Header)">
+                        Clear
+                        <XIcon />
+                    </Button>
                 </PopoverContent>
             </Popover>
         }
+        @if (HasFilters)
+        {
+            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
+                    OnClick="@(_ => ResetAsync())" aria-label="Reset filters">
+                Reset
+                <XIcon />
+            </Button>
+        }
     }
-    @if (HasFilters)
+    else
     {
-        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
-                OnClick="@(_ => ResetAsync())" aria-label="Reset filters">
-            Reset
-            <XIcon />
-        </Button>
+        @foreach (var column in FilterColumns)
+        {
+            var selectedFacetValues = SelectedFacetValues(column);
+            if (HasColumnTextFilter(column))
+            {
+                <Input Value="@ColumnFilterText(column)"
+                       ValueChanged="@(value => SetTextAsync(column, value))"
+                       Placeholder="@ColumnFilterPlaceholder(column)" Class="max-w-sm"
+                       aria-label="@("Filter " + column.Header)" />
+            }
+            else if (HasColumnFacetedFilter(column))
+            {
+                <Popover>
+                    <PopoverTrigger>
+                        <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="h-8 border-dashed"
+                                data-facet-column="@column.Id" aria-label="@("Filter " + column.Header)">
+                            <PlusIcon />
+                            @column.Header
+                            @if (selectedFacetValues.Count > 0)
+                            {
+                                <Separator Orientation="ShadcnOrientation.Vertical" Class="mx-2 h-4" />
+                                <Badge Variant="BadgeVariant.Secondary" Class="rounded-sm px-1 font-normal lg:hidden">
+                                    @selectedFacetValues.Count
+                                </Badge>
+                                <div class="hidden gap-1 lg:flex">
+                                    @if (selectedFacetValues.Count > 2)
+                                    {
+                                        <Badge Variant="BadgeVariant.Secondary" Class="rounded-sm px-1 font-normal">
+                                            @selectedFacetValues.Count selected
+                                        </Badge>
+                                    }
+                                    else
+                                    {
+                                        @foreach (var option in OptionsFor(column).Where(option => selectedFacetValues.Contains(option.Value)))
+                                        {
+                                            <Badge @key="option.Value" Variant="BadgeVariant.Secondary" Class="rounded-sm px-1 font-normal">
+                                                @option.DisplayLabel
+                                            </Badge>
+                                        }
+                                    }
+                                </div>
+                            }
+                        </Button>
+                    </PopoverTrigger>
+                    <PopoverContent Class="w-[200px] p-0" Align="start">
+                        <DB.Blazor.ShadcnUI.Components.Command>
+                            <CommandInput Placeholder="@column.Header" />
+                            <CommandList>
+                                <CommandEmpty>No results found.</CommandEmpty>
+                                <CommandGroup>
+                                    @foreach (var option in OptionsFor(column))
+                                    {
+                                        var isSelected = selectedFacetValues.Contains(option.Value);
+                                        var count = CountFor(column, option.Value);
+                                        <CommandItem @key="option.Value" Value="@option.Value" data-facet-value="@option.Value"
+                                                     OnSelect="@(() => ToggleFacetAsync(column, option.Value))">
+                                            <div class="@(isSelected
+                                                              ? "flex size-4 items-center justify-center rounded-[4px] border border-primary bg-primary text-primary-foreground"
+                                                              : "flex size-4 items-center justify-center rounded-[4px] border border-input [&_svg]:invisible")">
+                                                <CheckIcon Class="size-3.5 text-primary-foreground" />
+                                            </div>
+                                            @if (option.Icon is not null)
+                                            {
+                                                @option.Icon
+                                            }
+                                            <span>@option.DisplayLabel</span>
+                                            @if (count > 0)
+                                            {
+                                                <span class="ml-auto flex size-4 items-center justify-center font-mono text-xs text-muted-foreground">
+                                                    @count
+                                                </span>
+                                            }
+                                        </CommandItem>
+                                    }
+                                </CommandGroup>
+                                @if (selectedFacetValues.Count > 0)
+                                {
+                                    <CommandSeparator />
+                                    <CommandGroup>
+                                        <CommandItem Class="justify-center text-center"
+                                                     OnSelect="@(() => ClearFacetAsync(column))">
+                                            Clear filters
+                                        </CommandItem>
+                                    </CommandGroup>
+                                }
+                            </CommandList>
+                        </DB.Blazor.ShadcnUI.Components.Command>
+                    </PopoverContent>
+                </Popover>
+            }
+        }
+        @if (HasFilters)
+        {
+            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
+                    OnClick="@(_ => ResetAsync())" aria-label="Reset filters">
+                Reset
+                <XIcon />
+            </Button>
+        }
     }
 </div>

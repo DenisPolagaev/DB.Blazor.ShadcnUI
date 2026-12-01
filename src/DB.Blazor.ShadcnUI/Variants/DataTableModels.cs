@@ -38,13 +38,237 @@ public sealed record DataTableSortDescriptor(string ColumnId, DataTableSortDirec
 }
 
 /// <summary>
+/// The comparison a column filter applies to a value — the C# stand-in for Radzen's
+/// <c>FilterOperator</c>. Text operators are case-insensitive, matching the table's global filter.
+/// </summary>
+/// <remarks>
+/// <para>
+/// <see cref="Equals"/>, <see cref="NotEquals"/>, <see cref="Contains"/>, <see cref="NotContains"/>,
+/// <see cref="StartsWith"/> and <see cref="EndsWith"/> compare text. <see cref="In"/> and
+/// <see cref="NotIn"/> compare the value to every entry of
+/// <see cref="DataTableColumnFilter.Values"/>. <see cref="IsNull"/> and <see cref="IsNotNull"/>
+/// ignore the value. The comparison operators accept numeric, date, GUID and enum terms; the term is
+/// parsed into the column's sort expression type, so <c>GreaterThan</c> on a numeric column compares
+/// numbers, not text.
+/// </para>
+/// <para>
+/// <see cref="DataTableQuery"/> keeps every operator EF-translatable: it builds
+/// <c>LOWER(...) LIKE ...</c>/comparison expression trees instead of compiling a delegate.
+/// </para>
+/// </remarks>
+public enum DataTableFilterOperator
+{
+    /// <summary>The value equals the term (case-insensitive for text).</summary>
+    Equals,
+
+    /// <summary>The value differs from the term; <c>null</c> values also match.</summary>
+    NotEquals,
+
+    /// <summary>The value contains the term (case-insensitive).</summary>
+    Contains,
+
+    /// <summary>The value does not contain the term; <c>null</c> values also match.</summary>
+    NotContains,
+
+    /// <summary>The value starts with the term (case-insensitive).</summary>
+    StartsWith,
+
+    /// <summary>The value ends with the term (case-insensitive).</summary>
+    EndsWith,
+
+    /// <summary>The value equals one of <see cref="DataTableColumnFilter.Values"/>.</summary>
+    In,
+
+    /// <summary>The value equals none of <see cref="DataTableColumnFilter.Values"/>; <c>null</c> also matches.</summary>
+    NotIn,
+
+    /// <summary>The value is <c>null</c>.</summary>
+    IsNull,
+
+    /// <summary>The value is not <c>null</c>.</summary>
+    IsNotNull,
+
+    /// <summary>The value is greater than the term.</summary>
+    GreaterThan,
+
+    /// <summary>The value is greater than or equal to the term.</summary>
+    GreaterThanOrEquals,
+
+    /// <summary>The value is less than the term.</summary>
+    LessThan,
+
+    /// <summary>The value is less than or equal to the term.</summary>
+    LessThanOrEquals,
+}
+
+/// <summary>
+/// How the two filter conditions of an advanced column filter combine.
+/// </summary>
+public enum DataTableFilterLogicalOperator
+{
+    /// <summary>Both conditions must match (<c>AND</c>).</summary>
+    And,
+
+    /// <summary>At least one condition must match (<c>OR</c>).</summary>
+    Or,
+}
+
+/// <summary>
+/// How a <c>DataTable&lt;TItem&gt;</c> renders its column filters: the compact text/faceted controls
+/// or one popover per column with an operator and two conditions.
+/// </summary>
+public enum DataTableFilterMode
+{
+    /// <summary>Text inputs and faceted multi-selects (<see cref="DataTableColumnFilterKind"/>).</summary>
+    Simple,
+
+    /// <summary>One popover per filterable column with an operator, a value and a second condition.</summary>
+    Advanced,
+}
+
+/// <summary>
+/// One condition of an advanced column filter: a column, an operator and its term.
+/// </summary>
+/// <remarks>
+/// An advanced filter is a <see cref="DataTableFilterGroup"/>; this record is one leaf of it. A
+/// condition without a value is ignored unless its operator is
+/// <see cref="DataTableFilterOperator.IsNull"/> or <see cref="DataTableFilterOperator.IsNotNull"/>.
+/// </remarks>
+public sealed record DataTableFilterCondition
+{
+    /// <summary>Creates an empty condition; the object initializer sets the operator and term.</summary>
+    public DataTableFilterCondition()
+    {
+    }
+
+    /// <summary>Creates a condition with a single term.</summary>
+    /// <param name="columnId">The filtered column id; <c>null</c> means the group's column.</param>
+    /// <param name="op">The comparison.</param>
+    /// <param name="value">The term; ignored by the null checks and by <c>In</c>/<c>NotIn</c>.</param>
+    public DataTableFilterCondition(string? columnId, DataTableFilterOperator op, string? value = null)
+    {
+        ColumnId = columnId;
+        Operator = op;
+        Value = value;
+    }
+
+    /// <summary>
+    /// The id of the filtered column. <c>null</c> means "the column that owns the group".
+    /// </summary>
+    public string? ColumnId { get; init; }
+
+    /// <summary>
+    /// The comparison. <c>null</c> uses the column default: <see cref="DataTableFilterOperator.Contains"/>
+    /// for a text filter and <see cref="DataTableFilterOperator.In"/> for a faceted filter.
+    /// </summary>
+    public DataTableFilterOperator? Operator { get; init; }
+
+    /// <summary>The term for a single-value operator; ignored by <see cref="DataTableFilterOperator.IsNull"/>,
+    /// <see cref="DataTableFilterOperator.IsNotNull"/>, <see cref="DataTableFilterOperator.In"/> and
+    /// <see cref="DataTableFilterOperator.NotIn"/>.</summary>
+    public string? Value { get; init; }
+
+    /// <summary>The terms of an <see cref="DataTableFilterOperator.In"/>/<see cref="DataTableFilterOperator.NotIn"/>
+    /// condition.</summary>
+    public IReadOnlyList<string>? Values { get; init; }
+
+    /// <summary>Whether the condition filters anything: it has a value or it tests for null.</summary>
+    public bool IsActive =>
+        Operator is DataTableFilterOperator.IsNull or DataTableFilterOperator.IsNotNull ||
+        !string.IsNullOrEmpty(Value) ||
+        Values is { Count: > 0 };
+}
+
+/// <summary>
+/// An advanced filter group: the conditions of one column plus the operator that joins them — the
+/// C# equivalent of a Radzen advanced filter row.
+/// </summary>
+public sealed record DataTableFilterGroup
+{
+    /// <summary>The column the conditions belong to; a condition may override it.</summary>
+    public string? ColumnId { get; init; }
+
+    /// <summary>The conditions, evaluated left to right with <see cref="Operator"/>.</summary>
+    public IReadOnlyList<DataTableFilterCondition> Conditions { get; init; } =
+        Array.Empty<DataTableFilterCondition>();
+
+    /// <summary>How the conditions combine.</summary>
+    public DataTableFilterLogicalOperator Operator { get; init; } = DataTableFilterLogicalOperator.And;
+}
+
+/// <summary>
+/// One option of a lookup-filter list (Radzen's <c>FilterLookupData</c>). A column that declares
+/// <see cref="DataTableColumn{TItem}.FilterLookup"/> renders a select instead of a free-text term,
+/// which is what an enum or foreign-key column needs.
+/// </summary>
+public sealed record DataTableFilterLookupData
+{
+    /// <summary>Creates an empty option; the object initializer sets the value and label.</summary>
+    public DataTableFilterLookupData()
+    {
+    }
+
+    /// <summary>Creates an option.</summary>
+    /// <param name="value">The value the filter compares against.</param>
+    /// <param name="label">The visible label; falls back to <paramref name="value"/>.</param>
+    public DataTableFilterLookupData(string value, string? label = null)
+    {
+        Value = value;
+        Label = label;
+    }
+
+    /// <summary>The value the filter compares against.</summary>
+    public required string Value { get; init; }
+
+    /// <summary>The visible label; falls back to <see cref="Value"/>.</summary>
+    public string? Label { get; init; }
+
+    /// <summary>The label rendered in the select.</summary>
+    public string DisplayLabel => Label ?? Value;
+}
+
+/// <summary>
 /// One entry of the table's column-filter state (<c>ColumnFiltersState</c> in TanStack):
 /// <c>{ id, value }</c>. Text filters carry the typed term as the only value; faceted filters carry
 /// every selected facet value.
 /// </summary>
 /// <param name="ColumnId">The id of the filtered <see cref="DataTableColumn{TItem}"/>.</param>
 /// <param name="Values">The filter value(s); an empty list means the column has no filter.</param>
-public sealed record DataTableColumnFilter(string ColumnId, IReadOnlyList<string> Values);
+/// <remarks>
+/// The two-argument constructor is the simple filter the toolbar has always produced. A filter may
+/// additionally set <see cref="Operator"/> to change the comparison, and <see cref="Conditions"/> to
+/// describe an advanced group. When <see cref="Conditions"/> is empty the table uses
+/// <see cref="Operator"/> (or the column default) over <see cref="Values"/>.
+/// </remarks>
+public sealed record DataTableColumnFilter(string ColumnId, IReadOnlyList<string> Values)
+{
+    /// <summary>
+    /// The comparison applied to <see cref="Values"/>. <c>null</c> keeps the legacy default:
+    /// <see cref="DataTableFilterOperator.Contains"/> for a text filter and
+    /// <see cref="DataTableFilterOperator.In"/> for a faceted filter.
+    /// </summary>
+    public DataTableFilterOperator? Operator { get; init; }
+
+    /// <summary>
+    /// The two conditions of an advanced filter. Empty for a simple filter. When set, the conditions
+    /// (not <see cref="Values"/>) drive the filtering.
+    /// </summary>
+    public IReadOnlyList<DataTableFilterCondition> Conditions { get; init; } =
+        Array.Empty<DataTableFilterCondition>();
+
+    /// <summary>How <see cref="Conditions"/> combine; ignored by a simple filter.</summary>
+    public DataTableFilterLogicalOperator LogicalOperator { get; init; } = DataTableFilterLogicalOperator.And;
+
+    /// <summary>The conditions as a group, or <c>null</c> when this is a simple filter.</summary>
+    public DataTableFilterGroup? Group => Conditions.Count == 0
+        ? null
+        : new DataTableFilterGroup
+        {
+            ColumnId = ColumnId,
+            Conditions = Conditions,
+            Operator = LogicalOperator,
+        };
+}
 
 /// <summary>
 /// The pagination state a <c>DataTable&lt;TItem&gt;</c> reports through
@@ -198,8 +422,9 @@ public sealed class DataTableColumn<TItem>
     public Expression<Func<TItem, string?>>? SearchExpression { get; init; }
 
     /// <summary>
-    /// Column-filter accessor. Text filters match this value with a case-insensitive substring
-    /// (<c>filterFn_includesString</c>); when omitted the column falls back to
+    /// Column-filter accessor. Text filters default to a case-insensitive substring match
+    /// (<c>filterFn_includesString</c>) and an advanced filter applies its
+    /// <see cref="DataTableFilterOperator"/> to this value; when omitted the column falls back to
     /// <see cref="SearchText"/>. <c>null</c> on both disables the text filter.
     /// </summary>
     public Func<TItem, string?>? FilterText { get; init; }
@@ -227,6 +452,22 @@ public sealed class DataTableColumn<TItem>
 
     /// <summary>What kind of column filter the toolbar renders for this column.</summary>
     public DataTableColumnFilterKind FilterKind { get; init; } = DataTableColumnFilterKind.None;
+
+    /// <summary>
+    /// The operators the advanced filter popover offers for this column. When omitted the column
+    /// gets the operators its <see cref="FilterKind"/> supports: the text operators for
+    /// <see cref="DataTableColumnFilterKind.Text"/>, <see cref="DataTableFilterOperator.In"/>/
+    /// <see cref="DataTableFilterOperator.NotIn"/> and the null checks for
+    /// <see cref="DataTableColumnFilterKind.Faceted"/>, plus the comparison operators when
+    /// <see cref="SortExpression"/> can supply a typed value.
+    /// </summary>
+    public IReadOnlyList<DataTableFilterOperator>? FilterOperators { get; init; }
+
+    /// <summary>
+    /// The values an advanced filter offers instead of a free-text term (an enum or lookup column).
+    /// When set, the condition value editor is a select; when omitted it is a text input.
+    /// </summary>
+    public IReadOnlyList<DataTableFilterLookupData>? FilterLookup { get; init; }
 
     /// <summary>Placeholder of this column's text filter input ("Filter emails...").</summary>
     public string? FilterPlaceholder { get; init; }
@@ -327,3 +568,71 @@ public sealed class DataTableColumn<TItem>
 /// <param name="ColumnId">The id of the edited <see cref="DataTableColumn{TItem}"/>.</param>
 /// <param name="Value">The text captured from the editor, when the table could observe it.</param>
 public sealed record DataTableCellEdit<TItem>(TItem Item, string ColumnId, string? Value);
+
+/// <summary>
+/// The complete, serializable state of one <c>DataTable&lt;TItem&gt;</c> — Radzen's
+/// <c>DataGridSettings</c> for the table component. Persist it (local storage, a user-preferences
+/// row, the query string) and hand it back through <c>DataTable.State</c> or
+/// <c>DataTable.LoadState</c> to restore sorting, filters, the page, column visibility, order and
+/// widths.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The record is immutable: every property is an <c>init</c> value. The table reports a new instance
+/// through <c>StateChanged</c> after each change, so a consumer can use
+/// <c>@bind-State</c> or store the value. When <c>State</c> is supplied it wins over the individual
+/// parameters: <see cref="PageIndex"/>/<see cref="PageSize"/> override <c>PageSize</c>,
+/// <see cref="HiddenColumns"/> overrides each column's <c>Visible</c>,
+/// <see cref="ColumnOrder"/> overrides the <c>ColumnOrder</c> parameter, <see cref="GlobalFilter"/>
+/// overrides the <c>GlobalFilter</c> parameter, and <see cref="ColumnWidths"/> replaces the widths
+/// reported through <c>ColumnWidthsChanged</c>. With <c>State</c> omitted the table behaves exactly
+/// as before — the individual parameters seed the internal state.
+/// </para>
+/// <para>
+/// Column ids in <see cref="Sorting"/>, <see cref="ColumnFilters"/>, <see cref="HiddenColumns"/> and
+/// <see cref="ColumnOrder"/> that do not match a column are ignored, so a persisted state survives a
+/// table whose columns changed. <see cref="ColumnFilters"/> keeps the operators and the advanced
+/// condition groups, which is what makes an advanced filter restore exactly.
+/// </para>
+/// </remarks>
+public sealed record DataTableState
+{
+    /// <summary>The active sort descriptors, primary key first.</summary>
+    public IReadOnlyList<DataTableSortDescriptor> Sorting { get; init; } =
+        Array.Empty<DataTableSortDescriptor>();
+
+    /// <summary>
+    /// The active column filters, including their <see cref="DataTableColumnFilter.Operator"/> and
+    /// advanced <see cref="DataTableColumnFilter.Conditions"/>.
+    /// </summary>
+    public IReadOnlyList<DataTableColumnFilter> ColumnFilters { get; init; } =
+        Array.Empty<DataTableColumnFilter>();
+
+    /// <summary>Zero-based page index.</summary>
+    public int PageIndex { get; init; }
+
+    /// <summary>Rows per page. Values below one are clamped to one.</summary>
+    public int PageSize { get; init; } = 10;
+
+    /// <summary>The ids of the hidden columns.</summary>
+    public IReadOnlyList<string> HiddenColumns { get; init; } = Array.Empty<string>();
+
+    /// <summary>The column ids in display order; ids missing from the table are ignored.</summary>
+    public IReadOnlyList<string> ColumnOrder { get; init; } = Array.Empty<string>();
+
+    /// <summary>The effective column widths in pixels, keyed by column id.</summary>
+    public IReadOnlyDictionary<string, double> ColumnWidths { get; init; } =
+        new Dictionary<string, double>(StringComparer.Ordinal);
+
+    /// <summary>The global filter text, or <c>null</c> when the toolbar input is empty.</summary>
+    public string? GlobalFilter { get; init; }
+
+    /// <summary>The grouping column ids, outermost first; <c>null</c> keeps the <c>Grouping</c> parameter.</summary>
+    public IReadOnlyList<string>? Grouping { get; init; }
+
+    /// <summary>The expanded row ids; <c>null</c> keeps the <c>ExpandedRowIds</c> parameter.</summary>
+    public IReadOnlyList<string>? ExpandedRowIds { get; init; }
+
+    /// <summary>The selected row ids; <c>null</c> keeps the <c>SelectedIds</c> parameter.</summary>
+    public IReadOnlyList<string>? SelectedIds { get; init; }
+}

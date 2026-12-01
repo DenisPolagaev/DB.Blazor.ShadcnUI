@@ -5,8 +5,9 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// <summary>
 /// The toolbar filter controls of a <see cref="DataTable{TItem}"/>, extracted so a consumer can
 /// place them outside the table (for example in a page header). It renders the same text inputs and
-/// faceted popovers as the table toolbar and reports the complete filter state through
-/// <see cref="SelectedChanged"/>.
+/// faceted popovers as the table toolbar — or, in <see cref="DataTableFilterMode.Advanced"/> mode,
+/// one popover per column with an operator and up to two conditions — and reports the complete
+/// filter state through <see cref="SelectedChanged"/>.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -20,10 +21,48 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// <see cref="OnReset"/> wins when it has a delegate; otherwise Reset raises
 /// <see cref="SelectedChanged"/> with an empty list, so the component works without a table.
 /// </para>
+/// <para>
+/// In advanced mode a filter is a <see cref="DataTableColumnFilter"/> whose
+/// <see cref="DataTableColumnFilter.Conditions"/> hold the active condition slots and whose
+/// <see cref="DataTableColumnFilter.LogicalOperator"/> joins them. Blank slots are kept so the
+/// second row stays in place while the first one is edited; the table ignores them.
+/// </para>
 /// </remarks>
 public partial class DataTableFilterBar<TItem> : ShadcnComponent
 {
     private static readonly IReadOnlySet<string> EmptyValues = new HashSet<string>(StringComparer.Ordinal);
+
+    private static readonly IReadOnlyList<DataTableFilterOperator> TextOperators = new[]
+    {
+        DataTableFilterOperator.Contains,
+        DataTableFilterOperator.Equals,
+        DataTableFilterOperator.NotEquals,
+        DataTableFilterOperator.NotContains,
+        DataTableFilterOperator.StartsWith,
+        DataTableFilterOperator.EndsWith,
+        DataTableFilterOperator.In,
+        DataTableFilterOperator.NotIn,
+        DataTableFilterOperator.IsNull,
+        DataTableFilterOperator.IsNotNull,
+    };
+
+    private static readonly IReadOnlyList<DataTableFilterOperator> FacetedOperators = new[]
+    {
+        DataTableFilterOperator.In,
+        DataTableFilterOperator.NotIn,
+        DataTableFilterOperator.Equals,
+        DataTableFilterOperator.NotEquals,
+        DataTableFilterOperator.IsNull,
+        DataTableFilterOperator.IsNotNull,
+    };
+
+    private static readonly IReadOnlyList<DataTableFilterOperator> ComparisonOperators = new[]
+    {
+        DataTableFilterOperator.GreaterThan,
+        DataTableFilterOperator.GreaterThanOrEquals,
+        DataTableFilterOperator.LessThan,
+        DataTableFilterOperator.LessThanOrEquals,
+    };
 
     /// <summary>The columns whose <see cref="DataTableColumn{TItem}.FilterKind"/> renders a control.</summary>
     [Parameter]
@@ -52,7 +91,22 @@ public partial class DataTableFilterBar<TItem> : ShadcnComponent
     [Parameter]
     public Func<DataTableColumn<TItem>, string, int>? FacetCount { get; set; }
 
-    private string? Classes => MergeClass("flex flex-1 items-center gap-2");
+    /// <summary>
+    /// How the controls render: the compact text/faceted controls (<see cref="DataTableFilterMode.Simple"/>)
+    /// or one operator popover per column (<see cref="DataTableFilterMode.Advanced"/>).
+    /// </summary>
+    [Parameter]
+    public DataTableFilterMode Mode { get; set; } = DataTableFilterMode.Simple;
+
+    /// <summary>
+    /// How many conditions an advanced popover offers: one for
+    /// <see cref="DataTableFilterMode.Simple"/> or two (joined by <see cref="DataTableFilterLogicalOperator"/>)
+    /// for <see cref="DataTableFilterMode.Advanced"/>. Ignored by simple mode.
+    /// </summary>
+    [Parameter]
+    public DataTableFilterMode ConditionMode { get; set; } = DataTableFilterMode.Advanced;
+
+    private string? Classes => MergeClass("flex flex-1 items-center gap-2 flex-wrap");
 
     private bool HasFilters => Selected.Count > 0;
 
@@ -63,7 +117,9 @@ public partial class DataTableFilterBar<TItem> : ShadcnComponent
             var filters = new List<DataTableColumn<TItem>>();
             foreach (var column in Columns)
             {
-                if (HasColumnTextFilter(column) || HasColumnFacetedFilter(column))
+                if (Mode == DataTableFilterMode.Advanced
+                        ? HasAdvancedFilterControl(column)
+                        : HasColumnTextFilter(column) || HasColumnFacetedFilter(column))
                 {
                     filters.Add(column);
                 }
@@ -79,6 +135,11 @@ public partial class DataTableFilterBar<TItem> : ShadcnComponent
 
     private static bool HasColumnFacetedFilter(DataTableColumn<TItem> column) =>
         column.FilterKind == DataTableColumnFilterKind.Faceted && column.FacetKey is not null;
+
+    private static bool HasAdvancedFilterControl(DataTableColumn<TItem> column) =>
+        column.FilterKind != DataTableColumnFilterKind.None ||
+        column.FilterOperators is { Count: > 0 } ||
+        column.FilterLookup is { Count: > 0 };
 
     private string ColumnFilterText(DataTableColumn<TItem> column)
     {
@@ -206,5 +267,230 @@ public partial class DataTableFilterBar<TItem> : ShadcnComponent
         }
 
         return next;
+    }
+
+    private static DataTableFilterOperator DefaultOperatorFor(DataTableColumn<TItem> column)
+    {
+        var fallback = column.FilterKind == DataTableColumnFilterKind.Faceted
+            ? DataTableFilterOperator.In
+            : DataTableFilterOperator.Contains;
+        if (column.FilterOperators is { Count: > 0 } allowed && !allowed.Contains(fallback))
+        {
+            return allowed[0];
+        }
+
+        return fallback;
+    }
+
+    private static IReadOnlyList<DataTableFilterOperator> OperatorsFor(DataTableColumn<TItem> column)
+    {
+        if (column.FilterOperators is { Count: > 0 })
+        {
+            return column.FilterOperators;
+        }
+
+        var defaults = new List<DataTableFilterOperator>(
+            column.FilterKind == DataTableColumnFilterKind.Faceted ? FacetedOperators : TextOperators);
+        if (column.SortExpression is not null)
+        {
+            defaults.AddRange(ComparisonOperators);
+        }
+
+        return defaults;
+    }
+
+    private static bool IsNullOperator(DataTableFilterOperator op) =>
+        op is DataTableFilterOperator.IsNull or DataTableFilterOperator.IsNotNull;
+
+    private static string OperatorLabel(DataTableFilterOperator op) => op switch
+    {
+        DataTableFilterOperator.NotEquals => "Not equals",
+        DataTableFilterOperator.NotContains => "Not contains",
+        DataTableFilterOperator.StartsWith => "Starts with",
+        DataTableFilterOperator.EndsWith => "Ends with",
+        DataTableFilterOperator.NotIn => "Not in",
+        DataTableFilterOperator.IsNull => "Is empty",
+        DataTableFilterOperator.IsNotNull => "Is not empty",
+        DataTableFilterOperator.GreaterThan => "Greater than",
+        DataTableFilterOperator.GreaterThanOrEquals => "Greater or equal",
+        DataTableFilterOperator.LessThan => "Less than",
+        DataTableFilterOperator.LessThanOrEquals => "Less or equal",
+        _ => op.ToString(),
+    };
+
+    private DataTableColumnFilter? FilterFor(DataTableColumn<TItem> column)
+    {
+        foreach (var filter in Selected)
+        {
+            if (string.Equals(filter.ColumnId, column.Id, StringComparison.Ordinal))
+            {
+                return filter;
+            }
+        }
+
+        return null;
+    }
+
+    private int ConditionCount => ConditionMode == DataTableFilterMode.Advanced ? 2 : 1;
+
+    private IReadOnlyList<DataTableFilterCondition> ConditionsFor(DataTableColumn<TItem> column)
+    {
+        var filter = FilterFor(column);
+        var conditions = new List<DataTableFilterCondition>(ConditionCount);
+        if (filter is not null && filter.Conditions.Count > 0)
+        {
+            conditions.AddRange(filter.Conditions);
+        }
+        else if (filter is not null && filter.Values.Count > 0)
+        {
+            var op = filter.Operator ?? DefaultOperatorFor(column);
+            conditions.Add(op is DataTableFilterOperator.In or DataTableFilterOperator.NotIn
+                ? new DataTableFilterCondition { ColumnId = column.Id, Operator = op, Values = filter.Values }
+                : new DataTableFilterCondition
+                {
+                    ColumnId = column.Id,
+                    Operator = op,
+                    Value = filter.Values[0],
+                });
+        }
+
+        while (conditions.Count < ConditionCount)
+        {
+            conditions.Add(new DataTableFilterCondition
+            {
+                ColumnId = column.Id,
+                Operator = DefaultOperatorFor(column),
+            });
+        }
+
+        return conditions;
+    }
+
+    private int ActiveConditionCount(DataTableColumn<TItem> column) =>
+        ConditionsFor(column).Count(condition => condition.IsActive);
+
+    private DataTableFilterLogicalOperator LogicalFor(DataTableColumn<TItem> column) =>
+        FilterFor(column)?.LogicalOperator ?? DataTableFilterLogicalOperator.And;
+
+    private static string LogicalValue(DataTableFilterLogicalOperator value) =>
+        value == DataTableFilterLogicalOperator.Or ? "Or" : "And";
+
+    private static string OperatorValue(DataTableFilterCondition condition, DataTableColumn<TItem> column) =>
+        (condition.Operator ?? DefaultOperatorFor(column)).ToString();
+
+    private static string ValueText(DataTableFilterCondition condition, DataTableFilterOperator op) =>
+        op is DataTableFilterOperator.In or DataTableFilterOperator.NotIn
+            ? string.Join(", ", condition.Values ?? Array.Empty<string>())
+            : condition.Value ?? string.Empty;
+
+    private static IReadOnlyList<string> SplitValues(string? value) =>
+        string.IsNullOrWhiteSpace(value)
+            ? Array.Empty<string>()
+            : value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+    private async Task SetConditionOperatorAsync(
+        DataTableColumn<TItem> column,
+        int index,
+        string? value)
+    {
+        if (!Enum.TryParse<DataTableFilterOperator>(value, out var op))
+        {
+            return;
+        }
+
+        var conditions = ConditionsFor(column).ToList();
+        var current = conditions[index];
+        var next = current with { Operator = op };
+        if (op is DataTableFilterOperator.In or DataTableFilterOperator.NotIn)
+        {
+            next = next with
+            {
+                Values = current.Values is { Count: > 0 }
+                    ? current.Values
+                    : SplitValues(current.Value),
+            };
+        }
+        else if (current.Values is { Count: > 0 } && string.IsNullOrEmpty(current.Value))
+        {
+            next = next with { Value = current.Values[0] };
+        }
+
+        conditions[index] = next;
+        await ApplyConditionsAsync(column, conditions, LogicalFor(column));
+    }
+
+    private async Task SetConditionValueAsync(
+        DataTableColumn<TItem> column,
+        int index,
+        string? value)
+    {
+        var conditions = ConditionsFor(column).ToList();
+        var current = conditions[index];
+        var op = current.Operator ?? DefaultOperatorFor(column);
+        conditions[index] = op is DataTableFilterOperator.In or DataTableFilterOperator.NotIn
+            ? current with { Values = SplitValues(value) }
+            : current with { Value = value };
+        await ApplyConditionsAsync(column, conditions, LogicalFor(column));
+    }
+
+    private async Task SetLogicalOperatorAsync(DataTableColumn<TItem> column, string? value)
+    {
+        var logical = string.Equals(value, "Or", StringComparison.Ordinal)
+            ? DataTableFilterLogicalOperator.Or
+            : DataTableFilterLogicalOperator.And;
+        await ApplyConditionsAsync(column, ConditionsFor(column), logical);
+    }
+
+    private async Task ClearAdvancedAsync(DataTableColumn<TItem> column) =>
+        await SelectedChanged.InvokeAsync(
+            Selected.Where(filter => !string.Equals(filter.ColumnId, column.Id, StringComparison.Ordinal)).ToList());
+
+    private async Task ApplyConditionsAsync(
+        DataTableColumn<TItem> column,
+        IReadOnlyList<DataTableFilterCondition> conditions,
+        DataTableFilterLogicalOperator logical)
+    {
+        var next = new List<DataTableColumnFilter>(Selected.Count + 1);
+        foreach (var filter in Selected)
+        {
+            if (!string.Equals(filter.ColumnId, column.Id, StringComparison.Ordinal))
+            {
+                next.Add(filter);
+            }
+        }
+
+        // Keep the filter while it has an operator or a term even with no value yet, so choosing
+        // "Starts with" and then typing does not reset the operator back to the column default.
+        var keep = conditions.Any(condition =>
+            condition.IsActive ||
+            condition.Operator is not null ||
+            !string.IsNullOrEmpty(condition.Value) ||
+            condition.Values is { Count: > 0 });
+        if (keep)
+        {
+            var values = new List<string>();
+            foreach (var condition in conditions.Where(condition => condition.IsActive))
+            {
+                var op = condition.Operator ?? DefaultOperatorFor(column);
+                if (op is DataTableFilterOperator.In or DataTableFilterOperator.NotIn)
+                {
+                    values.AddRange(condition.Values ?? Array.Empty<string>());
+                }
+                else if (condition.Value is not null)
+                {
+                    values.Add(condition.Value);
+                }
+            }
+
+            next.Add(new DataTableColumnFilter(column.Id, values)
+            {
+                Operator = conditions.FirstOrDefault(condition => condition.IsActive)?.Operator ??
+                    conditions[0].Operator,
+                Conditions = conditions,
+                LogicalOperator = logical,
+            });
+        }
+
+        await SelectedChanged.InvokeAsync(next);
     }
 }
