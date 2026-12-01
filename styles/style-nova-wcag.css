@@ -1,0 +1,138 @@
+/*
+ * DB.Blazor.ShadcnUI — the optional WCAG contrast overlay.
+ *
+ * The preset files define the look; this file only raises the token contrast when the host puts
+ * `data-contrast="more"` or `data-contrast="wcag"` on <html> (the ThemeService does that for
+ * ShadcnThemeContrast.More / Wcag). Importing it is enough — no component class changes:
+ *
+ *   <html class="style-nova dark" data-contrast="wcag">
+ *
+ * "more" is the moderate step for low-vision users; "wcag" targets WCAG 2.2 AA body text
+ * (≥ 4.5:1) plus a AAA-leaning 7:1 for muted copy and a 3 px focus ring.
+ */
+
+html[data-contrast="more"] {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.12 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.12 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.12 0 0);
+  --primary: oklch(0.15 0 0);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.93 0 0);
+  --secondary-foreground: oklch(0.12 0 0);
+  --muted: oklch(0.93 0 0);
+  --muted-foreground: oklch(0.32 0 0);
+  --accent: oklch(0.93 0 0);
+  --accent-foreground: oklch(0.12 0 0);
+  --destructive: oklch(0.48 0.22 27);
+  --border: oklch(0.55 0 0);
+  --input: oklch(0.55 0 0);
+  --ring: oklch(0.4 0 0);
+  --sidebar-border: oklch(0.55 0 0);
+  --sidebar-ring: oklch(0.4 0 0);
+  --graph-frame: oklch(0.2 0 0 / 0.6);
+  --graph-muted: oklch(0.35 0 0);
+}
+
+html[data-contrast="more"].dark {
+  --background: oklch(0.12 0 0);
+  --foreground: oklch(1 0 0);
+  --card: oklch(0.18 0 0);
+  --card-foreground: oklch(1 0 0);
+  --popover: oklch(0.18 0 0);
+  --popover-foreground: oklch(1 0 0);
+  --primary: oklch(1 0 0);
+  --primary-foreground: oklch(0.12 0 0);
+  --secondary: oklch(0.3 0 0);
+  --secondary-foreground: oklch(1 0 0);
+  --muted: oklch(0.3 0 0);
+  --muted-foreground: oklch(0.85 0 0);
+  --accent: oklch(0.3 0 0);
+  --accent-foreground: oklch(1 0 0);
+  --destructive: oklch(0.78 0.17 22);
+  --border: oklch(0.55 0 0);
+  --input: oklch(0.55 0 0);
+  --ring: oklch(0.75 0 0);
+  --sidebar-border: oklch(0.55 0 0);
+  --sidebar-ring: oklch(0.75 0 0);
+  --graph-frame: oklch(0.75 0 0 / 0.6);
+  --graph-muted: oklch(0.8 0 0);
+}
+
+html[data-contrast="wcag"] {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.08 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.08 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.08 0 0);
+  --primary: oklch(0.1 0 0);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.9 0 0);
+  --secondary-foreground: oklch(0.08 0 0);
+  --muted: oklch(0.9 0 0);
+  --muted-foreground: oklch(0.24 0 0);
+  --accent: oklch(0.9 0 0);
+  --accent-foreground: oklch(0.08 0 0);
+  --destructive: oklch(0.42 0.22 27);
+  --border: oklch(0.4 0 0);
+  --input: oklch(0.4 0 0);
+  --ring: oklch(0.3 0 0);
+  --sidebar-border: oklch(0.4 0 0);
+  --sidebar-ring: oklch(0.3 0 0);
+  --graph-frame: oklch(0.1 0 0 / 0.7);
+  --graph-muted: oklch(0.25 0 0);
+}
+
+html[data-contrast="wcag"].dark {
+  --background: oklch(0.08 0 0);
+  --foreground: oklch(1 0 0);
+  --card: oklch(0.14 0 0);
+  --card-foreground: oklch(1 0 0);
+  --popover: oklch(0.14 0 0);
+  --popover-foreground: oklch(1 0 0);
+  --primary: oklch(1 0 0);
+  --primary-foreground: oklch(0.08 0 0);
+  --secondary: oklch(0.26 0 0);
+  --secondary-foreground: oklch(1 0 0);
+  --muted: oklch(0.26 0 0);
+  --muted-foreground: oklch(0.95 0 0);
+  --accent: oklch(0.26 0 0);
+  --accent-foreground: oklch(1 0 0);
+  --destructive: oklch(0.84 0.15 22);
+  --border: oklch(0.65 0 0);
+  --input: oklch(0.65 0 0);
+  --ring: oklch(0.9 0 0);
+  --sidebar-border: oklch(0.65 0 0);
+  --sidebar-ring: oklch(0.9 0 0);
+  --graph-frame: oklch(0.9 0 0 / 0.7);
+  --graph-muted: oklch(0.9 0 0);
+}
+
+/* A visible focus ring is part of the contrast contract, not decoration. The utilities that hide
+   the native outline (`outline-none`) are unlayered, so this file must be imported unlayered too
+   (see `styles/dp-shadcn.css`). */
+html[data-contrast="more"] :where([data-slot], [data-slot] *):focus-visible,
+html[data-contrast="wcag"] :where([data-slot], [data-slot] *):focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+
+html[data-contrast="wcag"] :where([data-slot], [data-slot] *):focus-visible {
+  outline-width: 4px;
+  outline-offset: 3px;
+}
+
+/* Placeholders are text too: the preset's muted colour is often below 4.5:1 on the field surface. */
+html[data-contrast="more"] :where([data-slot]) ::placeholder,
+html[data-contrast="wcag"] :where([data-slot]) ::placeholder {
+  color: var(--muted-foreground);
+  opacity: 1;
+}
+
+/* Disabled text keeps a readable floor instead of the browser's 40% fade. */
+html[data-contrast="wcag"] :where([data-slot]) :where(:disabled, [aria-disabled="true"]) {
+  opacity: 1;
+}

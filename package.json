@@ -4,6 +4,7 @@
   "description": "Tailwind v4 builds: the library stylesheet (styles/dp-shadcn.css -> src/DB.Blazor.ShadcnUI/wwwroot/dp-shadcn.css) and the docs demo bundle (samples/.../styles/docs.css -> samples/.../wwwroot/docs.css).",
   "scripts": {
     "build": "tailwindcss -i ./styles/dp-shadcn.css -o ./src/DB.Blazor.ShadcnUI/wwwroot/dp-shadcn.css --minify",
+    "build:presets": "node ./scripts/build-presets.mjs",
     "build:js": "node ./scripts/build-js.mjs",
     "build:demo": "tailwindcss -i ./samples/DB.Blazor.ShadcnUI.Demo/styles/docs.css -o ./samples/DB.Blazor.ShadcnUI.Demo/wwwroot/docs.css --minify",
     "build:highlight": "esbuild ./scripts/shiki-highlighter-entry.js --bundle --format=esm --minify --outfile=./samples/DB.Blazor.ShadcnUI.Demo/wwwroot/dp-shiki-highlighter.js",

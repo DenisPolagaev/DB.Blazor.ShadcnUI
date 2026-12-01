@@ -33,6 +33,10 @@
 @import "./style-rhea.css" layer(base);
 @import "./style-sera.css" layer(base);
 @import "./style-vega.css" layer(base);
+/* WCAG contrast overlay: inert until <html data-contrast="more|wcag">, so the all-in-one bundle
+   keeps working for existing consumers while ThemeService can opt in at runtime. Unlayered so its
+   focus-ring and token rules beat the component utilities that hide the native outline. */
+@import "./style-nova-wcag.css";
 
 @source "../src/DB.Blazor.ShadcnUI/**/*.razor";
 @source "../src/DB.Blazor.ShadcnUI/**/*.cs";

@@ -1,0 +1,238 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@if (Slug == "theme-service")
+{
+    <DocPage Title="Theme Service"
+             Description="Presets, light/dark mode and WCAG contrast with cookie and query-string persistence — no ASP.NET dependency."
+             Code="@ProviderCode" Usage="@Usage">
+        <Preview>
+            <ShadcnThemeProvider @ref="_provider">
+                <div class="flex w-full flex-col gap-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <Button id="theme-preset-vega" Variant="ButtonVariant.Outline" OnClick="SetVegaAsync">
+                            Use vega
+                        </Button>
+                        <ThemeToggle id="theme-toggle" AriaLabel="Toggle light and dark mode" />
+                        <Button id="theme-contrast-wcag" Variant="ButtonVariant.Outline" OnClick="SetWcagAsync">
+                            WCAG contrast
+                        </Button>
+                    </div>
+                    <p class="text-muted-foreground text-sm">
+                        The controls change <code>&lt;html&gt;</code>: the preset adds
+                        <code>style-vega</code>, the toggle adds or removes <code>dark</code>, and the
+                        contrast button sets <code>data-contrast="wcag"</code>. Reload the page: the
+                        choice survives through the <code>dp-theme</code> cookie.
+                    </p>
+                </div>
+            </ShadcnThemeProvider>
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Provider</h3>
+            <div class="docs-example">
+                <div class="docs-preview">
+                    <div class="docs-preview-body">
+                        <div class="flex w-full flex-col gap-2">
+                            <p class="text-sm">
+                                Wrap the layout once. The provider reads the stored theme, applies it
+                                to <code>&lt;html&gt;</code> and cascades the resolved
+                                <code>ShadcnTheme</code> to every component below it.
+                            </p>
+                            <ShadcnThemeProvider>
+                                <div class="flex items-center gap-2">
+                                    <ThemeToggle />
+                                    <span class="text-muted-foreground text-sm">Cascaded theme owner</span>
+                                </div>
+                            </ShadcnThemeProvider>
+                        </div>
+                    </div>
+                </div>
+                <CodeBlock Class="docs-code-card">
+                    <CodeBlockHeader>
+                        <CodeBlockTitle>MainLayout.razor</CodeBlockTitle>
+                        <CodeBlockActions>
+                            <CodeBlockCopyButton Value="@ProviderCode" />
+                        </CodeBlockActions>
+                    </CodeBlockHeader>
+                    <CodeBlockContent Code="@ProviderCode" Language="razor" />
+                </CodeBlock>
+            </div>
+
+            <h3 class="docs-example-title">Theme Toggle</h3>
+            <div class="docs-example">
+                <div class="docs-preview">
+                    <div class="docs-preview-body">
+                        <div class="flex w-full items-center gap-3">
+                            <ThemeToggle id="theme-toggle-example" AriaLabel="Toggle theme example" />
+                            <span class="text-muted-foreground text-sm">
+                                One click flips light/dark; <code>system</code> becomes dark on the first click.
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <CodeBlock Class="docs-code-card">
+                    <CodeBlockHeader>
+                        <CodeBlockTitle>Header actions</CodeBlockTitle>
+                        <CodeBlockActions>
+                            <CodeBlockCopyButton Value="@ToggleCode" />
+                        </CodeBlockActions>
+                    </CodeBlockHeader>
+                    <CodeBlockContent Code="@ToggleCode" Language="razor" />
+                </CodeBlock>
+            </div>
+
+            <h3 class="docs-example-title">WCAG Contrast</h3>
+            <div class="docs-example">
+                <div class="docs-preview">
+                    <div class="docs-preview-body">
+                        <div class="flex w-full flex-col gap-2">
+                            <p class="text-sm">
+                                <code>ShadcnThemeContrast.Wcag</code> writes
+                                <code>data-contrast="wcag"</code>. The overlay raises token contrast,
+                                keeps placeholders readable and gives every component a 4 px focus ring.
+                            </p>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <Button id="theme-contrast-example" Variant="ButtonVariant.Outline"
+                                        OnClick="SetWcagAsync">
+                                    Apply WCAG
+                                </Button>
+                                <Button Variant="ButtonVariant.Ghost" OnClick="ResetContrastAsync">
+                                    Reset
+                                </Button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <CodeBlock Class="docs-code-card">
+                    <CodeBlockHeader>
+                        <CodeBlockTitle>Settings.razor</CodeBlockTitle>
+                        <CodeBlockActions>
+                            <CodeBlockCopyButton Value="@WcagCode" />
+                        </CodeBlockActions>
+                    </CodeBlockHeader>
+                    <CodeBlockContent Code="@WcagCode" Language="razor" />
+                </CodeBlock>
+            </div>
+            <h3 class="docs-example-title">One preset instead of the all-in-one bundle</h3>
+            <div class="docs-example">
+                <div class="docs-preview">
+                    <div class="docs-preview-body">
+                        <p class="text-sm">
+                            <code>wwwroot/dp-shadcn.css</code> still ships every preset for existing
+                            consumers. New apps can load one ~430 KB file from
+                            <code>presets/</code> instead; <code>nova-wcag.css</code> is the
+                            WCAG-ready nova entry point.
+                        </p>
+                    </div>
+                </div>
+                <CodeBlock Class="docs-code-card">
+                    <CodeBlockHeader>
+                        <CodeBlockTitle>App.razor</CodeBlockTitle>
+                        <CodeBlockActions>
+                            <CodeBlockCopyButton Value="@BundleCode" />
+                        </CodeBlockActions>
+                    </CodeBlockHeader>
+                    <CodeBlockContent Code="@BundleCode" Language="html" />
+                </CodeBlock>
+            </div>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    /// <summary>The component slug from the route.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private ShadcnThemeProvider? _provider;
+
+    private Task SetVegaAsync(MouseEventArgs args)
+    {
+        _ = args;
+        return _provider?.SetPresetAsync(ShadcnThemePreset.Vega) ?? Task.CompletedTask;
+    }
+
+    private Task SetWcagAsync(MouseEventArgs args)
+    {
+        _ = args;
+        return _provider?.SetContrastAsync(ShadcnThemeContrast.Wcag) ?? Task.CompletedTask;
+    }
+
+    private Task ResetContrastAsync(MouseEventArgs args)
+    {
+        _ = args;
+        return _provider?.SetContrastAsync(ShadcnThemeContrast.Normal) ?? Task.CompletedTask;
+    }
+
+    private const string Usage =
+        """
+        // Program.cs — optional: register the service when the app changes the theme outside a provider.
+        builder.Services.AddShadcnTheming();
+
+        // App.razor / MainLayout.razor — the provider applies the stored theme once and cascades it.
+        <ShadcnThemeProvider>
+            @Body
+        </ShadcnThemeProvider>
+
+        // Deep link: a query string wins over the default, but a stored explicit choice still wins.
+        // /orders?theme=vega&mode=dark&contrast=wcag
+        """;
+
+    private const string ProviderCode =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <ShadcnThemeProvider>
+            <AppHeader />
+            <main>@Body</main>
+        </ShadcnThemeProvider>
+
+        @code {
+            // Optional: read or change the theme from a component.
+            [Inject] private IShadcnThemeService Theme { get; set; } = default!;
+
+            protected override async Task OnInitializedAsync()
+            {
+                var current = await Theme.GetAsync();
+                Console.WriteLine($"{current.Preset} / {current.Mode} / {current.Contrast}");
+            }
+        }
+        """;
+
+    private const string ToggleCode =
+        """
+        @* ThemeToggle uses the cascading provider and needs no parameters. *@
+        <ThemeToggle AriaLabel="Toggle light and dark mode" />
+
+        @* A custom control can drive the provider directly. *@
+        <Button OnClick="ToggleAsync">Toggle</Button>
+
+        @code {
+            [CascadingParameter] private ShadcnThemeProvider? Theme { get; set; }
+
+            private Task ToggleAsync() => Theme?.ToggleModeAsync() ?? Task.CompletedTask;
+        }
+        """;
+
+    private const string BundleCode =
+        """
+        @* One preset: base utilities + style-vega.css (about 430 KB). *@
+        <link rel="stylesheet" href="_content/DB.Blazor.ShadcnUI/presets/vega.css" />
+
+        @* WCAG-ready nova (loads presets/nova.css). *@
+        <link rel="stylesheet" href="_content/DB.Blazor.ShadcnUI/presets/nova-wcag.css" />
+
+        @* Backward compatible: every preset in one bundle. *@
+        <link rel="stylesheet" href="_content/DB.Blazor.ShadcnUI/dp-shadcn.css" />
+        """;
+
+    private const string WcagCode =
+        """
+        // The contrast level is part of the persisted theme.
+        await Theme.SetAsync(Theme.Current with { Contrast = ShadcnThemeContrast.Wcag });
+
+        // Or change only the contrast and keep the preset/mode:
+        await Theme.SetAsync(Theme.Current with { Contrast = ShadcnThemeContrast.More });
+
+        // The overlay is inert until the attribute is present:
+        // <html class="style-nova dark" data-contrast="wcag">
+        """;
+}

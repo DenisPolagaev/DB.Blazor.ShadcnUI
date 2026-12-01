@@ -1,0 +1,65 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@using Microsoft.Extensions.DependencyInjection
+@inherits ShadcnComponent
+
+@* A ready-made light/dark switch. It uses the cascading provider when there is one, and falls back
+   to a registered IShadcnThemeService otherwise. The icon is a hint only: `system` starts on the
+   moon because .NET does not query `prefers-color-scheme`; the browser module resolves it. *@
+<Button DataSlot="theme-toggle"
+        Variant="ButtonVariant.Ghost"
+        Size="ButtonSize.Icon"
+        aria-label="@AriaLabel"
+        title="@AriaLabel"
+        OnClick="ToggleAsync"
+        Class="@Class"
+        @attributes="AdditionalAttributes">
+    @if (IsDark)
+    {
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+    }
+    else
+    {
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        </svg>
+    }
+</Button>
+
+@code {
+    [Inject]
+    private IServiceProvider Services { get; set; } = default!;
+
+    /// <summary>The accessible label; <c>Toggle theme</c> by default.</summary>
+    [Parameter]
+    public string AriaLabel { get; set; } = "Toggle theme";
+
+    [CascadingParameter]
+    private ShadcnTheme? Theme { get; set; }
+
+    [CascadingParameter]
+    private ShadcnThemeProvider? Provider { get; set; }
+
+    private bool IsDark => (Theme ?? ShadcnTheme.Default).Mode == ShadcnThemeMode.Dark;
+
+    private async Task ToggleAsync(Microsoft.AspNetCore.Components.Web.MouseEventArgs args)
+    {
+        _ = args;
+
+        if (Provider is not null)
+        {
+            await Provider.ToggleModeAsync();
+            return;
+        }
+
+        var service = Services.GetService<IShadcnThemeService>();
+        if (service is not null)
+        {
+            await service.ToggleModeAsync();
+        }
+    }
+}
