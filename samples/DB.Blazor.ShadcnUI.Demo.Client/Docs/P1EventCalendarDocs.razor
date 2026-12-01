@@ -1,0 +1,126 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@if (Slug == "event-calendar")
+{
+    <DocPage Title="Event Calendar"
+             Description="A data-driven calendar with month, week, day, agenda and year views, drag-and-drop appointments and an async data adapter."
+             Code="@EventCalendarCode" Usage="@EventCalendarUsage">
+        <Preview>
+            <EventCalendar Appointments="_appointments" Date="_anchor" AriaLabel="Team calendar"
+                           Class="max-w-5xl" />
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Month</h3>
+            <DocExample Page="P1EventCalendarDocs" Title="Month" BodyClass="docs-preview-body">
+                <EventCalendar Appointments="_appointments" Date="_anchor" View="EventCalendarView.Month"
+                               AriaLabel="Team calendar" Class="max-w-5xl" />
+            </DocExample>
+
+            <h3 class="docs-example-title">Week</h3>
+            <DocExample Page="P1EventCalendarDocs" Title="Week" BodyClass="docs-preview-body">
+                <EventCalendar Appointments="_appointments" Date="_anchor" View="EventCalendarView.Week"
+                               Editable="true" Resizable="true" AriaLabel="Editable week"
+                               Class="max-w-5xl" />
+            </DocExample>
+
+            <h3 class="docs-example-title">Agenda</h3>
+            <DocExample Page="P1EventCalendarDocs" Title="Agenda" BodyClass="docs-preview-body">
+                <EventCalendar Appointments="_appointments" Date="_anchor" View="EventCalendarView.Agenda"
+                               AriaLabel="Agenda" Class="max-w-3xl" />
+            </DocExample>
+
+            <h3 class="docs-example-title">Load Data</h3>
+            <DocExample Page="P1EventCalendarDocs" Title="Load Data" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-5xl flex-col gap-2">
+                    <EventCalendar LoadData="@LoadAppointmentsAsync" Date="_anchor"
+                                   View="EventCalendarView.Month" AriaLabel="Server calendar" />
+                    <p class="text-muted-foreground text-sm">Appointments are loaded for the visible range.</p>
+                </div>
+            </DocExample>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    /// <summary>The component slug from the route.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private readonly DateOnly _anchor = new(2026, 12, 14);
+
+    private readonly IReadOnlyList<CalendarAppointment> _appointments =
+    [
+        new()
+        {
+            Id = "standup",
+            Title = "Standup",
+            Start = At(14, 9, 0),
+            End = At(14, 9, 30),
+            Category = "Team",
+        },
+        new()
+        {
+            Id = "design-review",
+            Title = "Design review",
+            Start = At(14, 11, 0),
+            End = At(14, 12, 30),
+            Color = "var(--primary)",
+            Description = "Review the new calendar states.",
+        },
+        new()
+        {
+            Id = "retro",
+            Title = "Retro",
+            Start = At(16, 15, 0),
+            End = At(16, 16, 0),
+            Category = "Team",
+        },
+        new()
+        {
+            Id = "launch",
+            Title = "Release window",
+            Start = At(18, 0, 0),
+            End = At(19, 0, 0),
+            AllDay = true,
+            Color = "var(--chart-2, var(--primary))",
+            Description = "The all-day lane keeps the release visible all day.",
+        },
+    ];
+
+    private static DateTimeOffset At(int day, int hour, int minute) =>
+        new(new DateTime(2026, 12, day, hour, minute, 0, DateTimeKind.Local));
+
+    private Task<IReadOnlyList<CalendarAppointment>> LoadAppointmentsAsync(EventCalendarLoadArgs args) =>
+        Task.FromResult(_appointments);
+
+    private const string EventCalendarUsage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <EventCalendar Appointments="appointments" Date="anchor" />
+
+        @code {
+            private DateOnly anchor = new(2026, 12, 14);
+            private IReadOnlyList<CalendarAppointment> appointments =
+            [
+                new()
+                {
+                    Id = "standup",
+                    Title = "Standup",
+                    Start = new DateTimeOffset(2026, 12, 14, 9, 0, 0, TimeSpan.Zero),
+                    End = new DateTimeOffset(2026, 12, 14, 9, 30, 0, TimeSpan.Zero),
+                },
+            ];
+        }
+        """;
+
+    private const string EventCalendarCode =
+        """
+        <EventCalendar Appointments="appointments" Date="anchor" />
+
+        <EventCalendar Appointments="appointments" View="EventCalendarView.Week" Editable="true" Resizable="true" />
+
+        <EventCalendar Appointments="appointments" View="EventCalendarView.Agenda" />
+
+        <EventCalendar LoadData="LoadAppointmentsAsync" View="EventCalendarView.Month" />
+        """;
+}

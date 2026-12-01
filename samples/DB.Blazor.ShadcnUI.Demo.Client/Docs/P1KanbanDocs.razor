@@ -1,0 +1,200 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@if (Slug == "kanban")
+{
+    <DocPage Title="Kanban"
+             Description="A column board with pointer and keyboard drag-and-drop, work-in-progress limits, card templates and an add-card affordance."
+             Code="@KanbanCode" Usage="@KanbanUsage">
+        <Preview>
+            <Kanban Columns="_board" CardMoved="@(move => ApplyMove(_board, move))" AriaLabel="Delivery board" />
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Board</h3>
+            <DocExample Page="P1KanbanDocs" Title="Board" BodyClass="docs-preview-body">
+                <Kanban Columns="_board" CardMoved="@(move => ApplyMove(_board, move))"
+                        AriaLabel="Delivery board" />
+            </DocExample>
+
+            <h3 class="docs-example-title">WIP Limits</h3>
+            <DocExample Page="P1KanbanDocs" Title="WIP Limits" BodyClass="docs-preview-body">
+                <Kanban Columns="_wip" AddCard="false" AriaLabel="Work in progress board" />
+            </DocExample>
+
+            <h3 class="docs-example-title">Add Card</h3>
+            <DocExample Page="P1KanbanDocs" Title="Add Card" BodyClass="docs-preview-body">
+                <Kanban Columns="_add" AddCard="true" AddCardAsync="@AddCardAsync"
+                        CardMoved="@(move => ApplyMove(_add, move))" AriaLabel="Backlog board" />
+            </DocExample>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    /// <summary>The component slug from the route.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private readonly List<KanbanColumn> _board =
+    [
+        new()
+        {
+            Id = "backlog",
+            Title = "Backlog",
+            Cards =
+            [
+                Card("api", "Design the event API", "Columns, events and a data adapter.", "DP",
+                    ["calendar"], 18),
+                Card("kanban", "Port the Kanban board", "Pointer and keyboard drag-and-drop.", "AM",
+                    ["board"], 22),
+            ],
+        },
+        new()
+        {
+            Id = "progress",
+            Title = "In progress",
+            Cards =
+            [
+                Card("docs", "Write the docs", "Four event-calendar examples.", "DP", ["docs"], 16),
+            ],
+        },
+        new()
+        {
+            Id = "done",
+            Title = "Done",
+            Cards =
+            [
+                Card("tokens", "Design tokens", "The shadcn variables are wired.", "AM", ["theme"]),
+            ],
+        },
+    ];
+
+    private readonly List<KanbanColumn> _wip =
+    [
+        new()
+        {
+            Id = "todo",
+            Title = "To do",
+            WipLimit = 2,
+            Cards = [Card("one", "Triage the inbox", null, "DP", ["ops"])],
+        },
+        new()
+        {
+            Id = "doing",
+            Title = "Doing",
+            WipLimit = 1,
+            Accent = "var(--primary)",
+            Cards =
+            [
+                Card("two", "Review the pull request", null, "AM", ["review"]),
+                Card("three", "Fix the flaky test", null, "DP", ["test"]),
+            ],
+        },
+        new()
+        {
+            Id = "review",
+            Title = "Review",
+            WipLimit = 3,
+            Cards = [],
+        },
+    ];
+
+    private readonly List<KanbanColumn> _add =
+    [
+        new()
+        {
+            Id = "ideas",
+            Title = "Ideas",
+            Cards = [Card("idea", "A calendar block preview", null, "DP", ["idea"])],
+        },
+        new()
+        {
+            Id = "next",
+            Title = "Next",
+            Cards = [],
+        },
+    ];
+
+    private int _nextCard;
+
+    private static KanbanCard Card(
+        string id,
+        string title,
+        string? description,
+        string assignee,
+        IReadOnlyList<string> tags,
+        int? dueDay = null) => new()
+    {
+        Id = id,
+        Title = title,
+        Description = description,
+        Assignee = assignee,
+        Tags = tags,
+        Due = dueDay is { } day
+            ? new DateTimeOffset(new DateTime(2026, 12, day, 12, 0, 0, DateTimeKind.Local))
+            : null,
+    };
+
+    private Task AddCardAsync(KanbanColumn column)
+    {
+        var index = _add.FindIndex(item => item.Id == column.Id);
+        if (index < 0)
+        {
+            return Task.CompletedTask;
+        }
+
+        _nextCard++;
+        var card = Card($"new-{_nextCard}", $"New card {_nextCard}", "Added from the column footer.", "DP", ["new"]);
+        _add[index] = column with { Cards = [.. column.Cards, card] };
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    private void ApplyMove(List<KanbanColumn> columns, KanbanMove move)
+    {
+        var fromIndex = columns.FindIndex(column => column.Id == move.FromColumnId);
+        var toIndex = columns.FindIndex(column => column.Id == move.ToColumnId);
+        if (fromIndex < 0 || toIndex < 0 || fromIndex == toIndex)
+        {
+            return;
+        }
+
+        var source = columns[fromIndex];
+        var target = columns[toIndex];
+        columns[fromIndex] = source with
+        {
+            Cards = source.Cards.Where(card => card.Id != move.CardId).ToArray(),
+        };
+        var targetCards = target.Cards.ToList();
+        targetCards.Insert(Math.Clamp(move.ToIndex, 0, targetCards.Count), move.Card);
+        columns[toIndex] = target with { Cards = targetCards };
+    }
+
+    private const string KanbanUsage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <Kanban Columns="columns" CardMoved="OnCardMoved" />
+
+        @code {
+            private IReadOnlyList<KanbanColumn> columns =
+            [
+                new()
+                {
+                    Id = "backlog",
+                    Title = "Backlog",
+                    Cards = [ new() { Id = "api", Title = "Design the API" } ],
+                },
+            ];
+
+            private void OnCardMoved(KanbanMove move) { /* persist move.FromColumnId/ToIndex */ }
+        }
+        """;
+
+    private const string KanbanCode =
+        """
+        <Kanban Columns="columns" CardMoved="OnCardMoved" />
+
+        <Kanban Columns="columns" AddCard="false" />
+
+        <Kanban Columns="columns" AddCardAsync="AddCardAsync" CardTemplate="cardTemplate" />
+        """;
+}

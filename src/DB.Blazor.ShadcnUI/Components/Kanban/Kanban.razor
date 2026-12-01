@@ -1,0 +1,99 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@using System.Globalization
+
+@inherits ShadcnComponent
+
+@* The board renders every column, its cards and the add-card affordance; dp-kanban.js moves the
+   DOM during a drag and reports only the final column/index. *@
+<div @ref="_root" data-slot="kanban" data-orientation="@Orientation.ToDataValue()"
+     data-disabled="@(Disabled ? "true" : null)" data-sortable="@(Sortable ? "true" : "false")"
+     aria-disabled="@(Disabled ? "true" : null)" aria-label="@EffectiveAriaLabel" role="group"
+     class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    @foreach (var column in _columns)
+    {
+        var exceeded = WipExceeded(column);
+        <section data-slot="kanban-column" data-column-id="@column.Id"
+                 data-wip-limit="@column.WipLimit" data-wip-exceeded="@(exceeded ? "true" : null)"
+                 data-accent="@column.Accent" role="list" aria-labelledby="@ColumnHeaderId(column)"
+                 class="@ColumnClasses"
+                 style="@(string.IsNullOrWhiteSpace(column.Accent) ? null : $"border-top: 3px solid {column.Accent}")">
+            <div data-slot="kanban-column-header" class="flex items-center justify-between gap-2">
+                <h3 id="@ColumnHeaderId(column)" class="text-sm font-medium">@column.Title</h3>
+                <span data-slot="kanban-column-count" class="text-xs text-muted-foreground tabular-nums">
+                    @column.Cards.Count@(column.WipLimit is { } limit ? $"/{limit}" : string.Empty)
+                </span>
+            </div>
+
+            <div data-slot="kanban-column-content" class="@ContentClasses">
+                @if (column.Cards.Count == 0)
+                {
+                    <div data-slot="kanban-empty"
+                         class="rounded-md border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
+                        No cards.
+                    </div>
+                }
+
+                @for (var index = 0; index < column.Cards.Count; index++)
+                {
+                    var card = column.Cards[index];
+                    <div data-slot="kanban-card" data-card-id="@card.Id" data-column-id="@column.Id"
+                         data-index="@index" role="listitem" tabindex="@CardTabIndex(false)"
+                         aria-roledescription="Kanban card" class="@CardClasses(false)" @key="card.Id">
+                        @if (CardTemplate is not null)
+                        {
+                            @CardTemplate(card)
+                        }
+                        else
+                        {
+                            <div class="flex items-start justify-between gap-2">
+                                <span data-slot="kanban-card-title" class="font-medium">@card.Title</span>
+                                @if (card.Due is not null)
+                                {
+                                    <time data-slot="kanban-card-due" datetime="@card.Due.Value.ToString("O", CultureInfo.InvariantCulture)"
+                                          class="shrink-0 text-xs text-muted-foreground">@DueText(card)</time>
+                                }
+                            </div>
+                            @if (!string.IsNullOrWhiteSpace(card.Description))
+                            {
+                                <p data-slot="kanban-card-description" class="text-xs text-muted-foreground">
+                                    @card.Description
+                                </p>
+                            }
+                            @if (card.Tags.Count > 0)
+                            {
+                                <div data-slot="kanban-card-tags" class="flex flex-wrap gap-1">
+                                    @foreach (var tag in card.Tags)
+                                    {
+                                        <span class="rounded-sm border border-border px-1 text-xs text-muted-foreground">
+                                            @tag
+                                        </span>
+                                    }
+                                </div>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(card.Assignee))
+                            {
+                                <span data-slot="kanban-card-assignee" class="text-xs text-muted-foreground">
+                                    @card.Assignee
+                                </span>
+                            }
+                        }
+                    </div>
+                }
+            </div>
+
+            @if (AddCard)
+            {
+                <button type="button" data-slot="kanban-add-card"
+                        aria-label="@($"Add card to {column.Title}")"
+                        disabled="@(Disabled)"
+                        class="cn-kanban-add-card flex items-center justify-center gap-1 rounded-md border border-dashed border-border bg-background px-2 py-1 text-xs transition-colors disabled:pointer-events-none disabled:opacity-50"
+                        @onclick="() => RequestAddCardAsync(column)">
+                    <PlusIcon Class="size-3" />
+                    Add card
+                </button>
+            }
+        </section>
+    }
+
+    <div data-slot="kanban-announcer" role="status" aria-live="polite" aria-atomic="true" class="sr-only"></div>
+</div>

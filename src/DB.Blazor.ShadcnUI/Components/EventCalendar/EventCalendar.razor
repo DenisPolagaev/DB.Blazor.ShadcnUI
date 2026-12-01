@@ -1,0 +1,370 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@using System.Globalization
+
+@inherits ShadcnComponent
+
+@* The calendar owns the data model and the shadcn markup; dp-event-calendar.js only performs the
+   pointer/keyboard gesture and reports the final move or resize. *@
+<div @ref="_root" data-slot="event-calendar" data-view="@_view.ToDataValue()"
+     data-editable="@(Editable ? "true" : null)" data-resizable="@(Resizable ? "true" : null)"
+     data-show-all-day="@(ShowAllDay ? "true" : null)" role="group" aria-label="@EffectiveAriaLabel"
+     aria-busy="@(IsLoading ? "true" : null)" class="@Classes" style="@Style"
+     @attributes="AdditionalAttributes">
+    <div data-slot="event-calendar-toolbar" class="@ToolbarClasses">
+        <div class="flex flex-wrap items-center gap-2">
+            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.IconSm" aria-label="Previous period"
+                    Disabled="@(!CanGoPrevious)" OnClick="@(_ => NavigateAsync(-1))">
+                <ChevronLeftIcon Class="cn-rtl-flip size-4" />
+            </Button>
+            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" OnClick="@(_ => GoToTodayAsync())">
+                Today
+            </Button>
+            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.IconSm" aria-label="Next period"
+                    Disabled="@(!CanGoNext)" OnClick="@(_ => NavigateAsync(1))">
+                <ChevronRightIcon Class="cn-rtl-flip size-4" />
+            </Button>
+            <div data-slot="event-calendar-title" class="px-2 text-sm font-medium" aria-live="polite">
+                @CalendarTitle
+            </div>
+        </div>
+
+        <div role="group" aria-label="Calendar view" class="flex flex-wrap items-center gap-1">
+            @foreach (var option in ViewOptions)
+            {
+                <button type="button" data-view="@option.View.ToDataValue()"
+                        aria-pressed="@(option.Active ? "true" : "false")"
+                        class="@ViewButtonClasses(option.Active)"
+                        @onclick="() => SetViewAsync(option.View)">
+                    @option.Label
+                </button>
+            }
+        </div>
+    </div>
+
+    @if (_view == EventCalendarView.Month)
+    {
+        <div data-slot="event-calendar-grid" data-view="month" role="grid" class="@GridClasses">
+            <div class="grid grid-cols-7 border-b border-border bg-muted" role="row">
+                @foreach (var weekday in WeekdayLabels)
+                {
+                    <div role="columnheader" class="px-2 py-1 text-center text-xs text-muted-foreground">
+                        @weekday
+                    </div>
+                }
+            </div>
+
+            @foreach (var week in MonthWeeks)
+            {
+                <div class="grid grid-cols-7" role="row" style="min-height: 5.5rem">
+                    @foreach (var day in week.Days)
+                    {
+                        <div data-slot="event-calendar-day" data-date="@DateIso(day.Date)"
+                             data-outside="@(day.Outside ? "true" : null)" data-today="@(day.Today ? "true" : null)"
+                             role="gridcell" aria-label="@day.Date.ToString("D", EffectiveCulture)"
+                             class="@DayClasses(day)" @onclick="() => SelectDateAsync(day.Date)">
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="text-xs text-muted-foreground">@DayNumber(day.Date)</span>
+                                @if (day.More > 0)
+                                {
+                                    <span class="text-xs text-muted-foreground">+@day.More</span>
+                                }
+                            </div>
+                            <div class="flex flex-col gap-1">
+                                @foreach (var appointment in day.Appointments)
+                                {
+                                    <button type="button" data-slot="event-calendar-appointment"
+                                            data-id="@appointment.Id" data-start="@Iso(appointment.Start)"
+                                            data-end="@Iso(appointment.EffectiveEnd)"
+                                            data-all-day="@(appointment.AllDay ? "true" : "false")"
+                                            data-editable="@(IsAppointmentEditable(appointment) ? "true" : null)"
+                                            data-category="@appointment.Category"
+                                            aria-label="@AppointmentLabel(appointment)"
+                                            title="@appointment.Description"
+                                            class="@AppointmentClasses(appointment, false)"
+                                            style="@AppointmentStyle(appointment)"
+                                            @onclick="() => ClickAppointmentAsync(appointment)"
+                                            @onclick:stopPropagation="true">
+                                        @ChipText(appointment)
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    }
+    else if (_view is EventCalendarView.Week or EventCalendarView.Day)
+    {
+        <div data-slot="event-calendar-grid" data-view="@_view.ToDataValue()" class="@GridClasses">
+            <div class="grid border-b border-border bg-muted"
+                 style="grid-template-columns: 4rem repeat(@VisibleDays.Count, minmax(0, 1fr))">
+                <div></div>
+                @foreach (var day in VisibleDays)
+                {
+                    <button type="button" data-slot="event-calendar-day-header" data-date="@DateIso(day)"
+                            class="border-s border-border px-2 py-1 text-center text-xs"
+                            @onclick="() => SelectDateAsync(day)">
+                        <span class="block text-muted-foreground">@WeekdayName(day)</span>
+                        <span class="block font-medium">@DayNumber(day) @ShortMonthName(day)</span>
+                    </button>
+                }
+            </div>
+
+            @if (ShowAllDay)
+            {
+                <div class="grid border-b border-border"
+                     style="grid-template-columns: 4rem repeat(@VisibleDays.Count, minmax(0, 1fr))">
+                    <div class="px-2 py-1 text-xs text-muted-foreground">All day</div>
+                    @foreach (var day in VisibleDays)
+                    {
+                        <div data-slot="event-calendar-allday" data-date="@DateIso(day)"
+                             class="border-s border-border p-1" style="min-height: 2rem">
+                            <div class="flex flex-col gap-1">
+                                @foreach (var appointment in AllDayAppointments(day))
+                                {
+                                    <button type="button" data-slot="event-calendar-appointment"
+                                            data-id="@appointment.Id" data-start="@Iso(appointment.Start)"
+                                            data-end="@Iso(appointment.EffectiveEnd)" data-all-day="true"
+                                            data-editable="@(IsAppointmentEditable(appointment) ? "true" : null)"
+                                            data-resizable="@(IsAppointmentResizable(appointment) ? "true" : null)"
+                                            data-category="@appointment.Category"
+                                            aria-label="@AppointmentLabel(appointment)"
+                                            class="@AppointmentClasses(appointment, false)"
+                                            style="@AppointmentStyle(appointment)"
+                                            @onclick="() => ClickAppointmentAsync(appointment)"
+                                            @onclick:stopPropagation="true">
+                                        @ChipText(appointment)
+                                        @if (IsAppointmentResizable(appointment))
+                                        {
+                                            <span data-slot="event-calendar-resize" data-edge="start"
+                                                  aria-hidden="true"
+                                                  style="position:absolute;left:0;top:0;bottom:0;width:0.375rem;cursor:ew-resize"></span>
+                                            <span data-slot="event-calendar-resize" data-edge="end"
+                                                  aria-hidden="true"
+                                                  style="position:absolute;right:0;top:0;bottom:0;width:0.375rem;cursor:ew-resize"></span>
+                                        }
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+
+            <div data-slot="event-calendar-scroll" class="overflow-y-auto" style="max-height: 40rem">
+                <div class="relative grid" data-slot="event-calendar-time-grid"
+                     style="grid-template-columns: 4rem repeat(@VisibleDays.Count, minmax(0, 1fr)); height: 72rem">
+                    <div class="relative" aria-hidden="true">
+                        @for (var hour = 0; hour < 24; hour++)
+                        {
+                            <div class="text-xs text-muted-foreground"
+                                 style="height: 3rem; box-sizing: border-box; padding-left: 0.25rem; border-bottom: 1px solid var(--border)">
+                                @hour.ToString("00", CultureInfo.InvariantCulture):00
+                            </div>
+                        }
+                    </div>
+
+                    @foreach (var day in VisibleDays)
+                    {
+                        <div data-slot="event-calendar-day-column" data-date="@DateIso(day)"
+                             class="relative border-s border-border"
+                             @onclick="() => SelectDateAsync(day)">
+                            @for (var hour = 0; hour < 24; hour++)
+                            {
+                                <div class="border-b border-border"
+                                     style="height: 3rem; box-sizing: border-box"></div>
+                            }
+
+                            @foreach (var placement in Placements(day))
+                            {
+                                var appointment = placement.Appointment;
+                                <button type="button" data-slot="event-calendar-appointment"
+                                        data-id="@appointment.Id" data-start="@Iso(appointment.Start)"
+                                        data-end="@Iso(appointment.EffectiveEnd)" data-all-day="false"
+                                        data-editable="@(IsAppointmentEditable(appointment) ? "true" : null)"
+                                        data-resizable="@(IsAppointmentResizable(appointment) ? "true" : null)"
+                                        data-category="@appointment.Category"
+                                        aria-label="@AppointmentLabel(appointment)"
+                                        title="@appointment.Description"
+                                        class="@AppointmentClasses(appointment, true)"
+                                        style="@AppointmentStyle(appointment, placement)"
+                                        @onclick="() => ClickAppointmentAsync(appointment)"
+                                        @onclick:stopPropagation="true">
+                                    @ChipText(appointment)
+                                    @if (IsAppointmentResizable(appointment))
+                                    {
+                                        <span data-slot="event-calendar-resize" data-edge="start"
+                                              aria-hidden="true"
+                                              style="position:absolute;left:0;right:0;top:0;height:0.375rem;cursor:ns-resize"></span>
+                                        <span data-slot="event-calendar-resize" data-edge="end"
+                                              aria-hidden="true"
+                                              style="position:absolute;left:0;right:0;bottom:0;height:0.375rem;cursor:ns-resize"></span>
+                                    }
+                                </button>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+    else if (_view == EventCalendarView.Agenda)
+    {
+        <div data-slot="event-calendar-agenda" class="@GridClasses">
+            @if (AgendaDays.Count == 0)
+            {
+                <div class="p-4 text-sm text-muted-foreground">No results.</div>
+            }
+            else
+            {
+                @foreach (var day in AgendaDays)
+                {
+                    <section data-slot="event-calendar-agenda-day" data-date="@DateIso(day.Date)"
+                             class="border-b border-border p-2 last:border-b-0">
+                        <h3 class="mb-1 text-xs font-medium text-muted-foreground">
+                            @day.Date.ToString("dddd, d MMMM yyyy", EffectiveCulture)
+                        </h3>
+                        <div class="flex flex-col gap-1">
+                            @foreach (var appointment in day.Appointments)
+                            {
+                                <button type="button" data-slot="event-calendar-appointment"
+                                        data-id="@appointment.Id" data-start="@Iso(appointment.Start)"
+                                        data-end="@Iso(appointment.EffectiveEnd)"
+                                        data-all-day="@(appointment.AllDay ? "true" : "false")"
+                                        data-editable="@(IsAppointmentEditable(appointment) ? "true" : null)"
+                                        data-category="@appointment.Category"
+                                        aria-label="@AppointmentLabel(appointment)"
+                                        class="@AppointmentClasses(appointment, false)"
+                                        style="@AppointmentStyle(appointment)"
+                                        @onclick="() => ClickAppointmentAsync(appointment)">
+                                    <span class="flex flex-wrap items-baseline gap-2">
+                                        <span class="text-xs text-muted-foreground tabular-nums">
+                                            @(appointment.AllDay ? "All day" : TimeLabel(appointment.Start))
+                                        </span>
+                                        <span class="font-medium">@appointment.Title</span>
+                                        @if (!string.IsNullOrWhiteSpace(appointment.Category))
+                                        {
+                                            <span class="text-xs text-muted-foreground">@appointment.Category</span>
+                                        }
+                                    </span>
+                                    @if (!string.IsNullOrWhiteSpace(appointment.Description))
+                                    {
+                                        <span class="block text-xs text-muted-foreground">@appointment.Description</span>
+                                    }
+                                </button>
+                            }
+                        </div>
+                    </section>
+                }
+            }
+        </div>
+    }
+    else if (_view == EventCalendarView.Year)
+    {
+        <div data-slot="event-calendar-year" data-view="year" class="@GridClasses">
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 0.5rem; padding: 0.5rem">
+                @foreach (var month in YearDayGrids)
+                {
+                    <div data-slot="event-calendar-year-month" data-month="@month.First.ToString("yyyy-MM", CultureInfo.InvariantCulture)"
+                         class="rounded-md border border-border p-2">
+                        <div class="mb-1 text-sm font-medium">@MonthName(month.First)</div>
+                        <div class="grid grid-cols-7 text-center text-xs text-muted-foreground">
+                            @foreach (var weekday in WeekdayLabels)
+                            {
+                                <span>@weekday.Substring(0, Math.Min(2, weekday.Length))</span>
+                            }
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr))">
+                            @for (var blank = 0; blank < month.Offset; blank++)
+                            {
+                                <span aria-hidden="true"></span>
+                            }
+                            @for (var day = 1; day <= month.Days; day++)
+                            {
+                                var date = YearDayDate(month, day);
+                                var count = YearDayCount(month, day);
+                                <button type="button" data-slot="event-calendar-year-day"
+                                        data-date="@DateIso(date)" data-count="@count"
+                                        aria-label="@date.ToString("D", EffectiveCulture)"
+                                        class="relative rounded-sm p-1 text-center text-xs"
+                                        @onclick="() => SelectDateAsync(date)">
+                                    @DayNumber(date)
+                                    @if (count > 0)
+                                    {
+                                        <span aria-hidden="true"
+                                              style="display:block;margin:0 auto;width:0.25rem;height:0.25rem;border-radius:9999px;background-color:var(--primary)"></span>
+                                    }
+                                </button>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+    else if (_view == EventCalendarView.YearPlanner)
+    {
+        <div data-slot="event-calendar-year" data-view="year-planner" class="@GridClasses">
+            @foreach (var month in YearDayGrids)
+            {
+                <div class="flex items-center gap-2 border-b border-border p-1 last:border-b-0">
+                    <div class="w-24 shrink-0 text-xs font-medium">@MonthName(month.First)</div>
+                    <div class="flex min-w-0 flex-1 items-center gap-1">
+                        @for (var day = 1; day <= month.Days; day++)
+                        {
+                            var date = YearDayDate(month, day);
+                            var count = YearDayCount(month, day);
+                            <button type="button" data-slot="event-calendar-year-day"
+                                    data-date="@DateIso(date)" data-count="@count"
+                                    aria-label="@date.ToString("D", EffectiveCulture)"
+                                    title="@date.ToString("d MMM", EffectiveCulture)"
+                                    class="min-w-0 flex-1 rounded-sm p-1"
+                                    style="height: 1.25rem"
+                                    @onclick="() => SelectDateAsync(date)">
+                                @if (count > 0)
+                                {
+                                    <span aria-hidden="true"
+                                          style="display:block;margin:0 auto;width:0.375rem;height:0.375rem;border-radius:9999px;background-color:var(--primary)"></span>
+                                }
+                            </button>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div data-slot="event-calendar-year" data-view="year-timeline" class="@GridClasses">
+            @foreach (var month in YearDayGrids)
+            {
+                <div class="flex items-center gap-2 border-b border-border p-1 last:border-b-0">
+                    <div class="w-24 shrink-0 text-xs font-medium">@ShortMonthName(month.First)</div>
+                    <div class="relative min-w-0 flex-1" style="height: 1.5rem">
+                        @foreach (var appointment in YearAppointments(month.First))
+                        {
+                            <button type="button" data-slot="event-calendar-appointment"
+                                    data-id="@appointment.Id" data-start="@Iso(appointment.Start)"
+                                    data-end="@Iso(appointment.EffectiveEnd)"
+                                    data-all-day="@(appointment.AllDay ? "true" : "false")"
+                                    data-editable="@(IsAppointmentEditable(appointment) ? "true" : null)"
+                                    data-category="@appointment.Category"
+                                    aria-label="@AppointmentLabel(appointment)"
+                                    title="@appointment.Title"
+                                    class="absolute overflow-hidden rounded-sm border border-border bg-muted px-1 text-left text-xs"
+                                    style="@YearBarStyle(appointment, month.First); top: 0.125rem; bottom: 0.125rem"
+                                    @onclick="() => ClickAppointmentAsync(appointment)"
+                                    @onclick:stopPropagation="true">
+                                @appointment.Title
+                            </button>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    <div data-slot="event-calendar-announcer" role="status" aria-live="polite" aria-atomic="true"
+         class="sr-only"></div>
+</div>
