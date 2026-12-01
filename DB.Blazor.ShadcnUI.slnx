@@ -7,6 +7,7 @@
     <Project Path="samples/DB.Blazor.ShadcnUI.Demo.Client/DB.Blazor.ShadcnUI.Demo.Client.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/DB.Blazor.ShadcnUI.Benchmarks/DB.Blazor.ShadcnUI.Benchmarks.csproj" />
     <Project Path="tests/DB.Blazor.ShadcnUI.Tests/DB.Blazor.ShadcnUI.Tests.csproj" />
   </Folder>
 </Solution>

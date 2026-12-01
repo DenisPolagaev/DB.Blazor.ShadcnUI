@@ -88,6 +88,19 @@ public static class TwMerge
             && (span.Length == prefix.Length || span[prefix.Length] == '-');
     }
 
+    /// <summary>
+    /// Returns the part after <c>prefix-</c>, or <see langword="null"/> when the token is the bare
+    /// <paramref name="prefix"/> (for example <c>ring</c>). Slicing a bare prefix used to throw
+    /// <see cref="ArgumentOutOfRangeException"/>.
+    /// </summary>
+    private static string? Rest(string value, string prefix) =>
+        value.Length > prefix.Length ? value[(prefix.Length + 1)..] : null;
+
+    /// <summary>True for the shadow utilities that set a size rather than a colour.</summary>
+    private static bool IsShadowSize(string rest) =>
+        rest is "2xs" or "xs" or "sm" or "md" or "lg" or "xl" or "2xl" or "none" or "inner"
+        || (rest.StartsWith('[') && !rest.Contains("color", StringComparison.Ordinal));
+
     private static string Classify(string utility, out string[]? conflicts)
     {
         conflicts = null;
@@ -158,14 +171,19 @@ public static class TwMerge
         // ---- border ------------------------------------------------------------------------
         if (HasPrefix(value, "border"))
         {
-            var rest = value["border-".Length..];
+            var rest = Rest(value, "border") ?? string.Empty;
             return ClassifyBorder(rest, out conflicts);
         }
 
         // ---- divide ------------------------------------------------------------------------
         if (HasPrefix(value, "divide"))
         {
-            var rest = value["divide-".Length..];
+            var rest = Rest(value, "divide");
+            if (rest is null)
+            {
+                return "u:" + value;
+            }
+
             if (rest is "solid" or "dashed" or "dotted" or "double" or "none")
             {
                 return "divide-style";
@@ -182,7 +200,12 @@ public static class TwMerge
         // ---- text --------------------------------------------------------------------------
         if (HasPrefix(value, "text"))
         {
-            var rest = value["text-".Length..];
+            var rest = Rest(value, "text");
+            if (rest is null)
+            {
+                return "u:" + value;
+            }
+
             return rest switch
             {
                 "xs" or "sm" or "base" or "lg" or "xl" or "2xl" or "3xl" or "4xl" or "5xl" or "6xl" or "7xl" or "8xl" or "9xl" => "text-size",
@@ -197,7 +220,12 @@ public static class TwMerge
         // ---- font / leading / tracking -------------------------------------------------------
         if (HasPrefix(value, "font"))
         {
-            var rest = value["font-".Length..];
+            var rest = Rest(value, "font");
+            if (rest is null)
+            {
+                return "u:" + value;
+            }
+
             return rest is "thin" or "extralight" or "light" or "normal" or "medium" or "semibold" or "bold" or "extrabold" or "black"
                 ? "font-weight"
                 : "font-family";
@@ -216,7 +244,12 @@ public static class TwMerge
         // ---- backgrounds ---------------------------------------------------------------------
         if (HasPrefix(value, "bg"))
         {
-            var rest = value["bg-".Length..];
+            var rest = Rest(value, "bg");
+            if (rest is null)
+            {
+                return "u:" + value;
+            }
+
             if (rest is "fixed" or "local" or "scroll")
             {
                 return "bg-attachment";
@@ -284,7 +317,7 @@ public static class TwMerge
 
         if (HasPrefix(value, "rounded"))
         {
-            var rest = value["rounded-".Length..];
+            var rest = Rest(value, "rounded") ?? string.Empty;
             if (rest is "t" or "r" or "b" or "l" or "tl" or "tr" or "br" or "bl" or "s" or "e" or "ss" or "se" or "es" or "ee")
             {
                 return "rounded-" + rest;
@@ -296,12 +329,25 @@ public static class TwMerge
         // ---- elevation, focus rings, outline ------------------------------------------------
         if (HasPrefix(value, "shadow"))
         {
-            return "shadow";
+            // tailwind-merge keeps the shadow size and the shadow colour in separate groups:
+            // `shadow-sm shadow-red-500` must keep both declarations.
+            if (value == "shadow")
+            {
+                return "shadow";
+            }
+
+            var rest = Rest(value, "shadow");
+            return rest is not null && IsShadowSize(rest) ? "shadow" : "shadow-color";
         }
 
         if (HasPrefix(value, "ring-offset"))
         {
-            var rest = value["ring-offset-".Length..];
+            var rest = Rest(value, "ring-offset");
+            if (rest is null)
+            {
+                return "u:" + value;
+            }
+
             return int.TryParse(rest, out _) || rest.StartsWith('[') && !rest.Contains("color", StringComparison.Ordinal)
                 ? "ring-offset-width"
                 : "ring-offset-color";
@@ -309,13 +355,25 @@ public static class TwMerge
 
         if (HasPrefix(value, "ring"))
         {
-            var rest = value["ring-".Length..];
-            if (rest is "inset" or "inset-x" or "inset-y" or "0" or "1" or "2" or "4" or "8")
+            // A bare `ring` is a valid Tailwind v4 utility (1px width); the old code sliced past
+            // the end of the string. `ring-inset` is its own group, not a width.
+            if (value == "ring")
             {
                 return "ring-width";
             }
 
-            if (int.TryParse(rest, out _))
+            var rest = Rest(value, "ring");
+            if (rest is null)
+            {
+                return "u:" + value;
+            }
+
+            if (rest == "inset")
+            {
+                return "ring-inset";
+            }
+
+            if (rest is "0" or "1" or "2" or "4" or "8" || int.TryParse(rest, out _))
             {
                 return "ring-width";
             }
@@ -330,7 +388,24 @@ public static class TwMerge
 
         if (HasPrefix(value, "outline"))
         {
-            var rest = value["outline-".Length..];
+            // Bare `outline` is valid in Tailwind v4 (solid outline style); `outline-offset-*`
+            // is a separate group from the outline colour.
+            if (value == "outline")
+            {
+                return "outline-style";
+            }
+
+            var rest = Rest(value, "outline");
+            if (rest is null)
+            {
+                return "u:" + value;
+            }
+
+            if (rest.StartsWith("offset-", StringComparison.Ordinal))
+            {
+                return "outline-offset";
+            }
+
             if (rest is "none" or "hidden" or "dashed" or "dotted" or "double" or "solid")
             {
                 return "outline-style";
@@ -347,30 +422,64 @@ public static class TwMerge
         // ---- layout -------------------------------------------------------------------------
         if (HasPrefix(value, "inset"))
         {
-            return "inset-" + value["inset-".Length..].Split('-')[0];
+            // All-sides and per-axis inset are distinct groups: a later `inset-*` replaces the
+            // axes, while a later `inset-x-*` only overrides the x half and both stay.
+            var rest = Rest(value, "inset");
+            if (rest is null)
+            {
+                return "u:" + value;
+            }
+
+            if (rest.StartsWith("x-", StringComparison.Ordinal))
+            {
+                return "inset-x";
+            }
+
+            if (rest.StartsWith("y-", StringComparison.Ordinal))
+            {
+                return "inset-y";
+            }
+
+            conflicts = ["inset-x", "inset-y"];
+            return "inset";
         }
 
         if (HasPrefix(value, "translate"))
         {
-            var rest = value["translate-".Length..];
+            var rest = Rest(value, "translate");
+            if (rest is null)
+            {
+                return "u:" + value;
+            }
+
             return rest.StartsWith('x') ? "translate-x" : rest.StartsWith('y') ? "translate-y" : "translate";
         }
 
         if (HasPrefix(value, "scale"))
         {
-            var rest = value["scale-".Length..];
+            var rest = Rest(value, "scale");
+            if (rest is null)
+            {
+                return "u:" + value;
+            }
+
             return rest.StartsWith('x') ? "scale-x" : rest.StartsWith('y') ? "scale-y" : "scale";
         }
 
         if (HasPrefix(value, "skew"))
         {
-            var rest = value["skew-".Length..];
+            var rest = Rest(value, "skew");
+            if (rest is null)
+            {
+                return "u:" + value;
+            }
+
             return rest.StartsWith('x') ? "skew-x" : rest.StartsWith('y') ? "skew-y" : "skew";
         }
 
         if (HasPrefix(value, "flex"))
         {
-            var rest = value["flex-".Length..];
+            var rest = Rest(value, "flex") ?? string.Empty;
             return rest is "row" or "row-reverse" or "col" or "col-reverse"
                 ? "flex-direction"
                 : rest is "wrap" or "wrap-reverse" or "nowrap"
@@ -429,7 +538,12 @@ public static class TwMerge
 
         if (HasPrefix(value, "gap"))
         {
-            var rest = value["gap-".Length..];
+            var rest = Rest(value, "gap");
+            if (rest is null)
+            {
+                return "u:" + value;
+            }
+
             if (rest.StartsWith('x'))
             {
                 return "gap-x";
@@ -518,7 +632,12 @@ public static class TwMerge
 
         if (HasPrefix(value, "object"))
         {
-            var rest = value["object-".Length..];
+            var rest = Rest(value, "object");
+            if (rest is null)
+            {
+                return "u:" + value;
+            }
+
             return rest is "contain" or "cover" or "fill" or "none" or "scale-down" ? "object-fit" : "object-position";
         }
 
@@ -597,13 +716,23 @@ public static class TwMerge
 
         if (HasPrefix(value, "stroke"))
         {
-            var rest = value["stroke-".Length..];
+            var rest = Rest(value, "stroke");
+            if (rest is null)
+            {
+                return "u:" + value;
+            }
+
             return int.TryParse(rest, out _) ? "stroke-width" : "stroke";
         }
 
         if (HasPrefix(value, "list"))
         {
-            var rest = value["list-".Length..];
+            var rest = Rest(value, "list");
+            if (rest is null)
+            {
+                return "u:" + value;
+            }
+
             return rest is "none" or "disc" or "decimal" ? "list-style" : "list-position";
         }
 
@@ -748,38 +877,6 @@ public static class TwMerge
         }
 
         return "u:" + value;
-    }
-
-    private static string ClassifySpacing(string rest, string kind, out string[]? conflicts)
-    {
-        conflicts = null;
-        if (rest.Length == 0)
-        {
-            conflicts = kind == "p"
-                ? ["px", "py", "pt", "pr", "pb", "pl", "ps", "pe"]
-                : ["mx", "my", "mt", "mr", "mb", "ml", "ms", "me"];
-            return kind;
-        }
-
-        var side = rest[0];
-        switch (side)
-        {
-            case 'x':
-                conflicts = kind == "p" ? ["pl", "pr", "ps", "pe"] : ["ml", "mr", "ms", "me"];
-                return kind + "x";
-            case 'y':
-                conflicts = kind == "p" ? ["pt", "pb"] : ["mt", "mb"];
-                return kind + "y";
-            case 't' or 'r' or 'b' or 'l' or 's' or 'e':
-                if (rest.Length == 1 || char.IsDigit(rest[1]) || rest[1] is '[' or '-')
-                {
-                    return kind + side;
-                }
-
-                break;
-        }
-
-        return kind;
     }
 
     private static string ClassifyBorder(string rest, out string[]? conflicts)

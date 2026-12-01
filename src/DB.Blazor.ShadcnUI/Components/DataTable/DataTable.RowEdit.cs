@@ -214,6 +214,7 @@ public partial class DataTable<TItem>
         Invalidate();
         StateHasChanged();
         await RowCreate.InvokeAsync(item);
+        Invalidate();
     }
 
     /// <summary>Whether the row is the open edit session.</summary>
@@ -281,6 +282,7 @@ public partial class DataTable<TItem>
         Invalidate();
         StateHasChanged();
         await RowUpdate.InvokeAsync(item);
+        Invalidate();
     }
 
     private TItem CreateRowItem()

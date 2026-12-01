@@ -39,6 +39,12 @@ public partial class EmojiPicker : ShadcnComponent, IAsyncDisposable
     private int _lastSeenSkinTone;
     private string _query = string.Empty;
     private string? _activeCategory;
+    private IReadOnlyList<EmojiCategory>? _rowsCategories;
+    private string? _rowsCategory;
+    private string _rowsQuery = string.Empty;
+    private int _rowsColumns;
+    private IReadOnlyList<Emoji>? _filteredEmojis;
+    private IReadOnlyList<IReadOnlyList<Emoji>>? _rows;
     private double _internalScrollTop;
     private double _lastSeenScrollTop;
     private long _lastKeyboardSelectionAt;
@@ -413,9 +419,38 @@ public partial class EmojiPicker : ShadcnComponent, IAsyncDisposable
         }
     }
 
+    /// <summary>
+    /// The visible grid rows. Filtering and chunking are memoized by the inputs that can change
+    /// them; the razor used to re-filter the whole emoji set on every render (including while the
+    /// popover was closed) and again on every wheel event.
+    /// </summary>
+    private IReadOnlyList<IReadOnlyList<Emoji>> Rows => GetRows();
+
+    private IReadOnlyList<IReadOnlyList<Emoji>> GetRows()
+    {
+        var categories = EffectiveCategories;
+        var columns = ColumnCount;
+        if (_rows is not null
+            && ReferenceEquals(_rowsCategories, categories)
+            && string.Equals(_rowsCategory, _activeCategory, StringComparison.Ordinal)
+            && string.Equals(_rowsQuery, _query, StringComparison.Ordinal)
+            && _rowsColumns == columns)
+        {
+            return _rows;
+        }
+
+        _rowsCategories = categories;
+        _rowsCategory = _activeCategory;
+        _rowsQuery = _query;
+        _rowsColumns = columns;
+        _filteredEmojis = FilterEmojis(categories);
+        _rows = BuildRows(_filteredEmojis);
+        return _rows;
+    }
+
     private async Task HandleWheelAsync(WheelEventArgs args)
     {
-        var rows = BuildRows(FilterEmojis(EffectiveCategories));
+        var rows = Rows;
         var totalHeight = rows.Count * RowHeight;
         var viewport = RowHeight * EffectiveVisibleRows;
         var maximum = Math.Max(0, totalHeight - viewport);

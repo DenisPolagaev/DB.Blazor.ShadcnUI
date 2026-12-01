@@ -43,7 +43,17 @@ public partial class DataTable<TItem> : ShadcnComponent
     private DataTableState? _stateSnapshot;
     private IReadOnlyList<string>? _stateGrouping;
 
+    private ViewKey _viewKey;
+    private IReadOnlyList<DataTableColumn<TItem>>? _orderedColumns;
+    private IReadOnlyList<DataTableColumn<TItem>>? _hideableColumns;
+    private IReadOnlyList<DataTableColumn<TItem>>? _orderedHideableColumns;
+    private int? _visibleHideableColumnCount;
+
     /// <summary>The rows to display.</summary>
+    /// <remarks>
+    /// A new list instance invalidates the memoized view automatically. Call <see cref="Refresh"/>
+    /// after mutating the same list (or a column definition) in place.
+    /// </remarks>
     [Parameter]
     public IReadOnlyList<TItem> Items { get; set; } = Array.Empty<TItem>();
 
@@ -58,9 +68,9 @@ public partial class DataTable<TItem> : ShadcnComponent
     [Parameter]
     public Func<TItem, string>? RowId { get; set; }
 
-    /// <summary>Placeholder of the toolbar global filter input.</summary>
+    /// <summary>Placeholder of the toolbar global filter input. Defaults to the localized "Filter…".</summary>
     [Parameter]
-    public string FilterPlaceholder { get; set; } = "Filter…";
+    public string? FilterPlaceholder { get; set; }
 
     /// <summary>Rows per page. Defaults to <c>10</c>, like TanStack's pagination defaults.</summary>
     [Parameter]
@@ -77,9 +87,9 @@ public partial class DataTable<TItem> : ShadcnComponent
     [Parameter]
     public bool Selectable { get; set; } = true;
 
-    /// <summary>Text of the row spanning the table when no row matches.</summary>
+    /// <summary>Text of the row spanning the table when no row matches. Defaults to the localized "No results.".</summary>
     [Parameter]
-    public string EmptyText { get; set; } = "No results.";
+    public string? EmptyText { get; set; }
 
     /// <summary>Controlled selection (<c>@bind-SelectedIds</c>); <c>null</c> keeps it internal.</summary>
     [Parameter]
@@ -288,33 +298,25 @@ public partial class DataTable<TItem> : ShadcnComponent
     [Parameter]
     public bool ShowColumnPicker { get; set; } = true;
 
-    /// <summary>Label of the column-picker button. Defaults to "View", like upstream.</summary>
+    /// <summary>Label of the column-picker button. Defaults to the localized "View", like upstream.</summary>
     [Parameter]
-    public string ColumnPickerLabel { get; set; } = "View";
+    public string? ColumnPickerLabel { get; set; }
+
+    private string EffectiveColumnPickerLabel => ColumnPickerLabel ?? ShadcnLocalizer.Get("View");
 
     private string? Classes => MergeClass("w-full");
 
     private TableView View => _view ??= BuildView();
 
+    private string EffectiveFilterPlaceholder => FilterPlaceholder ?? ShadcnLocalizer.Get("Filter…");
+
+    private string EffectiveEmptyText => EmptyText ?? ShadcnLocalizer.Get("NoResults");
+
     private bool CanSelect => Selectable && RowId is not null;
 
     private bool CanExpand => RowDetail is not null || LoadChildData is not null;
 
-    private bool HasHideableColumns
-    {
-        get
-        {
-            foreach (var column in Columns)
-            {
-                if (column.Hideable)
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-    }
+    private bool HasHideableColumns => HideableColumns.Count > 0;
 
     /// <summary>The <c>data-density</c> marker of the table root.</summary>
     private string DensityName => Density == DataTableDensity.Compact ? "compact" : "default";
@@ -332,12 +334,37 @@ public partial class DataTable<TItem> : ShadcnComponent
     /// <c>cn-table-head</c> class would otherwise keep at <c>h-10</c>. The utility cannot override a
     /// later rule of equal specificity, so the compact height has to be inline.
     /// </summary>
-    private string? HeaderStyle(DataTableColumn<TItem> column) =>
-        CombineStyles(ColumnStyle(column), Density == DataTableDensity.Compact ? "height: 2rem" : null);
+    /// <remarks>
+    /// Memoized per column like <see cref="DataTable{TItem}.CellClasses"/>: the row template asks
+    /// for the style once per cell, and <see cref="ColumnStyle"/> used to build a
+    /// <see cref="System.Text.StringBuilder"/> for every one of them.
+    /// </remarks>
+    private string? HeaderStyle(DataTableColumn<TItem> column)
+    {
+        _headerStyles ??= new Dictionary<string, string?>(StringComparer.Ordinal);
+        if (_headerStyles.TryGetValue(column.Id, out var cached))
+        {
+            return cached;
+        }
+
+        var style = ColumnStyle(column);
+        _headerStyles[column.Id] = style;
+        return style;
+    }
 
     /// <summary>The body-cell style: the width plus the compact padding in the same shorthand order.</summary>
-    private string? CellStyle(DataTableColumn<TItem> column) =>
-        CombineStyles(ColumnStyle(column), Density == DataTableDensity.Compact ? "padding: 0.25rem 0.5rem" : null);
+    private string? CellStyle(DataTableColumn<TItem> column)
+    {
+        _cellStyles ??= new Dictionary<string, string?>(StringComparer.Ordinal);
+        if (_cellStyles.TryGetValue(column.Id, out var cached))
+        {
+            return cached;
+        }
+
+        var style = ColumnStyle(column);
+        _cellStyles[column.Id] = style;
+        return style;
+    }
 
     private static string? CombineStyles(string? first, string? second)
     {
@@ -354,6 +381,11 @@ public partial class DataTable<TItem> : ShadcnComponent
     {
         get
         {
+            if (_visibleHideableColumnCount is { } cached)
+            {
+                return cached;
+            }
+
             var visible = 0;
             foreach (var column in Columns)
             {
@@ -363,23 +395,31 @@ public partial class DataTable<TItem> : ShadcnComponent
                 }
             }
 
+            _visibleHideableColumnCount = visible;
             return visible;
         }
     }
 
     /// <summary>The "Showing X of Y" counter of the column picker.</summary>
-    private string ColumnPickerCounter =>
-        "Showing " + VisibleHideableColumnCount.ToString(CultureInfo.InvariantCulture) +
-        " of " + HideableColumns.Count.ToString(CultureInfo.InvariantCulture);
+    private string ColumnPickerCounter => ShadcnLocalizer.Format(
+        "Showing {0} of {1}",
+        VisibleHideableColumnCount,
+        HideableColumns.Count);
 
     /// <summary>The columns in the current (reorderable) order.</summary>
     private IReadOnlyList<DataTableColumn<TItem>> OrderedColumns
     {
         get
         {
+            if (_orderedColumns is { } cached)
+            {
+                return cached;
+            }
+
             var order = State is null ? ColumnOrder ?? _columnOrder : _columnOrder;
             if (order.Count == 0)
             {
+                _orderedColumns = Columns;
                 return Columns;
             }
 
@@ -407,6 +447,7 @@ public partial class DataTable<TItem> : ShadcnComponent
                 }
             }
 
+            _orderedColumns = ordered;
             return ordered;
         }
     }
@@ -466,6 +507,11 @@ public partial class DataTable<TItem> : ShadcnComponent
     {
         get
         {
+            if (_hideableColumns is { } cached)
+            {
+                return cached;
+            }
+
             var hideable = new List<DataTableColumn<TItem>>();
             foreach (var column in Columns)
             {
@@ -475,6 +521,7 @@ public partial class DataTable<TItem> : ShadcnComponent
                 }
             }
 
+            _hideableColumns = hideable;
             return hideable;
         }
     }
@@ -484,6 +531,11 @@ public partial class DataTable<TItem> : ShadcnComponent
     {
         get
         {
+            if (_orderedHideableColumns is { } cached)
+            {
+                return cached;
+            }
+
             var hideable = new List<DataTableColumn<TItem>>();
             foreach (var column in OrderedColumns)
             {
@@ -493,6 +545,7 @@ public partial class DataTable<TItem> : ShadcnComponent
                 }
             }
 
+            _orderedHideableColumns = hideable;
             return hideable;
         }
     }
@@ -536,15 +589,35 @@ public partial class DataTable<TItem> : ShadcnComponent
 
     private string PageSizeValue => _pageSize.ToString(CultureInfo.InvariantCulture);
 
-    private string PageInfo =>
-        "Page " + View.Page.ToString(CultureInfo.InvariantCulture) +
-        " of " + View.PageCount.ToString(CultureInfo.InvariantCulture);
+    private string PageInfo => ShadcnLocalizer.Format("PageOf", View.Page, View.PageCount);
 
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
-        // A parent render can hand over a new (or mutated) Items list, so never reuse the view.
-        Invalidate();
+        // A parent render hands over the same parameter instances on an unrelated re-render; only
+        // a new data/state instance may drop the memoized view. A consumer that mutates Items in
+        // place calls Refresh().
+        var viewKey = new ViewKey(
+            Items,
+            Columns,
+            ColumnOrder,
+            Grouping,
+            State,
+            SelectedIds,
+            ExpandedRowIds,
+            PageSize,
+            GlobalFilter,
+            ManualPagination,
+            ManualSorting,
+            ManualFiltering,
+            PageCount,
+            RowCount,
+            ShowGroupFooter,
+            Selectable,
+            RowId,
+            Density);
+        var invalidate = !viewKey.Equals(_viewKey);
+        _viewKey = viewKey;
 
         if (!ReferenceEquals(_columnsSnapshot, Columns))
         {
@@ -641,8 +714,24 @@ public partial class DataTable<TItem> : ShadcnComponent
             }
         }
 
+        if (invalidate)
+        {
+            Invalidate();
+        }
+
         TrackChildDataSource();
         ApplyExpandAllParameter();
+    }
+
+    /// <summary>
+    /// Drops the memoized view, facet counts, class/style caches and footer aggregates. Call it after
+    /// mutating <see cref="Items"/> (or a column definition) in place; a new list instance
+    /// invalidates the view automatically.
+    /// </summary>
+    public void Refresh()
+    {
+        Invalidate();
+        StateHasChanged();
     }
 
     /// <summary>
@@ -1075,7 +1164,8 @@ public partial class DataTable<TItem> : ShadcnComponent
 
     private bool IsColumnVisible(DataTableColumn<TItem> column) => !_hiddenColumns.Contains(column.Id);
 
-    private string SortLabel(DataTableColumn<TItem> column) => "Sort by " + column.Header;
+    private static string SortLabel(DataTableColumn<TItem> column) =>
+        ShadcnLocalizer.Format("SortBy", column.Header);
 
     private string? AriaSortFor(DataTableColumn<TItem> column)
     {
@@ -1458,6 +1548,31 @@ public partial class DataTable<TItem> : ShadcnComponent
         string Label,
         int Count,
         int Depth);
+
+    /// <summary>
+    /// The external parameters that affect the view model. Internal actions (sort, filter, page,
+    /// selection) invalidate the view explicitly; this key only catches a parent handing over a new
+    /// data/state instance.
+    /// </summary>
+    private readonly record struct ViewKey(
+        object? Items,
+        object? Columns,
+        object? ColumnOrder,
+        object? Grouping,
+        object? State,
+        object? SelectedIds,
+        object? ExpandedRowIds,
+        int PageSize,
+        string? GlobalFilter,
+        bool ManualPagination,
+        bool ManualSorting,
+        bool ManualFiltering,
+        int? PageCount,
+        int? RowCount,
+        bool ShowGroupFooter,
+        bool Selectable,
+        object? RowId,
+        DataTableDensity Density);
 
     /// <summary>
     /// The rows visible for the current filter/sort/page plus the counts the footer needs, and the

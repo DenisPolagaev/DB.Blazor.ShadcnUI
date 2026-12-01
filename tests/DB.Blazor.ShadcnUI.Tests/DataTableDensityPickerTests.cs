@@ -103,12 +103,14 @@ public class DataTableDensityPickerTests : BunitContext
         var cell = Cell(cut, 1);
         Assert.Contains("py-1", cell.ClassName);
         Assert.Contains("px-2", cell.ClassName);
-        Assert.Contains("padding: 0.25rem 0.5rem", cell.GetAttribute("style"));
+        // The compact padding/height live in the stylesheet (`[data-density="compact"]`), not in an
+        // inline style allocated per cell.
+        Assert.DoesNotContain("padding: 0.25rem 0.5rem", cell.GetAttribute("style") ?? string.Empty);
 
         var header = cut.Find("th[data-column-id='email']");
         Assert.Contains("h-8", header.ClassName);
         Assert.Contains("px-2", header.ClassName);
-        Assert.Contains("height: 2rem", header.GetAttribute("style"));
+        Assert.DoesNotContain("height: 2rem", header.GetAttribute("style") ?? string.Empty);
     }
 
     [Fact]

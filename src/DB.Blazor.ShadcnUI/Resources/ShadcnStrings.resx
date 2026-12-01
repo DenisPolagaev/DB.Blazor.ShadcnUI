@@ -949,4 +949,286 @@
   <data name="Close {0}" xml:space="preserve">
     <value>Close {0}</value>
   </data>
+  <data name="No data." xml:space="preserve">
+    <value>No data.</value>
+  </data>
+  <data name="Pivot table" xml:space="preserve">
+    <value>Pivot table</value>
+  </data>
+  <data name="Grand total" xml:space="preserve">
+    <value>Grand total</value>
+  </data>
+  <data name="(blank)" xml:space="preserve">
+    <value>(blank)</value>
+  </data>
+  <data name="Expand {0}" xml:space="preserve">
+    <value>Expand {0}</value>
+  </data>
+  <data name="Collapse {0}" xml:space="preserve">
+    <value>Collapse {0}</value>
+  </data>
+  <data name="Filter…" xml:space="preserve">
+    <value>Filter…</value>
+  </data>
+  <data name="Toggle columns" xml:space="preserve">
+    <value>Toggle columns</value>
+  </data>
+  <data name="Showing {0} of {1}" xml:space="preserve">
+    <value>Showing {0} of {1}</value>
+  </data>
+  <data name="Expand all rows" xml:space="preserve">
+    <value>Expand all rows</value>
+  </data>
+  <data name="Collapse all rows" xml:space="preserve">
+    <value>Collapse all rows</value>
+  </data>
+  <data name="Select row" xml:space="preserve">
+    <value>Select row</value>
+  </data>
+  <data name="Expand row" xml:space="preserve">
+    <value>Expand row</value>
+  </data>
+  <data name="Collapse row" xml:space="preserve">
+    <value>Collapse row</value>
+  </data>
+  <data name="Edit row" xml:space="preserve">
+    <value>Edit row</value>
+  </data>
+  <data name="Edit {0}" xml:space="preserve">
+    <value>Edit {0}</value>
+  </data>
+  <data name="Resize {0}" xml:space="preserve">
+    <value>Resize {0}</value>
+  </data>
+  <data name="Row actions" xml:space="preserve">
+    <value>Row actions</value>
+  </data>
+  <data name="Loading child rows…" xml:space="preserve">
+    <value>Loading child rows…</value>
+  </data>
+  <data name="Expand child row" xml:space="preserve">
+    <value>Expand child row</value>
+  </data>
+  <data name="Collapse child row" xml:space="preserve">
+    <value>Collapse child row</value>
+  </data>
+  <data name="{0} of {1} row(s) selected." xml:space="preserve">
+    <value>{0} of {1} row(s) selected.</value>
+  </data>
+  <data name="Expand group {0}" xml:space="preserve">
+    <value>Expand group {0}</value>
+  </data>
+  <data name="Collapse group {0}" xml:space="preserve">
+    <value>Collapse group {0}</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="View" xml:space="preserve">
+    <value>View</value>
+  </data>
+  <data name="Could not load child rows." xml:space="preserve">
+    <value>Could not load child rows.</value>
+  </data>
+  <data name="Combine" xml:space="preserve">
+    <value>Combine</value>
+  </data>
+  <data name="Combine filters for {0}" xml:space="preserve">
+    <value>Combine filters for {0}</value>
+  </data>
+  <data name="Operator for {0}" xml:space="preserve">
+    <value>Operator for {0}</value>
+  </data>
+  <data name="Value for {0}" xml:space="preserve">
+    <value>Value for {0}</value>
+  </data>
+  <data name="Any" xml:space="preserve">
+    <value>Any</value>
+  </data>
+  <data name="Value" xml:space="preserve">
+    <value>Value</value>
+  </data>
+  <data name="Clear filter for {0}" xml:space="preserve">
+    <value>Clear filter for {0}</value>
+  </data>
+  <data name="Reset filters" xml:space="preserve">
+    <value>Reset filters</value>
+  </data>
+  <data name="Filter {0}" xml:space="preserve">
+    <value>Filter {0}</value>
+  </data>
+  <data name="No results found." xml:space="preserve">
+    <value>No results found.</value>
+  </data>
+  <data name="Clear filters" xml:space="preserve">
+    <value>Clear filters</value>
+  </data>
+  <data name="{0} activities in {1}" xml:space="preserve">
+    <value>{0} activities in {1}</value>
+  </data>
+  <data name="Application dock" xml:space="preserve">
+    <value>Application dock</value>
+  </data>
+  <data name="Card holder" xml:space="preserve">
+    <value>Card holder</value>
+  </data>
+  <data name="Card number" xml:space="preserve">
+    <value>Card number</value>
+  </data>
+  <data name="Card number is invalid." xml:space="preserve">
+    <value>Card number is invalid.</value>
+  </data>
+  <data name="Card number must be {0} digits." xml:space="preserve">
+    <value>Card number must be {0} digits.</value>
+  </data>
+  <data name="Card number must be 12 to 19 digits." xml:space="preserve">
+    <value>Card number must be 12 to 19 digits.</value>
+  </data>
+  <data name="Close keyboard" xml:space="preserve">
+    <value>Close keyboard</value>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>Code</value>
+  </data>
+  <data name="Contribution graph" xml:space="preserve">
+    <value>Contribution graph</value>
+  </data>
+  <data name="Could not load options." xml:space="preserve">
+    <value>Could not load options.</value>
+  </data>
+  <data name="Credit card" xml:space="preserve">
+    <value>Credit card</value>
+  </data>
+  <data name="CVC" xml:space="preserve">
+    <value>CVC</value>
+  </data>
+  <data name="CVC must be {0} digits." xml:space="preserve">
+    <value>CVC must be {0} digits.</value>
+  </data>
+  <data name="CVC must be 3 or 4 digits." xml:space="preserve">
+    <value>CVC must be 3 or 4 digits.</value>
+  </data>
+  <data name="Days" xml:space="preserve">
+    <value>Days</value>
+  </data>
+  <data name="Duration" xml:space="preserve">
+    <value>Duration</value>
+  </data>
+  <data name="Expiry" xml:space="preserve">
+    <value>Expiry</value>
+  </data>
+  <data name="Expiry month is invalid." xml:space="preserve">
+    <value>Expiry month is invalid.</value>
+  </data>
+  <data name="Expiry must be in MM/YY format." xml:space="preserve">
+    <value>Expiry must be in MM/YY format.</value>
+  </data>
+  <data name="Fri" xml:space="preserve">
+    <value>Fri</value>
+  </data>
+  <data name="Heading 3" xml:space="preserve">
+    <value>Heading 3</value>
+  </data>
+  <data name="Horizontal rule" xml:space="preserve">
+    <value>Horizontal rule</value>
+  </data>
+  <data name="Hours" xml:space="preserve">
+    <value>Hours</value>
+  </data>
+  <data name="Hover or focus a day for details" xml:space="preserve">
+    <value>Hover or focus a day for details</value>
+  </data>
+  <data name="Image" xml:space="preserve">
+    <value>Image</value>
+  </data>
+  <data name="Image alt text" xml:space="preserve">
+    <value>Image alt text</value>
+  </data>
+  <data name="Link text" xml:space="preserve">
+    <value>Link text</value>
+  </data>
+  <data name="Markdown editor" xml:space="preserve">
+    <value>Markdown editor</value>
+  </data>
+  <data name="Markdown formatting" xml:space="preserve">
+    <value>Markdown formatting</value>
+  </data>
+  <data name="Markdown preview" xml:space="preserve">
+    <value>Markdown preview</value>
+  </data>
+  <data name="Markdown source" xml:space="preserve">
+    <value>Markdown source</value>
+  </data>
+  <data name="Mention" xml:space="preserve">
+    <value>Mention</value>
+  </data>
+  <data name="Minutes" xml:space="preserve">
+    <value>Minutes</value>
+  </data>
+  <data name="Mon" xml:space="preserve">
+    <value>Mon</value>
+  </data>
+  <data name="Name on card" xml:space="preserve">
+    <value>Name on card</value>
+  </data>
+  <data name="No options" xml:space="preserve">
+    <value>No options</value>
+  </data>
+  <data name="No transcript segments" xml:space="preserve">
+    <value>No transcript segments</value>
+  </data>
+  <data name="Open duration picker" xml:space="preserve">
+    <value>Open duration picker</value>
+  </data>
+  <data name="Open level" xml:space="preserve">
+    <value>Open level</value>
+  </data>
+  <data name="Options" xml:space="preserve">
+    <value>Options</value>
+  </data>
+  <data name="Preview of {0}" xml:space="preserve">
+    <value>Preview of {0}</value>
+  </data>
+  <data name="Query builder" xml:space="preserve">
+    <value>Query builder</value>
+  </data>
+  <data name="Quote" xml:space="preserve">
+    <value>Quote</value>
+  </data>
+  <data name="Remove {0}" xml:space="preserve">
+    <value>Remove {0}</value>
+  </data>
+  <data name="Seconds" xml:space="preserve">
+    <value>Seconds</value>
+  </data>
+  <data name="Seek to {0}" xml:space="preserve">
+    <value>Seek to {0}</value>
+  </data>
+  <data name="Select option" xml:space="preserve">
+    <value>Select option</value>
+  </data>
+  <data name="Sort by {0}" xml:space="preserve">
+    <value>Sort by {0}</value>
+  </data>
+  <data name="Split view" xml:space="preserve">
+    <value>Split view</value>
+  </data>
+  <data name="Task list" xml:space="preserve">
+    <value>Task list</value>
+  </data>
+  <data name="This is a visual preview. Card data is never sent anywhere." xml:space="preserve">
+    <value>This is a visual preview. Card data is never sent anywhere.</value>
+  </data>
+  <data name="Toggle sign" xml:space="preserve">
+    <value>Toggle sign</value>
+  </data>
+  <data name="Transcript" xml:space="preserve">
+    <value>Transcript</value>
+  </data>
+  <data name="Virtual keyboard" xml:space="preserve">
+    <value>Virtual keyboard</value>
+  </data>
+  <data name="Wed" xml:space="preserve">
+    <value>Wed</value>
+  </data>
 </root>

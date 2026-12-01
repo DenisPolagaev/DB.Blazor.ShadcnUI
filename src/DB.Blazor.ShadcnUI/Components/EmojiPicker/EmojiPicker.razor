@@ -5,8 +5,7 @@
 
 @{
     var categories = EffectiveCategories;
-    var emojis = FilterEmojis(categories);
-    var rows = BuildRows(emojis);
+    var rows = Rows;
     var scroll = EffectiveScrollTop(rows.Count);
     var firstRow = FirstVisibleRow(rows.Count, scroll);
     var lastRow = LastVisibleRow(rows.Count, scroll);

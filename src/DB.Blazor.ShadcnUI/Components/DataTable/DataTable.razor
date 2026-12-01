@@ -16,8 +16,8 @@
             <div class="flex flex-1 items-center gap-2">
                 @if (ShowGlobalFilter)
                 {
-                    <Input Value="@_filter" ValueChanged="OnGlobalFilterChangedAsync" Placeholder="@FilterPlaceholder"
-                           Class="max-w-sm" aria-label="Filter table" />
+                    <Input Value="@_filter" ValueChanged="OnGlobalFilterChangedAsync" Placeholder="@EffectiveFilterPlaceholder"
+                           Class="max-w-sm" aria-label="@ShadcnLocalizer.Get("FilterTable")" />
                 }
                 <DataTableFilterBar TItem="TItem" Columns="OrderedColumns"
                                     Selected="SnapshotColumnFilters()"
@@ -34,14 +34,16 @@
                     <Button Variant="ButtonVariant.Outline" data-slot="data-table-expand-all"
                             aria-pressed="@(AreAllRowsExpanded ? "true" : "false")"
                             OnClick="@(_ => ToggleExpandAllAsync())">
-                        @(AreAllRowsExpanded ? "Collapse all rows" : "Expand all rows")
+                        @(AreAllRowsExpanded
+                            ? ShadcnLocalizer.Get("Collapse all rows")
+                            : ShadcnLocalizer.Get("Expand all rows"))
                     </Button>
                 }
                 @if (CanRowEdit)
                 {
                     <Button Variant="ButtonVariant.Outline" data-slot="data-table-add-row"
                             OnClick="@(_ => AddRowAsync())">
-                        Add row
+                        @ShadcnLocalizer.Get("Add row")
                     </Button>
                 }
                 @if (ShowColumnPicker && HasHideableColumns)
@@ -49,13 +51,13 @@
                     <DropdownMenu>
                         <DropdownMenuTrigger>
                             <Button Variant="ButtonVariant.Outline" Class="ml-auto">
-                                @ColumnPickerLabel
+                                @EffectiveColumnPickerLabel
                                 <ChevronDownIcon Class="ml-2 size-4" />
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent Align="end">
                             <DropdownMenuLabel Class="flex items-center justify-between gap-6">
-                                <span>Toggle columns</span>
+                                <span>@ShadcnLocalizer.Get("Toggle columns")</span>
                                 <span class="text-xs font-normal text-muted-foreground"
                                       data-slot="data-table-column-picker-count">@ColumnPickerCounter</span>
                             </DropdownMenuLabel>
@@ -113,7 +115,7 @@
                     @if (CanExpand)
                     {
                         <TableHead scope="col" Class="w-8">
-                            <span class="sr-only">Expand</span>
+                            <span class="sr-only">@ShadcnLocalizer.Get("Expand")</span>
                         </TableHead>
                     }
                     @if (CanSelect)
@@ -121,7 +123,7 @@
                         <TableHead scope="col" Class="w-8">
                             <Checkbox Checked="@View.AllPageSelected" Indeterminate="@(View.SomePageSelected && !View.AllPageSelected)"
                                       CheckedChanged="@(_ => TogglePageSelectionAsync())"
-                                      aria-label="Select all" />
+                                      aria-label="@ShadcnLocalizer.Get("SelectAll")" />
                         </TableHead>
                     }
                     @foreach (var column in VisibleColumns)
@@ -151,7 +153,7 @@
                                       tabindex="0" data-column-id="@column.Id"
                                       data-min-width="@ResizeMinWidth(column).ToString(CultureInfo.InvariantCulture)"
                                       data-max-width="@(column.MaxWidth is { } maxWidth ? maxWidth.ToString(CultureInfo.InvariantCulture) : null)"
-                                      aria-label="@("Resize " + column.Header)"
+                                      aria-label="@ShadcnLocalizer.Format("Resize {0}", column.Header)"
                                       class="absolute inset-y-0 right-0 z-20 flex w-2 cursor-col-resize select-none items-center justify-center"
                                       style="cursor: col-resize; touch-action: none;"></span>
                             }
@@ -160,7 +162,7 @@
                     @if (CanRowEdit)
                     {
                         <TableHead scope="col" Class="w-10">
-                            <span class="sr-only">Row actions</span>
+                            <span class="sr-only">@ShadcnLocalizer.Get("Row actions")</span>
                         </TableHead>
                     }
                 </TableRow>
@@ -169,7 +171,7 @@
                 @if (View.DisplayRows.Count == 0)
                 {
                     <TableRow>
-                        <TableCell Class="h-24 text-center" colspan="@ColumnCount">@EmptyText</TableCell>
+                        <TableCell Class="h-24 text-center" colspan="@ColumnCount">@EffectiveEmptyText</TableCell>
                     </TableRow>
                 }
                 @if (Virtualize)
@@ -228,7 +230,7 @@
                                            data-aggregate="@AggregateName(column)"
                                            data-pinned="@PinnedPosition(column)"
                                            aria-label="@FooterAriaLabel(column)">
-                                    @FooterContent(column, View.FilteredItems)
+                                    @FooterContent(column, View.FilteredItems, "all")
                                 </TableCell>
                             }
                             @if (CanRowEdit)
@@ -248,13 +250,13 @@
             <div class="flex-1 text-sm text-muted-foreground" aria-live="polite">
                 @if (CanSelect)
                 {
-                    <span>@View.FilteredSelectedCount of @View.FilteredCount row(s) selected.</span>
+                    <span>@ShadcnLocalizer.Format("{0} of {1} row(s) selected.", View.FilteredSelectedCount, View.FilteredCount)</span>
                 }
             </div>
             <div class="flex items-center space-x-2">
-                <span class="text-sm">Rows per page</span>
+                <span class="text-sm">@ShadcnLocalizer.Get("RowsPerPage")</span>
                 <NativeSelect Value="@PageSizeValue" ValueChanged="OnPageSizeChangedAsync" Class="w-20"
-                              aria-label="Rows per page">
+                              aria-label="@ShadcnLocalizer.Get("RowsPerPage")">
                     @foreach (var size in PageSizeOptions)
                     {
                         <NativeSelectOption @key="size" Value="@SizeValue(size)">@size</NativeSelectOption>
@@ -264,20 +266,20 @@
             <div class="min-w-24 text-sm" aria-live="polite">@PageInfo</div>
             <div class="flex items-center space-x-2">
                 <Button Variant="ButtonVariant.Outline" Size="ButtonSize.IconSm" Disabled="@(View.Page <= 1)"
-                        aria-label="Go to first page" OnClick="@(_ => GoToPageAsync(1))">
+                        aria-label="@ShadcnLocalizer.Get("GoToFirstPage")" OnClick="@(_ => GoToPageAsync(1))">
                     <ChevronLeftIcon Class="-mr-1 size-4" />
                     <ChevronLeftIcon Class="size-4" />
                 </Button>
                 <Button Variant="ButtonVariant.Outline" Size="ButtonSize.IconSm" Disabled="@(View.Page <= 1)"
-                        aria-label="Go to previous page" OnClick="@(_ => GoToPageAsync(View.Page - 1))">
+                        aria-label="@ShadcnLocalizer.Get("GoToPreviousPage")" OnClick="@(_ => GoToPageAsync(View.Page - 1))">
                     <ChevronLeftIcon Class="size-4" />
                 </Button>
                 <Button Variant="ButtonVariant.Outline" Size="ButtonSize.IconSm" Disabled="@(View.Page >= View.PageCount)"
-                        aria-label="Go to next page" OnClick="@(_ => GoToPageAsync(View.Page + 1))">
+                        aria-label="@ShadcnLocalizer.Get("GoToNextPage")" OnClick="@(_ => GoToPageAsync(View.Page + 1))">
                     <ChevronRightIcon Class="size-4" />
                 </Button>
                 <Button Variant="ButtonVariant.Outline" Size="ButtonSize.IconSm" Disabled="@(View.Page >= View.PageCount)"
-                        aria-label="Go to last page" OnClick="@(_ => GoToPageAsync(View.PageCount))">
+                        aria-label="@ShadcnLocalizer.Get("GoToLastPage")" OnClick="@(_ => GoToPageAsync(View.PageCount))">
                     <ChevronRightIcon Class="-ml-1 size-4" />
                     <ChevronRightIcon Class="size-4" />
                 </Button>
@@ -322,16 +324,16 @@
                         <Input Value="@(CurrentRowEdit?.GetValue(column.Id))"
                                ValueChanged="@(value => OnRowEditValueChangedAsync(column.Id, value))"
                                data-row-edit-column="@column.Id"
-                               aria-label="@("Edit " + column.Header)" />
+                               aria-label="@ShadcnLocalizer.Format("Edit {0}", column.Header)" />
                     </label>
                 }
             </div>
         }
         <div class="mt-2 flex items-center gap-2">
             <Button Size="ButtonSize.Sm" data-row-edit-action="save"
-                    OnClick="@(_ => SaveRowEditAsync())">Save</Button>
+                    OnClick="@(_ => SaveRowEditAsync())">@ShadcnLocalizer.Get("Save")</Button>
             <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" data-row-edit-action="cancel"
-                    OnClick="@(_ => CancelRowEditAsync())">Cancel</Button>
+                    OnClick="@(_ => CancelRowEditAsync())">@ShadcnLocalizer.Get("Cancel")</Button>
         </div>
     </div>;
 
@@ -355,7 +357,7 @@
                     @if (row.Expandable)
                     {
                         <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs"
-                                aria-label="@(IsChildExpanded(row) ? "Collapse child row" : "Expand child row")"
+                                aria-label="@(IsChildExpanded(row) ? ShadcnLocalizer.Get("Collapse child row") : ShadcnLocalizer.Get("Expand child row"))"
                                 aria-expanded="@(IsChildExpanded(row) ? "true" : "false")"
                                 OnClick="@(_ => ToggleChildExpandedAsync(row))">
                             <ChevronRightIcon Class="@(IsChildExpanded(row) ? "size-4 rotate-90" : "size-4")" />
@@ -403,7 +405,7 @@
             <TableRow @key="@("child-loading:" + key)" data-slot="data-table-child-loading"
                       data-depth="@(depth + 1)">
                 <TableCell colspan="@ColumnCount" Class="h-10 text-sm text-muted-foreground"
-                           style="@ChildIndentStyle(depth + 1)">Loading child rows…</TableCell>
+                           style="@ChildIndentStyle(depth + 1)">@ShadcnLocalizer.Get("Loading child rows…")</TableCell>
             </TableRow>
         }
         else if (_childErrors.TryGetValue(key, out var error))
@@ -436,7 +438,9 @@
             <TableRow @key="@("group:" + groupRow.GroupKey)" data-group="@groupRow.GroupKey">
                 <TableCell colspan="@ColumnCount" Class="bg-muted/50">
                     <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="-ml-2"
-                            aria-label="@((groupRow.Collapsed ? "Expand group " : "Collapse group ") + groupRow.Label)"
+                            aria-label="@(groupRow.Collapsed
+                                ? ShadcnLocalizer.Format("Expand group {0}", groupRow.Label)
+                                : ShadcnLocalizer.Format("Collapse group {0}", groupRow.Label))"
                             aria-expanded="@(groupRow.Collapsed ? "false" : "true")"
                             OnClick="@(_ => ToggleGroup(groupRow.GroupKey))">
                         <ChevronRightIcon Class="@(groupRow.Collapsed ? "size-4" : "size-4 rotate-90")" />
@@ -468,7 +472,7 @@
                                data-aggregate="@AggregateName(column)"
                                data-pinned="@PinnedPosition(column)"
                                aria-label="@FooterAriaLabel(column)">
-                        @FooterContent(column, footerRow.Items)
+                        @FooterContent(column, footerRow.Items, "group:" + footerRow.GroupKey)
                     </TableCell>
                 }
                 @if (CanRowEdit)
@@ -508,7 +512,7 @@
                             @if (expandable)
                             {
                                 <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs"
-                                        aria-label="@(expanded ? "Collapse row" : "Expand row")"
+                                        aria-label="@(expanded ? ShadcnLocalizer.Get("Collapse row") : ShadcnLocalizer.Get("Expand row"))"
                                         aria-expanded="@(expanded ? "true" : "false")"
                                         OnClick="@(_ => ToggleRowExpandedAsync(leaf))">
                                     <ChevronRightIcon Class="@(expanded ? "size-4 rotate-90" : "size-4")" />
@@ -521,7 +525,7 @@
                         <TableCell>
                             <Checkbox Checked="@isSelected"
                                       CheckedChanged="@(next => SetRowSelectedAsync(item, next))"
-                                      aria-label="Select row" />
+                                      aria-label="@ShadcnLocalizer.Get("Select row")" />
                         </TableCell>
                     }
                     @foreach (var column in VisibleColumns)
@@ -557,8 +561,8 @@
                     {
                         <TableCell Class="text-right">
                             <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs"
-                                    aria-label="Edit row" data-slot="data-table-row-edit"
-                                    OnClick="@(_ => StartRowEditAsync(item))">Edit</Button>
+                                    aria-label="@ShadcnLocalizer.Get("Edit row")" data-slot="data-table-row-edit"
+                                    OnClick="@(_ => StartRowEditAsync(item))">@ShadcnLocalizer.Get("Edit")</Button>
                         </TableCell>
                     }
                 </TableRow>

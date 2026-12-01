@@ -285,6 +285,26 @@ public class PivotTableTests : BunitContext
     }
 
     [Fact]
+    public void PivotTable_VirtualizesTheVisibleRows()
+    {
+        var cut = RenderPivot(configure: parameters => parameters.Add(pivot => pivot.Virtualize, true));
+
+        Assert.NotEmpty(cut.FindAll("tbody tr[data-slot='pivot-row']"));
+        Assert.Equal(N0(1250m), RowCell(cut, "North", "2024"));
+    }
+
+    [Fact]
+    public void PivotTable_KeepsTheTotalColumnValuesWhenRowTotalsAreOffButTheGrandTotalIsOn()
+    {
+        var cut = RenderPivot(configure: parameters => parameters.Add(pivot => pivot.ShowRowTotals, false));
+
+        // The grand total lives in the footer intersection, so the total column still exists; it
+        // must show the row aggregate instead of a column of em dashes (the old behaviour).
+        Assert.Equal(N0(1750m), RowTotal(cut, "North"));
+        Assert.Equal(N0(2750m), GrandTotal(cut));
+    }
+
+    [Fact]
     public void PivotTable_RendersTheGrandTotalAndCanHideIt()
     {
         var cut = RenderPivot();

@@ -55,6 +55,7 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
     private bool _hasSelectedValueReference;
     private string? _focusedKey;
     private string? _pendingFocus;
+    private IReadOnlyList<TreeRow>? _rows;
     private ElementReference _root;
     private IJSObjectReference? _module;
     private bool _bound;
@@ -183,16 +184,29 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
     /// <inheritdoc />
     protected override string SlotName => "tree";
 
-    /// <summary>The root rows, rebuilt from <see cref="Items"/> and the current state.</summary>
-    private IReadOnlyList<TreeRow> Rows => BuildRows(Items ?? [], 1, null);
+    /// <summary>
+    /// The root rows for the current state. The tree is rebuilt when the parameters or one of the
+    /// expand/check/select/load mutations invalidates it, not on every property access: the razor
+    /// used to build it once for <c>Rows.Count</c> and again for the fragment.
+    /// </summary>
+    private IReadOnlyList<TreeRow> Rows => _rows ??= BuildRows(Items ?? [], 1, null);
+
+    /// <summary>Drops the cached rows; every state mutation calls it.</summary>
+    private void InvalidateRows() => _rows = null;
+
+    /// <summary>Drops the cached rows after mutating <see cref="Items"/> in place.</summary>
+    public void Refresh()
+    {
+        InvalidateRows();
+        StateHasChanged();
+    }
 
     private string EffectiveAriaLabel => AriaLabel ?? ShadcnLocalizer.Get("Tree");
 
     private string? Classes => MergeClass("cn-tree flex w-full flex-col gap-0.5 text-sm outline-none");
 
-    private RenderFragment RowsFragment => builder =>
+    private RenderFragment RowsFragment(IReadOnlyList<TreeRow> rows) => builder =>
     {
-        var rows = Rows;
         var visible = Flatten(rows);
         _renderedFocusKey = FindRow(visible, _focusedKey) is { Item.Disabled: false } focused
             ? focused.Key
@@ -249,6 +263,8 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
                 _selected.Add(key);
             }
         }
+
+        InvalidateRows();
     }
 
     /// <inheritdoc />
@@ -406,6 +422,7 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
         if (row.HasChildren && ExpandAsync is not null && !_loadedLazy.Contains(row.Key))
         {
             _loading.Add(row.Key);
+            InvalidateRows();
             await InvokeAsync(StateHasChanged);
             try
             {
@@ -422,15 +439,18 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
             finally
             {
                 _loading.Remove(row.Key);
+                InvalidateRows();
             }
         }
 
         _expanded.Add(row.Key);
+        InvalidateRows();
     }
 
     private void CollapseBranch(TreeRow row)
     {
         _expanded.Remove(row.Key);
+        InvalidateRows();
         foreach (var child in row.Children)
         {
             CollapseBranch(child);
@@ -454,6 +474,7 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
             UpdateAncestors(row.Parent);
         }
 
+        InvalidateRows();
         await CheckedIdsChanged.InvokeAsync(CurrentCheckedIds);
         await InvokeAsync(StateHasChanged);
     }
@@ -476,6 +497,7 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
 
     private void SetChecked(string key, bool value)
     {
+        InvalidateRows();
         if (value)
         {
             _checked.Add(key);
@@ -536,6 +558,7 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
             await SelectedValueChanged.InvokeAsync(SelectedValue);
         }
 
+        InvalidateRows();
         NotifyFieldChanged();
     }
 

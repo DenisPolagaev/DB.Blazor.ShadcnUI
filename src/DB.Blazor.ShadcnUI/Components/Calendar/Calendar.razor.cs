@@ -63,6 +63,11 @@ public partial class Calendar : ShadcnComponent, IDisposable
         new Dictionary<string, object>(0, StringComparer.Ordinal);
 
     private readonly List<DateOnly> _dates = [];
+    private int _calendarStateVersion;
+    private int _weeksBuiltVersion;
+    private DateOnly _weeksMonth;
+    private DateOnly _weeksToday;
+    private IReadOnlyList<WeekRow>? _weeks;
     private readonly EditContextValidationWatcher _validationWatcher;
     private DateOnly? _selected;
     private CalendarRange _range;
@@ -340,6 +345,8 @@ public partial class Calendar : ShadcnComponent, IDisposable
             _lastRangeParameter = SelectedRange;
             _range = SelectedRange;
         }
+
+        InvalidateWeeks();
     }
 
     private static DateOnly Today => DateOnly.FromDateTime(DateTime.Today);
@@ -519,6 +526,31 @@ public partial class Calendar : ShadcnComponent, IDisposable
         }
     }
 
+    /// <summary>Drops the cached month grid; every selection/focus/hover/parameter change calls it.</summary>
+    private void InvalidateWeeks() => _calendarStateVersion++;
+
+    /// <summary>
+    /// The month grid, rebuilt only when the month, the selection/focus/hover state or the current
+    /// day changed. The razor used to allocate 42 <see cref="DayCell"/> objects on every render.
+    /// </summary>
+    private IReadOnlyList<WeekRow> Weeks(DateOnly month)
+    {
+        var today = Today;
+        if (_weeks is not null
+            && _weeksMonth == month
+            && _weeksToday == today
+            && _weeksBuiltVersion == _calendarStateVersion)
+        {
+            return _weeks;
+        }
+
+        _weeksMonth = month;
+        _weeksToday = today;
+        _weeksBuiltVersion = _calendarStateVersion;
+        _weeks = BuildWeeks(month);
+        return _weeks;
+    }
+
     private IReadOnlyList<WeekRow> BuildWeeks(DateOnly month)
     {
         var first = FirstDayOf(month);
@@ -603,6 +635,7 @@ public partial class Calendar : ShadcnComponent, IDisposable
 
         _focusedDate = date;
         _hoverDate = null;
+        InvalidateWeeks();
 
         switch (Mode)
         {
@@ -722,6 +755,7 @@ public partial class Calendar : ShadcnComponent, IDisposable
     {
         target = SkipDisabled(target, step);
         _focusedDate = target;
+        InvalidateWeeks();
 
         if (!IsOnScreen(target))
         {
@@ -769,6 +803,7 @@ public partial class Calendar : ShadcnComponent, IDisposable
         }
 
         _focusedDate = date;
+        InvalidateWeeks();
         StateHasChanged();
     }
 
@@ -783,6 +818,7 @@ public partial class Calendar : ShadcnComponent, IDisposable
         }
 
         _hoverDate = date;
+        InvalidateWeeks();
         StateHasChanged();
     }
 
@@ -794,6 +830,7 @@ public partial class Calendar : ShadcnComponent, IDisposable
         }
 
         _hoverDate = null;
+        InvalidateWeeks();
         StateHasChanged();
         return Task.CompletedTask;
     }
@@ -829,6 +866,7 @@ public partial class Calendar : ShadcnComponent, IDisposable
             _focusedDate = null;
         }
 
+        InvalidateWeeks();
         await MonthChanged.InvokeAsync(first);
         StateHasChanged();
     }

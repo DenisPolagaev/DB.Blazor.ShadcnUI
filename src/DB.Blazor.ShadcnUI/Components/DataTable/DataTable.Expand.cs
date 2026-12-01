@@ -65,7 +65,10 @@ public partial class DataTable<TItem>
 
     /// <summary>Text of the row shown when <see cref="LoadChildData"/> throws.</summary>
     [Parameter]
-    public string ChildLoadErrorText { get; set; } = "Could not load child rows.";
+    public string? ChildLoadErrorText { get; set; }
+
+    private string EffectiveChildLoadErrorText =>
+        ChildLoadErrorText ?? ShadcnLocalizer.Get("Could not load child rows.");
 
     /// <summary>Whether every expandable row of the current filter is expanded.</summary>
     private bool AreAllRowsExpanded
@@ -209,7 +212,7 @@ public partial class DataTable<TItem>
     /// </summary>
     private void AfterRenderChildren()
     {
-        if (LoadChildData is null)
+        if (_disposed || LoadChildData is null)
         {
             return;
         }
@@ -275,6 +278,11 @@ public partial class DataTable<TItem>
         try
         {
             var children = await load(item) ?? Array.Empty<TItem>();
+            if (_disposed)
+            {
+                return;
+            }
+
             var rows = new List<DataTableChildRow>(children.Count);
             for (var index = 0; index < children.Count; index++)
             {
@@ -292,13 +300,16 @@ public partial class DataTable<TItem>
         }
         catch (Exception)
         {
-            _childErrors[key] = ChildLoadErrorText;
+            _childErrors[key] = EffectiveChildLoadErrorText;
         }
         finally
         {
             _childLoading.Remove(key);
-            Invalidate();
-            StateHasChanged();
+            if (!_disposed)
+            {
+                Invalidate();
+                StateHasChanged();
+            }
         }
     }
 

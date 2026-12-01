@@ -39,8 +39,40 @@ public class ClassMergeTests
     [InlineData("-mx-1 -mx-2", "-mx-2")]
     [InlineData("truncate line-clamp-2", "truncate line-clamp-2")]
     [InlineData("overflow-hidden overflow-y-auto", "overflow-hidden overflow-y-auto")]
+    // The size and the colour of a shadow are separate groups.
+    [InlineData("shadow-sm shadow-red-500", "shadow-sm shadow-red-500")]
+    [InlineData("shadow-red-500 shadow-lg", "shadow-red-500 shadow-lg")]
+    // A ring width and ring-inset coexist; an inset is not a width.
+    [InlineData("ring-2 ring-inset", "ring-2 ring-inset")]
+    [InlineData("ring ring-2", "ring-2")]
+    // Outline colour, style and offset are separate groups.
+    [InlineData("outline-red-500 outline-offset-2", "outline-red-500 outline-offset-2")]
+    [InlineData("outline outline-2", "outline outline-2")]
+    [InlineData("ring-offset-2 ring-offset-4", "ring-offset-4")]
+    // All-sides inset replaces the axes; an axis only overrides its own half.
+    [InlineData("inset-0 inset-4", "inset-4")]
+    [InlineData("inset-x-2 inset-4", "inset-4")]
+    [InlineData("inset-4 inset-x-2", "inset-4 inset-x-2")]
+    [InlineData("inset-x-0 inset-y-0", "inset-x-0 inset-y-0")]
     public void Merge_ResolvesConflictsInTheSameGroup(string input, string expected) =>
         Assert.Equal(expected, TwMerge.Merge(input));
+
+    [Theory]
+    [InlineData("ring")]
+    [InlineData("outline")]
+    [InlineData("hover:ring")]
+    [InlineData("focus-visible:ring")]
+    [InlineData("data-[state=open]:ring")]
+    [InlineData("inset")]
+    [InlineData("divide")]
+    [InlineData("text")]
+    [InlineData("bg")]
+    [InlineData("gap")]
+    [InlineData("stroke")]
+    [InlineData("object")]
+    [InlineData("list")]
+    public void Merge_BareUtilityDoesNotThrowAndKeepsTheClass(string input) =>
+        Assert.Equal(input, TwMerge.Merge(input));
 
     [Fact]
     public void Join_SkipsEmptyValues()

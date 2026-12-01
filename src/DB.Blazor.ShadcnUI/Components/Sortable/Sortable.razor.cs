@@ -34,6 +34,7 @@ public partial class Sortable : ShadcnComponent, IAsyncDisposable
     private readonly List<SortableItem> _order = [];
     private IReadOnlyList<SortableItem>? _itemsReference;
     private List<string> _itemIdsSnapshot = [];
+    private IReadOnlyList<SortableItemContext>? _contexts;
     private IJSObjectReference? _module;
     private DotNetObjectReference<Sortable>? _self;
     private string? _boundSignature;
@@ -115,6 +116,7 @@ public partial class Sortable : ShadcnComponent, IAsyncDisposable
             }
 
             _itemIdsSnapshot = IdsOf(Items);
+            _contexts = null;
             return;
         }
 
@@ -131,6 +133,8 @@ public partial class Sortable : ShadcnComponent, IAsyncDisposable
 
             _itemIdsSnapshot = ids;
         }
+
+        _contexts = null;
     }
 
     /// <summary>
@@ -160,6 +164,7 @@ public partial class Sortable : ShadcnComponent, IAsyncDisposable
 
         _order.RemoveAt(oldIndex);
         _order.Insert(newIndex, item);
+        _contexts = null;
 
         await Reorder.InvokeAsync(new SortableReorderEventArgs(item, oldIndex, newIndex));
         await InvokeAsync(StateHasChanged);
@@ -284,7 +289,7 @@ public partial class Sortable : ShadcnComponent, IAsyncDisposable
     private string ItemId(int index) => $"{ElementId}-item-{index}";
 
     private IReadOnlyList<SortableItemContext> Contexts() =>
-        _order.Select((item, index) => new SortableItemContext { Item = item, Index = index }).ToList();
+        _contexts ??= _order.Select((item, index) => new SortableItemContext { Item = item, Index = index }).ToList();
 
     private string ItemClasses(SortableItemContext context)
     {

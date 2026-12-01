@@ -22,7 +22,7 @@
             <Popover>
                 <PopoverTrigger>
                     <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="h-8 border-dashed"
-                            data-advanced-filter="@column.Id" aria-label="@("Filter " + column.Header)">
+                            data-advanced-filter="@column.Id" aria-label="@ShadcnLocalizer.Format("Filter {0}", column.Header)">
                         <PlusIcon />
                         @column.Header
                         @if (active > 0)
@@ -42,11 +42,11 @@
                         @if (conditionIndex > 0)
                         {
                             <div class="flex items-center gap-2">
-                                <span class="text-xs text-muted-foreground">Combine</span>
+                                <span class="text-xs text-muted-foreground">@ShadcnLocalizer.Get("Combine")</span>
                                 <NativeSelect Value="@LogicalValue(LogicalFor(column))"
                                               ValueChanged="@(value => SetLogicalOperatorAsync(column, value))"
                                               Class="w-24" data-filter-logical="@column.Id"
-                                              aria-label="@("Combine filters for " + column.Header)">
+                                              aria-label="@ShadcnLocalizer.Format("Combine filters for {0}", column.Header)">
                                     <NativeSelectOption Value="And">AND</NativeSelectOption>
                                     <NativeSelectOption Value="Or">OR</NativeSelectOption>
                                 </NativeSelect>
@@ -57,7 +57,7 @@
                                           ValueChanged="@(value => SetConditionOperatorAsync(column, conditionIndex, value))"
                                           Class="w-36" data-filter-operator="@column.Id"
                                           data-filter-condition="@conditionIndex"
-                                          aria-label="@("Operator for " + column.Header)">
+                                          aria-label="@ShadcnLocalizer.Format("Operator for {0}", column.Header)">
                                 @foreach (var option in OperatorsFor(column))
                                 {
                                     <NativeSelectOption Value="@option.ToString()">@OperatorLabel(option)</NativeSelectOption>
@@ -71,8 +71,8 @@
                                                   ValueChanged="@(value => SetConditionValueAsync(column, conditionIndex, value))"
                                                   Class="flex-1" data-filter-value="@column.Id"
                                                   data-filter-condition="@conditionIndex"
-                                                  aria-label="@("Value for " + column.Header)">
-                                        <NativeSelectOption Value="">Any</NativeSelectOption>
+                                                  aria-label="@ShadcnLocalizer.Format("Value for {0}", column.Header)">
+                                        <NativeSelectOption Value="">@ShadcnLocalizer.Get("Any")</NativeSelectOption>
                                         @foreach (var option in lookup)
                                         {
                                             <NativeSelectOption Value="@option.Value">@option.DisplayLabel</NativeSelectOption>
@@ -83,18 +83,18 @@
                                 {
                                     <Input Value="@ValueText(condition, op)"
                                            ValueChanged="@(value => SetConditionValueAsync(column, conditionIndex, value))"
-                                           Placeholder="@(op is DataTableFilterOperator.In or DataTableFilterOperator.NotIn ? "a, b, c" : "Value")"
+                                           Placeholder="@(op is DataTableFilterOperator.In or DataTableFilterOperator.NotIn ? "a, b, c" : ShadcnLocalizer.Get("Value"))"
                                            Class="flex-1" data-filter-value="@column.Id"
                                            data-filter-condition="@conditionIndex"
-                                           aria-label="@("Value for " + column.Header)" />
+                                           aria-label="@ShadcnLocalizer.Format("Value for {0}", column.Header)" />
                                 }
                             }
                         </div>
                     }
                     <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="w-full justify-center"
                             OnClick="@(_ => ClearAdvancedAsync(column))" data-filter-clear="@column.Id"
-                            aria-label="@("Clear filter for " + column.Header)">
-                        Clear
+                            aria-label="@ShadcnLocalizer.Format("Clear filter for {0}", column.Header)">
+                        @ShadcnLocalizer.Get("Clear")
                         <XIcon />
                     </Button>
                 </PopoverContent>
@@ -103,8 +103,8 @@
         @if (HasFilters)
         {
             <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
-                    OnClick="@(_ => ResetAsync())" aria-label="Reset filters">
-                Reset
+                    OnClick="@(_ => ResetAsync())" aria-label="@ShadcnLocalizer.Get("Reset filters")">
+                @ShadcnLocalizer.Get("Reset")
                 <XIcon />
             </Button>
         }
@@ -119,14 +119,14 @@
                 <Input Value="@ColumnFilterText(column)"
                        ValueChanged="@(value => SetTextAsync(column, value))"
                        Placeholder="@ColumnFilterPlaceholder(column)" Class="max-w-sm"
-                       aria-label="@("Filter " + column.Header)" />
+                       aria-label="@ShadcnLocalizer.Format("Filter {0}", column.Header)" />
             }
             else if (HasColumnFacetedFilter(column))
             {
                 <Popover>
                     <PopoverTrigger>
                         <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="h-8 border-dashed"
-                                data-facet-column="@column.Id" aria-label="@("Filter " + column.Header)">
+                                data-facet-column="@column.Id" aria-label="@ShadcnLocalizer.Format("Filter {0}", column.Header)">
                             <PlusIcon />
                             @column.Header
                             @if (selectedFacetValues.Count > 0)
@@ -139,7 +139,7 @@
                                     @if (selectedFacetValues.Count > 2)
                                     {
                                         <Badge Variant="BadgeVariant.Secondary" Class="rounded-sm px-1 font-normal">
-                                            @selectedFacetValues.Count selected
+                                            @ShadcnLocalizer.Format("SelectedCount", selectedFacetValues.Count)
                                         </Badge>
                                     }
                                     else
@@ -159,7 +159,7 @@
                         <DB.Blazor.ShadcnUI.Components.Command>
                             <CommandInput Placeholder="@column.Header" />
                             <CommandList>
-                                <CommandEmpty>No results found.</CommandEmpty>
+                                <CommandEmpty>@ShadcnLocalizer.Get("No results found.")</CommandEmpty>
                                 <CommandGroup>
                                     @foreach (var option in OptionsFor(column))
                                     {
@@ -192,7 +192,7 @@
                                     <CommandGroup>
                                         <CommandItem Class="justify-center text-center"
                                                      OnSelect="@(() => ClearFacetAsync(column))">
-                                            Clear filters
+                                            @ShadcnLocalizer.Get("Clear filters")
                                         </CommandItem>
                                     </CommandGroup>
                                 }
@@ -205,8 +205,8 @@
         @if (HasFilters)
         {
             <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
-                    OnClick="@(_ => ResetAsync())" aria-label="Reset filters">
-                Reset
+                    OnClick="@(_ => ResetAsync())" aria-label="@ShadcnLocalizer.Get("Reset filters")">
+                @ShadcnLocalizer.Get("Reset")
                 <XIcon />
             </Button>
         }

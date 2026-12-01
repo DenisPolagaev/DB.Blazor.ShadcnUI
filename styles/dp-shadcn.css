@@ -706,3 +706,18 @@ html[data-accent-kind="gradient"] .graph-title-ink {
 .dark .cn-code-block-token {
   color: var(--shiki-dark, var(--shiki-light, inherit));
 }
+
+/* Compact density for the data table and the pivot table. The rules are unlayered and more
+   specific than the preset `.cn-table-head`/`.cn-table-cell` rules, so neither the preset's
+   2.5rem/3rem header height nor a utility can win by source order. The components used to emit
+   these two declarations inline on every header/cell, which allocated a style string per cell. */
+[data-slot="data-table"][data-density="compact"] .cn-table-head,
+[data-slot="pivot-table"][data-density="compact"] .cn-table-head {
+  height: 2rem;
+  padding-inline: 0.5rem;
+}
+
+[data-slot="data-table"][data-density="compact"] .cn-table-cell,
+[data-slot="pivot-table"][data-density="compact"] .cn-table-cell {
+  padding: 0.25rem 0.5rem;
+}

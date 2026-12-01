@@ -48,6 +48,15 @@ public partial class EventCalendar : ShadcnComponent, IAsyncDisposable
     private List<CalendarAppointment> _loaded = [];
     private IReadOnlyList<CalendarAppointment>? _appointmentsReference;
     private DateOnly _date = DateOnly.FromDateTime(DateTime.Today);
+    private IReadOnlyList<CalendarAppointment>? _dayIndexSource;
+    private EventCalendarView _dayIndexView;
+    private DateOnly _dayIndexDate;
+    private bool _dayIndexShowAllDay;
+    private Dictionary<DateOnly, DayAppointments>? _dayIndex;
+    private int _dayIndexVersion;
+    private int _appointmentsVersion;
+    private int _appointmentStyleVersion = -1;
+    private readonly Dictionary<string, string> _appointmentStyles = new(StringComparer.Ordinal);
     private DateOnly? _lastDateParameter;
     private EventCalendarView _view = EventCalendarView.Month;
     private EventCalendarView _lastViewParameter;
@@ -310,7 +319,7 @@ public partial class EventCalendar : ShadcnComponent, IAsyncDisposable
                 for (var index = 0; index < 7; index++)
                 {
                     var date = day.AddDays(index);
-                    var visible = VisibleAppointments(date).ToList();
+                    var visible = SortedAppointments(date);
                     days.Add(new MonthDay(
                         date,
                         date.Month != AnchorMonth.Month || date.Year != AnchorMonth.Year,
@@ -342,7 +351,7 @@ public partial class EventCalendar : ShadcnComponent, IAsyncDisposable
 
             for (var date = day; date < end; date = date.AddDays(1))
             {
-                var visible = VisibleAppointments(date).ToList();
+                var visible = SortedAppointments(date);
                 if (visible.Count > 0)
                 {
                     days.Add(new AgendaDay(date, visible));
@@ -362,6 +371,7 @@ public partial class EventCalendar : ShadcnComponent, IAsyncDisposable
     {
         _appointmentsReference = Appointments;
         _appointments.AddRange(Appointments);
+        _appointmentsVersion++;
         _date = Date ?? DateOnly.FromDateTime(DateTime.Today);
         _view = View;
         _lastDateParameter = Date;
@@ -376,6 +386,7 @@ public partial class EventCalendar : ShadcnComponent, IAsyncDisposable
             _appointmentsReference = Appointments;
             _appointments.Clear();
             _appointments.AddRange(Appointments);
+            _appointmentsVersion++;
         }
 
         if (Date != _lastDateParameter)
@@ -729,6 +740,7 @@ public partial class EventCalendar : ShadcnComponent, IAsyncDisposable
             }
 
             _loaded = loaded?.ToList() ?? [];
+            _appointmentsVersion++;
         }
         finally
         {
@@ -787,6 +799,7 @@ public partial class EventCalendar : ShadcnComponent, IAsyncDisposable
         if (index >= 0)
         {
             list[index] = updated;
+            _appointmentsVersion++;
         }
     }
 
@@ -845,35 +858,104 @@ public partial class EventCalendar : ShadcnComponent, IAsyncDisposable
     private int WeekOffset(DateOnly date) =>
         ((int)date.DayOfWeek - (int)EffectiveWeekStartsOn + 7) % 7;
 
-    private IEnumerable<CalendarAppointment> SortedAppointments(DateOnly day) =>
-        VisibleAppointments(day)
-            .OrderBy(appointment => appointment.AllDay ? 0 : 1)
-            .ThenBy(appointment => appointment.Start);
+    /// <summary>
+    /// The appointments visible in the current range, bucketed by day once per data/view change.
+    /// The month view used to scan every appointment for each of its 42 days on every render.
+    /// </summary>
+    private IReadOnlyList<CalendarAppointment> SortedAppointments(DateOnly day) =>
+        DayIndex().TryGetValue(day, out var bucket) ? bucket.Sorted : Array.Empty<CalendarAppointment>();
 
-    private IEnumerable<CalendarAppointment> VisibleAppointments(DateOnly day) =>
-        CurrentAppointments
-            .Where(appointment => ShowAllDay || !appointment.AllDay)
-            .Where(appointment => OverlapsDay(appointment, day));
-
-    private bool OverlapsDay(CalendarAppointment appointment, DateOnly day)
+    private Dictionary<DateOnly, DayAppointments> DayIndex()
     {
-        var start = DateOnly.FromDateTime(appointment.Start.DateTime);
-        var end = DateOnly.FromDateTime(appointment.EffectiveEnd.DateTime);
-        if (appointment.EffectiveEnd.TimeOfDay == TimeSpan.Zero && end > start)
+        var source = CurrentAppointments;
+        if (_dayIndex is not null
+            && ReferenceEquals(_dayIndexSource, source)
+            && _dayIndexView == _view
+            && _dayIndexDate == _date
+            && _dayIndexShowAllDay == ShowAllDay
+            && _dayIndexVersion == _appointmentsVersion)
         {
-            end = end.AddDays(-1);
+            return _dayIndex;
         }
 
-        return day >= start && day <= end;
+        _dayIndexSource = source;
+        _dayIndexView = _view;
+        _dayIndexDate = _date;
+        _dayIndexShowAllDay = ShowAllDay;
+        _dayIndexVersion = _appointmentsVersion;
+
+        var first = RangeStart;
+        var lastInclusive = RangeEnd.AddDays(-1);
+        var buckets = new Dictionary<DateOnly, List<CalendarAppointment>>();
+        foreach (var appointment in source)
+        {
+            if (!ShowAllDay && appointment.AllDay)
+            {
+                continue;
+            }
+
+            var start = DateOnly.FromDateTime(appointment.Start.DateTime);
+            var end = DateOnly.FromDateTime(appointment.EffectiveEnd.DateTime);
+            if (appointment.EffectiveEnd.TimeOfDay == TimeSpan.Zero && end > start)
+            {
+                end = end.AddDays(-1);
+            }
+
+            if (end < first || start > lastInclusive)
+            {
+                continue;
+            }
+
+            var from = start < first ? first : start;
+            var to = end > lastInclusive ? lastInclusive : end;
+            for (var day = from; day <= to; day = day.AddDays(1))
+            {
+                if (!buckets.TryGetValue(day, out var list))
+                {
+                    list = [];
+                    buckets.Add(day, list);
+                }
+
+                list.Add(appointment);
+            }
+        }
+
+        var index = new Dictionary<DateOnly, DayAppointments>(buckets.Count);
+        foreach (var entry in buckets)
+        {
+            var list = entry.Value;
+            list.Sort(static (left, right) =>
+            {
+                var byAllDay = (left.AllDay ? 0 : 1).CompareTo(right.AllDay ? 0 : 1);
+                return byAllDay != 0 ? byAllDay : left.Start.CompareTo(right.Start);
+            });
+
+            var allDay = new List<CalendarAppointment>();
+            var timed = new List<CalendarAppointment>();
+            foreach (var appointment in list)
+            {
+                (appointment.AllDay ? allDay : timed).Add(appointment);
+            }
+
+            index[entry.Key] = new DayAppointments([.. list], [.. allDay], [.. timed]);
+        }
+
+        _dayIndex = index;
+        return index;
     }
 
-    private IEnumerable<CalendarAppointment> AllDayAppointments(DateOnly day) =>
-        ShowAllDay
-            ? SortedAppointments(day).Where(appointment => appointment.AllDay)
-            : [];
+    private IEnumerable<CalendarAppointment> AllDayAppointments(DateOnly day)
+    {
+        if (!ShowAllDay || !DayIndex().TryGetValue(day, out var bucket))
+        {
+            return [];
+        }
+
+        return bucket.AllDay;
+    }
 
     private IEnumerable<CalendarAppointment> TimedAppointments(DateOnly day) =>
-        SortedAppointments(day).Where(appointment => !appointment.AllDay);
+        DayIndex().TryGetValue(day, out var bucket) ? bucket.Timed : Array.Empty<CalendarAppointment>();
 
     private IEnumerable<Placement> Placements(DateOnly day)
     {
@@ -900,23 +982,31 @@ public partial class EventCalendar : ShadcnComponent, IAsyncDisposable
             DateTime.DaysInMonth(first.Year, first.Month),
             WeekOffset(first))).ToArray();
 
-    private IEnumerable<CalendarAppointment> YearAppointments(DateOnly month) =>
-        CurrentAppointments
-            .Where(appointment => OverlapsMonth(appointment, month))
-            .OrderBy(appointment => appointment.Start);
-
-    private static bool OverlapsMonth(CalendarAppointment appointment, DateOnly month)
+    private IEnumerable<CalendarAppointment> YearAppointments(DateOnly month)
     {
-        var start = DateOnly.FromDateTime(appointment.Start.DateTime);
-        var end = DateOnly.FromDateTime(appointment.EffectiveEnd.DateTime);
-        if (appointment.EffectiveEnd.TimeOfDay == TimeSpan.Zero && end > start)
+        var index = DayIndex();
+        var first = new DateOnly(month.Year, month.Month, 1);
+        var end = first.AddMonths(1);
+        var seen = new HashSet<CalendarAppointment>();
+        var result = new List<CalendarAppointment>();
+        for (var day = first; day < end; day = day.AddDays(1))
         {
-            end = end.AddDays(-1);
+            if (!index.TryGetValue(day, out var bucket))
+            {
+                continue;
+            }
+
+            foreach (var appointment in bucket.Sorted)
+            {
+                if (seen.Add(appointment))
+                {
+                    result.Add(appointment);
+                }
+            }
         }
 
-        var monthStart = new DateOnly(month.Year, month.Month, 1);
-        var monthEnd = monthStart.AddMonths(1).AddDays(-1);
-        return start <= monthEnd && end >= monthStart;
+        result.Sort(static (left, right) => left.Start.CompareTo(right.Start));
+        return result;
     }
 
     private string AppointmentClasses(CalendarAppointment appointment, bool timed) => Cx(
@@ -926,6 +1016,20 @@ public partial class EventCalendar : ShadcnComponent, IAsyncDisposable
 
     private string AppointmentStyle(CalendarAppointment appointment, Placement? placement = null)
     {
+        if (_appointmentStyleVersion != _appointmentsVersion)
+        {
+            _appointmentStyles.Clear();
+            _appointmentStyleVersion = _appointmentsVersion;
+        }
+
+        var key = string.Create(
+            CultureInfo.InvariantCulture,
+            $"{appointment.Id}|{appointment.Color}|{placement?.Top}|{placement?.Height}");
+        if (_appointmentStyles.TryGetValue(key, out var cached))
+        {
+            return cached;
+        }
+
         var declarations = new List<string>(3);
         if (!string.IsNullOrWhiteSpace(appointment.Color))
         {
@@ -939,7 +1043,9 @@ public partial class EventCalendar : ShadcnComponent, IAsyncDisposable
             declarations.Add("inset-inline: 2px");
         }
 
-        return string.Join("; ", declarations);
+        var style = string.Join("; ", declarations);
+        _appointmentStyles[key] = style;
+        return style;
     }
 
     private string AppointmentLabel(CalendarAppointment appointment)
@@ -994,7 +1100,7 @@ public partial class EventCalendar : ShadcnComponent, IAsyncDisposable
         await AppointmentClicked.InvokeAsync(appointment);
     }
 
-    private int DayAppointmentCount(DateOnly date) => VisibleAppointments(date).Count();
+    private int DayAppointmentCount(DateOnly date) => SortedAppointments(date).Count;
 
     private string YearBarStyle(CalendarAppointment appointment, DateOnly month)
     {
@@ -1025,6 +1131,11 @@ public partial class EventCalendar : ShadcnComponent, IAsyncDisposable
         int More);
 
     private sealed record Placement(CalendarAppointment Appointment, double Top, double Height);
+
+    private sealed record DayAppointments(
+        IReadOnlyList<CalendarAppointment> Sorted,
+        IReadOnlyList<CalendarAppointment> AllDay,
+        IReadOnlyList<CalendarAppointment> Timed);
 
     private sealed record AgendaDay(DateOnly Date, IReadOnlyList<CalendarAppointment> Appointments);
 

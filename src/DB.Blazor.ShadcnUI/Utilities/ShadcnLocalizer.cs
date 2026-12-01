@@ -27,8 +27,20 @@ public static class ShadcnLocalizer
         "DB.Blazor.ShadcnUI.Resources.ShadcnStrings",
         typeof(ShadcnLocalizer).Assembly);
 
+    private static readonly AsyncLocal<CultureInfo?> AmbientCulture = new();
+
     /// <summary>The culture used by every component; <c>null</c> means English.</summary>
-    public static CultureInfo? Culture { get; set; }
+    /// <remarks>
+    /// The value is ambient (<see cref="AsyncLocal{T}"/>), not process-global: two Blazor Server
+    /// circuits that call <see cref="UseCurrentCulture"/> from different requests must not overwrite
+    /// each other. A host that needs a different culture per circuit should still set this from the
+    /// circuit's own initialization path.
+    /// </remarks>
+    public static CultureInfo? Culture
+    {
+        get => AmbientCulture.Value;
+        set => AmbientCulture.Value = value;
+    }
 
     /// <summary>
     /// True when <see cref="Culture"/> is an RTL culture. Components that flip an icon or a

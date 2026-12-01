@@ -30,6 +30,15 @@ public partial class DataTable<TItem>
     /// <summary>Per-view memo of the joined header class list.</summary>
     private Dictionary<string, string?>? _headerClasses;
 
+    /// <summary>Per-view memo of the joined cell style string (width plus compact padding).</summary>
+    private Dictionary<string, string?>? _cellStyles;
+
+    /// <summary>Per-view memo of the joined header style string (width plus compact height).</summary>
+    private Dictionary<string, string?>? _headerStyles;
+
+    /// <summary>Per-view memo of the complete filter snapshot the toolbar receives.</summary>
+    private IReadOnlyList<DataTableColumnFilter>? _filterSnapshot;
+
     /// <summary>
     /// The active advanced filters, one group per column. A simple filter that carries an explicit
     /// <see cref="DataTableColumnFilter.Operator"/> is normalized into a one-condition group, so the
@@ -51,6 +60,15 @@ public partial class DataTable<TItem>
         _visibleColumns = null;
         _cellClasses = null;
         _headerClasses = null;
+        _cellStyles = null;
+        _headerStyles = null;
+        _filterSnapshot = null;
+        _orderedColumns = null;
+        _hideableColumns = null;
+        _orderedHideableColumns = null;
+        _visibleHideableColumnCount = null;
+        _footerValues.Clear();
+        _footerFragments.Clear();
     }
 
     /// <summary>The cell class list of <paramref name="column"/>, joined and cached per column.</summary>
@@ -459,6 +477,7 @@ public partial class DataTable<TItem>
         _columnFilterText.Clear();
         _facetFilters.Clear();
         _advancedFilters.Clear();
+        _filterSnapshot = null;
 
         foreach (var filter in filters)
         {
@@ -552,7 +571,10 @@ public partial class DataTable<TItem>
         return builder.ToString();
     }
 
-    private IReadOnlyList<DataTableColumnFilter> SnapshotColumnFilters()
+    private IReadOnlyList<DataTableColumnFilter> SnapshotColumnFilters() =>
+        _filterSnapshot ??= BuildColumnFilters();
+
+    private IReadOnlyList<DataTableColumnFilter> BuildColumnFilters()
     {
         var filters = new List<DataTableColumnFilter>();
         foreach (var column in Columns)

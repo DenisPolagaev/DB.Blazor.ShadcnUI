@@ -11,6 +11,7 @@
     @foreach (var toast in Toasts.Toasts)
     {
         var assertive = IsAssertive(toast.Type);
+        var handlers = HandlerFor(toast.Id);
         <div @key="toast.Id" data-slot="sonner-toast" data-type="@TypeName(toast.Type)"
              data-state="@(_closing.Contains(toast.Id) ? "closed" : "open")"
              data-dismissible="@(toast.Dismissible ? "true" : "false")"
@@ -19,14 +20,14 @@
              aria-atomic="true"
              tabindex="@(toast.OnClick is null ? null : "0")"
              class="@Cn.Merge("cn-toast pointer-events-auto grid w-full max-w-sm gap-1 border bg-popover p-4 text-sm text-popover-foreground shadow-lg duration-200 data-open:animate-in data-open:fade-in-0 data-open:slide-in-from-bottom-2 data-closed:animate-out data-closed:fade-out-0 data-closed:slide-out-to-bottom-2", toast.OnClick is null ? null : "cursor-pointer")"
-             @onclick="() => HandleClickAsync(toast)"
-             @onkeydown="args => HandleKeyDownAsync(toast, args)"
-             @onmouseenter="() => PauseTimer(toast.Id)"
-             @onmouseleave="() => ResumeTimer(toast.Id)"
-             @onfocus="() => PauseTimer(toast.Id)"
-             @onblur="() => ResumeTimer(toast.Id)"
-             @onfocusin="() => PauseTimer(toast.Id)"
-             @onfocusout="() => ResumeTimer(toast.Id)">
+             @onclick="handlers.Click"
+             @onkeydown="handlers.KeyDown"
+             @onmouseenter="handlers.Enter"
+             @onmouseleave="handlers.Leave"
+             @onfocus="handlers.FocusIn"
+             @onblur="handlers.FocusOut"
+             @onfocusin="handlers.FocusIn"
+             @onfocusout="handlers.FocusOut">
             <div class="flex items-start gap-3">
                 @if (toast.Icon is not null)
                 {
@@ -66,7 +67,7 @@
                 {
                     <button type="button" data-slot="sonner-close" aria-label="@ShadcnLocalizer.Get("Close")"
                             class="ml-auto rounded-xs opacity-70 transition-opacity hover:opacity-100"
-                            @onclick="() => DismissAnimatedAsync(toast.Id)" @onclick:stopPropagation="true">
+                            @onclick="handlers.Close" @onclick:stopPropagation="true">
                         <XIcon Class="size-4" />
                     </button>
                 }
@@ -77,7 +78,7 @@
                 {
                     <button type="button" data-slot="sonner-action" aria-label="@toast.ActionLabel"
                             class="w-fit rounded-xs text-xs font-medium text-primary underline-offset-4 hover:underline"
-                            @onclick="() => InvokeActionAsync(toast)" @onclick:stopPropagation="true">
+                            @onclick="handlers.RunAction" @onclick:stopPropagation="true">
                         @toast.ActionLabel
                     </button>
                 }
@@ -97,7 +98,9 @@
     private const int CloseAnimationMilliseconds = 200;
 
     private readonly HashSet<Guid> _closing = new();
+    private readonly HashSet<Guid> _focusPaused = new();
     private readonly Dictionary<Guid, ToastTimerState> _timers = new();
+    private readonly Dictionary<Guid, ToastHandlers> _handlers = new();
 
     private bool _disposed;
 
@@ -135,6 +138,11 @@
             {
                 Cancel(state);
             }
+        }
+
+        foreach (var stale in _handlers.Keys.Where(id => !live.Contains(id)).ToArray())
+        {
+            _handlers.Remove(stale);
         }
 
         foreach (var toast in Toasts.Toasts)
@@ -182,6 +190,27 @@
 
         var duration = toast.Duration ?? TimeSpan.FromMilliseconds(DurationMilliseconds);
         return duration > TimeSpan.Zero ? duration : null;
+    }
+
+    /// <summary>
+    /// Pauses once per toast even when both <c>focus</c> and <c>focusin</c> fire for the same
+    /// element (the browser dispatches both for the toast itself).
+    /// </summary>
+    private void PauseFocus(Guid id)
+    {
+        if (_focusPaused.Add(id))
+        {
+            PauseTimer(id);
+        }
+    }
+
+    /// <summary>Resumes once the toast has neither focus nor a focused child.</summary>
+    private void ResumeFocus(Guid id)
+    {
+        if (_focusPaused.Remove(id))
+        {
+            ResumeTimer(id);
+        }
     }
 
     /// <summary>Stops the countdown while the pointer is over the toast or a child has focus.</summary>
@@ -280,30 +309,55 @@
         _ => "default",
     };
 
-    /// <summary>Invokes the body click callback; the close and action buttons stop propagation.</summary>
-    private static async Task HandleClickAsync(ToastMessage toast)
+    /// <summary>The cached event handlers of one toast, keyed by its id.</summary>
+    private ToastHandlers HandlerFor(Guid id)
     {
-        if (toast.OnClick is not null)
+        if (!_handlers.TryGetValue(id, out var handlers))
         {
-            await toast.OnClick(toast);
+            handlers = new ToastHandlers(id, this);
+            _handlers[id] = handlers;
+        }
+
+        return handlers;
+    }
+
+    private ToastMessage? FindToast(Guid id)
+    {
+        foreach (var toast in Toasts.Toasts)
+        {
+            if (toast.Id == id)
+            {
+                return toast;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Invokes the body click callback; the close and action buttons stop propagation.</summary>
+    private async Task HandleClickAsync(Guid id)
+    {
+        if (FindToast(id) is { OnClick: { } onClick } toast)
+        {
+            await onClick(toast);
         }
     }
 
     /// <summary>Activates a clickable toast from the keyboard, mirroring a native button.</summary>
-    private static async Task HandleKeyDownAsync(ToastMessage toast, KeyboardEventArgs args)
+    private async Task HandleKeyDownAsync(Guid id, KeyboardEventArgs args)
     {
-        if (toast.OnClick is not null && args.Key is "Enter" or " ")
+        if (args.Key is "Enter" or " " && FindToast(id) is { OnClick: { } onClick } toast)
         {
-            await toast.OnClick(toast);
+            await onClick(toast);
         }
     }
 
     /// <summary>Invokes the action callback with the toast, so it sees <see cref="ToastMessage.Payload"/>.</summary>
-    private static async Task InvokeActionAsync(ToastMessage toast)
+    private async Task InvokeActionAsync(Guid id)
     {
-        if (toast.Action is not null)
+        if (FindToast(id) is { Action: { } action } toast)
         {
-            await toast.Action(toast);
+            await action(toast);
         }
     }
 
@@ -353,6 +407,31 @@
 
         _timers.Clear();
         _closing.Clear();
+        _focusPaused.Clear();
+        _handlers.Clear();
+    }
+
+    /// <summary>
+    /// The per-toast event handlers. They are created once and reused, so a render does not allocate
+    /// a closure for every handler on every toast.
+    /// </summary>
+    private sealed class ToastHandlers(Guid id, Toaster owner)
+    {
+        public Func<Task> Click { get; } = () => owner.HandleClickAsync(id);
+
+        public Func<KeyboardEventArgs, Task> KeyDown { get; } = args => owner.HandleKeyDownAsync(id, args);
+
+        public Action Enter { get; } = () => owner.PauseTimer(id);
+
+        public Action Leave { get; } = () => owner.ResumeTimer(id);
+
+        public Action FocusIn { get; } = () => owner.PauseFocus(id);
+
+        public Action FocusOut { get; } = () => owner.ResumeFocus(id);
+
+        public Func<Task> Close { get; } = () => owner.DismissAnimatedAsync(id);
+
+        public Func<Task> RunAction { get; } = () => owner.InvokeActionAsync(id);
     }
 
     /// <summary>The countdown state of one visible toast.</summary>

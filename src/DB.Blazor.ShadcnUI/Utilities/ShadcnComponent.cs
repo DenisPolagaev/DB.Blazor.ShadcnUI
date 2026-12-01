@@ -6,7 +6,7 @@ namespace DB.Blazor.ShadcnUI;
 /// <summary>
 /// Base class of every component in the library. It owns the three parameters every shadcn/ui
 /// component accepts (<c>className</c>, <c>style</c> and pass-through HTML attributes) plus the two
-/// helpers a port needs: <see cref="Cx"/> (clsx join) and <see cref="MergeClass"/> (clsx +
+/// helpers a port needs: <c>Cx</c> (clsx join) and <see cref="MergeClass"/> (clsx +
 /// tailwind-merge).
 /// </summary>
 /// <remarks>
@@ -38,6 +38,27 @@ public abstract class ShadcnComponent : ComponentBase
 
     /// <summary>Joins classes without conflict resolution (use for nested fragments of one element).</summary>
     protected static string? Cx(params string?[] values) => Cn.Join(values);
+
+    /// <summary>One-value overload: avoids the <c>params</c> array.</summary>
+    protected static string? Cx(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+    /// <summary>Two-value overload: avoids the <c>params</c> array and the single-value copy.</summary>
+    protected static string? Cx(string? first, string? second)
+    {
+        var left = string.IsNullOrWhiteSpace(first) ? null : first.Trim();
+        var right = string.IsNullOrWhiteSpace(second) ? null : second.Trim();
+        if (left is null)
+        {
+            return right;
+        }
+
+        return right is null ? left : string.Concat(left, " ", right);
+    }
+
+    /// <summary>Three-value overload: avoids the <c>params</c> array.</summary>
+    protected static string? Cx(string? first, string? second, string? third) =>
+        Cx(Cx(first, second), third);
 
     /// <summary>Merges the component's shadcn class list with the consumer's <see cref="Class"/>.</summary>
     /// <remarks>

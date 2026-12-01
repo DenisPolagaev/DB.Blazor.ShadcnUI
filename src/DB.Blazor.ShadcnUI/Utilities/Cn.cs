@@ -25,28 +25,58 @@ public static class Cn
     private static readonly ConcurrentDictionary<(string? Base, string? Class), string?> MergeCache = new();
 
     /// <summary>Joins the non-empty values with a single space (clsx semantics).</summary>
+    /// <remarks>
+    /// The single-value case returns the trimmed input directly (and <see cref="string.Trim()"/>
+    /// returns the same instance when there is nothing to trim), so <c>Cx(constant, null)</c> — the
+    /// shape of almost every inner-element class in a row/cell loop — allocates nothing. The
+    /// previous implementation always built a <see cref="StringBuilder"/> and a new string.
+    /// </remarks>
     public static string? Join(params string?[] values)
     {
-        StringBuilder? builder = null;
-        foreach (var value in values)
+        var first = -1;
+        for (var index = 0; index < values.Length; index++)
         {
+            if (!string.IsNullOrWhiteSpace(values[index]))
+            {
+                first = index;
+                break;
+            }
+        }
+
+        if (first < 0)
+        {
+            return null;
+        }
+
+        var hasMore = false;
+        for (var index = first + 1; index < values.Length; index++)
+        {
+            if (!string.IsNullOrWhiteSpace(values[index]))
+            {
+                hasMore = true;
+                break;
+            }
+        }
+
+        if (!hasMore)
+        {
+            return values[first]!.Trim();
+        }
+
+        var builder = new StringBuilder(values[first]!.Length + 16);
+        builder.Append(values[first]!.Trim());
+        for (var index = first + 1; index < values.Length; index++)
+        {
+            var value = values[index];
             if (string.IsNullOrWhiteSpace(value))
             {
                 continue;
             }
 
-            if (builder is null)
-            {
-                builder = new StringBuilder(value.Length);
-                builder.Append(value.Trim());
-            }
-            else
-            {
-                builder.Append(' ').Append(value.Trim());
-            }
+            builder.Append(' ').Append(value.Trim());
         }
 
-        return builder?.ToString();
+        return builder.ToString();
     }
 
     /// <summary>Joins and then resolves Tailwind conflicts, last declaration wins.</summary>

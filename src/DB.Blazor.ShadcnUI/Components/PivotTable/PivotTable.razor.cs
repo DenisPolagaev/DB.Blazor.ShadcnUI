@@ -21,6 +21,13 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// slots, and the markup is a real <c>&lt;table&gt;</c>, so <c>scope</c>, <c>aria-sort</c> and
 /// <c>aria-expanded</c> are exposed to assistive technology.
 /// </para>
+/// <para>
+/// The grouping tree is built once per data/parameter change and cached; expanding or collapsing a
+/// row only re-flattens the visible rows. Every node aggregates its items in a single pass (one
+/// accumulator per leaf, filled by the item's own column path) instead of scanning the node once per
+/// leaf, which keeps a render proportional to <c>items × measures</c> rather than
+/// <c>items × measures × leaves</c>.
+/// </para>
 /// </remarks>
 /// <typeparam name="TItem">The row item type.</typeparam>
 public partial class PivotTable<TItem> : ShadcnComponent
@@ -34,7 +41,21 @@ public partial class PivotTable<TItem> : ShadcnComponent
     private string? _valueSortMeasureId;
     private PivotSortDirection _valueSortDirection = PivotSortDirection.None;
 
+    private PivotView? _view;
+    private List<PivotVisibleRow>? _visibleRows;
+    private IReadOnlyList<TItem>? _viewItems;
+    private IReadOnlyList<PivotField<TItem>>? _viewRows;
+    private IReadOnlyList<PivotField<TItem>>? _viewColumns;
+    private IReadOnlyList<PivotMeasure<TItem>>? _viewMeasures;
+    private RenderFragment<PivotCellContext<TItem>>? _viewCellTemplate;
+    private DataTableDensity _viewDensity;
+    private PivotAggregate _viewAggregate;
+
     /// <summary>The rows to pivot.</summary>
+    /// <remarks>
+    /// A new list instance invalidates the cached grouping tree automatically. Call
+    /// <see cref="Refresh"/> after mutating the same list in place.
+    /// </remarks>
     [Parameter]
     public IReadOnlyList<TItem> Items { get; set; } = Array.Empty<TItem>();
 
@@ -57,7 +78,11 @@ public partial class PivotTable<TItem> : ShadcnComponent
     [Parameter]
     public PivotAggregate Aggregate { get; set; } = PivotAggregate.Sum;
 
-    /// <summary>Adds a "Total" column with one cell per measure on every row group. Defaults to <c>true</c>.</summary>
+    /// <summary>
+    /// Adds a "Total" column with one cell per measure on every row group. Defaults to <c>true</c>.
+    /// When it is <c>false</c> but <see cref="ShowGrandTotal"/> is on, the column still renders
+    /// (the grand total lives in its intersection) and shows the row aggregates.
+    /// </summary>
     [Parameter]
     public bool ShowRowTotals { get; set; } = true;
 
@@ -96,17 +121,34 @@ public partial class PivotTable<TItem> : ShadcnComponent
     [Parameter]
     public int DefaultExpandedDepth { get; set; }
 
+    /// <summary>
+    /// Renders only the visible rows inside a scrolling ancestor (<c>Virtualize</c> instead of a
+    /// plain row loop). The DOM gets the framework's spacer <c>tr</c> elements, so the table needs
+    /// a scroll container (the consumer's wrapper or the document root). Off by default: a pivot is
+    /// usually small enough, and virtualization changes the DOM.
+    /// </summary>
+    [Parameter]
+    public bool Virtualize { get; set; }
+
+    /// <summary>Estimated row height in pixels used by <see cref="Virtualize"/> before measuring.</summary>
+    [Parameter]
+    public float VirtualizeItemSize { get; set; } = 40f;
+
+    /// <summary>Extra rows rendered above and below the viewport by <see cref="Virtualize"/>.</summary>
+    [Parameter]
+    public int VirtualizeOverscanCount { get; set; } = 3;
+
     /// <summary>Row density; <see cref="DataTableDensity.Compact"/> tightens the cell padding like the data table.</summary>
     [Parameter]
     public DataTableDensity Density { get; set; } = DataTableDensity.Default;
 
     /// <summary>Text of the row spanning the table when there is nothing to aggregate.</summary>
     [Parameter]
-    public string EmptyText { get; set; } = "No data.";
+    public string? EmptyText { get; set; }
 
     /// <summary>The accessible name of the table (<c>aria-label</c>).</summary>
     [Parameter]
-    public string AriaLabel { get; set; } = "Pivot table";
+    public string? AriaLabel { get; set; }
 
     /// <summary>
     /// Optional cell renderer. It receives the aggregated value and the items of the bucket and
@@ -120,6 +162,10 @@ public partial class PivotTable<TItem> : ShadcnComponent
 
     private string DensityName => Density == DataTableDensity.Compact ? "compact" : "default";
 
+    private string EffectiveEmptyText => EmptyText ?? ShadcnLocalizer.Get("No data.");
+
+    private string EffectiveAriaLabel => AriaLabel ?? ShadcnLocalizer.Get("Pivot table");
+
     private bool HasRowTotals => ShowRowTotals || ShowGrandTotal;
 
     private bool HasFooter => ShowColumnTotals || ShowGrandTotal;
@@ -130,39 +176,127 @@ public partial class PivotTable<TItem> : ShadcnComponent
     private int MeasureHeaderRowIndex =>
         Measures.Count == 0 ? -1 : Columns.Count == 0 ? 0 : Columns.Count;
 
-    private string TotalHeaderLabel => ShowRowTotals ? "Total" : "Grand total";
+    private string TotalHeaderLabel => ShadcnLocalizer.Get("Total");
+
+    private PivotView View => _view ??= BuildView();
+
+    private IReadOnlyList<PivotVisibleRow> VisibleRows => _visibleRows ??= BuildVisibleRows();
+
+    /// <summary>The visible rows as a collection: <c>Virtualize.Items</c> takes <see cref="ICollection{T}"/>.</summary>
+    private ICollection<PivotVisibleRow> VirtualRows => _visibleRows ??= BuildVisibleRows();
+
+    /// <summary>
+    /// Drops the cached grouping tree. Call it after mutating <see cref="Items"/> in place; a new
+    /// list instance, or a new field/measure list, invalidates the cache automatically.
+    /// </summary>
+    public void Refresh()
+    {
+        _view = null;
+        _visibleRows = null;
+        StateHasChanged();
+    }
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        if (!ReferenceEquals(_viewItems, Items) ||
+            !ReferenceEquals(_viewRows, Rows) ||
+            !ReferenceEquals(_viewColumns, Columns) ||
+            !ReferenceEquals(_viewMeasures, Measures) ||
+            !ReferenceEquals(_viewCellTemplate, CellTemplate) ||
+            _viewDensity != Density ||
+            _viewAggregate != Aggregate)
+        {
+            _viewItems = Items;
+            _viewRows = Rows;
+            _viewColumns = Columns;
+            _viewMeasures = Measures;
+            _viewCellTemplate = CellTemplate;
+            _viewDensity = Density;
+            _viewAggregate = Aggregate;
+            _view = null;
+        }
+
+        // Expansion/expandable/default-depth live in dictionaries and parameters, so the visible
+        // rows are cheap to re-flatten on every parameter set while the tree stays cached.
+        _visibleRows = null;
+    }
 
     private string? HeaderCellClass => Density == DataTableDensity.Compact ? "h-8 px-2" : null;
 
     private string? BodyCellClass => Density == DataTableDensity.Compact ? "px-2 py-1" : null;
 
-    private static string HeaderCellStyle(int rowIndex) =>
-        string.Create(
+    private string HeaderHeight => Density == DataTableDensity.Compact ? "2" : "2.5";
+
+    private static string NumericStyle => "font-variant-numeric: tabular-nums;";
+
+    private string HeaderCellStyle(int rowIndex)
+    {
+        var top = (Density == DataTableDensity.Compact ? 2d : 2.5d) * rowIndex;
+        return string.Create(
             CultureInfo.InvariantCulture,
-            $"position: sticky; top: {rowIndex * 40}px; z-index: {30 - rowIndex}; background-color: var(--background);");
+            $"position: sticky; top: {top:0.###}rem; height: {HeaderHeight}rem; z-index: {30 - rowIndex}; background-color: var(--background);");
+    }
 
     private static string RowHeaderStyle(int depth) =>
         string.Create(
             CultureInfo.InvariantCulture,
             $"position: sticky; left: 0; z-index: 2; background-color: var(--background); padding-inline-start: {(depth * 18) + 8}px;");
 
-    private static string NumericStyle => "font-variant-numeric: tabular-nums;";
-
     private PivotView BuildView()
     {
-        var leaves = BuildLeaves();
-        var roots = BuildRowNodes(leaves);
-        var visible = new List<PivotRowNode>();
-        foreach (var root in roots)
+        var itemRefs = new List<ItemRef>(Items.Count);
+        for (var index = 0; index < Items.Count; index++)
         {
-            Flatten(root, visible);
+            itemRefs.Add(new ItemRef(Items[index], index));
         }
 
-        return new PivotView(leaves, roots, visible);
+        var leafBase = new int[Items.Count];
+        var leaves = BuildLeaves(itemRefs, leafBase);
+        var roots = BuildRowNodes(itemRefs, leaves, leafBase);
+        var headerGroups = BuildHeaderGroups(leaves);
+        var (columnTotals, grandTotals) = BuildTotals(leaves, leafBase);
+        var columnItems = BuildColumnItems(leaves, leafBase);
+
+        var headerStyles = new string[HeaderRowCount];
+        for (var index = 0; index < headerStyles.Length; index++)
+        {
+            headerStyles[index] = HeaderCellStyle(index);
+        }
+
+        var rowHeaderStyles = new string[Math.Max(1, Rows.Count)];
+        for (var index = 0; index < rowHeaderStyles.Length; index++)
+        {
+            rowHeaderStyles[index] = RowHeaderStyle(index);
+        }
+
+        var firstHeaderStyle = headerStyles.Length == 0
+            ? RowHeaderStyle(0)
+            : headerStyles[0] + " left: 0; z-index: 40;";
+
+        return new PivotView(
+            leaves,
+            roots,
+            headerGroups,
+            headerStyles,
+            rowHeaderStyles,
+            firstHeaderStyle,
+            columnItems,
+            columnTotals,
+            grandTotals,
+            Cx("cn-table-head align-bottom", HeaderCellClass) ?? string.Empty,
+            Cx("cn-table-head text-right", HeaderCellClass) ?? string.Empty,
+            Cx("cn-table-head font-normal", HeaderCellClass) ?? string.Empty,
+            Cx("cn-table-head", HeaderCellClass) ?? string.Empty,
+            Cx("cn-table-cell text-right", BodyCellClass) ?? string.Empty,
+            Cx("cn-table-cell text-right font-medium", BodyCellClass) ?? string.Empty,
+            Cx("cn-table-head font-medium", HeaderCellClass) ?? string.Empty,
+            Cx("cn-table-cell text-right font-medium", BodyCellClass) ?? string.Empty,
+            Rows.Count + leaves.Count + (HasRowTotals ? Measures.Count : 0));
     }
 
     /// <summary>Builds the column tree and flattens it into the rendered column leaves.</summary>
-    private List<PivotColumnLeaf> BuildLeaves()
+    private List<PivotColumnLeaf> BuildLeaves(IReadOnlyList<ItemRef> items, int[] leafBase)
     {
         var leaves = new List<PivotColumnLeaf>();
         if (Measures.Count == 0)
@@ -174,7 +308,14 @@ public partial class PivotTable<TItem> : ShadcnComponent
         {
             for (var index = 0; index < Measures.Count; index++)
             {
-                leaves.Add(new PivotColumnLeaf([], [], Measures[index], index));
+                leaves.Add(new PivotColumnLeaf(
+                    Array.Empty<string>(),
+                    Array.Empty<string>(),
+                    Measures[index],
+                    index,
+                    0,
+                    string.Empty,
+                    Array.Empty<string>()));
             }
 
             return leaves;
@@ -182,17 +323,37 @@ public partial class PivotTable<TItem> : ShadcnComponent
 
         var keys = new List<string>(Columns.Count);
         var labels = new List<string>(Columns.Count);
-        Walk(0, Items, keys, labels);
+        Walk(0, items, keys, labels);
 
         return leaves;
 
-        void Walk(int level, IReadOnlyList<TItem> subset, List<string> currentKeys, List<string> currentLabels)
+        void Walk(int level, IReadOnlyList<ItemRef> subset, List<string> currentKeys, List<string> currentLabels)
         {
             if (level == Columns.Count)
             {
+                var baseIndex = leaves.Count;
+                var prefixes = new string[currentKeys.Count];
+                for (var index = 0; index < currentKeys.Count; index++)
+                {
+                    prefixes[index] = string.Join(PathSeparator, currentKeys.Take(index + 1));
+                }
+
+                var displayPath = string.Join("|", currentKeys.Select(DisplayKey));
                 for (var index = 0; index < Measures.Count; index++)
                 {
-                    leaves.Add(new PivotColumnLeaf([.. currentKeys], [.. currentLabels], Measures[index], index));
+                    leaves.Add(new PivotColumnLeaf(
+                        [.. currentKeys],
+                        [.. currentLabels],
+                        Measures[index],
+                        index,
+                        baseIndex,
+                        displayPath,
+                        prefixes));
+                }
+
+                foreach (var itemRef in subset)
+                {
+                    leafBase[itemRef.Index] = baseIndex;
                 }
 
                 return;
@@ -211,17 +372,22 @@ public partial class PivotTable<TItem> : ShadcnComponent
     }
 
     /// <summary>Builds the nested row groups, computes their cells and applies the value sort.</summary>
-    private List<PivotRowNode> BuildRowNodes(IReadOnlyList<PivotColumnLeaf> leaves)
+    private List<PivotRowNode> BuildRowNodes(
+        IReadOnlyList<ItemRef> items,
+        IReadOnlyList<PivotColumnLeaf> leaves,
+        int[] leafBase)
     {
+        var leafScratch = new Accumulator[leaves.Count];
+        var totalScratch = new Accumulator[Measures.Count];
+
         if (Rows.Count == 0)
         {
-            var node = CreateNode(string.Empty, string.Empty, 0, [], Items, leaves);
-            return [node];
+            return [CreateNode(string.Empty, string.Empty, 0, [], items, leaves, leafBase, leafScratch, totalScratch)];
         }
 
-        return Walk(0, Items, [], []);
+        return Walk(0, items, [], []);
 
-        List<PivotRowNode> Walk(int level, IReadOnlyList<TItem> subset, List<string> path, List<string> labels)
+        List<PivotRowNode> Walk(int level, IReadOnlyList<ItemRef> subset, List<string> path, List<string> labels)
         {
             var field = Rows[level];
             var nodes = new List<PivotRowNode>();
@@ -235,7 +401,10 @@ public partial class PivotTable<TItem> : ShadcnComponent
                     level,
                     [.. labels],
                     group.Items,
-                    leaves);
+                    leaves,
+                    leafBase,
+                    leafScratch,
+                    totalScratch);
 
                 if (level + 1 < Rows.Count)
                 {
@@ -257,20 +426,43 @@ public partial class PivotTable<TItem> : ShadcnComponent
         string label,
         int depth,
         IReadOnlyList<string> labels,
-        IReadOnlyList<TItem> items,
-        IReadOnlyList<PivotColumnLeaf> leaves)
+        IReadOnlyList<ItemRef> items,
+        IReadOnlyList<PivotColumnLeaf> leaves,
+        int[] leafBase,
+        Accumulator[] leafAccumulators,
+        Accumulator[] totalAccumulators)
     {
+        Array.Clear(leafAccumulators);
+        Array.Clear(totalAccumulators);
+
+        for (var index = 0; index < items.Count; index++)
+        {
+            var itemRef = items[index];
+            var baseIndex = leafBase[itemRef.Index];
+            for (var measureIndex = 0; measureIndex < Measures.Count; measureIndex++)
+            {
+                var value = Measures[measureIndex].Value(itemRef.Item);
+                if (value is null)
+                {
+                    continue;
+                }
+
+                var aggregate = Measures[measureIndex].Aggregate ?? Aggregate;
+                leafAccumulators[baseIndex + measureIndex].Add(value.Value, aggregate);
+                totalAccumulators[measureIndex].Add(value.Value, aggregate);
+            }
+        }
+
         var values = new decimal?[leaves.Count];
         for (var index = 0; index < leaves.Count; index++)
         {
-            var leaf = leaves[index];
-            values[index] = ComputeAggregate(items, leaf.Measure, item => MatchesColumnKey(item, leaf.Keys));
+            values[index] = leafAccumulators[index].Resolve(leaves[index].Measure.Aggregate ?? Aggregate);
         }
 
         var totals = new decimal?[Measures.Count];
         for (var index = 0; index < Measures.Count; index++)
         {
-            totals[index] = ComputeAggregate(items, Measures[index]);
+            totals[index] = totalAccumulators[index].Resolve(Measures[index].Aggregate ?? Aggregate);
         }
 
         return new PivotRowNode
@@ -280,11 +472,154 @@ public partial class PivotTable<TItem> : ShadcnComponent
             Label = label,
             Labels = labels,
             Depth = depth,
-            Items = items,
+            ItemRefs = items,
             Values = values,
             Totals = totals,
+            LeafItems = CellTemplate is null ? null : BuildNodeLeafItems(items, leaves, leafBase),
             Children = [],
         };
+    }
+
+    private TItem[]?[]? BuildNodeLeafItems(
+        IReadOnlyList<ItemRef> items,
+        IReadOnlyList<PivotColumnLeaf> leaves,
+        int[] leafBase)
+    {
+        var buckets = new Dictionary<int, List<TItem>>();
+        foreach (var itemRef in items)
+        {
+            var baseIndex = leafBase[itemRef.Index];
+            if (!buckets.TryGetValue(baseIndex, out var bucket))
+            {
+                bucket = [];
+                buckets.Add(baseIndex, bucket);
+            }
+
+            bucket.Add(itemRef.Item);
+        }
+
+        var leafItems = new TItem[]?[leaves.Count];
+        for (var index = 0; index < leaves.Count; index++)
+        {
+            leafItems[index] = buckets.TryGetValue(leaves[index].BaseIndex, out var bucket) ? [.. bucket] : null;
+        }
+
+        return leafItems;
+    }
+
+    private IReadOnlyList<IReadOnlyList<TItem>> BuildColumnItems(
+        IReadOnlyList<PivotColumnLeaf> leaves,
+        int[] leafBase)
+    {
+        if (CellTemplate is null || leaves.Count == 0)
+        {
+            return Array.Empty<IReadOnlyList<TItem>>();
+        }
+
+        var buckets = new Dictionary<int, List<TItem>>();
+        for (var index = 0; index < Items.Count; index++)
+        {
+            var baseIndex = leafBase[index];
+            if (!buckets.TryGetValue(baseIndex, out var bucket))
+            {
+                bucket = [];
+                buckets.Add(baseIndex, bucket);
+            }
+
+            bucket.Add(Items[index]);
+        }
+
+        var result = new IReadOnlyList<TItem>[leaves.Count];
+        for (var index = 0; index < leaves.Count; index++)
+        {
+            result[index] = buckets.TryGetValue(leaves[index].BaseIndex, out var bucket)
+                ? bucket
+                : Array.Empty<TItem>();
+        }
+
+        return result;
+    }
+
+    private (IReadOnlyList<decimal?> ColumnTotals, IReadOnlyList<decimal?> GrandTotals) BuildTotals(
+        IReadOnlyList<PivotColumnLeaf> leaves,
+        int[] leafBase)
+    {
+        if (leaves.Count == 0)
+        {
+            return (Array.Empty<decimal?>(), Array.Empty<decimal?>());
+        }
+
+        // Both totals are always computed: the one pass is cheap and the footer can be toggled
+        // without rebuilding the grouping tree.
+        var columnAccumulators = new Accumulator[leaves.Count];
+        var grandAccumulators = new Accumulator[Measures.Count];
+
+        for (var index = 0; index < Items.Count; index++)
+        {
+            var baseIndex = leafBase[index];
+            for (var measureIndex = 0; measureIndex < Measures.Count; measureIndex++)
+            {
+                var value = Measures[measureIndex].Value(Items[index]);
+                if (value is null)
+                {
+                    continue;
+                }
+
+                var aggregate = Measures[measureIndex].Aggregate ?? Aggregate;
+                columnAccumulators[baseIndex + measureIndex].Add(value.Value, aggregate);
+                grandAccumulators[measureIndex].Add(value.Value, aggregate);
+            }
+        }
+
+        var columnTotals = new decimal?[leaves.Count];
+        for (var index = 0; index < leaves.Count; index++)
+        {
+            columnTotals[index] = columnAccumulators[index].Resolve(leaves[index].Measure.Aggregate ?? Aggregate);
+        }
+
+        var grandTotals = new decimal?[Measures.Count];
+        for (var index = 0; index < Measures.Count; index++)
+        {
+            grandTotals[index] = grandAccumulators[index].Resolve(Measures[index].Aggregate ?? Aggregate);
+        }
+
+        return (columnTotals, grandTotals);
+    }
+
+    private IReadOnlyList<IReadOnlyList<PivotHeaderGroup>> BuildHeaderGroups(
+        IReadOnlyList<PivotColumnLeaf> leaves)
+    {
+        var result = new IReadOnlyList<PivotHeaderGroup>[Columns.Count];
+        for (var level = 0; level < Columns.Count; level++)
+        {
+            var groups = new List<PivotHeaderGroup>();
+            foreach (var leaf in leaves)
+            {
+                var key = leaf.KeyPrefixes[level];
+                if (groups.Count > 0 && groups[^1].Key == key)
+                {
+                    groups[^1].Span++;
+                    continue;
+                }
+
+                groups.Add(new PivotHeaderGroup(key, leaf.Labels[level], 1, Columns[level]));
+            }
+
+            result[level] = groups;
+        }
+
+        return result;
+    }
+
+    private List<PivotVisibleRow> BuildVisibleRows()
+    {
+        var rows = new List<PivotVisibleRow>();
+        foreach (var root in View.Roots)
+        {
+            Flatten(root, rows);
+        }
+
+        return rows;
     }
 
     private void SortByValue(List<PivotRowNode> nodes)
@@ -326,24 +661,24 @@ public partial class PivotTable<TItem> : ShadcnComponent
 
     /// <summary>Groups the items by the field key, keeping the first-seen order and applying the field sort.</summary>
     private static List<PivotGroup> GroupItems(
-        IReadOnlyList<TItem> items,
+        IReadOnlyList<ItemRef> items,
         PivotField<TItem> field,
         PivotSortDirection direction)
     {
         var groups = new List<PivotGroup>();
         var byKey = new Dictionary<string, PivotGroup>(StringComparer.Ordinal);
-        foreach (var item in items)
+        foreach (var itemRef in items)
         {
-            var key = field.Key(item) ?? NullKey;
+            var key = field.Key(itemRef.Item) ?? NullKey;
             if (!byKey.TryGetValue(key, out var group))
             {
-                var label = field.Label?.Invoke(item);
+                var label = field.Label?.Invoke(itemRef.Item);
                 group = new PivotGroup(key, string.IsNullOrEmpty(label) ? DisplayKey(key) : label, []);
                 byKey.Add(key, group);
                 groups.Add(group);
             }
 
-            group.Items.Add(item);
+            group.Items.Add(itemRef);
         }
 
         if (direction == PivotSortDirection.None)
@@ -357,70 +692,8 @@ public partial class PivotTable<TItem> : ShadcnComponent
             : [.. groups.OrderByDescending(group => group.Label, comparer)];
     }
 
-    private static string DisplayKey(string key) => key == NullKey ? "(blank)" : key;
-
-    private bool MatchesColumnKey(TItem item, IReadOnlyList<string> keys)
-    {
-        for (var index = 0; index < keys.Count; index++)
-        {
-            var key = Columns[index].Key(item) ?? NullKey;
-            if (!string.Equals(key, keys[index], StringComparison.Ordinal))
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    private decimal? ComputeAggregate(
-        IEnumerable<TItem> items,
-        PivotMeasure<TItem> measure,
-        Func<TItem, bool>? predicate = null)
-    {
-        var sum = 0m;
-        var count = 0;
-        decimal? min = null;
-        decimal? max = null;
-
-        foreach (var item in items)
-        {
-            if (predicate is not null && !predicate(item))
-            {
-                continue;
-            }
-
-            var value = measure.Value(item);
-            if (value is null)
-            {
-                continue;
-            }
-
-            var number = value.Value;
-            sum += number;
-            count++;
-            if (min is null || number < min)
-            {
-                min = number;
-            }
-
-            if (max is null || number > max)
-            {
-                max = number;
-            }
-        }
-
-        return (measure.Aggregate ?? Aggregate) switch
-        {
-            PivotAggregate.Count => count,
-            _ when count == 0 => null,
-            PivotAggregate.Sum => sum,
-            PivotAggregate.Average => sum / count,
-            PivotAggregate.Min => min,
-            PivotAggregate.Max => max,
-            _ => null,
-        };
-    }
+    private static string DisplayKey(string key) =>
+        key == NullKey ? ShadcnLocalizer.Get("(blank)") : key;
 
     private string FormatValue(decimal? value, PivotMeasure<TItem> measure)
     {
@@ -442,13 +715,13 @@ public partial class PivotTable<TItem> : ShadcnComponent
     private PivotCellContext<TItem> CreateCellContext(
         PivotRowNode node,
         PivotColumnLeaf leaf,
+        int leafIndex,
         decimal? value,
         bool isTotal)
     {
-        var items = node.Items.Where(item => MatchesColumnKey(item, leaf.Keys)).ToList();
         return new PivotCellContext<TItem>
         {
-            Items = items,
+            Items = node.LeafItems?[leafIndex] ?? Array.Empty<TItem>(),
             Value = value,
             Measure = leaf.Measure,
             RowPath = node.Labels,
@@ -467,7 +740,7 @@ public partial class PivotTable<TItem> : ShadcnComponent
     {
         return new PivotCellContext<TItem>
         {
-            Items = node.Items,
+            Items = NodeItems(node),
             Value = value,
             Measure = measure,
             RowPath = node.Labels,
@@ -478,11 +751,14 @@ public partial class PivotTable<TItem> : ShadcnComponent
         };
     }
 
-    private PivotCellContext<TItem> CreateColumnTotalContext(PivotColumnLeaf leaf, decimal? value)
+    private PivotCellContext<TItem> CreateColumnTotalContext(
+        PivotColumnLeaf leaf,
+        int leafIndex,
+        decimal? value)
     {
         return new PivotCellContext<TItem>
         {
-            Items = Items.Where(item => MatchesColumnKey(item, leaf.Keys)).ToList(),
+            Items = View.ColumnItems.Count > leafIndex ? View.ColumnItems[leafIndex] : Array.Empty<TItem>(),
             Value = value,
             Measure = leaf.Measure,
             RowPath = [],
@@ -508,23 +784,8 @@ public partial class PivotTable<TItem> : ShadcnComponent
         };
     }
 
-    private IReadOnlyList<PivotHeaderGroup> HeaderGroups(int level, IReadOnlyList<PivotColumnLeaf> leaves)
-    {
-        var groups = new List<PivotHeaderGroup>();
-        foreach (var leaf in leaves)
-        {
-            var key = string.Join(PathSeparator, leaf.Keys.Take(level + 1));
-            if (groups.Count > 0 && groups[^1].Key == key)
-            {
-                groups[^1].Span++;
-                continue;
-            }
-
-            groups.Add(new PivotHeaderGroup(key, leaf.Labels[level], 1, Columns[level]));
-        }
-
-        return groups;
-    }
+    private IReadOnlyList<TItem> NodeItems(PivotRowNode node) =>
+        node.ItemsCache ??= [.. node.ItemRefs.Select(itemRef => itemRef.Item)];
 
     private bool IsExpanded(PivotRowNode node)
     {
@@ -544,19 +805,21 @@ public partial class PivotTable<TItem> : ShadcnComponent
     private void ToggleRow(PivotRowNode node)
     {
         _expansionOverrides[node.PathKey] = !IsExpanded(node);
+        _visibleRows = null;
     }
 
-    private void Flatten(PivotRowNode node, List<PivotRowNode> visible)
+    private void Flatten(PivotRowNode node, List<PivotVisibleRow> rows)
     {
-        visible.Add(node);
-        if (!IsExpanded(node))
+        var expanded = IsExpanded(node);
+        rows.Add(new PivotVisibleRow(node, expanded, Expandable && node.Children.Count > 0));
+        if (!expanded)
         {
             return;
         }
 
         foreach (var child in node.Children)
         {
-            Flatten(child, visible);
+            Flatten(child, rows);
         }
     }
 
@@ -569,11 +832,13 @@ public partial class PivotTable<TItem> : ShadcnComponent
     private void ToggleRowSort(PivotField<TItem> field)
     {
         _rowSorts[field.Id] = Next(EffectiveRowSort(field));
+        InvalidateView();
     }
 
     private void ToggleColumnSort(PivotField<TItem> field)
     {
         _columnSorts[field.Id] = Next(EffectiveColumnSort(field));
+        InvalidateView();
     }
 
     private void ToggleValueSort(PivotMeasure<TItem> measure)
@@ -585,6 +850,13 @@ public partial class PivotTable<TItem> : ShadcnComponent
         var next = Next(current);
         _valueSortDirection = next;
         _valueSortMeasureId = next == PivotSortDirection.None ? null : measure.Id;
+        InvalidateView();
+    }
+
+    private void InvalidateView()
+    {
+        _view = null;
+        _visibleRows = null;
     }
 
     private static PivotSortDirection Next(PivotSortDirection direction) => direction switch
@@ -606,27 +878,70 @@ public partial class PivotTable<TItem> : ShadcnComponent
         _ => "none",
     };
 
-    private decimal? GrandTotal(PivotMeasure<TItem> measure) => ComputeAggregate(Items, measure);
+    private static string SortLabel(string header) => ShadcnLocalizer.Format("Sort by {0}", header);
 
-    private decimal? ColumnTotal(PivotColumnLeaf leaf) =>
-        ComputeAggregate(Items, leaf.Measure, item => MatchesColumnKey(item, leaf.Keys));
+    private static string ExpandLabel(string label) => ShadcnLocalizer.Format("Expand {0}", label);
 
-    private static string ColumnPath(PivotColumnLeaf leaf) => string.Join("|", leaf.Keys.Select(DisplayKey));
+    private static string CollapseLabel(string label) => ShadcnLocalizer.Format("Collapse {0}", label);
 
-    private sealed class PivotGroup(string key, string label, List<TItem> items)
+    private readonly record struct ItemRef(TItem Item, int Index);
+
+    private struct Accumulator
+    {
+        private decimal _sum;
+        private int _count;
+        private decimal? _min;
+        private decimal? _max;
+
+        public void Add(decimal value, PivotAggregate aggregate)
+        {
+            switch (aggregate)
+            {
+                case PivotAggregate.Count:
+                    _count++;
+                    break;
+                case PivotAggregate.Sum:
+                case PivotAggregate.Average:
+                    _sum += value;
+                    _count++;
+                    break;
+                case PivotAggregate.Min:
+                    _min = _min is null || value < _min ? value : _min;
+                    break;
+                case PivotAggregate.Max:
+                    _max = _max is null || value > _max ? value : _max;
+                    break;
+            }
+        }
+
+        public decimal? Resolve(PivotAggregate aggregate) => aggregate switch
+        {
+            PivotAggregate.Count => _count,
+            PivotAggregate.Sum when _count > 0 => _sum,
+            PivotAggregate.Average when _count > 0 => _sum / _count,
+            PivotAggregate.Min => _min,
+            PivotAggregate.Max => _max,
+            _ => null,
+        };
+    }
+
+    private sealed class PivotGroup(string key, string label, List<ItemRef> items)
     {
         public string Key { get; } = key;
 
         public string Label { get; } = label;
 
-        public List<TItem> Items { get; } = items;
+        public List<ItemRef> Items { get; } = items;
     }
 
     private sealed record PivotColumnLeaf(
         IReadOnlyList<string> Keys,
         IReadOnlyList<string> Labels,
         PivotMeasure<TItem> Measure,
-        int MeasureIndex);
+        int MeasureIndex,
+        int BaseIndex,
+        string DisplayPath,
+        IReadOnlyList<string> KeyPrefixes);
 
     private sealed class PivotHeaderGroup(string key, string label, int span, PivotField<TItem> field)
     {
@@ -651,17 +966,38 @@ public partial class PivotTable<TItem> : ShadcnComponent
 
         public required int Depth { get; init; }
 
-        public required IReadOnlyList<TItem> Items { get; init; }
+        public required IReadOnlyList<ItemRef> ItemRefs { get; init; }
 
         public required decimal?[] Values { get; init; }
 
         public required decimal?[] Totals { get; init; }
 
+        public required TItem[]?[]? LeafItems { get; init; }
+
+        public IReadOnlyList<TItem>? ItemsCache { get; set; }
+
         public List<PivotRowNode> Children { get; set; } = [];
     }
+
+    private sealed record PivotVisibleRow(PivotRowNode Node, bool Expanded, bool CanExpand);
 
     private sealed record PivotView(
         IReadOnlyList<PivotColumnLeaf> Leaves,
         IReadOnlyList<PivotRowNode> Roots,
-        IReadOnlyList<PivotRowNode> VisibleRows);
+        IReadOnlyList<IReadOnlyList<PivotHeaderGroup>> HeaderGroups,
+        IReadOnlyList<string> HeaderStyles,
+        IReadOnlyList<string> RowHeaderStyles,
+        string FirstHeaderStyle,
+        IReadOnlyList<IReadOnlyList<TItem>> ColumnItems,
+        IReadOnlyList<decimal?> ColumnTotals,
+        IReadOnlyList<decimal?> GrandTotals,
+        string HeaderClass,
+        string ColumnHeaderClass,
+        string RowHeaderClass,
+        string EmptyRowHeaderClass,
+        string CellClass,
+        string TotalCellClass,
+        string FooterLabelClass,
+        string FooterCellClass,
+        int ColumnCount);
 }

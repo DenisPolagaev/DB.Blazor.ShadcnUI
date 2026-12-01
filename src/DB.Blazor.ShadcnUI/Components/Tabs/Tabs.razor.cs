@@ -34,7 +34,8 @@ public partial class Tabs<TItem> : ShadcnComponent, ITabsContext, IAsyncDisposab
     private const string JsModulePath = "./_content/DB.Blazor.ShadcnUI/dp-tabs.js";
 
     private readonly List<TabsTrigger<TItem>> _triggers = [];
-    private readonly List<(TItem? Value, string TriggerId, string ContentId)> _ids = [];
+    private Dictionary<object, (string TriggerId, string ContentId)>? _idsByValue;
+    private (string TriggerId, string ContentId)? _nullIds;
     private readonly List<TItem?> _order = [];
     private readonly List<TItem?> _closed = [];
     private readonly List<TItem?> _hidden = [];
@@ -365,6 +366,14 @@ public partial class Tabs<TItem> : ShadcnComponent, ITabsContext, IAsyncDisposab
         if (!stillRegistered)
         {
             _order.RemoveAll(entry => ItemComparer.Equals(entry!, trigger.Value!));
+            if (trigger.Value is null)
+            {
+                _nullIds = null;
+            }
+            else
+            {
+                _idsByValue?.Remove(trigger.Value!);
+            }
         }
     }
 
@@ -489,6 +498,8 @@ public partial class Tabs<TItem> : ShadcnComponent, ITabsContext, IAsyncDisposab
                 _closed.Clear();
                 _hidden.Clear();
                 _visited.Clear();
+                _idsByValue?.Clear();
+                _nullIds = null;
             }
 
             return;
@@ -509,6 +520,8 @@ public partial class Tabs<TItem> : ShadcnComponent, ITabsContext, IAsyncDisposab
         _closed.Clear();
         _hidden.Clear();
         _visited.Clear();
+        _idsByValue?.Clear();
+        _nullIds = null;
         StateChanged?.Invoke();
     }
 
@@ -523,6 +536,7 @@ public partial class Tabs<TItem> : ShadcnComponent, ITabsContext, IAsyncDisposab
             }
 
             builder.OpenComponent<TabsTrigger<TItem>>(sequence);
+            builder.SetKey(item);
             builder.AddAttribute(sequence + 1, "Value", item);
             builder.AddAttribute(sequence + 2, "Disabled", ItemDisabled?.Invoke(item!) ?? false);
             builder.AddAttribute(sequence + 3, "ChildContent", RenderItemContent(item!));
@@ -542,6 +556,7 @@ public partial class Tabs<TItem> : ShadcnComponent, ITabsContext, IAsyncDisposab
             }
 
             builder.OpenComponent<TabsContent<TItem>>(sequence);
+            builder.SetKey(item);
             builder.AddAttribute(sequence + 1, "Value", item);
             builder.AddAttribute(sequence + 2, "ChildContent", RenderContent(item!));
             builder.CloseComponent();
@@ -749,15 +764,32 @@ public partial class Tabs<TItem> : ShadcnComponent, ITabsContext, IAsyncDisposab
     /// </summary>
     private (string TriggerId, string ContentId) GetIds(TItem? value)
     {
-        var index = _ids.FindIndex(entry => ItemComparer.Equals(entry.Value!, value!));
-        if (index < 0)
+        if (value is null)
         {
-            var id = ShadcnId.New("tabs");
-            _ids.Add((value, $"{id}-trigger", $"{id}-content"));
-            index = _ids.Count - 1;
+            return _nullIds ??= NewIds();
         }
 
-        var entry = _ids[index];
-        return (entry.TriggerId, entry.ContentId);
+        var ids = _idsByValue ??= new Dictionary<object, (string TriggerId, string ContentId)>(new IdComparer(ItemComparer));
+        if (!ids.TryGetValue(value!, out var entry))
+        {
+            entry = NewIds();
+            ids[value!] = entry;
+        }
+
+        return entry;
+    }
+
+    private static (string TriggerId, string ContentId) NewIds()
+    {
+        var id = ShadcnId.New("tabs");
+        return ($"{id}-trigger", $"{id}-content");
+    }
+
+    private sealed class IdComparer(IEqualityComparer<TItem> comparer) : IEqualityComparer<object>
+    {
+        public new bool Equals(object? x, object? y) =>
+            comparer.Equals((TItem)x!, (TItem)y!);
+
+        public int GetHashCode(object obj) => comparer.GetHashCode((TItem)obj);
     }
 }

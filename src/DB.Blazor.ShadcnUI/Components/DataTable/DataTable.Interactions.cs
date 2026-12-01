@@ -188,6 +188,8 @@ public partial class DataTable<TItem> : IAsyncDisposable
         }
 
         _columnWidths[columnId] = clamped;
+        _cellStyles = null;
+        _headerStyles = null;
         StateHasChanged();
         await ColumnWidthsChanged.InvokeAsync(SnapshotColumnWidths());
         await RaiseStateChangedAsync();
@@ -374,6 +376,9 @@ public partial class DataTable<TItem> : IAsyncDisposable
         order.Remove(sourceId);
         order.Insert(order.IndexOf(target.RowId), sourceId);
         await RowOrderChanged.InvokeAsync(order);
+        // The consumer usually applies the order to the same Items list; drop the cached view so
+        // the next render reflects that in-place mutation.
+        Invalidate();
     }
 
     /// <summary>Whether the column can enter inline-edit mode.</summary>
@@ -440,6 +445,7 @@ public partial class DataTable<TItem> : IAsyncDisposable
         _editingColumnId = null;
         _editingValue = null;
         await OnCellEdit.InvokeAsync(new DataTableCellEdit<TItem>(leaf.Item, column.Id, value));
+        Invalidate();
     }
 
     private void CancelCellEdit()

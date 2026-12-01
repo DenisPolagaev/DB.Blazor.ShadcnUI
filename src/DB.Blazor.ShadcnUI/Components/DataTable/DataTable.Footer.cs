@@ -60,8 +60,18 @@ public partial class DataTable<TItem>
     /// The footer cell content: the optional <see cref="DataTableColumn{TItem}.AggregateLabel"/>
     /// followed by the formatted aggregate. Empty for a column without an aggregate.
     /// </summary>
-    private RenderFragment FooterContent(DataTableColumn<TItem> column, IReadOnlyList<TItem> rows) =>
-        builder =>
+    private RenderFragment FooterContent(
+        DataTableColumn<TItem> column,
+        IReadOnlyList<TItem> rows,
+        string scope)
+    {
+        var key = scope + "|" + column.Id;
+        if (_footerFragments.TryGetValue(key, out var cached))
+        {
+            return cached;
+        }
+
+        var fragment = (RenderFragment)(builder =>
         {
             if (column.Aggregate == DataTableAggregate.None)
             {
@@ -77,19 +87,30 @@ public partial class DataTable<TItem>
                 builder.AddContent(3, " ");
             }
 
-            builder.AddContent(4, FooterValue(column, rows));
-        };
+            builder.AddContent(4, FooterValue(column, rows, key));
+        });
+
+        _footerFragments[key] = fragment;
+        return fragment;
+    }
 
     /// <summary>The formatted footer value of <paramref name="column"/> over <paramref name="rows"/>.</summary>
-    private string FooterValue(DataTableColumn<TItem> column, IReadOnlyList<TItem> rows)
+    private string FooterValue(DataTableColumn<TItem> column, IReadOnlyList<TItem> rows, string key)
     {
         if (column.Aggregate == DataTableAggregate.None)
         {
             return string.Empty;
         }
 
+        if (_footerValues.TryGetValue(key, out var cached))
+        {
+            return cached;
+        }
+
         var value = ComputeAggregate(column, rows);
-        return value is null ? string.Empty : FormatAggregate(column, value);
+        var text = value is null ? string.Empty : FormatAggregate(column, value);
+        _footerValues[key] = text;
+        return text;
     }
 
     /// <summary>
@@ -210,6 +231,12 @@ public partial class DataTable<TItem>
         DataTableAggregate.Max => ShadcnLocalizer.Format("Maximum of {0}", column.Header),
         _ => null,
     };
+
+    /// <summary>Per-view aggregate text, keyed by <c>scope|columnId</c>.</summary>
+    private readonly Dictionary<string, string> _footerValues = new(StringComparer.Ordinal);
+
+    /// <summary>Per-view footer fragments, keyed by <c>scope|columnId</c>.</summary>
+    private readonly Dictionary<string, RenderFragment> _footerFragments = new(StringComparer.Ordinal);
 
     /// <summary>The item rows of a root, used to scope a group footer to its own group.</summary>
     private static void CollectRootItems(DataTableRowRoot root, List<TItem> items)

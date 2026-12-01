@@ -14,7 +14,10 @@
      data-selection-mode="@SelectionMode.ToString().ToLowerInvariant()"
      data-show-lines="@(ShowLines ? "true" : null)"
      class="@Classes" style="@Style" @attributes="AdditionalAttributes">
-    @if (Rows.Count == 0)
+    @{
+        var rows = Rows;
+    }
+    @if (rows.Count == 0)
     {
         <div data-slot="tree-empty" class="cn-tree-empty px-2 py-1.5 text-sm text-muted-foreground">
             @ShadcnLocalizer.Get("NoResults")
@@ -22,6 +25,6 @@
     }
     else
     {
-        @RowsFragment
+        @RowsFragment(rows)
     }
 </div>
