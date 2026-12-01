@@ -1,0 +1,93 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+
+@* Kibo's contribution calendar: a square per day in 53 week columns. The grid is CSS rather than
+   SVG so every block is a real focusable element with a label; the hover/focus readout below the
+   grid repeats the same text as the native title. *@
+
+<div data-slot="contribution-graph" data-week-start="@WeekStartName" data-color-scheme="@SchemeName"
+     role="group" aria-label="@EffectiveAriaLabel" class="@Classes" style="@Style"
+     @attributes="AdditionalAttributes">
+    <div class="flex min-w-0 items-start gap-2">
+        @if (ShowWeekdayLabels)
+        {
+            <div aria-hidden="true" class="grid shrink-0 text-[10px] leading-none text-muted-foreground"
+                 style="@WeekdayStyle">
+                @for (var dayIndex = 0; dayIndex < 7; dayIndex++)
+                {
+                    <span class="flex items-center justify-end pr-1">@WeekdayLabel(dayIndex)</span>
+                }
+            </div>
+        }
+
+        <div class="min-w-0 flex-1 overflow-x-auto overflow-y-hidden pb-1">
+            <div class="w-max">
+                @if (ShowMonthLabels)
+                {
+                    <div aria-hidden="true" class="grid text-[10px] leading-none text-muted-foreground"
+                         style="@MonthStyle" data-slot="contribution-graph-months">
+                        @foreach (var month in _months)
+                        {
+                            <span class="whitespace-nowrap" style="@($"grid-column:{month.WeekIndex + 1};")">@month.Label</span>
+                        }
+                    </div>
+                }
+
+                <div data-slot="contribution-graph-grid" role="list" class="grid" style="@GridStyle">
+                    @for (var weekIndex = 0; weekIndex < _weeks.Count; weekIndex++)
+                    {
+                        var week = _weeks[weekIndex];
+                        @for (var dayIndex = 0; dayIndex < week.Days.Count; dayIndex++)
+                        {
+                            var cell = week.Days[dayIndex];
+                            var column = weekIndex;
+                            <span data-slot="contribution-graph-block" role="listitem"
+                                  data-date="@InvariantDate(cell.Date)" data-count="@cell.Count"
+                                  data-level="@cell.Level" data-in-range="@(cell.InRange ? "true" : "false")"
+                                  tabindex="0" aria-label="@CellLabel(cell)"
+                                  title="@(Tooltip ? CellLabel(cell) : null)"
+                                  class="cn-contribution-graph-block graph-reveal block cursor-default focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                                  style="@CellStyle(cell, column)"
+                                  @onmouseenter="() => Show(cell)" @onmouseleave="Clear"
+                                  @onfocus="() => Show(cell)" @onblur="Clear"></span>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (ShowTotal || ShowLegend)
+    {
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+            @if (ShowTotal)
+            {
+                <p data-slot="contribution-graph-total" class="text-muted-foreground">@TotalText</p>
+            }
+
+            @if (ShowLegend)
+            {
+                <p data-slot="contribution-graph-legend"
+                   class="@($"flex items-center gap-1.5 text-muted-foreground {(ShowTotal ? "ml-auto" : null)}")">
+                    <span>@ShadcnLocalizer.Get("Less")</span>
+                    <span aria-hidden="true" class="flex items-center gap-0.5">
+                        @for (var level = 0; level < EffectiveLevels; level++)
+                        {
+                            <span data-slot="contribution-graph-legend-block" data-level="@level"
+                                  class="cn-contribution-graph-legend-block block"
+                                  style="@($"width:{Math.Max(8, Square - 2)}px;height:{Math.Max(8, Square - 2)}px;{LegendStyle(level)}")"></span>
+                        }
+                    </span>
+                    <span>@ShadcnLocalizer.Get("More")</span>
+                </p>
+            }
+        </div>
+    }
+
+    @if (Tooltip)
+    {
+        <p data-slot="contribution-graph-tooltip" role="status" aria-live="polite"
+           class="min-h-4 text-muted-foreground tabular-nums">@TooltipText</p>
+    }
+</div>

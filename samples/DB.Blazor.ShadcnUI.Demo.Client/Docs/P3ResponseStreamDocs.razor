@@ -1,0 +1,164 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@page "/docs/components/response-stream"
+
+@if (string.IsNullOrEmpty(Slug) || Slug == "response-stream")
+{
+    <DocPage Title="Response Stream"
+             Description="prompt-kit's character-by-character response reveal with a blinking cursor, typewriter, fade and slide modes, speed control and an optional Markdown renderer."
+             Code="@Code" Usage="@Usage">
+        <Preview>
+            <div class="docs-preview-block flex w-full max-w-2xl flex-col gap-3" id="response-typing">
+                <div class="flex flex-wrap items-center gap-2">
+                    <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" id="response-typing-start"
+                            OnClick="StartTyping" Disabled="@_typingStreaming">
+                        Stream
+                    </Button>
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" id="response-typing-finish"
+                            OnClick="FinishTyping" Disabled="@(!_typingStreaming)">
+                        Finish instantly
+                    </Button>
+                    <span class="text-sm text-muted-foreground">@TypingStatus</span>
+                </div>
+                <ResponseStream Content="@_typing" Streaming="@_typingStreaming" Speed="30" ShowCursor="true"
+                                Completed="OnTypingCompleted" AriaLabel="Streamed answer" />
+            </div>
+        </Preview>
+
+        <Examples>
+            <h3 class="docs-example-title">Fade</h3>
+            <DocExample Page="P3ResponseStreamDocs" Title="Fade" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-2xl flex-col gap-2" id="response-fade">
+                    <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" id="response-fade-start"
+                            OnClick="StartFade" Disabled="@_fadeStreaming" Class="w-fit">
+                        Stream with fade
+                    </Button>
+                    <ResponseStream Content="@_fade" Streaming="@_fadeStreaming" Mode="StreamMode.Fade"
+                                    Speed="45" ShowCursor="true" Completed="OnFadeCompleted"
+                                    AriaLabel="Faded answer" />
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Slide</h3>
+            <DocExample Page="P3ResponseStreamDocs" Title="Slide" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-2xl flex-col gap-2" id="response-slide">
+                    <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" id="response-slide-start"
+                            OnClick="StartSlide" Disabled="@_slideStreaming" Class="w-fit">
+                        Stream with slide
+                    </Button>
+                    <ResponseStream Content="@_slide" Streaming="@_slideStreaming" Mode="StreamMode.Slide"
+                                    Speed="45" ShowCursor="false" Completed="OnSlideCompleted"
+                                    AriaLabel="Sliding answer" />
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Markdown</h3>
+            <DocExample Page="P3ResponseStreamDocs" Title="Markdown" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-2xl flex-col gap-2" id="response-markdown">
+                    <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" id="response-markdown-start"
+                            OnClick="StartMarkdown" Disabled="@_markdownStreaming" Class="w-fit">
+                        Stream Markdown
+                    </Button>
+                    <ResponseStream Content="@_markdown" Streaming="@_markdownStreaming" Markdown="true"
+                                    Speed="50" ShowCursor="true" Completed="OnMarkdownCompleted"
+                                    AriaLabel="Streamed Markdown answer" />
+                </div>
+            </DocExample>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    /// <summary>The component slug when the page is rendered through <c>ComponentDoc</c>.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private const string TypingText =
+        "The release adds saved views, audit logs and a faster dashboard. " +
+        "Every workspace gets the same components, so the docs and the product stay in sync.";
+
+    private const string FadeText =
+        "Fade mode reveals whole words as the stream reaches them, so a long answer reads like it " +
+        "arrives from a person instead of a teleprompter.";
+
+    private const string SlideText =
+        "Slide mode lifts each word into place. Use it for short confirmations and summaries where " +
+        "a little motion helps the eye find the new text.";
+
+    private const string MarkdownText =
+        "## Release highlights\n\n" +
+        "- Saved views in the report builder\n" +
+        "- Audit logs for every workspace\n" +
+        "- A dashboard that renders in under a second\n\n" +
+        "| Area | Change |\n| --- | --- |\n| Reports | Saved views |\n| Admin | Audit logs |\n";
+
+    private string _typing = string.Empty;
+    private bool _typingStreaming;
+
+    private string _fade = string.Empty;
+    private bool _fadeStreaming;
+
+    private string _slide = string.Empty;
+    private bool _slideStreaming;
+
+    private string _markdown = string.Empty;
+    private bool _markdownStreaming;
+
+    private string TypingStatus => _typingStreaming ? "Streaming…" : "Stream or finish instantly.";
+
+    private void StartTyping()
+    {
+        _typing = TypingText;
+        _typingStreaming = true;
+    }
+
+    private void FinishTyping() => _typingStreaming = false;
+
+    private void OnTypingCompleted() => _typingStreaming = false;
+
+    private void StartFade()
+    {
+        _fade = FadeText;
+        _fadeStreaming = true;
+    }
+
+    private void OnFadeCompleted() => _fadeStreaming = false;
+
+    private void StartSlide()
+    {
+        _slide = SlideText;
+        _slideStreaming = true;
+    }
+
+    private void OnSlideCompleted() => _slideStreaming = false;
+
+    private void StartMarkdown()
+    {
+        _markdown = MarkdownText;
+        _markdownStreaming = true;
+    }
+
+    private void OnMarkdownCompleted() => _markdownStreaming = false;
+
+    private const string Usage = """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <ResponseStream Content="answer" Streaming="isStreaming"
+                        Mode="StreamMode.Typing" Speed="30" ShowCursor="true"
+                        Completed="OnCompleted" />
+        """;
+
+    private const string Code = """
+        <ResponseStream Content="@answer" Streaming="@streaming"
+                        Mode="StreamMode.Fade" Speed="45" ShowCursor="true"
+                        Completed="@(() => streaming = false)"
+                        AriaLabel="Assistant answer" />
+
+        <ResponseStream Content="@answer" Streaming="@streaming"
+                        Markdown="true" Speed="50" />
+
+        @code {
+            private string answer = "The release adds saved views, audit logs and a faster dashboard.";
+            private bool streaming = true;
+        }
+        """;
+}

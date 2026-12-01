@@ -1,0 +1,171 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@page "/docs/components/transcript-viewer"
+
+@implements IDisposable
+
+@if (string.IsNullOrEmpty(Slug) || Slug == "transcript-viewer")
+{
+    <DocPage Title="Transcript Viewer"
+             Description="A timestamped transcript whose active segment follows a playback position, with click-to-seek, an auto-scroll mode and confidence scores."
+             Code="@Code" Usage="@Usage">
+        <Preview>
+            <div class="docs-preview-block flex w-full max-w-2xl flex-col gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" OnClick="TogglePlay">
+                        @(_playing ? "Pause" : "Play")
+                    </Button>
+                    <span class="text-sm tabular-nums text-muted-foreground" id="transcript-preview-time">
+                        @FormatTime(_time)
+                    </span>
+                    <span class="text-sm text-muted-foreground">@_message</span>
+                </div>
+                <TranscriptViewer Segments="@PreviewSegments" CurrentTime="@_time" CurrentTimeChanged="Seek"
+                                  AriaLabel="Product tour transcript" Height="18rem" />
+            </div>
+        </Preview>
+
+        <Examples>
+            <h3 class="docs-example-title">Click to seek</h3>
+            <DocExample Page="P3TranscriptViewerDocs" Title="Click to seek" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-2xl flex-col gap-3">
+                    <span class="text-sm text-muted-foreground">
+                        Activate a row: the viewer raises <code>CurrentTimeChanged</code> and the active
+                        row moves. The play button drives the same position.
+                    </span>
+                    <TranscriptViewer Segments="@PreviewSegments" CurrentTime="@_time" CurrentTimeChanged="Seek"
+                                      AriaLabel="Click to seek transcript" Height="16rem" />
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Read only</h3>
+            <DocExample Page="P3TranscriptViewerDocs" Title="Read only" BodyClass="docs-preview-body">
+                <div class="w-full max-w-2xl">
+                    <TranscriptViewer Segments="@PreviewSegments" CurrentTime="18" Seekable="false"
+                                      AutoScroll="false" AriaLabel="Read-only transcript" Height="16rem" />
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Follow and auto-scroll</h3>
+            <DocExample Page="P3TranscriptViewerDocs" Title="Follow and auto-scroll" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-2xl flex-col gap-2">
+                    <span class="text-sm text-muted-foreground">
+                        A long transcript in a fixed-height viewport. Select the last row to seek and
+                        watch the automatic scroll (disabled under reduced motion) bring it into view.
+                    </span>
+                    <TranscriptViewer Segments="@AllSegments" CurrentTime="@_time" CurrentTimeChanged="Seek"
+                                      AriaLabel="Long transcript" Height="14rem" />
+                </div>
+            </DocExample>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    /// <summary>The component slug when the page is rendered through <c>ComponentDoc</c>.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private static readonly IReadOnlyList<TranscriptSegment> AllSegments =
+    [
+        new(0, 4, "Welcome to the quarterly product update.", "Maya", 0.99),
+        new(4, 9, "We shipped the new dashboard and the shared filters.", "Maya", 0.96),
+        new(9, 14, "The report builder now supports saved views.", "Maya", 0.94),
+        new(14, 20, "Latency is down by almost a third this quarter.", "Jon", 0.92),
+        new(20, 26, "We also added audit logs for every workspace.", "Jon", 0.9),
+        new(26, 31, "Next up is the mobile release in May.", "Maya", 0.93),
+        new(31, 36, "And the public API leaves preview in June.", "Jon", 0.88),
+        new(36, 42, "Thanks everyone, questions in the channel.", "Maya", 0.97),
+    ];
+
+    private static readonly IReadOnlyList<TranscriptSegment> PreviewSegments = AllSegments.Take(4).ToArray();
+
+    private System.Threading.Timer? _timer;
+    private double _time = 16;
+    private bool _playing;
+    private string _message = "Start playback or activate a row.";
+
+    private void TogglePlay()
+    {
+        _playing = !_playing;
+        if (_playing)
+        {
+            _timer ??= new System.Threading.Timer(_ => Tick(), null, 0, 250);
+            _message = "Playing…";
+        }
+        else
+        {
+            _message = "Paused.";
+        }
+    }
+
+    private void Tick()
+    {
+        if (!_playing)
+        {
+            return;
+        }
+
+        _time = Math.Min(42, _time + 0.25);
+        if (_time >= 42)
+        {
+            _playing = false;
+            _message = "End of the transcript.";
+        }
+
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private void Seek(double value)
+    {
+        _time = Math.Clamp(value, 0, 42);
+        _message = $"Seeked to {FormatTime(_time)}.";
+        StateHasChanged();
+    }
+
+    private static string FormatTime(double seconds)
+    {
+        var total = (int)Math.Floor(seconds);
+        return $"{total / 60}:{total % 60:00}";
+    }
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        _timer?.Dispose();
+        _timer = null;
+    }
+
+    private const string Usage = """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <TranscriptViewer Segments="segments" @bind-CurrentTime="position"
+                          AutoScroll="true" Seekable="true" Height="20rem" />
+
+        @code {
+            private double position;
+            private readonly IReadOnlyList<TranscriptSegment> segments =
+            [
+                new(0, 4.5, "Welcome to the call.", "Host", 0.98),
+                new(4.5, 11, "Today we cover the release.", "Host"),
+            ];
+        }
+        """;
+
+    private const string Code = """
+        <TranscriptViewer Segments="@segments" CurrentTime="@currentTime"
+                          CurrentTimeChanged="@(value => currentTime = value)"
+                          AutoScroll="true" Seekable="true" Follow="true"
+                          AriaLabel="Interview transcript" Height="22rem" />
+
+        @code {
+            private double currentTime = 12;
+            private readonly IReadOnlyList<TranscriptSegment> segments = BuildSegments();
+
+            private static IReadOnlyList<TranscriptSegment> BuildSegments() =>
+            [
+                new(0, 6, "The first answer.", "Maya", 0.97),
+                new(6, 14, "The follow-up question.", "Jon", 0.91),
+            ];
+        }
+        """;
+}

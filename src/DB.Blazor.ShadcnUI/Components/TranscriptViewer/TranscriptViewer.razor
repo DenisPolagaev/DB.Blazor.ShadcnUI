@@ -1,0 +1,68 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+
+@* ElevenLabs' transcript panel: a fixed-height scroll area whose rows are timestamped segments.
+   The scroll state and the reduced-motion-aware jump come from the MessageScroller family, so this
+   component adds no JavaScript module of its own. *@
+
+<div data-slot="transcript-viewer" data-active-index="@ActiveSegmentIndex" data-seekable="@(Seekable ? "true" : "false")"
+     data-follow="@(Follow ? "true" : "false")" role="region" aria-label="@EffectiveAriaLabel"
+     class="@Classes" style="@StyleWith($"height:{Height}")" @attributes="AdditionalAttributes">
+    <MessageScroller @ref="_scroller" AutoScroll="false" DefaultScrollPosition="MessageScrollerDefaultScrollPosition.Start"
+                     Class="min-h-0 flex-1">
+        <MessageScrollerViewport AriaLabel="@EffectiveAriaLabel" TabIndex="0" PreserveScrollOnPrepend="false">
+            <MessageScrollerContent Role="list">
+                @if (Segments.Count == 0)
+                {
+                    <p data-slot="transcript-empty" class="px-3 py-6 text-sm text-muted-foreground">
+                        @ShadcnLocalizer.Get("No transcript segments")
+                    </p>
+                }
+                else
+                {
+                    @for (var index = 0; index < Segments.Count; index++)
+                    {
+                        var segment = Segments[index];
+                        var active = index == ActiveSegmentIndex;
+                        var segmentIndex = index;
+                        <MessageScrollerItem MessageId="@SegmentId(index)" role="listitem"
+                                             data-segment-index="@index" data-active="@(active ? "true" : null)"
+                                             Style="content-visibility:visible;contain-intrinsic-size:auto;">
+                            <div data-slot="transcript-segment" data-index="@index"
+                                 data-active="@(active ? "true" : null)"
+                                 data-confidence="@(segment.Confidence?.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture))"
+                                 role="@(Seekable ? "button" : null)" tabindex="@(Seekable ? 0 : null)"
+                                 aria-current="@(active ? "true" : null)"
+                                 aria-label="@(Seekable ? SegmentLabel(segment) : null)"
+                                 class="@($"cn-transcript-segment flex w-full flex-col gap-1 rounded-md border-l-2 px-3 py-2 text-left transition-colors {(Seekable ? "cursor-pointer" : null)} {(active ? "border-primary bg-primary/10" : "border-transparent hover:bg-muted/60")}")"
+                                 @onclick="() => HandleActivateAsync(segmentIndex)"
+                                 @onkeydown="args => HandleKeyDownAsync(args, segmentIndex)">
+                                @if (!string.IsNullOrWhiteSpace(segment.Speaker))
+                                {
+                                    <span data-slot="transcript-segment-speaker"
+                                          class="text-xs font-medium tracking-wide uppercase text-muted-foreground">
+                                        @segment.Speaker
+                                    </span>
+                                }
+                                <span data-slot="transcript-segment-text"
+                                      class="@($"text-sm leading-6 {(active ? "text-foreground" : "text-muted-foreground")}")">
+                                    @segment.Text
+                                </span>
+                                <span class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground tabular-nums">
+                                    <span data-slot="transcript-segment-time">
+                                        @FormatTime(segment.Start) – @FormatTime(segment.End)
+                                    </span>
+                                    @if (ShowConfidence && segment.Confidence is double confidence)
+                                    {
+                                        <span data-slot="transcript-segment-confidence">@ConfidenceLabel(confidence)%</span>
+                                    }
+                                </span>
+                            </div>
+                        </MessageScrollerItem>
+                    }
+                }
+            </MessageScrollerContent>
+        </MessageScrollerViewport>
+    </MessageScroller>
+</div>

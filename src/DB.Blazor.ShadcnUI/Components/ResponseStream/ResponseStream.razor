@@ -1,0 +1,41 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+
+@* prompt-kit's ResponseStream: the C# timer owns the reveal, so the DOM is only the visible prefix
+   plus the cursor. The inline stylesheet is scoped to this component's class names and switches
+   itself off under prefers-reduced-motion. *@
+
+<style>@((MarkupString)Css)</style>
+
+<div data-slot="response-stream" data-mode="@ModeName" data-streaming="@(IsStreaming ? "true" : "false")"
+     data-complete="@(IsComplete ? "true" : "false")" data-revealed="@RevealedCharacters"
+     data-content-length="@_content.Length" class="@Classes" style="@RootStyle"
+     @attributes="AdditionalAttributes">
+    <div data-slot="response-stream-text" aria-live="@AriaLive" aria-atomic="true"
+         aria-busy="@(IsStreaming ? "true" : "false")" aria-label="@AriaLabel"
+         class="whitespace-pre-wrap break-words">
+        @if (Markdown)
+        {
+            <Markdown Content="@DisplayedContent" Streaming="@IsStreaming" AriaLabel="@AriaLabel" />
+        }
+        else if (Mode == StreamMode.Typing)
+        {
+            <span data-slot="response-stream-typing">@DisplayedContent</span>
+        }
+        else
+        {
+            @foreach (var segment in VisibleSegments)
+            {
+                <span class="@($"cn-response-stream-segment {(segment.Whitespace ? "cn-response-stream-space" : null)}")"
+                      style="@($"animation-delay:{Math.Min(segment.Index * SegmentDelay, 1000)}ms")">@segment.Text</span>
+            }
+        }
+
+        @if (ShowCursor && !IsComplete)
+        {
+            <span data-slot="response-stream-cursor" aria-hidden="true"
+                  class="cn-response-stream-cursor inline-block rounded-[1px]" style="@CursorStyle"></span>
+        }
+    </div>
+</div>

@@ -1,0 +1,107 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@page "/docs/components/contribution-graph"
+
+@if (string.IsNullOrEmpty(Slug) || Slug == "contribution-graph")
+{
+    <DocPage Title="Contribution Graph"
+             Description="Kibo's activity calendar: 53 week columns of shaded days with month and weekday labels, a total, a legend and a hover/focus readout."
+             Code="@Code" Usage="@Usage">
+        <Preview>
+            <div class="docs-preview-block w-full max-w-3xl">
+                <ContributionGraph Days="@BasicDays" EndDate="@Today" AriaLabel="Commits in the last year" />
+            </div>
+        </Preview>
+
+        <Examples>
+            <h3 class="docs-example-title">Custom colors</h3>
+            <DocExample Page="P3ContributionGraphDocs" Title="Custom colors" BodyClass="docs-preview-body">
+                <div class="w-full max-w-3xl">
+                    <ContributionGraph Days="@BasicDays" EndDate="@Today" ColorScheme="ContributionColorScheme.Green"
+                                       BlockSize="10" BlockMargin="3" BlockRadius="2"
+                                       AriaLabel="Green themed contributions" />
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Monday start and a range</h3>
+            <DocExample Page="P3ContributionGraphDocs" Title="Monday start and a range" BodyClass="docs-preview-body">
+                <div class="w-full max-w-3xl">
+                    <ContributionGraph Days="@RangeDays" StartDate="RangeStart" EndDate="RangeEnd"
+                                       WeekStart="DayOfWeek.Monday" ShowTotal="true"
+                                       AriaLabel="Contributions from January to March" />
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Compact</h3>
+            <DocExample Page="P3ContributionGraphDocs" Title="Compact" BodyClass="docs-preview-body">
+                <div class="w-full max-w-2xl">
+                    <ContributionGraph Days="@BasicDays" EndDate="@Today" ShowMonthLabels="false"
+                                       ShowWeekdayLabels="false" ShowLegend="false" BlockSize="9"
+                                       ColorScheme="ContributionColorScheme.Violet"
+                                       AriaLabel="Compact contribution graph" />
+                </div>
+            </DocExample>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    /// <summary>The component slug when the page is rendered through <c>ComponentDoc</c>.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private static readonly DateOnly Today = new(2026, 3, 15);
+    private static readonly DateOnly RangeStart = new(2026, 1, 1);
+    private static readonly DateOnly RangeEnd = new(2026, 3, 31);
+
+    private static readonly IReadOnlyList<ContributionDay> BasicDays = BuildDays(370, Today, 7);
+    private static readonly IReadOnlyList<ContributionDay> RangeDays = BuildDays(89, RangeEnd, 3);
+
+    private static IReadOnlyList<ContributionDay> BuildDays(int length, DateOnly end, int seed)
+    {
+        var days = new List<ContributionDay>(length + 1);
+        for (var index = 0; index <= length; index++)
+        {
+            var bucket = (index * 37 + seed) % 13;
+            var count = bucket switch
+            {
+                0 or 1 => 0,
+                2 or 3 or 4 => 1,
+                5 or 6 => 2,
+                7 or 8 => 4,
+                _ => 8,
+            };
+
+            days.Add(new ContributionDay(end.AddDays(-index), count));
+        }
+
+        return days;
+    }
+
+    private const string Usage = """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <ContributionGraph Days="days" EndDate="DateOnly.FromDateTime(DateTime.Today)" />
+
+        <ContributionGraph Days="days" StartDate="from" EndDate="to"
+                           ColorScheme="ContributionColorScheme.Green"
+                           WeekStart="DayOfWeek.Monday" BlockSize="10" />
+        """;
+
+    private const string Code = """
+        <ContributionGraph Days="@days" EndDate="@today"
+                           ColorScheme="ContributionColorScheme.Green"
+                           ShowMonthLabels="true" ShowWeekdayLabels="true"
+                           ShowTotal="true" Tooltip="true" BlockSize="12"
+                           AriaLabel="Commits in the last year" />
+
+        @code {
+            private readonly DateOnly today = new(2026, 3, 15);
+            private readonly IReadOnlyList<ContributionDay> days =
+            [
+                new(new DateOnly(2026, 3, 12), 4),
+                new(new DateOnly(2026, 3, 13), 9, Level: 4),
+                // a missing day renders as the empty shade
+            ];
+        }
+        """;
+}
