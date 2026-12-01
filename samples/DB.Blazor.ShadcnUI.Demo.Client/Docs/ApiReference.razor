@@ -1,0 +1,290 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@* The "API Reference" section of a component page, in the shape Radzen documents a Blazor
+   component: one table of parameters (name, type, default, description) and one of events. The
+   rows are read from the shipped assembly at runtime — reflection for the parameters, the
+   library's XML documentation for the prose — so the tables cannot drift from the code. *@
+
+@if (Types.Count > 0)
+{
+    <article class="docs-article docs-api-article">
+        <h2 class="docs-h2" id="api-reference">API Reference</h2>
+        <p class="docs-section-text">
+            Every member below is read from the <code>DB.Blazor.ShadcnUI</code> assembly, so the
+            table is complete by construction: components list their <code>[Parameter]</code>
+            properties and <code>EventCallback</code> events, services their public properties and
+            methods, and every description comes from the library's XML docs. Component parts also
+            inherit <code>Class</code>, <code>Style</code> and <code>AdditionalAttributes</code>
+            from <code>ShadcnComponent</code>.
+        </p>
+
+        @for (var index = 0; index < Types.Count; index++)
+        {
+            var api = ComponentApi.For(Types[index]);
+            if (index == 0)
+            {
+                @RenderType(api)
+            }
+            else
+            {
+                <details class="docs-api-part" id="@AnchorOf(api.DisplayName)">
+                    <summary class="docs-api-part-summary">
+                        <span class="docs-api-part-name">@api.DisplayName</span>
+                        <span class="docs-api-part-meta">@MemberLabel(api)</span>
+                    </summary>
+                    <div class="docs-api-part-body">
+                        @RenderType(api, showTitle: false)
+                    </div>
+                </details>
+            }
+        }
+    </article>
+}
+
+@code {
+    /// <summary>The component slug of the page the section belongs to.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    /// <summary>An explicit list of types, used by pages that are not a catalogue family.</summary>
+    [Parameter] public IReadOnlyList<Type>? Items { get; set; }
+
+    private IReadOnlyList<Type> Types => Items ?? ComponentFamilies.Resolve(Slug);
+
+    private static RenderFragment RenderType(ApiType api, bool showTitle = true) => builder =>
+    {
+        var sequence = 0;
+
+        if (showTitle)
+        {
+            builder.OpenElement(sequence++, "h3");
+            builder.AddAttribute(sequence++, "class", "docs-api-type");
+            builder.AddAttribute(sequence++, "id", AnchorOf(api.DisplayName));
+            builder.AddContent(sequence++, api.DisplayName);
+            builder.CloseElement();
+        }
+
+        if (api.Summary is not null)
+        {
+            builder.OpenElement(sequence++, "div");
+            builder.AddAttribute(sequence++, "class", "docs-prose docs-api-summary");
+            builder.AddMarkupContent(sequence++, api.Summary);
+            builder.CloseElement();
+        }
+
+        if (api.Remarks is not null)
+        {
+            builder.OpenElement(sequence++, "details");
+            builder.AddAttribute(sequence++, "class", "docs-api-notes");
+            builder.OpenElement(sequence++, "summary");
+            builder.AddContent(sequence++, "Design notes and deviations");
+            builder.CloseElement();
+            builder.OpenElement(sequence++, "div");
+            builder.AddAttribute(sequence++, "class", "docs-prose");
+            builder.AddMarkupContent(sequence++, api.Remarks);
+            builder.CloseElement();
+            builder.CloseElement();
+        }
+
+        if (api.Parameters.Count > 0)
+        {
+            builder.OpenElement(sequence++, "h4");
+            builder.AddAttribute(sequence++, "class", "docs-api-heading");
+            builder.AddContent(sequence++, "Parameters");
+            builder.CloseElement();
+            builder.AddContent(sequence++, MemberTable(api.Parameters, "Parameter", "Default"));
+        }
+        else if (api.IsComponent)
+        {
+            builder.OpenElement(sequence++, "p");
+            builder.AddAttribute(sequence++, "class", "docs-section-text");
+            builder.AddContent(sequence++, "This part has no parameters of its own; it is driven by its parent component.");
+            builder.CloseElement();
+        }
+
+        if (api.Events.Count > 0)
+        {
+            builder.OpenElement(sequence++, "h4");
+            builder.AddAttribute(sequence++, "class", "docs-api-heading");
+            builder.AddContent(sequence++, "Events");
+            builder.CloseElement();
+            builder.AddContent(sequence++, MemberTable(api.Events, "Event", null));
+        }
+
+        if (api.Properties.Count > 0)
+        {
+            builder.OpenElement(sequence++, "h4");
+            builder.AddAttribute(sequence++, "class", "docs-api-heading");
+            builder.AddContent(sequence++, "Properties");
+            builder.CloseElement();
+            builder.AddContent(sequence++, MemberTable(api.Properties, "Property", "Default"));
+        }
+
+        if (api.Methods.Count > 0)
+        {
+            builder.OpenElement(sequence++, "h4");
+            builder.AddAttribute(sequence++, "class", "docs-api-heading");
+            builder.AddContent(sequence++, "Methods");
+            builder.CloseElement();
+            builder.OpenElement(sequence++, "div");
+            builder.AddAttribute(sequence++, "class", "docs-table-wrap");
+            builder.OpenElement(sequence++, "table");
+            builder.AddAttribute(sequence++, "class", "docs-table docs-api-table");
+            builder.OpenElement(sequence++, "thead");
+            builder.OpenElement(sequence++, "tr");
+            foreach (var heading in new[] { "Method", "Description" })
+            {
+                builder.OpenElement(sequence++, "th");
+                builder.AddAttribute(sequence++, "scope", "col");
+                builder.AddContent(sequence++, heading);
+                builder.CloseElement();
+            }
+
+            builder.CloseElement();
+            builder.CloseElement();
+            builder.OpenElement(sequence++, "tbody");
+            foreach (var method in api.Methods)
+            {
+                builder.OpenElement(sequence++, "tr");
+                builder.OpenElement(sequence++, "td");
+                builder.OpenElement(sequence++, "code");
+                builder.AddContent(sequence++, method.Signature);
+                builder.CloseElement();
+                builder.CloseElement();
+                builder.OpenElement(sequence++, "td");
+                if (method.Summary is not null)
+                {
+                    builder.AddMarkupContent(sequence++, method.Summary);
+                }
+
+                builder.CloseElement();
+                builder.CloseElement();
+            }
+
+            builder.CloseElement();
+            builder.CloseElement();
+            builder.CloseElement();
+        }
+    };
+
+    private static RenderFragment MemberTable(IReadOnlyList<ApiMember> members, string nameHeading, string? defaultHeading) =>
+        builder =>
+        {
+            var sequence = 0;
+            builder.OpenElement(sequence++, "div");
+            builder.AddAttribute(sequence++, "class", "docs-table-wrap");
+            builder.OpenElement(sequence++, "table");
+            builder.AddAttribute(sequence++, "class", "docs-table docs-api-table");
+            builder.OpenElement(sequence++, "thead");
+            builder.OpenElement(sequence++, "tr");
+            foreach (var heading in defaultHeading is null
+                ? new[] { nameHeading, "Type", "Description" }
+                : new[] { nameHeading, "Type", defaultHeading, "Description" })
+            {
+                builder.OpenElement(sequence++, "th");
+                builder.AddAttribute(sequence++, "scope", "col");
+                builder.AddContent(sequence++, heading);
+                builder.CloseElement();
+            }
+
+            builder.CloseElement();
+            builder.CloseElement();
+            builder.OpenElement(sequence++, "tbody");
+            foreach (var member in members)
+            {
+                builder.OpenElement(sequence++, "tr");
+                builder.OpenElement(sequence++, "td");
+                builder.OpenElement(sequence++, "code");
+                builder.AddContent(sequence++, member.Name);
+                builder.CloseElement();
+                if (member.Required)
+                {
+                    builder.OpenElement(sequence++, "span");
+                    builder.AddAttribute(sequence++, "class", "docs-api-flag");
+                    builder.AddAttribute(sequence++, "title", "Required parameter");
+                    builder.AddContent(sequence++, "required");
+                    builder.CloseElement();
+                }
+
+                if (member.Inherited)
+                {
+                    builder.OpenElement(sequence++, "span");
+                    builder.AddAttribute(sequence++, "class", "docs-api-flag docs-api-flag-muted");
+                    builder.AddAttribute(sequence++, "title", "Inherited from ShadcnComponent");
+                    builder.AddContent(sequence++, "inherited");
+                    builder.CloseElement();
+                }
+
+                builder.CloseElement();
+
+                builder.OpenElement(sequence++, "td");
+                builder.OpenElement(sequence++, "code");
+                builder.AddContent(sequence++, member.Type);
+                builder.CloseElement();
+                builder.CloseElement();
+
+                if (defaultHeading is not null)
+                {
+                    builder.OpenElement(sequence++, "td");
+                    builder.AddAttribute(sequence++, "class", "docs-api-default");
+                    if (member.Default is null)
+                    {
+                        builder.AddContent(sequence++, "—");
+                    }
+                    else
+                    {
+                        builder.OpenElement(sequence++, "code");
+                        builder.AddContent(sequence++, member.Default);
+                        builder.CloseElement();
+                    }
+
+                    builder.CloseElement();
+                }
+
+                builder.OpenElement(sequence++, "td");
+                if (member.Summary is not null)
+                {
+                    builder.AddMarkupContent(sequence++, member.Summary);
+                }
+
+                builder.CloseElement();
+                builder.CloseElement();
+            }
+
+            builder.CloseElement();
+            builder.CloseElement();
+            builder.CloseElement();
+        };
+
+    private static string MemberLabel(ApiType api)
+    {
+        var parts = new List<string>();
+        if (api.Parameters.Count > 0)
+        {
+            parts.Add(api.Parameters.Count == 1 ? "1 parameter" : $"{api.Parameters.Count} parameters");
+        }
+
+        if (api.Events.Count > 0)
+        {
+            parts.Add(api.Events.Count == 1 ? "1 event" : $"{api.Events.Count} events");
+        }
+
+        if (api.Properties.Count > 0)
+        {
+            parts.Add(api.Properties.Count == 1 ? "1 property" : $"{api.Properties.Count} properties");
+        }
+
+        if (api.Methods.Count > 0)
+        {
+            parts.Add(api.Methods.Count == 1 ? "1 method" : $"{api.Methods.Count} methods");
+        }
+
+        return parts.Count == 0 ? "no public members" : string.Join(" · ", parts);
+    }
+
+    private static string AnchorOf(string name) =>
+        "api-" + name.Replace("<", "-", StringComparison.Ordinal)
+            .Replace(">", string.Empty, StringComparison.Ordinal)
+            .Replace(",", string.Empty, StringComparison.Ordinal)
+            .Replace(" ", string.Empty, StringComparison.Ordinal)
+            .ToLowerInvariant();
+}

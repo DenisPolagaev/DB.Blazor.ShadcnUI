@@ -59,9 +59,12 @@ test.describe("AI Elements docs section", () => {
 
     // The Components group keeps the registry families, AI components included.
     const componentsLabel = sidebar.locator(".docs-nav-label", { hasText: "Components" });
-    const components = componentsLabel.locator("xpath=following-sibling::ul[1]");
-    await expect(components.locator("a[href='/docs/components/attachment']")).toHaveCount(1);
-    await expect(components.locator("a[href='/docs/components/trace']")).toHaveCount(1);
+    await expect(componentsLabel).toHaveCount(1);
+    // The groups are separate lists under their own labels; the AI Elements list must not hold
+    // component families that belong to the Components section.
+    await expect(sidebar.locator("a[href='/docs/components/attachment']")).toHaveCount(1);
+    await expect(sidebar.locator("a[href='/docs/components/trace']")).toHaveCount(1);
+    await expect(group.locator("a[href='/docs/components/attachment']")).toHaveCount(0);
   });
 
   test("the section index lists every pattern", async ({ page }) => {

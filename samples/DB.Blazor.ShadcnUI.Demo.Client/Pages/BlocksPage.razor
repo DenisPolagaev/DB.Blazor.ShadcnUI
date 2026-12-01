@@ -13,20 +13,20 @@
         <BlockRenderer Slug="@Block.Slug" />
     </div>
 }
-else if (CategoryName is not null)
+else if (Group is not null)
 {
-    <div class="blocks-page">
+    <div class="blocks-page blocks-index">
         <nav class="docs-crumbs" aria-label="Breadcrumb">
             <a href="/blocks">Blocks</a>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path d="m9 18 6-6-6-6" />
             </svg>
-            <span>@CategoryName</span>
+            <span>@Group.Name</span>
         </nav>
-        <h1 class="docs-title">@CategoryName</h1>
-        <p class="docs-description">@CategoryEntries.Count() blocks in this category.</p>
+        <h1 class="docs-title">@Group.Name</h1>
+        <p class="docs-description">@Group.Description</p>
 
-        @foreach (var entry in CategoryEntries)
+        @foreach (var entry in Group.Entries)
         {
             <BlockViewer Entry="@entry" />
         }
@@ -34,7 +34,7 @@ else if (CategoryName is not null)
 }
 else
 {
-    <div class="blocks-page">
+    <div class="blocks-page blocks-index">
         <nav class="docs-crumbs" aria-label="Breadcrumb">
             <a href="/">Home</a>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -44,33 +44,54 @@ else
         </nav>
         <h1 class="docs-title">Blocks</h1>
         <p class="docs-description">
-            Building blocks for your next project: full pages composed from the ported components.
+            Building blocks for your next project: full pages composed from the ported components,
+            grouped by what they are for.
         </p>
 
-        @foreach (var entry in DocCatalog.FeaturedBlocks.Select(DocCatalog.FindBlock).OfType<BlockEntry>())
+        <label class="docs-search" for="blocks-search">
+            <DemoIcon Name="search" Class="size-4" />
+            <input id="blocks-search" type="search" autocomplete="off"
+                   aria-label="Search blocks"
+                   placeholder="Search blocks..."
+                   @bind="_query" @bind:event="oninput" />
+            <span class="docs-search-count">@MatchCount of @DocCatalog.Blocks.Count</span>
+        </label>
+
+        @if (Groups.Count == 0)
         {
-            <BlockViewer Entry="@entry" />
+            <p class="docs-empty">No blocks match &ldquo;@_query&rdquo;.</p>
         }
 
-        <div class="blocks-browse">
-            @foreach (var (slug, name) in DocCatalog.BlockCategories)
-            {
-                <a class="block-entry-link" href="@($"/blocks/{slug}")">Browse @name</a>
-            }
-        </div>
+        @foreach (var group in Groups)
+        {
+            <section class="blocks-group" id="@group.Slug">
+                <h2 class="docs-h2">
+                    @group.Name
+                    <span class="docs-group-count">@group.Entries.Count</span>
+                </h2>
+                <p class="docs-group-description">@group.Description</p>
+                @foreach (var entry in group.Entries)
+                {
+                    <BlockViewer Entry="@entry" />
+                }
+            </section>
+        }
     </div>
 }
 
 @code {
-    /// <summary>The block name or category slug from the route; empty on `/blocks`.</summary>
+    /// <summary>The block or group slug from the route; empty on `/blocks`.</summary>
     [Parameter] public string? Segment { get; set; }
+
+    private string _query = string.Empty;
 
     private BlockEntry? Block => DocCatalog.FindBlock(Segment);
 
-    private string? CategoryName => DocCatalog.BlockCategories
-        .FirstOrDefault(category => string.Equals(category.Slug, Segment, StringComparison.OrdinalIgnoreCase)).Name;
+    private BlockGroup? Group => DocCatalog.FindBlockGroup(Segment);
 
-    private IEnumerable<BlockEntry> CategoryEntries => DocCatalog.BlocksIn(Segment);
+    private IReadOnlyList<BlockGroup> Groups => DocCatalog.SearchBlocks(_query);
 
-    private string PageTitleText => Block?.Name ?? CategoryName ?? "Blocks";
+    private int MatchCount => Groups.Sum(group => group.Entries.Count);
+
+    private string PageTitleText => Block?.Name ?? Group?.Name ?? "Blocks";
 }

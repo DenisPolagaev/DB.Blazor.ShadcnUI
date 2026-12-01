@@ -5,11 +5,12 @@
 
 <PageTitle>Components — shadcn/ui for Blazor</PageTitle>
 
-<article class="docs-article">
+<article class="docs-article docs-article-wide">
     <h1 class="docs-title">Components</h1>
     <p class="docs-description">
-        Here you can find all the components available in the library. We are working on adding more
-        components and examples, feel free to open a discussion if you have any questions.
+        Here you can find all the components available in the library, grouped by what they do.
+        We are working on adding more components and examples, feel free to open a discussion if you
+        have any questions.
     </p>
 
     <div class="docs-card-grid">
@@ -21,18 +22,53 @@
             <span class="docs-card-title">Graph</span>
             <span class="docs-card-text">Text figures drawn with glyphs, not SVG or canvas.</span>
         </a>
+        <a class="docs-card" href="/docs/ai-elements">
+            <span class="docs-card-title">AI Elements</span>
+            <span class="docs-card-text">Conversation patterns built from the components on this page.</span>
+        </a>
     </div>
 
-    <h2 class="docs-h2" id="all-components">All components</h2>
-    <ul class="docs-index-grid">
-        @foreach (var entry in DocCatalog.Components)
-        {
-            <li>
-                <a class="docs-index-card" href="@($"/docs/components/{entry.Slug}")">
-                    <strong>@entry.Name</strong>
-                    <span>@entry.Description</span>
-                </a>
-            </li>
-        }
-    </ul>
+    <label class="docs-search" for="components-search">
+        <DemoIcon Name="search" Class="size-4" />
+        <input id="components-search" type="search" autocomplete="off"
+               aria-label="Search components"
+               placeholder="Search components..."
+               @bind="_query" @bind:event="oninput" />
+        <span class="docs-search-count">@MatchCount of @DocCatalog.Components.Count</span>
+    </label>
+
+    @if (Groups.Count == 0)
+    {
+        <p class="docs-empty">No components match &ldquo;@_query&rdquo;.</p>
+    }
+
+    @foreach (var group in Groups)
+    {
+        <section class="docs-group" id="@group.Slug">
+            <h2 class="docs-h2">
+                @group.Name
+                <span class="docs-group-count">@group.Entries.Count</span>
+            </h2>
+            <p class="docs-group-description">@group.Description</p>
+            <ul class="docs-index-grid">
+                @foreach (var entry in group.Entries)
+                {
+                    <li>
+                        <a class="docs-index-card" href="@($"/docs/components/{entry.Slug}")">
+                            <strong>@entry.Name</strong>
+                            <span>@entry.Description</span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
 </article>
+
+@code {
+    private string _query = string.Empty;
+
+    private IReadOnlyList<DocGroup> Groups => DocCatalog.SearchComponents(_query);
+
+    private int MatchCount => Groups.Sum(group => group.Entries.Count);
+}

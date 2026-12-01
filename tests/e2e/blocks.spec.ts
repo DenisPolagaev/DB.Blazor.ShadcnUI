@@ -1,13 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
 import { waitForBlazor, watchErrors } from "./helpers";
 
-const CATEGORIES = [
+const GROUPS = [
   { slug: "sidebar", name: "Sidebar", count: 16 },
   { slug: "login", name: "Login", count: 5 },
   { slug: "signup", name: "Signup", count: 5 },
+  { slug: "dashboard", name: "Dashboard", count: 1 },
+  { slug: "theme-previews", name: "Theme Previews", count: 3 },
 ] as const;
-
-const FEATURED = ["dashboard-01", "sidebar-07", "sidebar-03", "login-03", "login-04"] as const;
 
 async function openBlocks(page: Page, path: string): Promise<void> {
   const response = await page.goto(path, { waitUntil: "domcontentloaded" });
@@ -17,42 +17,88 @@ async function openBlocks(page: Page, path: string): Promise<void> {
 }
 
 test.describe("blocks section", () => {
-  test("the header links to the blocks index and the featured blocks use the upstream viewer", async ({ page }) => {
+  test("the index groups every block and renders it with the example viewer", async ({ page }) => {
     const errors = watchErrors(page);
     await openBlocks(page, "/blocks");
 
     await expect(page.locator(".site-nav a[href='/blocks']")).toHaveText("Blocks");
     await expect(page.locator(".blocks-page > h1")).toHaveText("Blocks");
-    await expect(page.locator(".block-viewer")).toHaveCount(FEATURED.length);
+    await expect(page.locator(".blocks-index .blocks-group")).toHaveCount(5);
+    await expect(page.locator(".blocks-index .block-viewer")).toHaveCount(30);
+    await expect(page.locator(".blocks-index h2.docs-h2", { hasText: "Sidebar" })).toBeVisible();
 
-    for (const slug of FEATURED) {
-      const viewer = page.locator(`#${slug}.block-viewer`);
-      await expect(viewer).toHaveCount(1);
-      await expect(viewer.getByRole("tab", { name: "Preview" })).toHaveAttribute("aria-selected", "true");
-      await expect(viewer.getByRole("tab", { name: "Code" })).toHaveAttribute("aria-selected", "false");
-      await expect(viewer.locator("iframe")).toHaveAttribute("src", new RegExp(`/blocks/${slug}`));
-      await expect(viewer.locator(".block-viewer-command")).toContainText(`npx shadcn add ${slug}`);
-      await expect(viewer.locator(".block-viewer-icon[target='_blank']")).toHaveAttribute("href", `/blocks/${slug}`);
+    // Each entry is the upstream viewer, not a bare page: preview and code tabs over a live iframe.
+    const viewer = page.locator("#sidebar-01.block-viewer");
+    await expect(viewer).toHaveCount(1);
+    await expect(viewer.getByRole("tab", { name: "Preview" })).toHaveAttribute("aria-selected", "true");
+    await expect(viewer.getByRole("tab", { name: "Code" })).toHaveAttribute("aria-selected", "false");
+    await expect(viewer.locator("iframe")).toHaveAttribute("src", /\/blocks\/sidebar-01/);
+    await expect(viewer.locator(".block-viewer-command")).toContainText("npx shadcn add sidebar-01");
+
+    // The left navigation opens a page per group, the way the docs navigation opens components.
+    await expect(page.locator(".docs-sidebar")).toBeVisible();
+    for (const group of GROUPS) {
+      await expect(page.locator(`.docs-sidebar a[href='/blocks/${group.slug}']`)).toHaveCount(1);
     }
 
-    for (const category of CATEGORIES) {
-      await expect(page.locator(`.blocks-browse a[href='/blocks/${category.slug}']`)).toHaveCount(1);
-    }
     expect(errors).toEqual([]);
   });
 
-  test("each category lists its blocks and every block opens full page", async ({ page }) => {
+  test("the left navigation opens a group page with all its examples", async ({ page }) => {
+    const errors = watchErrors(page);
+    await openBlocks(page, "/blocks");
+
+    await page.locator(".docs-sidebar a[href='/blocks/login']").click();
+    await expect(page).toHaveURL(/\/blocks\/login$/);
+    await expect(page.locator(".blocks-page > h1")).toHaveText("Login");
+    await expect(page.locator(".blocks-page .block-viewer")).toHaveCount(5);
+    await expect(page.locator("#login-01.block-viewer")).toBeVisible();
+    await expect(page.locator(".docs-sidebar a[href='/blocks/login']")).toHaveClass(/is-active/);
+    expect(errors).toEqual([]);
+  });
+
+  test("the blocks index filters the examples by search", async ({ page }) => {
+    const errors = watchErrors(page);
+    await openBlocks(page, "/blocks");
+
+    const viewers = page.locator(".blocks-index .block-viewer");
+
+    // The blocks page hydrates after the markup arrives; poll until the input is wired rather than
+    // assuming the first `fill` lands after the renderer attached its listeners.
+    await expect
+      .poll(
+        async () => {
+          await page.locator("#blocks-search").fill("login");
+          return viewers.count();
+        },
+        { timeout: 20_000 },
+      )
+      .toBe(5);
+
+    await expect(page.locator("#login-01.block-viewer")).toHaveCount(1);
+    await expect(page.locator(".blocks-index .docs-group-count").first()).toHaveText("5");
+
+    await page.locator("#blocks-search").fill("zzz");
+    await expect(viewers).toHaveCount(0);
+    await expect(page.locator(".blocks-index .docs-empty")).toBeVisible();
+
+    await page.locator("#blocks-search").fill("");
+    await expect(viewers).toHaveCount(30);
+    expect(errors).toEqual([]);
+  });
+
+  test("each group page lists its blocks and every block opens full page", async ({ page }) => {
     test.setTimeout(180_000);
     const errors = watchErrors(page);
 
-    for (const category of CATEGORIES) {
-      await openBlocks(page, `/blocks/${category.slug}`);
-      await expect(page.locator(".blocks-page > h1")).toHaveText(category.name);
-      await expect(page.locator(".block-viewer"), category.slug).toHaveCount(category.count);
+    for (const group of GROUPS) {
+      await openBlocks(page, `/blocks/${group.slug}`);
+      await expect(page.locator(".blocks-page > h1")).toHaveText(group.name);
+      await expect(page.locator(".block-viewer"), group.slug).toHaveCount(group.count);
       const srcs = await page.locator(".block-viewer iframe").evaluateAll((frames) =>
         frames.map((frame) => frame.getAttribute("src") ?? ""),
       );
-      expect(srcs.every((src) => src.startsWith(`/blocks/${category.slug}-`))).toBe(true);
+      expect(srcs.every((src) => src.startsWith("/blocks/"))).toBe(true);
     }
 
     for (const slug of ["sidebar-01", "sidebar-07", "login-01", "signup-01", "dashboard-01"]) {

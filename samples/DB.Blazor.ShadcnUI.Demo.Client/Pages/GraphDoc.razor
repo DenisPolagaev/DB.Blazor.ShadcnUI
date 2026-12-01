@@ -13,6 +13,7 @@
 else if (Entry is not null)
 {
     <GraphDocs Slug="@Slug" />
+    <ApiReference Items="@ApiTypes" Slug="@Slug" />
 }
 else
 {
@@ -30,4 +31,25 @@ else
     [Parameter] public string? Slug { get; set; }
 
     private GraphEntry? Entry => DocCatalog.FindGraph(Slug);
+
+    /// <summary>
+    /// The figure component behind the page: <c>spark</c> documents <c>GraphSpark</c>. The API
+    /// table is generated from the type, like every component page.
+    /// </summary>
+    private IReadOnlyList<Type> ApiTypes
+    {
+        get
+        {
+            if (string.IsNullOrEmpty(Slug))
+            {
+                return [];
+            }
+
+            var name = "Graph" + string.Concat(
+                Slug.Split('-', StringSplitOptions.RemoveEmptyEntries)
+                    .Select(part => char.ToUpperInvariant(part[0]) + part[1..]));
+            var type = ComponentApi.Resolve(name);
+            return type is null ? [] : [type];
+        }
+    }
 }

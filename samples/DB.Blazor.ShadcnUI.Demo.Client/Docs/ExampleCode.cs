@@ -6193,6 +6193,61 @@ public static class ExampleCode
         </Dialog>
         """,
 
+        ["IconsDocs|Components Follow The Provider"] =
+            """
+        <div class="flex w-full max-w-md flex-col gap-4">
+            @foreach (var library in Libraries)
+            {
+                <IconLibraryProvider Library="@library">
+                    <div class="flex items-center gap-4">
+                        <span class="w-24 text-sm text-muted-foreground">@Label(library)</span>
+                        <NativeSelect Class="w-48">
+                            <NativeSelectOption>Select a fruit</NativeSelectOption>
+                            <NativeSelectOption>Apple</NativeSelectOption>
+                            <NativeSelectOption>Banana</NativeSelectOption>
+                        </NativeSelect>
+                    </div>
+                </IconLibraryProvider>
+            }
+        </div>
+        """,
+
+        ["IconsDocs|Nested Providers"] =
+            """
+        <IconLibraryProvider Library="ShadcnIconLibrary.Lucide">
+            <div class="flex w-full max-w-md flex-col gap-2">
+                <div class="flex items-center gap-3 text-sm">
+                    <ChevronDownIcon Size="20" />
+                    <span>Lucide (outer)</span>
+                </div>
+                <IconLibraryProvider Library="ShadcnIconLibrary.Phosphor">
+                    <div class="flex items-center gap-3 text-sm">
+                        <ChevronDownIcon Size="20" />
+                        <span>Phosphor (inner)</span>
+                        <ChevronDownIcon Size="20" class="text-muted-foreground" />
+                        <span class="text-muted-foreground">both chevrons come from the nearest provider</span>
+                    </div>
+                </IconLibraryProvider>
+                <div class="flex items-center gap-3 text-sm">
+                    <ChevronDownIcon Size="20" />
+                    <span>Lucide again</span>
+                </div>
+            </div>
+        </IconLibraryProvider>
+        """,
+
+        ["IconsDocs|Sizes And Classes"] =
+            """
+        <div class="flex flex-wrap items-center gap-4">
+            <SearchIcon Size="14" />
+            <SearchIcon Size="18" />
+            <SearchIcon Size="24" />
+            <SearchIcon Size="32" />
+            <SearchIcon Size="32" Class="text-muted-foreground" />
+            <SearchIcon Size="32" Class="text-primary" />
+        </div>
+        """,
+
         ["LayoutDocs|16:9"] =
             """
         <div style="width: 100%; max-width: 420px">
@@ -16384,6 +16439,84 @@ public static class ExampleCode
         ["TypographyDocs|Muted"] =
             """
         <p class="@TypographyVariants.Muted">Enter your email address to receive updates.</p>
+        """,
+
+        ["ValidationDocs|Built-in Validators"] =
+            """
+        <div class="w-full max-w-sm">
+            <EditForm Model="_builtIn" OnValidSubmit="BuiltInSubmitted">
+                <FieldGroup>
+                    <Field>
+                        <FieldLabel For="builtin-name">Display name</FieldLabel>
+                        <Input @bind-Value="_builtIn.Name" Id="builtin-name" />
+                        <ShadcnRequiredValidator For="() => _builtIn.Name" />
+                        <ShadcnLengthValidator For="() => _builtIn.Name" Min="3" Max="24"
+                                               Message="Use 3 to 24 characters." />
+                        <FieldError For="() => _builtIn.Name" />
+                    </Field>
+                    <Field>
+                        <FieldLabel For="builtin-quantity">Quantity</FieldLabel>
+                        <NumberField @bind-Value="_builtIn.Quantity" Id="builtin-quantity" Min="1" Max="99" />
+                        <ShadcnRangeValidator For="() => _builtIn.Quantity" Min="1" Max="99" />
+                        <FieldError For="() => _builtIn.Quantity" />
+                    </Field>
+                    <Field>
+                        <FieldLabel For="builtin-confirm">Confirm quantity</FieldLabel>
+                        <NumberField @bind-Value="_builtIn.ConfirmQuantity" Id="builtin-confirm" Min="1" Max="99" />
+                        <ShadcnCompareValidator For="() => _builtIn.ConfirmQuantity"
+                                                CompareTo="() => _builtIn.Quantity"
+                                                Operator="ComparisonOperator.Equal"
+                                                Message="The quantities must match." />
+                        <FieldError For="() => _builtIn.ConfirmQuantity" />
+                    </Field>
+                    <Field Orientation="FieldOrientation.Horizontal">
+                        <Button Type="submit">Validate</Button>
+                        <span class="text-sm text-muted-foreground" role="status">@_builtInResult</span>
+                    </Field>
+                </FieldGroup>
+            </EditForm>
+        </div>
+        """,
+
+        ["ValidationDocs|Custom Rule"] =
+            """
+        <div class="w-full max-w-sm">
+            <EditForm Model="_custom" OnValidSubmit="CustomSubmitted">
+                <FieldGroup>
+                    <Field>
+                        <FieldLabel For="custom-code">Promo code</FieldLabel>
+                        <Input @bind-Value="_custom.Code" Id="custom-code" Placeholder="DP-SHADCN" />
+                        <ShadcnCustomValidator For="() => _custom.Code" IsValid="IsPromoCode"
+                                               Message="That code is not valid." />
+                        <FieldError For="() => _custom.Code" />
+                    </Field>
+                    <Field Orientation="FieldOrientation.Horizontal">
+                        <Button Type="submit" Variant="ButtonVariant.Outline">Apply</Button>
+                        <span class="text-sm text-muted-foreground" role="status">@_customResult</span>
+                    </Field>
+                </FieldGroup>
+            </EditForm>
+        </div>
+        """,
+
+        ["ValidationDocs|Data Annotations"] =
+            """
+        <div class="w-full max-w-sm">
+            <EditForm Model="_annotated" OnValidSubmit="AnnotatedSubmitted">
+                <ShadcnDataAnnotationsValidator />
+                <FieldGroup>
+                    <Field>
+                        <FieldLabel For="annotation-title">Title</FieldLabel>
+                        <Input @bind-Value="_annotated.Title" Id="annotation-title" />
+                        <FieldError For="() => _annotated.Title" />
+                    </Field>
+                    <Field Orientation="FieldOrientation.Horizontal">
+                        <Button Type="submit">Save</Button>
+                        <span class="text-sm text-muted-foreground" role="status">@_annotatedResult</span>
+                    </Field>
+                </FieldGroup>
+            </EditForm>
+        </div>
         """,
     };
 

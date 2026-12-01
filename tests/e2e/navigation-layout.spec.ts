@@ -231,4 +231,25 @@ test.describe("navigation and layout", () => {
     await expect(firstPreviewBody(page).locator("[data-slot='attachment']").first()).toBeVisible();
     expect(errors).toEqual([]);
   });
+
+  test("the header search opens the palette and navigates to a component", async ({ page }) => {
+    const errors = watchErrors(page);
+    await openDocs(page, "button", "button");
+
+    await expect(page.locator("#docs-search-trigger")).toBeVisible();
+    await page.keyboard.press("Control+k");
+
+    const dialog = page.locator("[data-slot='dialog-content']");
+    await expect(dialog).toBeVisible();
+
+    const input = dialog.locator("[data-slot='command-input']");
+    await input.fill("sideba");
+    const item = dialog.getByRole("option", { name: "Sidebar", exact: true });
+    await expect(item).toBeVisible();
+    await item.click();
+
+    await expect(page).toHaveURL(/\/docs\/components\/sidebar$/);
+    await expect(page.locator("h1.docs-title")).toHaveText("Sidebar");
+    expect(errors).toEqual([]);
+  });
 });

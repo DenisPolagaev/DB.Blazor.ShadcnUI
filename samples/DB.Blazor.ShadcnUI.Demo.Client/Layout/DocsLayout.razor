@@ -7,11 +7,15 @@
     <div class="site-body @(IsFullBleed ? "site-body-home" : null)">
         @if (!IsFullBleed)
         {
-            <DocsSidebar ActiveSlug="@Slug" />
+            <DocsSidebar ActiveSlug="@Slug" BlocksSection="@IsBlocksSection" />
         }
         <main class="docs-main @(IsFullBleed ? "docs-main-home" : null)">
             @Body
         </main>
+        @if (!IsFullBleed)
+        {
+            <DocsRail />
+        }
         <Toaster />
         <DialogHost />
     </div>
@@ -21,22 +25,46 @@
     /// <summary>The component slug of the current page, for the sidebar highlight.</summary>
     private string? Slug { get; set; }
 
-    /// <summary>The landing page and the blocks section are full-bleed: no docs sidebar.</summary>
+    /// <summary>The landing page and the standalone block pages are full-bleed: no docs sidebar.</summary>
     private bool IsFullBleed { get; set; }
+
+    /// <summary>True on the blocks routes; the sidebar switches to the block groups there.</summary>
+    private bool IsBlocksSection { get; set; }
 
     protected override void OnParametersSet()
     {
         var path = new Uri(Navigation.Uri).AbsolutePath.Trim('/');
-        IsFullBleed = path.Length == 0 || path == "blocks" || path.StartsWith("blocks/", StringComparison.Ordinal)
+        IsBlocksSection = path == "blocks" || path.StartsWith("blocks/", StringComparison.Ordinal);
+        // The blocks gallery (/blocks and /blocks/{category}) uses the docs shell with the blocks
+        // navigation. A block page itself (/blocks/{slug}) mirrors the upstream /view route: the
+        // block owns the viewport, so the chrome is dropped there only.
+        IsFullBleed = path.Length == 0 || IsStandaloneBlock(path)
             || path == "typeset" || path.StartsWith("typeset/", StringComparison.Ordinal)
             || path == "create" || path.StartsWith("create/", StringComparison.Ordinal)
             || path == "preview" || path.StartsWith("preview/", StringComparison.Ordinal);
         Slug = ResolveSlug(path);
     }
 
+    private static bool IsStandaloneBlock(string path)
+    {
+        var segments = path.Split('/');
+        return segments.Length == 2 && segments[0] == "blocks" && DocCatalog.FindBlock(segments[1]) is not null;
+    }
+
     private static string? ResolveSlug(string path)
     {
         var segments = path.Split('/');
+        if (segments.Length == 1 && segments[0] == "blocks")
+        {
+            return "blocks";
+        }
+
+        if (segments.Length == 2 && segments[0] == "blocks" && DocCatalog.FindBlockGroup(segments[1]) is not null)
+        {
+            // A group page lights up its own entry in the blocks navigation.
+            return segments[1];
+        }
+
         if (segments.Length >= 3 && segments[0] == "docs" && segments[1] == "components")
         {
             return segments[2];

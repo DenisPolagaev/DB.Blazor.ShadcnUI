@@ -21,8 +21,7 @@
 <MediaDocs Slug="@Slug" />
 <ChartDocs Slug="@Slug" />
 <CodeBlockDocs Slug="@Slug" />
-<NavigationMenuDocs Slug="@Slug" />
-<P0NumberFieldDocs Slug="@Slug" />
+<NavigationMenuDocs Slug="@Slug" /><P0NumberFieldDocs Slug="@Slug" />
 <P0RatingDocs Slug="@Slug" />
 <P0PhoneInputDocs Slug="@Slug" />
 <P0TimePickerDocs Slug="@Slug" />
@@ -65,6 +64,12 @@
 <P3TranscriptViewerDocs Slug="@Slug" />
 <P3SpreadsheetDocs Slug="@Slug" />
 <P3VirtualKeyboardDocs Slug="@Slug" />
+<IconsDocs Slug="@Slug" />
+<ValidationDocs Slug="@Slug" />
+
+@* Every component page ends with the generated API Reference: parameters, events and the
+   component's own design notes, read from the shipped assembly. *@
+<ApiReference Slug="@Slug" />
 
 @if (DocCatalog.Find(Slug) is null)
 {

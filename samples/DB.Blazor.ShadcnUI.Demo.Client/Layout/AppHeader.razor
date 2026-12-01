@@ -23,6 +23,12 @@
         </nav>
 
         <div class="site-actions">
+            <button type="button" class="site-search" id="docs-search-trigger" aria-label="Search documentation"
+                    aria-haspopup="dialog" @onclick="OpenSearch">
+                <DemoIcon Name="search" Class="site-search-icon" />
+                <span class="site-search-text">Search docs...</span>
+                <kbd class="site-search-kbd">Ctrl K</kbd>
+            </button>
             <select class="site-style-select" value="@_style" @onchange="SetStyleAsync" aria-label="Style preset">
                 @foreach (var style in Styles)
                 {
@@ -44,12 +50,42 @@
     </div>
 </header>
 
+<DocsSearch @bind-Open="_searchOpen" />
+
 @code {
     [Inject] private IJSRuntime Js { get; set; } = default!;
 
     private static readonly string[] Styles = ["nova", "luma", "lyra", "maia", "mira", "rhea", "sera", "vega"];
 
     private string _style = "nova";
+
+    private bool _searchOpen;
+
+    private void OpenSearch() => _searchOpen = true;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        // Ctrl/Cmd+K opens the palette from anywhere. The listener lives in the browser so it
+        // survives the header re-rendering on navigation; the click goes through Blazor.
+        try
+        {
+            await Js.InvokeVoidAsync(
+                "eval",
+                "if (!window.__dpSearchShortcut) { window.__dpSearchShortcut = true; " +
+                "document.addEventListener('keydown', function (event) { " +
+                "if ((event.ctrlKey || event.metaKey) && (event.key === 'k' || event.key === 'K')) { " +
+                "var trigger = document.getElementById('docs-search-trigger'); " +
+                "if (trigger) { event.preventDefault(); trigger.click(); } } }); }");
+        }
+        catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException)
+        {
+        }
+    }
 
     private async Task ToggleThemeAsync() =>
         await Js.InvokeVoidAsync(

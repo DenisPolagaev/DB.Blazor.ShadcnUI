@@ -6,6 +6,12 @@ public sealed record DocEntry(string Slug, string Name, string Description);
 /// <summary>A registry block: the page, its title/description and the category it is browsed under.</summary>
 public sealed record BlockEntry(string Slug, string Name, string Description, string Category);
 
+/// <summary>One logic group of the catalogue: the sidebar and the index render these in order.</summary>
+public sealed record DocGroup(string Slug, string Name, string Description, IReadOnlyList<DocEntry> Entries);
+
+/// <summary>One logic group of the registry blocks (<c>/blocks</c>).</summary>
+public sealed record BlockGroup(string Slug, string Name, string Description, IReadOnlyList<BlockEntry> Entries);
+
 /// <summary>A chart-gallery example (`registry/new-york-v4/charts`).</summary>
 public sealed record ChartEntry(string Slug, string Name, string Type, bool FullWidth, string Component);
 
@@ -115,6 +121,8 @@ public static class DocCatalog
         new("trace", "Trace", "The building block for reasoning, tool calls, sources and more."),
         new("tree", "Tree", "A hierarchical list with expansion, selection and tri-state checking."),
         new("typography", "Typography", "Styles for headings, paragraphs, lists, etc."),
+        new("icons", "Icons", "Switch the glyph set of every component for Lucide, Tabler, Hugeicons, Phosphor or Remixicon."),
+        new("validation", "Validation", "Renderless required, length, range, regex, compare and custom validators for the ambient EditForm."),
         new("gantt", "Gantt", "An interactive Gantt timeline with dependencies, milestones, drag and resize."),
         new("compare-slider", "Compare Slider", "A before/after image comparison slider with keyboard control."),
         new("cascader", "Cascader", "A hierarchical picker with drill-down columns, search and asynchronous levels."),
@@ -225,13 +233,111 @@ public static class DocCatalog
         new("preview-03", "Preview 03", "The chat-workspace preview block used by the theme gallery.", "preview"),
     ];
 
-    /// <summary>The featured blocks on `/blocks`, in the upstream `FEATURED_BLOCKS` order.</summary>
-    public static readonly IReadOnlyList<string> FeaturedBlocks =
-        ["dashboard-01", "sidebar-07", "sidebar-03", "login-03", "login-04"];
+    /// <summary>
+    /// The blocks grouped by what they are for, in the order the sidebar and the index show them.
+    /// The group names match the registry folders (Sidebar, Login, Signup) so the left navigation
+    /// reads like the components one: one page per group with every example on it.
+    /// </summary>
+    private static readonly (string Slug, string Name, string Description, string[] Slugs)[] BlockGroupOrder =
+    [
+        ("sidebar", "Sidebar", "Navigation shells: collapsible, floating, inset and nested sidebars.",
+        [
+            "sidebar-01", "sidebar-02", "sidebar-03", "sidebar-04", "sidebar-05", "sidebar-06", "sidebar-07",
+            "sidebar-08", "sidebar-09", "sidebar-10", "sidebar-11", "sidebar-12", "sidebar-13", "sidebar-14",
+            "sidebar-15", "sidebar-16",
+        ]),
+        ("login", "Login", "Sign-in pages with forms, cover images and social providers.",
+        [
+            "login-01", "login-02", "login-03", "login-04", "login-05",
+        ]),
+        ("signup", "Signup", "Registration pages that pair with the login screens.",
+        [
+            "signup-01", "signup-02", "signup-03", "signup-04", "signup-05",
+        ]),
+        ("dashboard", "Dashboard", "An application shell with a sidebar, cards, charts and a data table.",
+        [
+            "dashboard-01",
+        ]),
+        ("theme-previews", "Theme Previews", "The UI-elements, commerce and chat previews used by the theme gallery.",
+        [
+            "preview", "preview-02", "preview-03",
+        ]),
+    ];
+    /// <summary>The block groups, built once from the order above plus the registry.</summary>
+    public static readonly IReadOnlyList<BlockGroup> BlockGroups = BuildBlockGroups();
 
-    /// <summary>The browse categories, in the upstream `registryCategories` order.</summary>
-    public static readonly IReadOnlyList<(string Slug, string Name)> BlockCategories =
-        [("sidebar", "Sidebar"), ("login", "Login"), ("signup", "Signup")];
+    /// <summary>
+    /// The logic groups of the components catalogue, in the order the sidebar and the index show
+    /// them. Every ported component belongs to one group; anything the order misses still shows up
+    /// in the fallback "More" group, so a new port is never hidden.
+    /// </summary>
+    private static readonly (string Slug, string Name, string Description, string[] Slugs)[] ComponentGroupOrder =
+    [
+        ("layout", "Layout", "Page structure: cards, disclosure, spacing and the sidebar shell.",
+        [
+            "accordion", "aspect-ratio", "card", "collapsible", "item", "resizable", "scroll-area", "separator",
+            "sidebar",
+        ]),
+        ("inputs", "Inputs & Forms", "Buttons, fields, pickers and everything else a form needs.",
+        [
+            "button", "button-group", "cascader", "checkbox", "color-picker", "combobox", "credit-card-input",
+            "emoji-picker", "field", "file-upload", "input", "input-group", "input-otp", "label", "mention",
+            "native-select", "number-field", "phone-input", "questionnaire", "radio-group", "rating", "select",
+            "signature-pad", "slider", "switch", "textarea", "toggle", "toggle-group", "virtual-keyboard",
+            "voice-input", "voice-picker",
+        ]),
+        ("navigation", "Navigation", "Moving between pages and views: menus, tabs, breadcrumbs and pagination.",
+        [
+            "breadcrumb", "dock", "menubar", "navigation-menu", "pagination", "scroll-spy", "stepper", "tabs",
+        ]),
+        ("overlays", "Overlays & Dialogs", "Content layered over the page: dialogs, menus, popovers and tours.",
+        [
+            "action-bar", "alert-dialog", "command", "context-menu", "dialog", "drawer", "dropdown-menu",
+            "hover-card", "popover", "sheet", "tour", "tooltip",
+        ]),
+        ("feedback", "Feedback & Status", "Telling the user what happened: alerts, progress, loading and empty states.",
+        [
+            "alert", "empty", "live-region", "progress", "skeleton", "sonner", "spinner", "toast",
+        ]),
+        ("data-display", "Data Display", "Read-only content: avatars, badges, charts, code and documents.",
+        [
+            "avatar", "badge", "chart", "code-block", "contribution-graph", "kbd", "markdown", "pdf-document",
+            "timeline",
+        ]),
+        ("data-grids", "Data Grids & Boards", "Tables, boards and hierarchical data with editing and drag-and-drop.",
+        [
+            "data-table", "gantt", "kanban", "pivot-table", "sortable", "spreadsheet", "table", "tree",
+        ]),
+        ("date-time", "Date & Time", "Calendars, pickers, durations and relative timestamps.",
+        [
+            "calendar", "date-picker", "duration-picker", "event-calendar", "relative-time", "time-picker",
+        ]),
+        ("editors", "Editors", "Rich text, Markdown and structured query editing.",
+        [
+            "markdown-editor", "query-builder", "rich-text-editor",
+        ]),
+        ("media", "Media", "Images, audio, video, barcodes and transcripts.",
+        [
+            "barcode", "carousel", "compare-slider", "cropper", "live-waveform", "media-player",
+            "transcript-viewer",
+        ]),
+        ("chat", "Chat & AI", "Conversation surfaces: messages, attachments, composers and agent traces.",
+        [
+            "attachment", "bubble", "marker", "message", "message-scroller", "prompt-input", "response-stream",
+            "trace",
+        ]),
+        ("effects", "Effects & Motion", "Decorative animation: marquees, confetti, text motion and backgrounds.",
+        [
+            "background-pattern", "confetti", "marquee", "number-ticker", "text-animate",
+        ]),
+        ("utilities", "Utilities", "Cross-cutting services and text styles rather than visual components.",
+        [
+            "direction", "icons", "theme-service", "typography", "validation",
+        ]),
+    ];
+
+    /// <summary>The component groups, built once from the order above plus the catalogue.</summary>
+    public static readonly IReadOnlyList<DocGroup> ComponentGroups = BuildComponentGroups();
 
     /// <summary>The chart gallery examples, in the upstream `charts.tsx` order per type.</summary>
     public static readonly IReadOnlyList<ChartEntry> Charts =
@@ -399,6 +505,104 @@ public static class DocCatalog
     public static BlockEntry? FindBlock(string? slug) =>
         Blocks.FirstOrDefault(entry => string.Equals(entry.Slug, slug, StringComparison.OrdinalIgnoreCase));
 
-    public static IEnumerable<BlockEntry> BlocksIn(string? category) =>
-        Blocks.Where(entry => string.Equals(entry.Category, category, StringComparison.OrdinalIgnoreCase));
+    /// <summary>A block group by its route slug (<c>/blocks/sidebar</c>); <c>null</c> for a block page.</summary>
+    public static BlockGroup? FindBlockGroup(string? slug) =>
+        BlockGroups.FirstOrDefault(group => string.Equals(group.Slug, slug, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>
+    /// Filters the component groups by a free-text query. A group is dropped when none of its
+    /// entries match, and every remaining group is narrowed to its matches, so the index can render
+    /// the search result with the same grouping as the full list.
+    /// </summary>
+    public static IReadOnlyList<DocGroup> SearchComponents(string? query)
+    {
+        if (string.IsNullOrWhiteSpace(query))
+        {
+            return ComponentGroups;
+        }
+
+        return ComponentGroups
+            .Select(group => group with
+            {
+                Entries = group.Entries.Where(entry => Matches(query, entry.Name, entry.Description)).ToList(),
+            })
+            .Where(group => group.Entries.Count > 0)
+            .ToList();
+    }
+
+    /// <summary>Filters the block groups by a free-text query, the same way the components are filtered.</summary>
+    public static IReadOnlyList<BlockGroup> SearchBlocks(string? query)
+    {
+        if (string.IsNullOrWhiteSpace(query))
+        {
+            return BlockGroups;
+        }
+
+        return BlockGroups
+            .Select(group => group with
+            {
+                Entries = group.Entries.Where(entry => Matches(query, entry.Name, entry.Description)).ToList(),
+            })
+            .Where(group => group.Entries.Count > 0)
+            .ToList();
+    }
+
+    private static bool Matches(string query, string name, string description) =>
+        name.Contains(query.Trim(), StringComparison.OrdinalIgnoreCase)
+        || description.Contains(query.Trim(), StringComparison.OrdinalIgnoreCase);
+
+    private static IReadOnlyList<DocGroup> BuildComponentGroups()
+    {
+        var bySlug = Components.ToDictionary(entry => entry.Slug, StringComparer.OrdinalIgnoreCase);
+        var grouped = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var groups = new List<DocGroup>();
+
+        foreach (var (slug, name, description, slugs) in ComponentGroupOrder)
+        {
+            var entries = slugs
+                .Where(slug => grouped.Add(slug) && bySlug.ContainsKey(slug))
+                .Select(slug => bySlug[slug])
+                .ToList();
+            if (entries.Count > 0)
+            {
+                groups.Add(new DocGroup(slug, name, description, entries));
+            }
+        }
+
+        // Never hide a component because its slug was not added to the order above.
+        var rest = Components.Where(entry => grouped.Add(entry.Slug)).ToList();
+        if (rest.Count > 0)
+        {
+            groups.Add(new DocGroup("more", "More", "Components that do not have a group yet.", rest));
+        }
+
+        return groups;
+    }
+
+    private static IReadOnlyList<BlockGroup> BuildBlockGroups()
+    {
+        var bySlug = Blocks.ToDictionary(entry => entry.Slug, StringComparer.OrdinalIgnoreCase);
+        var grouped = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var groups = new List<BlockGroup>();
+
+        foreach (var (slug, name, description, slugs) in BlockGroupOrder)
+        {
+            var entries = slugs
+                .Where(blockSlug => grouped.Add(blockSlug) && bySlug.ContainsKey(blockSlug))
+                .Select(blockSlug => bySlug[blockSlug])
+                .ToList();
+            if (entries.Count > 0)
+            {
+                groups.Add(new BlockGroup(slug, name, description, entries));
+            }
+        }
+
+        var rest = Blocks.Where(entry => grouped.Add(entry.Slug)).ToList();
+        if (rest.Count > 0)
+        {
+            groups.Add(new BlockGroup("more", "More", "Blocks that do not have a group yet.", rest));
+        }
+
+        return groups;
+    }
 }

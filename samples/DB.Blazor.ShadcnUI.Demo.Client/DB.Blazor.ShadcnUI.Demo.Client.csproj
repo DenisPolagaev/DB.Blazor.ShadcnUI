@@ -31,4 +31,20 @@
     <ProjectReference Include="..\..\src\DB.Blazor.ShadcnUI\DB.Blazor.ShadcnUI.csproj" />
   </ItemGroup>
 
+  <!--
+    The API Reference tables are built from the library's XML documentation, so the demo embeds
+    the library's doc file. The project reference is built before this project's resources are
+    prepared, so the file exists; when it does not (a clean build without dependencies, a partial
+    build), the tables still render from reflection and just lose the prose.
+  -->
+  <Target Name="EmbedShadcnDocumentation" BeforeTargets="AssignTargetPaths" DependsOnTargets="ResolveProjectReferences">
+    <PropertyGroup>
+      <_ShadcnDocumentationFile>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\src\DB.Blazor.ShadcnUI\bin\$(Configuration)\net10.0\DB.Blazor.ShadcnUI.xml'))</_ShadcnDocumentationFile>
+    </PropertyGroup>
+    <ItemGroup>
+      <EmbeddedResource Include="$(_ShadcnDocumentationFile)" LogicalName="DB.Blazor.ShadcnUI.xml"
+                        Condition="Exists('$(_ShadcnDocumentationFile)')" />
+    </ItemGroup>
+  </Target>
+
 </Project>

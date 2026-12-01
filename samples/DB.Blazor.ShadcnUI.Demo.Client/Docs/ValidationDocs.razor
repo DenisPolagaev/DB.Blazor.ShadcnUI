@@ -1,0 +1,202 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+@using System.ComponentModel.DataAnnotations
+
+@if (Slug == "validation")
+{
+    <DocPage Title="Validation"
+             Description="Renderless validators that write into the ambient EditForm, so FieldError, ValidationMessage and aria-invalid work without a data-annotation attribute."
+             Code="@ValidationCode" Usage="@ValidationUsage">
+        <Preview>
+            <div class="w-full max-w-sm">
+                <EditForm Model="_preview" OnValidSubmit="PreviewSubmitted">
+                    <FieldGroup>
+                        <Field>
+                            <FieldLabel For="preview-email">Email</FieldLabel>
+                            <Input @bind-Value="_preview.Email" Id="preview-email" Type="email" Placeholder="ada@example.com" />
+                            <ShadcnRequiredValidator For="() => _preview.Email" />
+                            <ShadcnRegexValidator For="() => _preview.Email"
+                                                  Pattern="@EmailPattern"
+                                                  Message="Enter a valid email address." />
+                            <FieldError For="() => _preview.Email" />
+                        </Field>
+                        <Field>
+                            <FieldLabel For="preview-age">Age</FieldLabel>
+                            <NumberField @bind-Value="_preview.Age" Id="preview-age" Min="0" Max="130" />
+                            <ShadcnRangeValidator For="() => _preview.Age" Min="18" Max="120"
+                                                  Message="Age must be between 18 and 120." />
+                            <FieldError For="() => _preview.Age" />
+                        </Field>
+                        <Field Orientation="FieldOrientation.Horizontal">
+                            <Button Type="submit">Submit</Button>
+                            @if (_previewSubmitted)
+                            {
+                                <span class="text-sm text-muted-foreground" role="status">Saved.</span>
+                            }
+                        </Field>
+                    </FieldGroup>
+                </EditForm>
+            </div>
+        </Preview>
+
+        <Examples>
+            <h3 class="docs-example-title">Built-in Validators</h3>
+            <DocExample Page="ValidationDocs" Title="Built-in Validators" BodyClass="docs-preview-body">
+                <div class="w-full max-w-sm">
+                    <EditForm Model="_builtIn" OnValidSubmit="BuiltInSubmitted">
+                        <FieldGroup>
+                            <Field>
+                                <FieldLabel For="builtin-name">Display name</FieldLabel>
+                                <Input @bind-Value="_builtIn.Name" Id="builtin-name" />
+                                <ShadcnRequiredValidator For="() => _builtIn.Name" />
+                                <ShadcnLengthValidator For="() => _builtIn.Name" Min="3" Max="24"
+                                                       Message="Use 3 to 24 characters." />
+                                <FieldError For="() => _builtIn.Name" />
+                            </Field>
+                            <Field>
+                                <FieldLabel For="builtin-quantity">Quantity</FieldLabel>
+                                <NumberField @bind-Value="_builtIn.Quantity" Id="builtin-quantity" Min="1" Max="99" />
+                                <ShadcnRangeValidator For="() => _builtIn.Quantity" Min="1" Max="99" />
+                                <FieldError For="() => _builtIn.Quantity" />
+                            </Field>
+                            <Field>
+                                <FieldLabel For="builtin-confirm">Confirm quantity</FieldLabel>
+                                <NumberField @bind-Value="_builtIn.ConfirmQuantity" Id="builtin-confirm" Min="1" Max="99" />
+                                <ShadcnCompareValidator For="() => _builtIn.ConfirmQuantity"
+                                                        CompareTo="() => _builtIn.Quantity"
+                                                        Operator="ComparisonOperator.Equal"
+                                                        Message="The quantities must match." />
+                                <FieldError For="() => _builtIn.ConfirmQuantity" />
+                            </Field>
+                            <Field Orientation="FieldOrientation.Horizontal">
+                                <Button Type="submit">Validate</Button>
+                                <span class="text-sm text-muted-foreground" role="status">@_builtInResult</span>
+                            </Field>
+                        </FieldGroup>
+                    </EditForm>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Custom Rule</h3>
+            <DocExample Page="ValidationDocs" Title="Custom Rule" BodyClass="docs-preview-body">
+                <div class="w-full max-w-sm">
+                    <EditForm Model="_custom" OnValidSubmit="CustomSubmitted">
+                        <FieldGroup>
+                            <Field>
+                                <FieldLabel For="custom-code">Promo code</FieldLabel>
+                                <Input @bind-Value="_custom.Code" Id="custom-code" Placeholder="DP-SHADCN" />
+                                <ShadcnCustomValidator For="() => _custom.Code" IsValid="IsPromoCode"
+                                                       Message="That code is not valid." />
+                                <FieldError For="() => _custom.Code" />
+                            </Field>
+                            <Field Orientation="FieldOrientation.Horizontal">
+                                <Button Type="submit" Variant="ButtonVariant.Outline">Apply</Button>
+                                <span class="text-sm text-muted-foreground" role="status">@_customResult</span>
+                            </Field>
+                        </FieldGroup>
+                    </EditForm>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Data Annotations</h3>
+            <DocExample Page="ValidationDocs" Title="Data Annotations" BodyClass="docs-preview-body">
+                <div class="w-full max-w-sm">
+                    <EditForm Model="_annotated" OnValidSubmit="AnnotatedSubmitted">
+                        <ShadcnDataAnnotationsValidator />
+                        <FieldGroup>
+                            <Field>
+                                <FieldLabel For="annotation-title">Title</FieldLabel>
+                                <Input @bind-Value="_annotated.Title" Id="annotation-title" />
+                                <FieldError For="() => _annotated.Title" />
+                            </Field>
+                            <Field Orientation="FieldOrientation.Horizontal">
+                                <Button Type="submit">Save</Button>
+                                <span class="text-sm text-muted-foreground" role="status">@_annotatedResult</span>
+                            </Field>
+                        </FieldGroup>
+                    </EditForm>
+                </div>
+            </DocExample>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    [Parameter] public string? Slug { get; set; }
+
+    private PreviewModel _preview = new() { Age = 24m };
+    private BuiltInModel _builtIn = new();
+    private CustomModel _custom = new();
+    private AnnotatedModel _annotated = new();
+    private bool _previewSubmitted;
+    private string _builtInResult = string.Empty;
+    private string _customResult = string.Empty;
+    private string _annotatedResult = string.Empty;
+
+    private void PreviewSubmitted() => _previewSubmitted = true;
+
+    private void BuiltInSubmitted() => _builtInResult = "Valid.";
+
+    private void CustomSubmitted() => _customResult = "Provider.";
+
+    private void AnnotatedSubmitted() => _annotatedResult = "Saved.";
+
+    private static bool IsPromoCode(object? value) => value is "DP-SHADCN";
+
+    private const string EmailPattern = @"^[^@\s]+@[^@\s]+\.[^@\s]+$";
+
+    private const string ValidationCode =
+        """
+        <EditForm Model="model" OnValidSubmit="SaveAsync">
+            <FieldGroup>
+                <Field>
+                    <FieldLabel For="email">Email</FieldLabel>
+                    <Input @bind-Value="model.Email" Id="email" Type="email" />
+                    <ShadcnRequiredValidator For="() => model.Email" />
+                    <ShadcnRegexValidator For="() => model.Email"
+                                          Pattern="^[^@\s]+@[^@\s]+\.[^@\s]+$"
+                                          Message="Enter a valid email address." />
+                    <FieldError For="() => model.Email" />
+                </Field>
+            </FieldGroup>
+        </EditForm>
+        """;
+
+    private const string ValidationUsage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <EditForm Model="model" OnValidSubmit="SaveAsync">
+            <ShadcnRequiredValidator For="() => model.Name" />
+            <ShadcnLengthValidator For="() => model.Name" Min="3" Max="24" />
+            <ShadcnRangeValidator For="() => model.Age" Min="18" Max="120" />
+            <ShadcnRegexValidator For="() => model.Code" Pattern="^DP-[A-Z]+$" />
+            <ShadcnCompareValidator For="() => model.Confirm" CompareTo="() => model.Password" />
+            <ShadcnCustomValidator For="() => model.Code" IsValid="IsPromoCode" />
+        </EditForm>
+        """;
+
+    private sealed class PreviewModel
+    {
+        public string? Email { get; set; }
+        public decimal? Age { get; set; }
+    }
+
+    private sealed class BuiltInModel
+    {
+        public string? Name { get; set; }
+        public decimal? Quantity { get; set; } = 1m;
+        public decimal? ConfirmQuantity { get; set; } = 1m;
+    }
+
+    private sealed class CustomModel
+    {
+        public string? Code { get; set; }
+    }
+
+    private sealed class AnnotatedModel
+    {
+        [Required]
+        [StringLength(40, MinimumLength = 3)]
+        public string? Title { get; set; }
+    }
+}

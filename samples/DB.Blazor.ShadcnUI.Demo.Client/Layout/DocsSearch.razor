@@ -1,0 +1,85 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Layout
+@inject NavigationManager Navigation
+
+@* The docs command palette behind the header search (shadcn/ui's ⌘K search). The items are
+   registered per catalogue section and the browser filters them as the query is typed. *@
+
+<CommandDialog Open="_open" OpenChanged="SetOpenAsync"
+              Title="Search documentation"
+              Description="Search components, blocks, guides, AI elements, charts and graphs.">
+    <CommandInput Placeholder="Search components, blocks, guides..." />
+    <CommandList>
+        <CommandEmpty>No results found.</CommandEmpty>
+        @foreach (var group in Groups)
+        {
+            <CommandGroup Heading="@group.Name">
+                @foreach (var item in group.Items)
+                {
+                    <CommandItem Value="@item.Name" Keywords="@item.Keywords"
+                                 OnSelect="() => SelectAsync(item.Href)">
+                        <span>@item.Name</span>
+                    </CommandItem>
+                }
+            </CommandGroup>
+        }
+    </CommandList>
+</CommandDialog>
+
+@code {
+    /// <summary>The static search index, built once from the catalogue.</summary>
+    private static readonly IReadOnlyList<SearchGroup> Groups = BuildGroups();
+
+    private bool _open;
+
+    /// <summary>The open state (`@bind-Open`); closing is forwarded to the owner.</summary>
+    [Parameter] public bool Open { get; set; }
+
+    /// <summary>Raised when the palette opens or closes.</summary>
+    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+
+    protected override void OnParametersSet() => _open = Open;
+
+    private async Task SetOpenAsync(bool value)
+    {
+        _open = value;
+        await OpenChanged.InvokeAsync(value);
+    }
+
+    private Task SelectAsync(string href)
+    {
+        Navigation.NavigateTo(href);
+        return SetOpenAsync(false);
+    }
+
+    private static IReadOnlyList<SearchGroup> BuildGroups() =>
+    [
+        new("Components", DocCatalog.ComponentGroups
+            .SelectMany(group => group.Entries.Select(entry => new SearchItem(
+                entry.Name,
+                $"/docs/components/{entry.Slug}",
+                $"{group.Name} {entry.Description}")))
+            .ToList()),
+        new("Blocks", DocCatalog.Blocks
+            .Select(entry => new SearchItem(entry.Name, $"/blocks/{entry.Slug}", $"{entry.Category} {entry.Description}"))
+            .ToList()),
+        new("Guides", DocCatalog.Guides
+            .Select(entry => new SearchItem(entry.Name, GuideHref(entry.Slug), entry.Description))
+            .ToList()),
+        new("AI Elements", DocCatalog.AiElements
+            .Select(entry => new SearchItem(entry.Name, $"/docs/ai-elements/{entry.Slug}", entry.Description))
+            .ToList()),
+        new("Charts", DocCatalog.ChartTypes
+            .Select(type => new SearchItem($"{type.Name} charts", $"/docs/charts/{type.Slug}", $"{type.Name} charts"))
+            .ToList()),
+        new("Graph", DocCatalog.Graphs
+            .Select(entry => new SearchItem(entry.Name, $"/docs/graph/{entry.Slug}", entry.Description))
+            .ToList()),
+    ];
+
+    private static string GuideHref(string slug) =>
+        string.Equals(slug, "introduction", StringComparison.OrdinalIgnoreCase) ? "/docs" : $"/docs/{slug}";
+
+    private sealed record SearchItem(string Name, string Href, string Keywords);
+
+    private sealed record SearchGroup(string Name, IReadOnlyList<SearchItem> Items);
+}

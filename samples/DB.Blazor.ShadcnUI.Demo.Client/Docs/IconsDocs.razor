@@ -1,0 +1,140 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@if (Slug == "icons")
+{
+    <DocPage Title="Icons"
+             Description="shadcn/ui generates components for five icon libraries; the port ships all five, and IconLibraryProvider switches the glyphs of a subtree."
+             Code="@IconsCode" Usage="@IconsUsage">
+        <Preview>
+            <IconLibraryProvider Library="@_previewLibrary">
+                <div class="flex w-full max-w-md flex-col gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        @foreach (var library in Libraries)
+                        {
+                            <Button Size="ButtonSize.Sm"
+                                    Variant="@(library == _previewLibrary ? ButtonVariant.Default : ButtonVariant.Outline)"
+                                    @onclick="() => _previewLibrary = library">
+                                @Label(library)
+                            </Button>
+                        }
+                    </div>
+                    <div class="flex flex-wrap items-center gap-4 rounded-lg border p-4">
+                        <ChevronDownIcon Size="20" />
+                        <ChevronRightIcon Size="20" />
+                        <CheckIcon Size="20" />
+                        <SearchIcon Size="20" />
+                        <XIcon Size="20" />
+                        <CircleCheckIcon Size="20" />
+                        <InfoIcon Size="20" />
+                        <PlusIcon Size="20" />
+                        <MinusIcon Size="20" />
+                        <MoreHorizontalIcon Size="20" />
+                    </div>
+                    <p class="text-sm text-muted-foreground">
+                        The same ten glyph slots, rendered by @Label(_previewLibrary).
+                    </p>
+                </div>
+            </IconLibraryProvider>
+        </Preview>
+
+        <Examples>
+            <h3 class="docs-example-title">Components Follow The Provider</h3>
+            <DocExample Page="IconsDocs" Title="Components Follow The Provider" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-md flex-col gap-4">
+                    @foreach (var library in Libraries)
+                    {
+                        <IconLibraryProvider Library="@library">
+                            <div class="flex items-center gap-4">
+                                <span class="w-24 text-sm text-muted-foreground">@Label(library)</span>
+                                <NativeSelect Class="w-48">
+                                    <NativeSelectOption>Select a fruit</NativeSelectOption>
+                                    <NativeSelectOption>Apple</NativeSelectOption>
+                                    <NativeSelectOption>Banana</NativeSelectOption>
+                                </NativeSelect>
+                            </div>
+                        </IconLibraryProvider>
+                    }
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Nested Providers</h3>
+            <DocExample Page="IconsDocs" Title="Nested Providers" BodyClass="docs-preview-body">
+                <IconLibraryProvider Library="ShadcnIconLibrary.Lucide">
+                    <div class="flex w-full max-w-md flex-col gap-2">
+                        <div class="flex items-center gap-3 text-sm">
+                            <ChevronDownIcon Size="20" />
+                            <span>Lucide (outer)</span>
+                        </div>
+                        <IconLibraryProvider Library="ShadcnIconLibrary.Phosphor">
+                            <div class="flex items-center gap-3 text-sm">
+                                <ChevronDownIcon Size="20" />
+                                <span>Phosphor (inner)</span>
+                                <ChevronDownIcon Size="20" class="text-muted-foreground" />
+                                <span class="text-muted-foreground">both chevrons come from the nearest provider</span>
+                            </div>
+                        </IconLibraryProvider>
+                        <div class="flex items-center gap-3 text-sm">
+                            <ChevronDownIcon Size="20" />
+                            <span>Lucide again</span>
+                        </div>
+                    </div>
+                </IconLibraryProvider>
+            </DocExample>
+
+            <h3 class="docs-example-title">Sizes And Classes</h3>
+            <DocExample Page="IconsDocs" Title="Sizes And Classes" BodyClass="docs-preview-body">
+                <div class="flex flex-wrap items-center gap-4">
+                    <SearchIcon Size="14" />
+                    <SearchIcon Size="18" />
+                    <SearchIcon Size="24" />
+                    <SearchIcon Size="32" />
+                    <SearchIcon Size="32" Class="text-muted-foreground" />
+                    <SearchIcon Size="32" Class="text-primary" />
+                </div>
+            </DocExample>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    [Parameter] public string? Slug { get; set; }
+
+    private static readonly ShadcnIconLibrary[] Libraries =
+    [
+        ShadcnIconLibrary.Lucide,
+        ShadcnIconLibrary.Tabler,
+        ShadcnIconLibrary.Hugeicons,
+        ShadcnIconLibrary.Phosphor,
+        ShadcnIconLibrary.Remixicon,
+    ];
+
+    private ShadcnIconLibrary _previewLibrary = ShadcnIconLibrary.Lucide;
+
+    private static string Label(ShadcnIconLibrary library) => library.ToString();
+
+    private const string IconsCode =
+        """
+        <IconLibraryProvider Library="ShadcnIconLibrary.Phosphor">
+            <Button>
+                Save <ChevronDownIcon Size="16" />
+            </Button>
+        </IconLibraryProvider>
+        """;
+
+    private const string IconsUsage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <!-- Lucide by default; wrap a subtree to switch every glyph inside it. -->
+        <IconLibraryProvider Library="ShadcnIconLibrary.Tabler">
+            <Select TItem="string">
+                <SelectTrigger>
+                    <SelectValue Placeholder="Pick one" />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem Value="@("one")" TextValue="One">One</SelectItem>
+                </SelectContent>
+            </Select>
+        </IconLibraryProvider>
+        """;
+}

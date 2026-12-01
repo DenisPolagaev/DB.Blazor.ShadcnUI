@@ -1,0 +1,13 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Layout
+
+@* The "On This Page" rail of ui.shadcn.com / Radzen: the h2/h3 headings of the rendered article,
+   sticky on the right, with the section in view highlighted. The list itself is built from the
+   DOM by wwwroot/docs-rail.js, so every page (component, guide, charts, blocks) gets it without
+   hand-maintained anchor lists. *@
+
+<aside class="docs-rail" aria-label="On this page">
+    <nav aria-label="On this page">
+        <p>On This Page</p>
+        <ul id="docs-rail-list"></ul>
+    </nav>
+</aside>
