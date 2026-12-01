@@ -98,10 +98,10 @@ public class CompareSliderTests : BunitContext
         var cut = RenderSlider(parameters => parameters.Add(slider => slider.Value, 50d));
 
         Assert.Contains(
-            "clip-path: inset(0 0 0 50%)",
+            "clip-path: inset(0 50% 0 0)",
             cut.Find("[data-slot='compare-slider-before']").GetAttribute("style"));
         Assert.Contains(
-            "clip-path: inset(0 50% 0 0)",
+            "clip-path: inset(0 0 0 50%)",
             cut.Find("[data-slot='compare-slider-after']").GetAttribute("style"));
     }
 
@@ -116,10 +116,10 @@ public class CompareSliderTests : BunitContext
         Assert.Equal("vertical", root.GetAttribute("data-orientation"));
         Assert.Equal("vertical", root.GetAttribute("aria-orientation"));
         Assert.Contains(
-            "clip-path: inset(30% 0 0 0)",
+            "clip-path: inset(0 0 70% 0)",
             cut.Find("[data-slot='compare-slider-before']").GetAttribute("style"));
         Assert.Contains(
-            "clip-path: inset(0 0 70% 0)",
+            "clip-path: inset(30% 0 0 0)",
             cut.Find("[data-slot='compare-slider-after']").GetAttribute("style"));
     }
 
@@ -234,7 +234,7 @@ public class CompareSliderTests : BunitContext
         Assert.Equal(75d, changed);
         Assert.Equal("75", cut.Find("[data-slot='compare-slider']").GetAttribute("aria-valuenow"));
         Assert.Contains(
-            "clip-path: inset(0 0 0 75%)",
+            "clip-path: inset(0 25% 0 0)",
             cut.Find("[data-slot='compare-slider-before']").GetAttribute("style"));
     }
 

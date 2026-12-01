@@ -98,7 +98,9 @@ public class ResponsiveDialogTests : BunitContext
         await cut.InvokeAsync(() => cut.Instance.CloseAsync());
 
         Assert.Equal(new[] { false }, changes);
-        Assert.Empty(cut.FindAll("[data-slot='dialog-content']"));
+        cut.WaitForAssertion(
+            () => Assert.Empty(cut.FindAll("[data-slot='dialog-content']")),
+            TimeSpan.FromMilliseconds(900));
 
         await cut.InvokeAsync(() => cut.Instance.ShowAsync());
 

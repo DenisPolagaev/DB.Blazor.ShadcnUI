@@ -336,7 +336,13 @@ public partial class ColorPicker : ShadcnComponent, IAsyncDisposable
         _hexDraft = ColorValue.RgbToHex(color);
 
         var hsv = ColorValue.RgbToHsv(color);
-        _hue = hsv.H;
+        // Achromatic colours (white, grey, black) have no hue. Keep the hue the user picked so the
+        // hue slider does not snap back to 0 as soon as saturation reaches zero.
+        if (hsv.S > 0)
+        {
+            _hue = hsv.H;
+        }
+
         _saturation = hsv.S;
         _brightness = Math.Max(hsv.V, 0.0001);
 

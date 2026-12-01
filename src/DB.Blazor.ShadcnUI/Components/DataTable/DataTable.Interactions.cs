@@ -373,8 +373,11 @@ public partial class DataTable<TItem> : IAsyncDisposable
             return;
         }
 
+        // The source takes the target's slot: measure the target before the removal shifts the
+        // indices, otherwise dropping a row on its immediate neighbour is a silent no-op.
+        var targetIndex = order.IndexOf(target.RowId);
         order.Remove(sourceId);
-        order.Insert(order.IndexOf(target.RowId), sourceId);
+        order.Insert(targetIndex, sourceId);
         await RowOrderChanged.InvokeAsync(order);
         // The consumer usually applies the order to the same Items list; drop the cached view so
         // the next render reflects that in-place mutation.

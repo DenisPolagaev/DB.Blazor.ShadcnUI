@@ -156,7 +156,9 @@ public class ComponentMarkupTests : BunitContext
             .Add(p => p.IsActive, true)
             .AddChildContent("2"));
 
-        var link = cut.Find("a[data-slot='pagination-link']");
+        var link = cut.Find("[data-slot='pagination-link']");
+        // No href and no click handler: the element is inert, not a link that goes nowhere.
+        Assert.Equal("SPAN", link.TagName);
         Assert.Equal("true", link.GetAttribute("data-active"));
         Assert.Contains("cn-button", link.ClassName);
         Assert.Contains("cn-button-variant-outline", link.ClassName);

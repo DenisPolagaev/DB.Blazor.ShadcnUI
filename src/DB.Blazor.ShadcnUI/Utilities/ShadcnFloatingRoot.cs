@@ -10,10 +10,13 @@ namespace DB.Blazor.ShadcnUI;
 /// Like <see cref="ShadcnModalRoot"/>, closing is two-phase: the panel stays rendered with
 /// <c>data-state="closed"</c> for the exit animation, then is removed.
 /// </remarks>
-public abstract class ShadcnFloatingRoot : ShadcnComponent
+public abstract class ShadcnFloatingRoot : ShadcnComponent, IDisposable
 {
     private bool _internalOpen;
     private bool _closing;
+    private bool _wasOpen;
+    private bool _disposed;
+    private CancellationTokenSource? _closeCancellation;
 
     /// <summary>Controlled open state.</summary>
     [Parameter]
@@ -60,6 +63,65 @@ public abstract class ShadcnFloatingRoot : ShadcnComponent
         ContentId = $"{ElementId}-content";
     }
 
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        var open = IsOpen;
+        // A controlled parent can set `Open = false` directly; start the same two-phase close so
+        // the exit animation plays instead of the panel disappearing in one frame.
+        if (_wasOpen && !open && !_closing)
+        {
+            _closing = true;
+            StartCloseAnimation();
+        }
+
+        _wasOpen = open;
+    }
+
+    private void StartCloseAnimation()
+    {
+        _closeCancellation?.Cancel();
+        _closeCancellation?.Dispose();
+        _closeCancellation = new CancellationTokenSource();
+        _ = CompleteCloseAsync(_closeCancellation.Token);
+    }
+
+    private async Task CompleteCloseAsync(CancellationToken token)
+    {
+        try
+        {
+            await Task.Delay(CloseAnimationMilliseconds, token);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        if (_disposed)
+        {
+            return;
+        }
+
+        _closing = false;
+        try
+        {
+            await InvokeAsync(StateHasChanged);
+        }
+        catch (ObjectDisposedException)
+        {
+        }
+    }
+
+    /// <summary>Cancels a pending removal; the component is gone.</summary>
+    public virtual void Dispose()
+    {
+        _disposed = true;
+        _closeCancellation?.Cancel();
+        _closeCancellation?.Dispose();
+        _closeCancellation = null;
+        GC.SuppressFinalize(this);
+    }
+
     /// <summary>Opens the panel.</summary>
     public Task ShowAsync() => SetOpenAsync(true);
 
@@ -80,6 +142,7 @@ public abstract class ShadcnFloatingRoot : ShadcnComponent
             }
 
             _closing = false;
+            _closeCancellation?.Cancel();
             _internalOpen = true;
             if (OpenChanged.HasDelegate)
             {
@@ -100,6 +163,7 @@ public abstract class ShadcnFloatingRoot : ShadcnComponent
         // `IsVisible` keeps the panel mounted until the animation delay elapses.
         _closing = true;
         _internalOpen = false;
+        _wasOpen = false;
         if (OpenChanged.HasDelegate)
         {
             Open = false;
@@ -108,10 +172,10 @@ public abstract class ShadcnFloatingRoot : ShadcnComponent
         await OpenChanged.InvokeAsync(false);
         await InvokeAsync(StateHasChanged);
 
-        await Task.Delay(CloseAnimationMilliseconds);
-
-        _closing = false;
-        await InvokeAsync(StateHasChanged);
+        _closeCancellation?.Cancel();
+        _closeCancellation?.Dispose();
+        _closeCancellation = new CancellationTokenSource();
+        await CompleteCloseAsync(_closeCancellation.Token);
     }
 }
 

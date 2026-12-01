@@ -54,7 +54,8 @@ public class VoiceInputTests : BunitContext
 
         var button = cut.Find("[data-slot='voice-input-button']");
         Assert.Equal("false", button.GetAttribute("aria-pressed"));
-        Assert.Equal("Start listening", button.GetAttribute("aria-label"));
+        // The documented AriaLabel names the control; only the listening state overrides it.
+        Assert.Equal("Dictation", button.GetAttribute("aria-label"));
 
         Assert.NotNull(cut.Find("[data-slot='voice-input-transcript']"));
         Assert.NotNull(cut.Find("[data-slot='voice-input-mic']"));

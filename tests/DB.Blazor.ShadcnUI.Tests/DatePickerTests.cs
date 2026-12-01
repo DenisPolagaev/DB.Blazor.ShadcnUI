@@ -195,7 +195,9 @@ public class DatePickerTests : BunitContext
         Assert.Equal(new DateTime(2026, 11, 20), cut.Instance.Value);
         Assert.Equal(new DateTime(2026, 11, 20), Assert.Single(values));
         Assert.Equal("11/20/2026", Input(cut).GetAttribute("value"));
-        Assert.Empty(cut.FindAll("[data-slot='date-picker-content']"));
+        cut.WaitForAssertion(
+            () => Assert.Empty(cut.FindAll("[data-slot='date-picker-content']")),
+            TimeSpan.FromMilliseconds(900));
     }
 
     [Fact]
@@ -578,7 +580,9 @@ public class DatePickerTests : BunitContext
         Assert.Equal(new DateRange(new DateTime(2026, 11, 12), new DateTime(2026, 11, 18)), cut.Instance.Value);
         Assert.Equal(new DateRange(new DateTime(2026, 11, 12), new DateTime(2026, 11, 18)), Assert.Single(values));
         Assert.False(cut.Instance.Open);
-        Assert.Empty(cut.FindAll("[data-slot='date-picker-content']"));
+        cut.WaitForAssertion(
+            () => Assert.Empty(cut.FindAll("[data-slot='date-picker-content']")),
+            TimeSpan.FromMilliseconds(900));
     }
 
     [Fact]

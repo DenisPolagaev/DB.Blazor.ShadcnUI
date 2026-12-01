@@ -66,8 +66,10 @@ public sealed class GanttTask
     public string? Color { get; init; }
 
     /// <summary>
-    /// An optional group identifier. Tasks that share a group are rendered under one group row
-    /// in the left task list.
+    /// An optional group identifier. Tasks that share a group and are adjacent in the list are
+    /// rendered under one group row in the left task list; sort the tasks by group (a stable sort
+    /// keeps the dates inside a group) to merge the whole group. Non-adjacent runs of the same id
+    /// get one header each.
     /// </summary>
     public string? GroupId { get; init; }
 

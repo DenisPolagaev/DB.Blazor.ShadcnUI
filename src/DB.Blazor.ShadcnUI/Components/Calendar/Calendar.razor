@@ -4,7 +4,7 @@
 
 @* The DayPicker DOM the tsx styles, rendered without react-day-picker: one nav for every month, a
    caption row (label or dropdowns) per month and a role="grid" table per month. *@
-<div data-slot="calendar" data-mode="@Mode.ToDataValue()"
+<div @ref="_root" data-slot="calendar" data-mode="@Mode.ToDataValue()"
      data-multiple-months="@(MonthsCount > 1 ? "true" : null)"
      data-week-numbers="@(ShowWeekNumber ? "true" : null)"
      aria-invalid="@(IsInvalid ? "true" : null)" data-invalid="@(IsInvalid ? "true" : null)"

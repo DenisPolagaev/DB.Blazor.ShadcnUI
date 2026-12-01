@@ -99,8 +99,13 @@ public partial class InputOTP : ShadcnComponent, IAsyncDisposable
     /// <summary>Groups and separator literals of a segment mask, in render order.</summary>
     internal IReadOnlyList<OtpLayoutItem>? Layout => _mask?.Layout;
 
-    /// <summary>The current value, controlled or internal.</summary>
-    public string Current => Value ?? _internalValue ?? string.Empty;
+    /// <summary>
+    /// The current value, controlled or internal. In controlled mode a host that sets <c>null</c>
+    /// must clear the field; the internal fallback is only for uncontrolled usage.
+    /// </summary>
+    public string Current => ValueChanged.HasDelegate
+        ? Value ?? string.Empty
+        : _internalValue ?? Value ?? string.Empty;
 
     /// <summary>True when the bound field currently has validation messages.</summary>
     public bool IsInvalid => EditContextBridge.IsInvalid(CurrentEditContext, ValueExpression);

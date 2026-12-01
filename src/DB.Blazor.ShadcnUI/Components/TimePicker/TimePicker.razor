@@ -51,9 +51,10 @@
                             @foreach (var option in HourOptions)
                             {
                                 var selected = SelectedHour == option.Value;
-                                <div role="option" tabindex="-1" data-slot="time-picker-option"
+                                <div role="option" tabindex="@(selected ? 0 : -1)" data-slot="time-picker-option"
                                      data-value="@option.Value" aria-selected="@(selected ? "true" : "false")"
                                      class="@OptionClasses(selected)" @ref="_hourRefs[option.Value]"
+                                     @onkeydown="args => HandleColumnKeyDownAsync(args, HourOptions, SelectedHour, SelectHourAsync, _hourRefs)"
                                      @onclick="() => SelectHourAsync(option.Value)">@option.Label</div>
                             }
                         </div>
@@ -70,9 +71,10 @@
                             @foreach (var option in MinuteOptions)
                             {
                                 var selected = SelectedMinute == option.Value;
-                                <div role="option" tabindex="-1" data-slot="time-picker-option"
+                                <div role="option" tabindex="@(selected ? 0 : -1)" data-slot="time-picker-option"
                                      data-value="@option.Value" aria-selected="@(selected ? "true" : "false")"
                                      class="@OptionClasses(selected)" @ref="_minuteRefs[option.Value]"
+                                     @onkeydown="args => HandleColumnKeyDownAsync(args, MinuteOptions, SelectedMinute, SelectMinuteAsync, _minuteRefs)"
                                      @onclick="() => SelectMinuteAsync(option.Value)">@option.Label</div>
                             }
                         </div>
@@ -91,9 +93,10 @@
                                 @foreach (var option in SecondOptions)
                                 {
                                     var selected = SelectedSecond == option.Value;
-                                    <div role="option" tabindex="-1" data-slot="time-picker-option"
+                                    <div role="option" tabindex="@(selected ? 0 : -1)" data-slot="time-picker-option"
                                          data-value="@option.Value" aria-selected="@(selected ? "true" : "false")"
                                          class="@OptionClasses(selected)" @ref="_secondRefs[option.Value]"
+                                         @onkeydown="args => HandleColumnKeyDownAsync(args, SecondOptions, SelectedSecond, SelectSecondAsync, _secondRefs)"
                                          @onclick="() => SelectSecondAsync(option.Value)">@option.Label</div>
                                 }
                             </div>

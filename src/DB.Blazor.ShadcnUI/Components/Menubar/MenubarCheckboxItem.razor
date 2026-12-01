@@ -38,10 +38,8 @@
 
         Checked = !Checked;
         await CheckedChanged.InvokeAsync(Checked);
-        if (Root is not null)
-        {
-            await Root.CloseAsync();
-        }
+        // Radix keeps the menu open for a checkbox item: several options can be toggled in one
+        // visit. Only Item/RadioItem close the menu.
     }
 
     private Task HandleKeyDownAsync(KeyboardEventArgs args) =>

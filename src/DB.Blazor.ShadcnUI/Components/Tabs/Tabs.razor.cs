@@ -212,6 +212,28 @@ public partial class Tabs<TItem> : ShadcnComponent, ITabsContext, IAsyncDisposab
     /// <summary>True when <paramref name="value"/> is the selected tab.</summary>
     public bool IsActive(TItem? value) => ItemComparer.Equals(SelectedValue!, value!);
 
+    /// <summary>
+    /// The roving-focus tab stop: the active trigger, or — when nothing is selected (a nullable
+    /// bound value, an uncontrolled root without a default) — the first enabled trigger. Without
+    /// that fallback every trigger renders <c>tabindex="-1"</c> and the tab list is unreachable by
+    /// keyboard.
+    /// </summary>
+    internal bool IsTabStop(TItem? value)
+    {
+        if (IsActive(value))
+        {
+            return true;
+        }
+
+        if (_triggers.Exists(trigger => !trigger.Disabled && !IsOverflowHidden(trigger.Value) && IsActive(trigger.Value)))
+        {
+            return false;
+        }
+
+        var first = _triggers.Find(trigger => !trigger.Disabled && !IsOverflowHidden(trigger.Value));
+        return first is not null && ItemComparer.Equals(first.Value!, value!);
+    }
+
     /// <summary>The DOM id of a trigger.</summary>
     public string TriggerId(TItem? value) => GetIds(value).TriggerId;
 

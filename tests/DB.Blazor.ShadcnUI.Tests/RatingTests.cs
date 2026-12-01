@@ -51,9 +51,11 @@ public class RatingTests : BunitContext
         Assert.Contains("cn-rating", root.ClassName);
         Assert.Equal("radiogroup", root.GetAttribute("role"));
         Assert.Equal("Quality", root.GetAttribute("aria-label"));
-        Assert.Equal("0", root.GetAttribute("aria-valuemin"));
-        Assert.Equal("2", root.GetAttribute("aria-valuenow"));
-        Assert.Equal("5", root.GetAttribute("aria-valuemax"));
+        // aria-valuenow is a range-widget attribute; on a radiogroup the checked radios carry the
+        // value (ARIA validators flag it as an unsupported attribute).
+        Assert.Null(root.GetAttribute("aria-valuemin"));
+        Assert.Null(root.GetAttribute("aria-valuenow"));
+        Assert.Null(root.GetAttribute("aria-valuemax"));
 
         var stars = Stars(cut);
         Assert.Equal(5, stars.Count);
@@ -73,7 +75,6 @@ public class RatingTests : BunitContext
         var cut = RenderRating(parameters => parameters.Add(p => p.Max, 10d).Add(p => p.Value, 7d));
 
         Assert.Equal(10, Stars(cut).Count);
-        Assert.Equal("10", cut.Find("[data-slot='rating']").GetAttribute("aria-valuemax"));
         Assert.Equal("Rate 7 of 10", Stars(cut)[6].GetAttribute("aria-label"));
         Assert.Equal("10", Stars(cut)[0].GetAttribute("aria-setsize"));
         Assert.Equal(7, Stars(cut).Count(star => star.GetAttribute("data-state") == "full"));
@@ -163,7 +164,7 @@ public class RatingTests : BunitContext
         Assert.Equal("full", State(cut, 3));
         Assert.Equal("partial", State(cut, 4));
         Assert.Empty(changes);
-        Assert.Equal("2", cut.Find("[data-slot='rating']").GetAttribute("aria-valuenow"));
+        Assert.Equal(3, Stars(cut).Count(star => star.GetAttribute("aria-checked") == "true"));
 
         Stars(cut)[3].TriggerEvent("onmouseleave", new MouseEventArgs());
         Assert.Equal("empty", State(cut, 3));
@@ -263,7 +264,6 @@ public class RatingTests : BunitContext
     {
         var cut = RenderRating(parameters => parameters.Add(p => p.Value, 9d).Add(p => p.Max, 5d));
 
-        Assert.Equal("5", cut.Find("[data-slot='rating']").GetAttribute("aria-valuenow"));
         Assert.Equal(5, Stars(cut).Count(star => star.GetAttribute("data-state") == "full"));
 
         var changes = new List<double>();

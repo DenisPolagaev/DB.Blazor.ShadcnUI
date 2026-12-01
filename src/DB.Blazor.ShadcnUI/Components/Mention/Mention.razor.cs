@@ -209,6 +209,22 @@ public partial class Mention : ShadcnComponent
         _loadVersion++;
     }
 
+    /// <summary>
+    /// Leaving the field dismisses the popup: it is absolutely positioned over the page, so an
+    /// abandoned suggestion list must not keep floating over other controls. Option items cancel
+    /// their mousedown, so picking one does not blur the textarea first.
+    /// </summary>
+    private void HandleBlurAsync()
+    {
+        if (!_open)
+        {
+            return;
+        }
+
+        Close();
+        StateHasChanged();
+    }
+
     private async Task HandleInputAsync(ChangeEventArgs args)
     {
         if (Disabled || ReadOnly)

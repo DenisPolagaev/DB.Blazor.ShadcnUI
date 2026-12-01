@@ -170,7 +170,7 @@ public partial class VoiceInput : ShadcnComponent, IAsyncDisposable
     /// <inheritdoc />
     protected override string SlotName => "voice-input";
 
-    private string EffectiveAriaLabel => AriaLabel ?? ShadcnLocalizer.Get("Voice input");
+    private string EffectiveAriaLabel => AriaLabel ?? ShadcnLocalizer.Get("Start listening");
 
     private string? Classes => MergeClass(
         "cn-voice-input flex w-full flex-col gap-1 rounded-md border border-input bg-background p-2");

@@ -10,7 +10,7 @@
             data-order="@(Order >= 0 ? Order : null)" data-reorderable="@(Reorderable ? "true" : null)"
             aria-selected="@(Active ? "true" : "false")" aria-controls="@Owner?.ContentId(Value)"
             aria-keyshortcuts="@KeyShortcuts" aria-hidden="@(Hidden ? "true" : null)" hidden="@Hidden"
-            id="@Owner?.TriggerId(Value)" tabindex="@((Active && !Hidden) ? 0 : -1)" disabled="@Disabled"
+            id="@Owner?.TriggerId(Value)" tabindex="@(Owner?.IsTabStop(Value) == true && !Hidden ? 0 : -1)" disabled="@Disabled"
             class="@Classes" style="@StyleWith(Owner?.OrderStyle(Value), Hidden ? "display: none" : null)"
             @onclick="HandleClickAsync" @onkeydown="HandleKeyDownAsync" @attributes="AdditionalAttributes">
         @ChildContent

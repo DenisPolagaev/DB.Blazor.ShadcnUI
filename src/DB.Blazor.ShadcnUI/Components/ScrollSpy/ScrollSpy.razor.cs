@@ -210,7 +210,9 @@ public partial class ScrollSpy : ShadcnComponent, IAsyncDisposable
 
     private async Task HandleKeyDownAsync(KeyboardEventArgs args, ScrollSpyItem item)
     {
-        if (args.Key is "Enter" or " " or "Spacebar")
+        // Space is not synthesised by an anchor; Enter is (the browser turns it into a click), so
+        // handling Enter here too would raise ActiveIdChanged and scroll twice.
+        if (args.Key is " " or "Spacebar")
         {
             await ActivateAsync(item);
         }

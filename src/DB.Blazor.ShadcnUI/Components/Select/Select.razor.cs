@@ -267,9 +267,10 @@ public partial class Select<TItem> : ShadcnFloatingRoot, ISelectContext, IDispos
     }
 
     /// <inheritdoc />
-    public void Dispose()
+    public override void Dispose()
     {
         _validationWatcher.Dispose();
+        base.Dispose();
         GC.SuppressFinalize(this);
     }
 }

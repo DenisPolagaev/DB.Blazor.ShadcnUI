@@ -43,6 +43,9 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
     private readonly HashSet<string> _expanded = new(StringComparer.Ordinal);
     private readonly HashSet<string> _checked = new(StringComparer.Ordinal);
     private readonly HashSet<string> _selected = new(StringComparer.Ordinal);
+
+    /// <summary>Keys whose <c>IsExpanded</c>/<c>IsChecked</c>/<c>IsSelected</c> seed was applied.</summary>
+    private readonly HashSet<string> _seededKeys = new(StringComparer.Ordinal);
     private readonly Dictionary<string, IReadOnlyList<TreeItem<TValue>>> _lazyChildren = new(StringComparer.Ordinal);
     private readonly HashSet<string> _loadedLazy = new(StringComparer.Ordinal);
     private readonly HashSet<string> _loading = new(StringComparer.Ordinal);
@@ -787,6 +790,14 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
         foreach (var item in Walk(items))
         {
             var key = KeyOf(item);
+            // The item flags are the *initial* state. A later render often passes a fresh list (a
+            // reload, a filter, `Items="@list.ToList()"`); re-applying the seeds there would undo
+            // the user's expand/collapse/check and fight a controlled selection.
+            if (!_seededKeys.Add(key))
+            {
+                continue;
+            }
+
             if (item.IsExpanded)
             {
                 _expanded.Add(key);
@@ -800,10 +811,6 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
             if (item.IsSelected)
             {
                 _selected.Add(key);
-                if (SelectionMode == TreeSelectionMode.Single && _selected.Count == 1)
-                {
-                    SelectedValue = item.Value;
-                }
             }
         }
     }

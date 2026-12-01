@@ -40,6 +40,8 @@ public partial class ContributionGraph : ShadcnComponent
     private readonly List<Week> _weeks = [];
     private readonly List<MonthLabel> _months = [];
     private Dictionary<DateOnly, ContributionDay> _byDate = [];
+    private IReadOnlyList<ContributionDay>? _daysReference;
+
     private Cell? _active;
     private DateOnly _firstDate;
     private DateOnly _lastDate;
@@ -171,7 +173,14 @@ public partial class ContributionGraph : ShadcnComponent
     protected override void OnParametersSet()
     {
         _maxLevel = ResolveMaxLevel();
-        _active = null;
+        // A parent re-render (a ticking clock, a streamed message) must not clear the readout the
+        // pointer is resting on; only new day data does.
+        if (!ReferenceEquals(Days, _daysReference))
+        {
+            _daysReference = Days;
+            _active = null;
+        }
+
         _byDate = new Dictionary<DateOnly, ContributionDay>();
 
         foreach (var day in Days)

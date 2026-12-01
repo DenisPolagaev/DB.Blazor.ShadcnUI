@@ -96,8 +96,7 @@ test.describe("data table row editing, child rows and density", () => {
     await section.locator("[data-column-picker-item='amount']").dispatchEvent("click");
     await expect(section.locator("th[data-column-id='amount']")).toHaveCount(0);
 
-    await page.waitForTimeout(250);
-    await section.locator("[data-slot='dropdown-menu-trigger']").dispatchEvent("click");
+    // A checkbox item keeps the menu open (Radix behaviour), so the counter updates in place.
     await expect(counter).toHaveText("Showing 3 of 4");
   });
 });

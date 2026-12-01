@@ -205,8 +205,13 @@ public partial class MarkdownEditor : ShadcnComponent, IDisposable
     {
         if (_lastViewParameter != ViewMode)
         {
+            var wasSource = ShowSource;
             _lastViewParameter = ViewMode;
             _view = ViewMode;
+            if (!wasSource && ShowSource)
+            {
+                _renderText = Value;
+            }
         }
 
         // Only an externally changed value rewrites the textarea. A user edit already lives in the
@@ -550,9 +555,18 @@ public partial class MarkdownEditor : ShadcnComponent, IDisposable
             return Task.CompletedTask;
         }
 
+        var wasSource = ShowSource;
         _view = mode;
         _linkOpen = false;
         _imageOpen = false;
+        if (!wasSource && ShowSource)
+        {
+            // The textarea was unmounted while the preview was shown, so the element that comes
+            // back is new and starts from `_renderText`; it must carry the latest text, not the
+            // value the editor was created with.
+            _renderText = Value;
+        }
+
         return ViewModeChanged.InvokeAsync(mode);
     }
 

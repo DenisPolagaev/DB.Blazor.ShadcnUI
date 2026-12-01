@@ -1102,10 +1102,11 @@ public partial class Combobox<TItem> : ShadcnFloatingRoot, IComboboxContext, IDi
     }
 
     /// <inheritdoc />
-    public void Dispose()
+    public override void Dispose()
     {
         CancelProviderRequest();
         _validationWatcher.Dispose();
+        base.Dispose();
         GC.SuppressFinalize(this);
     }
 }

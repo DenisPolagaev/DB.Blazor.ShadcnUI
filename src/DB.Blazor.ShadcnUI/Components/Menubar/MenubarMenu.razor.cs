@@ -17,9 +17,10 @@ public partial class MenubarMenu : IDisposable
     }
 
     /// <inheritdoc />
-    public void Dispose()
+    public override void Dispose()
     {
         Bar?.Unregister(this);
+        base.Dispose();
         GC.SuppressFinalize(this);
     }
 }

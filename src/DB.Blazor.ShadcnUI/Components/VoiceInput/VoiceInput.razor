@@ -13,7 +13,7 @@
         <Button DataSlot="voice-input-button" Variant="@(IsListening ? ButtonVariant.Default : ButtonVariant.Outline)"
                 Size="ButtonSize.IconSm" OnClick="HandleButtonClickAsync"
                 aria-pressed="@(IsListening ? "true" : "false")"
-                aria-label="@(IsListening ? ShadcnLocalizer.Get("Stop listening") : ShadcnLocalizer.Get("Start listening"))">
+                aria-label="@(IsListening ? ShadcnLocalizer.Get("Stop listening") : EffectiveAriaLabel)">
             <span aria-hidden="true">@(IsListening ? "■" : "🎙")</span>
         </Button>
 

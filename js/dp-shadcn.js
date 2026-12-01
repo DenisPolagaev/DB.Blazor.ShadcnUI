@@ -74,6 +74,12 @@ function onModalKeyDown(event) {
   }
 
   if (event.key === "Escape") {
+    // A menu/popover/tooltip layered above the modal owns Escape: its own document listener
+    // closes the innermost panel, and the dialog stays open (Radix closes one layer per press).
+    if (dismissables.size > 0) {
+      return;
+    }
+
     event.preventDefault();
     notifyDotNet(modal, "DismissAsync");
     return;
@@ -1422,6 +1428,12 @@ export function bindCommand(el) {
   el.addEventListener("keydown", state.onKeyDown);
   el.addEventListener("pointermove", state.onPointerMove);
 
+  // Blazor can re-render the item list after the query was typed (async results, manual
+  // ShouldFilter). Nothing recalculates the filter otherwise, so `CommandEmpty` would stay on top
+  // of fresh results. The observer is confined to this root and is collected with it.
+  state.observer = new MutationObserver(() => applyCommandFilter(el));
+  state.observer.observe(el, { childList: true, subtree: true });
+
   applyCommandFilter(el);
 }
 
@@ -2527,4 +2539,14 @@ export function syncNavigationMenu(viewport, content, indicator, trigger) {
 
   syncNavigationMenuViewport(viewport, activeContent);
   observeNavigationMenuIndicator(root, activeIndicator, activeTrigger);
+}
+
+/**
+ * Moves DOM focus to the calendar day button for an ISO date (`yyyy-MM-dd`). The calendar keeps a
+ * roving tabindex, but focus does not follow a re-render by itself: without this the next Enter
+ * would activate the day the user just left.
+ */
+export function focusCalendarDay(root, date) {
+  const button = root?.querySelector?.(`[data-date="${date}"]`);
+  button?.focus?.({ preventScroll: true });
 }

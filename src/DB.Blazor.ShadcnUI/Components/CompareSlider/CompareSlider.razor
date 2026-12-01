@@ -181,13 +181,15 @@
         ? $"clip-path 240ms {Easing}, left 240ms {Easing}, top 240ms {Easing}"
         : "none";
 
+    // The before layer is the part on the side of its label (left/top), the after layer the rest:
+    // dragging the handle to the right reveals more of the after image.
     private string BeforeClip => Orientation == ShadcnOrientation.Vertical
-        ? $"inset({ValueText}% 0 0 0)"
-        : $"inset(0 0 0 {ValueText}%)";
-
-    private string AfterClip => Orientation == ShadcnOrientation.Vertical
         ? $"inset(0 0 {(100d - _value).ToString("0.##", CultureInfo.InvariantCulture)}% 0)"
         : $"inset(0 {(100d - _value).ToString("0.##", CultureInfo.InvariantCulture)}% 0 0)";
+
+    private string AfterClip => Orientation == ShadcnOrientation.Vertical
+        ? $"inset({ValueText}% 0 0 0)"
+        : $"inset(0 0 0 {ValueText}%)";
 
     private string BeforeStyle =>
         $"position: absolute; inset: 0; z-index: 1; clip-path: {BeforeClip}; transition: {Transition}; will-change: clip-path";

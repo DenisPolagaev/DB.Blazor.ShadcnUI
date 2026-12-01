@@ -503,9 +503,69 @@ public partial class TimePicker : ShadcnComponent
         await SetValueAsync(Normalize(next));
     }
 
-    private async Task SelectHourAsync(int hour)
+    /// <summary>
+    /// Arrow/Home/End navigation for one column. The columns are plain listboxes (the shared
+    /// dismissable JS does not drive them), so each focused option handles the keys itself and
+    /// moves focus to the newly selected option.
+    /// </summary>
+    private async Task HandleColumnKeyDownAsync(
+        KeyboardEventArgs args,
+        IReadOnlyList<TimeOption> options,
+        int? current,
+        Func<int, Task> select,
+        IReadOnlyDictionary<int, ElementReference> references)
     {
-        if (Disabled || ReadOnly)
+        if (Disabled || ReadOnly || options.Count == 0)
+        {
+            return;
+        }
+
+        var index = -1;
+        for (var position = 0; position < options.Count; position++)
+        {
+            if (options[position].Value == (current ?? options[0].Value))
+            {
+                index = position;
+                break;
+            }
+        }
+
+        if (index < 0)
+        {
+            index = 0;
+        }
+
+        int next;
+        switch (args.Key)
+        {
+            case "ArrowDown" or "ArrowRight":
+                next = (index + 1) % options.Count;
+                break;
+            case "ArrowUp" or "ArrowLeft":
+                next = (index - 1 + options.Count) % options.Count;
+                break;
+            case "Home":
+                next = 0;
+                break;
+            case "End":
+                next = options.Count - 1;
+                break;
+            case "Enter" or " ":
+                next = index;
+                break;
+            default:
+                return;
+        }
+
+        await select(options[next].Value);
+        if (references.TryGetValue(options[next].Value, out var element))
+        {
+            await element.FocusAsync();
+        }
+    }
+
+    private async Task SelectHourAsync(int hour)
+    {        if (Disabled || ReadOnly)
         {
             return;
         }

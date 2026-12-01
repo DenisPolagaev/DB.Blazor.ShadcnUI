@@ -433,7 +433,7 @@ public partial class Cropper : ShadcnComponent, IAsyncDisposable
 
     private Task RotateRightAsync() => RotateAsync(90);
 
-    private bool CanExport => !Disabled;
+    private bool CanExport => !Disabled && !ReadOnly;
 
     private double ClampZoom(double value) => Math.Clamp(value, EffectiveMinZoom, EffectiveMaxZoom);
 

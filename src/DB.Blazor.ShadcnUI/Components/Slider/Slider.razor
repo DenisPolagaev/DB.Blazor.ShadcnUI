@@ -158,9 +158,10 @@
             if (!IsMultiple)
             {
                 var percent = Percent(Value).ToString("0.###", CultureInfo.InvariantCulture);
-                return StyleWith(Orientation == ShadcnOrientation.Vertical
+                // The root element already carries Style; repeating it here would size the fill.
+                return Orientation == ShadcnOrientation.Vertical
                     ? $"height: {percent}%"
-                    : $"width: {percent}%");
+                    : $"width: {percent}%";
             }
 
             var percentages = CurrentValues.Select(Percent).ToArray();
@@ -169,9 +170,9 @@
             var startText = start.ToString("0.###", CultureInfo.InvariantCulture);
             var endText = end.ToString("0.###", CultureInfo.InvariantCulture);
             // Radix's SliderRange: the bar spans from the lowest to the highest thumb.
-            return StyleWith(Orientation == ShadcnOrientation.Vertical
+            return Orientation == ShadcnOrientation.Vertical
                 ? $"bottom: {startText}%; top: {endText}%"
-                : $"left: {startText}%; right: {endText}%");
+                : $"left: {startText}%; right: {endText}%";
         }
     }
 

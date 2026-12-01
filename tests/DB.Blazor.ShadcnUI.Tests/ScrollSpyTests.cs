@@ -241,7 +241,6 @@ public class ScrollSpyTests : BunitContext
     }
 
     [Theory]
-    [InlineData("Enter")]
     [InlineData(" ")]
     public void ScrollSpy_KeyboardActivatesTheItem(string key)
     {
@@ -253,6 +252,20 @@ public class ScrollSpyTests : BunitContext
 
         Assert.Equal(new[] { "getting-started" }, changes);
         Assert.Equal("active", cut.FindAll("[data-slot='scroll-spy-item']")[1].GetAttribute("data-state"));
+    }
+
+    [Fact]
+    public void ScrollSpy_EnterActivatesTheItemThroughTheAnchorClick()
+    {
+        var changes = new List<string?>();
+        var cut = RenderSpy(configure: parameters => parameters
+            .Add(p => p.ActiveIdChanged, (string? value) => changes.Add(value)));
+
+        // An <a href="#…"> turns Enter into a click; the component must not also handle Enter in
+        // keydown, or a controlled parent sees the change twice.
+        cut.FindAll("[data-slot='scroll-spy-item']")[1].Click();
+
+        Assert.Equal(new[] { "getting-started" }, changes);
     }
 
     private IRenderedComponent<ScrollSpy> RenderSpy(

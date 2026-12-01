@@ -14,8 +14,9 @@ else if (Root?.IsMobile == true)
     <Sheet Open="@(Root.OpenMobile)" OpenChanged="@(value => Root.SetOpenMobileAsync(value))">
         <SheetContent Side="@(Side == SidebarSide.Right ? SheetSide.Right : SheetSide.Left)"
                       DataSlot="sidebar" data-sidebar="sidebar" data-mobile="true"
-                      Class="w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden"
-                      Style="--sidebar-width: 18rem">
+                      Class="@Cn.Merge("w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden", Class)"
+                      Style="@StyleWith("--sidebar-width: 18rem")"
+                      @attributes="AdditionalAttributes">
             <SheetHeader Class="sr-only">
                 <SheetTitle>@ShadcnLocalizer.Get("Sidebar")</SheetTitle>
                 <SheetDescription>@ShadcnLocalizer.Get("SidebarDescription")</SheetDescription>

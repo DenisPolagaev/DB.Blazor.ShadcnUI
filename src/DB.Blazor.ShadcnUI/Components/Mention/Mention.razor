@@ -17,7 +17,7 @@
               aria-invalid="@(IsInvalid ? "true" : null)" data-invalid="@(IsInvalid ? "true" : null)"
               name="@Name" placeholder="@Placeholder" disabled="@Disabled" readonly="@ReadOnly"
               spellcheck="true" class="@InputClasses" value="@_text"
-              @oninput="HandleInputAsync" @onkeydown="HandleKeyDownAsync"></textarea>
+              @oninput="HandleInputAsync" @onkeydown="HandleKeyDownAsync" @onblur="HandleBlurAsync"></textarea>
 
     @if (_open)
     {
@@ -50,6 +50,7 @@
                          data-disabled="@(item.Disabled ? "" : null)"
                          aria-disabled="@(item.Disabled ? "true" : null)"
                          class="@ItemClasses(itemIndex, item.Disabled)"
+                         @onmousedown:preventDefault
                          @onclick="() => SelectItemAsync(itemIndex)">
                         @if (ItemTemplate is not null)
                         {

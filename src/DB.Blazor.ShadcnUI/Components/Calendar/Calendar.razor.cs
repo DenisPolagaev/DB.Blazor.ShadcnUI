@@ -3,6 +3,7 @@ using System.Linq.Expressions;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.JSInterop;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
@@ -78,6 +79,11 @@ public partial class Calendar : ShadcnComponent, IDisposable
     private DateOnly? _lastSelectedParameter;
     private IReadOnlyList<DateOnly>? _lastDatesParameter;
     private CalendarRange _lastRangeParameter;
+    private ElementReference _root;
+
+    /// <summary>The JavaScript runtime used to move focus with the roving tab stop.</summary>
+    [Inject]
+    private IJSRuntime Js { get; set; } = default!;
 
     /// <summary>Creates the calendar and its validation-state watcher.</summary>
     public Calendar()
@@ -763,10 +769,33 @@ public partial class Calendar : ShadcnComponent, IDisposable
         }
 
         await InvokeAsync(StateHasChanged);
+        await FocusDayAsync(target);
 
         if (extend && Mode == CalendarMode.Range)
         {
             await ExtendRangeAsync(target);
+        }
+    }
+
+    /// <summary>
+    /// Moves real DOM focus with the roving tab stop. Without this the arrow keys repaint the ring
+    /// but focus stays on the old button, so Enter selects the day the user just left.
+    /// </summary>
+    private async Task FocusDayAsync(DateOnly target)
+    {
+        try
+        {
+            var module = await ShadcnJs.ImportAsync(Js);
+            await ShadcnJs.InvokeVoidAsync(
+                module,
+                "focusCalendarDay",
+                _root,
+                target.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+        }
+        catch (Exception)
+        {
+            // Focus is a progressive enhancement: a host without a JS runtime (prerender, a test
+            // renderer) keeps the roving tabindex, and the next Enter still works.
         }
     }
 
@@ -913,6 +942,7 @@ public partial class Calendar : ShadcnComponent, IDisposable
         {
             ["tabindex"] = day.Focused ? 0 : -1,
             ["data-day"] = day.Date.ToString("d", EffectiveCulture),
+            ["data-date"] = day.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
             ["data-selected-single"] = BoolText(day.Selected && !day.RangeStart && !day.RangeEnd && !day.RangeMiddle),
             ["data-range-start"] = BoolText(day.RangeStart),
             ["data-range-end"] = BoolText(day.RangeEnd),

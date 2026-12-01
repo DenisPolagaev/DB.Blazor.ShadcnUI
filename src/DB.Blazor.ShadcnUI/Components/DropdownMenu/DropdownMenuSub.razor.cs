@@ -11,6 +11,8 @@ public partial class DropdownMenuSub : ShadcnComponent
 {
     private bool _open;
     private bool _closing;
+    private bool _disposed;
+    private int _closeVersion;
     private CancellationTokenSource? _close;
 
     /// <summary><see cref="DropdownMenuSubTrigger"/> and <see cref="DropdownMenuSubContent"/>.</summary>
@@ -40,11 +42,13 @@ public partial class DropdownMenuSub : ShadcnComponent
     public Task ShowAsync()
     {
         CancelClose();
-        if (_open)
+        if (_open && !_closing)
         {
             return Task.CompletedTask;
         }
 
+        // Invalidates an in-flight CloseAsync so its delayed tail cannot close the reopened menu.
+        _closeVersion++;
         _closing = false;
         _open = true;
         return InvokeAsync(StateHasChanged);
@@ -59,12 +63,26 @@ public partial class DropdownMenuSub : ShadcnComponent
             return;
         }
 
+        // `_open` goes false immediately so the panel renders data-state="closed" while
+        // `_closing` keeps it mounted for the animation.
+        var version = ++_closeVersion;
+        _open = false;
         _closing = true;
         await InvokeAsync(StateHasChanged);
         await Task.Delay(150);
+        if (version != _closeVersion || _disposed)
+        {
+            return;
+        }
+
         _closing = false;
-        _open = false;
-        await InvokeAsync(StateHasChanged);
+        try
+        {
+            await InvokeAsync(StateHasChanged);
+        }
+        catch (ObjectDisposedException)
+        {
+        }
     }
 
     /// <summary>Flips the submenu.</summary>
@@ -105,6 +123,7 @@ public partial class DropdownMenuSub : ShadcnComponent
     /// <inheritdoc />
     public void Dispose()
     {
+        _disposed = true;
         _close?.Cancel();
         _close?.Dispose();
     }

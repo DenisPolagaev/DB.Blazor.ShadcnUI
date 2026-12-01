@@ -69,27 +69,32 @@ test.describe("number field and rating", () => {
     await expect(stars).toHaveCount(5);
     await expect(rating).toHaveAttribute("role", "radiogroup");
 
-    // The right half of the fourth star is exactly four.
+    // The right half of the fourth star is exactly four. Move the pointer off the stars: the
+    // hover preview otherwise keeps painting the last hovered value over the committed one.
     await stars.nth(3).click({ position: { x: 18, y: 10 } });
-    await expect(rating).toHaveAttribute("aria-valuenow", "4");
+    await page.mouse.move(5, 5);
+    // The aria-valuenow of the old radiogroup is gone (range attributes are not valid on a
+    // radiogroup); the checked radios are the exposed value.
+    await expect(rating).not.toHaveAttribute("aria-valuenow", /.*/);
     await expect(rating.locator("[data-slot='rating-item'][aria-checked='true']")).toHaveCount(4);
 
     // Focus stays on the star, so the keyboard keeps stepping the committed value.
     await page.keyboard.press("ArrowLeft");
-    await expect(rating).toHaveAttribute("aria-valuenow", "3");
+    await expect(rating.locator("[data-slot='rating-item'][aria-checked='true']")).toHaveCount(3);
 
     await page.keyboard.press("End");
-    await expect(rating).toHaveAttribute("aria-valuenow", "5");
+    await expect(rating.locator("[data-slot='rating-item'][aria-checked='true']")).toHaveCount(5);
 
     await page.keyboard.press("Home");
-    await expect(rating).toHaveAttribute("aria-valuenow", "0");
+    await expect(rating.locator("[data-slot='rating-item'][aria-checked='true']")).toHaveCount(0);
 
     // The half-step example commits 3.5 from the left half of the fourth star.
     const half = examplePreview(page, "Half Precision").locator("[data-slot='rating']").first();
     const halfStars = half.locator("[data-slot='rating-item']");
     await halfStars.nth(3).click({ position: { x: 3, y: 10 } });
-    await expect(half).toHaveAttribute("aria-valuenow", "3.5");
+    await page.mouse.move(5, 5);
     await expect(half.locator("[data-slot='rating-item'][data-state='partial']")).toHaveCount(1);
+    await expect(half.locator("[data-slot='rating-item'][aria-checked='true']")).toHaveCount(3);
 
     expect(errors).toEqual([]);
   });

@@ -63,7 +63,7 @@ public class MenuSelectCommandTests : BunitContext
     }
 
     [Fact]
-    public async Task DropdownMenu_CheckboxItemTogglesAndCloses()
+    public async Task DropdownMenu_CheckboxItemTogglesAndKeepsTheMenuOpen()
     {
         var checkedValue = false;
         var cut = Render<DropdownMenu>(parameters => parameters.AddChildContent(builder =>
@@ -88,7 +88,8 @@ public class MenuSelectCommandTests : BunitContext
 
         await item.ClickAsync();
         Assert.True(checkedValue);
-        Assert.False(cut.Instance.IsOpen);
+        // Radix keeps the menu open for checkbox items (several options are toggled per visit).
+        Assert.True(cut.Instance.IsOpen);
     }
 
     [Fact]

@@ -281,6 +281,12 @@ public class DataTableImprovementsTests : BunitContext
         cut.Find("[data-row-id='1']").TriggerEvent("ondragstart", new DragEventArgs());
         cut.Find("[data-row-id='3']").TriggerEvent("ondrop", new DragEventArgs());
 
+        Assert.Equal(new[] { "2", "3", "1", "4", "5" }, order);
+
+        // Dropping a row on its immediate neighbour used to be a silent no-op: the source now
+        // takes the target's slot, so a one-step move down works.
+        cut.Find("[data-row-id='1']").TriggerEvent("ondragstart", new DragEventArgs());
+        cut.Find("[data-row-id='2']").TriggerEvent("ondrop", new DragEventArgs());
         Assert.Equal(new[] { "2", "1", "3", "4", "5" }, order);
 
         // Dropping a row onto itself is a no-op.

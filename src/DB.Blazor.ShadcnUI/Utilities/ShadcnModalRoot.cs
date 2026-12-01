@@ -11,10 +11,13 @@ namespace DB.Blazor.ShadcnUI;
 /// <c>data-state="closed"</c> for <see cref="CloseAnimationMilliseconds"/>, and only then is it
 /// removed (exactly what Radix's Presence does with the animation end event).
 /// </remarks>
-public abstract class ShadcnModalRoot : ShadcnComponent
+public abstract class ShadcnModalRoot : ShadcnComponent, IDisposable
 {
     private bool _internalOpen;
     private bool _closing;
+    private bool _wasOpen;
+    private bool _disposed;
+    private CancellationTokenSource? _closeCancellation;
 
     /// <summary>Controlled open state (<c>@bind-Open</c>).</summary>
     [Parameter]
@@ -63,6 +66,66 @@ public abstract class ShadcnModalRoot : ShadcnComponent
         TriggerId = $"{ElementId}-trigger";
     }
 
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        var open = IsOpen;
+        // A controlled parent (including the dialog service) can write `Open = false` directly:
+        // there is no SetOpenAsync call to start the exit animation then, so detect the transition
+        // and keep the panel mounted for the closed phase.
+        if (_wasOpen && !open && !_closing)
+        {
+            _closing = true;
+            StartCloseAnimation();
+        }
+
+        _wasOpen = open;
+    }
+
+    private void StartCloseAnimation()
+    {
+        _closeCancellation?.Cancel();
+        _closeCancellation?.Dispose();
+        _closeCancellation = new CancellationTokenSource();
+        _ = CompleteCloseAsync(_closeCancellation.Token);
+    }
+
+    private async Task CompleteCloseAsync(CancellationToken token)
+    {
+        try
+        {
+            await Task.Delay(CloseAnimationMilliseconds, token);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        if (_disposed)
+        {
+            return;
+        }
+
+        _closing = false;
+        try
+        {
+            await InvokeAsync(StateHasChanged);
+        }
+        catch (ObjectDisposedException)
+        {
+        }
+    }
+
+    /// <summary>Cancels a pending removal; the component is gone.</summary>
+    public void Dispose()
+    {
+        _disposed = true;
+        _closeCancellation?.Cancel();
+        _closeCancellation?.Dispose();
+        _closeCancellation = null;
+        GC.SuppressFinalize(this);
+    }
+
     /// <summary>Opens the panel.</summary>
     public Task ShowAsync() => SetOpenAsync(true);
 
@@ -83,6 +146,7 @@ public abstract class ShadcnModalRoot : ShadcnComponent
             }
 
             _closing = false;
+            _closeCancellation?.Cancel();
             _internalOpen = true;
             if (OpenChanged.HasDelegate)
             {
@@ -104,6 +168,7 @@ public abstract class ShadcnModalRoot : ShadcnComponent
         // the end of the delay removes it (what Radix gets from Presence).
         _closing = true;
         _internalOpen = false;
+        _wasOpen = false;
         if (OpenChanged.HasDelegate)
         {
             Open = false;
@@ -112,10 +177,10 @@ public abstract class ShadcnModalRoot : ShadcnComponent
         await OpenChanged.InvokeAsync(false);
         await InvokeAsync(StateHasChanged);
 
-        await Task.Delay(CloseAnimationMilliseconds);
-
-        _closing = false;
-        await InvokeAsync(StateHasChanged);
+        _closeCancellation?.Cancel();
+        _closeCancellation?.Dispose();
+        _closeCancellation = new CancellationTokenSource();
+        await CompleteCloseAsync(_closeCancellation.Token);
     }
 }
 

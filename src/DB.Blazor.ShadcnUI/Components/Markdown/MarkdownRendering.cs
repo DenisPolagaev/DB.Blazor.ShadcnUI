@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Net;
 using System.Text;
 using Markdig;
 using Markdig.Renderers;
@@ -491,10 +492,14 @@ internal static class MarkdownHtml
             return false;
         }
 
-        var trimmed = url.AsSpan().TrimStart();
-        return trimmed.StartsWith("javascript:", StringComparison.OrdinalIgnoreCase) ||
-               trimmed.StartsWith("vbscript:", StringComparison.OrdinalIgnoreCase) ||
-               trimmed.StartsWith("data:", StringComparison.OrdinalIgnoreCase);
+        // The browser decodes entities in an attribute before it resolves the scheme, so
+        // `java&#x73;cript:` must be judged after decoding. Whitespace and control characters
+        // inside the scheme are ignored by some browsers as well.
+        var decoded = WebUtility.HtmlDecode(url);
+        var normalized = new string(decoded.Where(character => !char.IsWhiteSpace(character) && !char.IsControl(character)).ToArray());
+        return normalized.StartsWith("javascript:", StringComparison.OrdinalIgnoreCase) ||
+               normalized.StartsWith("vbscript:", StringComparison.OrdinalIgnoreCase) ||
+               normalized.StartsWith("data:", StringComparison.OrdinalIgnoreCase);
     }
 
     private static List<MarkdownAttribute> ParseAttributes(string inner)

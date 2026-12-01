@@ -12,8 +12,8 @@
 }
 
 <div data-slot="dock-item" data-dock-item data-id="@itemId" data-index="@Index"
-     data-active="@(Item.Active ? "true" : null)" class="cn-dock-item" role="listitem"
-     @attributes="AdditionalAttributes">
+     data-active="@(Item.Active ? "true" : null)" class="@MergeClass("cn-dock-item")" style="@Style"
+     role="listitem" @attributes="AdditionalAttributes">
     @if (!string.IsNullOrWhiteSpace(Item.Href))
     {
         <a data-slot="dock-trigger" class="cn-dock-trigger" href="@Item.Href" aria-label="@label"

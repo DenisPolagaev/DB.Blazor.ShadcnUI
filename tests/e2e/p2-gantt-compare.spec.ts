@@ -84,14 +84,19 @@ test.describe("gantt and compare slider", () => {
     await root.focus();
     await page.keyboard.press("End");
     await expect(root).toHaveAttribute("aria-valuenow", "100");
+    // At the end the before layer covers the whole box and the after layer is fully clipped.
     await expect(root.locator("[data-slot='compare-slider-before']")).toHaveAttribute(
+      "style",
+      /clip-path: inset\(0 0% 0 0\)/,
+    );
+    await expect(root.locator("[data-slot='compare-slider-after']")).toHaveAttribute(
       "style",
       /clip-path: inset\(0 0 0 100%\)/,
     );
 
     await page.keyboard.press("Home");
     await expect(root).toHaveAttribute("aria-valuenow", "0");
-    await expect(root.locator("[data-slot='compare-slider-after']")).toHaveAttribute(
+    await expect(root.locator("[data-slot='compare-slider-before']")).toHaveAttribute(
       "style",
       /clip-path: inset\(0 100% 0 0\)/,
     );
@@ -116,7 +121,7 @@ test.describe("gantt and compare slider", () => {
     );
     await expect(vertical.locator("[data-slot='compare-slider-before']")).toHaveAttribute(
       "style",
-      /clip-path: inset\(45% 0 0 0\)/,
+      /clip-path: inset\(0 0 55% 0\)/,
     );
 
     expect(errors).toEqual([]);

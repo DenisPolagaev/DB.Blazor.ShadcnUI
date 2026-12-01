@@ -8,7 +8,6 @@
    root, role="radio" on the stars, a roving tab stop and arrow/Home/End handling. Hover paints a
    preview from local state and never raises ValueChanged; only a click or a key commits. *@
 <div data-slot="rating" role="radiogroup" aria-label="@AriaLabel" aria-orientation="horizontal"
-     aria-valuemin="0" aria-valuenow="@ValueText" aria-valuemax="@MaxText"
      aria-readonly="@(ReadOnly ? "true" : null)" aria-disabled="@(Disabled ? "true" : null)"
      data-disabled="@(Disabled ? "true" : null)" data-readonly="@(ReadOnly ? "true" : null)"
      data-invalid="@(IsInvalid ? "true" : null)" data-orientation="horizontal" class="@Classes" style="@Style"

@@ -123,7 +123,9 @@ public class EmojiPickerTests : BunitContext
         cut.Find("[data-slot='emoji-picker-item'][data-name='grinning face']").Click();
 
         Assert.Equal("😀", selected);
-        Assert.Empty(cut.FindAll("[data-slot='emoji-picker-content']"));
+        cut.WaitForAssertion(
+            () => Assert.Empty(cut.FindAll("[data-slot='emoji-picker-content']")),
+            TimeSpan.FromMilliseconds(900));
         Assert.Equal("😀", cut.Find("[data-slot='emoji-picker-trigger']").GetAttribute("data-selected"));
     }
 

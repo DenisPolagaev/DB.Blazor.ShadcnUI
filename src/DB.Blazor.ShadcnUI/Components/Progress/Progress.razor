@@ -93,7 +93,9 @@
         {
             var percentage = (Fraction ?? 0d) * 100d;
             var offset = (100d - percentage).ToString("0.###", CultureInfo.InvariantCulture);
-            return StyleWith($"transform: translateX(-{offset}%)");
+            // StyleWith would prepend the root Style, so a consumer width/background would also
+            // size/paint the fill: the indicator style is the transform only.
+            return $"transform: translateX(-{offset}%)";
         }
     }
 

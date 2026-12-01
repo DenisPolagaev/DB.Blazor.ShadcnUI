@@ -58,7 +58,7 @@
 
     <div data-slot="spreadsheet-viewport" class="@ViewportClasses" style="max-height: 26rem">
         <table data-slot="spreadsheet-grid" role="grid" aria-label="@EffectiveAriaLabel"
-               aria-rowcount="@RowCount" aria-colcount="@ColumnCount" aria-multiselectable="true"
+               aria-rowcount="@(RowCount + 1)" aria-colcount="@(ColumnCount + 1)" aria-multiselectable="true"
                class="@TableClasses">
             <colgroup>
                 <col style="width: 3rem" />

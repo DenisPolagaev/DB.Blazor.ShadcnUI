@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { firstPreviewBody, openDocs, readPanel, samplePanel, watchErrors, watchPanel } from "./helpers";
+import { example, firstPreviewBody, openDocs, readPanel, samplePanel, watchErrors, watchPanel } from "./helpers";
 
 /**
  * Overlay behaviour in the real browser: open from the trigger, focus/escape/outside-click,
@@ -154,6 +154,24 @@ test.describe("overlays", () => {
     await expect(page.locator("[data-slot='hover-card-content']")).toHaveCount(0);
   });
 
+  test("hover card stays open while the pointer is over its panel", async ({ page }) => {
+    await openDocs(page, "hover-card", "hover-card-trigger");
+    const trigger = firstPreviewBody(page).locator("[data-slot='hover-card-trigger'] a").first();
+
+    await trigger.hover();
+    const content = page.locator("[data-slot='hover-card-content']").first();
+    await expect(content).toBeVisible();
+
+    // The content is part of the hover area (Radix's grace area): moving onto it must reset the
+    // close timer, otherwise links and text inside the card are unreachable.
+    const box = await content.boundingBox();
+    expect(box).not.toBeNull();
+    await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
+    await page.waitForTimeout(900); // more than the default 300 ms CloseDelay
+    await expect(content).toBeVisible();
+    await expect(content).toHaveAttribute("data-state", "open");
+  });
+
   test("dropdown menu selects an item and closes", async ({ page }) => {
     await openDocs(page, "dropdown-menu", "dropdown-menu-trigger");
     const body = firstPreviewBody(page);
@@ -198,8 +216,26 @@ test.describe("overlays", () => {
     await expect(triggers.nth(1)).toHaveAttribute("data-state", "open");
   });
 
-  test("sonner toast enters and leaves with its animation", async ({ page }) => {
-    await openDocs(page, "sonner", "toaster");
+  test("Escape closes only the menu layered inside a dialog", async ({ page }) => {
+    await openDocs(page, "dropdown-menu", "dropdown-menu-trigger");
+    const section = example(page, "In Dialog");
+
+    await section.locator("[data-slot='dialog-trigger'] button").first().click();
+    await expect(page.locator("[data-slot='dialog-content']")).toBeVisible();
+
+    await page.locator("[data-slot='dialog-content'] [data-slot='dropdown-menu-trigger']").click();
+    await expect(page.locator("[data-slot='dropdown-menu-content']").first()).toBeVisible();
+
+    // One Escape closes the innermost layer only; the dialog must stay open for the next press.
+    await page.keyboard.press("Escape");
+    await expect(page.locator("[data-slot='dropdown-menu-content']")).toHaveCount(0);
+    await expect(page.locator("[data-slot='dialog-content']")).toBeVisible();
+
+    await page.keyboard.press("Escape");
+    await expect(page.locator("[data-slot='dialog-content']")).toHaveCount(0);
+  });
+
+  test("sonner toast enters and leaves with its animation", async ({ page }) => {    await openDocs(page, "sonner", "toaster");
     const body = firstPreviewBody(page);
     const errors = watchErrors(page);
 

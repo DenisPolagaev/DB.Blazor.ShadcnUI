@@ -19,20 +19,32 @@
 
     private CancellationTokenSource? _open;
     private CancellationTokenSource? _close;
+    private bool? _lastVisible;
 
     /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!firstRender)
+        var visible = Root?.IsVisible == true;
+        if (!firstRender && visible == _lastVisible)
         {
             return;
         }
+
+        _lastVisible = visible;
 
         try
         {
             _module ??= await ShadcnJs.ImportAsync(Js);
             _self ??= DotNetObjectReference.Create(this);
-            await ShadcnJs.InvokeVoidAsync(_module, "bindHoverTrigger", _trigger, _self);
+            if (firstRender)
+            {
+                // A content id switches the module from "simple hover" (close on leave) to the
+                // trigger↔panel bridge with a grace area, which is what makes the card hoverable.
+                await ShadcnJs.InvokeVoidAsync(_module, "bindHoverTrigger", _trigger, _self, new { contentId = Root?.ContentId });
+            }
+
+            // The panel mounts in the same batch as this render: attach or detach its listeners.
+            await ShadcnJs.InvokeVoidAsync(_module, "syncHoverContent", Root?.TriggerId);
         }
         catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException)
         {

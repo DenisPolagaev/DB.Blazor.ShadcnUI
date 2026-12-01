@@ -184,9 +184,22 @@
         }
 
         _lastWeeks = _weeks.Count;
-        _module ??= await Js.InvokeAsync<IJSObjectReference>(
-            "import", "./_content/DB.Blazor.ShadcnUI/dp-graph.js");
-        await _module.InvokeVoidAsync("scrollToEnd", _scrollRef);
+        try
+        {
+            _module ??= await Js.InvokeAsync<IJSObjectReference?>(
+                "import", "./_content/DB.Blazor.ShadcnUI/dp-graph.js");
+            if (_module is null)
+            {
+                // No JS runtime (bUnit loose mode, prerender): the figure is still readable.
+                return;
+            }
+
+            await _module.InvokeVoidAsync("scrollToEnd", _scrollRef);
+        }
+        catch (Exception)
+        {
+            // A circuit that disconnected mid-render degrades like every other component.
+        }
     }
 
     /// <summary>Releases the JavaScript module.</summary>

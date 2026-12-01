@@ -187,7 +187,12 @@ public partial class DurationPicker : ShadcnComponent
                 units.Add(new DurationUnit("days", ShadcnLocalizer.Get("Days"), Math.Clamp(magnitude.Days, 0, MaxDays), MaxDays));
             }
 
-            units.Add(new DurationUnit("hours", ShadcnLocalizer.Get("Hours"), Math.Clamp(magnitude.Hours, 0, 23), 23));
+            units.Add(new DurationUnit(
+                "hours",
+                ShadcnLocalizer.Get("Hours"),
+                // With days hidden the hours field shows the total, matching Format() ("26:30").
+                ShowDays ? Math.Clamp(magnitude.Hours, 0, 23) : Math.Clamp((int)magnitude.TotalHours, 0, MaxDays * 24),
+                ShowDays ? 23 : MaxDays * 24));
             units.Add(new DurationUnit("minutes", ShadcnLocalizer.Get("Minutes"), Math.Clamp(magnitude.Minutes, 0, 59), 59));
 
             if (ShowSeconds)
@@ -553,6 +558,12 @@ public partial class DurationPicker : ShadcnComponent
         {
             case "days":
                 days = Math.Clamp(value, 0, MaxDays);
+                break;
+            case "hours" when !ShowDays:
+                // The field is total hours when the days unit is hidden, so 30h stays 30.
+                var totalHours = Math.Clamp(value, 0, MaxDays * 24);
+                days = totalHours / 24;
+                hours = totalHours % 24;
                 break;
             case "hours":
                 hours = Math.Clamp(value, 0, 23);

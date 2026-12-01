@@ -1,17 +1,25 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @inherits ShadcnComponent
 
-@if (Href is not null || OnClick.HasDelegate)
+@if (Href is not null)
 {
     <a href="@Href" aria-current="@(IsActive ? "page" : null)" data-slot="pagination-link"
        data-active="@(IsActive ? "true" : "false")" class="@Classes" style="@Style"
        @onclick="OnClick" @attributes="AdditionalAttributes">@ChildContent</a>
 }
+else if (OnClick.HasDelegate)
+{
+    @* Without an href an <a> is not focusable and does not fire on Enter, so a callback-driven
+       page link has to be a real button. *@
+    <button type="button" aria-current="@(IsActive ? "page" : null)" data-slot="pagination-link"
+            data-active="@(IsActive ? "true" : "false")" class="@Classes" style="@Style"
+            @onclick="OnClick" @attributes="AdditionalAttributes">@ChildContent</button>
+}
 else
 {
-    <a aria-current="@(IsActive ? "page" : null)" data-slot="pagination-link"
-       data-active="@(IsActive ? "true" : "false")" class="@Classes" style="@Style"
-       @attributes="AdditionalAttributes">@ChildContent</a>
+    <span aria-current="@(IsActive ? "page" : null)" data-slot="pagination-link"
+          data-active="@(IsActive ? "true" : "false")" class="@Classes" style="@Style"
+          @attributes="AdditionalAttributes">@ChildContent</span>
 }
 
 @code {

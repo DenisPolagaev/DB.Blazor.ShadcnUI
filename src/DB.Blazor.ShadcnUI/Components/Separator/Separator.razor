@@ -7,6 +7,7 @@
      @attributes="AdditionalAttributes"></div>
 
 @code {
+    /// <summary>The orientation of the divider, <see cref="ShadcnOrientation.Horizontal"/> by default.</summary>
     [Parameter] public ShadcnOrientation Orientation { get; set; } = ShadcnOrientation.Horizontal;
 
     /// <summary>The rendered <c>data-slot</c>, <c>separator</c> by default (compositions override it).</summary>

@@ -108,6 +108,14 @@
     [Parameter]
     public RenderFragment<ChartTooltipItem>? Formatter { get; set; }
 
+    /// <summary>
+    /// Formats a row value. The default keeps up to three decimals and groups thousands, so both
+    /// ratios (<c>0.034</c>) and counts (<c>12,486</c>) read correctly; pass a formatter for
+    /// currency or compact numbers.
+    /// </summary>
+    [Parameter]
+    public Func<double, string>? ValueFormatter { get; set; }
+
     private string? Classes => MergeClass("cn-chart-tooltip grid min-w-32 items-start");
 
     private string? LabelClasses => Cn.Merge("font-medium", LabelClassName);
@@ -174,5 +182,6 @@
         return config ?? (NameKey is not null ? Context?.Config.Find(item.Key) : null);
     }
 
-    private static string FormatValue(double value) => value.ToString("N0", ShadcnLocalizer.CurrentCulture);
+    private string FormatValue(double value) =>
+        ValueFormatter?.Invoke(value) ?? value.ToString("#,##0.###", ShadcnLocalizer.CurrentCulture);
 }

@@ -4,7 +4,7 @@
 @* The Magic UI `DockIcon` escape hatch: an arbitrary child inside a Dock item, for hosts that
    compose the row in markup instead of building a <see cref="DockItem"/> list. *@
 
-<DockItemView Item="@Item" Index="@Index" />
+<DockItemView Item="@Item" Index="@Index" Class="@Class" Style="@Style" @attributes="AdditionalAttributes" />
 
 @code {
     /// <summary>A stable identifier rendered as <c>data-id</c>; generated when omitted.</summary>
