@@ -1,0 +1,156 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+
+@* One AND/OR group: header (combinator, negation, actions), the connector-separated rule list and
+   the recursively rendered nested groups. *@
+<div data-slot="query-builder-group" data-depth="@Depth" data-combinator="@CombinatorValue"
+     data-not="@(Group.IsNegated ? "" : null)" role="group"
+     class="@Classes">
+    <div data-slot="query-builder-group-header"
+         class="cn-query-builder-group-header flex flex-wrap items-center gap-1.5">
+        <span data-slot="query-builder-group-title" class="cn-query-builder-group-title font-medium">
+            @(Depth == 0 ? "Where" : $"Group {Depth}")
+        </span>
+
+        <select data-slot="query-builder-combinator" aria-label="@CombinatorLabel"
+                value="@(_logical == QueryLogicalOperator.And ? "and" : "or")" disabled="@Parent.Disabled"
+                class="cn-query-builder-combinator h-7 rounded-md border border-input bg-transparent px-1.5 text-xs font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                @onchange="HandleCombinatorChangedAsync">
+            <option value="and">And</option>
+            <option value="or">Or</option>
+        </select>
+
+        @if (Parent.ShowNot)
+        {
+            <button type="button" data-slot="query-builder-negate" aria-label="Not"
+                    aria-pressed="@(Group.IsNegated ? "true" : "false")"
+                    data-state="@(Group.IsNegated ? "on" : "off")" disabled="@Parent.Disabled"
+                    class="@NegateClasses" @onclick="ToggleNegateAsync">
+                Not
+            </button>
+        }
+
+        <span class="flex-1"></span>
+
+        <button type="button" data-slot="query-builder-add-rule" aria-label="Add rule"
+                title="Add rule" disabled="@Parent.Disabled"
+                class="@ActionClasses" @onclick="AddRuleAsync">
+            <PlusIcon Class="size-3.5" />
+            <span class="hidden sm:inline">Rule</span>
+        </button>
+
+        @if (Parent.CanAddGroup(Depth))
+        {
+            <button type="button" data-slot="query-builder-add-group" aria-label="Add group"
+                    title="Add group" disabled="@Parent.Disabled"
+                    class="@ActionClasses" @onclick="AddGroupAsync">
+                <PlusIcon Class="size-3.5" />
+                <span class="hidden sm:inline">Group</span>
+            </button>
+        }
+
+        @if (Depth > 0)
+        {
+            <button type="button" data-slot="query-builder-remove" aria-label="Remove group"
+                    title="Remove group" disabled="@Parent.Disabled"
+                    class="@RemoveClasses" @onclick="RemoveAsync">
+                <XIcon Class="size-3.5" />
+            </button>
+        }
+    </div>
+
+    <div data-slot="query-builder-rules" role="list"
+         class="cn-query-builder-rules ml-2 flex flex-col border-l border-border/60 pl-3 transition-colors">
+        @for (var index = 0; index < Group.Rules.Count; index++)
+        {
+            var node = Group.Rules[index];
+            if (index > 0)
+            {
+                <div data-slot="query-builder-connector" class="cn-query-builder-connector pl-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                    @(Group.LogicalOperator == QueryLogicalOperator.And ? "And" : "Or")
+                </div>
+            }
+
+            <div data-slot="query-builder-node" data-node-id="@node.Id" role="listitem"
+                 class="cn-query-builder-node py-0.5">
+                @if (node is QueryRule rule)
+                {
+                    <QueryBuilderRuleView Rule="rule" />
+                }
+                else if (node is QueryGroup nested)
+                {
+                    <QueryBuilderGroupView Group="nested" Depth="Depth + 1" />
+                }
+            </div>
+        }
+
+        @if (Group.Rules.Count == 0)
+        {
+            <div data-slot="query-builder-empty" class="py-1 text-xs text-muted-foreground">
+                No conditions yet.
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private QueryLogicalOperator _logical;
+
+    /// <summary>The cascading query builder root.</summary>
+    [CascadingParameter] private QueryBuilderBase Parent { get; set; } = default!;
+
+    /// <summary>The group rendered by this view.</summary>
+    [Parameter, EditorRequired] public QueryGroup Group { get; set; } = default!;
+
+    /// <summary>Zero for the root, one for the first nested level, and so on.</summary>
+    [Parameter] public int Depth { get; set; }
+
+    private string CombinatorValue => _logical == QueryLogicalOperator.And ? "and" : "or";
+
+    private string CombinatorLabel => $"Combinator for group {Depth}";
+
+    private string? Classes =>
+        MergeClass(Depth == 0
+            ? "cn-query-builder-group flex w-full flex-col gap-2"
+            : "cn-query-builder-group mt-1 flex w-full flex-col gap-2 rounded-md border border-border/60 bg-muted/30 p-2 transition-colors");
+
+    private string NegateClasses =>
+        "cn-query-builder-negate inline-flex h-7 items-center rounded-md border px-2 text-xs font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 " +
+        (Group.IsNegated
+            ? "border-destructive bg-destructive/10 text-destructive"
+            : "border-input bg-transparent text-muted-foreground hover:bg-accent hover:text-accent-foreground");
+
+    private static string ActionClasses =>
+        "cn-query-builder-action inline-flex h-7 items-center gap-1 rounded-md border border-input bg-transparent px-2 text-xs font-medium outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
+
+    private static string RemoveClasses =>
+        "cn-query-builder-remove inline-flex size-7 items-center justify-center rounded-md border border-input bg-transparent text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
+
+    /// <inheritdoc />
+    protected override void OnParametersSet() => _logical = Group.LogicalOperator;
+
+    private async Task HandleCombinatorChangedAsync(ChangeEventArgs args)
+    {
+        var value = args.Value?.ToString();
+        var next = string.Equals(value, "or", StringComparison.OrdinalIgnoreCase)
+            ? QueryLogicalOperator.Or
+            : QueryLogicalOperator.And;
+
+        if (next == _logical)
+        {
+            return;
+        }
+
+        _logical = next;
+        await Parent.SetLogicalOperatorAsync(Group, next);
+    }
+
+    private Task ToggleNegateAsync() => Parent.ToggleNegationAsync(Group);
+
+    private Task AddRuleAsync() => Parent.AddRuleAsync(Group);
+
+    private Task AddGroupAsync() => Parent.AddGroupAsync(Group, Depth);
+
+    private Task RemoveAsync() => Parent.RemoveNodeAsync(Group);
+}

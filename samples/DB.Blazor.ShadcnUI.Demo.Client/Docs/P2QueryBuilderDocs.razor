@@ -1,0 +1,155 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@page "/docs/components/query-builder"
+
+@if (string.IsNullOrEmpty(Slug) || Slug == "query-builder")
+{
+    <DocPage Title="Query Builder"
+             Description="A data-driven filter tree with typed fields, AND/OR groups, negation and a parameterized SQL preview."
+             Code="@Code" Usage="@Usage">
+        <Preview>
+            <div class="docs-preview-block flex w-full max-w-lg flex-col gap-3">
+                <QueryBuilder TItem="string" @bind-Value="_query" Fields="@Fields" AriaLabel="Task filter" />
+                <p id="query-builder-state" class="text-sm text-muted-foreground">
+                    @_query.LogicalOperator.ToString().ToLowerInvariant() · @CountRules(_query) rule(s) · @(_query.IsNegated ? "negated" : "positive")
+                </p>
+            </div>
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Basic</h3>
+            <DocExample Page="P2QueryBuilderDocs" Title="Basic" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-lg flex-col gap-3">
+                    <QueryBuilder TItem="string" @bind-Value="_basic" Fields="@Fields" AriaLabel="Task filter" />
+                    <span id="query-builder-basic-state" class="text-sm text-muted-foreground">@Describe(_basic)</span>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Nested groups</h3>
+            <DocExample Page="P2QueryBuilderDocs" Title="Nested groups" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-lg flex-col gap-3">
+                    <QueryBuilder TItem="string" @bind-Value="_nested" Fields="@Fields" MaxDepth="3"
+                                  AriaLabel="Nested filter" />
+                    <span id="query-builder-nested-state" class="text-sm text-muted-foreground">@Describe(_nested)</span>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">SQL preview</h3>
+            <DocExample Page="P2QueryBuilderDocs" Title="SQL preview" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-lg flex-col gap-3">
+                    <QueryBuilder TItem="string" @bind-Value="_sql" Fields="@Fields" SqlPreview="true"
+                                  Dialect="QuerySqlDialect.Postgres" AriaLabel="SQL filter" />
+                    <span id="query-builder-sql-state" class="text-sm text-muted-foreground">@Describe(_sql)</span>
+                </div>
+            </DocExample>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    /// <summary>The component slug from the optional route.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private QueryGroup _query = CreateDefault();
+    private QueryGroup _basic = CreateDefault();
+    private QueryGroup _nested = CreateNested();
+    private QueryGroup _sql = CreateNested();
+
+    private static readonly IReadOnlyList<QueryField> Fields =
+    [
+        new() { Id = "title", Label = "Title", Type = QueryFieldType.Text },
+        new()
+        {
+            Id = "status",
+            Label = "Status",
+            Type = QueryFieldType.Select,
+            Values =
+            [
+                new() { Label = "Todo", Value = "todo" },
+                new() { Label = "In progress", Value = "in-progress" },
+                new() { Label = "Done", Value = "done" },
+            ],
+        },
+        new() { Id = "estimate", Label = "Estimate", Type = QueryFieldType.Number },
+        new() { Id = "dueDate", Label = "Due date", Type = QueryFieldType.Date, Column = "due_date" },
+        new() { Id = "archived", Label = "Archived", Type = QueryFieldType.Boolean },
+    ];
+
+    private static QueryGroup CreateDefault() => new()
+    {
+        Id = "root",
+        LogicalOperator = QueryLogicalOperator.And,
+        Rules =
+        [
+            new QueryRule { Id = "status", FieldId = "status", Operator = QueryOperator.Eq, Value = "todo" },
+            new QueryRule { Id = "estimate", FieldId = "estimate", Operator = QueryOperator.Gte, Value = "5" },
+        ],
+    };
+
+    private static QueryGroup CreateNested() => new()
+    {
+        Id = "nested-root",
+        LogicalOperator = QueryLogicalOperator.And,
+        Rules =
+        [
+            new QueryRule { Id = "nested-status", FieldId = "status", Operator = QueryOperator.InArray, Values = ["todo", "in-progress"] },
+            new QueryGroup
+            {
+                Id = "nested-excluded",
+                LogicalOperator = QueryLogicalOperator.Or,
+                IsNegated = true,
+                Rules =
+                [
+                    new QueryRule { Id = "nested-due", FieldId = "dueDate", Operator = QueryOperator.IsEmpty },
+                    new QueryRule { Id = "nested-title", FieldId = "title", Operator = QueryOperator.ILike, Value = "wip" },
+                ],
+            },
+        ],
+    };
+
+    private static int CountRules(QueryGroup group) =>
+        group.Rules.Sum(node => node is QueryGroup nested ? CountRules(nested) : 1);
+
+    private static string Describe(QueryGroup group)
+    {
+        var fields = string.Join(", ", group.Rules.Select(node => node switch
+        {
+            QueryRule rule => rule.FieldId,
+            QueryGroup nested => $"group({CountRules(nested)})",
+            _ => "?",
+        }));
+
+        return $"{(group.LogicalOperator == QueryLogicalOperator.And ? "and" : "or")} · {CountRules(group)} rule(s) · {fields}";
+    }
+
+    private const string Code = """
+<QueryBuilder TItem="string" @bind-Value="query" Fields="@Fields" AriaLabel="Task filter" />
+""";
+
+    private const string Usage = """
+@using DB.Blazor.ShadcnUI.Components
+
+<QueryBuilder TItem="string" @bind-Value="query" Fields="@Fields" AriaLabel="Task filter" />
+
+@code {
+    private QueryGroup query = new()
+    {
+        Id = "root",
+        LogicalOperator = QueryLogicalOperator.And,
+        Rules =
+        [
+            new QueryRule { Id = "status", FieldId = "status", Operator = QueryOperator.Eq, Value = "todo" },
+        ],
+    };
+
+    private static readonly QueryField[] Fields =
+    [
+        new() { Id = "title", Label = "Title", Type = QueryFieldType.Text },
+        new()
+        {
+            Id = "status", Label = "Status", Type = QueryFieldType.Select,
+            Values = [new() { Label = "Todo", Value = "todo" }, new() { Label = "Done", Value = "done" }],
+        },
+    ];
+}
+""";
+}

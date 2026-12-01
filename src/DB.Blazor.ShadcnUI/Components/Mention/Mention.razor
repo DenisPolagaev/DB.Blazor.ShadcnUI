@@ -1,0 +1,104 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+
+@* A textarea with an inline "@" mention menu: the trigger is detected at a word boundary, the
+   suggestions are filtered by the text between the trigger and the caret, and picking one inserts
+   "@label " and returns focus to the textarea. *@
+<div data-slot="mention" data-disabled="@(Disabled ? "" : null)" data-provider="@(Provider is null ? null : "true")"
+     data-open="@(_open ? "true" : "false")" data-loading="@(_loading ? "true" : null)"
+     data-item-count="@VisibleItems.Count" class="@Classes" style="@Style"
+     @attributes="AdditionalAttributes">
+    <textarea @ref="_input" data-slot="mention-input" role="combobox" aria-label="@EffectiveAriaLabel"
+              aria-autocomplete="list" aria-expanded="@(_open ? "true" : "false")"
+              aria-controls="@(_open ? _listId : null)"
+              aria-activedescendant="@ActiveDescendant"
+              aria-disabled="@(Disabled ? "true" : null)" aria-readonly="@(ReadOnly ? "true" : null)"
+              aria-invalid="@(IsInvalid ? "true" : null)" data-invalid="@(IsInvalid ? "true" : null)"
+              name="@Name" placeholder="@Placeholder" disabled="@Disabled" readonly="@ReadOnly"
+              spellcheck="true" class="@InputClasses" value="@_text"
+              @oninput="HandleInputAsync" @onkeydown="HandleKeyDownAsync"></textarea>
+
+    @if (_open)
+    {
+        <div id="@_listId" data-slot="mention-content" role="listbox" aria-label="Suggestions"
+             data-side="bottom" data-align="start" data-caret-line="@_caretLine"
+             data-caret-column="@_caretColumn" data-query="@_query"
+             class="@ContentClasses" style="@PositionStyle">
+            @if (_loading)
+            {
+                <div data-slot="mention-loading" class="px-2 py-1.5 text-xs text-muted-foreground">
+                    Loading…
+                </div>
+            }
+            else if (VisibleItems.Count == 0)
+            {
+                <div data-slot="mention-empty" class="px-2 py-1.5 text-xs text-muted-foreground">
+                    No results.
+                </div>
+            }
+            else
+            {
+                @for (var index = 0; index < VisibleItems.Count; index++)
+                {
+                    var item = VisibleItems[index];
+                    var itemIndex = index;
+                    <div id="@ItemId(itemIndex)" data-slot="mention-item" role="option"
+                         data-value="@item.Id" data-label="@item.Label"
+                         aria-selected="@(itemIndex == _highlighted ? "true" : "false")"
+                         data-highlighted="@(itemIndex == _highlighted ? "" : null)"
+                         data-disabled="@(item.Disabled ? "" : null)"
+                         aria-disabled="@(item.Disabled ? "true" : null)"
+                         class="@ItemClasses(itemIndex, item.Disabled)"
+                         @onclick="() => SelectItemAsync(itemIndex)">
+                        @if (ItemTemplate is not null)
+                        {
+                            @ItemTemplate(item)
+                        }
+                        else
+                        {
+                            @if (item.Avatar is not null)
+                            {
+                                <span data-slot="mention-item-avatar" aria-hidden="true" class="@AvatarClasses">
+                                    @if (item.Avatar is RenderFragment avatarFragment)
+                                    {
+                                        @avatarFragment
+                                    }
+                                    else if (item.Avatar is string avatarText && IsImageUrl(avatarText))
+                                    {
+                                        <img src="@avatarText" alt="" class="size-full rounded-full object-cover" />
+                                    }
+                                    else
+                                    {
+                                        <span>@item.Avatar</span>
+                                    }
+                                </span>
+                            }
+                            else if (item.Icon is not null)
+                            {
+                                <span data-slot="mention-item-icon" aria-hidden="true" class="inline-flex size-4 shrink-0 items-center justify-center text-muted-foreground">
+                                    @if (item.Icon is RenderFragment iconFragment)
+                                    {
+                                        @iconFragment
+                                    }
+                                    else
+                                    {
+                                        <span>@item.Icon</span>
+                                    }
+                                </span>
+                            }
+
+                            <span data-slot="mention-item-content" class="flex min-w-0 flex-col">
+                                <span data-slot="mention-item-label" class="truncate text-sm font-medium">@item.Label</span>
+                                @if (!string.IsNullOrEmpty(item.Description))
+                                {
+                                    <span data-slot="mention-item-description" class="truncate text-xs text-muted-foreground">@item.Description</span>
+                                }
+                            </span>
+                        }
+                    </div>
+                }
+            }
+        </div>
+    }
+</div>

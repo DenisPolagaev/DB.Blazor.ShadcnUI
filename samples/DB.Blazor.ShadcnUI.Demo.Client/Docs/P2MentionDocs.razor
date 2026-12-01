@@ -1,0 +1,109 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@page "/docs/components/mention"
+
+@if (string.IsNullOrEmpty(Slug) || Slug == "mention")
+{
+    <DocPage Title="Mention"
+             Description="A textarea with an @@-triggered suggestion list, local or asynchronous filtering and keyboard selection."
+             Code="@Code" Usage="@Usage">
+        <Preview>
+            <div class="docs-preview-block flex w-full max-w-md flex-col gap-2">
+                <label class="text-sm font-medium" for="mention-basic">Mention users</label>
+                <Mention @bind-Value="_value" Items="@Users" AriaLabel="Mention users"
+                         Placeholder="Type @@ to mention someone…" />
+                <p id="mention-state" class="text-sm text-muted-foreground">@(_value ?? string.Empty)</p>
+            </div>
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Basic</h3>
+            <DocExample Page="P2MentionDocs" Title="Basic" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-md flex-col gap-2">
+                    <Mention @bind-Value="_basic" Items="@Users" AriaLabel="Mention users"
+                             Placeholder="Type @@ to mention someone…" />
+                    <span id="mention-basic-state" class="text-sm text-muted-foreground">@(_basic ?? string.Empty)</span>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Custom trigger and filter</h3>
+            <DocExample Page="P2MentionDocs" Title="Custom trigger and filter" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-md flex-col gap-2">
+                    <Mention @bind-Value="_command" Items="@Commands" Trigger="/" Filter="@StartsWithFilter"
+                             MaxSuggestions="4" AriaLabel="Command"
+                             Placeholder="Type / to use a command…" />
+                    <span id="mention-command-state" class="text-sm text-muted-foreground">@(_command ?? string.Empty)</span>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Async provider</h3>
+            <DocExample Page="P2MentionDocs" Title="Async provider" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-md flex-col gap-2">
+                    <Mention @bind-Value="_async" Provider="@SearchAsync" DebounceMilliseconds="150"
+                             AriaLabel="Remote users" Placeholder="Type @@ to search people…" />
+                    <span id="mention-async-state" class="text-sm text-muted-foreground">@(_async ?? string.Empty)</span>
+                </div>
+            </DocExample>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    /// <summary>The component slug from the optional route.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private string? _value = string.Empty;
+    private string? _basic = string.Empty;
+    private string? _command = string.Empty;
+    private string? _async = string.Empty;
+
+    private static readonly IReadOnlyList<MentionItem> Users =
+    [
+        new() { Id = "1", Label = "Olivia Martin", Description = "olivia@email.com", Avatar = "OM" },
+        new() { Id = "2", Label = "Isabella Nguyen", Description = "isabella@email.com", Avatar = "IN" },
+        new() { Id = "3", Label = "Emma Wilson", Description = "emma@email.com", Avatar = "EW" },
+        new() { Id = "4", Label = "Jackson Lee", Description = "jackson@email.com", Avatar = "JL" },
+        new() { Id = "5", Label = "William Kim", Description = "will@email.com", Avatar = "WK" },
+    ];
+
+    private static readonly IReadOnlyList<MentionItem> Commands =
+    [
+        new() { Id = "help", Label = "help", Description = "Show available commands" },
+        new() { Id = "clear", Label = "clear", Description = "Clear the console" },
+        new() { Id = "restart", Label = "restart", Description = "Restart the application" },
+        new() { Id = "reload", Label = "reload", Description = "Reload the current page" },
+        new() { Id = "quit", Label = "quit", Description = "Exit the application" },
+    ];
+
+    private static IReadOnlyList<MentionItem> StartsWithFilter(IReadOnlyList<MentionItem> items, string query) =>
+        items.Where(item => item.Label.StartsWith(query, StringComparison.OrdinalIgnoreCase)).ToArray();
+
+    private static async Task<IReadOnlyList<MentionItem>> SearchAsync(string query)
+    {
+        await Task.Delay(120);
+        return Users
+            .Where(user => user.Label.Contains(query, StringComparison.OrdinalIgnoreCase))
+            .ToArray();
+    }
+
+    private const string Code = """
+<Mention @bind-Value="value" Items="@Users" AriaLabel="Mention users"
+         Placeholder="Type @ to mention someone…" />
+""";
+
+    private const string Usage = """
+@using DB.Blazor.ShadcnUI.Components
+
+<Mention @bind-Value="value" Items="@Users" AriaLabel="Mention users"
+         Placeholder="Type @ to mention someone…" />
+
+@code {
+    private string? value;
+
+    private static readonly MentionItem[] Users =
+    [
+        new() { Id = "1", Label = "Olivia Martin", Description = "olivia@email.com" },
+        new() { Id = "2", Label = "Isabella Nguyen", Description = "isabella@email.com" },
+    ];
+}
+""";
+}
