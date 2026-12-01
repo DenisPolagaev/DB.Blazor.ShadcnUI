@@ -1,0 +1,34 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+
+@* `dp-live-waveform.js` owns the microphone, the analyser and the canvas. The DOM here is the
+   stable skeleton: the canvas is sized by the module (device-pixel-ratio aware) and the button is
+   an ordinary toggle so keyboard users get the same start/stop path. *@
+<div @ref="_root" data-slot="live-waveform" data-state="@DataState"
+     data-active="@(_desiredActive ? "true" : null)" data-recording="@(_isRecording ? "true" : null)"
+     data-supported="@(_isSupported is bool supported ? (supported ? "true" : "false") : null)"
+     data-error="@(_error is null ? null : "true")"
+     role="group" aria-label="@EffectiveAriaLabel"
+     class="@Classes" style="@RootStyle" @attributes="AdditionalAttributes">
+    <canvas data-slot="live-waveform-canvas" role="img" aria-label="@EffectiveAriaLabel"
+            class="cn-live-waveform-canvas block h-14 min-w-0 flex-1"></canvas>
+
+    @if (ShowMicrophone)
+    {
+        <Button DataSlot="live-waveform-mic" Variant="@(_isRecording ? ButtonVariant.Default : ButtonVariant.Outline)"
+                Size="ButtonSize.IconSm" OnClick="HandleMicrophoneClickAsync"
+                aria-pressed="@(_isRecording ? "true" : "false")"
+                aria-label="@(_isRecording ? ShadcnLocalizer.Get("Stop microphone") : ShadcnLocalizer.Get("Start microphone"))">
+            <span aria-hidden="true">@(_isRecording ? "■" : "🎙")</span>
+        </Button>
+    }
+
+    @if (_error is not null)
+    {
+        <div data-slot="live-waveform-error" role="alert"
+             class="cn-live-waveform-error max-w-48 text-xs text-destructive">
+            @_error
+        </div>
+    }
+</div>

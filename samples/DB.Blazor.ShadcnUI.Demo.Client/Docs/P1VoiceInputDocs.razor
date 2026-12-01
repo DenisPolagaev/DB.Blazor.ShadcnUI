@@ -1,0 +1,86 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@if (Slug == "voice-input")
+{
+    <DocPage Title="Voice Input"
+             Description="A dictation field built on the Web Speech API, with a live transcript, microphone selection and graceful unsupported states."
+             Code="@Code" Usage="@Usage">
+        <Preview>
+            <div class="docs-preview-block flex max-w-xl flex-col gap-2">
+                <VoiceInput @bind-Value="_value" @bind-Listening="_listening" Error="OnError" />
+                <span class="text-sm text-muted-foreground">@Status</span>
+            </div>
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Basic</h3>
+            <DocExample Page="P1VoiceInputDocs" Title="Basic" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-xl flex-col gap-2">
+                    <VoiceInput @bind-Value="_basic" @bind-Listening="_basicListening" Error="OnError" />
+                    <span class="text-sm text-muted-foreground">@Status</span>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Continuous</h3>
+            <DocExample Page="P1VoiceInputDocs" Title="Continuous" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-xl flex-col gap-2">
+                    <VoiceInput @bind-Value="_continuous" Continuous="true" InterimResults="true"
+                                Language="en-US" Error="OnError" />
+                    <span class="text-sm text-muted-foreground">@_continuousStatus</span>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Without microphone selector</h3>
+            <DocExample Page="P1VoiceInputDocs" Title="Without microphone selector" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-xl flex-col gap-2">
+                    <VoiceInput @bind-Value="_compact" ShowMicSelector="false" Error="OnError" />
+                    <span class="text-sm text-muted-foreground">@Status</span>
+                </div>
+            </DocExample>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    /// <summary>The component slug from the route.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private string? _value;
+    private string? _basic;
+    private string? _continuous;
+    private string? _compact;
+    private bool _listening;
+    private bool _basicListening;
+    private string _continuousStatus = "Continuous mode keeps listening until you press stop.";
+    private string _error = string.Empty;
+
+    private string Status => _error.Length > 0
+        ? _error
+        : _listening
+            ? "Listening…"
+            : "Idle. Press the microphone to dictate.";
+
+    private void OnError(Exception exception)
+    {
+        _error = exception.Message;
+        _continuousStatus = exception.Message;
+    }
+
+    private const string Code = """
+        <VoiceInput @bind-Value="transcript" @bind-Listening="listening" Language="en-US" />
+
+        @code {
+            private string? transcript;
+            private bool listening;
+        }
+        """;
+
+    private const string Usage = """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <VoiceInput @bind-Value="transcript" Continuous="true" InterimResults="true" />
+
+        @code {
+            private string? transcript;
+        }
+        """;
+}

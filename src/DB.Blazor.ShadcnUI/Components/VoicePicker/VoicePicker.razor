@@ -1,0 +1,73 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+
+@* A listbox rather than a modal menu: voices are a flat, searchable list and the preview button is
+   the only nested interaction. `dp-voice.js` supplies the browser list and the spoken sample. *@
+<div @ref="_root" data-slot="voice-picker" data-open="@(_open ? "true" : null)"
+     data-empty="@(EffectiveVoices.Count == 0 ? "true" : null)"
+     data-previewing="@(_previewing ? "true" : null)"
+     class="@Classes" style="@Style" @attributes="AdditionalAttributes"
+     @onkeydown="HandleTriggerKeyDownAsync">
+    <button type="button" data-slot="voice-picker-trigger" role="combobox"
+            aria-expanded="@(_open ? "true" : "false")" aria-haspopup="listbox" aria-controls="@_listId"
+            aria-label="@EffectiveAriaLabel" class="@TriggerClasses" @onclick="ToggleOpenAsync">
+        <span class="truncate">@TriggerLabel</span>
+        <span aria-hidden="true" class="text-xs text-muted-foreground">⌄</span>
+    </button>
+
+    @if (_open)
+    {
+        <div id="@_listId" data-slot="voice-picker-list" role="listbox"
+             aria-label="@EffectiveAriaLabel"
+             class="cn-voice-picker-list absolute top-full z-50 mt-1 max-h-72 w-full overflow-y-auto rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md">
+            @if (EffectiveVoices.Count == 0)
+            {
+                <div data-slot="voice-picker-empty" class="px-2 py-1.5 text-sm text-muted-foreground">
+                    @ShadcnLocalizer.Get("No voices available")
+                </div>
+            }
+            else
+            {
+                @foreach (var voice in EffectiveVoices)
+                {
+                    var item = voice;
+                    var selected = string.Equals(item.Id, SelectedVoice?.Id, StringComparison.Ordinal);
+                    <div data-slot="voice-picker-item" role="option" tabindex="0"
+                         data-value="@item.Id" aria-selected="@(selected ? "true" : "false")"
+                         class="@ItemClasses(item)" @onclick="() => SelectVoiceAsync(item)"
+                         @onkeydown="args => HandleItemKeyDownAsync(item, args)">
+                        <div class="flex min-w-0 flex-1 flex-col">
+                            <span class="truncate font-medium">@item.Name</span>
+                            <span class="truncate text-xs text-muted-foreground">
+                                @(string.IsNullOrWhiteSpace(item.Lang) ? ShadcnLocalizer.Get("Unknown language") : item.Lang)
+                                · @(item.LocalService ? ShadcnLocalizer.Get("Local") : ShadcnLocalizer.Get("Network"))
+                            </span>
+                        </div>
+
+                        @if (ShowPreview)
+                        {
+                            <button type="button" data-slot="voice-picker-preview"
+                                    aria-label="@string.Concat(ShadcnLocalizer.Get("Preview"), " ", item.Name)"
+                                    class="cn-voice-picker-preview inline-flex size-7 shrink-0 items-center justify-center rounded-sm border border-input text-xs hover:bg-accent"
+                                    @onclick:stopPropagation="true" @onclick="() => HandlePreviewClickAsync(item)">
+                                <span aria-hidden="true">▶</span>
+                            </button>
+                        }
+
+                        @if (selected)
+                        {
+                            <span aria-hidden="true" class="text-xs text-primary">✓</span>
+                        }
+                    </div>
+                }
+            }
+        </div>
+    }
+
+    @if (_previewStatus is not null)
+    {
+        <div data-slot="voice-picker-status" role="status"
+             class="cn-voice-picker-status text-xs text-muted-foreground">@_previewStatus</div>
+    }
+</div>

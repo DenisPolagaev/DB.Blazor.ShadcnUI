@@ -1,0 +1,71 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@if (Slug == "live-waveform")
+{
+    <DocPage Title="Live Waveform"
+             Description="A microphone-driven bar visualizer with a record toggle, permission handling and optional level reports."
+             Code="@Code" Usage="@Usage">
+        <Preview>
+            <div class="docs-preview-block flex max-w-xl flex-col gap-2">
+                <LiveWaveform @bind-IsRecording="_recording" LevelsChanged="OnLevels" />
+                <span class="text-sm text-muted-foreground">@_status</span>
+            </div>
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Basic</h3>
+            <DocExample Page="P1LiveWaveformDocs" Title="Basic" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-xl flex-col gap-2">
+                    <LiveWaveform @bind-IsRecording="_recording" LevelsChanged="OnLevels" />
+                    <span class="text-sm text-muted-foreground">@_status</span>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Custom bars</h3>
+            <DocExample Page="P1LiveWaveformDocs" Title="Custom bars" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-xl flex-col gap-2">
+                    <LiveWaveform @bind-IsRecording="_customRecording" Color="#2563eb" BarWidth="4"
+                                  BarGap="2" BarHeight="6" BarCount="32" LevelsChanged="OnLevels" />
+                    <span class="text-sm text-muted-foreground">
+                        Allow the microphone, then press the record button. Denying it leaves the
+                        component idle and explains the state.
+                    </span>
+                </div>
+            </DocExample>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    /// <summary>The component slug from the route.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private bool _recording;
+    private bool _customRecording;
+    private string _status = "Press the microphone button to start the visualizer.";
+
+    private void OnLevels(double[] levels)
+    {
+        if (levels.Length > 0)
+        {
+            _status = $"{levels.Length} bars, peak {Math.Round(levels.Max() * 100)}%";
+        }
+    }
+
+    private const string Code = """
+        <LiveWaveform @bind-IsRecording="recording" LevelsChanged="OnLevels" />
+
+        @code {
+            private bool recording;
+
+            private void OnLevels(double[] levels) { /* one value in [0, 1] per bar, about 10 Hz */ }
+        }
+        """;
+
+    private const string Usage = """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <LiveWaveform Active="recording" Color="#2563eb" BarCount="32" />
+
+        <LiveWaveform @bind-IsRecording="recording" ShowMicrophone="false" />
+        """;
+}

@@ -1,0 +1,58 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+
+@* `dp-voice.js` wraps SpeechRecognition and enumerateDevices. The markup keeps the transcript in a
+   polite live region, so a screen reader follows the dictation without polling the component. *@
+<div @ref="_root" data-slot="voice-input" data-listening="@(IsListening ? "true" : null)"
+     data-supported="@(IsSupported is bool supported ? (supported ? "true" : "false") : null)"
+     data-unsupported="@(IsSupported == false ? "true" : null)"
+     data-error="@(_error is null ? null : "true")"
+     class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    <div class="cn-voice-input-controls flex items-center gap-2">
+        <Button DataSlot="voice-input-button" Variant="@(IsListening ? ButtonVariant.Default : ButtonVariant.Outline)"
+                Size="ButtonSize.IconSm" OnClick="HandleButtonClickAsync"
+                aria-pressed="@(IsListening ? "true" : "false")"
+                aria-label="@(IsListening ? ShadcnLocalizer.Get("Stop listening") : ShadcnLocalizer.Get("Start listening"))">
+            <span aria-hidden="true">@(IsListening ? "■" : "🎙")</span>
+        </Button>
+
+        @if (ShowMicSelector)
+        {
+            <select data-slot="voice-input-mic" aria-label="@ShadcnLocalizer.Get("Microphone")"
+                    class="cn-voice-input-mic h-8 min-w-0 flex-1 rounded-md border border-input bg-transparent px-2 text-sm"
+                    value="@_selectedDevice" @onchange="HandleDeviceChangeAsync">
+                <option value="">@ShadcnLocalizer.Get("Default microphone")</option>
+                @foreach (var device in _devices)
+                {
+                    <option value="@device.DeviceId">@(string.IsNullOrWhiteSpace(device.Label) ? ShadcnLocalizer.Get("Microphone") : device.Label)</option>
+                }
+            </select>
+        }
+
+        <div data-slot="voice-input-transcript" aria-live="polite" aria-atomic="true"
+             data-empty="@(string.IsNullOrWhiteSpace(Transcript) ? "true" : null)"
+             class="@Cx("cn-voice-input-transcript min-w-0 flex-1 truncate text-sm", string.IsNullOrWhiteSpace(Transcript) ? "text-muted-foreground italic" : "text-foreground")">
+            @(string.IsNullOrWhiteSpace(Transcript)
+                ? ShadcnLocalizer.Get("Tap the microphone to start dictating")
+                : Transcript)
+        </div>
+    </div>
+
+    @if (_error is not null)
+    {
+        <div data-slot="voice-input-error" role="alert"
+             class="cn-voice-input-error text-xs text-destructive">@_error</div>
+    }
+    else if (IsSupported == false)
+    {
+        <div data-slot="voice-input-unsupported"
+             class="cn-voice-input-unsupported text-xs text-muted-foreground">
+            @ShadcnLocalizer.Get("Speech recognition is not supported in this browser")
+        </div>
+    }
+
+    <span class="sr-only" aria-live="polite">
+        @(IsListening ? ShadcnLocalizer.Get("Listening") : ShadcnLocalizer.Get("Not listening"))
+    </span>
+</div>

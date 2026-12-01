@@ -1,0 +1,146 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+@using System.IO
+
+@if (Slug == "media-player")
+{
+    <DocPage Title="Media Player"
+             Description="A native audio and video player with custom transport controls, a playlist and progress events."
+             Code="@Code" Usage="@Usage">
+        <Preview>
+            <div class="docs-preview-block flex max-w-xl flex-col gap-2">
+                <MediaPlayer Src="@Tone" Title="Signal tone" Artist="DB.Blazor.ShadcnUI"
+                             ProgressChanged="OnProgress" Completed="OnCompleted" />
+                <span class="text-sm text-muted-foreground">@_status</span>
+            </div>
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Basic</h3>
+            <DocExample Page="P1MediaPlayerDocs" Title="Basic" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-xl flex-col gap-2">
+                    <MediaPlayer Src="@Tone" Title="Signal tone" Artist="DB.Blazor.ShadcnUI"
+                                 ProgressChanged="OnProgress" Completed="OnCompleted" />
+                    <span class="text-sm text-muted-foreground">@_status</span>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Video</h3>
+            <DocExample Page="P1MediaPlayerDocs" Title="Video" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-xl flex-col gap-2">
+                    <MediaPlayer Kind="MediaPlayerKind.Video" Poster="@Poster" Title="Poster frame"
+                                 Artist="Video controls appear for a video element" />
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Playlist</h3>
+            <DocExample Page="P1MediaPlayerDocs" Title="Playlist" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-xl flex-col gap-2">
+                    <MediaPlayer Src="@Tone" Tracks="_tracks" ShowPlaylist="true"
+                                 Title="Ambient set" Artist="Three tracks"
+                                 TrackChanged="OnTrackChanged" />
+                    <span class="text-sm text-muted-foreground">@_trackStatus</span>
+                </div>
+            </DocExample>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    /// <summary>The component slug from the route.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private string _status = "Press play to start the sample.";
+    private string _trackStatus = "Select a track from the playlist.";
+
+    private readonly IReadOnlyList<MediaTrack> _tracks =
+    [
+        new(Tone, "First movement", "DB.Blazor.ShadcnUI"),
+        new(Tone, "Second movement", "DB.Blazor.ShadcnUI"),
+        new(Tone, "Third movement", "DB.Blazor.ShadcnUI"),
+    ];
+
+    // A generated WAV keeps the docs self-contained: no network audio, no CORS, no binary asset.
+    private static readonly string Tone = BuildTone();
+
+    private static readonly string Poster = "data:image/svg+xml;charset=utf-8," + Uri.EscapeDataString(
+        """
+        <svg xmlns="http://www.w3.org/2000/svg" width="960" height="540">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#0f172a"/>
+              <stop offset="1" stop-color="#2563eb"/>
+            </linearGradient>
+          </defs>
+          <rect width="960" height="540" fill="url(#g)"/>
+          <circle cx="480" cy="270" r="84" fill="white" fill-opacity=".9"/>
+          <path d="M455 225 L535 270 L455 315 Z" fill="#2563eb"/>
+        </svg>
+        """);
+
+    private void OnProgress(double progress)
+    {
+        _status = $"Progress {Math.Round(progress * 100)}%";
+    }
+
+    private void OnCompleted()
+    {
+        _status = "Playback completed.";
+    }
+
+    private void OnTrackChanged(MediaTrack track)
+    {
+        _trackStatus = $"Selected {track.Title}";
+    }
+
+    private static string BuildTone()
+    {
+        const int sampleRate = 8000;
+        const int seconds = 8;
+        const int count = sampleRate * seconds;
+        var samples = new byte[count];
+        for (var index = 0; index < count; index++)
+        {
+            samples[index] = (byte)(128 + (int)(28 * Math.Sin(2 * Math.PI * 440 * index / sampleRate)));
+        }
+
+        using var stream = new MemoryStream();
+        using (var writer = new BinaryWriter(stream, System.Text.Encoding.UTF8, leaveOpen: true))
+        {
+            writer.Write("RIFF"u8);
+            writer.Write(36 + count);
+            writer.Write("WAVE"u8);
+            writer.Write("fmt "u8);
+            writer.Write(16);
+            writer.Write((short)1);
+            writer.Write((short)1);
+            writer.Write(sampleRate);
+            writer.Write(sampleRate);
+            writer.Write((short)1);
+            writer.Write((short)8);
+            writer.Write("data"u8);
+            writer.Write(count);
+            writer.Write(samples);
+        }
+
+        return "data:audio/wav;base64," + Convert.ToBase64String(stream.ToArray());
+    }
+
+    private const string Code = """
+        <MediaPlayer Src="@tone" Title="Signal tone" Artist="DB.Blazor.ShadcnUI"
+                     ProgressChanged="OnProgress" Completed="OnCompleted" />
+
+        @code {
+            private void OnProgress(double progress) { /* fraction in [0, 1] */ }
+            private void OnCompleted() { }
+        }
+        """;
+
+    private const string Usage = """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <MediaPlayer Src="@audioUrl" ShowVolume="true" />
+
+        <MediaPlayer Kind="MediaPlayerKind.Video" Src="@videoUrl" Poster="@posterUrl" />
+
+        <MediaPlayer Tracks="@tracks" ShowPlaylist="true" TrackChanged="OnTrackChanged" />
+        """;
+}

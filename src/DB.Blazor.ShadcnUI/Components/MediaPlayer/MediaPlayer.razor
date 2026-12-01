@@ -1,0 +1,122 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+
+@* The browser owns playback; `dp-media.js` binds the transport listeners and forwards them to the
+   C# callbacks. The custom controls stay in the markup so the player works with keyboard and screen
+   readers even before the module finishes importing. *@
+<div @ref="_root" data-slot="media-player" data-kind="@Kind.ToDataValue()"
+     data-state="@DataState" data-progress="@ProgressValue"
+     data-muted="@(IsMuted ? "true" : null)" data-fullscreen="@(IsFullscreen ? "true" : null)"
+     data-error="@(_error is null ? null : "true")"
+     role="region" aria-label="@EffectiveAriaLabel"
+     class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    @if (!string.IsNullOrEmpty(EffectiveTitle) || !string.IsNullOrEmpty(EffectiveArtist))
+    {
+        <div data-slot="media-player-title" class="cn-media-player-title flex min-w-0 flex-col px-1">
+            @if (!string.IsNullOrEmpty(EffectiveTitle))
+            {
+                <span class="truncate text-sm font-medium">@EffectiveTitle</span>
+            }
+            @if (!string.IsNullOrEmpty(EffectiveArtist))
+            {
+                <span class="truncate text-xs text-muted-foreground">@EffectiveArtist</span>
+            }
+        </div>
+    }
+
+    @if (Kind == MediaPlayerKind.Video)
+    {
+        <video id="@_mediaId" data-slot="media-player-video" preload="metadata" playsinline
+               poster="@EffectivePoster" src="@EffectiveSrc" aria-label="@EffectiveAriaLabel"
+               class="cn-media-player-video block max-h-[70vh] w-full rounded-md bg-black"
+               @onclick="TogglePlayAsync"></video>
+    }
+    else
+    {
+        <audio id="@_mediaId" data-slot="media-player-audio" preload="metadata"
+               src="@EffectiveSrc" aria-label="@EffectiveAriaLabel"
+               class="cn-media-player-audio sr-only"></audio>
+    }
+
+    <div data-slot="media-player-controls" data-kind="@Kind.ToDataValue()"
+         class="cn-media-player-controls flex flex-wrap items-center gap-2 px-1">
+        <Button DataSlot="media-player-play" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                OnClick="TogglePlayAsync" aria-controls="@_mediaId" aria-pressed="@(IsPlaying ? "true" : "false")"
+                aria-label="@(IsPlaying ? ShadcnLocalizer.Get("Pause") : ShadcnLocalizer.Get("Play"))">
+            <span aria-hidden="true">@(IsPlaying ? "⏸" : "▶")</span>
+        </Button>
+
+        <span class="tabular-nums text-xs text-muted-foreground">@CurrentTimeLabel</span>
+
+        <input data-slot="media-player-progress" type="range" min="0" max="1000" step="1"
+               value="@ProgressValue" aria-label="@ShadcnLocalizer.Get("Seek")"
+               class="cn-media-player-progress h-1.5 min-w-24 flex-1 cursor-pointer appearance-none rounded-full bg-muted accent-primary"
+               @oninput="HandleSeekInputAsync" />
+
+        <span class="tabular-nums text-xs text-muted-foreground">@DurationLabel</span>
+
+        @if (ShowVolume)
+        {
+            <Button DataSlot="media-player-mute" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                    OnClick="ToggleMutedAsync" aria-pressed="@(IsMuted ? "true" : "false")"
+                    aria-label="@(IsMuted ? ShadcnLocalizer.Get("Unmute") : ShadcnLocalizer.Get("Mute"))">
+                <span aria-hidden="true">@(IsMuted ? "🔇" : "🔊")</span>
+            </Button>
+            <input data-slot="media-player-volume" type="range" min="0" max="100" step="1"
+                   value="@VolumeValue" aria-label="@ShadcnLocalizer.Get("Volume")"
+                   class="cn-media-player-volume h-1.5 w-20 cursor-pointer appearance-none rounded-full bg-muted accent-primary"
+                   @oninput="HandleVolumeInputAsync" />
+        }
+
+        <Button DataSlot="media-player-rate" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                OnClick="HandleRateClickAsync" aria-label="@ShadcnLocalizer.Get("Playback rate")">
+            <span aria-hidden="true" class="text-xs tabular-nums">@RateLabel</span>
+        </Button>
+
+        @if (Kind == MediaPlayerKind.Video)
+        {
+            <Button DataSlot="media-player-fullscreen" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                    OnClick="ToggleFullscreenAsync" aria-pressed="@(IsFullscreen ? "true" : "false")"
+                    aria-label="@(IsFullscreen ? ShadcnLocalizer.Get("Exit fullscreen") : ShadcnLocalizer.Get("Fullscreen"))">
+                <span aria-hidden="true">@(IsFullscreen ? "⤡" : "⤢")</span>
+            </Button>
+        }
+    </div>
+
+    @if (ShowPlaylist && Tracks is { Count: > 0 } tracks)
+    {
+        <div data-slot="media-player-playlist" role="list"
+             aria-label="@ShadcnLocalizer.Get("Playlist")"
+             class="cn-media-player-playlist flex flex-col gap-1 border-t border-border pt-2">
+            @for (var index = 0; index < tracks.Count; index++)
+            {
+                var item = tracks[index];
+                var trackIndex = index;
+                var active = index == CurrentTrackIndex;
+                <button type="button" data-slot="media-player-playlist-item" role="listitem"
+                        data-active="@(active ? "true" : null)" aria-current="@(active ? "true" : null)"
+                        class="@Cx("cn-media-player-playlist-item flex w-full items-center justify-between gap-2 rounded-md px-2 py-1 text-left text-sm", active ? "bg-accent text-accent-foreground" : "hover:bg-muted")"
+                        @onclick="() => SelectTrackAsync(trackIndex)">
+                    <span class="truncate">@(item.Title ?? item.Src)</span>
+                    @if (!string.IsNullOrEmpty(item.Artist))
+                    {
+                        <span class="shrink-0 text-xs text-muted-foreground">@item.Artist</span>
+                    }
+                </button>
+            }
+        </div>
+    }
+
+    @if (_error is not null)
+    {
+        <div data-slot="media-player-error" role="alert"
+             class="cn-media-player-error rounded-md bg-destructive/10 px-2 py-1 text-xs text-destructive">
+            @_error
+        </div>
+    }
+
+    <span class="sr-only" aria-live="polite">
+        @(IsPlaying ? ShadcnLocalizer.Get("Playing") : ShadcnLocalizer.Get("Paused"))
+    </span>
+</div>

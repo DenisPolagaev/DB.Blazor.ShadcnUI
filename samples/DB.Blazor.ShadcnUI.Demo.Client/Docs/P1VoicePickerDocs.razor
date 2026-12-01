@@ -1,0 +1,79 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@if (Slug == "voice-picker")
+{
+    <DocPage Title="Voice Picker"
+             Description="A listbox of speech-synthesis voices with language and service metadata, an optional spoken preview and a bound voice id."
+             Code="@Code" Usage="@Usage">
+        <Preview>
+            <div class="docs-preview-block flex max-w-xl flex-col gap-2">
+                <VoicePicker @bind-Value="_value" />
+                <span class="text-sm text-muted-foreground">@Status(_value)</span>
+            </div>
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Basic</h3>
+            <DocExample Page="P1VoicePickerDocs" Title="Basic" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-xl flex-col gap-2">
+                    <VoicePicker @bind-Value="_basic" />
+                    <span class="text-sm text-muted-foreground">@Status(_basic)</span>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Custom voices and preview text</h3>
+            <DocExample Page="P1VoicePickerDocs" Title="Custom voices and preview text" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-xl flex-col gap-2">
+                    <VoicePicker @bind-Value="_custom" Voices="_voices" PreviewText="This is a custom preview." />
+                    <span class="text-sm text-muted-foreground">@Status(_custom)</span>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Without preview</h3>
+            <DocExample Page="P1VoicePickerDocs" Title="Without preview" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-xl flex-col gap-2">
+                    <VoicePicker @bind-Value="_plain" Voices="_voices" ShowPreview="false" />
+                    <span class="text-sm text-muted-foreground">@Status(_plain)</span>
+                </div>
+            </DocExample>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    /// <summary>The component slug from the route.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private string? _value;
+    private string? _basic;
+    private string? _custom;
+    private string? _plain;
+
+    private readonly IReadOnlyList<VoiceOption> _voices =
+    [
+        new("alloy", "Alloy", "en-US", LocalService: false, Default: true),
+        new("aria", "Aria", "en-GB", LocalService: true),
+        new("cedar", "Cedar", "en-US", LocalService: true),
+        new("marin", "Marin", "de-DE", LocalService: false),
+    ];
+
+    private static string Status(string? value) =>
+        string.IsNullOrEmpty(value) ? "No voice selected" : $"Selected {value}";
+
+    private const string Code = """
+        <VoicePicker @bind-Value="voice" />
+
+        @code {
+            private string? voice; // the selected voice id
+        }
+        """;
+
+    private const string Usage = """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <VoicePicker @bind-Value="voice" PreviewText="Hello from this voice." />
+
+        @code {
+            private string? voice;
+        }
+        """;
+}
