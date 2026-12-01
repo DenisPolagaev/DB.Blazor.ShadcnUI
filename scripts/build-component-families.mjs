@@ -30,7 +30,7 @@ const slugToFolder = {
 };
 const folderTypes = {
   Theme: ["IShadcnThemeService"],
-  Icons: ["IconLibraryProvider"],
+  Icons: ["IconLibraryProvider", "ShadcnIcon"],
 };
 
 const kebab = (value) =>

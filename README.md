@@ -100,7 +100,7 @@ To re-theme, override the tokens — no rebuild of the library is needed:
 
 | Group | Components |
 | --- | --- |
-| Primitives | `Button`, `Badge`, `Card` (+ `CardHeader`/`CardTitle`/`CardDescription`/`CardAction`/`CardContent`/`CardFooter`, `Size`), `Alert` (+ `AlertTitle`/`AlertDescription`/`AlertAction`), `Avatar` (+ `AvatarImage`/`AvatarFallback`/`AvatarBadge`/`AvatarGroup`/`AvatarGroupCount`), `Separator`, `Skeleton`, `Progress`, `Spinner`, `Kbd`/`KbdGroup`, `AspectRatio`, `DirectionProvider`, `IconLibraryProvider` |
+| Primitives | `Button`, `Badge`, `Card` (+ `CardHeader`/`CardTitle`/`CardDescription`/`CardAction`/`CardContent`/`CardFooter`, `Size`), `Alert` (+ `AlertTitle`/`AlertDescription`/`AlertAction`), `Avatar` (+ `AvatarImage`/`AvatarFallback`/`AvatarBadge`/`AvatarGroup`/`AvatarGroupCount`), `Separator`, `Skeleton`, `Progress`, `Spinner`, `Kbd`/`KbdGroup`, `AspectRatio`, `DirectionProvider`, `IconLibraryProvider`, `ShadcnIcon` |
 | Forms | `Input`, `Textarea`, `Label`, `Checkbox` (incl. `Indeterminate`), `Switch`, `RadioGroup`/`RadioGroupItem`, `NativeSelect`/`NativeSelectOption`/`NativeSelectOptGroup`, `Select` (+8), `InputOTP` (+3), `Combobox` (+16), `Field` (+9), `InputGroup` (+5), `ButtonGroup` (+2), `Calendar`, `Questionnaire` (+16) |
 | Data & navigation | `Table` + 8 slots, `DataTable<TItem>`, `Tabs`/`TabsList`/`TabsTrigger`/`TabsContent`, `Accordion`, `Breadcrumb` + 6 slots, `Pagination` + 5 slots, `Menubar` (+15), `NavigationMenu` (+7), `Sidebar` (+22), `Chart` (+7) / `ChartPie`, `Typography` |
 | Overlays | `Dialog` (+7), `AlertDialog` (+8), `Sheet` (+6), `Drawer` (+7), `DropdownMenu` (+13), `Popover` (+6), `Tooltip`/`TooltipProvider`/`TooltipTrigger`/`TooltipContent`, `Command` (+8, including `CommandDialog`), `ContextMenu` (+14), `HoverCard` |
@@ -206,6 +206,33 @@ subtree in a provider to switch:
 exact versions are pinned there) and `scripts/build-icon-data.mjs`; the glyph slots are
 `ShadcnGlyph` (chevrons, check, x, search, status icons, …), so a component never hard-codes a
 library. The Create builder's icon picker switches the same provider in its preview.
+
+Any other icon package plugs into the same switch through `IShadcnIconSet` — a provider parameter,
+not a fork of the library:
+
+```csharp
+public sealed class MyIconSet : IShadcnIconSet
+{
+    public string Name => "my-icons";
+    public string DefaultSize => "16";
+    public string? GetClassName(string glyph) => "my-icon";
+    public bool TryGet(string glyph, [NotNullWhen(true)] out ShadcnGlyphData? data) => …;
+}
+```
+
+```razor
+<IconLibraryProvider Set="MyIconSet.Instance">
+    <ShadcnIcon Name="chevron-down" />   @* any slot name, resolved by the selected set *@
+    <ChevronDownIcon />                  @* the same glyph through a typed wrapper *@
+</IconLibraryProvider>
+```
+
+A set only has to implement the slots it changes: a name it does not have resolves to Lucide, the
+same per-glyph fallback the shadcn/ui docs use. `TryGet` takes the kebab-case slot name
+(`chevron-down`, `circle-check`), and every glyph carries its own `viewBox`, `fill`/`stroke` and
+inner markup, so a custom set is not restricted to stroke icons on a 24×24 grid. `<ShadcnIcon
+Name="…">` renders by name from whatever set is in scope; a name no set knows renders an empty
+`<svg>` rather than throwing.
 
 ## How the React contract maps to Blazor
 

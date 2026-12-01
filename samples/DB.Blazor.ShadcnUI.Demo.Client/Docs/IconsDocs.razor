@@ -3,7 +3,7 @@
 @if (Slug == "icons")
 {
     <DocPage Title="Icons"
-             Description="shadcn/ui generates components for five icon libraries; the port ships all five, and IconLibraryProvider switches the glyphs of a subtree."
+             Description="shadcn/ui generates components for five icon libraries; the port ships all five, IconLibraryProvider switches the glyphs of a subtree, and any IShadcnIconSet plugs into the same switch."
              Code="@IconsCode" Usage="@IconsUsage">
         <Preview>
             <IconLibraryProvider Library="@_previewLibrary">
@@ -91,6 +91,25 @@
                     <SearchIcon Size="32" Class="text-muted-foreground" />
                     <SearchIcon Size="32" Class="text-primary" />
                 </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Custom Icon Sets</h3>
+            <DocExample Page="IconsDocs" Title="Custom Icon Sets" BodyClass="docs-preview-body">
+                <IconLibraryProvider Set="DemoIconSet.Instance">
+                    <div class="flex w-full max-w-md flex-col gap-2">
+                        <div class="flex items-center gap-4">
+                            <ShadcnIcon Name="check" Class="size-4" />
+                            <ShadcnIcon Name="x" Class="size-4" />
+                            <ChevronDownIcon Size="16" />
+                            <span class="text-sm text-muted-foreground">check, x and a Lucide fallback</span>
+                        </div>
+                        <p class="text-sm text-muted-foreground">
+                            <code>check</code> and <code>x</code> come from <code>DemoIconSet</code>, an
+                            <code>IShadcnIconSet</code> the demo project implements; <code>chevron-down</code>,
+                            which the set does not declare, falls back to Lucide.
+                        </p>
+                    </div>
+                </IconLibraryProvider>
             </DocExample>
         </Examples>
     </DocPage>

@@ -981,6 +981,9 @@ public partial class SelectValue { }
 /// <summary>A visual or semantic divider between content.</summary>
 public partial class Separator { }
 
+/// <summary>An icon rendered by name, from the set the nearest IconLibraryProvider selects.</summary>
+public partial class ShadcnIcon { }
+
 /// <summary>The provider that applies, persists and exposes the shadcn theme: preset, mode and contrast.</summary>
 public partial class ShadcnThemeProvider { }
 

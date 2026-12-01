@@ -6248,6 +6248,25 @@ public static class ExampleCode
         </div>
         """,
 
+        ["IconsDocs|Custom Icon Sets"] =
+            """
+        <IconLibraryProvider Set="DemoIconSet.Instance">
+            <div class="flex w-full max-w-md flex-col gap-2">
+                <div class="flex items-center gap-4">
+                    <ShadcnIcon Name="check" Class="size-4" />
+                    <ShadcnIcon Name="x" Class="size-4" />
+                    <ChevronDownIcon Size="16" />
+                    <span class="text-sm text-muted-foreground">check, x and a Lucide fallback</span>
+                </div>
+                <p class="text-sm text-muted-foreground">
+                    <code>check</code> and <code>x</code> come from <code>DemoIconSet</code>, an
+                    <code>IShadcnIconSet</code> the demo project implements; <code>chevron-down</code>,
+                    which the set does not declare, falls back to Lucide.
+                </p>
+            </div>
+        </IconLibraryProvider>
+        """,
+
         ["LayoutDocs|16:9"] =
             """
         <div style="width: 100%; max-width: 420px">

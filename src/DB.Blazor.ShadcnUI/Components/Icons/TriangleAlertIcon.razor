@@ -1,6 +1,6 @@
 @namespace DB.Blazor.ShadcnUI.Components
 
-@inherits ShadcnIcon
+@inherits ShadcnIconBase
 
 @{
     var glyph = GlyphData;
@@ -15,5 +15,5 @@
 
 @code {
     /// <inheritdoc />
-    protected override ShadcnGlyph Glyph => ShadcnGlyph.TriangleAlert;
+    protected override ShadcnGlyph? Glyph => ShadcnGlyph.TriangleAlert;
 }

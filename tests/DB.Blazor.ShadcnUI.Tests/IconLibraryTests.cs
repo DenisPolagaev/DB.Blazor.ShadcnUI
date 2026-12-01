@@ -1,6 +1,7 @@
 using Bunit;
 using DB.Blazor.ShadcnUI.Components;
 using Microsoft.AspNetCore.Components;
+using System.Diagnostics.CodeAnalysis;
 using Xunit;
 
 namespace DB.Blazor.ShadcnUI.Tests;
@@ -139,6 +140,146 @@ public class IconLibraryTests : BunitContext
         {
             Assert.Null(ShadcnIconData.Get(library, ShadcnGlyph.Check).StrokeWidth);
             Assert.Equal("currentColor", ShadcnIconData.Get(library, ShadcnGlyph.Check).Fill);
+        }
+    }
+
+    [Fact]
+    public void Icons_RenderAGlyphByName()
+    {
+        var svg = Render<ShadcnIcon>(parameters => parameters.Add(p => p.Name, "chevron-down")).Find("svg");
+
+        Assert.Equal("0 0 24 24", svg.GetAttribute("viewBox"));
+        Assert.Equal("lucide lucide-chevron-down", svg.GetAttribute("class"));
+        Assert.Contains("m6 9 6 6 6-6", svg.InnerHtml);
+    }
+
+    [Fact]
+    public void Icons_ResolveTheCSharpSlotNameToo()
+    {
+        var svg = Render<ShadcnIcon>(parameters => parameters.Add(p => p.Name, "ChevronDown")).Find("svg");
+
+        Assert.Contains("m6 9 6 6 6-6", svg.InnerHtml);
+    }
+
+    [Fact]
+    public void Icons_RenderAnEmptyGlyphForAnUnknownName()
+    {
+        var svg = Render<ShadcnIcon>(parameters => parameters.Add(p => p.Name, "not-a-glyph")).Find("svg");
+
+        Assert.Equal(string.Empty, svg.InnerHtml);
+        Assert.Equal("24", svg.GetAttribute("width"));
+    }
+
+    [Fact]
+    public void Provider_RendersACustomIconSet()
+    {
+        var cut = Render<IconLibraryProvider>(parameters => parameters
+            .Add(p => p.Set, TestIconSet.Instance)
+            .AddChildContent<CheckIcon>());
+
+        var svg = cut.Find("svg");
+        Assert.Equal("0 0 16 16", svg.GetAttribute("viewBox"));
+        Assert.Equal("currentColor", svg.GetAttribute("fill"));
+        Assert.Equal("test-icon", svg.GetAttribute("class"));
+        Assert.Equal("16", svg.GetAttribute("width"));
+    }
+
+    [Fact]
+    public void Provider_RendersANamedGlyphFromACustomIconSet()
+    {
+        var cut = Render<IconLibraryProvider>(parameters => parameters
+            .Add(p => p.Set, TestIconSet.Instance)
+            .AddChildContent(child =>
+            {
+                child.OpenComponent<ShadcnIcon>(0);
+                child.AddAttribute(1, "Name", "check");
+                child.CloseComponent();
+            }));
+
+        var svg = cut.Find("svg");
+        Assert.Equal("0 0 16 16", svg.GetAttribute("viewBox"));
+    }
+
+    [Fact]
+    public void Provider_FallsBackToLucideForAGlyphTheCustomSetLacks()
+    {
+        var svg = Render<IconLibraryProvider>(parameters => parameters
+            .Add(p => p.Set, TestIconSet.Instance)
+            .AddChildContent<ChevronDownIcon>()).Find("svg");
+
+        Assert.Equal("0 0 24 24", svg.GetAttribute("viewBox"));
+        Assert.Equal("lucide lucide-chevron-down", svg.GetAttribute("class"));
+        Assert.Contains("m6 9 6 6 6-6", svg.InnerHtml);
+    }
+
+    [Fact]
+    public void Provider_PrefersTheSetOverTheLibrary()
+    {
+        var svg = Render<IconLibraryProvider>(parameters => parameters
+            .Add(p => p.Set, TestIconSet.Instance)
+            .Add(p => p.Library, ShadcnIconLibrary.Tabler)
+            .AddChildContent<CheckIcon>()).Find("svg");
+
+        Assert.Equal("0 0 16 16", svg.GetAttribute("viewBox"));
+        Assert.Equal("test-icon", svg.GetAttribute("class"));
+    }
+
+    [Fact]
+    public void Provider_InheritsTheParentSet()
+    {
+        var cut = Render<IconLibraryProvider>(parameters => parameters
+            .Add(p => p.Set, TestIconSet.Instance)
+            .AddChildContent(outer =>
+            {
+                outer.OpenComponent<IconLibraryProvider>(0);
+                outer.AddAttribute(1, "ChildContent", (RenderFragment)(inner =>
+                {
+                    inner.OpenComponent<CheckIcon>(0);
+                    inner.CloseComponent();
+                }));
+                outer.CloseComponent();
+            }));
+
+        Assert.Equal("0 0 16 16", cut.Find("svg").GetAttribute("viewBox"));
+    }
+
+    [Fact]
+    public void BuiltInSets_ExposeTheLibraryNameAndData()
+    {
+        foreach (var library in Enum.GetValues<ShadcnIconLibrary>())
+        {
+            var set = ShadcnBuiltInIconSet.For(library);
+
+            Assert.Equal(library, set.Library);
+            Assert.Equal(library.ToString().ToLowerInvariant(), set.Name);
+            Assert.Equal(ShadcnIconData.DefaultSize(library), set.DefaultSize);
+            Assert.True(set.TryGet("chevron-down", out var data));
+            Assert.Equal(ShadcnIconData.Get(library, ShadcnGlyph.ChevronDown), data);
+        }
+
+        Assert.False(ShadcnBuiltInIconSet.Lucide.TryGet("not-a-glyph", out _));
+    }
+
+    /// <summary>
+    /// A consumer-style set: its own viewport, its own class name and a single slot. It pins the
+    /// contract that a provider swaps the whole glyph source without touching the built-in libraries.
+    /// </summary>
+    private sealed class TestIconSet : IShadcnIconSet
+    {
+        public static readonly TestIconSet Instance = new();
+
+        public string Name => "test";
+
+        public string DefaultSize => "16";
+
+        public string? GetClassName(string glyph) => glyph == "check" ? "test-icon" : null;
+
+        public bool TryGet(string glyph, [NotNullWhen(true)] out ShadcnGlyphData? data)
+        {
+            data = glyph == "check"
+                ? new ShadcnGlyphData("0 0 16 16", "currentColor", null, null, null, null, "<path d=\"M2 2h12v12H2z\" />")
+                : null;
+            return data is not null;
         }
     }
 }

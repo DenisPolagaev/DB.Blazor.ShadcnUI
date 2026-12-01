@@ -43,6 +43,7 @@ const rootSummaries = {
   Empty: "The empty state of a list, table or page: media, title, description and an action.",
   Field: "One form field: label, control, description and error, with orientation control.",
   IconLibraryProvider: "Sets the icon library — Lucide, Tabler, Hugeicons, Phosphor or Remixicon — of its subtree.",
+  ShadcnIcon: "An icon rendered by name, from the set the nearest IconLibraryProvider selects.",
   InputGroup: "Composes inputs with addons, buttons and text into one control.",
   Item: "One row in a list or card: media, content, actions and a footer.",
   Kbd: "A keyboard key or shortcut, rendered as a key cap.",
