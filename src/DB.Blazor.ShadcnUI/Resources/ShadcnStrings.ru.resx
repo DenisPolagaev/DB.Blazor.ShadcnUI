@@ -946,4 +946,7 @@
   <data name="The file must be {0} or smaller." xml:space="preserve">
     <value>Размер файла не должен превышать {0}.</value>
   </data>
+  <data name="Close {0}" xml:space="preserve">
+    <value>Закрыть {0}</value>
+  </data>
 </root>

@@ -4641,6 +4641,46 @@ public static class ExampleCode
         </Tabs>
         """,
 
+        ["DataDocs|Closable"] =
+            """
+        <Tabs TItem="string" Items="@closableTabs" DefaultValue="@("Overview")"
+              Closable="true" ShowCloseOnHover="true" Class="w-full max-w-md" />
+        """,
+
+        ["DataDocs|Reorderable"] =
+            """
+        <Tabs TItem="string" Items="@reorderableTabs" DefaultValue="@("Overview")"
+              Reorderable="true" Class="w-full max-w-lg" />
+        """,
+
+        ["DataDocs|Overflow"] =
+            """
+        <Tabs TItem="string" Items="@overflowTabs" DefaultValue="@("Overview")"
+              OverflowMode="TabsOverflowMode.More" MaxVisibleTabs="3" Class="w-full max-w-md" />
+        """,
+
+        ["DataDocs|Lazy"] =
+            """
+        <Tabs TItem="string" DefaultValue="@("Account")">
+            <TabsList>
+                <TabsTrigger Value="@("Account")">Account</TabsTrigger>
+                <TabsTrigger Value="@("Billing")">Billing</TabsTrigger>
+                <TabsTrigger Value="@("Security")">Security</TabsTrigger>
+            </TabsList>
+            <div class="border rounded-lg p-4">
+                <TabsContent Value="@("Account")" Lazy="true" KeepMounted="true">
+                    Account settings are mounted because this panel is selected first.
+                </TabsContent>
+                <TabsContent Value="@("Billing")" Lazy="true" KeepMounted="true">
+                    Billing mounts on the first visit and stays mounted afterwards.
+                </TabsContent>
+                <TabsContent Value="@("Security")" Lazy="true" KeepMounted="true">
+                    Security mounts on the first visit and stays mounted afterwards.
+                </TabsContent>
+            </div>
+        </Tabs>
+        """,
+
         ["DataDocs|Basic"] =
             """
         <Breadcrumb>
@@ -5114,6 +5154,39 @@ public static class ExampleCode
                 <span class="text-sm text-muted-foreground" data-testid="state-status">@_stateStatus</span>
             </div>
         </div>
+        """,
+
+        ["DataTableDocs|Row Edit and Create"] =
+            """
+        <div class="flex w-full flex-col gap-3">
+            <DataTable TItem="PaymentRow" Items="_editablePayments" Columns="_rowEditColumns"
+                       RowId="payment => payment.Id" AllowRowEdit="true"
+                       RowUpdateValue="ApplyRowEdit" RowUpdate="OnRowUpdated"
+                       RowCreate="OnRowCreated" RowFactory="CreateDraftRow"
+                       PageSize="10" ShowPagination="false" Class="w-full" />
+            <p class="text-sm text-muted-foreground" data-testid="row-edit-status">@_rowEditStatus</p>
+        </div>
+        """,
+
+        ["DataTableDocs|Expand All and Child Rows"] =
+            """
+        <div class="flex w-full flex-col gap-3">
+            <DataTable TItem="PaymentRow" Items="_payments" Columns="_basicColumns"
+                       RowId="payment => payment.Id" LoadChildData="LoadChildrenAsync"
+                       ChildRowTemplate="_childTemplate" PageSize="4" ShowPagination="false"
+                       Class="w-full" />
+            <p class="text-sm text-muted-foreground" data-testid="child-status">@_childStatus</p>
+        </div>
+        """,
+
+        ["DataTableDocs|Density and Column Picker"] =
+            """
+        <DataTable TItem="PaymentRow" Items="_payments" Columns="_visibilityColumns"
+                   Density="DataTableDensity.Compact" ColumnPickerLabel="Columns"
+                   PageSize="5" ShowPagination="false" Class="w-full" />
+        <p class="text-sm text-muted-foreground">
+            Compact density tightens every cell; the picker counts the visible columns and reorders them by drag.
+        </p>
         """,
 
         ["FormDocs|Basic"] =
@@ -11790,12 +11863,28 @@ public static class ExampleCode
 
         ["OverlayDocs|Dialog Service"] =
             """
-        <div class="flex flex-wrap items-center gap-3">
-            <Button Variant="ButtonVariant.Outline" DataSlot="dialog-service-edit"
-                    @onclick="EditCustomerAsync">Edit customer</Button>
-            <Button Variant="ButtonVariant.Destructive" DataSlot="dialog-service-delete"
-                    @onclick="DeleteCustomerAsync">Delete</Button>
-            <span data-slot="dialog-service-result" class="text-sm text-muted-foreground">@_dialogResult</span>
+        <div class="flex flex-col gap-3">
+            <div class="flex flex-wrap items-center gap-3">
+                <Button Variant="ButtonVariant.Outline" DataSlot="dialog-service-edit"
+                        @onclick="EditCustomerAsync">Edit customer</Button>
+                <Button Variant="ButtonVariant.Destructive" DataSlot="dialog-service-delete"
+                        @onclick="DeleteCustomerAsync">Delete</Button>
+                <span data-slot="dialog-service-result" class="text-sm text-muted-foreground">@_dialogResult</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+                <Button Variant="ButtonVariant.Outline" DataSlot="dialog-service-sized"
+                        @onclick="OpenSizedDialogAsync">Sized 640 x 360</Button>
+                <Button Variant="ButtonVariant.Outline" DataSlot="dialog-service-side"
+                        @onclick="OpenSideDialogAsync">End side sheet</Button>
+                <Button Variant="ButtonVariant.Outline" DataSlot="dialog-service-drag"
+                        @onclick="OpenDraggableDialogAsync">Draggable and resizable</Button>
+            </div>
+            <p class="text-sm text-muted-foreground">
+                <code>DialogOptions</code> carries the panel size, side, wrapper class, drag/resize
+                toggles and the overlay/Escape/close-button flags through
+                <code>ShowAsync</code>, <code>ConfirmAsync</code> and <code>DialogInstance.Options</code>.
+                Drag the header strip or the bottom-right corner of the last dialog.
+            </p>
         </div>
         """,
 
