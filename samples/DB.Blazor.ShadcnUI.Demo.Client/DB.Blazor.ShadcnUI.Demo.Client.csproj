@@ -8,7 +8,7 @@
   </PropertyGroup>
 
   <!--
-    Opt-in WASM publish switches (see docs/PERFORMANCE.md):
+    Opt-in WASM publish switches:
       dotnet workload install wasm-tools
       dotnet publish samples/DB.Blazor.ShadcnUI.Demo -c Release -p:BlazorWasmOptimized=true
     AOT (native code instead of the interpreter) and invariant globalization both need the

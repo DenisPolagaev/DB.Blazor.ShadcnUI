@@ -110,7 +110,7 @@ To re-theme, override the tokens — no rebuild of the library is needed:
 63 families: the whole v4 registry, including `CodeBlock` with an optional shiki bridge.
 Components that upstream builds on third-party libraries (`react-day-picker`, `embla-carousel`,
 `react-resizable-panels`, `recharts`, `@tanstack/react-table`, `@shadcn/react/*`) are ported without
-them — see `docs/PARITY.md` for the replacement of each.
+them; each component's docs page describes the replacement for its upstream dependency.
 
 Together that is every component a site needs to ship: layout, forms, data display, charts,
 navigation, modals and menus.
@@ -260,8 +260,8 @@ semantic, and clicks/keyboard activation of the inner control bubble to the wrap
    `<DB.Blazor.ShadcnUI.Components.Command>` (the other `Command*` components need no prefix).
 7. Every registry family is ported, including the ones upstream builds on third-party packages
    (`Calendar`/`DatePicker`, `Carousel`, `Resizable`, `NavigationMenu`, `DataTable`, `Chart`,
-   `Typography` and the AI elements). Those packages are not shipped; `docs/PARITY.md` lists the
-   replacement for each and the remaining scope boundaries.
+   `Typography` and the AI elements). Those packages are not shipped; each component's docs page
+   describes its replacement and the remaining scope boundaries.
 
 ## Demo site
 

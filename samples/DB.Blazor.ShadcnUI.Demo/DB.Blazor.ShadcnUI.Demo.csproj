@@ -10,7 +10,7 @@
   </PropertyGroup>
 
   <!-- Matches the client project: one globalization mode for the prerender and the hydration.
-       Only switched on together with the WASM optimization flag (docs/PERFORMANCE.md). -->
+       Only switched on together with the WASM optimization flag. -->
   <PropertyGroup Condition="'$(BlazorWasmOptimized)' == 'true'">
     <InvariantGlobalization>true</InvariantGlobalization>
     <InvariantTimezone>true</InvariantTimezone>

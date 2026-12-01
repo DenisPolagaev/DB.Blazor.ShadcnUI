@@ -21,7 +21,7 @@
   <ItemGroup Label="Demo (the sample hosts both render modes on net10.0)">
     <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.15" />
     <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="10.0.15" />
-    <!-- Component metrics/tracing (dotnet/aspnetcore meters + OTLP). See docs/PERFORMANCE.md. -->
+    <!-- Component metrics/tracing (dotnet/aspnetcore meters + OTLP). -->
     <PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.21.0" />
     <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.21.0" />
   </ItemGroup>
