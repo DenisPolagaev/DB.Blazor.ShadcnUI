@@ -36,7 +36,7 @@ function postPreviewParams(frame) {
 
   try {
     frame.contentWindow?.postMessage(
-      { type: "dp-design-system-params", payload },
+      { type: "dp-preview-state", payload },
       window.location.origin,
     );
   } catch {
@@ -65,9 +65,9 @@ function ensurePreviewMessageListener() {
 }
 
 /**
- * Sends the serialized design-system state to a live preview iframe (no reload).
+ * Sends the design-system payload to a live preview iframe (no reload).
  * @param {HTMLIFrameElement} frame the preview frame
- * @param {string} payload the query string the preview page parses (may include `dark`)
+ * @param {object} payload the root classes, scoped CSS, fonts URL, RTL flag and menu color
  */
 export function syncPreview(frame, payload) {
   if (!frame) {
@@ -85,6 +85,86 @@ export function syncPreview(frame, payload) {
   }
 
   postPreviewParams(frame);
+}
+
+let previewStateHandler = null;
+
+/**
+ * Preview side: applies a payload to the running document. Swapping the root classes, the scoped
+ * `<style>` and the fonts link covers tokens, radius, fonts, dark mode, RTL, zoom and the pointer
+ * cursor rule, so a picker change never reloads the frame.
+ * @param {object} payload the payload produced by CreatePreviewDocument.StatePayload
+ */
+function applyPreviewState(payload) {
+  if (!payload) {
+    return;
+  }
+
+  const root = document.querySelector('[data-slot="create-preview-root"]');
+  if (!root) {
+    return;
+  }
+
+  if (payload.className) {
+    root.className = payload.className;
+  }
+
+  if (payload.rtl) {
+    root.setAttribute("dir", "rtl");
+  } else {
+    root.removeAttribute("dir");
+  }
+
+  const style = document.getElementById("dp-preview-vars");
+  if (style && typeof payload.css === "string") {
+    style.textContent = payload.css;
+  }
+
+  const fonts = document.getElementById("dp-preview-fonts");
+  if (fonts && payload.fontsHref && fonts.getAttribute("href") !== payload.fontsHref) {
+    fonts.setAttribute("href", payload.fontsHref);
+  }
+
+  if (payload.menuColor) {
+    initMenuColor(payload.menuColor);
+  }
+
+  // The root class swap can change which menu targets carry their tokens.
+  applyMenuColor();
+}
+
+/** Preview side: listens for the host's state payloads. */
+export function listenPreviewState() {
+  disposePreviewState();
+
+  previewStateHandler = (event) => {
+    if (event.origin !== window.location.origin || event.source !== window.parent) {
+      return;
+    }
+
+    if (event.data?.type !== "dp-preview-state") {
+      return;
+    }
+
+    applyPreviewState(event.data.payload);
+  };
+
+  window.addEventListener("message", previewStateHandler);
+
+  // The host may have posted before this module was imported; ask it to send the current state.
+  try {
+    window.parent?.postMessage({ type: "dp-preview-ready" }, window.location.origin);
+  } catch {
+    // Same-origin always succeeds.
+  }
+}
+
+/** Removes the preview-side state listener. */
+export function disposePreviewState() {
+  if (previewStateHandler) {
+    window.removeEventListener("message", previewStateHandler);
+    previewStateHandler = null;
+  }
 }
 
 /** Stops syncing a preview frame (the host component is disposing). */

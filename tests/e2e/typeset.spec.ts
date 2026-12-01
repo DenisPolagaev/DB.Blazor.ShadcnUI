@@ -17,20 +17,27 @@ async function openDesigner(page: Page): Promise<void> {
   await expect(page.locator("[data-slot='designer']")).toBeVisible({ timeout: 20_000 });
   await waitForBlazor(page);
 
-  // The markup is server-prerendered; prove the circuit is live before a test starts clicking.
-  // Toggling the theme is a committed change, so it rewrites the URL once handlers are attached.
+  // The markup is server-prerendered; a click before the handlers attach is lost. Click once per
+  // attempt and wait for the committed URL before the next one — clicking in a tight poll loop
+  // queues several toggles and can leave the page dark after the "off" click below.
   const theme = page.locator("[data-action='theme']");
   await expect
     .poll(
       async () => {
+        if (page.url().includes("dark=true")) {
+          return true;
+        }
+
         await theme.click({ force: true }).catch(() => undefined);
+        await page.waitForTimeout(200);
         return page.url().includes("dark=true");
       },
-      { timeout: 30_000, message: "the typeset page is interactive" },
+      { timeout: 30_000, intervals: [300], message: "the typeset page is interactive" },
     )
     .toBe(true);
+
   await theme.click({ force: true });
-  await expect(page).toHaveURL(/^(?!.*dark=true).*$/);
+  await expect(page).not.toHaveURL(/dark=true/, { timeout: 15_000 });
 }
 
 /** Opens a picker and chooses the item with the given label. */

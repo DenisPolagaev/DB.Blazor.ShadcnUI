@@ -1,4 +1,13 @@
 @using DB.Blazor.ShadcnUI.Demo.Client.Components
+@inject NavigationManager Navigation
+
+@{
+    // The preview iframes are a separate, static document: they render the composition from the
+    // query string only, so booting the Blazor WebAssembly runtime (and its ~22 MB of framework
+    // assemblies) inside every frame would make Create and Typeset feel slow. The parent page keeps
+    // the interactive runtime; the frames are plain server-rendered HTML.
+    var isPreview = new Uri(Navigation.Uri).AbsolutePath.StartsWith("/preview/", StringComparison.OrdinalIgnoreCase);
+}
 
 <!DOCTYPE html>
 <html lang="en" class="style-nova">
@@ -17,15 +26,49 @@
     </script>
     <link rel="stylesheet" href="docs.css" />
     <link rel="stylesheet" href="demo.css" />
-    <HeadOutlet @rendermode="InteractiveAuto" />
+    @if (isPreview)
+    {
+        <HeadOutlet />
+    }
+    else
+    {
+        <HeadOutlet @rendermode="InteractiveAuto" />
+    }
 </head>
-<body class="bg-background text-foreground">
-    <Routes @rendermode="InteractiveAuto" />
-    <script src="_framework/blazor.web.js"></script>
-    @* The docs "On This Page" rail: built from the rendered article's headings. *@
-    <script src="docs-rail.js"></script>
-    @* Optional shiki highlight bridge for every CodeBlockContent with a Language. *@
-    <script type="module" src="dp-shiki-highlighter.js"></script>
+<body class="bg-background text-foreground@(isPreview ? " preview-document" : string.Empty)">
+    @if (isPreview)
+    {
+        <Routes />
+    }
+    else
+    {
+        <Routes @rendermode="InteractiveAuto" />
+        <script src="_framework/blazor.web.js"></script>
+        @* The docs "On This Page" rail: built from the rendered article's headings. *@
+        <script src="docs-rail.js"></script>
+        @* The shiki bridge is a 1.3 MB module; load it only when the page actually renders code. *@
+        <script type="module">
+            (() => {
+                const selector = '[data-slot="code-block-content"]';
+                let loading = false;
+                let observer;
+                const ensure = () => {
+                    if (loading || !document.querySelector(selector)) {
+                        return;
+                    }
+
+                    loading = true;
+                    observer?.disconnect();
+                    import("/dp-shiki-highlighter.js").catch(() => {
+                        loading = false;
+                    });
+                };
+
+                observer = new MutationObserver(ensure);
+                observer.observe(document.documentElement, { childList: true, subtree: true });
+                ensure();
+            })();
+        </script>
+    }
 </body>
 </html>
-

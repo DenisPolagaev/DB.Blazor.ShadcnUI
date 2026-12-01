@@ -1,12 +1,12 @@
 @namespace DB.Blazor.ShadcnUI.Demo.Client.Create
-@using DB.Blazor.ShadcnUI.Components
 @inject IJSRuntime Js
 @implements IAsyncDisposable
 
 @* The preview column: the design-system iframe plus the floating composition and theme switchers
-   from upstream `preview.tsx` / `preview-switcher.tsx`. The frame source only changes when the
-   composition (or the initial dark mode) does; every other parameter is posted to the live document
-   by `dp-create.js`, so tweaking a picker never re-boots the preview app. *@
+   from upstream `preview.tsx` / `preview-switcher.tsx`. The frame is a static document (no Blazor
+   runtime inside it); the URL carries the initial state and `dp-create.js` applies later picker
+   changes over postMessage. Only a different composition or icon library reloads the frame,
+   because those change the server-rendered markup. *@
 
 <div class="create-preview">
     <iframe @ref="_frame" class="create-preview-frame" title="Design system preview" src="@_src"></iframe>
@@ -49,7 +49,8 @@
     private IJSObjectReference? _module;
     private string _src = string.Empty;
     private string? _lastItem;
-    private string? _lastPayload;
+    private string? _lastIconLibrary;
+    private bool _skipSync;
 
     /// <summary>The design-system state the iframe mirrors.</summary>
     [Parameter]
@@ -65,43 +66,48 @@
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
-        if (_src.Length > 0 && string.Equals(_lastItem, State.Item, StringComparison.Ordinal))
+        // The composition and the icon library are baked into the server-rendered markup; every
+        // other pick (tokens, fonts, dark, RTL, radius, menu color, zoom) is applied in place.
+        var reload = _src.Length == 0
+            || !string.Equals(_lastItem, State.Item, StringComparison.Ordinal)
+            || !string.Equals(_lastIconLibrary, State.IconLibrary, StringComparison.Ordinal);
+        if (!reload)
         {
             return;
         }
 
-        // Only the composition (and the mode it first loads with) changes the URL; everything else
-        // is synced into the running document.
         _lastItem = State.Item;
-        _lastPayload = null;
+        _lastIconLibrary = State.IconLibrary;
         var item = Uri.EscapeDataString(State.Item);
-        var query = State.ToQueryString(includeTemplate: false);
-        _src = $"/preview/create/{item}{query}";
+        _src = $"/preview/create/{item}{State.ToQueryString(includeTemplate: false)}";
+        _skipSync = true;
     }
 
     /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        var payload = Payload();
-        if (string.Equals(payload, _lastPayload, StringComparison.Ordinal))
+        if (_skipSync)
+        {
+            // The frame has just (re)loaded with this state in its URL.
+            _skipSync = false;
+            return;
+        }
+
+        if (firstRender)
         {
             return;
         }
 
-        _lastPayload = payload;
-
         try
         {
             _module ??= await Js.InvokeAsync<IJSObjectReference>("import", ModulePath);
-            await _module.InvokeVoidAsync("syncPreview", _frame, payload);
+            await _module.InvokeVoidAsync("syncPreview", _frame, CreatePreviewDocument.StatePayload(State));
         }
         catch (Exception)
         {
-            // Prerender or a disconnected circuit: the URL already carries the initial state.
+            // Prerender or a disconnected circuit: the frame keeps the state it loaded with.
         }
     }
-
-    private string Payload() => State.ToQueryString(includeTemplate: false);
 
     private async Task SelectItemAsync(string item)
     {
@@ -135,9 +141,19 @@
         try
         {
             await _module.InvokeVoidAsync("disposePreview", _frame);
+        }
+        catch (Exception exception) when (
+            exception is JSDisconnectedException or JSException or InvalidOperationException or ObjectDisposedException)
+        {
+            // The frame is already gone with the circuit.
+        }
+
+        try
+        {
             await _module.DisposeAsync();
         }
-        catch (Exception)
+        catch (Exception exception) when (
+            exception is JSDisconnectedException or JSException or InvalidOperationException or ObjectDisposedException)
         {
             // The circuit is already gone (navigated away or shut down).
         }

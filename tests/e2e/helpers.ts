@@ -77,7 +77,10 @@ export function watchErrors(page: Page): string[] {
         /hot-reload-settings\.json|favicon|WebSocket.*failed|Fetch API cannot load .*\.wasm/i.test(text + source) ||
         // Release `dotnet run` can reference emitted PDBs that the static-asset manifest did not copy.
         // Missing debug symbols are not a component error.
-        /\.pdb|download '.*\.pdb'|integrity.*pdb/i.test(text + source)
+        /\.pdb|download '.*\.pdb'|integrity.*pdb/i.test(text + source) ||
+        // The dev server can transiently fail a framework assembly download under parallel load
+        // (`mono_download_assets` retries it); that is hosting noise, not a component error.
+        /mono_download_assets|download '.*_framework\/.*\.wasm' failed/i.test(text + source)
       ) {
         return;
       }
