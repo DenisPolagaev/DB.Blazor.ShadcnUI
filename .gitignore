@@ -15,6 +15,9 @@ node_modules/
 playwright-report/
 tests/e2e/.results/
 
+# CodeGraph local index (generated per machine)
+.codegraph/
+
 # BenchmarkDotNet
 BenchmarkDotNet.Artifacts/
 
