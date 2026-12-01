@@ -1,0 +1,241 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@using System.Globalization
+
+@inherits ShadcnComponent
+@implements IAsyncDisposable
+
+@* The chart owns the task model and the shadcn markup; dp-gantt.js only performs the pointer or
+   keyboard gesture and reports the final move/resize, so there is no .NET round-trip per frame. *@
+@{
+    var rows = BuildRows();
+    var units = HeaderUnits;
+    var groups = HeaderGroups;
+    var totalHeight = rows.Sum(row => row.Height);
+    var trackHeight = Math.Max(totalHeight, 4d);
+    var todayFraction = TodayFraction;
+}
+<div @ref="_root" data-slot="gantt" data-view="@_view.ToDataValue()"
+     data-editable="@(Editable ? "true" : null)" data-resizable="@(Resizable ? "true" : null)"
+     data-show-today="@(ShowToday ? "true" : "false")"
+     data-show-dependencies="@(ShowDependencies ? "true" : "false")"
+     role="group" aria-label="@EffectiveAriaLabel" aria-busy="@(IsLoading ? "true" : null)"
+     class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    <div data-slot="gantt-toolbar" class="@ToolbarClasses">
+        <div class="flex flex-wrap items-center gap-2">
+            <button type="button" aria-label="Previous period"
+                    class="cn-gantt-nav inline-flex size-8 items-center justify-center rounded-md border border-border bg-background transition-colors hover:bg-accent"
+                    @onclick="() => NavigateAsync(-1)">
+                <ChevronLeftIcon Class="size-4" />
+            </button>
+            <button type="button"
+                    class="cn-gantt-today inline-flex h-8 items-center rounded-md border border-border bg-background px-2 text-xs transition-colors hover:bg-accent"
+                    @onclick="() => GoToTodayAsync()">
+                Today
+            </button>
+            <button type="button" aria-label="Next period"
+                    class="cn-gantt-nav inline-flex size-8 items-center justify-center rounded-md border border-border bg-background transition-colors hover:bg-accent"
+                    @onclick="() => NavigateAsync(1)">
+                <ChevronRightIcon Class="size-4" />
+            </button>
+            <div data-slot="gantt-title" class="px-1 text-sm font-medium" aria-live="polite">
+                @CalendarTitle
+            </div>
+            @if (IsLoading)
+            {
+                <span data-slot="gantt-loading" role="status" class="text-xs text-muted-foreground">Loading…</span>
+            }
+        </div>
+
+        <div role="group" aria-label="Timeline view" class="flex flex-wrap items-center gap-1">
+            @foreach (var option in ViewOptions)
+            {
+                <button type="button" data-slot="gantt-view-option" data-view="@option.View.ToDataValue()"
+                        aria-pressed="@(option.Active ? "true" : "false")"
+                        class="@ViewButtonClasses(option.Active)"
+                        @onclick="() => SetViewAsync(option.View)">
+                    @option.Label
+                </button>
+            }
+        </div>
+    </div>
+
+    <div data-slot="gantt-body"
+         style="display: grid; grid-template-columns: 15rem minmax(0, 1fr); max-height: 28rem; overflow-y: auto; overflow-x: hidden; border: 1px solid var(--border); border-radius: calc(var(--radius) - 2px); background-color: var(--background)">
+        <div data-slot="gantt-task-list" style="min-width: 0; border-inline-end: 1px solid var(--border)">
+            <div data-slot="gantt-header"
+                 style="height: @Rem(HeaderHeight); display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; border-bottom: 1px solid var(--border); background-color: var(--muted); padding-inline: 0.5rem; font-size: 0.75rem; font-weight: 500; color: var(--muted-foreground)">
+                <span>Tasks</span>
+                <span class="tabular-nums">@CurrentTasks.Count</span>
+            </div>
+
+            @if (rows.Count == 0)
+            {
+                <div data-slot="gantt-empty"
+                     style="height: 4rem; display: flex; align-items: center; padding-inline: 0.75rem; font-size: 0.875rem; color: var(--muted-foreground)">
+                    No tasks.
+                </div>
+            }
+
+            @foreach (var row in rows)
+            {
+                @if (row.Task is { } task)
+                {
+                    <button type="button" data-slot="gantt-task" data-task-id="@task.Id"
+                            data-group-id="@task.GroupId" data-progress="@ProgressOf(task).ToString("0.#", CultureInfo.InvariantCulture)"
+                            class="@TaskButtonClasses()"
+                            style="height: @Rem(row.Height); @TaskIndent(task)"
+                            title="@BarAria(task)"
+                            @onclick="() => ClickTaskAsync(task)">
+                        <span class="flex min-w-0 items-center gap-1">
+                            @if (task.IsMilestone)
+                            {
+                                <span aria-hidden="true"
+                                      style="display: inline-block; width: 0.375rem; height: 0.375rem; flex-shrink: 0; transform: rotate(45deg); border-radius: 1px; background-color: @BarColor(task)"></span>
+                            }
+                            <span class="truncate font-medium">@task.Title</span>
+                            @if (task.ReadOnly)
+                            {
+                                <span data-slot="gantt-task-readonly" class="shrink-0 text-muted-foreground" style="font-size: 10px">read-only</span>
+                            }
+                        </span>
+                        <span class="truncate text-xs text-muted-foreground tabular-nums">@TaskMeta(task)</span>
+                    </button>
+                }
+                else
+                {
+                    <div data-slot="gantt-group-row" data-group-id="@row.GroupId"
+                         style="height: @Rem(row.Height); display: flex; align-items: center; gap: 0.375rem; border-bottom: 1px solid var(--border); background-color: color-mix(in oklab, var(--muted) 35%, transparent); padding-inline: 0.5rem; font-size: 0.75rem; font-weight: 500; color: var(--muted-foreground)">
+                        <span class="truncate">@row.GroupId</span>
+                    </div>
+                }
+            }
+        </div>
+
+        <div data-slot="gantt-timeline" style="min-width: 0; overflow-x: auto">
+            <div style="min-width: @Rem(TrackMinWidth)">
+                <div data-slot="gantt-header"
+                     style="height: @Rem(HeaderHeight); border-bottom: 1px solid var(--border); background-color: var(--muted)">
+                    <div style="display: flex; height: 1.375rem">
+                        @foreach (var group in groups)
+                        {
+                            <div data-slot="gantt-header-group"
+                                 style="@HeaderGroupStyle(group, units.Count); display: flex; align-items: center; padding-inline: 0.375rem; font-size: 0.6875rem; font-weight: 500; color: var(--muted-foreground)">
+                                @group.Label
+                            </div>
+                        }
+                    </div>
+                    <div style="display: flex; height: 1.375rem">
+                        @for (var index = 0; index < units.Count; index++)
+                        {
+                            var unit = units[index];
+                            <div data-slot="gantt-header-unit" data-date="@unit.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)"
+                                 data-hour="@(unit.IsHour ? unit.Index.ToString("00", CultureInfo.InvariantCulture) : null)"
+                                 data-today="@(unit.Today ? "true" : null)"
+                                 data-weekend="@(unit.Weekend ? "true" : null)"
+                                 style="@HeaderUnitStyle(unit, units.Count); display: flex; align-items: center; justify-content: center; gap: 0.125rem; font-size: 0.6875rem; color: var(--muted-foreground)">
+                                @if (!string.IsNullOrEmpty(unit.Caption))
+                                {
+                                    <span>@unit.Caption</span>
+                                }
+                                <span class="@(unit.Today ? "font-semibold text-foreground" : null)">@unit.Label</span>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div data-slot="gantt-track" style="position: relative; height: @Rem(trackHeight)">
+                    @for (var index = 0; index < units.Count; index++)
+                    {
+                        if (units[index].Weekend)
+                        {
+                            <div data-slot="gantt-weekend" data-date="@units[index].Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)"
+                                 style="@WeekendStyle(index, units.Count)"></div>
+                        }
+                    }
+
+                    @foreach (var row in rows)
+                    {
+                        <div data-slot="gantt-row" data-row-kind="@(row.IsGroup ? "group" : "task")"
+                             data-task-id="@(row.Task?.Id)" data-group-id="@row.GroupId"
+                             style="@TimelineRowStyle(row)">
+                            @if (row.Task is { } task && row.Left is not null)
+                            {
+                                <button type="button" data-slot="gantt-bar" data-task-id="@task.Id"
+                                        data-start="@task.Start.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)"
+                                        data-end="@task.EffectiveEnd.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)"
+                                        data-progress="@ProgressOf(task).ToString("0.#", CultureInfo.InvariantCulture)"
+                                        data-milestone="@(row.Milestone ? "true" : null)"
+                                        data-readonly="@(task.ReadOnly ? "true" : null)"
+                                        data-editable="@(CanDrag(task) ? "true" : "false")"
+                                        tabindex="@(CanDrag(task) ? "0" : "-1")"
+                                        aria-label="@BarAria(task)" title="@BarAria(task)"
+                                        class="@BarClasses(row)" style="@BarStyle(row)"
+                                        @onclick="() => ClickTaskAsync(task)" @onclick:stopPropagation="true">
+                                    @if (row.Milestone)
+                                    {
+                                        <span data-slot="gantt-bar-milestone" aria-hidden="true" style="@MilestoneStyle(task)"></span>
+                                    }
+                                    else
+                                    {
+                                        @if (ProgressOf(task) > 0)
+                                        {
+                                            <span data-slot="gantt-bar-progress" aria-hidden="true" style="@ProgressStyle(task)"></span>
+                                        }
+                                        <span class="relative z-10 truncate font-medium">@task.Title</span>
+                                        @if (ProgressOf(task) >= 100)
+                                        {
+                                            <CheckIcon Class="relative z-10 size-3 shrink-0 opacity-80" />
+                                        }
+                                    }
+
+                                    @if (CanResize(task))
+                                    {
+                                        <span data-slot="gantt-resize" data-edge="start" aria-hidden="true"
+                                              style="position: absolute; top: 0; bottom: 0; left: 0; width: 0.5rem; cursor: ew-resize; opacity: 0.35"></span>
+                                        <span data-slot="gantt-resize" data-edge="end" aria-hidden="true"
+                                              style="position: absolute; top: 0; bottom: 0; right: 0; width: 0.5rem; cursor: ew-resize; opacity: 0.35"></span>
+                                    }
+                                </button>
+                            }
+                        </div>
+                    }
+
+                    @if (todayFraction is { } today)
+                    {
+                        <div data-slot="gantt-today"
+                             data-date="@DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)"
+                             style="@TodayStyle(today)"></div>
+                    }
+
+                    @if (ShowDependencies)
+                    {
+                        var dependencies = BuildDependencies(rows, trackHeight);
+                        if (dependencies.Count > 0)
+                        {
+                            <svg data-slot="gantt-dependencies" aria-hidden="true" focusable="false"
+                                 viewBox="0 0 100 100" preserveAspectRatio="none"
+                                 style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible">
+                                <defs>
+                                    <marker id="@DependencyMarkerId" viewBox="0 0 10 10" refX="9" refY="5"
+                                            markerWidth="6" markerHeight="6" orient="auto" markerUnits="strokeWidth">
+                                        <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--muted-foreground)" />
+                                    </marker>
+                                </defs>
+                                @foreach (var dependency in dependencies)
+                                {
+                                    <g data-slot="gantt-dependency" data-from="@dependency.FromId" data-to="@dependency.ToId">
+                                        <path d="@dependency.Path" fill="none" stroke="var(--muted-foreground)"
+                                              stroke-width="1.25" vector-effect="non-scaling-stroke"
+                                              marker-end="@($"url(#{DependencyMarkerId})")" />
+                                    </g>
+                                }
+                            </svg>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div data-slot="gantt-announcer" role="status" aria-live="polite" aria-atomic="true" class="sr-only"></div>
+</div>

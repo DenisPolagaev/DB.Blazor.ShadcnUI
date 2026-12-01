@@ -1,0 +1,93 @@
+@page "/docs/components/compare-slider"
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+<DocPage Title="Compare Slider"
+         Description="A before/after comparison slider with CSS clip-path layers, a draggable split handle, pointer and keyboard control, and horizontal or vertical orientation."
+         Code="@CompareSliderCode" Usage="@CompareSliderUsage">
+    <Preview>
+        <CompareSlider BeforeLabel="Before" AfterLabel="After" AriaLabel="Color comparison"
+                       Style="height: 320px; max-width: 48rem">
+            <Before>
+                <div style="width: 100%; height: 100%; background: linear-gradient(135deg, #2563eb, #7c3aed 55%, #db2777)"></div>
+            </Before>
+            <After>
+                <div style="width: 100%; height: 100%; background: linear-gradient(135deg, #f59e0b, #10b981 55%, #0ea5e9)"></div>
+            </After>
+        </CompareSlider>
+    </Preview>
+    <Examples>
+        <h3 class="docs-example-title">Default</h3>
+        <DocExample Page="P2CompareSliderDocs" Title="Default" BodyClass="docs-preview-body">
+            <CompareSlider BeforeLabel="Before" AfterLabel="After" AriaLabel="Color comparison"
+                           Style="height: 320px; max-width: 48rem">
+                <Before>
+                    <div style="width: 100%; height: 100%; background: linear-gradient(135deg, #2563eb, #7c3aed 55%, #db2777)"></div>
+                </Before>
+                <After>
+                    <div style="width: 100%; height: 100%; background: linear-gradient(135deg, #f59e0b, #10b981 55%, #0ea5e9)"></div>
+                </After>
+            </CompareSlider>
+        </DocExample>
+
+        <h3 class="docs-example-title">Labels</h3>
+        <DocExample Page="P2CompareSliderDocs" Title="Labels" BodyClass="docs-preview-body">
+            <CompareSlider BeforeLabel="Kickflip" AfterLabel="Heelflip" AriaLabel="Trick comparison"
+                           Style="height: 280px; max-width: 48rem">
+                <Before>
+                    <div class="flex items-center justify-center bg-muted text-center"
+                         style="width: 100%; height: 100%">
+                        <span class="text-2xl font-bold">Kickflip</span>
+                    </div>
+                </Before>
+                <After>
+                    <div class="flex items-center justify-center bg-primary text-center text-primary-foreground"
+                         style="width: 100%; height: 100%">
+                        <span class="text-2xl font-bold">Heelflip</span>
+                    </div>
+                </After>
+            </CompareSlider>
+        </DocExample>
+
+        <h3 class="docs-example-title">Vertical</h3>
+        <DocExample Page="P2CompareSliderDocs" Title="Vertical" BodyClass="docs-preview-body">
+            <CompareSlider Orientation="ShadcnOrientation.Vertical"
+                           BeforeLabel="Before" AfterLabel="After" Step="5"
+                           AriaLabel="Vertical comparison"
+                           Style="height: 360px; width: 320px">
+                <Before>
+                    <div style="width: 100%; height: 100%; background: linear-gradient(180deg, #0ea5e9, #2563eb)"></div>
+                </Before>
+                <After>
+                    <div style="width: 100%; height: 100%; background: linear-gradient(180deg, #f97316, #db2777)"></div>
+                </After>
+            </CompareSlider>
+        </DocExample>
+    </Examples>
+</DocPage>
+
+@code {
+    private const string CompareSliderUsage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <CompareSlider BeforeLabel="Before" AfterLabel="After" AriaLabel="Comparison">
+            <Before>
+                <img src="before.jpg" alt="Before" style="width: 100%; height: 100%; object-fit: cover" />
+            </Before>
+            <After>
+                <img src="after.jpg" alt="After" style="width: 100%; height: 100%; object-fit: cover" />
+            </After>
+        </CompareSlider>
+        """;
+
+    private const string CompareSliderCode =
+        """
+        <CompareSlider BeforeLabel="Before" AfterLabel="After" />
+
+        <CompareSlider SrcBefore="before.jpg" SrcAfter="after.jpg" Step="5" />
+
+        <CompareSlider Orientation="ShadcnOrientation.Vertical" ShowHandle="true" />
+
+        <CompareSlider Keyboard="false" Animated="false" />
+        """;
+}

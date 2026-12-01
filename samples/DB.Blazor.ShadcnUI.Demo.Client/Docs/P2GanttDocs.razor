@@ -1,0 +1,151 @@
+@page "/docs/components/gantt"
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+<DocPage Title="Gantt"
+         Description="A task timeline with a grouped task list, day/week/month scales, dependency arrows, progress fills, milestones and pointer or keyboard move and resize."
+         Code="@GanttCode" Usage="@GanttUsage">
+    <Preview>
+        <Gantt Tasks="_tasks" Anchor="_anchor" View="GanttView.Month" ShowDependencies="true"
+               AriaLabel="Project plan" Class="max-w-6xl" />
+    </Preview>
+    <Examples>
+        <h3 class="docs-example-title">Month</h3>
+        <DocExample Page="P2GanttDocs" Title="Month" BodyClass="docs-preview-body">
+            <Gantt Tasks="_tasks" Anchor="_anchor" View="GanttView.Month" ShowDependencies="true"
+                   AriaLabel="Project plan" Class="max-w-6xl" />
+        </DocExample>
+
+        <h3 class="docs-example-title">Week</h3>
+        <DocExample Page="P2GanttDocs" Title="Week" BodyClass="docs-preview-body">
+            <Gantt Tasks="_tasks" Anchor="_anchor" View="GanttView.Week"
+                   Editable="true" Resizable="true" ShowDependencies="true"
+                   AriaLabel="Editable week" Class="max-w-6xl" />
+        </DocExample>
+
+        <h3 class="docs-example-title">Day</h3>
+        <DocExample Page="P2GanttDocs" Title="Day" BodyClass="docs-preview-body">
+            <Gantt Tasks="_tasks" Anchor="_day" View="GanttView.Day" ShowToday="true"
+                   ShowDependencies="true" AriaLabel="Day view" Class="max-w-6xl" />
+        </DocExample>
+
+        <h3 class="docs-example-title">Load Data</h3>
+        <DocExample Page="P2GanttDocs" Title="Load Data" BodyClass="docs-preview-body">
+            <div class="flex w-full max-w-6xl flex-col gap-2">
+                <Gantt LoadData="@LoadTasksAsync" Anchor="_anchor" View="GanttView.Month"
+                       ShowDependencies="false" AriaLabel="Server plan" />
+                <p class="text-muted-foreground text-sm">
+                    Tasks are loaded for the visible range of the current view.
+                </p>
+            </div>
+        </DocExample>
+    </Examples>
+</DocPage>
+
+@code {
+    private readonly DateOnly _anchor = new(2026, 12, 14);
+
+    private readonly DateOnly _day = new(2026, 12, 16);
+
+    private static readonly IReadOnlyList<GanttTask> _tasks =
+    [
+        new()
+        {
+            Id = "research",
+            Title = "Research",
+            Start = Day(1),
+            End = Day(6),
+            Progress = 100,
+            GroupId = "Discovery",
+            Color = "var(--chart-2, var(--primary))",
+        },
+        new()
+        {
+            Id = "design",
+            Title = "Design",
+            Start = Day(5),
+            End = Day(12),
+            Progress = 70,
+            GroupId = "Discovery",
+            Dependencies = ["research"],
+        },
+        new()
+        {
+            Id = "build",
+            Title = "Build",
+            Start = Day(10),
+            End = Day(20),
+            Progress = 45,
+            GroupId = "Delivery",
+            Dependencies = ["design"],
+            Color = "var(--chart-3, var(--primary))",
+        },
+        new()
+        {
+            Id = "review",
+            Title = "Review",
+            Start = Day(15),
+            End = Day(17),
+            Progress = 10,
+            GroupId = "Delivery",
+            Dependencies = ["build"],
+        },
+        new()
+        {
+            Id = "test",
+            Title = "QA pass",
+            Start = Day(18),
+            End = Day(24),
+            Progress = 0,
+            GroupId = "Delivery",
+            Dependencies = ["build"],
+            Color = "var(--chart-4, var(--primary))",
+        },
+        new()
+        {
+            Id = "launch",
+            Title = "Launch",
+            Start = Day(24),
+            Milestone = true,
+            GroupId = "Delivery",
+            Dependencies = ["test"],
+        },
+    ];
+
+    private static DateOnly Day(int day) => new(2026, 12, day);
+
+    private Task<IReadOnlyList<GanttTask>> LoadTasksAsync(GanttLoadArgs args) =>
+        Task.FromResult(_tasks);
+
+    private const string GanttUsage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <Gantt Tasks="tasks" Anchor="anchor" View="GanttView.Month" />
+
+        @code {
+            private DateOnly anchor = new(2026, 12, 14);
+            private IReadOnlyList<GanttTask> tasks =
+            [
+                new()
+                {
+                    Id = "design",
+                    Title = "Design",
+                    Start = new DateOnly(2026, 12, 5),
+                    End = new DateOnly(2026, 12, 12),
+                    Progress = 70,
+                },
+            ];
+        }
+        """;
+
+    private const string GanttCode =
+        """
+        <Gantt Tasks="tasks" Anchor="anchor" View="GanttView.Month" ShowDependencies="true" />
+
+        <Gantt Tasks="tasks" Anchor="anchor" View="GanttView.Week" Editable="true" Resizable="true" />
+
+        <Gantt Tasks="tasks" Anchor="anchor" View="GanttView.Day" ShowToday="true" />
+
+        <Gantt LoadData="LoadTasksAsync" Anchor="anchor" View="GanttView.Month" />
+        """;
+}
