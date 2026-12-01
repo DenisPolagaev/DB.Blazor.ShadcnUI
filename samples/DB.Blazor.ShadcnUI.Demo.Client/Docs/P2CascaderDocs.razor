@@ -1,0 +1,203 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@page "/docs/cascader"
+
+<PageTitle>Cascader — shadcn/ui for Blazor</PageTitle>
+
+<DocPage Title="Cascader"
+         Description="A hierarchical picker with drill-down columns, a breadcrumb trail, search and asynchronous levels."
+         Code="@CascaderCode" Usage="@CascaderUsage">
+    <Preview>
+        <div class="flex w-full max-w-md flex-col gap-2">
+            <Cascader TItem="string" id="cascader-preview" @bind-Value="_single" Options="_options"
+                      Placeholder="Pick a destination" Searchable="true" />
+            <p class="text-muted-foreground text-sm">Selected: @(_single ?? "—")</p>
+        </div>
+    </Preview>
+    <Examples>
+        <h3 class="docs-example-title">Basic</h3>
+        <div class="docs-example">
+            <div class="docs-preview">
+                <div class="docs-preview-body">
+                    <div class="flex w-full max-w-md flex-col gap-2">
+                        <Cascader TItem="string" id="cascader-basic" @bind-Value="_single" Options="_options"
+                                  Placeholder="Pick a destination" />
+                        <p class="text-muted-foreground text-sm">Selected: @(_single ?? "—")</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h3 class="docs-example-title">Multiple With Tags</h3>
+        <div class="docs-example">
+            <div class="docs-preview">
+                <div class="docs-preview-body">
+                    <div class="flex w-full max-w-md flex-col gap-2">
+                        <Cascader TItem="string" id="cascader-multiple" Multiple="true" @bind-Values="_values"
+                                  Options="_options" MaxTagCount="3" Placeholder="Pick destinations" />
+                        <p class="text-muted-foreground text-sm">
+                            Selected: @(_values.Count == 0 ? "—" : string.Join(", ", _values))
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h3 class="docs-example-title">Search And Async Levels</h3>
+        <div class="docs-example">
+            <div class="docs-preview">
+                <div class="docs-preview-body">
+                    <div class="flex w-full max-w-md flex-col gap-2">
+                        <Cascader TItem="string" id="cascader-async" @bind-Value="_asyncValue"
+                                  Options="_asyncOptions" AsyncLoader="LoadAsync"
+                                  Placeholder="Pick a remote item" />
+                        <p class="text-muted-foreground text-sm">Selected: @(_asyncValue ?? "—")</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h3 class="docs-example-title">Branches, Disabled And Clear</h3>
+        <div class="docs-example">
+            <div class="docs-preview">
+                <div class="docs-preview-body">
+                    <div class="flex w-full max-w-md flex-col gap-2">
+                        <Cascader TItem="string" id="cascader-branches" @bind-Value="_branchValue"
+                                  Options="_options" ChangeOnSelect="true" Clearable="true"
+                                  Placeholder="A branch can be committed" />
+                        <p class="text-muted-foreground text-sm">Selected: @(_branchValue ?? "—")</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </Examples>
+</DocPage>
+
+@code {
+    private string? _single;
+    private string? _asyncValue;
+    private string? _branchValue;
+    private IReadOnlyList<string> _values = [];
+
+    private static readonly IReadOnlyList<CascaderOption<string>> _options =
+    [
+        new CascaderOption
+        {
+            Id = "asia",
+            Label = "Asia",
+            Value = "asia",
+            Children =
+            [
+                new CascaderOption
+                {
+                    Id = "japan",
+                    Label = "Japan",
+                    Value = "japan",
+                    Children =
+                    [
+                        new CascaderOption { Id = "tokyo", Label = "Tokyo", Value = "tokyo" },
+                        new CascaderOption { Id = "osaka", Label = "Osaka", Value = "osaka" },
+                    ],
+                },
+                new CascaderOption
+                {
+                    Id = "china",
+                    Label = "China",
+                    Value = "china",
+                    Children =
+                    [
+                        new CascaderOption { Id = "beijing", Label = "Beijing", Value = "beijing" },
+                        new CascaderOption { Id = "shanghai", Label = "Shanghai", Value = "shanghai" },
+                    ],
+                },
+            ],
+        },
+        new CascaderOption
+        {
+            Id = "europe",
+            Label = "Europe",
+            Value = "europe",
+            Children =
+            [
+                new CascaderOption
+                {
+                    Id = "france",
+                    Label = "France",
+                    Value = "france",
+                    Children =
+                    [
+                        new CascaderOption { Id = "paris", Label = "Paris", Value = "paris" },
+                        new CascaderOption { Id = "lyon", Label = "Lyon", Value = "lyon" },
+                    ],
+                },
+                new CascaderOption
+                {
+                    Id = "spain",
+                    Label = "Spain",
+                    Value = "spain",
+                    Children =
+                    [
+                        new CascaderOption { Id = "madrid", Label = "Madrid", Value = "madrid" },
+                        new CascaderOption { Id = "barcelona", Label = "Barcelona", Value = "barcelona" },
+                    ],
+                },
+            ],
+        },
+    ];
+
+    private static readonly IReadOnlyList<CascaderOption<string>> _asyncOptions =
+    [
+        new CascaderOption
+        {
+            Id = "remote",
+            Label = "Remote catalog",
+            Value = "remote",
+            HasChildren = true,
+            Description = "Its children arrive from AsyncLoader",
+        },
+        new CascaderOption
+        {
+            Id = "local",
+            Label = "Local catalog",
+            Value = "local",
+            Children =
+            [
+                new CascaderOption { Id = "local-a", Label = "Local item A", Value = "local-a" },
+                new CascaderOption { Id = "local-b", Label = "Local item B", Value = "local-b" },
+            ],
+        },
+    ];
+
+    private static async Task<IReadOnlyList<CascaderOption<string>>> LoadAsync(CascaderOption<string> option)
+    {
+        await Task.Delay(400);
+        return
+        [
+            new CascaderOption { Id = $"{option.Key}-a", Label = "Fetched item A", Value = $"{option.Key}-a" },
+            new CascaderOption { Id = $"{option.Key}-b", Label = "Fetched item B", Value = $"{option.Key}-b" },
+        ];
+    }
+
+    private const string CascaderUsage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <Cascader TItem="string" Options="options" @bind-Value="value" />
+        """;
+
+    private const string CascaderCode =
+        """
+        <Cascader TItem="string" Options="options" @bind-Value="value"
+                  Placeholder="Pick a destination" />
+
+        <Cascader TItem="string" Options="options" Multiple="true"
+                  @bind-Values="values" MaxTagCount="3" />
+
+        <Cascader TItem="string" Options="options"
+                  AsyncLoader="LoadChildrenAsync" />
+
+        // A branch is committed when ChangeOnSelect is set;
+        // otherwise clicking it opens the next column.
+        <Cascader TItem="string" Options="options" ChangeOnSelect="true" />
+        """;
+}

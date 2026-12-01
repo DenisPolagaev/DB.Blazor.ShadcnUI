@@ -1,0 +1,130 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+
+@*
+    Kibo's `credit-card` primitives (front/back faces, chip, magstripe and the hover flip) joined
+    with the editable number/expiry/CVC/name fields. The faces are inline-styled because the flip
+    needs `transform-style`/`backface-visibility`, which are not part of the library's Tailwind
+    class list; everything else reuses the Input and Field class contracts.
+*@
+
+<div data-slot="credit-card-input" data-brand="@BrandSlug(EffectiveBrand)"
+     data-flipped="@(_flipped ? "true" : null)" data-disabled="@(Disabled ? "true" : null)"
+     data-invalid="@(IsInvalid ? "true" : null)" data-readonly="@(ReadOnly ? "true" : null)"
+     role="group" aria-label="@EffectiveAriaLabel" aria-invalid="@(IsInvalid ? "true" : null)"
+     class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    @if (ShowPreview)
+    {
+        <div data-slot="credit-card-preview" class="mx-auto w-full max-w-96" style="perspective: 1200px;">
+            <div data-slot="credit-card-face" data-flipped="@(_flipped ? "true" : null)"
+                 class="relative w-full cursor-pointer" style="@FaceStyle"
+                 @onclick="ToggleFlip" @onmouseenter="HandlePreviewEnter" @onmouseleave="HandlePreviewLeave">
+                <div data-slot="credit-card-front"
+                     class="text-white absolute inset-0 flex flex-col overflow-hidden rounded-2xl p-5"
+                     style="@FrontStyle">
+                    <div class="flex items-start justify-between gap-3">
+                        <svg width="40" height="30" viewBox="0 0 40 30" fill="none" aria-hidden="true">
+                            <rect width="40" height="30" rx="5" fill="#d8b35b" />
+                            <path d="M14 0v30M26 0v30M0 11h40M0 19h40" stroke="#8a6d2f" stroke-width="1" />
+                            <rect x="14" y="11" width="12" height="8" rx="1" fill="none" stroke="#8a6d2f" />
+                        </svg>
+                        <span data-slot="credit-card-brand" class="text-sm font-semibold uppercase tracking-wide">
+                            @BrandText
+                        </span>
+                    </div>
+
+                    <p data-slot="credit-card-preview-number"
+                       class="mt-6 font-mono text-xl tracking-widest tabular-nums">
+                        @NumberDisplay
+                    </p>
+
+                    <div class="mt-auto flex items-end justify-between gap-4">
+                        <div class="min-w-0">
+                            <span class="text-xs uppercase opacity-70">@ShadcnLocalizer.Get("Card holder")</span>
+                            <p data-slot="credit-card-preview-name" class="truncate text-sm font-semibold uppercase">
+                                @NameDisplay
+                            </p>
+                        </div>
+                        <div class="shrink-0 text-right">
+                            <span class="text-xs uppercase opacity-70">@ExpiryLabel</span>
+                            <p data-slot="credit-card-preview-expiry" class="font-mono text-sm">@ExpiryDisplay</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div data-slot="credit-card-back"
+                     class="text-white absolute inset-0 overflow-hidden rounded-2xl"
+                     style="@BackStyle">
+                    <div data-slot="credit-card-magstripe" class="mt-6 h-10 w-full" style="background: #030712;"></div>
+                    <div class="px-5 pt-6">
+                        <div class="flex justify-end">
+                            <div data-slot="credit-card-preview-cvc"
+                                 class="rounded-sm bg-white px-3 py-1 font-mono text-sm" style="color: #111827;">
+                                @CvcDisplay
+                            </div>
+                        </div>
+                        <p class="mt-4 text-xs opacity-70">
+                            @ShadcnLocalizer.Get("This is a visual preview. Card data is never sent anywhere.")
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div data-slot="credit-card-fields" class="flex w-full flex-col gap-3">
+        <div class="flex flex-col gap-1.5">
+            <label for="@NumberId" class="text-sm font-medium leading-none">@EffectiveLabel</label>
+            <div class="relative">
+                <input id="@NumberId" data-slot="credit-card-number" type="text" value="@_number"
+                       placeholder="1234 5678 9012 3456" inputmode="numeric" autocomplete="cc-number"
+                       aria-label="@EffectiveLabel" aria-invalid="@(IsInvalid ? "true" : null)"
+                       class="@NumberInputClasses" disabled="@Disabled" readonly="@ReadOnly"
+                       @oninput="HandleNumberAsync" @onfocus="HandleFrontFocus" />
+                @if (EffectiveBrand != CreditCardBrand.Unknown)
+                {
+                    <span data-slot="credit-card-brand"
+                          class="text-muted-foreground pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold uppercase tracking-wide">
+                        @BrandText
+                    </span>
+                }
+            </div>
+        </div>
+
+        <div data-slot="credit-card-row" class="@GridClasses">
+            <div class="flex flex-col gap-1.5">
+                <label for="@ExpiryId" class="text-sm font-medium leading-none">@ExpiryLabel</label>
+                <input id="@ExpiryId" data-slot="credit-card-expiry" type="text" value="@_expiry"
+                       placeholder="MM/YY" inputmode="numeric" autocomplete="cc-exp"
+                       aria-label="@ExpiryLabel" aria-invalid="@(IsInvalid ? "true" : null)"
+                       class="@FieldInputClasses" disabled="@Disabled" readonly="@ReadOnly"
+                       @oninput="HandleExpiryAsync" />
+            </div>
+
+            @if (ShowCvc)
+            {
+                <div class="flex flex-col gap-1.5">
+                    <label for="@CvcId" class="text-sm font-medium leading-none">@CvcLabel</label>
+                    <input id="@CvcId" data-slot="credit-card-cvc" type="text" value="@_cvc"
+                           placeholder="@(EffectiveBrand == CreditCardBrand.AmericanExpress ? "1234" : "123")"
+                           inputmode="numeric" autocomplete="cc-csc"
+                           aria-label="@CvcLabel" aria-invalid="@(IsInvalid ? "true" : null)"
+                           class="@FieldInputClasses" disabled="@Disabled" readonly="@ReadOnly"
+                           @oninput="HandleCvcAsync" @onfocus="HandleCvcFocus" @onblur="HandleCvcBlur" />
+                </div>
+            }
+        </div>
+
+        @if (ShowName)
+        {
+            <div class="flex flex-col gap-1.5">
+                <label for="@NameId" class="text-sm font-medium leading-none">@NameLabel</label>
+                <input id="@NameId" data-slot="credit-card-name" type="text" value="@_name"
+                       placeholder="Jane Appleseed" autocomplete="cc-name" aria-label="@NameLabel"
+                       class="@FieldInputClasses" disabled="@Disabled" readonly="@ReadOnly"
+                       @oninput="HandleNameAsync" />
+            </div>
+        }
+    </div>
+</div>

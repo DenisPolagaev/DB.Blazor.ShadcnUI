@@ -1,0 +1,108 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@page "/docs/credit-card-input"
+
+<PageTitle>Credit Card Input — shadcn/ui for Blazor</PageTitle>
+
+<DocPage Title="Credit Card Input"
+         Description="A card form with brand detection, grouped numbers, MM/YY expiry, CVC rules, Luhn validation and a flipping card preview."
+         Code="@CreditCardCode" Usage="@CreditCardUsage">
+    <Preview>
+        <div class="flex w-full max-w-md flex-col gap-2">
+            <CreditCardInput id="cc-preview" @bind-Value="_card" />
+            <p class="text-muted-foreground text-sm">
+                @(_card is null ? "—" : $"{CreditCardInput.BrandDisplayName(_card.Brand)} · {_card.Number}")
+            </p>
+        </div>
+    </Preview>
+    <Examples>
+        <h3 class="docs-example-title">Basic</h3>
+        <div class="docs-example">
+            <div class="docs-preview">
+                <div class="docs-preview-body">
+                    <div class="flex w-full max-w-md flex-col gap-2">
+                        <CreditCardInput id="cc-basic" @bind-Value="_card" />
+                        <p data-testid="cc-basic-value" class="text-muted-foreground text-sm">
+                            @(_card is null ? "—" : $"{CreditCardInput.BrandDisplayName(_card.Brand)} · {_card.Number}")
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h3 class="docs-example-title">Compact</h3>
+        <div class="docs-example">
+            <div class="docs-preview">
+                <div class="docs-preview-body">
+                    <div class="flex w-full max-w-md flex-col gap-2">
+                        <CreditCardInput id="cc-compact" @bind-Value="_compactCard"
+                                         ShowName="false" ShowCvc="false" />
+                        <p class="text-muted-foreground text-sm">
+                            Name and CVC are hidden; the number and expiry still format and validate.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h3 class="docs-example-title">Validation</h3>
+        <div class="docs-example">
+            <div class="docs-preview">
+                <div class="docs-preview-body">
+                    <div class="flex w-full max-w-md flex-col gap-3">
+                        <CreditCardInput id="cc-validated" @ref="_validated" @bind-Value="_validatedCard" />
+                        <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" OnClick="Validate">
+                            Validate
+                        </Button>
+                        @if (_messages is not null)
+                        {
+                            @if (_messages.Count == 0)
+                            {
+                                <p data-testid="cc-valid" class="text-sm text-emerald-600">The card is valid.</p>
+                            }
+                            else
+                            {
+                                @foreach (var message in _messages)
+                                {
+                                    <p data-testid="cc-error" class="text-destructive text-sm">@message</p>
+                                }
+                            }
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </Examples>
+</DocPage>
+
+@code {
+    private CreditCardValue? _card;
+    private CreditCardValue? _compactCard;
+    private CreditCardValue? _validatedCard;
+    private CreditCardInput? _validated;
+    private IReadOnlyList<string>? _messages;
+
+    private void Validate() => _messages = _validated?.Validate() ?? [];
+
+    private const string CreditCardUsage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <CreditCardInput @bind-Value="card" />
+        """;
+
+    private const string CreditCardCode =
+        """
+        <CreditCardInput @bind-Value="card" />
+
+        <CreditCardInput @bind-Value="card" ShowName="false" ShowCvc="false" />
+
+        <CreditCardInput @bind-Number="number" @bind-Expiry="expiry"
+                         @bind-Cvc="cvc" ShowPreview="false" />
+
+        // Static helpers are public too.
+        var brand = CreditCardInput.DetectBrand("4242 4242 4242 4242");
+        var valid = CreditCardInput.PassesLuhn("4242424242424242");
+        var errors = cardInput.Validate();
+        """;
+}

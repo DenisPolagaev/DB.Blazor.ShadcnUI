@@ -1,0 +1,354 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+@typeparam TItem
+
+@*
+    Port of ReUI's `cascader` in columns mode. The popover, the breadcrumb, the search field and the
+    per-level loading state are the parts a plain Combobox cannot express; the rest of the surface
+    reuses the library's Popover, Input and Button class lists. Async levels are opt-in through
+    `AsyncLoader`/`LoadData`; every other mode of the upstream component (tree, footer actions,
+    virtualization) is deliberately out of scope.
+*@
+
+<div data-slot="cascader" data-disabled="@(Disabled ? "true" : null)"
+     data-invalid="@(IsInvalid ? "true" : null)" class="@Classes" style="@Style"
+     @attributes="AdditionalAttributes">
+    <Popover @ref="_popover" @bind-Open="_open" @bind-Open:after="OnPopoverOpenChangedAsync">
+        <div id="@TriggerId" data-slot="cascader-trigger" role="combobox" tabindex="@(Disabled ? "-1" : "0")"
+             aria-haspopup="listbox" aria-expanded="@(_open ? "true" : "false")"
+             aria-controls="@_popover?.ContentId" aria-label="@EffectiveAriaLabel"
+             aria-readonly="@(ReadOnly ? "true" : null)"
+             aria-invalid="@(IsInvalid ? "true" : null)" data-invalid="@(IsInvalid ? "true" : null)"
+             data-placeholder="@(HasValue ? null : "")" class="@TriggerClasses"
+             @onclick="ToggleAsync" @onkeydown="HandleTriggerKeyDownAsync">
+            <span class="flex min-w-0 flex-1 flex-wrap items-center gap-1">
+                @if (Multiple)
+                {
+                    var visible = VisibleTags();
+                    if (visible.Tags.Count == 0)
+                    {
+                        <span data-slot="cascader-placeholder" class="truncate">@EffectivePlaceholder</span>
+                    }
+                    else
+                    {
+                        foreach (var tag in visible.Tags)
+                        {
+                            <span data-slot="cascader-chip" class="@ChipClasses" style="max-width: 10rem;">
+                                @if (tag.Icon is not null)
+                                {
+                                    <span data-slot="cascader-chip-icon" class="flex shrink-0 items-center">@tag.Icon</span>
+                                }
+                                <span class="min-w-0 truncate">@tag.Label</span>
+                                <span role="button" tabindex="-1" data-slot="cascader-chip-remove"
+                                      aria-label="@ShadcnLocalizer.Format("Remove {0}", tag.Label)"
+                                      class="text-muted-foreground shrink-0 opacity-50 hover:opacity-100"
+                                      @onclick:stopPropagation="true"
+                                      @onclick="() => RemoveKeyAsync(tag.Key)">
+                                    <XIcon Class="size-3" />
+                                </span>
+                            </span>
+                        }
+
+                        @if (visible.Remaining > 0)
+                        {
+                            <span data-slot="cascader-chip-overflow" class="text-muted-foreground text-xs tabular-nums">
+                                +@visible.Remaining
+                            </span>
+                        }
+                    }
+                }
+                else
+                {
+                    var selected = SelectedOptions.FirstOrDefault();
+                    if (selected is null)
+                    {
+                        <span data-slot="cascader-placeholder" class="truncate">@EffectivePlaceholder</span>
+                    }
+                    else
+                    {
+                        IReadOnlyList<CascaderOption<TItem>> path = ShowPath ? PathOf(selected) : [selected];
+                        <span data-slot="cascader-value" class="flex min-w-0 items-center gap-1 truncate">
+                            @for (var index = 0; index < path.Count; index++)
+                            {
+                                if (index > 0)
+                                {
+                                    <ChevronRightIcon Class="text-muted-foreground size-3 shrink-0 opacity-50" />
+                                }
+
+                                <span class="@(index < path.Count - 1 ? "text-muted-foreground truncate" : "truncate")">
+                                    @path[index].Label
+                                </span>
+                            }
+                        </span>
+                    }
+                }
+            </span>
+
+            @if (Clearable && HasValue && !Disabled && !ReadOnly)
+            {
+                <button type="button" data-slot="cascader-clear" aria-label="@ClearLabel"
+                        class="text-muted-foreground flex size-4 shrink-0 items-center justify-center rounded-sm opacity-70 outline-none hover:opacity-100 focus-visible:ring-2 focus-visible:ring-ring/50"
+                        @onclick:stopPropagation="true" @onclick="ClearAsync">
+                    <XIcon Class="size-3.5" />
+                </button>
+            }
+
+            <ChevronDownIcon Class="text-muted-foreground pointer-events-none size-4 shrink-0" />
+        </div>
+
+        <PopoverContent Side="bottom" Align="start" Class="cn-cascader-content w-auto p-0"
+                        @onkeydown="HandlePanelKeyDownAsync">
+            <div data-slot="cascader-panel" role="dialog" aria-label="@EffectiveAriaLabel"
+                 class="flex flex-col overflow-hidden bg-popover text-popover-foreground"
+                 style="width: min(40rem, calc(100vw - 2rem));">
+                @if (Searchable)
+                {
+                    <div data-slot="cascader-nav" class="border-border/60 flex shrink-0 items-center gap-1 border-b px-1.5 py-1">
+                        @if (_path.Count > 0)
+                        {
+                            <button type="button" data-slot="cascader-back" aria-label="@ShadcnLocalizer.Get("Back")"
+                                    class="text-muted-foreground hover:bg-accent hover:text-accent-foreground flex size-6 shrink-0 items-center justify-center rounded-md outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/50"
+                                    @onclick="PopLevelAsync">
+                                <ChevronLeftIcon Class="size-4" />
+                            </button>
+                        }
+
+                        <SearchIcon Class="text-muted-foreground size-4 shrink-0" />
+                        <input @ref="_searchInput" data-slot="cascader-input" type="text" value="@_query"
+                               placeholder="@EffectiveSearchPlaceholder"
+                               class="placeholder:text-muted-foreground h-8 w-full min-w-0 flex-1 bg-transparent px-1.5 text-sm outline-none"
+                               aria-label="@EffectiveSearchPlaceholder" @oninput="HandleSearchInput" />
+                        @if (!string.IsNullOrEmpty(_query))
+                        {
+                            <button type="button" data-slot="cascader-search-clear" aria-label="@ShadcnLocalizer.Get("Clear search")"
+                                    class="text-muted-foreground hover:bg-accent hover:text-accent-foreground flex size-6 shrink-0 items-center justify-center rounded-md outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/50"
+                                    @onclick="ClearSearchAsync">
+                                <XIcon Class="size-3.5" />
+                            </button>
+                        }
+                    </div>
+                }
+
+                @if (!IsSearching)
+                {
+                    var breadcrumb = BreadcrumbOptions;
+                    if (breadcrumb.Count > 0)
+                    {
+                        <nav data-slot="cascader-breadcrumb" aria-label="@ShadcnLocalizer.Get("Breadcrumb")"
+                             class="text-muted-foreground flex min-w-0 shrink-0 items-center gap-0.5 px-2 pt-1.5 pb-0.5 text-xs">
+                            @for (var index = 0; index < breadcrumb.Count; index++)
+                            {
+                                var targetDepth = index;
+                                if (index > 0)
+                                {
+                                    <ChevronRightIcon Class="size-3 shrink-0 opacity-50" />
+                                }
+
+                                <button type="button" data-slot="cascader-breadcrumb-item"
+                                        class="hover:text-foreground truncate rounded-sm px-0.5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/50"
+                                        style="max-width: 8rem;"
+                                        @onclick="() => GoToDepthAsync(targetDepth)">
+                                    @breadcrumb[index].Label
+                                </button>
+                            }
+                        </nav>
+                    }
+                }
+
+                <div data-slot="cascader-body" class="@BodyClasses">
+                    @if (IsSearching)
+                    {
+                        var results = SearchResults;
+                        <div data-slot="cascader-search-results" class="@SearchColumnClasses" role="listbox"
+                             aria-label="@EffectiveSearchPlaceholder">
+                            @if (results.Count == 0)
+                            {
+                                <div data-slot="cascader-empty" data-state="empty"
+                                     class="text-muted-foreground px-2 py-2 text-sm">@EffectiveEmptyText</div>
+                            }
+                            else
+                            {
+                                foreach (var option in results)
+                                {
+                                    var highlighted = string.Equals(_highlightedKey, option.Key, StringComparison.Ordinal);
+                                    var selected = IsSelected(option);
+                                    <button type="button" data-slot="cascader-item" data-search-result="true"
+                                            @onkeydown:stopPropagation="true"
+                                            data-branch="@(IsBranch(option) ? "true" : null)"
+                                            data-selected="@(selected ? "true" : null)"
+                                            data-disabled="@(option.Disabled ? "true" : null)"
+                                            data-highlighted="@(highlighted ? "true" : null)"
+                                            role="option" aria-selected="@(selected ? "true" : "false")"
+                                            disabled="@option.Disabled" class="@RowClasses(option, highlighted, true)"
+                                            @onclick="() => ActivateOptionAsync(option, -1)"
+                                            @onmouseenter="() => SetHighlight(option)">
+                                        @if (Multiple)
+                                        {
+                                            <span data-slot="cascader-item-checkbox" class="@CheckboxClasses(selected)" aria-hidden="true">
+                                                @if (selected)
+                                                {
+                                                    <CheckIcon Class="size-3" />
+                                                }
+                                            </span>
+                                        }
+                                        @if (option.Icon is not null)
+                                        {
+                                            <span data-slot="cascader-item-icon" class="text-muted-foreground flex shrink-0 items-center justify-center">
+                                                @option.Icon
+                                            </span>
+                                        }
+                                        <span class="flex min-w-0 flex-1 flex-col items-start gap-0.5">
+                                            <span class="w-full truncate text-start">@HighlightedLabel(option.Label)</span>
+                                            @if (ShowPath)
+                                            {
+                                                <span data-slot="cascader-item-path" class="text-muted-foreground w-full truncate text-start text-xs">
+                                                    @PathLabel(option)
+                                                </span>
+                                            }
+                                        </span>
+                                        @if (IsBranch(option))
+                                        {
+                                            <ChevronRightIcon Class="text-muted-foreground size-4 shrink-0" />
+                                        }
+                                        @if (!Multiple && selected)
+                                        {
+                                            <span data-slot="cascader-item-indicator" class="pointer-events-none absolute right-2 flex size-4 items-center justify-center">
+                                                <CheckIcon Class="size-4" />
+                                            </span>
+                                        }
+                                    </button>
+                                }
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        var columns = BuildColumns();
+                        for (var columnIndex = 0; columnIndex < columns.Count; columnIndex++)
+                        {
+                            var column = columns[columnIndex];
+                            var depth = columnIndex;
+                            var active = columnIndex == columns.Count - 1;
+                            <div data-slot="cascader-column" data-active="@(active ? "true" : null)"
+                                 data-depth="@column.Depth" role="group"
+                                 aria-label="@(column.Parent?.Label ?? RootLevelLabel)" class="@ColumnClasses(columnIndex)">
+                                @if (column.Items.Count == 0)
+                                {
+                                    <div data-slot="cascader-column-empty"
+                                         data-state="@(IsFailed(column.Parent) ? "error" : IsLoading(column.Parent) ? "loading" : "empty")"
+                                         class="text-muted-foreground flex items-center gap-1.5 px-2 py-1.5 text-sm">
+                                        @if (IsFailed(column.Parent))
+                                        {
+                                            <span>@ShadcnLocalizer.Get("Could not load options.")</span>
+                                            <button type="button" data-slot="cascader-retry"
+                                                    class="text-foreground hover:bg-accent focus-visible:ring-ring/50 rounded-md px-1 font-medium outline-none transition-colors focus-visible:ring-2"
+                                                    @onclick="() => RetryAsync(column.Parent!)">@RetryText</button>
+                                        }
+                                        else if (IsLoading(column.Parent))
+                                        {
+                                            <LoaderIcon Class="size-3.5 animate-spin" />
+                                            <span>@LoadingText</span>
+                                        }
+                                        else
+                                        {
+                                            <span>@EffectiveEmptyText</span>
+                                        }
+                                    </div>
+                                }
+                                else
+                                {
+                                    foreach (var option in column.Items)
+                                    {
+                                        var highlighted = string.Equals(_highlightedKey, option.Key, StringComparison.Ordinal);
+                                        var selected = IsSelected(option);
+                                        var selectable = !IsBranch(option) || ChangeOnSelect;
+                                        <button type="button" data-slot="cascader-item"
+                                                @onkeydown:stopPropagation="true"
+                                                data-branch="@(IsBranch(option) ? "true" : null)"
+                                                data-selected="@(selected ? "true" : null)"
+                                                data-disabled="@(option.Disabled ? "true" : null)"
+                                                data-highlighted="@(highlighted ? "true" : null)"
+                                                data-depth="@column.Depth"
+                                                role="@(active ? "option" : "button")"
+                                                aria-selected="@(active ? (selected ? "true" : "false") : null)"
+                                                disabled="@option.Disabled" class="@RowClasses(option, highlighted, active)"
+                                                @onclick="() => ActivateOptionAsync(option, depth)"
+                                                @onmouseenter="() => SetHighlight(option)">
+                                            @if (Multiple)
+                                            {
+                                                if (selectable)
+                                                {
+                                                    <span data-slot="cascader-item-checkbox" class="@CheckboxClasses(selected)" aria-hidden="true">
+                                                        @if (selected)
+                                                        {
+                                                            <CheckIcon Class="size-3" />
+                                                        }
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span data-slot="cascader-item-checkbox-spacer" class="size-4 shrink-0" aria-hidden="true"></span>
+                                                }
+                                            }
+                                            @if (option.Icon is not null)
+                                            {
+                                                <span data-slot="cascader-item-icon" class="text-muted-foreground flex shrink-0 items-center justify-center">
+                                                    @option.Icon
+                                                </span>
+                                            }
+                                            <span class="flex min-w-0 flex-1 flex-col items-start gap-0.5">
+                                                <span class="w-full truncate text-start">@option.Label</span>
+                                                @if (!string.IsNullOrEmpty(option.Description))
+                                                {
+                                                    <span data-slot="cascader-item-description" class="text-muted-foreground w-full truncate text-start text-xs">
+                                                        @option.Description
+                                                    </span>
+                                                }
+                                            </span>
+                                            @if (IsBranch(option))
+                                            {
+                                                if (ChangeOnSelect)
+                                                {
+                                                    <span role="button" tabindex="-1" data-slot="cascader-item-chevron"
+                                                          aria-label="@ShadcnLocalizer.Get("Open level")"
+                                                          class="text-muted-foreground hover:bg-background hover:text-foreground flex size-5 shrink-0 items-center justify-center rounded-sm transition-colors"
+                                                          @onclick:stopPropagation="true"
+                                                          @onclick="() => DrillAsync(option, depth)">
+                                                        <ChevronRightIcon Class="size-4" />
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <ChevronRightIcon Class="text-muted-foreground size-4 shrink-0" />
+                                                }
+                                            }
+                                            @if (!Multiple && selected)
+                                            {
+                                                <span data-slot="cascader-item-indicator" class="pointer-events-none absolute right-2 flex size-4 items-center justify-center">
+                                                    <CheckIcon Class="size-4" />
+                                                </span>
+                                            }
+                                        </button>
+                                    }
+                                }
+                            </div>
+                        }
+                    }
+                </div>
+
+                @if (Multiple && HasValue)
+                {
+                    <div data-slot="cascader-footer" class="border-border/60 text-muted-foreground border-t px-3 py-1.5 text-xs">
+                        @ShadcnLocalizer.Format("SelectedCount", _selectedKeys.Count)
+                    </div>
+                }
+            </div>
+        </PopoverContent>
+    </Popover>
+
+    @if (!string.IsNullOrEmpty(Name))
+    {
+        <input type="hidden" name="@Name" value="@FormValue" />
+    }
+</div>
