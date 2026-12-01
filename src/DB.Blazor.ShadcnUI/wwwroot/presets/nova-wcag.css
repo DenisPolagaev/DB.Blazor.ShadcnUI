@@ -1,4 +1,3 @@
-/* Nova with the WCAG contrast overlay. The overlay ships inside every preset file and is
-   inert until <html> has data-contrast="more" or "wcag"; this file is the named entry
-   point documented for consumers that want the WCAG-ready nova bundle in one request. */
+/* Nova with the WCAG contrast overlay. The overlay ships in base.css and is inert until
+   <html> has data-contrast="more" or "wcag"; this is the named full-document entry. */
 @import url("./nova.css");

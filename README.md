@@ -47,10 +47,12 @@ libs/DB.Blazor.ShadcnUI
 @using DB.Blazor.ShadcnUI.Components
 ```
 
-`index.html` / `App.razor` — one stylesheet, no `npm` required:
+`index.html` / `App.razor` — no `npm` required. Load the shared base and one theme; the base is
+cached while the theme file is the only thing that changes when the user switches presets:
 
 ```html
-<link rel="stylesheet" href="_content/DB.Blazor.ShadcnUI/dp-shadcn.css" />
+<link rel="stylesheet" href="_content/DB.Blazor.ShadcnUI/presets/base.css" />
+<link rel="stylesheet" href="_content/DB.Blazor.ShadcnUI/presets/theme-nova.css" />
 <html class="style-nova">
 ```
 
@@ -58,17 +60,31 @@ The `style-<preset>` class on the root element is **required**: it activates tha
 stylesheet (`.style-<preset> .cn-*`). Without it the components render unstyled markup. Pick any of
 `nova` (default), `luma`, `lyra`, `maia`, `mira`, `rhea`, `sera`, `vega`.
 
+The split files are the recommended setup:
+
+| File | What it contains | gzip |
+|---|---|---|
+| `presets/base.css` | tokens, utilities, scoped preflight, WCAG overlay | ~31 KB |
+| `presets/theme-<name>.css` | one preset's `cn-*` rules | ~21 KB |
+| `presets/<name>.css` | tiny compatibility entry importing `base.css` + `theme-<name>.css` | <1 KB |
+| `dp-shadcn.css` | legacy all-in-one bundle (all eight presets) | ~180 KB |
+
+`presets/nova.css` still works as a one-link entry; it imports the two files above. Do not load
+`dp-shadcn.css` together with a preset — that would include all eight themes.
+
 ```razor
 <Button OnClick="SaveAsync">Save</Button>
 <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm">Cancel</Button>
 <Button Size="ButtonSize.Icon" aria-label="Settings"><SettingsIcon /></Button>
 ```
 
-The stylesheet carries the shadcn **neutral** tokens (`--background`, `--primary`, … as `oklch()`),
-all eight presets (sizes, colors, spacing and states of every `cn-*` class), the utilities the
-components use, and a scoped slice of Tailwind preflight. Dark mode is the shadcn convention: add
-`class="dark"` to `<html>`. RTL follows the platform `dir` attribute (`dir="rtl"` on `<html>` or any
-ancestor), exactly like shadcn/ui; `cn-rtl-flip` mirrors directional glyphs.
+The base + theme pair carries the shadcn **neutral** tokens (`--background`, `--primary`, … as
+`oklch()`), the active preset (sizes, colors, spacing and states of every `cn-*` class), the
+utilities the components use, and a scoped slice of Tailwind preflight. Dark mode is the shadcn
+convention: add `class="dark"` to `<html>`. RTL follows the platform `dir` attribute (`dir="rtl"` on
+`<html>` or any ancestor), exactly like shadcn/ui; `cn-rtl-flip` mirrors directional glyphs.
+`presets/theme-<name>.css` is intentionally preset-only: switching themes does not re-download
+`base.css`.
 
 To re-theme, override the tokens — no rebuild of the library is needed:
 

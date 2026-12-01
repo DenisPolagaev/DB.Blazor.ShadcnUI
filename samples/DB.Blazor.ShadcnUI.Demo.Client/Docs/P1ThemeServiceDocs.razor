@@ -110,10 +110,11 @@
             <div class="docs-example">
                 <DocExample Page="P1ThemeServiceDocs" Title="One preset instead of the all-in-one bundle" BodyClass="docs-preview-body">
                         <p class="text-sm">
-                            <code>wwwroot/dp-shadcn.css</code> still ships every preset for existing
-                            consumers. New apps can load one ~430 KB file from
-                            <code>presets/</code> instead; <code>nova-wcag.css</code> is the
-                            WCAG-ready nova entry point.
+                            Load the shared <code>presets/base.css</code> once, then the selected
+                            <code>presets/theme-&lt;name&gt;.css</code>; switching presets does not
+                            re-download the base. <code>presets/&lt;name&gt;.css</code> remains a
+                            compatibility entry that imports both, and
+                            <code>dp-shadcn.css</code> is the legacy all-in-one bundle.
                         </p>
                     </DocExample>
                 <CodeBlock Class="docs-code-card">
@@ -206,13 +207,17 @@
 
     private const string BundleCode =
         """
-        @* One preset: base utilities + style-vega.css (about 430 KB). *@
+        @* Recommended: one cacheable base + one switchable theme. *@
+        <link rel="stylesheet" href="_content/DB.Blazor.ShadcnUI/presets/base.css" />
+        <link rel="stylesheet" href="_content/DB.Blazor.ShadcnUI/presets/theme-vega.css" />
+
+        @* Compatibility: one href, imports base + theme. *@
         <link rel="stylesheet" href="_content/DB.Blazor.ShadcnUI/presets/vega.css" />
 
-        @* WCAG-ready nova (loads presets/nova.css). *@
+        @* WCAG-ready nova (base + nova theme). *@
         <link rel="stylesheet" href="_content/DB.Blazor.ShadcnUI/presets/nova-wcag.css" />
 
-        @* Backward compatible: every preset in one bundle. *@
+        @* Legacy: every preset in one bundle. *@
         <link rel="stylesheet" href="_content/DB.Blazor.ShadcnUI/dp-shadcn.css" />
         """;
 

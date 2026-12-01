@@ -13952,10 +13952,11 @@ public static class ExampleCode
         ["P1ThemeServiceDocs|One preset instead of the all-in-one bundle"] =
             """
         <p class="text-sm">
-            <code>wwwroot/dp-shadcn.css</code> still ships every preset for existing
-            consumers. New apps can load one ~430 KB file from
-            <code>presets/</code> instead; <code>nova-wcag.css</code> is the
-            WCAG-ready nova entry point.
+            Load the shared <code>presets/base.css</code> once, then the selected
+            <code>presets/theme-&lt;name&gt;.css</code>; switching presets does not
+            re-download the base. <code>presets/&lt;name&gt;.css</code> remains a
+            compatibility entry that imports both, and
+            <code>dp-shadcn.css</code> is the legacy all-in-one bundle.
         </p>
         """,
 
