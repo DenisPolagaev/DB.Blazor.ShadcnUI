@@ -1,0 +1,104 @@
+@page "/docs/components/confetti"
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+<DocPage Title="Confetti"
+         Description="A canvas confetti burst with declarative and imperative triggers, custom colors and shapes, gravity physics and a completion callback."
+         Code="@ConfettiCode" Usage="@ConfettiUsage">
+    <Preview>
+        <div class="relative w-full overflow-hidden rounded-xl border bg-card" style="height: 16rem;">
+            <Confetti Trigger="_trigger" AutoStart="false" ParticleCount="90"
+                      OnCompleted="() => _completed++" />
+            <div class="relative z-10 flex h-full flex-col items-center justify-center gap-3">
+                <Button OnClick="Celebrate">Celebrate</Button>
+                <p class="text-xs text-muted-foreground">Bursts completed: @_completed</p>
+            </div>
+        </div>
+    </Preview>
+    <Examples>
+        <h3 class="docs-example-title">Manual Trigger</h3>
+        <MagicExample Title="Manual Trigger" Code="@ManualCode">
+            <div class="relative w-full overflow-hidden rounded-xl border bg-card" style="height: 14rem;">
+                <Confetti Trigger="_manualTrigger" AutoStart="false" />
+                <div class="relative z-10 flex h-full items-center justify-center">
+                    <Button Variant="ButtonVariant.Outline" OnClick="() => _manualTrigger++">Fire</Button>
+                </div>
+            </div>
+        </MagicExample>
+
+        <h3 class="docs-example-title">Shapes</h3>
+        <MagicExample Title="Shapes" Code="@ShapesCode">
+            <div class="relative w-full overflow-hidden rounded-xl border bg-card" style="height: 14rem;">
+                <Confetti Trigger="_shapeTrigger" AutoStart="false" Shapes="_shapes" ParticleCount="60" />
+                <div class="relative z-10 flex h-full items-center justify-center">
+                    <Button Variant="ButtonVariant.Outline" OnClick="() => _shapeTrigger++">Fire stars</Button>
+                </div>
+            </div>
+        </MagicExample>
+
+        <h3 class="docs-example-title">Custom Colors</h3>
+        <MagicExample Title="Custom Colors" Code="@ColorsCode">
+            <div class="relative w-full overflow-hidden rounded-xl border bg-card" style="height: 14rem;">
+                <Confetti Trigger="_colorTrigger" AutoStart="false" Colors="_colors" ParticleCount="80" />
+                <div class="relative z-10 flex h-full items-center justify-center">
+                    <Button Variant="ButtonVariant.Outline" OnClick="() => _colorTrigger++">Fire palette</Button>
+                </div>
+            </div>
+        </MagicExample>
+    </Examples>
+</DocPage>
+
+@code {
+    private int _trigger;
+    private int _completed;
+    private int _manualTrigger;
+    private int _shapeTrigger;
+    private int _colorTrigger;
+
+    private readonly ConfettiShape[] _shapes = [ConfettiShape.Star, ConfettiShape.Circle];
+    private readonly string[] _colors = ["#0ea5e9", "#22c55e", "#f59e0b", "#ec4899"];
+
+    private void Celebrate() => _trigger++;
+
+    private const string ConfettiCode =
+        """
+        <div class="relative h-64 w-full overflow-hidden rounded-xl border">
+            <Confetti Trigger="trigger" AutoStart="false" ParticleCount="90" OnCompleted="OnCompleted" />
+            <div class="relative z-10 flex h-full items-center justify-center">
+                <Button OnClick="() => trigger++">Celebrate</Button>
+            </div>
+        </div>
+
+        @code {
+            private int trigger;
+            private void OnCompleted() { }
+        }
+        """;
+
+    private const string ConfettiUsage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <Confetti AutoStart="false" Trigger="burst" ParticleCount="120" Spread="70" />
+        <Button OnClick="() => burst++">Fire</Button>
+        """;
+
+    private const string ManualCode =
+        """
+        <Confetti Trigger="trigger" AutoStart="false" />
+        <Button OnClick="() => trigger++">Fire</Button>
+        """;
+
+    private const string ShapesCode =
+        """
+        <Confetti Trigger="trigger" AutoStart="false"
+                  Shapes="new[] { ConfettiShape.Star, ConfettiShape.Circle }" />
+        <Button OnClick="() => trigger++">Fire stars</Button>
+        """;
+
+    private const string ColorsCode =
+        """
+        <Confetti Trigger="trigger" AutoStart="false"
+                  Colors="new[] { "#0ea5e9", "#22c55e", "#f59e0b", "#ec4899" }" />
+        <Button OnClick="() => trigger++">Fire palette</Button>
+        """;
+}

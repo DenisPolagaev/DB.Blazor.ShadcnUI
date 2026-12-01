@@ -1,0 +1,101 @@
+@page "/docs/components/background-pattern"
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+<DocPage Title="Background Pattern"
+         Description="Grid, dots, interactive grid, retro grid, meteors and linear-gradient backgrounds for hero sections — all CSS, with optional pointer interaction."
+         Code="@PatternCode" Usage="@PatternUsage">
+    <Preview>
+        <BackgroundPattern PatternKind="BackgroundPatternKind.Grid" Animate="true"
+                           Mask="radial-gradient(ellipse at center, #000 35%, transparent 75%)"
+                           Class="w-full rounded-xl border" style="height: 18rem;">
+            <div class="flex h-full flex-col items-center justify-center gap-2" style="height: 18rem;">
+                <h3 class="text-2xl font-semibold">Build faster</h3>
+                <p class="text-sm text-muted-foreground">Every pixel is CSS — no canvas, no shader.</p>
+            </div>
+        </BackgroundPattern>
+    </Preview>
+    <Examples>
+        <h3 class="docs-example-title">Dots</h3>
+        <MagicExample Title="Dots" Code="@DotsCode">
+            <BackgroundPattern PatternKind="BackgroundPatternKind.Dots" Class="w-full rounded-xl border"
+                               style="height: 14rem;">
+                <div class="flex h-full items-center justify-center" style="height: 14rem;">
+                    <span class="text-lg font-medium">Dots</span>
+                </div>
+            </BackgroundPattern>
+        </MagicExample>
+
+        <h3 class="docs-example-title">Interactive Grid</h3>
+        <MagicExample Title="Interactive Grid" Code="@InteractiveCode">
+            <BackgroundPattern PatternKind="BackgroundPatternKind.InteractiveGrid" Columns="16" Rows="10"
+                               Class="w-full rounded-xl border" style="height: 14rem;" />
+        </MagicExample>
+
+        <h3 class="docs-example-title">Retro Grid</h3>
+        <MagicExample Title="Retro Grid" Code="@RetroCode">
+            <BackgroundPattern PatternKind="BackgroundPatternKind.RetroGrid" Angle="65" Speed="12"
+                               Class="w-full rounded-xl border" style="height: 14rem;">
+                <div class="flex h-full items-center justify-center" style="height: 14rem;">
+                    <span class="text-lg font-medium">Retro Grid</span>
+                </div>
+            </BackgroundPattern>
+        </MagicExample>
+
+        <h3 class="docs-example-title">Meteors</h3>
+        <MagicExample Title="Meteors" Code="@MeteorsCode">
+            <BackgroundPattern PatternKind="BackgroundPatternKind.Meteors" MeteorCount="24"
+                               Class="w-full rounded-xl border" style="height: 14rem;">
+                <div class="flex h-full items-center justify-center" style="height: 14rem;">
+                    <span class="text-lg font-medium">Meteors</span>
+                </div>
+            </BackgroundPattern>
+        </MagicExample>
+    </Examples>
+</DocPage>
+
+@code {
+    private const string PatternCode =
+        """
+        <BackgroundPattern PatternKind="BackgroundPatternKind.Grid" Animate="true"
+                           Mask="radial-gradient(ellipse at center, #000 35%, transparent 75%)"
+                           Class="h-72 w-full rounded-xl border">
+            <div class="flex h-full items-center justify-center">
+                <h3 class="text-2xl font-semibold">Build faster</h3>
+            </div>
+        </BackgroundPattern>
+        """;
+
+    private const string PatternUsage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <BackgroundPattern PatternKind="BackgroundPatternKind.Grid" Size="40" Animate="true">
+            <h1>Hero content</h1>
+        </BackgroundPattern>
+        """;
+
+    private const string DotsCode =
+        """
+        <BackgroundPattern PatternKind="BackgroundPatternKind.Dots" Class="h-56 w-full rounded-xl border">
+            <div class="flex h-full items-center justify-center">Dots</div>
+        </BackgroundPattern>
+        """;
+
+    private const string InteractiveCode =
+        """
+        <BackgroundPattern PatternKind="BackgroundPatternKind.InteractiveGrid" Columns="16" Rows="10"
+                           Class="h-56 w-full rounded-xl border" />
+        """;
+
+    private const string RetroCode =
+        """
+        <BackgroundPattern PatternKind="BackgroundPatternKind.RetroGrid" Angle="65" Speed="12"
+                           Class="h-56 w-full rounded-xl border" />
+        """;
+
+    private const string MeteorsCode =
+        """
+        <BackgroundPattern PatternKind="BackgroundPatternKind.Meteors" MeteorCount="24"
+                           Class="h-56 w-full rounded-xl border" />
+        """;
+}

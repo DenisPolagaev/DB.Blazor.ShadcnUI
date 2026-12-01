@@ -1,0 +1,225 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+@implements IAsyncDisposable
+
+@* Magic UI background patterns in one component. Each kind mirrors the visual classes of its
+   upstream file:
+   - GridPattern: 1px lines, gray-400/30, 40px cells, offset -1px;
+   - DotPattern: 1px dots on a 16px grid, neutral-400/80;
+   - InteractiveGridPattern: 24x24 squares, gray-400/30 stroke and a gray-300/30 hover fill;
+   - RetroGrid: the CSS fallback Magic UI renders when WebGL is unavailable (perspective + rotateX
+     + a scrolling grid + a bottom-up background fade), so no shader is required;
+   - Meteors: 215 degree streaks with a 500px tail, 0.2..1.2s delay and 2..10s duration;
+   - LinearGradient: a gradient wash for hero sections.
+
+   The pattern layer is decorative (`aria-hidden`) and separate from `Children`, which render on top
+   in a `relative z-10` slot. Grid/Dots/RetroGrid/Meteors animate through CSS; InteractiveGrid uses
+   `dp-background-pattern.js` for the pointer hit-test so hundreds of squares need no per-rect
+   handlers. Every animation stops under `prefers-reduced-motion: reduce`. *@
+
+<style>
+    .cn-background-pattern {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+    }
+
+    .cn-bg-layer {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+    }
+
+    .cn-bg-grid {
+        background-image: linear-gradient(to right, var(--dp-bg-color) 1px, transparent 1px), linear-gradient(to bottom, var(--dp-bg-color) 1px, transparent 1px);
+        background-size: var(--dp-bg-size, 40px) var(--dp-bg-size, 40px);
+    }
+
+    .cn-bg-dots {
+        background-image: radial-gradient(circle, var(--dp-bg-color) 1px, transparent 1px);
+        background-size: var(--dp-bg-size, 16px) var(--dp-bg-size, 16px);
+    }
+
+    .cn-background-pattern[data-animate="true"] .cn-bg-grid,
+    .cn-background-pattern[data-animate="true"] .cn-bg-dots {
+        animation: cn-bg-pan var(--dp-bg-speed, 15s) linear infinite;
+    }
+
+    .cn-bg-retro {
+        perspective: 200px;
+    }
+
+    .cn-bg-retro-tilt {
+        position: absolute;
+        inset: -60% -50%;
+        transform: rotateX(var(--dp-bg-tilt, 65deg));
+        transform-origin: 100% 0 0;
+    }
+
+    .cn-bg-retro-grid {
+        position: absolute;
+        inset: 0;
+        transform: translateY(-50%);
+        background-image: linear-gradient(to right, var(--dp-bg-color) 1px, transparent 1px), linear-gradient(to bottom, var(--dp-bg-color) 1px, transparent 1px);
+        background-repeat: repeat;
+        background-size: var(--dp-bg-size, 60px) var(--dp-bg-size, 60px);
+    }
+
+    .cn-background-pattern[data-animate="true"] .cn-bg-retro-grid {
+        animation: cn-bg-retro var(--dp-bg-speed, 15s) linear infinite;
+    }
+
+    .cn-bg-retro-fade {
+        position: absolute;
+        inset: 0;
+        background-image: linear-gradient(to top, var(--background), transparent 90%);
+    }
+
+    .cn-bg-meteor {
+        position: absolute;
+        width: 2px;
+        height: 2px;
+        border-radius: 9999px;
+        background-color: var(--dp-bg-color);
+        box-shadow: 0 0 0 1px #ffffff10;
+        transform: rotate(var(--angle));
+        animation-name: cn-bg-meteor;
+        animation-timing-function: linear;
+        animation-iteration-count: infinite;
+    }
+
+    .cn-bg-meteor-tail {
+        position: absolute;
+        top: 50%;
+        left: 0;
+        height: 1px;
+        width: 50px;
+        transform: translateY(-50%);
+        background-image: linear-gradient(to right, var(--dp-bg-color), transparent);
+    }
+
+    .cn-bg-interactive {
+        pointer-events: auto;
+        border: 1px solid var(--dp-bg-color);
+    }
+
+    .cn-bg-square {
+        fill: transparent;
+        stroke: var(--dp-bg-color);
+        transition: fill 1000ms ease-in-out;
+    }
+
+    .cn-bg-square[data-active="true"] {
+        fill: var(--dp-bg-hover);
+        transition-duration: 100ms;
+    }
+
+    .cn-bg-linear {
+        background-image: linear-gradient(var(--dp-bg-gradient-angle, 135deg), var(--dp-bg-from), var(--dp-bg-to, transparent));
+    }
+
+    @@keyframes cn-bg-pan {
+        from {
+            background-position: 0 0;
+        }
+
+        to {
+            background-position: var(--dp-bg-size, 40px) var(--dp-bg-size, 40px);
+        }
+    }
+
+    @@keyframes cn-bg-retro {
+        from {
+            transform: translateY(-50%);
+        }
+
+        to {
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes cn-bg-meteor {
+        0% {
+            transform: rotate(var(--angle)) translateX(0);
+            opacity: 1;
+        }
+
+        70% {
+            opacity: 1;
+        }
+
+        100% {
+            transform: rotate(var(--angle)) translateX(-500px);
+            opacity: 0;
+        }
+    }
+
+    @@media (prefers-reduced-motion: reduce) {
+        .cn-bg-grid,
+        .cn-bg-dots,
+        .cn-bg-retro-grid,
+        .cn-bg-meteor {
+            animation: none !important;
+        }
+    }
+</style>
+
+<div @ref="_root" data-slot="background-pattern" data-pattern="@PatternKind.ToDataValue()"
+     data-animate="@AnimateValue" class="@Classes" style="@RootStyle" @attributes="AdditionalAttributes">
+    <div data-slot="background-pattern-layer" aria-hidden="true" class="cn-bg-layer" style="@MaskStyle">
+        @switch (PatternKind)
+        {
+            case BackgroundPatternKind.Grid:
+                <div data-slot="background-pattern-grid" class="cn-bg-layer cn-bg-grid"></div>
+                break;
+            case BackgroundPatternKind.Dots:
+                <div data-slot="background-pattern-dots" class="cn-bg-layer cn-bg-dots"></div>
+                break;
+            case BackgroundPatternKind.InteractiveGrid:
+                <svg @ref="_interactive" data-slot="background-pattern-interactive" class="cn-bg-layer cn-bg-interactive"
+                     viewBox="@InteractiveViewBox" preserveAspectRatio="none" data-columns="@EffectiveColumns"
+                     data-rows="@EffectiveRows" aria-hidden="true">
+                    @for (var row = 0; row < EffectiveRows; row++)
+                    {
+                        for (var column = 0; column < EffectiveColumns; column++)
+                        {
+                            var index = (row * EffectiveColumns) + column;
+                            <rect class="cn-bg-square" data-grid-index="@index"
+                                  x="@((column * EffectiveSize).ToString("0.###", CultureInfo.InvariantCulture))"
+                                  y="@((row * EffectiveSize).ToString("0.###", CultureInfo.InvariantCulture))"
+                                  width="@EffectiveSize.ToString("0.###", CultureInfo.InvariantCulture)"
+                                  height="@EffectiveSize.ToString("0.###", CultureInfo.InvariantCulture)" />
+                        }
+                    }
+                </svg>
+                break;
+            case BackgroundPatternKind.RetroGrid:
+                <div data-slot="background-pattern-retro" class="cn-bg-layer cn-bg-retro">
+                    <div class="cn-bg-retro-tilt" style="@RetroTiltStyle">
+                        <div data-slot="background-pattern-retro-grid" class="cn-bg-retro-grid"></div>
+                    </div>
+                    <div class="cn-bg-retro-fade"></div>
+                </div>
+                break;
+            case BackgroundPatternKind.Meteors:
+                <div data-slot="background-pattern-meteors" class="cn-bg-layer cn-bg-meteors">
+                    @for (var index = 0; index < EffectiveMeteorCount; index++)
+                    {
+                        <span class="cn-bg-meteor" data-meteor="@index" style="@MeteorStyle(index)">
+                            <span class="cn-bg-meteor-tail"></span>
+                        </span>
+                    }
+                </div>
+                break;
+            case BackgroundPatternKind.LinearGradient:
+                <div data-slot="background-pattern-gradient" class="cn-bg-layer cn-bg-linear"></div>
+                break;
+        }
+    </div>
+
+    @if (Content is not null)
+    {
+        <div data-slot="background-pattern-content" class="relative z-10">@Content</div>
+    }
+</div>

@@ -1,0 +1,123 @@
+@page "/docs/components/marquee"
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+<DocPage Title="Marquee"
+         Description="An infinitely scrolling row or column of content — logos, testimonials or cards — with reverse, pause-on-hover, fade masks and RTL support."
+         Code="@MarqueeCode" Usage="@MarqueeUsage">
+    <Preview>
+        <Marquee AriaLabel="Customer logos" Repeat="2" Duration="TimeSpan.FromSeconds(24)" Fade="true"
+                 Class="w-full rounded-xl border bg-card">
+            @foreach (var name in _logos)
+            {
+                <div class="flex items-center justify-center rounded-lg border bg-background text-sm font-medium shadow-sm"
+                     style="width: 9rem; height: 4.5rem;">@name</div>
+            }
+        </Marquee>
+    </Preview>
+    <Examples>
+        <h3 class="docs-example-title">Basic</h3>
+        <MagicExample Title="Basic" Code="@BasicCode">
+            <Marquee Repeat="2" Duration="TimeSpan.FromSeconds(20)" Class="w-full rounded-xl border bg-card">
+                @foreach (var name in _logos)
+                {
+                    <div class="flex items-center justify-center rounded-lg border bg-background text-sm font-medium"
+                         style="width: 8rem; height: 4rem;">@name</div>
+                }
+            </Marquee>
+        </MagicExample>
+
+        <h3 class="docs-example-title">Vertical</h3>
+        <MagicExample Title="Vertical" Code="@VerticalCode">
+            <Marquee Vertical="true" Repeat="2" Duration="TimeSpan.FromSeconds(18)"
+                     Class="h-56 w-64 rounded-xl border bg-card">
+                @foreach (var name in _features)
+                {
+                    <div class="flex items-center justify-center rounded-lg border bg-background text-sm"
+                         style="height: 3.5rem;">@name</div>
+                }
+            </Marquee>
+        </MagicExample>
+
+        <h3 class="docs-example-title">Reverse and Pause on Hover</h3>
+        <MagicExample Title="Reverse and Pause on Hover" Code="@ReverseCode">
+            <Marquee Reverse="true" PauseOnHover="true" Repeat="2" Duration="TimeSpan.FromSeconds(16)"
+                     Class="w-full rounded-xl border bg-card">
+                @foreach (var name in _logos)
+                {
+                    <div class="flex items-center justify-center rounded-lg border bg-background text-sm"
+                         style="width: 8rem; height: 4rem;">@name</div>
+                }
+            </Marquee>
+        </MagicExample>
+
+        <h3 class="docs-example-title">Fade</h3>
+        <MagicExample Title="Fade" Code="@FadeCode">
+            <Marquee Fade="true" FadeSize="15%" Repeat="2" Duration="TimeSpan.FromSeconds(20)"
+                     Class="w-full rounded-xl border bg-card">
+                @foreach (var name in _logos)
+                {
+                    <div class="flex items-center justify-center rounded-lg border bg-background text-sm"
+                         style="width: 8rem; height: 4rem;">@name</div>
+                }
+            </Marquee>
+        </MagicExample>
+    </Examples>
+</DocPage>
+
+@code {
+    private readonly string[] _logos = ["Acme", "Globex", "Initech", "Umbrella", "Hooli", "Stark"];
+    private readonly string[] _features = ["Fast", "Accessible", "Typed", "Composable"];
+
+    private const string MarqueeCode =
+        """
+        <Marquee Repeat="2" Duration="TimeSpan.FromSeconds(24)" Fade="true" Class="w-full rounded-xl border">
+            @foreach (var logo in logos)
+            {
+                <div class="rounded-lg border p-4">@logo</div>
+            }
+        </Marquee>
+        """;
+
+    private const string MarqueeUsage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <Marquee AriaLabel="Customer logos" Repeat="4">
+            <Logo Name="Acme" />
+            <Logo Name="Globex" />
+        </Marquee>
+        """;
+
+    private const string BasicCode =
+        """
+        <Marquee Repeat="2" Duration="TimeSpan.FromSeconds(20)">
+            <div class="rounded-lg border p-4">Acme</div>
+            <div class="rounded-lg border p-4">Globex</div>
+        </Marquee>
+        """;
+
+    private const string VerticalCode =
+        """
+        <Marquee Vertical="true" Repeat="2" Duration="TimeSpan.FromSeconds(18)" Class="h-56 w-64">
+            <div class="p-2">Fast</div>
+            <div class="p-2">Accessible</div>
+            <div class="p-2">Typed</div>
+        </Marquee>
+        """;
+
+    private const string ReverseCode =
+        """
+        <Marquee Reverse="true" PauseOnHover="true" Repeat="2">
+            <div class="rounded-lg border p-4">Acme</div>
+            <div class="rounded-lg border p-4">Globex</div>
+        </Marquee>
+        """;
+
+    private const string FadeCode =
+        """
+        <Marquee Fade="true" FadeSize="15%" Repeat="2">
+            <div class="rounded-lg border p-4">Acme</div>
+            <div class="rounded-lg border p-4">Globex</div>
+        </Marquee>
+        """;
+}

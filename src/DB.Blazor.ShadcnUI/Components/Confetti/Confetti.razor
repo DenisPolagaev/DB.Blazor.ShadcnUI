@@ -1,0 +1,35 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+@implements IAsyncDisposable
+
+@* Magic UI `Confetti`: one canvas sized to its container, a component-level `Fire`/`Trigger` API and
+   a completion callback. The particles are drawn by `dp-confetti.js` (seeded, canvas-confetti-like
+   physics) instead of the `canvas-confetti` package; the component keeps the upstream defaults
+   (50 particles, 45 degree spread, gravity 1, the five-colour palette and all three shapes). *@
+
+<style>
+    .cn-confetti-canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+    }
+</style>
+
+<div data-slot="confetti" data-completed-runs="@_completedRuns" data-auto-start="@AutoStartValue"
+     data-particle-count="@EffectiveParticleCount" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    <canvas @ref="_canvas" data-slot="confetti-canvas" data-state="idle" aria-hidden="true"
+            class="cn-confetti-canvas"></canvas>
+    @if (ChildContent is not null)
+    {
+        <div data-slot="confetti-content" class="pointer-events-auto relative z-10">@ChildContent</div>
+    }
+</div>
+
+@code {
+    private string AutoStartValue => AutoStart ? "true" : "false";
+
+    private string? Classes => MergeClass("cn-confetti pointer-events-none absolute inset-0 overflow-hidden");
+}

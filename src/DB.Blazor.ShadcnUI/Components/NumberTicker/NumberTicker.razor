@@ -1,0 +1,12 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+@implements IAsyncDisposable
+
+@* Magic UI `NumberTicker`: the visible value is written by `dp-number-ticker.js` with the same
+   `Intl.NumberFormat` grouping and fixed fraction digits as the React original, while the span's
+   accessible name is the final, fully formatted value. The `motion/react` spring is replaced by a
+   requestAnimationFrame interpolation with an explicit duration/easing (see the component docs). *@
+
+<span @ref="_root" data-slot="number-ticker" data-state="@State" data-value="@ValueData"
+      aria-label="@AccessibleLabel" class="@Classes" style="@Style" @attributes="AdditionalAttributes"><span data-slot="number-ticker-prefix" aria-hidden="true">@Prefix</span><span data-slot="number-ticker-value" aria-hidden="true">@_displayText</span><span data-slot="number-ticker-suffix" aria-hidden="true">@Suffix</span></span>

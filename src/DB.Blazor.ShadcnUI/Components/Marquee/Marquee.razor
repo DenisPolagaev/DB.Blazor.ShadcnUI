@@ -1,0 +1,134 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+
+@* Magic UI `Marquee`: the children are rendered `Repeat` times in a flex row (or column), each copy
+   is a shrink-0 track animated by the same CSS keyframes, so the end of one copy meets the start of
+   the next without a gap. The upstream class list is reproduced verbatim where it matters:
+   `group flex gap-(--gap) overflow-hidden p-2 [--duration:40s] [--gap:1rem]`, with the per-track
+   `flex shrink-0 justify-around gap-(--gap) animate-marquee flex-row` / `animate-marquee-vertical
+   flex-col` variants and `group-hover:[animation-play-state:paused]`,
+   `[animation-direction:reverse]` toggles.
+
+   Deliberate ports:
+   - the CSS variables are set inline (`--dp-marquee-duration`, `--dp-marquee-gap`) because the
+     library stylesheet is precompiled and Tailwind arbitrary properties would need a rebuild;
+   - `Fade` adds the mask-image utilities the Magic UI demos apply by hand;
+   - `RightToLeft` (or a cascading DirectionProvider) switches to the RTL keyframes so the loop
+     stays seamless when the flex row itself is mirrored;
+   - duplicate tracks are `inert` + `aria-hidden` so a screen reader and Tab order see the content
+     once, and reduced-motion users get a static, scroll-free row. *@
+
+<style>
+    .cn-marquee {
+        gap: var(--dp-marquee-gap, 1rem);
+        overflow: hidden;
+    }
+
+    .cn-marquee-track {
+        gap: var(--dp-marquee-gap, 1rem);
+        animation-name: cn-marquee;
+        animation-duration: var(--dp-marquee-duration, 40s);
+        animation-timing-function: linear;
+        animation-iteration-count: infinite;
+        will-change: transform;
+    }
+
+    .cn-marquee[data-orientation="vertical"] .cn-marquee-track {
+        animation-name: cn-marquee-vertical;
+    }
+
+    .cn-marquee[dir="rtl"]:not([data-orientation="vertical"]) .cn-marquee-track {
+        animation-name: cn-marquee-rtl;
+    }
+
+    .cn-marquee[data-pause-on-hover="true"]:hover .cn-marquee-track {
+        animation-play-state: paused;
+    }
+
+    .cn-marquee[data-reverse="true"] .cn-marquee-track {
+        animation-direction: reverse;
+    }
+
+    @@keyframes cn-marquee {
+        from {
+            transform: translateX(0);
+        }
+
+        to {
+            transform: translateX(calc(-100% - var(--dp-marquee-gap, 1rem)));
+        }
+    }
+
+    @@keyframes cn-marquee-rtl {
+        from {
+            transform: translateX(0);
+        }
+
+        to {
+            transform: translateX(calc(100% + var(--dp-marquee-gap, 1rem)));
+        }
+    }
+
+    @@keyframes cn-marquee-vertical {
+        from {
+            transform: translateY(0);
+        }
+
+        to {
+            transform: translateY(calc(-100% - var(--dp-marquee-gap, 1rem)));
+        }
+    }
+
+    @@media (prefers-reduced-motion: reduce) {
+        .cn-marquee-track {
+            animation: none !important;
+            transform: none !important;
+        }
+    }
+</style>
+
+<div data-slot="marquee" data-orientation="@OrientationValue" data-reverse="@ReverseValue"
+     data-pause-on-hover="@PauseOnHoverValue" dir="@DirValue"
+     role="@(string.IsNullOrEmpty(AriaLabel) ? null : "region")" aria-label="@AriaLabel"
+     class="@Classes" style="@RootStyle" @attributes="AdditionalAttributes">
+    @for (var index = 0; index < EffectiveRepeat; index++)
+    {
+        var duplicate = index > 0;
+        <div data-slot="marquee-track" data-index="@index" aria-hidden="@(duplicate ? "true" : null)"
+             inert="@duplicate" class="@TrackClasses">
+            @if (Items is { Count: > 0 })
+            {
+                foreach (var item in Items)
+                {
+                    @item
+                }
+            }
+            else
+            {
+                @ChildContent
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private string OrientationValue => Vertical ? "vertical" : "horizontal";
+
+    private string ReverseValue => Reverse ? "true" : "false";
+
+    private string PauseOnHoverValue => PauseOnHover ? "true" : "false";
+
+    private string? DirValue => IsRightToLeft ? "rtl" : null;
+
+    private string? TrackClasses =>
+        Cx("cn-marquee-track flex shrink-0 justify-around", Vertical ? "flex-col" : "flex-row");
+
+    private string? Classes =>
+        MergeClass(Cx("cn-marquee group flex overflow-hidden p-2", Vertical ? "flex-col" : "flex-row"));
+
+    private string? RootStyle => StyleWith(
+        $"--dp-marquee-gap: {Gap}",
+        $"--dp-marquee-duration: {EffectiveDuration.TotalSeconds.ToString("0.###", CultureInfo.InvariantCulture)}s",
+        FadeMask);
+}

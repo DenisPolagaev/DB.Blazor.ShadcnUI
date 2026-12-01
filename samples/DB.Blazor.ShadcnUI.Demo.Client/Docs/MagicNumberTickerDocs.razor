@@ -1,0 +1,84 @@
+@page "/docs/components/number-ticker"
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+<DocPage Title="Number Ticker"
+         Description="A number that counts up (or down) the first time it scrolls into view, with fixed fraction digits, culture-aware grouping and an accessible final value."
+         Code="@TickerCode" Usage="@TickerUsage">
+    <Preview>
+        <div class="flex w-full flex-wrap items-center justify-center gap-10 py-6">
+            <div class="flex flex-col items-center gap-1">
+                <NumberTicker Value="128450" Prefix="$" Class="text-4xl font-semibold" />
+                <span class="text-xs text-muted-foreground">Revenue</span>
+            </div>
+            <div class="flex flex-col items-center gap-1">
+                <NumberTicker Value="86.4" Suffix="%" DecimalPlaces="1" Class="text-4xl font-semibold" />
+                <span class="text-xs text-muted-foreground">Adoption</span>
+            </div>
+            <div class="flex flex-col items-center gap-1">
+                <NumberTicker Value="12480" DecimalPlaces="0" Class="text-4xl font-semibold" />
+                <span class="text-xs text-muted-foreground">Customers</span>
+            </div>
+        </div>
+    </Preview>
+    <Examples>
+        <h3 class="docs-example-title">Basic</h3>
+        <MagicExample Title="Basic" Code="@BasicCode">
+            <NumberTicker Value="2500" Class="text-5xl font-bold" />
+        </MagicExample>
+
+        <h3 class="docs-example-title">Decimal Places</h3>
+        <MagicExample Title="Decimal Places" Code="@DecimalCode">
+            <NumberTicker Value="1234.567" DecimalPlaces="2" Class="text-3xl font-semibold" />
+        </MagicExample>
+
+        <h3 class="docs-example-title">Prefix and Suffix</h3>
+        <MagicExample Title="Prefix and Suffix" Code="@AffixCode">
+            <div class="flex flex-wrap items-center gap-6">
+                <NumberTicker Value="99.9" Prefix="$" Suffix="M" DecimalPlaces="1" Class="text-3xl font-semibold" />
+                <NumberTicker Value="42" Suffix="+" Class="text-3xl font-semibold" />
+            </div>
+        </MagicExample>
+
+        <h3 class="docs-example-title">Count Down</h3>
+        <MagicExample Title="Count Down" Code="@DownCode">
+            <NumberTicker Value="100" StartValue="0" Direction="NumberTickerDirection.Down"
+                          Class="text-3xl font-semibold" />
+        </MagicExample>
+    </Examples>
+</DocPage>
+
+@code {
+    private const string TickerCode =
+        """
+        <NumberTicker Value="128450" Prefix="$" Class="text-4xl font-semibold" />
+        <NumberTicker Value="86.4" Suffix="%" DecimalPlaces="1" />
+        """;
+
+    private const string TickerUsage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <NumberTicker Value="visitorCount" Duration="TimeSpan.FromSeconds(2)" DecimalPlaces="0" />
+        """;
+
+    private const string BasicCode =
+        """
+        <NumberTicker Value="2500" Class="text-5xl font-bold" />
+        """;
+
+    private const string DecimalCode =
+        """
+        <NumberTicker Value="1234.567" DecimalPlaces="2" />
+        """;
+
+    private const string AffixCode =
+        """
+        <NumberTicker Value="99.9" Prefix="$" Suffix="M" DecimalPlaces="1" />
+        <NumberTicker Value="42" Suffix="+" />
+        """;
+
+    private const string DownCode =
+        """
+        <NumberTicker Value="100" StartValue="0" Direction="NumberTickerDirection.Down" />
+        """;
+}
