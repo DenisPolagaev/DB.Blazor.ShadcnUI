@@ -1089,7 +1089,7 @@ public partial class Combobox<TItem> : ShadcnFloatingRoot, IComboboxContext, IDi
     {
         var open = IsOpen;
         var search = SearchValue?.Trim() ?? string.Empty;
-        var mayLoad = (search.Length == 0 && OpenOnFocus) || search.Length >= Math.Max(0, MinLength);
+        var mayLoad = search.Length == 0 || search.Length >= Math.Max(0, MinLength);
         if (open && !_wasOpen && mayLoad && IsServerMode && !_isLoading && ItemsProvider is not null)
         {
             // Opening through the chevron does not go through OpenFromInputAsync; request the

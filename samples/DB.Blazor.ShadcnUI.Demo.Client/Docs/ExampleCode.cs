@@ -4047,6 +4047,25 @@ public static class ExampleCode
         </Combobox>
         """,
 
+        ["ComboboxDocs|Server Search"] =
+            """
+        <Combobox TItem="string" ItemsProvider="LoadFrameworksAsync"
+                  FilterDelay="250" MinLength="1" Class="w-full max-w-xs">
+            <ComboboxInput Placeholder="Search frameworks" />
+            <ComboboxContent />
+        </Combobox>
+        """,
+
+        ["ComboboxDocs|Custom Filter"] =
+            """
+        <Combobox TItem="string" Items="@_comboboxFrameworks" AutoHighlight="true"
+                  CustomFilter="@((item, query) => item.StartsWith(query, StringComparison.OrdinalIgnoreCase))"
+                  Class="w-full max-w-xs">
+            <ComboboxInput Placeholder="Starts with…" />
+            <ComboboxContent />
+        </Combobox>
+        """,
+
         ["DataDocs|Basic"] =
             """
         <Table>
@@ -13352,6 +13371,77 @@ public static class ExampleCode
         </div>
         """,
 
+        ["P1EmojiPickerDocs|Basic"] =
+            """
+        <div class="flex w-full max-w-xl flex-col gap-3">
+            <EmojiPicker @bind-Value="_basic" Placeholder="Add a reaction" AriaLabel="Reaction" />
+            <span class="text-sm text-muted-foreground">@Status(_basic)</span>
+        </div>
+        """,
+
+        ["P1EmojiPickerDocs|Skin tones"] =
+            """
+        <div class="flex w-full max-w-xl flex-col gap-3">
+            <EmojiPicker @bind-Value="_toned" Tone="EmojiSkinTone.Dark" AriaLabel="Reaction"
+                         Placeholder="Pick with dark tone" />
+            <span class="text-sm text-muted-foreground">@Status(_toned)</span>
+        </div>
+        """,
+
+        ["P1EmojiPickerDocs|Custom categories"] =
+            """
+        <div class="flex w-full max-w-xl flex-col gap-3">
+            <EmojiPicker @bind-Value="_custom" Categories="_customCategories" Columns="6"
+                         ShowSkinTones="false" AriaLabel="Project icon" Placeholder="Pick an icon" />
+            <span class="text-sm text-muted-foreground">@Status(_custom)</span>
+        </div>
+        """,
+
+        ["P1EventCalendarDocs|Month"] =
+            """
+        <EventCalendar Appointments="_appointments" Date="_anchor" View="EventCalendarView.Month"
+                       AriaLabel="Team calendar" Class="max-w-5xl" />
+        """,
+
+        ["P1EventCalendarDocs|Week"] =
+            """
+        <EventCalendar Appointments="_appointments" Date="_anchor" View="EventCalendarView.Week"
+                       Editable="true" Resizable="true" AriaLabel="Editable week"
+                       Class="max-w-5xl" />
+        """,
+
+        ["P1EventCalendarDocs|Agenda"] =
+            """
+        <EventCalendar Appointments="_appointments" Date="_anchor" View="EventCalendarView.Agenda"
+                       AriaLabel="Agenda" Class="max-w-3xl" />
+        """,
+
+        ["P1EventCalendarDocs|Load Data"] =
+            """
+        <div class="flex w-full max-w-5xl flex-col gap-2">
+            <EventCalendar LoadData="@LoadAppointmentsAsync" Date="_anchor"
+                           View="EventCalendarView.Month" AriaLabel="Server calendar" />
+            <p class="text-muted-foreground text-sm">Appointments are loaded for the visible range.</p>
+        </div>
+        """,
+
+        ["P1KanbanDocs|Board"] =
+            """
+        <Kanban Columns="_board" CardMoved="@(move => ApplyMove(_board, move))"
+                AriaLabel="Delivery board" />
+        """,
+
+        ["P1KanbanDocs|WIP Limits"] =
+            """
+        <Kanban Columns="_wip" AddCard="false" AriaLabel="Work in progress board" />
+        """,
+
+        ["P1KanbanDocs|Add Card"] =
+            """
+        <Kanban Columns="_add" AddCard="true" AddCardAsync="@AddCardAsync"
+                CardMoved="@(move => ApplyMove(_add, move))" AriaLabel="Backlog board" />
+        """,
+
         ["P1LiveRegionDocs|Polite"] =
             """
         <div class="flex w-full max-w-full flex-col gap-3">
@@ -13390,6 +13480,195 @@ public static class ExampleCode
         </div>
         """,
 
+        ["P1LiveWaveformDocs|Basic"] =
+            """
+        <div class="flex w-full max-w-xl flex-col gap-2">
+            <LiveWaveform @bind-IsRecording="_recording" LevelsChanged="OnLevels" />
+            <span class="text-sm text-muted-foreground">@_status</span>
+        </div>
+        """,
+
+        ["P1LiveWaveformDocs|Custom bars"] =
+            """
+        <div class="flex w-full max-w-xl flex-col gap-2">
+            <LiveWaveform @bind-IsRecording="_customRecording" Color="#2563eb" BarWidth="4"
+                          BarGap="2" BarHeight="6" BarCount="32" LevelsChanged="OnLevels" />
+            <span class="text-sm text-muted-foreground">
+                Allow the microphone, then press the record button. Denying it leaves the
+                component idle and explains the state.
+            </span>
+        </div>
+        """,
+
+        ["P1MarkdownDocs|Basic"] =
+            """
+        <div class="w-full max-w-2xl">
+            <Markdown Content="@BasicSample" AriaLabel="Basic Markdown" />
+        </div>
+        """,
+
+        ["P1MarkdownDocs|GFM"] =
+            """
+        <div class="w-full max-w-2xl">
+            <Markdown Content="@GfmSample" AriaLabel="GFM Markdown" />
+        </div>
+        """,
+
+        ["P1MarkdownDocs|Streaming"] =
+            """
+        <div class="flex w-full max-w-2xl flex-col gap-3">
+            <div class="flex items-center gap-2">
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm"
+                        OnClick="StreamAsync" Disabled="@_isStreaming">
+                    @(_isStreaming ? "Streaming..." : "Stream answer")
+                </Button>
+                <span class="text-xs text-muted-foreground">
+                    Rendered at most every 50 ms while tokens arrive.
+                </span>
+            </div>
+            <Markdown Content="@_streamed" Streaming="@_isStreaming"
+                      StreamingIntervalMs="50" AriaLabel="Streamed Markdown" />
+        </div>
+        """,
+
+        ["P1MediaPlayerDocs|Basic"] =
+            """
+        <div class="flex w-full max-w-xl flex-col gap-2">
+            <MediaPlayer Src="@Tone" Title="Signal tone" Artist="DB.Blazor.ShadcnUI"
+                         ProgressChanged="OnProgress" Completed="OnCompleted" />
+            <span class="text-sm text-muted-foreground">@_status</span>
+        </div>
+        """,
+
+        ["P1MediaPlayerDocs|Video"] =
+            """
+        <div class="flex w-full max-w-xl flex-col gap-2">
+            <MediaPlayer Kind="MediaPlayerKind.Video" Poster="@Poster" Title="Poster frame"
+                         Artist="Video controls appear for a video element" />
+        </div>
+        """,
+
+        ["P1MediaPlayerDocs|Playlist"] =
+            """
+        <div class="flex w-full max-w-xl flex-col gap-2">
+            <MediaPlayer Src="@Tone" Tracks="_tracks" ShowPlaylist="true"
+                         Title="Ambient set" Artist="Three tracks"
+                         TrackChanged="OnTrackChanged" />
+            <span class="text-sm text-muted-foreground">@_trackStatus</span>
+        </div>
+        """,
+
+        ["P1PdfDocumentDocs|Invoice"] =
+            """
+        <PdfDocument Title="Invoice INV-2026-001" Footer="Payment due within 30 days."
+                     ShowPageNumber="true">
+            <PdfPage>
+                <PdfInvoice InvoiceNumber="INV-2026-001"
+                            InvoiceDate="February 17, 2026"
+                            DueDate="March 17, 2026"
+                            From="@Seller" To="@Buyer"
+                            Items="@InvoiceItems" Tax="2537.50m"
+                            Notes="Thank you for your business!" />
+            </PdfPage>
+        </PdfDocument>
+        """,
+
+        ["P1PdfDocumentDocs|Report Section"] =
+            """
+        <PdfDocument Title="Quarterly Revenue Report" PageSize="PdfPageSize.Letter"
+                     Orientation="PdfOrientation.Landscape" Footer="Finance Ops · Q1 2026"
+                     ShowPageNumber="true">
+            <PdfPage>
+                <PdfHeader Title="Quarterly Revenue Report" Subtitle="Revenue, margin and expense control"
+                           Meta="@ReportMeta" />
+                <PdfSection Title="Highlights" Description="What changed this quarter" Columns="3">
+                    <p class="text-sm">Revenue accelerated after the enterprise expansion campaign.</p>
+                    <p class="text-sm">Gross margin improved on renegotiated infrastructure costs.</p>
+                    <p class="text-sm">Collections needs follow-up on two overdue accounts.</p>
+                </PdfSection>
+                <PdfTable Headers="@ReportHeaders" Rows="@ReportRows"
+                          ColumnAlign="@ReportAlign" Zebra="true" Caption="Revenue by region" />
+                <PdfTotals Items="@ReportTotals" />
+            </PdfPage>
+        </PdfDocument>
+        """,
+
+        ["P1PdfDocumentDocs|Print"] =
+            """
+        <div class="flex w-full flex-col gap-3">
+            <div>
+                <Button OnClick="PrintAsync" data-testid="pdf-print">Print to PDF</Button>
+            </div>
+            <PdfDocument @ref="_printDocument" Title="Print preview" Footer="Printed from the browser."
+                         ShowPageNumber="true">
+                <PdfPage>
+                    <PdfHeader Title="Delivery Note" Subtitle="DN-2026-014"
+                               Meta="@PrintMeta" />
+                    <PdfSection Title="Contents">
+                        <PdfTable Headers="@DeliveryHeaders" Rows="@DeliveryRows" />
+                    </PdfSection>
+                </PdfPage>
+            </PdfDocument>
+        </div>
+        """,
+
+        ["P1PromptInputDocs|Basic"] =
+            """
+        <div class="w-full max-w-2xl">
+            <PromptInput @bind-Value="_basic" Placeholder="Send a message..."
+                         AriaLabel="Basic composer" MaxLength="500" MaxHeight="160"
+                         Submitted="@(submit => OnSubmitted(submit, "basic"))" />
+            @if (_basicStatus.Length > 0)
+            {
+                <p class="mt-2 text-sm text-muted-foreground">@_basicStatus</p>
+            }
+        </div>
+        """,
+
+        ["P1PromptInputDocs|Attachments"] =
+            """
+        <div class="w-full max-w-2xl">
+            <PromptInput @bind-Value="_attachments" Placeholder="Attach a screenshot or a log..."
+                         AriaLabel="Composer with attachments" Accept="image/*,.log,.txt"
+                         MaxFileCount="3" MaxFileSize="2097152"
+                         @bind-Attachments="_files" Rejected="@OnRejected">
+                <Actions>
+                    <span class="text-xs text-muted-foreground">@_files.Count/3 files</span>
+                </Actions>
+                <Footer>
+                    <span class="text-xs text-muted-foreground">PNG, JPG, LOG or TXT up to 2 MB.</span>
+                </Footer>
+            </PromptInput>
+            @if (_rejection.Length > 0)
+            {
+                <p role="alert" class="mt-2 text-sm text-destructive">@_rejection</p>
+            }
+            @if (_attachmentStatus.Length > 0)
+            {
+                <p class="mt-2 text-sm text-muted-foreground">@_attachmentStatus</p>
+            }
+        </div>
+        """,
+
+        ["P1PromptInputDocs|Streaming"] =
+            """
+        <div class="w-full max-w-2xl">
+            <PromptInput @bind-Value="_streaming" Placeholder="The agent is answering..."
+                         AriaLabel="Streaming composer" IsStreaming="@_isStreaming"
+                         Stopped="@Stop" Submitted="@StartStreaming" ShowAttachments="false">
+                <Actions>
+                    <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm"
+                            OnClick="ToggleStreaming">
+                        @(_isStreaming ? "Streaming" : "Idle")
+                    </Button>
+                </Actions>
+            </PromptInput>
+            <p class="mt-2 text-sm text-muted-foreground">
+                While streaming, the send button is replaced by stop.
+            </p>
+        </div>
+        """,
+
         ["P1RelativeTimeDocs|Past and Future"] =
             """
         <div class="flex flex-col gap-2 text-sm">
@@ -13424,6 +13703,52 @@ public static class ExampleCode
             <p class="text-xs text-muted-foreground">
                 The phrase ticks once a second; the timer stops when the component is disposed.
             </p>
+        </div>
+        """,
+
+        ["P1RichTextEditorDocs|Basic"] =
+            """
+        <div class="flex w-full max-w-2xl flex-col gap-2">
+            <RichTextEditor @bind-Value="_basicExample" Placeholder="Write something…" AriaLabel="Message" />
+            <span class="text-sm text-muted-foreground">@Status(_basicExample)</span>
+        </div>
+        """,
+
+        ["P1RichTextEditorDocs|With tables"] =
+            """
+        <div class="flex w-full max-w-2xl flex-col gap-2">
+            <RichTextEditor @bind-Value="_tableExample" AllowTables="true" Height="280px"
+                             Placeholder="Insert a table and edit its cells…" AriaLabel="Table content" />
+            <span class="text-sm text-muted-foreground">@Status(_tableExample)</span>
+        </div>
+        """,
+
+        ["P1RichTextEditorDocs|Source and HTML"] =
+            """
+        <div class="flex w-full max-w-2xl flex-col gap-2">
+            <RichTextEditor @ref="_sourceEditor" @bind-Value="_sourceExample" Height="260px"
+                             Placeholder="Toggle the source view…" AriaLabel="HTML content" />
+            <div class="flex items-center gap-2">
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" OnClick="LoadSampleAsync">
+                    Load sample
+                </Button>
+                <span class="text-sm text-muted-foreground">@Status(_sourceExample)</span>
+            </div>
+        </div>
+        """,
+
+        ["P1RichTextEditorDocs|Disabled and read only"] =
+            """
+        <div class="flex w-full max-w-2xl flex-col gap-3">
+            <div class="flex flex-col gap-1">
+                <span class="text-xs font-medium text-muted-foreground">Disabled</span>
+                <RichTextEditor Value="@ReadOnlySample" Disabled="true" Height="140px" AriaLabel="Disabled content" />
+            </div>
+            <div class="flex flex-col gap-1">
+                <span class="text-xs font-medium text-muted-foreground">Read only</span>
+                <RichTextEditor Value="@ReadOnlySample" ReadOnly="true" ShowToolbar="true" Height="140px"
+                                 AriaLabel="Read only content" />
+            </div>
         </div>
         """,
 
@@ -13477,6 +13802,98 @@ public static class ExampleCode
         <div class="w-full overflow-x-auto">
             <Timeline Items="_horizontal" Orientation="ShadcnOrientation.Horizontal"
                       AriaLabel="Horizontal release steps" Class="min-w-[36rem]" />
+        </div>
+        """,
+
+        ["P1TourDocs|Basic"] =
+            """
+        <div class="flex w-full max-w-2xl flex-col gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+                <Button id="tour-basic-save">Save</Button>
+                <input id="tour-basic-search" type="search" placeholder="Search projects"
+                       class="h-9 rounded-md border bg-background px-3 text-sm" />
+                <Button Variant="ButtonVariant.Outline" OnClick="() => _basicOpen = true">Show tour</Button>
+            </div>
+            <span class="text-sm text-muted-foreground">@_basicStatus</span>
+            <Tour @bind-Open="_basicOpen" Steps="_basicSteps" AriaLabel="Basic tour"
+                  StepChanged="OnBasicStepChanged" Completed="OnBasicCompleted" Skipped="OnBasicSkipped" />
+        </div>
+        """,
+
+        ["P1TourDocs|Placement"] =
+            """
+        <div class="flex w-full max-w-2xl flex-wrap items-center gap-4">
+            <div id="tour-placement-card" class="flex w-64 flex-col gap-1 rounded-lg border p-4">
+                <span class="text-sm font-medium">Usage this month</span>
+                <span class="text-2xl font-semibold">72%</span>
+            </div>
+            <Button Variant="ButtonVariant.Outline" OnClick="() => _placementOpen = true">Explain this card</Button>
+            <Tour @bind-Open="_placementOpen" Steps="_placementSteps"
+                  Placement="TourPlacement.Right" ShowProgress="false" AriaLabel="Usage tour" />
+        </div>
+        """,
+
+        ["P1TourDocs|Progress and labels"] =
+            """
+        <div class="flex w-full max-w-2xl flex-col gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+                <Button id="tour-custom-step">Publish release</Button>
+                <Button Variant="ButtonVariant.Outline" OnClick="() => _customOpen = true">Start checklist</Button>
+            </div>
+            <span class="text-sm text-muted-foreground">@_customStatus</span>
+            <Tour @bind-Open="_customOpen" Steps="_customSteps" NextText="Continue"
+                  PreviousText="Back" SkipText="Later" DoneText="Publish" AriaLabel="Release checklist"
+                  StepChanged="OnCustomStepChanged" Completed="OnCustomCompleted"
+                  Skipped="OnCustomSkipped" />
+        </div>
+        """,
+
+        ["P1VoiceInputDocs|Basic"] =
+            """
+        <div class="flex w-full max-w-xl flex-col gap-2">
+            <VoiceInput @bind-Value="_basic" @bind-Listening="_basicListening" Error="OnError" />
+            <span class="text-sm text-muted-foreground">@Status</span>
+        </div>
+        """,
+
+        ["P1VoiceInputDocs|Continuous"] =
+            """
+        <div class="flex w-full max-w-xl flex-col gap-2">
+            <VoiceInput @bind-Value="_continuous" Continuous="true" InterimResults="true"
+                        Language="en-US" Error="OnError" />
+            <span class="text-sm text-muted-foreground">@_continuousStatus</span>
+        </div>
+        """,
+
+        ["P1VoiceInputDocs|Without microphone selector"] =
+            """
+        <div class="flex w-full max-w-xl flex-col gap-2">
+            <VoiceInput @bind-Value="_compact" ShowMicSelector="false" Error="OnError" />
+            <span class="text-sm text-muted-foreground">@Status</span>
+        </div>
+        """,
+
+        ["P1VoicePickerDocs|Basic"] =
+            """
+        <div class="flex w-full max-w-xl flex-col gap-2">
+            <VoicePicker @bind-Value="_basic" />
+            <span class="text-sm text-muted-foreground">@Status(_basic)</span>
+        </div>
+        """,
+
+        ["P1VoicePickerDocs|Custom voices and preview text"] =
+            """
+        <div class="flex w-full max-w-xl flex-col gap-2">
+            <VoicePicker @bind-Value="_custom" Voices="_voices" PreviewText="This is a custom preview." />
+            <span class="text-sm text-muted-foreground">@Status(_custom)</span>
+        </div>
+        """,
+
+        ["P1VoicePickerDocs|Without preview"] =
+            """
+        <div class="flex w-full max-w-xl flex-col gap-2">
+            <VoicePicker @bind-Value="_plain" Voices="_voices" ShowPreview="false" />
+            <span class="text-sm text-muted-foreground">@Status(_plain)</span>
         </div>
         """,
 
