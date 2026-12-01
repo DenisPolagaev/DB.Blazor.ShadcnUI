@@ -1,0 +1,109 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@page "/docs/components/markdown-editor"
+
+@if (string.IsNullOrEmpty(Slug) || Slug == "markdown-editor")
+{
+    <DocPage Title="Markdown Editor"
+             Description="A Markdown source field with a Radzen-style formatting toolbar, keyboard shortcuts and a live Markdig preview in edit, split or preview mode."
+             Code="@Code" Usage="@Usage">
+        <Preview>
+            <div class="docs-preview-block w-full max-w-2xl">
+                <MarkdownEditor @bind-Value="_basic" @bind-ViewMode="_previewMode"
+                                Placeholder="Write Markdown…" AriaLabel="Message" />
+            </div>
+        </Preview>
+
+        <Examples>
+            <h3 class="docs-example-title">Basic</h3>
+            <DocExample Page="P2MarkdownEditorDocs" Title="Basic" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-2xl flex-col gap-2">
+                    <MarkdownEditor @bind-Value="_basicExample" Height="180px"
+                                    Placeholder="Write Markdown…" AriaLabel="Basic Markdown" />
+                    <span class="text-sm text-muted-foreground">Source: @Length(_basicExample) characters</span>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Split preview</h3>
+            <DocExample Page="P2MarkdownEditorDocs" Title="Split preview" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-3xl flex-col gap-2">
+                    <MarkdownEditor @bind-Value="_split" ViewMode="MarkdownEditorViewMode.Split"
+                                    Height="260px" AriaLabel="Split Markdown" />
+                    <span class="text-sm text-muted-foreground">
+                        The preview re-renders on every keystroke; the toolbar commands share the same value.
+                    </span>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Preview only</h3>
+            <DocExample Page="P2MarkdownEditorDocs" Title="Preview only" BodyClass="docs-preview-body">
+                <div class="w-full max-w-3xl">
+                    <MarkdownEditor Value="@SplitSample" PreviewOnly="true" AriaLabel="Rendered Markdown" />
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Disabled and read only</h3>
+            <DocExample Page="P2MarkdownEditorDocs" Title="Disabled and read only" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-2xl flex-col gap-3">
+                    <div class="flex flex-col gap-1">
+                        <span class="text-xs font-medium text-muted-foreground">Disabled</span>
+                        <MarkdownEditor Value="@SplitSample" Disabled="true" Height="140px" AriaLabel="Disabled Markdown" />
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <span class="text-xs font-medium text-muted-foreground">Read only</span>
+                        <MarkdownEditor Value="@SplitSample" ReadOnly="true" Height="180px" AriaLabel="Read only Markdown" />
+                    </div>
+                </div>
+            </DocExample>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    /// <summary>The component slug when the page is rendered through <c>ComponentDoc</c>.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private string? _basic = SplitSample;
+    private string? _basicExample = "## Notes\n\nStart writing **Markdown** here.";
+    private string? _split = SplitSample;
+    private MarkdownEditorViewMode _previewMode = MarkdownEditorViewMode.Split;
+
+    private const string SplitSample =
+        """
+        # Release notes
+
+        The editor keeps the **Markdown source** and the rendered document in sync.
+
+        | Feature | State |
+        | --- | --- |
+        | Toolbar | done |
+        | Split preview | done |
+
+        - [x] Markdown source
+        - [x] Native undo
+        """;
+
+    private static int Length(string? value) => value?.Length ?? 0;
+
+    private const string Code =
+        """
+        <MarkdownEditor @bind-Value="body" @bind-ViewMode="mode" Height="260px" />
+
+        @code {
+            private string? body = "# Release notes";
+            private MarkdownEditorViewMode mode = MarkdownEditorViewMode.Split;
+        }
+        """;
+
+    private const string Usage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <MarkdownEditor @bind-Value="model.Body"
+                        ValueExpression="() => model.Body"
+                        Placeholder="Write Markdown…"
+                        ViewMode="MarkdownEditorViewMode.Split" />
+
+        <MarkdownEditor Value="@rendered" PreviewOnly="true" />
+        """;
+}

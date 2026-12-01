@@ -1,0 +1,222 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+
+@* The toolbar issues commands through the component (one code path for a pointer, a keyboard user
+   and a .NET caller); `dp-markdown-editor.js` only reads/restores the textarea selection and applies
+   one replace through execCommand, so native undo survives. The textarea content is rendered from
+   `_renderText`, which is deliberately not updated after a user edit. *@
+<div data-slot="markdown-editor" data-view="@EffectiveViewMode.ToString().ToLowerInvariant()"
+     data-disabled="@(Disabled ? "true" : null)" data-readonly="@(ReadOnly ? "true" : null)"
+     data-preview-only="@(PreviewOnly ? "true" : null)"
+     data-invalid="@(IsInvalid ? "true" : null)" aria-invalid="@(IsInvalid ? "true" : null)"
+     class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+
+    @if (ShowToolbar && !PreviewOnly)
+    {
+        <div data-slot="markdown-editor-toolbar" role="toolbar" aria-label="@ShadcnLocalizer.Get("Markdown formatting")"
+             aria-disabled="@(CanEdit ? null : "true")" class="@ToolbarClasses">
+            <div data-slot="markdown-editor-tools" class="@ToolbarRowClasses">
+                <Button DataSlot="markdown-editor-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                        Disabled="@(!CanEdit)" OnClick="UndoAsync" data-command="undo"
+                        aria-label="@ShadcnLocalizer.Get("Undo")" title="@ShadcnLocalizer.Get("Undo")">
+                    <span aria-hidden="true">↶</span>
+                </Button>
+                <Button DataSlot="markdown-editor-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                        Disabled="@(!CanEdit)" OnClick="RedoAsync" data-command="redo"
+                        aria-label="@ShadcnLocalizer.Get("Redo")" title="@ShadcnLocalizer.Get("Redo")">
+                    <span aria-hidden="true">↷</span>
+                </Button>
+
+                <Separator DataSlot="markdown-editor-separator" Orientation="ShadcnOrientation.Vertical" Class="mx-1 h-5" />
+
+                <Button DataSlot="markdown-editor-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                        Disabled="@(!CanEdit)" OnClick="Heading1Async" data-command="heading1"
+                        aria-label="@ShadcnLocalizer.Get("Heading 1")" title="@ShadcnLocalizer.Get("Heading 1")">
+                    <span class="text-[0.7rem] font-semibold" aria-hidden="true">H1</span>
+                </Button>
+                <Button DataSlot="markdown-editor-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                        Disabled="@(!CanEdit)" OnClick="Heading2Async" data-command="heading2"
+                        aria-label="@ShadcnLocalizer.Get("Heading 2")" title="@ShadcnLocalizer.Get("Heading 2")">
+                    <span class="text-[0.7rem] font-semibold" aria-hidden="true">H2</span>
+                </Button>
+                <Button DataSlot="markdown-editor-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                        Disabled="@(!CanEdit)" OnClick="Heading3Async" data-command="heading3"
+                        aria-label="@ShadcnLocalizer.Get("Heading 3")" title="@ShadcnLocalizer.Get("Heading 3")">
+                    <span class="text-[0.7rem] font-semibold" aria-hidden="true">H3</span>
+                </Button>
+
+                <Separator DataSlot="markdown-editor-separator" Orientation="ShadcnOrientation.Vertical" Class="mx-1 h-5" />
+
+                <Button DataSlot="markdown-editor-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                        Disabled="@(!CanEdit)" OnClick="BoldAsync" data-command="bold"
+                        aria-label="@ShadcnLocalizer.Get("Bold")" title="@ShadcnLocalizer.Get("Bold")">
+                    <span class="font-bold" aria-hidden="true">B</span>
+                </Button>
+                <Button DataSlot="markdown-editor-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                        Disabled="@(!CanEdit)" OnClick="ItalicAsync" data-command="italic"
+                        aria-label="@ShadcnLocalizer.Get("Italic")" title="@ShadcnLocalizer.Get("Italic")">
+                    <span class="italic" aria-hidden="true">I</span>
+                </Button>
+                <Button DataSlot="markdown-editor-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                        Disabled="@(!CanEdit)" OnClick="StrikeAsync" data-command="strike"
+                        aria-label="@ShadcnLocalizer.Get("Strikethrough")" title="@ShadcnLocalizer.Get("Strikethrough")">
+                    <span class="line-through" aria-hidden="true">S</span>
+                </Button>
+                <Button DataSlot="markdown-editor-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                        Disabled="@(!CanEdit)" OnClick="CodeAsync" data-command="code"
+                        aria-label="@ShadcnLocalizer.Get("Code")" title="@ShadcnLocalizer.Get("Code")">
+                    <span class="font-mono text-[0.7rem]" aria-hidden="true">&lt;/&gt;</span>
+                </Button>
+
+                <Separator DataSlot="markdown-editor-separator" Orientation="ShadcnOrientation.Vertical" Class="mx-1 h-5" />
+
+                <Button DataSlot="markdown-editor-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                        Disabled="@(!CanEdit)" OnClick="QuoteAsync" data-command="quote"
+                        aria-label="@ShadcnLocalizer.Get("Quote")" title="@ShadcnLocalizer.Get("Quote")">
+                    <span aria-hidden="true">❝</span>
+                </Button>
+                <Button DataSlot="markdown-editor-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                        Disabled="@(!CanEdit)" OnClick="CodeBlockAsync" data-command="code-block"
+                        aria-label="@ShadcnLocalizer.Get("Code block")" title="@ShadcnLocalizer.Get("Code block")">
+                    <span class="font-mono text-[0.7rem]" aria-hidden="true">{ }</span>
+                </Button>
+                <Button DataSlot="markdown-editor-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                        Disabled="@(!CanEdit)" OnClick="BulletListAsync" data-command="bullet-list"
+                        aria-label="@ShadcnLocalizer.Get("Bulleted list")" title="@ShadcnLocalizer.Get("Bulleted list")">
+                    <span aria-hidden="true">•≡</span>
+                </Button>
+                <Button DataSlot="markdown-editor-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                        Disabled="@(!CanEdit)" OnClick="NumberedListAsync" data-command="number-list"
+                        aria-label="@ShadcnLocalizer.Get("Numbered list")" title="@ShadcnLocalizer.Get("Numbered list")">
+                    <span aria-hidden="true">1≡</span>
+                </Button>
+                <Button DataSlot="markdown-editor-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                        Disabled="@(!CanEdit)" OnClick="TaskListAsync" data-command="task-list"
+                        aria-label="@ShadcnLocalizer.Get("Task list")" title="@ShadcnLocalizer.Get("Task list")">
+                    <span aria-hidden="true">☑</span>
+                </Button>
+
+                <Separator DataSlot="markdown-editor-separator" Orientation="ShadcnOrientation.Vertical" Class="mx-1 h-5" />
+
+                <Button DataSlot="markdown-editor-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                        Disabled="@(!CanEdit)" OnClick="ToggleLinkAsync" data-command="link"
+                        aria-label="@ShadcnLocalizer.Get("Link")" title="@ShadcnLocalizer.Get("Link")"
+                        aria-pressed="@(_linkOpen ? "true" : "false")">
+                    <span aria-hidden="true">↗</span>
+                </Button>
+                <Button DataSlot="markdown-editor-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                        Disabled="@(!CanEdit)" OnClick="ToggleImageAsync" data-command="image"
+                        aria-label="@ShadcnLocalizer.Get("Image")" title="@ShadcnLocalizer.Get("Image")"
+                        aria-pressed="@(_imageOpen ? "true" : "false")">
+                    <span class="text-[0.7rem]" aria-hidden="true">IMG</span>
+                </Button>
+                <Button DataSlot="markdown-editor-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                        Disabled="@(!CanEdit)" OnClick="TableAsync" data-command="table"
+                        aria-label="@ShadcnLocalizer.Get("Insert table")" title="@ShadcnLocalizer.Get("Insert table")">
+                    <span aria-hidden="true">▦</span>
+                </Button>
+                <Button DataSlot="markdown-editor-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                        Disabled="@(!CanEdit)" OnClick="RuleAsync" data-command="horizontal-rule"
+                        aria-label="@ShadcnLocalizer.Get("Horizontal rule")" title="@ShadcnLocalizer.Get("Horizontal rule")">
+                    <span aria-hidden="true">—</span>
+                </Button>
+
+                <Separator DataSlot="markdown-editor-separator" Orientation="ShadcnOrientation.Vertical" Class="mx-1 h-5" />
+
+                <Button DataSlot="markdown-editor-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                        Disabled="@(!CanEdit)" OnClick="RemoveFormatAsync" data-command="remove-format"
+                        aria-label="@ShadcnLocalizer.Get("Remove formatting")" title="@ShadcnLocalizer.Get("Remove formatting")">
+                    <span class="text-[0.7rem]" aria-hidden="true">Tx</span>
+                </Button>
+
+                @if (ShowPreview)
+                {
+                    <Separator DataSlot="markdown-editor-separator" Orientation="ShadcnOrientation.Vertical" Class="mx-1 h-5" />
+
+                    <Button DataSlot="markdown-editor-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                            Disabled="@(!CanSwitchView)" OnClick="() => SwitchViewAsync(MarkdownEditorViewMode.Edit)"
+                            data-command="view-edit" aria-pressed="@ViewPressed(MarkdownEditorViewMode.Edit)"
+                            aria-label="@ShadcnLocalizer.Get("Markdown source")" title="@ShadcnLocalizer.Get("Markdown source")">
+                        <span class="text-[0.7rem]" aria-hidden="true">MD</span>
+                    </Button>
+                    <Button DataSlot="markdown-editor-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                            Disabled="@(!CanSwitchView)" OnClick="() => SwitchViewAsync(MarkdownEditorViewMode.Split)"
+                            data-command="view-split" aria-pressed="@ViewPressed(MarkdownEditorViewMode.Split)"
+                            aria-label="@ShadcnLocalizer.Get("Split view")" title="@ShadcnLocalizer.Get("Split view")">
+                        <span class="text-[0.7rem]" aria-hidden="true">◫</span>
+                    </Button>
+                    <Button DataSlot="markdown-editor-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                            Disabled="@(!CanSwitchView)" OnClick="() => SwitchViewAsync(MarkdownEditorViewMode.Preview)"
+                            data-command="view-preview" aria-pressed="@ViewPressed(MarkdownEditorViewMode.Preview)"
+                            aria-label="@ShadcnLocalizer.Get("Preview")" title="@ShadcnLocalizer.Get("Preview")">
+                        <span class="text-[0.7rem]" aria-hidden="true">◉</span>
+                    </Button>
+                }
+            </div>
+
+            @if (_linkOpen)
+            {
+                <div data-slot="markdown-editor-form" class="@ToolbarFormClasses">
+                    <input data-slot="markdown-editor-link-url" type="url" value="@_linkUrl"
+                           aria-label="@ShadcnLocalizer.Get("Link URL")" placeholder="@ShadcnLocalizer.Get("Paste a link")"
+                           class="@ToolbarInputClasses" @oninput="HandleLinkUrl" />
+                    <input data-slot="markdown-editor-link-text" type="text" value="@_linkText"
+                           aria-label="@ShadcnLocalizer.Get("Link text")" placeholder="@ShadcnLocalizer.Get("Link text")"
+                           class="@ToolbarInputClasses" @oninput="HandleLinkText" />
+                    <Button DataSlot="markdown-editor-button" Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm"
+                            Disabled="@(!CanEdit)" OnClick="ApplyLinkAsync" data-command="link-apply">
+                        @ShadcnLocalizer.Get("Apply")
+                    </Button>
+                    <Button DataSlot="markdown-editor-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
+                            Disabled="@(!CanEdit)" OnClick="CloseForms" data-command="link-cancel">
+                        @ShadcnLocalizer.Get("Cancel")
+                    </Button>
+                </div>
+            }
+
+            @if (_imageOpen)
+            {
+                <div data-slot="markdown-editor-form" class="@ToolbarFormClasses">
+                    <input data-slot="markdown-editor-image-url" type="url" value="@_imageUrl"
+                           aria-label="@ShadcnLocalizer.Get("Image URL")" placeholder="@ShadcnLocalizer.Get("Paste an image URL")"
+                           class="@ToolbarInputClasses" @oninput="HandleImageUrl" />
+                    <input data-slot="markdown-editor-image-alt" type="text" value="@_imageAlt"
+                           aria-label="@ShadcnLocalizer.Get("Image alt text")" placeholder="@ShadcnLocalizer.Get("Image alt text")"
+                           class="@ToolbarInputClasses" @oninput="HandleImageAlt" />
+                    <Button DataSlot="markdown-editor-button" Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm"
+                            Disabled="@(!CanEdit)" OnClick="ApplyImageAsync" data-command="image-apply">
+                        @ShadcnLocalizer.Get("Insert")
+                    </Button>
+                    <Button DataSlot="markdown-editor-button" Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
+                            Disabled="@(!CanEdit)" OnClick="CloseForms" data-command="image-cancel">
+                        @ShadcnLocalizer.Get("Cancel")
+                    </Button>
+                </div>
+            }
+        </div>
+    }
+
+    <div data-slot="markdown-editor-body" class="@BodyClasses" style="@BodyStyle">
+        @if (ShowSource)
+        {
+            <div data-slot="markdown-editor-edit" class="flex min-h-0 min-w-0 flex-col">
+                <textarea @ref="_input" data-slot="markdown-editor-input"
+                          aria-label="@EffectiveAriaLabel" aria-placeholder="@Placeholder"
+                          aria-readonly="@(ReadOnly ? "true" : null)" aria-disabled="@(Disabled ? "true" : null)"
+                          aria-invalid="@(IsInvalid ? "true" : null)"
+                          placeholder="@Placeholder" spellcheck="false"
+                          readonly="@ReadOnly" disabled="@Disabled"
+                          class="@SourceClasses" value="@_renderText" @oninput="HandleInputAsync"
+                          @onkeydown="HandleKeyDownAsync"></textarea>
+            </div>
+        }
+
+        @if (ShowRenderedPreview)
+        {
+            <div data-slot="markdown-editor-preview" class="@PreviewClasses">
+                <Markdown Content="@Value" Sanitize="@Sanitize" AriaLabel="@PreviewAriaLabel" />
+            </div>
+        }
+    </div>
+</div>

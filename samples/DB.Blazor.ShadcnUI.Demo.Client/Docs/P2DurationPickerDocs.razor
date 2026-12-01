@@ -1,0 +1,85 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@page "/docs/components/duration-picker"
+
+@if (string.IsNullOrEmpty(Slug) || Slug == "duration-picker")
+{
+    <DocPage Title="Duration Picker"
+             Description="A day, hour, minute and second field with a typable value, spinbutton panel, step, bounds, negative mode and inline layout."
+             Code="@Code" Usage="@Usage">
+        <Preview>
+            <div class="docs-preview-block flex w-full max-w-sm flex-col gap-2">
+                <DurationPicker @bind-Value="_basic" AriaLabel="Duration" Class="w-64" />
+                <p class="text-muted-foreground text-sm">Value: @Echo(_basic)</p>
+            </div>
+        </Preview>
+
+        <Examples>
+            <h3 class="docs-example-title">Basic</h3>
+            <DocExample Page="P2DurationPickerDocs" Title="Basic" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-sm flex-col gap-2">
+                    <DurationPicker @bind-Value="_basicExample" AriaLabel="Duration" Class="w-64" />
+                    <p class="text-muted-foreground text-sm">Value: @Echo(_basicExample)</p>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Step and bounds</h3>
+            <DocExample Page="P2DurationPickerDocs" Title="Step and bounds" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-sm flex-col gap-2">
+                    <DurationPicker @bind-Value="_bounded" Step="@_step" Min="@_min" Max="@_max"
+                                    ShowDays="false" AriaLabel="Meeting length" Class="w-64" />
+                    <p class="text-muted-foreground text-sm">
+                        Value: @Echo(_bounded) · 30 minutes to 3 hours · step 5 minutes
+                    </p>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Inline</h3>
+            <DocExample Page="P2DurationPickerDocs" Title="Inline" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-sm flex-col gap-2">
+                    <DurationPicker @bind-Value="_inline" Inline="true" AriaLabel="Inline duration" />
+                    <p class="text-muted-foreground text-sm">Value: @Echo(_inline)</p>
+                </div>
+            </DocExample>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    /// <summary>The component slug when the page is rendered through <c>ComponentDoc</c>.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private TimeSpan? _basic = new(1, 2, 30, 45);
+    private TimeSpan? _basicExample = new(0, 1, 30, 0);
+    private TimeSpan? _bounded = TimeSpan.FromMinutes(90);
+    private TimeSpan? _inline = TimeSpan.FromMinutes(45);
+
+    private readonly TimeSpan _step = TimeSpan.FromMinutes(5);
+    private readonly TimeSpan _min = TimeSpan.FromMinutes(30);
+    private readonly TimeSpan _max = TimeSpan.FromHours(3);
+
+    private static string Echo(TimeSpan? value) =>
+        value is null ? "—" : DurationPicker.Format(value);
+
+    private const string Code =
+        """
+        <DurationPicker @bind-Value="duration" />
+
+        <DurationPicker @bind-Value="duration" Step="@TimeSpan.FromMinutes(5)"
+                        Min="@TimeSpan.FromMinutes(30)" Max="@TimeSpan.FromHours(3)" />
+
+        <DurationPicker @bind-Value="duration" Inline="true" ShowDays="false" />
+        """;
+
+    private const string Usage =
+        """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <DurationPicker @bind-Value="model.Duration"
+                        ValueExpression="() => model.Duration"
+                        AriaLabel="Duration" />
+
+        <DurationPicker @bind-Value="model.Duration" Inline="true"
+                        Step="@TimeSpan.FromMinutes(15)" AllowNegative="true" />
+        """;
+}

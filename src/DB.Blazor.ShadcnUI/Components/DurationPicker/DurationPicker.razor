@@ -1,0 +1,137 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+
+@* Radzen's TimeSpanPicker shape: a typable field with a popup panel, or the panel inline. The
+   panel is a row of spinbutton fields (one per visible unit) rather than separate RadzenNumeric
+   components, so the whole value stays in one TimeSpan parameter. *@
+<div data-slot="duration-picker" data-inline="@(Inline ? "true" : null)"
+     data-disabled="@(Disabled ? "true" : null)" data-readonly="@(ReadOnly ? "true" : null)"
+     data-invalid="@(IsInvalid ? "true" : null)" aria-invalid="@(IsInvalid ? "true" : null)"
+     class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+
+    @if (Inline)
+    {
+        @RenderPanel()
+    }
+    else
+    {
+        <Popover @ref="_popover">
+            <div class="relative flex w-full min-w-0 items-center">
+                <input data-slot="duration-picker-input" type="text" value="@_text" style="padding-inline-end: 4rem"
+                       placeholder="@EffectivePlaceholder" name="@Name" class="@InputClasses"
+                       inputmode="numeric" autocomplete="off" spellcheck="false"
+                       disabled="@Disabled" readonly="@ReadOnly"
+                       aria-label="@EffectiveAriaLabel" aria-keyshortcuts="Alt+ArrowDown"
+                       aria-invalid="@(IsInvalid ? "true" : null)" data-invalid="@(IsInvalid ? "true" : null)"
+                       @oninput="HandleInputAsync" @onblur="HandleBlurAsync" @onkeydown="HandleKeyDownAsync" />
+
+                @if (CanClear)
+                {
+                    <Button Type="button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                            DataSlot="duration-picker-clear" Disabled="@(Disabled || ReadOnly)"
+                            Class="absolute top-1/2 -translate-y-1/2" Style="inset-inline-end: 2rem"
+                            OnClick="ClearAsync" aria-label="@ShadcnLocalizer.Get("Clear")">
+                        <span aria-hidden="true">×</span>
+                    </Button>
+                }
+
+                @if (Disabled)
+                {
+                    <Button Type="button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                            DataSlot="duration-picker-trigger" Disabled="true"
+                            Class="absolute end-1 top-1/2 -translate-y-1/2"
+                            aria-label="@ShadcnLocalizer.Get("Open duration picker")">
+                        <span aria-hidden="true">◷</span>
+                    </Button>
+                }
+                else
+                {
+                    <PopoverTrigger>
+                        <Button Type="button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                                DataSlot="duration-picker-trigger"
+                                Class="absolute end-1 top-1/2 -translate-y-1/2"
+                                aria-label="@ShadcnLocalizer.Get("Open duration picker")">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                 stroke-linejoin="round" aria-hidden="true" focusable="false" class="size-4">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <polyline points="12 6 12 12 16 14"></polyline>
+                            </svg>
+                        </Button>
+                    </PopoverTrigger>
+                }
+            </div>
+
+            <PopoverContent Class="w-auto p-2" Side="bottom" Align="start">
+                @RenderPanel()
+            </PopoverContent>
+        </Popover>
+    }
+</div>
+
+@code {
+    private RenderFragment RenderPanel() => @<div data-slot="duration-picker-panel" role="group"
+                                                   aria-label="@ShadcnLocalizer.Get("Duration")" class="@PanelClasses">
+        <div data-slot="duration-picker-units" class="@UnitsClasses">
+            @if (AllowNegative)
+            {
+                <button type="button" data-slot="duration-picker-sign" aria-pressed="@(_negative ? "true" : "false")"
+                        aria-label="@ShadcnLocalizer.Get("Toggle sign")" disabled="@(Disabled || ReadOnly)"
+                        class="cn-duration-picker-sign h-8 w-8 shrink-0 rounded-sm border border-input bg-muted/40 text-sm leading-none outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
+                        @onclick="ToggleSignAsync">±</button>
+            }
+
+            @foreach (var unit in Units)
+            {
+                <div data-slot="duration-picker-field" data-unit="@unit.Key" class="@FieldClasses">
+                    <span data-slot="duration-picker-label" class="@FieldLabelClasses">@unit.Label</span>
+                    <div class="flex items-center gap-1">
+                        <button type="button" data-slot="duration-picker-spin" data-unit="@unit.Key" data-direction="down"
+                                aria-label="@UnitActionLabel("Decrease", unit.Label)"
+                                disabled="@(Disabled || ReadOnly)" class="@SpinButtonClasses"
+                                @onclick="() => StepUnitAsync(unit.Key, -1)">−</button>
+
+                        <input data-slot="duration-picker-field-input" data-unit="@unit.Key" type="text"
+                               inputmode="numeric" role="spinbutton" aria-label="@unit.Label"
+                               aria-valuenow="@unit.Value" aria-valuemin="0" aria-valuemax="@unit.Maximum"
+                               value="@(unit.Value.ToString("00", System.Globalization.CultureInfo.InvariantCulture))"
+                               disabled="@Disabled" readonly="@ReadOnly" class="@FieldInputClasses"
+                               @onchange="args => SetUnitFromInputAsync(unit.Key, args)"
+                               @onkeydown="args => HandleFieldKeyDownAsync(unit.Key, args)" />
+
+                        <button type="button" data-slot="duration-picker-spin" data-unit="@unit.Key" data-direction="up"
+                                aria-label="@UnitActionLabel("Increase", unit.Label)"
+                                disabled="@(Disabled || ReadOnly)" class="@SpinButtonClasses"
+                                @onclick="() => StepUnitAsync(unit.Key, 1)">+</button>
+                    </div>
+                </div>
+            }
+        </div>
+
+        @if (!Inline)
+        {
+            <div data-slot="duration-picker-footer" class="@FooterClasses">
+                <Button Type="button" Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
+                        DataSlot="duration-picker-footer-clear" Disabled="@(!CanClear)"
+                        Class="text-muted-foreground" OnClick="ClearAsync">
+                    @ShadcnLocalizer.Get("Clear")
+                </Button>
+                <Button Type="button" Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm"
+                        DataSlot="duration-picker-done" OnClick="ClosePickerAsync">
+                    @ShadcnLocalizer.Get("Done")
+                </Button>
+            </div>
+        }
+        else if (CanClear)
+        {
+            <div data-slot="duration-picker-footer" class="@FooterClasses">
+                <Button Type="button" Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
+                        DataSlot="duration-picker-footer-clear" Disabled="@(Disabled || ReadOnly)"
+                        Class="text-muted-foreground" OnClick="ClearAsync">
+                    @ShadcnLocalizer.Get("Clear")
+                </Button>
+            </div>
+        }
+    </div>;
+}
