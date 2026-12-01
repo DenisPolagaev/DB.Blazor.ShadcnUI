@@ -222,6 +222,7 @@ public partial class DataTable<TItem> : IAsyncDisposable
     {
         await base.OnAfterRenderAsync(firstRender);
         await AfterRenderLoadDataAsync();
+        AfterRenderChildren();
 
         var signature = ResizeSignature();
         if (string.Equals(signature, _boundResizeSignature, StringComparison.Ordinal))
@@ -376,7 +377,8 @@ public partial class DataTable<TItem> : IAsyncDisposable
     }
 
     /// <summary>Whether the column can enter inline-edit mode.</summary>
-    private bool CanEditColumn(DataTableColumn<TItem> column) => column.Editable && column.CellEditor is not null;
+    private bool CanEditColumn(DataTableColumn<TItem> column) =>
+        EditMode != DataTableEditMode.None && column.Editable && column.CellEditor is not null;
 
     private bool IsEditingCell(DataTableLeaf leaf, DataTableColumn<TItem> column) =>
         _editingRowKey is not null &&

@@ -62,7 +62,7 @@ public partial class DataTable<TItem>
             return cached;
         }
 
-        var classes = Cx(column.Class, PinnedClass(column));
+        var classes = Cx(column.Class, PinnedClass(column), DensityCellClass(Density));
         _cellClasses[column.Id] = classes;
         return classes;
     }
@@ -76,7 +76,7 @@ public partial class DataTable<TItem>
             return cached;
         }
 
-        var classes = Cx(column.HeaderClass, PinnedClass(column));
+        var classes = Cx(column.HeaderClass, PinnedClass(column), DensityHeaderClass(Density));
         _headerClasses[column.Id] = classes;
         return classes;
     }

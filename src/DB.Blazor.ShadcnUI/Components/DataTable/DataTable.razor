@@ -9,7 +9,7 @@
     `data-table-pagination` are documented as port-specific on the wrapper elements. The table
     itself goes through the Table components and keeps their `data-slot` contract intact.
 *@
-<div data-slot="data-table" class="@Classes" style="@Style" @ref="_rootElement" @attributes="AdditionalAttributes">
+<div data-slot="data-table" data-density="@DensityName" class="@Classes" style="@Style" @ref="_rootElement" @attributes="AdditionalAttributes">
     @if (ShowToolbar)
     {
         <div data-slot="data-table-toolbar" class="flex items-center justify-between gap-2 py-4">
@@ -29,24 +29,49 @@
                                     ConditionMode="FilterConditionMode" />
             </div>
             <div class="flex items-center gap-2">
-                @if (HasHideableColumns)
+                @if (CanExpand && ShowExpandAll)
+                {
+                    <Button Variant="ButtonVariant.Outline" data-slot="data-table-expand-all"
+                            aria-pressed="@(AreAllRowsExpanded ? "true" : "false")"
+                            OnClick="@(_ => ToggleExpandAllAsync())">
+                        @(AreAllRowsExpanded ? "Collapse all rows" : "Expand all rows")
+                    </Button>
+                }
+                @if (CanRowEdit)
+                {
+                    <Button Variant="ButtonVariant.Outline" data-slot="data-table-add-row"
+                            OnClick="@(_ => AddRowAsync())">
+                        Add row
+                    </Button>
+                }
+                @if (ShowColumnPicker && HasHideableColumns)
                 {
                     <DropdownMenu>
                         <DropdownMenuTrigger>
                             <Button Variant="ButtonVariant.Outline" Class="ml-auto">
-                                View
+                                @ColumnPickerLabel
                                 <ChevronDownIcon Class="ml-2 size-4" />
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent Align="end">
-                            <DropdownMenuLabel>Toggle columns</DropdownMenuLabel>
+                            <DropdownMenuLabel Class="flex items-center justify-between gap-6">
+                                <span>Toggle columns</span>
+                                <span class="text-xs font-normal text-muted-foreground"
+                                      data-slot="data-table-column-picker-count">@ColumnPickerCounter</span>
+                            </DropdownMenuLabel>
                             <DropdownMenuSeparator />
                             <DropdownMenuGroup>
-                                @foreach (var column in HideableColumns)
+                                @foreach (var column in OrderedHideableColumns)
                                 {
                                     <DropdownMenuCheckboxItem @key="column.Id" Checked="@IsColumnVisible(column)"
                                                               CheckedChanged="@(visible => SetColumnVisibleAsync(column, visible))"
-                                                              Class="capitalize">@column.Id</DropdownMenuCheckboxItem>
+                                                              Class="capitalize"
+                                                              draggable="true"
+                                                              data-column-picker-item="@column.Id"
+                                                              @ondragstart="@(_ => OnColumnDragStart(column))"
+                                                              @ondragover:preventDefault
+                                                              @ondrop="@(_ => MoveColumnAsync(column))"
+                                                              @ondragend="@(_ => OnColumnDragEnd())">@column.Id</DropdownMenuCheckboxItem>
                                 }
                             </DropdownMenuGroup>
                         </DropdownMenuContent>
@@ -77,6 +102,10 @@
                     {
                         <col @key="column.Id" data-col-id="@column.Id" style="@ColumnStyle(column)" />
                     }
+                    @if (CanRowEdit)
+                    {
+                        <col class="w-10" />
+                    }
                 </colgroup>
             }
             <TableHeader>
@@ -99,7 +128,7 @@
                     {
                         <TableHead @key="column.Id" scope="col"
                                    Class="@Cx(HeaderClasses(column), ShowResizeHandle(column) && column.Pinning == DataTableColumnPinning.None ? "relative" : null)"
-                                   style="@ColumnStyle(column)"
+                                   style="@HeaderStyle(column)"
                                    aria-sort="@AriaSortFor(column)" data-column-id="@column.Id"
                                    data-pinned="@PinnedPosition(column)">
                             @if (EnableColumnReorder)
@@ -126,6 +155,12 @@
                                       class="absolute inset-y-0 right-0 z-20 flex w-2 cursor-col-resize select-none items-center justify-center"
                                       style="cursor: col-resize; touch-action: none;"></span>
                             }
+                        </TableHead>
+                    }
+                    @if (CanRowEdit)
+                    {
+                        <TableHead scope="col" Class="w-10">
+                            <span class="sr-only">Row actions</span>
                         </TableHead>
                     }
                 </TableRow>
@@ -155,6 +190,14 @@
                         @RowTemplate(row)
                     }
                 }
+                @if (IsAddingRow)
+                {
+                    <TableRow data-state="editing" data-slot="data-table-create-row">
+                        <TableCell colspan="@ColumnCount" Class="bg-muted/40">
+                            @RowEditForm(CurrentRowEdit!.Item)
+                        </TableCell>
+                    </TableRow>
+                }
             </TableBody>
             @if (ShowFooter)
             {
@@ -180,13 +223,17 @@
                             {
                                 <TableCell @key="column.Id" data-slot="data-table-footer-cell"
                                            Class="@Cx(CellClasses(column), "font-medium")"
-                                           style="@ColumnStyle(column)"
+                                           style="@CellStyle(column)"
                                            data-column-id="@column.Id"
                                            data-aggregate="@AggregateName(column)"
                                            data-pinned="@PinnedPosition(column)"
                                            aria-label="@FooterAriaLabel(column)">
                                     @FooterContent(column, View.FilteredItems)
                                 </TableCell>
+                            }
+                            @if (CanRowEdit)
+                            {
+                                <TableCell data-slot="data-table-footer-cell" />
                             }
                         }
                     </TableRow>
@@ -256,6 +303,126 @@
         }
     </text>;
 
+    /// <summary>The form of the open row-edit session: a custom template or one input per visible column.</summary>
+    private RenderFragment RowEditForm(TItem item) => @<div data-slot="data-table-row-edit-form"
+                                                data-row-id="@(item is null ? null : RowId?.Invoke(item))"
+                                                @onkeydown="@(args => OnRowEditKeyDownAsync(args))"
+                                                @onkeydown:stopPropagation>
+        @if (RowEditTemplate is not null)
+        {
+            @RowEditTemplate(item)
+        }
+        else
+        {
+            <div class="grid gap-2 sm:grid-cols-2">
+                @foreach (var column in VisibleColumns)
+                {
+                    <label class="flex flex-col gap-1 text-sm">
+                        <span class="text-muted-foreground">@column.Header</span>
+                        <Input Value="@(CurrentRowEdit?.GetValue(column.Id))"
+                               ValueChanged="@(value => OnRowEditValueChangedAsync(column.Id, value))"
+                               data-row-edit-column="@column.Id"
+                               aria-label="@("Edit " + column.Header)" />
+                    </label>
+                }
+            </div>
+        }
+        <div class="mt-2 flex items-center gap-2">
+            <Button Size="ButtonSize.Sm" data-row-edit-action="save"
+                    OnClick="@(_ => SaveRowEditAsync())">Save</Button>
+            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" data-row-edit-action="cancel"
+                    OnClick="@(_ => CancelRowEditAsync())">Cancel</Button>
+        </div>
+    </div>;
+
+    /// <summary>The padding that indents a child row at <paramref name="depth"/>.</summary>
+    private static string ChildIndentStyle(int depth) =>
+        "padding-inline-start: " + (depth * 16).ToString(CultureInfo.InvariantCulture) + "px";
+
+    private RenderFragment<DataTableChildRow>? _childRowView;
+
+    /// <summary>
+    /// One loaded child row plus its own descendants. The children render after the row so the
+    /// tree is walked depth first without flattening the cache.
+    /// </summary>
+    private RenderFragment<DataTableChildRow> ChildRowView => _childRowView ??= row => @<text>
+        <TableRow @key="row.Key" data-slot="data-table-child-row" data-depth="@row.Depth"
+                  data-row-id="@(RowId?.Invoke(row.Item))"
+                  data-expanded="@(IsChildExpanded(row) ? "true" : null)">
+            @if (CanExpand)
+            {
+                <TableCell style="@ChildIndentStyle(row.Depth)">
+                    @if (row.Expandable)
+                    {
+                        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs"
+                                aria-label="@(IsChildExpanded(row) ? "Collapse child row" : "Expand child row")"
+                                aria-expanded="@(IsChildExpanded(row) ? "true" : "false")"
+                                OnClick="@(_ => ToggleChildExpandedAsync(row))">
+                            <ChevronRightIcon Class="@(IsChildExpanded(row) ? "size-4 rotate-90" : "size-4")" />
+                        </Button>
+                    }
+                </TableCell>
+            }
+            @if (CanSelect)
+            {
+                <TableCell />
+            }
+            @if (ChildRowTemplate is not null)
+            {
+                <TableCell colspan="@(VisibleColumns.Count + (CanRowEdit ? 1 : 0))">
+                    @ChildRowTemplate(row.Item)
+                </TableCell>
+            }
+            else
+            {
+                @foreach (var column in VisibleColumns)
+                {
+                    <TableCell @key="column.Id" Class="@CellClasses(column)"
+                               data-column-id="@(ShowColumnGroup ? column.Id : null)"
+                               data-pinned="@PinnedPosition(column)"
+                               style="@(column == VisibleColumns[0] ? CombineStyles(CellStyle(column), ChildIndentStyle(row.Depth)) : CellStyle(column))">
+                        @CellContent(column, row.Item)
+                    </TableCell>
+                }
+                @if (CanRowEdit)
+                {
+                    <TableCell />
+                }
+            }
+        </TableRow>
+        @if (row.Expandable && IsChildExpanded(row))
+        {
+            @ChildRows(row.Key, row.Depth)
+        }
+    </text>;
+
+    /// <summary>The loading row, the error row or the cached child rows of one expansion key.</summary>
+    private RenderFragment ChildRows(string key, int depth) => @<text>
+        @if (_childLoading.Contains(key))
+        {
+            <TableRow @key="@("child-loading:" + key)" data-slot="data-table-child-loading"
+                      data-depth="@(depth + 1)">
+                <TableCell colspan="@ColumnCount" Class="h-10 text-sm text-muted-foreground"
+                           style="@ChildIndentStyle(depth + 1)">Loading child rows…</TableCell>
+            </TableRow>
+        }
+        else if (_childErrors.TryGetValue(key, out var error))
+        {
+            <TableRow @key="@("child-error:" + key)" data-slot="data-table-child-error"
+                      data-depth="@(depth + 1)">
+                <TableCell colspan="@ColumnCount" Class="h-10 text-sm text-destructive"
+                           style="@ChildIndentStyle(depth + 1)">@error</TableCell>
+            </TableRow>
+        }
+        else
+        {
+            @foreach (var child in ChildRowsFor(key))
+            {
+                @ChildRowView(child)
+            }
+        }
+    </text>;
+
     private RenderFragment<DataTableRowView>? _rowTemplate;
 
     /// <summary>One body row: a group row, or an item row plus its expanded detail row.</summary>
@@ -296,13 +463,17 @@
                 {
                     <TableCell @key="column.Id" data-slot="data-table-footer-cell"
                                Class="@Cx(CellClasses(column), "bg-muted/30 font-medium")"
-                               style="@ColumnStyle(column)"
+                               style="@CellStyle(column)"
                                data-column-id="@column.Id"
                                data-aggregate="@AggregateName(column)"
                                data-pinned="@PinnedPosition(column)"
                                aria-label="@FooterAriaLabel(column)">
                         @FooterContent(column, footerRow.Items)
                     </TableCell>
+                }
+                @if (CanRowEdit)
+                {
+                    <TableCell data-slot="data-table-footer-cell" />
                 }
             </TableRow>
         }
@@ -313,73 +484,94 @@
             var isSelected = leaf.RowId is not null && _selected.Contains(leaf.RowId);
             var expanded = IsRowExpanded(leaf);
             var expandable = CanExpandRow(item);
-            <TableRow @key="leaf.Key" data-state="@(isSelected ? "selected" : null)"
-                      data-expanded="@(expanded ? "true" : null)"
-                      data-row-id="@(CanReorderRows ? leaf.RowId : null)"
-                      data-table-row="@(CanReorderRows ? "true" : null)"
-                      data-dragging="@(IsRowDragging(leaf) ? "true" : null)"
-                      draggable="@(IsRowDraggable(item) ? "true" : null)"
-                      @ondragstart="@(_ => OnRowDragStart(leaf))"
-                      @ondragover:preventDefault="@CanReorderRows"
-                      @ondrop="@(_ => MoveRowAsync(leaf))"
-                      @ondragend="@(_ => OnRowDragEnd())">
-                @if (CanExpand)
-                {
-                    <TableCell>
-                        @if (expandable)
-                        {
-                            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs"
-                                    aria-label="@(expanded ? "Collapse row" : "Expand row")"
-                                    aria-expanded="@(expanded ? "true" : "false")"
-                                    OnClick="@(_ => ToggleRowExpandedAsync(leaf))">
-                                <ChevronRightIcon Class="@(expanded ? "size-4 rotate-90" : "size-4")" />
-                            </Button>
-                        }
-                    </TableCell>
-                }
-                @if (CanSelect)
-                {
-                    <TableCell>
-                        <Checkbox Checked="@isSelected"
-                                  CheckedChanged="@(next => SetRowSelectedAsync(item, next))"
-                                  aria-label="Select row" />
-                    </TableCell>
-                }
-                @foreach (var column in VisibleColumns)
-                {
-                    var editable = CanEditColumn(column);
-                    var editing = IsEditingCell(leaf, column);
-                    <TableCell @key="column.Id" Class="@CellClasses(column)"
-                               style="@ColumnStyle(column)"
-                               data-column-id="@(ShowColumnGroup ? column.Id : null)"
-                               data-pinned="@PinnedPosition(column)"
-                               data-editing="@(editing ? "true" : null)"
-                               tabindex="@(editable ? "0" : null)"
-                               @ondblclick="@(_ => OnCellDoubleClick(leaf, column))"
-                               @onkeydown="@(args => OnCellKeyDownAsync(args, leaf, column))">
-                        @if (editing)
-                        {
-                            <div data-editing="true" class="min-w-0"
-                                 @onkeydown="@(args => OnCellKeyDownAsync(args, leaf, column))"
-                                 @onkeydown:stopPropagation
-                                 @onfocusout="@(_ => CommitCellEditAsync(leaf, column))"
-                                 @oninput="OnCellEditorInput"
-                                 @onchange="OnCellEditorInput">
-                                @(column.CellEditor!(leaf.Item))
-                            </div>
-                        }
-                        else
-                        {
-                            @CellContent(column, item)
-                        }
-                    </TableCell>
-                }
-            </TableRow>
-            @if (CanExpand && expandable && expanded && RowDetail is not null)
+            if (IsEditingRow(leaf))
             {
-                <TableRow @key="@("detail:" + leaf.Key)" data-state="expanded">
-                    <TableCell colspan="@ColumnCount" Class="bg-muted/50">@RowDetail(item)</TableCell>
+                <TableRow @key="leaf.Key" data-state="editing" data-row-id="@leaf.RowId">
+                    <TableCell colspan="@ColumnCount" Class="bg-muted/40">@RowEditForm(item)</TableCell>
                 </TableRow>
+            }
+            else
+            {
+                <TableRow @key="leaf.Key" data-state="@(isSelected ? "selected" : null)"
+                          data-expanded="@(expanded ? "true" : null)"
+                          data-row-id="@(CanReorderRows ? leaf.RowId : null)"
+                          data-table-row="@(CanReorderRows ? "true" : null)"
+                          data-dragging="@(IsRowDragging(leaf) ? "true" : null)"
+                          draggable="@(IsRowDraggable(item) ? "true" : null)"
+                          @ondragstart="@(_ => OnRowDragStart(leaf))"
+                          @ondragover:preventDefault="@CanReorderRows"
+                          @ondrop="@(_ => MoveRowAsync(leaf))"
+                          @ondragend="@(_ => OnRowDragEnd())">
+                    @if (CanExpand)
+                    {
+                        <TableCell>
+                            @if (expandable)
+                            {
+                                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs"
+                                        aria-label="@(expanded ? "Collapse row" : "Expand row")"
+                                        aria-expanded="@(expanded ? "true" : "false")"
+                                        OnClick="@(_ => ToggleRowExpandedAsync(leaf))">
+                                    <ChevronRightIcon Class="@(expanded ? "size-4 rotate-90" : "size-4")" />
+                                </Button>
+                            }
+                        </TableCell>
+                    }
+                    @if (CanSelect)
+                    {
+                        <TableCell>
+                            <Checkbox Checked="@isSelected"
+                                      CheckedChanged="@(next => SetRowSelectedAsync(item, next))"
+                                      aria-label="Select row" />
+                        </TableCell>
+                    }
+                    @foreach (var column in VisibleColumns)
+                    {
+                        var editable = CanEditColumn(column);
+                        var editing = IsEditingCell(leaf, column);
+                        <TableCell @key="column.Id" Class="@CellClasses(column)"
+                                   style="@CellStyle(column)"
+                                   data-column-id="@(ShowColumnGroup ? column.Id : null)"
+                                   data-pinned="@PinnedPosition(column)"
+                                   data-editing="@(editing ? "true" : null)"
+                                   tabindex="@(editable ? "0" : null)"
+                                   @ondblclick="@(_ => OnCellDoubleClick(leaf, column))"
+                                   @onkeydown="@(args => OnCellKeyDownAsync(args, leaf, column))">
+                            @if (editing)
+                            {
+                                <div data-editing="true" class="min-w-0"
+                                     @onkeydown="@(args => OnCellKeyDownAsync(args, leaf, column))"
+                                     @onkeydown:stopPropagation
+                                     @onfocusout="@(_ => CommitCellEditAsync(leaf, column))"
+                                     @oninput="OnCellEditorInput"
+                                     @onchange="OnCellEditorInput">
+                                    @(column.CellEditor!(leaf.Item))
+                                </div>
+                            }
+                            else
+                            {
+                                @CellContent(column, item)
+                            }
+                        </TableCell>
+                    }
+                    @if (CanRowEdit)
+                    {
+                        <TableCell Class="text-right">
+                            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs"
+                                    aria-label="Edit row" data-slot="data-table-row-edit"
+                                    OnClick="@(_ => StartRowEditAsync(item))">Edit</Button>
+                        </TableCell>
+                    }
+                </TableRow>
+                @if (CanExpand && expandable && expanded && RowDetail is not null)
+                {
+                    <TableRow @key="@("detail:" + leaf.Key)" data-state="expanded">
+                        <TableCell colspan="@ColumnCount" Class="bg-muted/50">@RowDetail(item)</TableCell>
+                    </TableRow>
+                }
+                @if (CanExpand && expandable && expanded)
+                {
+                    @ChildRows(leaf.Key, 0)
+                }
             }
         }
     </text>;

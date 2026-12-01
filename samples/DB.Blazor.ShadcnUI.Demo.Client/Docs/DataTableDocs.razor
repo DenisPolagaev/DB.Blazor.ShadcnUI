@@ -153,6 +153,38 @@
                     </div>
                 </div>
             </DocExample>
+            <h3 class="docs-example-title">Row Edit and Create</h3>
+            <DocExample Page="DataTableDocs" Title="Row Edit and Create" BodyClass="docs-preview-body docs-preview-block">
+                <div class="flex w-full flex-col gap-3">
+                    <DataTable TItem="PaymentRow" Items="_editablePayments" Columns="_rowEditColumns"
+                               RowId="payment => payment.Id" AllowRowEdit="true"
+                               RowUpdateValue="ApplyRowEdit" RowUpdate="OnRowUpdated"
+                               RowCreate="OnRowCreated" RowFactory="CreateDraftRow"
+                               PageSize="10" ShowPagination="false" Class="w-full" />
+                    <p class="text-sm text-muted-foreground" data-testid="row-edit-status">@_rowEditStatus</p>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Expand All and Child Rows</h3>
+            <DocExample Page="DataTableDocs" Title="Expand All and Child Rows" BodyClass="docs-preview-body docs-preview-block">
+                <div class="flex w-full flex-col gap-3">
+                    <DataTable TItem="PaymentRow" Items="_payments" Columns="_basicColumns"
+                               RowId="payment => payment.Id" LoadChildData="LoadChildrenAsync"
+                               ChildRowTemplate="_childTemplate" PageSize="4" ShowPagination="false"
+                               Class="w-full" />
+                    <p class="text-sm text-muted-foreground" data-testid="child-status">@_childStatus</p>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Density and Column Picker</h3>
+            <DocExample Page="DataTableDocs" Title="Density and Column Picker" BodyClass="docs-preview-body docs-preview-block">
+                <DataTable TItem="PaymentRow" Items="_payments" Columns="_visibilityColumns"
+                           Density="DataTableDensity.Compact" ColumnPickerLabel="Columns"
+                           PageSize="5" ShowPagination="false" Class="w-full" />
+                <p class="text-sm text-muted-foreground">
+                    Compact density tightens every cell; the picker counts the visible columns and reorders them by drag.
+                </p>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -174,6 +206,16 @@
     private DataTableState? _tableState;
     private DataTableState? _savedState;
     private string _stateStatus = "No saved state.";
+    private readonly List<PaymentRow> _editablePayments = [];
+    private IReadOnlyList<DataTableColumn<PaymentRow>> _rowEditColumns = [];
+    private string _rowEditStatus = "No edits yet.";
+    private string _childStatus = "No child rows loaded.";
+    private int _childLoads;
+
+    private readonly RenderFragment<PaymentRow> _childTemplate = child => @<span
+        class="text-xs text-muted-foreground" data-testid="child-summary">
+        @child.Email · @child.Amount.ToString("C", CultureInfo.GetCultureInfo("en-US"))
+    </span>;
 
     private readonly List<PaymentRow> _payments =
     [
@@ -204,6 +246,8 @@
     protected override void OnInitialized()
     {
         _operatorColumns = CreateOperatorColumns();
+        _rowEditColumns = CreateRowEditColumns();
+        _editablePayments.AddRange(_payments.Take(5));
 
         _columns =
         [
@@ -559,6 +603,86 @@
             ],
         },
     ];
+
+    /// <summary>The columns of the row-edit example; every one exposes an export value the form can read.</summary>
+    private static IReadOnlyList<DataTableColumn<PaymentRow>> CreateRowEditColumns() =>
+    [
+        new DataTableColumn<PaymentRow>
+        {
+            Id = "status",
+            Header = "Status",
+            Cell = payment => @<Badge Variant="@StatusVariant(payment.Status)">@payment.Status</Badge>,
+            ExportValue = payment => payment.Status,
+        },
+        new DataTableColumn<PaymentRow>
+        {
+            Id = "email",
+            Header = "Email",
+            Cell = payment => @<span class="lowercase">@payment.Email</span>,
+            ExportValue = payment => payment.Email,
+        },
+        new DataTableColumn<PaymentRow>
+        {
+            Id = "amount",
+            Header = "Amount",
+            HeaderClass = "text-right",
+            Class = "text-right",
+            Cell = payment => @<div class="font-medium">@payment.Amount.ToString("C", CultureInfo.GetCultureInfo("en-US"))</div>,
+            ExportValue = payment => payment.Amount,
+        },
+    ];
+
+    /// <summary>Maps the row form values back to the immutable record.</summary>
+    private static PaymentRow ApplyRowEdit(PaymentRow payment, string columnId, string? value) => columnId switch
+    {
+        "status" => payment with { Status = value ?? string.Empty },
+        "email" => payment with { Email = value ?? string.Empty },
+        "amount" => payment with { Amount = int.TryParse(value, out var amount) ? amount : payment.Amount },
+        _ => payment,
+    };
+
+    private static PaymentRow CreateDraftRow() =>
+        new("new-" + Guid.NewGuid().ToString("N")[..6], 0, "pending", string.Empty);
+
+    private void OnRowCreated(PaymentRow payment) =>
+        _rowEditStatus = $"Create form opened for {payment.Id}.";
+
+    private void OnRowUpdated(PaymentRow payment)
+    {
+        var index = _editablePayments.FindIndex(row => row.Id == payment.Id);
+        if (index >= 0)
+        {
+            _editablePayments[index] = payment;
+        }
+        else
+        {
+            _editablePayments.Add(payment);
+        }
+
+        _rowEditStatus = $"Saved {payment.Email} ({payment.Amount}).";
+    }
+
+    /// <summary>Loads one child per parent; the cache in the table keeps a re-expand free.</summary>
+    private async Task<IReadOnlyList<PaymentRow>> LoadChildrenAsync(PaymentRow payment)
+    {
+        await Task.Yield();
+        _childLoads++;
+        _childStatus = $"Loaded children of {payment.Email} (call {_childLoads}).";
+        await InvokeAsync(StateHasChanged);
+        if (payment.Id.Contains("-a", StringComparison.Ordinal))
+        {
+            return Array.Empty<PaymentRow>();
+        }
+
+        return
+        [
+            new PaymentRow(
+                payment.Id + "-a",
+                Math.Max(1, payment.Amount / 2),
+                payment.Status,
+                "child+" + payment.Email),
+        ];
+    }
 
     /// <summary>Persists the current table state in the page (a real app would store it in localStorage or a user row).</summary>
     private Task SaveStateAsync()

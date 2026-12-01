@@ -315,6 +315,39 @@ public enum DataTableColumnFilterKind
 }
 
 /// <summary>
+/// How tightly a <c>DataTable&lt;TItem&gt;</c> packs its rows — Radzen's <c>Density</c>.
+/// </summary>
+public enum DataTableDensity
+{
+    /// <summary>The regular shadcn table spacing (the previous behaviour).</summary>
+    Default,
+
+    /// <summary>Reduced cell padding and header height for dashboard-style tables.</summary>
+    Compact,
+}
+
+/// <summary>
+/// How a <c>DataTable&lt;TItem&gt;</c> edits its rows.
+/// </summary>
+public enum DataTableEditMode
+{
+    /// <summary>No editing: neither the inline cell editor nor the row form appears.</summary>
+    None,
+
+    /// <summary>
+    /// Inline cell editing through <see cref="DataTableColumn{TItem}.CellEditor"/> only (the
+    /// previous behaviour and the default).
+    /// </summary>
+    Cell,
+
+    /// <summary>
+    /// Row editing: every row gets an edit control that opens the row form, and the toolbar offers
+    /// "Add row" unless <c>AllowRowEdit</c> is the only switch that is on.
+    /// </summary>
+    Row,
+}
+
+/// <summary>
 /// Where a <c>DataTable&lt;TItem&gt;</c> column is pinned (TanStack's <c>columnPinning</c>).
 /// Start-pinned columns render first, end-pinned columns last, no matter the column order.
 /// </summary>
@@ -568,6 +601,71 @@ public sealed class DataTableColumn<TItem>
 /// <param name="ColumnId">The id of the edited <see cref="DataTableColumn{TItem}"/>.</param>
 /// <param name="Value">The text captured from the editor, when the table could observe it.</param>
 public sealed record DataTableCellEdit<TItem>(TItem Item, string ColumnId, string? Value);
+
+/// <summary>
+/// The values collected by the built-in row editor: one entry per visible column, keyed by
+/// <see cref="DataTableColumn{TItem}.Id"/>.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The table creates the object when a row enters edit mode and exposes it through
+/// <c>DataTable&lt;TItem&gt;.CurrentRowEdit</c>, so a custom <c>RowEditTemplate</c> can read and write
+/// the same values the default form uses and <c>SaveRowEditAsync</c> can apply them through
+/// <c>RowUpdateValue</c>.
+/// </para>
+/// <para>
+/// Values are text. <c>RowUpdateValue</c> converts them back to the row's typed members; the table
+/// never parses them on its own, so an amount stays a <c>string</c> until the consumer decides how
+/// to read it.
+/// </para>
+/// </remarks>
+/// <typeparam name="TItem">The row item type.</typeparam>
+public sealed class DataTableRowEdit<TItem>
+{
+    private readonly Dictionary<string, string?> _values;
+
+    /// <summary>Creates an edit session for <paramref name="item"/>.</summary>
+    /// <param name="item">The row item (a new/default item for a create).</param>
+    /// <param name="isNew">Whether the session creates a row rather than editing an existing one.</param>
+    /// <param name="values">The initial values, keyed by column id.</param>
+    internal DataTableRowEdit(
+        TItem item,
+        bool isNew,
+        IEnumerable<KeyValuePair<string, string?>> values)
+    {
+        Item = item;
+        IsNew = isNew;
+        _values = new Dictionary<string, string?>(StringComparer.Ordinal);
+        foreach (var entry in values)
+        {
+            _values[entry.Key] = entry.Value;
+        }
+    }
+
+    /// <summary>The row item the form edits (the new item when <see cref="IsNew"/> is set).</summary>
+    public TItem Item { get; internal set; }
+
+    /// <summary>Whether the form creates a row through <c>AddRowAsync</c>.</summary>
+    public bool IsNew { get; internal set; }
+
+    /// <summary>The current text values, keyed by <see cref="DataTableColumn{TItem}.Id"/>.</summary>
+    public IReadOnlyDictionary<string, string?> Values => _values;
+
+    /// <summary>Reads the value of a column; a missing column reads as <c>null</c>.</summary>
+    /// <param name="columnId">The column id.</param>
+    /// <returns>The current text, or <c>null</c> when the column was never set.</returns>
+    public string? GetValue(string columnId) =>
+        _values.TryGetValue(columnId, out var value) ? value : null;
+
+    /// <summary>Sets the value of a column; a <c>null</c> value clears it.</summary>
+    /// <param name="columnId">The column id.</param>
+    /// <param name="value">The new text.</param>
+    public void SetValue(string columnId, string? value)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(columnId);
+        _values[columnId] = value;
+    }
+}
 
 /// <summary>
 /// The complete, serializable state of one <c>DataTable&lt;TItem&gt;</c> — Radzen's

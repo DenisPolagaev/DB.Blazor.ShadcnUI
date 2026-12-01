@@ -273,13 +273,32 @@ public partial class DataTable<TItem> : ShadcnComponent
     [Parameter]
     public EventCallback<DataTableState> StateChanged { get; set; }
 
+    /// <summary>
+    /// Row density. <see cref="DataTableDensity.Compact"/> reduces the cell padding and the header
+    /// height so a dashboard can fit more rows; the default keeps the regular shadcn spacing.
+    /// </summary>
+    [Parameter]
+    public DataTableDensity Density { get; set; } = DataTableDensity.Default;
+
+    /// <summary>
+    /// Renders the toolbar "View" column picker (the visibility checkboxes and the drag order). It
+    /// only appears when at least one column is <see cref="DataTableColumn{TItem}.Hideable"/>.
+    /// Defaults to <c>true</c>.
+    /// </summary>
+    [Parameter]
+    public bool ShowColumnPicker { get; set; } = true;
+
+    /// <summary>Label of the column-picker button. Defaults to "View", like upstream.</summary>
+    [Parameter]
+    public string ColumnPickerLabel { get; set; } = "View";
+
     private string? Classes => MergeClass("w-full");
 
     private TableView View => _view ??= BuildView();
 
     private bool CanSelect => Selectable && RowId is not null;
 
-    private bool CanExpand => RowDetail is not null;
+    private bool CanExpand => RowDetail is not null || LoadChildData is not null;
 
     private bool HasHideableColumns
     {
@@ -296,6 +315,62 @@ public partial class DataTable<TItem> : ShadcnComponent
             return false;
         }
     }
+
+    /// <summary>The <c>data-density</c> marker of the table root.</summary>
+    private string DensityName => Density == DataTableDensity.Compact ? "compact" : "default";
+
+    /// <summary>Compact body-cell classes; <c>null</c> at the default density.</summary>
+    private static string? DensityCellClass(DataTableDensity density) =>
+        density == DataTableDensity.Compact ? "px-2 py-1" : null;
+
+    /// <summary>Compact header classes; <c>null</c> at the default density.</summary>
+    private static string? DensityHeaderClass(DataTableDensity density) =>
+        density == DataTableDensity.Compact ? "h-8 px-2" : null;
+
+    /// <summary>
+    /// The header style: the width plus, at the compact density, the height the shared
+    /// <c>cn-table-head</c> class would otherwise keep at <c>h-10</c>. The utility cannot override a
+    /// later rule of equal specificity, so the compact height has to be inline.
+    /// </summary>
+    private string? HeaderStyle(DataTableColumn<TItem> column) =>
+        CombineStyles(ColumnStyle(column), Density == DataTableDensity.Compact ? "height: 2rem" : null);
+
+    /// <summary>The body-cell style: the width plus the compact padding in the same shorthand order.</summary>
+    private string? CellStyle(DataTableColumn<TItem> column) =>
+        CombineStyles(ColumnStyle(column), Density == DataTableDensity.Compact ? "padding: 0.25rem 0.5rem" : null);
+
+    private static string? CombineStyles(string? first, string? second)
+    {
+        if (string.IsNullOrWhiteSpace(second))
+        {
+            return first;
+        }
+
+        return string.IsNullOrWhiteSpace(first) ? second : first.TrimEnd() + "; " + second;
+    }
+
+    /// <summary>How many hideable columns are visible, for the picker counter.</summary>
+    private int VisibleHideableColumnCount
+    {
+        get
+        {
+            var visible = 0;
+            foreach (var column in Columns)
+            {
+                if (column.Hideable && !_hiddenColumns.Contains(column.Id))
+                {
+                    visible++;
+                }
+            }
+
+            return visible;
+        }
+    }
+
+    /// <summary>The "Showing X of Y" counter of the column picker.</summary>
+    private string ColumnPickerCounter =>
+        "Showing " + VisibleHideableColumnCount.ToString(CultureInfo.InvariantCulture) +
+        " of " + HideableColumns.Count.ToString(CultureInfo.InvariantCulture);
 
     /// <summary>The columns in the current (reorderable) order.</summary>
     private IReadOnlyList<DataTableColumn<TItem>> OrderedColumns
@@ -404,6 +479,24 @@ public partial class DataTable<TItem> : ShadcnComponent
         }
     }
 
+    /// <summary>The hideable columns in the current display order, for the picker list and its drag order.</summary>
+    private IReadOnlyList<DataTableColumn<TItem>> OrderedHideableColumns
+    {
+        get
+        {
+            var hideable = new List<DataTableColumn<TItem>>();
+            foreach (var column in OrderedColumns)
+            {
+                if (column.Hideable)
+                {
+                    hideable.Add(column);
+                }
+            }
+
+            return hideable;
+        }
+    }
+
     /// <summary>The grouping state: an applied <see cref="DataTableState"/> wins over the parameter.</summary>
     private IReadOnlyList<string>? EffectiveGrouping => _stateGrouping ?? Grouping;
 
@@ -438,7 +531,8 @@ public partial class DataTable<TItem> : ShadcnComponent
         }
     }
 
-    private int ColumnCount => VisibleColumns.Count + (CanSelect ? 1 : 0) + (CanExpand ? 1 : 0);
+    private int ColumnCount =>
+        VisibleColumns.Count + (CanSelect ? 1 : 0) + (CanExpand ? 1 : 0) + (CanRowEdit ? 1 : 0);
 
     private string PageSizeValue => _pageSize.ToString(CultureInfo.InvariantCulture);
 
@@ -546,6 +640,9 @@ public partial class DataTable<TItem> : ShadcnComponent
                 ApplyState(State);
             }
         }
+
+        TrackChildDataSource();
+        ApplyExpandAllParameter();
     }
 
     /// <summary>
@@ -1233,6 +1330,27 @@ public partial class DataTable<TItem> : ShadcnComponent
     private void OnColumnDragStart(DataTableColumn<TItem> column) => _dragColumnId = column.Id;
 
     private void OnColumnDragEnd() => _dragColumnId = null;
+
+    /// <summary>
+    /// Moves one column in front of another by id (the programmatic form of a picker/header drag)
+    /// and raises <see cref="ColumnOrderChanged"/> plus <see cref="StateChanged"/>.
+    /// </summary>
+    /// <param name="columnId">The id of the column to move.</param>
+    /// <param name="targetColumnId">The id of the column it is inserted before.</param>
+    /// <returns>A task that completes after the callbacks ran.</returns>
+    public async Task MoveColumnAsync(string columnId, string targetColumnId)
+    {
+        var source = FindColumn(columnId);
+        var target = FindColumn(targetColumnId);
+        if (source is null || target is null || string.Equals(columnId, targetColumnId, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        _dragColumnId = source.Id;
+        await MoveColumnAsync(target);
+        StateHasChanged();
+    }
 
     private async Task MoveColumnAsync(DataTableColumn<TItem> target)
     {
