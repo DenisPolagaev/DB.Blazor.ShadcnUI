@@ -18,6 +18,9 @@ tests/e2e/.results/
 # CodeGraph local index (generated per machine)
 .codegraph/
 
+# Per-machine NuGet source pinning — never commit this
+NuGet.config
+
 # BenchmarkDotNet
 BenchmarkDotNet.Artifacts/
 
