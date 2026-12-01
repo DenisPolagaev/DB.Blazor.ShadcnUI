@@ -1,6 +1,6 @@
 @namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
 
-@page "/docs/cascader"
+@page "/docs/components/cascader"
 
 <PageTitle>Cascader — shadcn/ui for Blazor</PageTitle>
 
@@ -17,21 +17,18 @@
     <Examples>
         <h3 class="docs-example-title">Basic</h3>
         <div class="docs-example">
-            <div class="docs-preview">
-                <div class="docs-preview-body">
+            <DocExample Page="P2CascaderDocs" Title="Basic" BodyClass="docs-preview-body">
                     <div class="flex w-full max-w-md flex-col gap-2">
                         <Cascader TItem="string" id="cascader-basic" @bind-Value="_single" Options="_options"
                                   Placeholder="Pick a destination" />
                         <p class="text-muted-foreground text-sm">Selected: @(_single ?? "—")</p>
                     </div>
-                </div>
-            </div>
+                </DocExample>
         </div>
 
         <h3 class="docs-example-title">Multiple With Tags</h3>
         <div class="docs-example">
-            <div class="docs-preview">
-                <div class="docs-preview-body">
+            <DocExample Page="P2CascaderDocs" Title="Multiple With Tags" BodyClass="docs-preview-body">
                     <div class="flex w-full max-w-md flex-col gap-2">
                         <Cascader TItem="string" id="cascader-multiple" Multiple="true" @bind-Values="_values"
                                   Options="_options" MaxTagCount="3" Placeholder="Pick destinations" />
@@ -39,36 +36,31 @@
                             Selected: @(_values.Count == 0 ? "—" : string.Join(", ", _values))
                         </p>
                     </div>
-                </div>
-            </div>
+                </DocExample>
         </div>
 
         <h3 class="docs-example-title">Search And Async Levels</h3>
         <div class="docs-example">
-            <div class="docs-preview">
-                <div class="docs-preview-body">
+            <DocExample Page="P2CascaderDocs" Title="Search And Async Levels" BodyClass="docs-preview-body">
                     <div class="flex w-full max-w-md flex-col gap-2">
                         <Cascader TItem="string" id="cascader-async" @bind-Value="_asyncValue"
                                   Options="_asyncOptions" AsyncLoader="LoadAsync"
                                   Placeholder="Pick a remote item" />
                         <p class="text-muted-foreground text-sm">Selected: @(_asyncValue ?? "—")</p>
                     </div>
-                </div>
-            </div>
+                </DocExample>
         </div>
 
         <h3 class="docs-example-title">Branches, Disabled And Clear</h3>
         <div class="docs-example">
-            <div class="docs-preview">
-                <div class="docs-preview-body">
+            <DocExample Page="P2CascaderDocs" Title="Branches, Disabled And Clear" BodyClass="docs-preview-body">
                     <div class="flex w-full max-w-md flex-col gap-2">
                         <Cascader TItem="string" id="cascader-branches" @bind-Value="_branchValue"
                                   Options="_options" ChangeOnSelect="true" Clearable="true"
                                   Placeholder="A branch can be committed" />
                         <p class="text-muted-foreground text-sm">Selected: @(_branchValue ?? "—")</p>
                     </div>
-                </div>
-            </div>
+                </DocExample>
         </div>
     </Examples>
 </DocPage>

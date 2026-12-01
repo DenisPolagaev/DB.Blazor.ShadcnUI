@@ -28,7 +28,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// and every key exposes an <c>aria-label</c>; toggles also expose <c>aria-pressed</c>.
 /// </para>
 /// </remarks>
-public partial class VirtualKeyboard : ShadcnComponent
+public partial class VirtualKeyboard : ShadcnComponent, IAsyncDisposable
 {
     /// <summary>The ES module that edits the attached input at its caret.</summary>
     internal const string ModulePath = "./_content/DB.Blazor.ShadcnUI/dp-virtual-keyboard.js";
@@ -46,6 +46,7 @@ public partial class VirtualKeyboard : ShadcnComponent
     private bool _internalOpen;
     private bool _lastSeenOpen;
     private bool _inlineDismissed;
+    private bool _panelRendered;
     private string? _announcement;
 
     /// <summary>The key set to render.</summary>
@@ -200,6 +201,70 @@ public partial class VirtualKeyboard : ShadcnComponent
         if (_caret < 0 || _caret > length)
         {
             _caret = length;
+        }
+    }
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+
+        var shouldAttach = ShowPanel && !_panelRendered && !Inline;
+        var shouldDetach = !ShowPanel && _panelRendered && !Inline;
+        _panelRendered = ShowPanel;
+
+        if (!shouldAttach && !shouldDetach)
+        {
+            return;
+        }
+
+        try
+        {
+            _module ??= await ShadcnJs.ImportAsync(Js, ModulePath);
+            if (_module is null)
+            {
+                return;
+            }
+
+            if (shouldAttach)
+            {
+                // The panel is pinned to the viewport edge: reserve its height and keep the bound
+                // target clickable.
+                await ShadcnJs.InvokeVoidAsync(_module, "attachPanel", _root, TargetReference);
+            }
+            else
+            {
+                await ShadcnJs.InvokeVoidAsync(_module, "detachPanel", _root);
+            }
+        }
+        catch (Exception exception) when (exception is JSException or InvalidOperationException
+            or JSDisconnectedException or ObjectDisposedException)
+        {
+            // Prerendering has no layout to scroll; the panel still opens at the viewport edge.
+        }
+    }
+
+    /// <inheritdoc />
+    public async ValueTask DisposeAsync()
+    {
+        if (_module is null)
+        {
+            return;
+        }
+
+        try
+        {
+            if (_panelRendered && !Inline)
+            {
+                await ShadcnJs.InvokeVoidAsync(_module, "detachPanel", _root);
+            }
+
+            await _module.DisposeAsync();
+        }
+        catch (Exception exception) when (exception is JSException or JSDisconnectedException
+            or ObjectDisposedException or InvalidOperationException)
+        {
+            // A torn-down circuit or prerendered page has nothing to release.
         }
     }
 

@@ -11,6 +11,8 @@
 //   moveCaret(target, direction)  -> { value, caret }   direction: left|right|start|end
 //   moveCaretBy(target, offset)   -> { value, caret }
 //   focusKey(root, index)         -> focuses [data-vk-index="index"]
+//   attachPanel(root, target)     -> reserves space for the floating panel and reveals the target
+//   detachPanel(root)             -> restores the space reserved by attachPanel
 //
 // Every edit writes through the native value setter, restores the caret and dispatches a bubbling
 // `input` event, so a consumer's `@bind-Value` on the target updates exactly as if the user typed.
@@ -177,4 +179,66 @@ export function moveCaretBy(target, offset) {
 export function focusKey(root, index) {
   const key = root?.querySelector?.(`[data-vk-index="${index}"]`);
   key?.focus?.({ preventScroll: true });
+}
+
+/**
+ * Scrolls the target input out from under the floating panel. The panel is pinned to the bottom of
+ * the viewport, so a target that sits behind it cannot be clicked; centring the target keeps it
+ * visible while the keyboard is open. No-op when the target is already clear of the panel.
+ */
+export function revealTarget(root, target) {
+  const input = resolve(target);
+  const panel = root?.querySelector?.('[data-slot="virtual-keyboard-panel"]');
+
+  if (!input || !panel) {
+    return;
+  }
+
+  const panelRect = panel.getBoundingClientRect();
+  const inputRect = input.getBoundingClientRect();
+  const obscured = inputRect.bottom > panelRect.top && inputRect.top < panelRect.bottom;
+
+  if (obscured) {
+    input.scrollIntoView({ block: "center", inline: "nearest", behavior: "auto" });
+  }
+}
+
+// The floating panel overlays the page, so the last rows of a scrolled document would sit behind
+// it. `attachPanel` pads the body by the panel height while a floating keyboard is open (the
+// "bottom sheet" pattern), which both exposes the covered content and lets `revealTarget` scroll.
+const padded = new WeakSet();
+let paddingBase = null;
+let paddingCount = 0;
+
+/** Reserves room for the floating panel and reveals `target` if the panel covers it. */
+export function attachPanel(root, target) {
+  const panel = root?.querySelector?.('[data-slot="virtual-keyboard-panel"]');
+
+  if (!panel || padded.has(root)) {
+    return;
+  }
+
+  if (paddingCount === 0) {
+    paddingBase = document.body.style.paddingBottom;
+  }
+
+  paddingCount += 1;
+  padded.add(root);
+  document.body.style.paddingBottom = `${panel.getBoundingClientRect().height}px`;
+
+  revealTarget(root, target);
+}
+
+/** Restores the page padding once the floating panel closes or unmounts. */
+export function detachPanel(root) {
+  if (!padded.delete(root)) {
+    return;
+  }
+
+  paddingCount = Math.max(0, paddingCount - 1);
+
+  if (paddingCount === 0) {
+    document.body.style.paddingBottom = paddingBase ?? "";
+    paddingBase = null;
+  }
 }

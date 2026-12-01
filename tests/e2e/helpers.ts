@@ -51,7 +51,13 @@ export async function waitForBlazor(page: Page): Promise<void> {
 /** Collects page errors and console errors so a component test fails on a runtime exception. */
 export function watchErrors(page: Page): string[] {
   const errors: string[] = [];
-  page.on("pageerror", (error) => errors.push(`pageerror: ${error.message}`));
+  page.on("pageerror", (error) => {
+    // Release `dotnet run` can fail to download emitted PDBs; debug symbols are not a component error.
+    if (/\.pdb|^Failed to fetch$/i.test(error.message)) {
+      return;
+    }
+    errors.push(`pageerror: ${error.message}`);
+  });
   page.on("console", (message) => {
     if (message.type() === "error") {
       const text = message.text();
@@ -59,7 +65,12 @@ export function watchErrors(page: Page): string[] {
       // in every environment, favicon/websocket failures are unrelated to the components, and a
       // lazy block iframe aborts its runtime download when the page navigates away.
       const source = message.location().url ?? "";
-      if (/hot-reload-settings\.json|favicon|WebSocket.*failed|Fetch API cannot load .*\.wasm/i.test(text + source)) {
+      if (
+        /hot-reload-settings\.json|favicon|WebSocket.*failed|Fetch API cannot load .*\.wasm/i.test(text + source) ||
+        // Release `dotnet run` can reference emitted PDBs that the static-asset manifest did not copy.
+        // Missing debug symbols are not a component error.
+        /\.pdb|download '.*\.pdb'|integrity.*pdb/i.test(text + source)
+      ) {
         return;
       }
       errors.push(`console: ${text}`);

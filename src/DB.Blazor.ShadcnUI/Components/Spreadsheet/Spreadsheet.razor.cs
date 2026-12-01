@@ -55,6 +55,9 @@ public partial class Spreadsheet : ShadcnComponent
     private bool _focusCell;
     private string _clipboard = string.Empty;
     private ElementReference _editorReference;
+    private int _lastClickRow = -1;
+    private int _lastClickColumn = -1;
+    private long _lastClickAt;
 
     /// <summary>The JS runtime used for the optional system clipboard calls.</summary>
     [Inject]
@@ -668,7 +671,8 @@ public partial class Spreadsheet : ShadcnComponent
         int column,
         bool extend = false,
         int? anchorRow = null,
-        int? anchorColumn = null)
+        int? anchorColumn = null,
+        bool focusCell = true)
     {
         row = Math.Clamp(row, 0, RowCount - 1);
         column = Math.Clamp(column, 0, ColumnCount - 1);
@@ -683,7 +687,7 @@ public partial class Spreadsheet : ShadcnComponent
         RememberSelection();
         _editing = false;
         _editError = null;
-        _focusCell = true;
+        _focusCell = focusCell;
         SyncFormulaBar();
         await NotifySelectionAsync();
         await InvokeAsync(StateHasChanged);
@@ -716,7 +720,21 @@ public partial class Spreadsheet : ShadcnComponent
             return;
         }
 
-        await SelectAsync(row, column, args.ShiftKey);
+        var now = Environment.TickCount64;
+        var isSecondClick = row == _lastClickRow && column == _lastClickColumn && now - _lastClickAt < 500;
+        _lastClickRow = row;
+        _lastClickColumn = column;
+        _lastClickAt = now;
+
+        if (isSecondClick)
+        {
+            // A re-render between the two clicks replaces the cell element, so the browser does not
+            // raise `dblclick`; the second click on the same cell is the edit gesture instead.
+            BeginEdit(row, column);
+            return;
+        }
+
+        await SelectAsync(row, column, args.ShiftKey, focusCell: false);
     }
 
     private Task OnCellDoubleClickAsync(int row, int column, MouseEventArgs args)

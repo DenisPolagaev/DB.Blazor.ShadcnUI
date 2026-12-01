@@ -1,6 +1,6 @@
 @namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
 
-@page "/docs/credit-card-input"
+@page "/docs/components/credit-card-input"
 
 <PageTitle>Credit Card Input — shadcn/ui for Blazor</PageTitle>
 
@@ -18,22 +18,19 @@
     <Examples>
         <h3 class="docs-example-title">Basic</h3>
         <div class="docs-example">
-            <div class="docs-preview">
-                <div class="docs-preview-body">
+            <DocExample Page="P2CreditCardDocs" Title="Basic" BodyClass="docs-preview-body">
                     <div class="flex w-full max-w-md flex-col gap-2">
                         <CreditCardInput id="cc-basic" @bind-Value="_card" />
                         <p data-testid="cc-basic-value" class="text-muted-foreground text-sm">
                             @(_card is null ? "—" : $"{CreditCardInput.BrandDisplayName(_card.Brand)} · {_card.Number}")
                         </p>
                     </div>
-                </div>
-            </div>
+                </DocExample>
         </div>
 
         <h3 class="docs-example-title">Compact</h3>
         <div class="docs-example">
-            <div class="docs-preview">
-                <div class="docs-preview-body">
+            <DocExample Page="P2CreditCardDocs" Title="Compact" BodyClass="docs-preview-body">
                     <div class="flex w-full max-w-md flex-col gap-2">
                         <CreditCardInput id="cc-compact" @bind-Value="_compactCard"
                                          ShowName="false" ShowCvc="false" />
@@ -41,14 +38,12 @@
                             Name and CVC are hidden; the number and expiry still format and validate.
                         </p>
                     </div>
-                </div>
-            </div>
+                </DocExample>
         </div>
 
         <h3 class="docs-example-title">Validation</h3>
         <div class="docs-example">
-            <div class="docs-preview">
-                <div class="docs-preview-body">
+            <DocExample Page="P2CreditCardDocs" Title="Validation" BodyClass="docs-preview-body">
                     <div class="flex w-full max-w-md flex-col gap-3">
                         <CreditCardInput id="cc-validated" @ref="_validated" @bind-Value="_validatedCard" />
                         <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" OnClick="Validate">
@@ -69,8 +64,7 @@
                             }
                         }
                     </div>
-                </div>
-            </div>
+                </DocExample>
         </div>
     </Examples>
 </DocPage>

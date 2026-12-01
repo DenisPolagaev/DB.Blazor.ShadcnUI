@@ -14076,6 +14076,550 @@ public static class ExampleCode
         </div>
         """,
 
+        ["P2CascaderDocs|Basic"] =
+            """
+        <div class="flex w-full max-w-md flex-col gap-2">
+            <Cascader TItem="string" id="cascader-basic" @bind-Value="_single" Options="_options"
+                      Placeholder="Pick a destination" />
+            <p class="text-muted-foreground text-sm">Selected: @(_single ?? "—")</p>
+        </div>
+        """,
+
+        ["P2CascaderDocs|Multiple With Tags"] =
+            """
+        <div class="flex w-full max-w-md flex-col gap-2">
+            <Cascader TItem="string" id="cascader-multiple" Multiple="true" @bind-Values="_values"
+                      Options="_options" MaxTagCount="3" Placeholder="Pick destinations" />
+            <p class="text-muted-foreground text-sm">
+                Selected: @(_values.Count == 0 ? "—" : string.Join(", ", _values))
+            </p>
+        </div>
+        """,
+
+        ["P2CascaderDocs|Search And Async Levels"] =
+            """
+        <div class="flex w-full max-w-md flex-col gap-2">
+            <Cascader TItem="string" id="cascader-async" @bind-Value="_asyncValue"
+                      Options="_asyncOptions" AsyncLoader="LoadAsync"
+                      Placeholder="Pick a remote item" />
+            <p class="text-muted-foreground text-sm">Selected: @(_asyncValue ?? "—")</p>
+        </div>
+        """,
+
+        ["P2CascaderDocs|Branches, Disabled And Clear"] =
+            """
+        <div class="flex w-full max-w-md flex-col gap-2">
+            <Cascader TItem="string" id="cascader-branches" @bind-Value="_branchValue"
+                      Options="_options" ChangeOnSelect="true" Clearable="true"
+                      Placeholder="A branch can be committed" />
+            <p class="text-muted-foreground text-sm">Selected: @(_branchValue ?? "—")</p>
+        </div>
+        """,
+
+        ["P2CompareSliderDocs|Default"] =
+            """
+        <CompareSlider BeforeLabel="Before" AfterLabel="After" AriaLabel="Color comparison"
+                       Style="height: 320px; max-width: 48rem">
+            <Before>
+                <div style="width: 100%; height: 100%; background: linear-gradient(135deg, #2563eb, #7c3aed 55%, #db2777)"></div>
+            </Before>
+            <After>
+                <div style="width: 100%; height: 100%; background: linear-gradient(135deg, #f59e0b, #10b981 55%, #0ea5e9)"></div>
+            </After>
+        </CompareSlider>
+        """,
+
+        ["P2CompareSliderDocs|Labels"] =
+            """
+        <CompareSlider BeforeLabel="Kickflip" AfterLabel="Heelflip" AriaLabel="Trick comparison"
+                       Style="height: 280px; max-width: 48rem">
+            <Before>
+                <div class="flex items-center justify-center bg-muted text-center"
+                     style="width: 100%; height: 100%">
+                    <span class="text-2xl font-bold">Kickflip</span>
+                </div>
+            </Before>
+            <After>
+                <div class="flex items-center justify-center bg-primary text-center text-primary-foreground"
+                     style="width: 100%; height: 100%">
+                    <span class="text-2xl font-bold">Heelflip</span>
+                </div>
+            </After>
+        </CompareSlider>
+        """,
+
+        ["P2CompareSliderDocs|Vertical"] =
+            """
+        <CompareSlider Orientation="ShadcnOrientation.Vertical"
+                       BeforeLabel="Before" AfterLabel="After" Step="5"
+                       AriaLabel="Vertical comparison"
+                       Style="height: 360px; width: 320px">
+            <Before>
+                <div style="width: 100%; height: 100%; background: linear-gradient(180deg, #0ea5e9, #2563eb)"></div>
+            </Before>
+            <After>
+                <div style="width: 100%; height: 100%; background: linear-gradient(180deg, #f97316, #db2777)"></div>
+            </After>
+        </CompareSlider>
+        """,
+
+        ["P2CreditCardDocs|Basic"] =
+            """
+        <div class="flex w-full max-w-md flex-col gap-2">
+            <CreditCardInput id="cc-basic" @bind-Value="_card" />
+            <p data-testid="cc-basic-value" class="text-muted-foreground text-sm">
+                @(_card is null ? "—" : $"{CreditCardInput.BrandDisplayName(_card.Brand)} · {_card.Number}")
+            </p>
+        </div>
+        """,
+
+        ["P2CreditCardDocs|Compact"] =
+            """
+        <div class="flex w-full max-w-md flex-col gap-2">
+            <CreditCardInput id="cc-compact" @bind-Value="_compactCard"
+                             ShowName="false" ShowCvc="false" />
+            <p class="text-muted-foreground text-sm">
+                Name and CVC are hidden; the number and expiry still format and validate.
+            </p>
+        </div>
+        """,
+
+        ["P2CreditCardDocs|Validation"] =
+            """
+        <div class="flex w-full max-w-md flex-col gap-3">
+            <CreditCardInput id="cc-validated" @ref="_validated" @bind-Value="_validatedCard" />
+            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" OnClick="Validate">
+                Validate
+            </Button>
+            @if (_messages is not null)
+            {
+                @if (_messages.Count == 0)
+                {
+                    <p data-testid="cc-valid" class="text-sm text-emerald-600">The card is valid.</p>
+                }
+                else
+                {
+                    @foreach (var message in _messages)
+                    {
+                        <p data-testid="cc-error" class="text-destructive text-sm">@message</p>
+                    }
+                }
+            }
+        </div>
+        """,
+
+        ["P2DockDocs|Basic"] =
+            """
+        <Dock AriaLabel="Application dock">
+            <DockIcon Id="search" Label="Search" Active="true"><SearchIcon /></DockIcon>
+            <DockIcon Id="copy" Label="Copy"><CopyIcon /></DockIcon>
+            <DockIcon Id="info" Label="Info" Badge="2"><InfoIcon /></DockIcon>
+            <DockIcon Id="check" Label="Tasks"><CheckIcon /></DockIcon>
+        </Dock>
+        """,
+
+        ["P2DockDocs|Vertical"] =
+            """
+        <div class="flex h-72 items-center justify-start">
+            <Dock Position="DockPosition.Left" AriaLabel="Editor tools" IconSize="36">
+                <DockIcon Id="search" Label="Find" Active="true"><SearchIcon /></DockIcon>
+                <DockIcon Id="copy" Label="Duplicate"><CopyIcon /></DockIcon>
+                <DockIcon Id="info" Label="Details"><InfoIcon /></DockIcon>
+            </Dock>
+        </div>
+        """,
+
+        ["P2DockDocs|With labels"] =
+            """
+        <Dock Items="_labelled" ShowLabels="true" AriaLabel="Workspace dock" />
+        """,
+
+        ["P2DurationPickerDocs|Basic"] =
+            """
+        <div class="flex w-full max-w-sm flex-col gap-2">
+            <DurationPicker @bind-Value="_basicExample" AriaLabel="Duration" Class="w-64" />
+            <p class="text-muted-foreground text-sm">Value: @Echo(_basicExample)</p>
+        </div>
+        """,
+
+        ["P2DurationPickerDocs|Step and bounds"] =
+            """
+        <div class="flex w-full max-w-sm flex-col gap-2">
+            <DurationPicker @bind-Value="_bounded" Step="@_step" Min="@_min" Max="@_max"
+                            ShowDays="false" AriaLabel="Meeting length" Class="w-64" />
+            <p class="text-muted-foreground text-sm">
+                Value: @Echo(_bounded) · 30 minutes to 3 hours · step 5 minutes
+            </p>
+        </div>
+        """,
+
+        ["P2DurationPickerDocs|Inline"] =
+            """
+        <div class="flex w-full max-w-sm flex-col gap-2">
+            <DurationPicker @bind-Value="_inline" Inline="true" AriaLabel="Inline duration" />
+            <p class="text-muted-foreground text-sm">Value: @Echo(_inline)</p>
+        </div>
+        """,
+
+        ["P2GanttDocs|Month"] =
+            """
+        <Gantt Tasks="_tasks" Anchor="_anchor" View="GanttView.Month" ShowDependencies="true"
+               AriaLabel="Project plan" Class="max-w-6xl" />
+        """,
+
+        ["P2GanttDocs|Week"] =
+            """
+        <Gantt Tasks="_tasks" Anchor="_anchor" View="GanttView.Week"
+               Editable="true" Resizable="true" ShowDependencies="true"
+               AriaLabel="Editable week" Class="max-w-6xl" />
+        """,
+
+        ["P2GanttDocs|Day"] =
+            """
+        <Gantt Tasks="_tasks" Anchor="_day" View="GanttView.Day" ShowToday="true"
+               ShowDependencies="true" AriaLabel="Day view" Class="max-w-6xl" />
+        """,
+
+        ["P2GanttDocs|Load Data"] =
+            """
+        <div class="flex w-full max-w-6xl flex-col gap-2">
+            <Gantt LoadData="@LoadTasksAsync" Anchor="_anchor" View="GanttView.Month"
+                   ShowDependencies="false" AriaLabel="Server plan" />
+            <p class="text-muted-foreground text-sm">
+                Tasks are loaded for the visible range of the current view.
+            </p>
+        </div>
+        """,
+
+        ["P2MarkdownEditorDocs|Basic"] =
+            """
+        <div class="flex w-full max-w-2xl flex-col gap-2">
+            <MarkdownEditor @bind-Value="_basicExample" Height="180px"
+                            Placeholder="Write Markdown…" AriaLabel="Basic Markdown" />
+            <span class="text-sm text-muted-foreground">Source: @Length(_basicExample) characters</span>
+        </div>
+        """,
+
+        ["P2MarkdownEditorDocs|Split preview"] =
+            """
+        <div class="flex w-full max-w-3xl flex-col gap-2">
+            <MarkdownEditor @bind-Value="_split" ViewMode="MarkdownEditorViewMode.Split"
+                            Height="260px" AriaLabel="Split Markdown" />
+            <span class="text-sm text-muted-foreground">
+                The preview re-renders on every keystroke; the toolbar commands share the same value.
+            </span>
+        </div>
+        """,
+
+        ["P2MarkdownEditorDocs|Preview only"] =
+            """
+        <div class="w-full max-w-3xl">
+            <MarkdownEditor Value="@SplitSample" PreviewOnly="true" AriaLabel="Rendered Markdown" />
+        </div>
+        """,
+
+        ["P2MarkdownEditorDocs|Disabled and read only"] =
+            """
+        <div class="flex w-full max-w-2xl flex-col gap-3">
+            <div class="flex flex-col gap-1">
+                <span class="text-xs font-medium text-muted-foreground">Disabled</span>
+                <MarkdownEditor Value="@SplitSample" Disabled="true" Height="140px" AriaLabel="Disabled Markdown" />
+            </div>
+            <div class="flex flex-col gap-1">
+                <span class="text-xs font-medium text-muted-foreground">Read only</span>
+                <MarkdownEditor Value="@SplitSample" ReadOnly="true" Height="180px" AriaLabel="Read only Markdown" />
+            </div>
+        </div>
+        """,
+
+        ["P2MentionDocs|Basic"] =
+            """
+        <div class="flex w-full max-w-md flex-col gap-2">
+            <Mention @bind-Value="_basic" Items="@Users" AriaLabel="Mention users"
+                     Placeholder="Type @@ to mention someone…" />
+            <span id="mention-basic-state" class="text-sm text-muted-foreground">@(_basic ?? string.Empty)</span>
+        </div>
+        """,
+
+        ["P2MentionDocs|Custom trigger and filter"] =
+            """
+        <div class="flex w-full max-w-md flex-col gap-2">
+            <Mention @bind-Value="_command" Items="@Commands" Trigger="/" Filter="@StartsWithFilter"
+                     MaxSuggestions="4" AriaLabel="Command"
+                     Placeholder="Type / to use a command…" />
+            <span id="mention-command-state" class="text-sm text-muted-foreground">@(_command ?? string.Empty)</span>
+        </div>
+        """,
+
+        ["P2MentionDocs|Async provider"] =
+            """
+        <div class="flex w-full max-w-md flex-col gap-2">
+            <Mention @bind-Value="_async" Provider="@SearchAsync" DebounceMilliseconds="150"
+                     AriaLabel="Remote users" Placeholder="Type @@ to search people…" />
+            <span id="mention-async-state" class="text-sm text-muted-foreground">@(_async ?? string.Empty)</span>
+        </div>
+        """,
+
+        ["P2PivotTableDocs|Regional sales"] =
+            """
+        <PivotTable TItem="Sale" Items="_sales" Rows="_rows" Columns="_columns" Measures="_measures"
+                    AriaLabel="Sales by region and year" />
+        """,
+
+        ["P2PivotTableDocs|Nested rows"] =
+            """
+        <PivotTable TItem="Sale" Items="_sales" Rows="_nestedRows" Columns="_columns"
+                    Measures="_nestedMeasures" AriaLabel="Sales by region and category" />
+        """,
+
+        ["P2PivotTableDocs|Custom cells"] =
+            """
+        <PivotTable TItem="Sale" Items="_sales" Rows="_rows" Columns="_columns" Measures="_formattedMeasures"
+                    Density="DataTableDensity.Compact" AriaLabel="Formatted sales by region and year">
+            <CellTemplate Context="cell">
+                <span data-testid="pivot-amount"
+                      class="inline-flex items-center rounded-md bg-muted px-2 py-0.5 font-mono text-xs">
+                    @cell.FormattedValue
+                </span>
+            </CellTemplate>
+        </PivotTable>
+        """,
+
+        ["P2QueryBuilderDocs|Basic"] =
+            """
+        <div class="flex w-full max-w-lg flex-col gap-3">
+            <QueryBuilder TItem="string" @bind-Value="_basic" Fields="@Fields" AriaLabel="Task filter" />
+            <span id="query-builder-basic-state" class="text-sm text-muted-foreground">@Describe(_basic)</span>
+        </div>
+        """,
+
+        ["P2QueryBuilderDocs|Nested groups"] =
+            """
+        <div class="flex w-full max-w-lg flex-col gap-3">
+            <QueryBuilder TItem="string" @bind-Value="_nested" Fields="@Fields" MaxDepth="3"
+                          AriaLabel="Nested filter" />
+            <span id="query-builder-nested-state" class="text-sm text-muted-foreground">@Describe(_nested)</span>
+        </div>
+        """,
+
+        ["P2QueryBuilderDocs|SQL preview"] =
+            """
+        <div class="flex w-full max-w-lg flex-col gap-3">
+            <QueryBuilder TItem="string" @bind-Value="_sql" Fields="@Fields" SqlPreview="true"
+                          Dialect="QuerySqlDialect.Postgres" AriaLabel="SQL filter" />
+            <span id="query-builder-sql-state" class="text-sm text-muted-foreground">@Describe(_sql)</span>
+        </div>
+        """,
+
+        ["P2TextAnimateDocs|Typing"] =
+            """
+        <TextAnimate Text="Hello World! 👋" Mode="TextAnimateMode.Typing" Delay="300"
+                     Duration="80" Loop="true" Cursor="true" As="span" Class="text-2xl font-medium" />
+        """,
+
+        ["P2TextAnimateDocs|Rotate"] =
+            """
+        <div class="flex items-baseline gap-2 text-3xl font-semibold">
+            <span>Build</span>
+            <TextAnimate Items="_rotate" Mode="TextAnimateMode.Rotate" Loop="true"
+                         Duration="1800" As="span" Class="text-primary" />
+        </div>
+        """,
+
+        ["P2TextAnimateDocs|Morph"] =
+            """
+        <TextAnimate Items="_morph" Mode="TextAnimateMode.Morph" Loop="true"
+                     Duration="2200" As="h3" Class="text-2xl font-semibold" />
+        """,
+
+        ["P2TextAnimateDocs|Per character"] =
+            """
+        <TextAnimate Text="One grapheme at a time" Mode="TextAnimateMode.PerCharacter"
+                     Animation="TextAnimateVariant.SlideUp" Stagger="24" Delay="100"
+                     As="p" Class="text-lg" />
+        """,
+
+        ["P3ContributionGraphDocs|Custom colors"] =
+            """
+        <div class="w-full max-w-3xl">
+            <ContributionGraph Days="@BasicDays" EndDate="@Today" ColorScheme="ContributionColorScheme.Green"
+                               BlockSize="10" BlockMargin="3" BlockRadius="2"
+                               AriaLabel="Green themed contributions" />
+        </div>
+        """,
+
+        ["P3ContributionGraphDocs|Monday start and a range"] =
+            """
+        <div class="w-full max-w-3xl">
+            <ContributionGraph Days="@RangeDays" StartDate="RangeStart" EndDate="RangeEnd"
+                               WeekStart="DayOfWeek.Monday" ShowTotal="true"
+                               AriaLabel="Contributions from January to March" />
+        </div>
+        """,
+
+        ["P3ContributionGraphDocs|Compact"] =
+            """
+        <div class="w-full max-w-2xl">
+            <ContributionGraph Days="@BasicDays" EndDate="@Today" ShowMonthLabels="false"
+                               ShowWeekdayLabels="false" ShowLegend="false" BlockSize="9"
+                               ColorScheme="ContributionColorScheme.Violet"
+                               AriaLabel="Compact contribution graph" />
+        </div>
+        """,
+
+        ["P3ResponseStreamDocs|Fade"] =
+            """
+        <div class="flex w-full max-w-2xl flex-col gap-2" id="response-fade">
+            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" id="response-fade-start"
+                    OnClick="StartFade" Disabled="@_fadeStreaming" Class="w-fit">
+                Stream with fade
+            </Button>
+            <ResponseStream Content="@_fade" Streaming="@_fadeStreaming" Mode="StreamMode.Fade"
+                            Speed="45" ShowCursor="true" Completed="OnFadeCompleted"
+                            AriaLabel="Faded answer" />
+        </div>
+        """,
+
+        ["P3ResponseStreamDocs|Slide"] =
+            """
+        <div class="flex w-full max-w-2xl flex-col gap-2" id="response-slide">
+            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" id="response-slide-start"
+                    OnClick="StartSlide" Disabled="@_slideStreaming" Class="w-fit">
+                Stream with slide
+            </Button>
+            <ResponseStream Content="@_slide" Streaming="@_slideStreaming" Mode="StreamMode.Slide"
+                            Speed="45" ShowCursor="false" Completed="OnSlideCompleted"
+                            AriaLabel="Sliding answer" />
+        </div>
+        """,
+
+        ["P3ResponseStreamDocs|Markdown"] =
+            """
+        <div class="flex w-full max-w-2xl flex-col gap-2" id="response-markdown">
+            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" id="response-markdown-start"
+                    OnClick="StartMarkdown" Disabled="@_markdownStreaming" Class="w-fit">
+                Stream Markdown
+            </Button>
+            <ResponseStream Content="@_markdown" Streaming="@_markdownStreaming" Markdown="true"
+                            Speed="50" ShowCursor="true" Completed="OnMarkdownCompleted"
+                            AriaLabel="Streamed Markdown answer" />
+        </div>
+        """,
+
+        ["P3SpreadsheetDocs|Basic"] =
+            """
+        <Spreadsheet Worksheet="_editable" Rows="10" Columns="5" AriaLabel="Editable plan" />
+        """,
+
+        ["P3SpreadsheetDocs|Formulas"] =
+            """
+        <Spreadsheet Worksheet="_formulas" Rows="10" Columns="5" AriaLabel="Formula examples" />
+        """,
+
+        ["P3SpreadsheetDocs|Import & Export"] =
+            """
+        <div class="flex w-full flex-col gap-2">
+            <Spreadsheet @ref="_io" Worksheet="_importExport" Rows="8" Columns="4"
+                         AriaLabel="Import and export example" />
+            <div class="flex flex-wrap items-center gap-1">
+                <button type="button" data-slot="spreadsheet-export-csv" @onclick="ExportCsvAsync"
+                        class="rounded-md border border-border px-2 py-1 text-xs hover:bg-accent">
+                    Export CSV
+                </button>
+                <button type="button" data-slot="spreadsheet-export-xlsx" @onclick="ExportXlsxAsync"
+                        class="rounded-md border border-border px-2 py-1 text-xs hover:bg-accent">
+                    Export XLSX
+                </button>
+                <button type="button" data-slot="spreadsheet-import-csv" @onclick="ImportCsvAsync"
+                        class="rounded-md border border-border px-2 py-1 text-xs hover:bg-accent">
+                    Import sample CSV
+                </button>
+            </div>
+            <pre data-slot="spreadsheet-export-output"
+                 class="max-h-32 overflow-auto rounded-md bg-muted p-2 text-xs">@_exportOutput</pre>
+        </div>
+        """,
+
+        ["P3TranscriptViewerDocs|Click to seek"] =
+            """
+        <div class="flex w-full max-w-2xl flex-col gap-3">
+            <span class="text-sm text-muted-foreground">
+                Activate a row: the viewer raises <code>CurrentTimeChanged</code> and the active
+                row moves. The play button drives the same position.
+            </span>
+            <TranscriptViewer Segments="@PreviewSegments" CurrentTime="@_time" CurrentTimeChanged="Seek"
+                              AriaLabel="Click to seek transcript" Height="16rem" />
+        </div>
+        """,
+
+        ["P3TranscriptViewerDocs|Read only"] =
+            """
+        <div class="w-full max-w-2xl">
+            <TranscriptViewer Segments="@PreviewSegments" CurrentTime="18" Seekable="false"
+                              AutoScroll="false" AriaLabel="Read-only transcript" Height="16rem" />
+        </div>
+        """,
+
+        ["P3TranscriptViewerDocs|Follow and auto-scroll"] =
+            """
+        <div class="flex w-full max-w-2xl flex-col gap-2">
+            <span class="text-sm text-muted-foreground">
+                A long transcript in a fixed-height viewport. Select the last row to seek and
+                watch the automatic scroll (disabled under reduced motion) bring it into view.
+            </span>
+            <TranscriptViewer Segments="@AllSegments" CurrentTime="@_time" CurrentTimeChanged="Seek"
+                              AriaLabel="Long transcript" Height="14rem" />
+        </div>
+        """,
+
+        ["P3VirtualKeyboardDocs|Basic"] =
+            """
+        <div class="flex w-full max-w-3xl flex-col gap-3">
+            <Input @bind-Value="_basic" Placeholder="Type with the keyboard" aria-label="Basic value" />
+            <VirtualKeyboard Inline="true" @bind-Value="_basic" OnKey="RememberBasicKey" />
+            <p class="text-sm text-muted-foreground">
+                Value: @(_basic ?? "—") · Last key: @(_lastBasicKey ?? "—")
+            </p>
+        </div>
+        """,
+
+        ["P3VirtualKeyboardDocs|Layouts"] =
+            """
+        <div class="flex w-full max-w-3xl flex-col gap-3">
+            <div class="flex flex-wrap gap-2">
+                <Button Variant="@LayoutVariant(_layout, VirtualKeyboardLayout.Qwerty)" Size="ButtonSize.Sm"
+                        OnClick="() => _layout = VirtualKeyboardLayout.Qwerty">QWERTY</Button>
+                <Button Variant="@LayoutVariant(_layout, VirtualKeyboardLayout.Azerty)" Size="ButtonSize.Sm"
+                        OnClick="() => _layout = VirtualKeyboardLayout.Azerty">AZERTY</Button>
+                <Button Variant="@LayoutVariant(_layout, VirtualKeyboardLayout.Qwertz)" Size="ButtonSize.Sm"
+                        OnClick="() => _layout = VirtualKeyboardLayout.Qwertz">QWERTZ</Button>
+                <Button Variant="@LayoutVariant(_layout, VirtualKeyboardLayout.Numeric)" Size="ButtonSize.Sm"
+                        OnClick="() => _layout = VirtualKeyboardLayout.Numeric">Numeric</Button>
+                <Button Variant="@LayoutVariant(_layout, VirtualKeyboardLayout.Phone)" Size="ButtonSize.Sm"
+                        OnClick="() => _layout = VirtualKeyboardLayout.Phone">Phone</Button>
+            </div>
+            <Input @bind-Value="_layoutValue" Placeholder="Layout value" aria-label="Layout value" />
+            <VirtualKeyboard Inline="true" Layout="_layout" @bind-Value="_layoutValue" />
+            <p class="text-sm text-muted-foreground">Value: @(_layoutValue ?? "—")</p>
+        </div>
+        """,
+
+        ["P3VirtualKeyboardDocs|Popover And Target"] =
+            """
+        <div class="flex w-full max-w-xl flex-col gap-3">
+            <Input id="virtual-keyboard-target" @bind-Value="_targetValue"
+                   Placeholder="Focus the keyboard target" aria-label="Keyboard target" />
+            <div class="flex items-center gap-2">
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" OnClick="ToggleOpen">
+                    @(_open ? "Hide keyboard" : "Show keyboard")
+                </Button>
+                <span class="text-sm text-muted-foreground">@(_targetValue ?? "—")</span>
+            </div>
+            <VirtualKeyboard TargetId="virtual-keyboard-target" @bind-Open="_open"
+                             @bind-Value="_targetValue" />
+        </div>
+        """,
+
         ["PrimitiveDocs|Variants & Sizes"] =
             """
         <div class="flex w-full max-w-md flex-col gap-2">
