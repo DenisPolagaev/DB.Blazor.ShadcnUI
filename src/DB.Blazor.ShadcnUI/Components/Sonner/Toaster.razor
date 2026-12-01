@@ -1,19 +1,38 @@
 @namespace DB.Blazor.ShadcnUI.Components
+@using Microsoft.AspNetCore.Components.Web
 @implements IDisposable
 @inject ToastService Toasts
 
 @* shadcn's `sonner` is a thin wrapper around the Sonner package; the port reproduces its layout
    (bottom-right stack, status icon, title + description, dismiss button) on the shadcn tokens, with
-   the same slide/fade utilities and an auto-dismiss timer. *@
+   the same slide/fade utilities and a per-toast auto-dismiss timer. *@
 <section data-slot="toaster" aria-label="@ShadcnLocalizer.Get("Notifications")" aria-live="polite"
          class="toaster group pointer-events-none fixed inset-x-0 bottom-0 z-50 flex flex-col items-center gap-2 p-4 sm:items-end">
     @foreach (var toast in Toasts.Toasts)
     {
+        var assertive = IsAssertive(toast.Type);
         <div @key="toast.Id" data-slot="sonner-toast" data-type="@TypeName(toast.Type)"
              data-state="@(_closing.Contains(toast.Id) ? "closed" : "open")"
-             class="cn-toast pointer-events-auto grid w-full max-w-sm gap-1 border bg-popover p-4 text-sm text-popover-foreground shadow-lg duration-200 data-open:animate-in data-open:fade-in-0 data-open:slide-in-from-bottom-2 data-closed:animate-out data-closed:fade-out-0 data-closed:slide-out-to-bottom-2">
+             data-dismissible="@(toast.Dismissible ? "true" : "false")"
+             role="@(assertive ? "alert" : "status")"
+             aria-live="@(assertive ? "assertive" : "polite")"
+             aria-atomic="true"
+             tabindex="@(toast.OnClick is null ? null : "0")"
+             class="@Cn.Merge("cn-toast pointer-events-auto grid w-full max-w-sm gap-1 border bg-popover p-4 text-sm text-popover-foreground shadow-lg duration-200 data-open:animate-in data-open:fade-in-0 data-open:slide-in-from-bottom-2 data-closed:animate-out data-closed:fade-out-0 data-closed:slide-out-to-bottom-2", toast.OnClick is null ? null : "cursor-pointer")"
+             @onclick="() => HandleClickAsync(toast)"
+             @onkeydown="args => HandleKeyDownAsync(toast, args)"
+             @onmouseenter="() => PauseTimer(toast.Id)"
+             @onmouseleave="() => ResumeTimer(toast.Id)"
+             @onfocus="() => PauseTimer(toast.Id)"
+             @onblur="() => ResumeTimer(toast.Id)"
+             @onfocusin="() => PauseTimer(toast.Id)"
+             @onfocusout="() => ResumeTimer(toast.Id)">
             <div class="flex items-start gap-3">
-                @if (toast.Type != ToastType.Default)
+                @if (toast.Icon is not null)
+                {
+                    <span data-icon class="mt-0.5 size-4 shrink-0" aria-hidden="true">@toast.Icon</span>
+                }
+                else if (toast.Type != ToastType.Default)
                 {
                     <span data-icon class="mt-0.5 size-4 shrink-0" aria-hidden="true">
                         @switch (toast.Type)
@@ -43,53 +62,213 @@
                         <div class="text-muted-foreground">@toast.Description</div>
                     }
                 </div>
-                <button type="button" aria-label="@ShadcnLocalizer.Get("Close")" class="ml-auto rounded-xs opacity-70 transition-opacity hover:opacity-100"
-                        @onclick="() => DismissAnimatedAsync(toast.Id)">
-                    <XIcon Class="size-4" />
-                </button>
+                @if (toast.CloseButton && toast.Dismissible)
+                {
+                    <button type="button" data-slot="sonner-close" aria-label="@ShadcnLocalizer.Get("Close")"
+                            class="ml-auto rounded-xs opacity-70 transition-opacity hover:opacity-100"
+                            @onclick="() => DismissAnimatedAsync(toast.Id)" @onclick:stopPropagation="true">
+                        <XIcon Class="size-4" />
+                    </button>
+                }
             </div>
-            @if (!string.IsNullOrWhiteSpace(toast.Action))
+            @if (!string.IsNullOrWhiteSpace(toast.ActionLabel))
             {
-                <div class="text-xs font-medium text-primary">@toast.Action</div>
+                if (toast.Action is not null)
+                {
+                    <button type="button" data-slot="sonner-action" aria-label="@toast.ActionLabel"
+                            class="w-fit rounded-xs text-xs font-medium text-primary underline-offset-4 hover:underline"
+                            @onclick="() => InvokeActionAsync(toast)" @onclick:stopPropagation="true">
+                        @toast.ActionLabel
+                    </button>
+                }
+                else
+                {
+                    <div data-slot="sonner-action" class="text-xs font-medium text-primary">@toast.ActionLabel</div>
+                }
             }
         </div>
     }
 </section>
 
 @code {
-    /// <summary>How long a toast stays on screen.</summary>
+    /// <summary>How long a toast that does not set its own duration stays on screen.</summary>
     [Parameter] public int DurationMilliseconds { get; set; } = 4000;
-
-    private CancellationTokenSource? _timer;
-
-    protected override void OnInitialized() => Toasts.Changed += HandleChanged;
-
-    private void HandleChanged() => _ = InvokeAsync(async () =>
-    {
-        StateHasChanged();
-        await ScheduleDismissAsync();
-    });
-
-    private async Task ScheduleDismissAsync()
-    {
-        _timer?.Cancel();
-        _timer?.Dispose();
-        _timer = new CancellationTokenSource();
-        var token = _timer.Token;
-        try
-        {
-            await Task.Delay(DurationMilliseconds, token);
-            var closing = Toasts.Toasts.Select(toast => DismissAnimatedAsync(toast.Id)).ToArray();
-            await Task.WhenAll(closing);
-        }
-        catch (OperationCanceledException)
-        {
-        }
-    }
 
     private const int CloseAnimationMilliseconds = 200;
 
     private readonly HashSet<Guid> _closing = new();
+    private readonly Dictionary<Guid, ToastTimerState> _timers = new();
+
+    private bool _disposed;
+
+    protected override void OnInitialized() => Toasts.Changed += HandleChanged;
+
+    protected override void OnParametersSet() => ReconcileTimers();
+
+    /// <summary>Re-renders the stack and reconciles the per-toast countdowns with the queue.</summary>
+    private void HandleChanged() => _ = InvokeAsync(() =>
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        ReconcileTimers();
+        StateHasChanged();
+    });
+
+    /// <summary>
+    /// Starts a countdown for every new toast, stops the ones that left the queue and restarts a
+    /// countdown whose toast received a new duration through <see cref="ToastService.Update(Guid, ToastOptions)"/>.
+    /// </summary>
+    private void ReconcileTimers()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        var live = Toasts.Toasts.Select(toast => toast.Id).ToHashSet();
+        foreach (var stale in _timers.Keys.Where(id => !live.Contains(id)).ToArray())
+        {
+            if (_timers.Remove(stale, out var state))
+            {
+                Cancel(state);
+            }
+        }
+
+        foreach (var toast in Toasts.Toasts)
+        {
+            var duration = ResolveDuration(toast);
+            if (_timers.TryGetValue(toast.Id, out var state))
+            {
+                if (state.Duration == duration)
+                {
+                    continue;
+                }
+
+                Cancel(state);
+                state.Duration = duration;
+                state.Remaining = duration ?? TimeSpan.Zero;
+                if (duration is null)
+                {
+                    state.PauseDepth = 0;
+                }
+                else if (state.PauseDepth == 0)
+                {
+                    StartCountdown(toast.Id, state);
+                }
+                else
+                {
+                    state.StartedAt = DateTimeOffset.UtcNow;
+                }
+            }
+            else if (duration is not null)
+            {
+                state = new ToastTimerState { Duration = duration, Remaining = duration.Value };
+                _timers[toast.Id] = state;
+                StartCountdown(toast.Id, state);
+            }
+        }
+    }
+
+    /// <summary>The effective duration of a toast, or <see langword="null"/> when it does not expire.</summary>
+    private TimeSpan? ResolveDuration(ToastMessage toast)
+    {
+        if (!toast.Dismissible)
+        {
+            return null;
+        }
+
+        var duration = toast.Duration ?? TimeSpan.FromMilliseconds(DurationMilliseconds);
+        return duration > TimeSpan.Zero ? duration : null;
+    }
+
+    /// <summary>Stops the countdown while the pointer is over the toast or a child has focus.</summary>
+    private void PauseTimer(Guid id)
+    {
+        if (_disposed || !_timers.TryGetValue(id, out var state) || state.Duration is null)
+        {
+            return;
+        }
+
+        state.PauseDepth++;
+        if (state.PauseDepth > 1)
+        {
+            return;
+        }
+
+        state.Remaining -= DateTimeOffset.UtcNow - state.StartedAt;
+        if (state.Remaining < TimeSpan.Zero)
+        {
+            state.Remaining = TimeSpan.Zero;
+        }
+
+        Cancel(state);
+    }
+
+    /// <summary>Resumes the remaining countdown once neither the pointer nor focus holds it.</summary>
+    private void ResumeTimer(Guid id)
+    {
+        if (_disposed || !_timers.TryGetValue(id, out var state) || state.PauseDepth == 0)
+        {
+            return;
+        }
+
+        state.PauseDepth--;
+        if (state.PauseDepth > 0 || state.Duration is null)
+        {
+            return;
+        }
+
+        if (state.Remaining <= TimeSpan.Zero)
+        {
+            _ = InvokeAsync(() => DismissAnimatedAsync(id));
+        }
+        else
+        {
+            StartCountdown(id, state);
+        }
+    }
+
+    /// <summary>Restarts the countdown of one toast from its remaining time.</summary>
+    private void StartCountdown(Guid id, ToastTimerState state)
+    {
+        Cancel(state);
+        state.Cancellation = new CancellationTokenSource();
+        state.StartedAt = DateTimeOffset.UtcNow;
+        _ = CountdownAsync(id, state.Remaining, state.Cancellation.Token);
+    }
+
+    /// <summary>Waits for the remaining duration and then plays the exit animation.</summary>
+    private async Task CountdownAsync(Guid id, TimeSpan remaining, CancellationToken token)
+    {
+        try
+        {
+            await Task.Delay(remaining, token);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        if (_disposed || token.IsCancellationRequested)
+        {
+            return;
+        }
+
+        await InvokeAsync(() => DismissAnimatedAsync(id));
+    }
+
+    /// <summary>Cancels and disposes the countdown of one toast.</summary>
+    private static void Cancel(ToastTimerState state)
+    {
+        state.Cancellation?.Cancel();
+        state.Cancellation?.Dispose();
+        state.Cancellation = null;
+    }
+
+    private static bool IsAssertive(ToastType type) => type is ToastType.Error or ToastType.Warning;
 
     private static string TypeName(ToastType type) => type switch
     {
@@ -101,27 +280,97 @@
         _ => "default",
     };
 
+    /// <summary>Invokes the body click callback; the close and action buttons stop propagation.</summary>
+    private static async Task HandleClickAsync(ToastMessage toast)
+    {
+        if (toast.OnClick is not null)
+        {
+            await toast.OnClick(toast);
+        }
+    }
+
+    /// <summary>Activates a clickable toast from the keyboard, mirroring a native button.</summary>
+    private static async Task HandleKeyDownAsync(ToastMessage toast, KeyboardEventArgs args)
+    {
+        if (toast.OnClick is not null && args.Key is "Enter" or " ")
+        {
+            await toast.OnClick(toast);
+        }
+    }
+
+    /// <summary>Invokes the action callback with the toast, so it sees <see cref="ToastMessage.Payload"/>.</summary>
+    private static async Task InvokeActionAsync(ToastMessage toast)
+    {
+        if (toast.Action is not null)
+        {
+            await toast.Action(toast);
+        }
+    }
+
     /// <summary>Marks the toast `closed`, lets the exit animation play, then removes it.</summary>
     private async Task DismissAnimatedAsync(Guid id)
     {
-        if (!_closing.Add(id))
+        if (_disposed || !_closing.Add(id))
         {
             return;
         }
 
         await InvokeAsync(StateHasChanged);
-        await Task.Delay(CloseAnimationMilliseconds);
 
-        _closing.Remove(id);
-        Toasts.Dismiss(id);
-        await InvokeAsync(StateHasChanged);
+        try
+        {
+            await Task.Delay(CloseAnimationMilliseconds);
+        }
+        finally
+        {
+            _closing.Remove(id);
+            if (!_disposed)
+            {
+                Toasts.Dismiss(id);
+            }
+        }
+
+        if (!_disposed)
+        {
+            await InvokeAsync(StateHasChanged);
+        }
     }
 
     /// <inheritdoc />
     public void Dispose()
     {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _disposed = true;
         Toasts.Changed -= HandleChanged;
-        _timer?.Cancel();
-        _timer?.Dispose();
+        foreach (var state in _timers.Values)
+        {
+            Cancel(state);
+        }
+
+        _timers.Clear();
+        _closing.Clear();
+    }
+
+    /// <summary>The countdown state of one visible toast.</summary>
+    private sealed class ToastTimerState
+    {
+        /// <summary>The effective duration, or <see langword="null"/> when the toast does not expire.</summary>
+        public TimeSpan? Duration { get; set; }
+
+        /// <summary>The time left before the next auto-dismiss.</summary>
+        public TimeSpan Remaining { get; set; }
+
+        /// <summary>When the current countdown started.</summary>
+        public DateTimeOffset StartedAt { get; set; }
+
+        /// <summary>How many hover/focus sources currently hold the countdown.</summary>
+        public int PauseDepth { get; set; }
+
+        /// <summary>The cancellation source of the running countdown.</summary>
+        public CancellationTokenSource? Cancellation { get; set; }
     }
 }

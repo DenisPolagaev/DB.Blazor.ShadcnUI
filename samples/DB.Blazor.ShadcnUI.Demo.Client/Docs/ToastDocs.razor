@@ -1,4 +1,5 @@
 @namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+@inject DB.Blazor.ShadcnUI.Components.ToastService Toasts
 
 @if (Slug == "toast")
 {
@@ -18,9 +19,126 @@
             The toast component has been deprecated. Use the
             <a href="/docs/components/sonner">sonner</a> component instead.
         </p>
+
+        <h2 class="docs-h2" id="per-toast-options">Per-toast options</h2>
+        <p class="docs-section-text">
+            <code>ToastOptions</code> customises a single toast: its own <code>Duration</code>, click
+            and dismiss callbacks, an action button, a <code>Payload</code> for those callbacks, and the
+            <code>Dismissible</code>/<code>CloseButton</code> flags. The <code>Toaster</code> keeps one
+            timer per toast and pauses it while the toast is hovered or focused.
+        </p>
+
+        <h3 class="docs-h3">Custom duration</h3>
+        <p class="docs-section-text">
+            A short toast disappears on its own; a zero duration keeps the toast open until it is
+            dismissed. Both can be on screen at the same time.
+        </p>
+        <div class="docs-preview">
+            <div class="docs-preview-body">
+                <div class="flex flex-wrap items-center gap-2">
+                    <Button id="toast-custom-duration" Variant="ButtonVariant.Outline" OnClick="ShowShortToast">
+                        Short toast (1.5s)
+                    </Button>
+                    <Button id="toast-persistent" Variant="ButtonVariant.Outline" OnClick="ShowPersistentToast">
+                        Persistent toast
+                    </Button>
+                </div>
+            </div>
+        </div>
+
+        <h3 class="docs-h3">Click callback and payload</h3>
+        <p class="docs-section-text">
+            Clicking the toast body invokes <code>OnClick</code> with the toast, so the handler can read
+            <code>Payload</code>. Clicks on the close button do not reach the handler.
+        </p>
+        <div class="docs-preview">
+            <div class="docs-preview-body">
+                <div class="flex flex-wrap items-center gap-3">
+                    <Button id="toast-click" Variant="ButtonVariant.Outline" OnClick="ShowClickableToast">
+                        Show clickable toast
+                    </Button>
+                    <span class="text-sm text-muted-foreground">
+                        Last payload: <span id="toast-click-result">@(_lastPayload ?? "none")</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <h3 class="docs-h3">Action callback</h3>
+        <p class="docs-section-text">
+            <code>ActionLabel</code> renders a focusable button; <code>Action</code> runs when it is
+            clicked. <code>OnDismiss</code> runs exactly once when the toast leaves the queue, whether
+            from the timer or the close button.
+        </p>
+        <div class="docs-preview">
+            <div class="docs-preview-body">
+                <div class="flex flex-wrap items-center gap-3">
+                    <Button id="toast-action" Variant="ButtonVariant.Outline" OnClick="ShowActionToast">
+                        Show action toast
+                    </Button>
+                    <span class="text-sm text-muted-foreground">
+                        Last action: <span id="toast-action-result">@(_lastAction ?? "none")</span>
+                        · dismissed: <span id="toast-dismiss-count">@_dismissed</span>
+                    </span>
+                </div>
+            </div>
+        </div>
     </article>
 }
 
 @code {
     [Parameter] public string Slug { get; set; } = string.Empty;
+
+    private string? _lastPayload;
+    private string? _lastAction;
+    private int _dismissed;
+
+    private void ShowShortToast() =>
+        Toasts.Show("Deploy started", new ToastOptions
+        {
+            Description = "This toast closes itself after 1.5 seconds.",
+            Duration = TimeSpan.FromSeconds(1.5),
+            Type = ToastType.Success,
+        });
+
+    private void ShowPersistentToast() =>
+        Toasts.Show("Pinned toast", new ToastOptions
+        {
+            Description = "A zero duration keeps this toast open until it is dismissed.",
+            Duration = TimeSpan.Zero,
+        });
+
+    private void ShowClickableToast() =>
+        Toasts.Show("Order ready", new ToastOptions
+        {
+            Description = "Click the toast to read its payload.",
+            Duration = TimeSpan.Zero,
+            Payload = "order-42",
+            OnClick = toast =>
+            {
+                _lastPayload = toast.Payload as string;
+                _ = InvokeAsync(StateHasChanged);
+                return Task.CompletedTask;
+            },
+        });
+
+    private void ShowActionToast() =>
+        Toasts.Show("Invite sent", new ToastOptions
+        {
+            Description = "Undo restores the invitation.",
+            Duration = TimeSpan.Zero,
+            ActionLabel = "Undo",
+            Payload = "invite-7",
+            Action = toast =>
+            {
+                _lastAction = toast.Payload as string;
+                _ = InvokeAsync(StateHasChanged);
+                return Task.CompletedTask;
+            },
+            OnDismiss = toast =>
+            {
+                _dismissed++;
+                _ = InvokeAsync(StateHasChanged);
+            },
+        });
 }
