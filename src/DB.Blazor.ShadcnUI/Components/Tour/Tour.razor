@@ -1,0 +1,101 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+@implements IAsyncDisposable
+
+@* A product tour. The markup is the card, the arrow and the overlay; `dp-tour.js` finds the step's
+   target, scrolls it into view, cuts the overlay around it and positions the card. The component
+   keeps the state machine (step, completion, skip) and all keyboard commands are also .NET entry
+   points, so a host can drive the tour without the module. *@
+@if (IsOpen && CurrentStep is { } step)
+{
+    <div data-slot="tour" data-state="open" data-current-step="@CurrentIndex"
+         data-target-missing="@(_missingSelector is null ? null : "true")"
+         aria-label="@EffectiveAriaLabel" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+        @if (ShowOverlay)
+        {
+            <div @ref="_overlay" data-slot="tour-overlay" aria-hidden="true"
+                 class="cn-tour-overlay fixed inset-0 z-50 bg-black/50 transition-[clip-path] duration-200"></div>
+        }
+
+        <div @ref="_card" data-slot="tour-card" role="dialog" aria-modal="true"
+             aria-labelledby="@TitleId" aria-describedby="@(HasDescription ? DescriptionId : null)"
+             data-placement="@PlacementOf(step).ToDataValue()" data-step-index="@CurrentIndex"
+             data-step-id="@step.Id" data-disable-interaction="@(step.DisableInteraction ? "true" : null)"
+             tabindex="-1"
+             class="cn-tour-card fixed z-[60] flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-4 rounded-lg border bg-popover p-4 text-popover-foreground shadow-lg outline-none"
+             style="@CardStyle">
+            <span data-slot="tour-arrow" aria-hidden="true"
+                  class="cn-tour-arrow absolute size-2.5 rotate-45 border border-border bg-popover"></span>
+
+            <div data-slot="tour-header" class="flex items-start gap-3">
+                <div class="flex min-w-0 flex-1 flex-col gap-1">
+                    <h2 id="@TitleId" data-slot="tour-title" class="cn-font-heading text-sm font-semibold">
+                        @step.Title
+                    </h2>
+                    @if (ShowProgress)
+                    {
+                        <span data-slot="tour-progress" class="text-xs text-muted-foreground tabular-nums">
+                            @ProgressText
+                        </span>
+                    }
+                </div>
+
+                @if (Dismissible)
+                {
+                    <Button DataSlot="tour-close" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm"
+                            OnClick="SkipAsync" aria-label="@ShadcnLocalizer.Get("Close tour")">
+                        <XIcon Class="size-4" />
+                    </Button>
+                }
+            </div>
+
+            <div data-slot="tour-content" class="text-sm text-muted-foreground">
+                @if (step.Content is not null)
+                {
+                    @step.Content
+                }
+                else if (!string.IsNullOrWhiteSpace(step.Description))
+                {
+                    <p id="@DescriptionId" data-slot="tour-description">@step.Description</p>
+                }
+            </div>
+
+            <div data-slot="tour-footer" class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    @if (step.ShowPrevious && CurrentIndex > 0)
+                    {
+                        <Button DataSlot="tour-previous" Variant="ButtonVariant.Outline" Size="ButtonSize.Sm"
+                                OnClick="PreviousAsync" aria-label="@PreviousLabel">
+                            <ChevronLeftIcon Class="size-4" />
+                            @PreviousLabel
+                        </Button>
+                    }
+                </div>
+
+                <div class="flex items-center gap-2">
+                    @if (Dismissible)
+                    {
+                        <Button DataSlot="tour-skip" Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
+                                OnClick="SkipAsync" aria-label="@SkipLabel">
+                            @SkipLabel
+                        </Button>
+                    }
+
+                    @if (step.ShowNext)
+                    {
+                        <Button DataSlot="tour-next" Variant="ButtonVariant.Default" Size="ButtonSize.Sm"
+                                OnClick="NextAsync" aria-label="@NextLabel">
+                            @NextLabel
+                            @if (!IsLastStep)
+                            {
+                                <ChevronRightIcon Class="size-4" />
+                            }
+                        </Button>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+

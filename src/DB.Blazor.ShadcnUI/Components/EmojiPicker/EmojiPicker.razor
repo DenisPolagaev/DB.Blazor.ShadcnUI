@@ -1,0 +1,166 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+@implements IAsyncDisposable
+
+@{
+    var categories = EffectiveCategories;
+    var emojis = FilterEmojis(categories);
+    var rows = BuildRows(emojis);
+    var scroll = EffectiveScrollTop(rows.Count);
+    var firstRow = FirstVisibleRow(rows.Count, scroll);
+    var lastRow = LastVisibleRow(rows.Count, scroll);
+}
+<div data-slot="emoji-picker" data-disabled="@(Disabled ? "true" : null)"
+     data-invalid="@(IsInvalid ? "true" : null)" aria-invalid="@(IsInvalid ? "true" : null)"
+     class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    <Popover Open="IsOpen" OpenChanged="SetOpenAsync">
+        <PopoverTrigger>
+            <button id="@TriggerId" type="button" data-slot="emoji-picker-trigger"
+                    data-empty="@(IsEmpty ? "true" : null)" data-selected="@CurrentValue"
+                    aria-label="@EffectiveAriaLabel" aria-haspopup="dialog"
+                    aria-expanded="@(IsOpen ? "true" : "false")" aria-controls="@ContentId"
+                    aria-invalid="@(IsInvalid ? "true" : null)" disabled="@Disabled"
+                    class="@TriggerClasses">
+                <span data-slot="emoji-picker-trigger-value" class="text-base leading-none" aria-hidden="true">
+                    @if (SelectedEmoji is { } selected)
+                    {
+                        @selected.ValueFor(EffectiveTone)
+                    }
+                    else
+                    {
+                        <SearchIcon Class="size-4" />
+                    }
+                </span>
+                <span class="truncate">@TriggerText</span>
+            </button>
+        </PopoverTrigger>
+
+        <PopoverContent Side="bottom" Align="start" Class="cn-emoji-picker-content w-80 p-0">
+            <div id="@ContentId" data-slot="emoji-picker-content" role="dialog"
+                 aria-label="@EffectiveAriaLabel" data-disabled="@(Disabled ? "true" : null)"
+                 class="flex flex-col">
+                @if (ShowSearch)
+                {
+                    <div class="flex items-center gap-2 border-b px-2 py-2">
+                        <span data-slot="emoji-picker-search-icon" class="text-muted-foreground" aria-hidden="true">
+                            <SearchIcon Class="size-4" />
+                        </span>
+                        <Input DataSlot="emoji-picker-search" Class="h-7 border-0 bg-transparent px-0 shadow-none focus-visible:ring-0"
+                               Value="@_query" ValueChanged="SetQueryAsync" Disabled="@Disabled"
+                               Placeholder="@SearchPlaceholder" aria-label="@SearchPlaceholder"
+                               @onkeydown="HandleSearchKeyDownAsync" />
+                        @if (!string.IsNullOrEmpty(_query))
+                        {
+                            <button type="button" data-slot="emoji-picker-clear"
+                                    class="inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
+                                    aria-label="@ShadcnLocalizer.Get("Clear search")" disabled="@Disabled"
+                                    @onclick="ClearQueryAsync">
+                                <XIcon Class="size-3.5" />
+                            </button>
+                        }
+                    </div>
+                }
+
+                <div data-slot="emoji-picker-categories" role="tablist"
+                     aria-label="@ShadcnLocalizer.Get("Emoji categories")"
+                     class="flex items-center gap-1 overflow-x-auto border-b px-2 py-1.5">
+                    <button type="button" role="tab" data-slot="emoji-picker-category" data-category=""
+                            data-state="@(_activeCategory is null ? "active" : "inactive")"
+                            aria-selected="@(_activeCategory is null ? "true" : "false")"
+                            class="@CategoryClasses(_activeCategory is null)" disabled="@Disabled"
+                            @onclick="() => SelectCategoryAsync(null)">
+                        @ShadcnLocalizer.Get("All")
+                    </button>
+                    @foreach (var category in categories)
+                    {
+                        var id = category.Id;
+                        <button type="button" role="tab" data-slot="emoji-picker-category" data-category="@id"
+                                data-state="@(IsCategoryActive(id) ? "active" : "inactive")"
+                                aria-selected="@(IsCategoryActive(id) ? "true" : "false")"
+                                class="@CategoryClasses(IsCategoryActive(id))" disabled="@Disabled"
+                                @onclick="() => SelectCategoryAsync(id)">
+                            @if (category.Icon is not null)
+                            {
+                                <span class="inline-flex size-4 items-center" aria-hidden="true">@category.Icon</span>
+                            }
+                            <span class="whitespace-nowrap">@category.Label</span>
+                        </button>
+                    }
+                </div>
+
+                @if (rows.Count == 0)
+                {
+                    <div data-slot="emoji-picker-empty" role="status"
+                         class="flex min-h-32 flex-col items-center justify-center gap-1 px-4 py-8 text-center">
+                        <span class="text-sm font-medium">@ShadcnLocalizer.Get("No emoji found")</span>
+                        <span class="text-xs text-muted-foreground">@ShadcnLocalizer.Get("Try another word or a shortcode")</span>
+                    </div>
+                }
+                else
+                {
+                    <div data-slot="emoji-picker-grid" role="grid" aria-label="@ShadcnLocalizer.Get("Emoji")"
+                         aria-rowcount="@rows.Count" aria-colcount="@ColumnCount"
+                         class="relative overflow-hidden" style="@GridStyle"
+                         @onwheel:preventDefault="true" @onwheel="HandleWheelAsync">
+                        @for (var row = firstRow; row <= lastRow; row++)
+                        {
+                            var rowIndex = row;
+                            var rowTop = rowIndex * RowHeight - scroll;
+                            <div data-slot="emoji-picker-row" role="row" aria-rowindex="@(rowIndex + 1)"
+                                 class="absolute inset-x-0 grid px-2" style="@RowStyle(rowTop)">
+                                @foreach (var emoji in rows[rowIndex])
+                                {
+                                    var item = emoji;
+                                    <button type="button" role="gridcell" data-slot="emoji-picker-item"
+                                            data-emoji="@item.Char" data-name="@item.Name"
+                                            data-shortcode="@item.Shortcode" data-category="@item.Category"
+                                            data-state="@(IsSelected(item) ? "selected" : null)"
+                                            aria-label="@item.Name" aria-selected="@(IsSelected(item) ? "true" : "false")"
+                                            title="@item.Name" disabled="@Disabled"
+                                            class="@ItemClasses(item)" style="@ItemStyle"
+                                            @onclick="() => HandleItemClickAsync(item)"
+                                            @onkeydown="args => HandleItemKeyDownAsync(args, item)">
+                                        <span aria-hidden="true">@item.ValueFor(EffectiveTone)</span>
+                                    </button>
+                                }
+                            </div>
+                        }
+                    </div>
+
+                    @if (ShowSkinTones)
+                    {
+                        <div data-slot="emoji-picker-skin-tones" role="group"
+                             aria-label="@ShadcnLocalizer.Get("Skin tone")"
+                             class="flex items-center gap-1 border-t px-2 py-1.5">
+                            @foreach (var tone in ToneValues)
+                            {
+                                var value = tone;
+                                <button type="button" data-slot="emoji-picker-skin-tone" data-tone="@((int)value)"
+                                        data-state="@(EffectiveTone == value ? "selected" : null)"
+                                        aria-pressed="@(EffectiveTone == value ? "true" : "false")"
+                                        aria-label="@ToneLabel(value)" title="@ToneLabel(value)"
+                                        class="@ToneClasses(value)" disabled="@Disabled"
+                                        @onclick="() => SetToneAsync(value)">
+                                    @ToneGlyph(value)
+                                </button>
+                            }
+                        </div>
+                    }
+                }
+            </div>
+        </PopoverContent>
+    </Popover>
+</div>
+
+@code {
+    private static readonly EmojiSkinTone[] ToneValues =
+    [
+        EmojiSkinTone.None,
+        EmojiSkinTone.Light,
+        EmojiSkinTone.MediumLight,
+        EmojiSkinTone.Medium,
+        EmojiSkinTone.MediumDark,
+        EmojiSkinTone.Dark,
+    ];
+}

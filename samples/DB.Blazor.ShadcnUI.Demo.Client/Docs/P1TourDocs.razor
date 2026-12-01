@@ -1,0 +1,211 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@if (Slug == "tour")
+{
+    <DocPage Title="Tour"
+             Description="A step-by-step onboarding overlay that highlights a target, positions a card and reports completion or dismissal."
+             Code="@Code" Usage="@Usage">
+        <Preview>
+            <div class="docs-preview-block flex max-w-2xl flex-col gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <Button id="tour-preview-save">Save changes</Button>
+                    <span id="tour-preview-status" class="text-sm text-muted-foreground">Draft</span>
+                    <Button Variant="ButtonVariant.Outline" OnClick="() => _previewOpen = true">Start tour</Button>
+                </div>
+                <span class="text-sm text-muted-foreground">@_previewStatus</span>
+                <Tour @bind-Open="_previewOpen" Steps="_previewSteps" AriaLabel="Editor tour"
+                      StepChanged="OnPreviewStepChanged" Completed="OnPreviewCompleted"
+                      Skipped="OnPreviewSkipped" />
+            </div>
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Basic</h3>
+            <DocExample Page="P1TourDocs" Title="Basic" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-2xl flex-col gap-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <Button id="tour-basic-save">Save</Button>
+                        <input id="tour-basic-search" type="search" placeholder="Search projects"
+                               class="h-9 rounded-md border bg-background px-3 text-sm" />
+                        <Button Variant="ButtonVariant.Outline" OnClick="() => _basicOpen = true">Show tour</Button>
+                    </div>
+                    <span class="text-sm text-muted-foreground">@_basicStatus</span>
+                    <Tour @bind-Open="_basicOpen" Steps="_basicSteps" AriaLabel="Basic tour"
+                          StepChanged="OnBasicStepChanged" Completed="OnBasicCompleted" Skipped="OnBasicSkipped" />
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Placement</h3>
+            <DocExample Page="P1TourDocs" Title="Placement" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-2xl flex-wrap items-center gap-4">
+                    <div id="tour-placement-card" class="flex w-64 flex-col gap-1 rounded-lg border p-4">
+                        <span class="text-sm font-medium">Usage this month</span>
+                        <span class="text-2xl font-semibold">72%</span>
+                    </div>
+                    <Button Variant="ButtonVariant.Outline" OnClick="() => _placementOpen = true">Explain this card</Button>
+                    <Tour @bind-Open="_placementOpen" Steps="_placementSteps"
+                          Placement="TourPlacement.Right" ShowProgress="false" AriaLabel="Usage tour" />
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Progress and labels</h3>
+            <DocExample Page="P1TourDocs" Title="Progress and labels" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-2xl flex-col gap-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <Button id="tour-custom-step">Publish release</Button>
+                        <Button Variant="ButtonVariant.Outline" OnClick="() => _customOpen = true">Start checklist</Button>
+                    </div>
+                    <span class="text-sm text-muted-foreground">@_customStatus</span>
+                    <Tour @bind-Open="_customOpen" Steps="_customSteps" NextText="Continue"
+                          PreviousText="Back" SkipText="Later" DoneText="Publish" AriaLabel="Release checklist"
+                          StepChanged="OnCustomStepChanged" Completed="OnCustomCompleted"
+                          Skipped="OnCustomSkipped" />
+                </div>
+            </DocExample>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    /// <summary>The component slug from the route.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private bool _previewOpen;
+    private bool _basicOpen;
+    private bool _placementOpen;
+    private bool _customOpen;
+    private string _previewStatus = "Tour not started";
+    private string _basicStatus = "Tour not started";
+    private string _customStatus = "Checklist not started";
+
+    private readonly IReadOnlyList<TourStep> _previewSteps =
+    [
+        new TourStep
+        {
+            Id = "save",
+            TargetId = "tour-preview-save",
+            Title = "Save your work",
+            Description = "The save button commits the draft and keeps you on the page.",
+            Placement = TourPlacement.Bottom,
+        },
+        new TourStep
+        {
+            Id = "status",
+            TargetId = "tour-preview-status",
+            Title = "Watch the status",
+            Description = "The status line shows whether the draft is saved.",
+            Placement = TourPlacement.Top,
+        },
+    ];
+
+    private readonly IReadOnlyList<TourStep> _basicSteps =
+    [
+        new TourStep
+        {
+            Id = "save",
+            TargetSelector = "#tour-basic-save",
+            Title = "Save",
+            Description = "Commit the current record with this button.",
+        },
+        new TourStep
+        {
+            Id = "search",
+            TargetSelector = "#tour-basic-search",
+            Title = "Search",
+            Description = "Find a project by name, owner or tag.",
+            Placement = TourPlacement.Top,
+        },
+    ];
+
+    private readonly IReadOnlyList<TourStep> _placementSteps =
+    [
+        new TourStep
+        {
+            Id = "usage",
+            TargetSelector = "#tour-placement-card",
+            Title = "Monthly usage",
+            Description = "The card sits to the right of its target.",
+            Placement = TourPlacement.Right,
+            HighlightPadding = 8,
+        },
+    ];
+
+    private readonly IReadOnlyList<TourStep> _customSteps =
+    [
+        new TourStep
+        {
+            Id = "publish",
+            TargetSelector = "#tour-custom-step",
+            Title = "Publish the release",
+            Description = "Start here when the checklist is complete.",
+        },
+        new TourStep
+        {
+            Id = "details",
+            TargetSelector = "#tour-custom-step",
+            Title = "Review the details",
+            Placement = TourPlacement.Bottom,
+            Content = builder => builder.AddMarkupContent(
+                0,
+                "<div class=\"flex flex-col gap-2\"><span class=\"font-medium text-foreground\">Everything is ready</span><span class=\"text-sm text-muted-foreground\">Custom render fragments let a step show a list, an image or a form.</span></div>"),
+        },
+        new TourStep
+        {
+            Id = "finish",
+            TargetSelector = "#tour-custom-step",
+            Title = "Ship it",
+            Description = "The last step swaps the next label for the done label.",
+            Placement = TourPlacement.Top,
+        },
+    ];
+
+    private void OnPreviewStepChanged(TourStep step) => _previewStatus = $"Showing: {step.Title}";
+
+    private void OnPreviewCompleted() => _previewStatus = "Tour completed";
+
+    private void OnPreviewSkipped() => _previewStatus = "Tour skipped";
+
+    private void OnBasicStepChanged(TourStep step) => _basicStatus = $"Showing: {step.Title}";
+
+    private void OnBasicCompleted() => _basicStatus = "Tour completed";
+
+    private void OnBasicSkipped() => _basicStatus = "Tour skipped";
+
+    private void OnCustomStepChanged(TourStep step) => _customStatus = $"Step: {step.Title}";
+
+    private void OnCustomCompleted() => _customStatus = "Release published";
+
+    private void OnCustomSkipped() => _customStatus = "Checklist postponed";
+
+    private const string Code = """
+        <Tour @bind-Open="_open" Steps="steps" StepChanged="OnStep" Completed="OnCompleted" />
+
+        @code {
+            private bool _open;
+            private IReadOnlyList<TourStep> steps =
+            [
+                new TourStep
+                {
+                    TargetSelector = "#save-button",
+                    Title = "Save your work",
+                    Description = "The save button commits the draft.",
+                    Placement = TourPlacement.Bottom,
+                },
+            ];
+        }
+        """;
+
+    private const string Usage = """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <button id="save-button">Save</button>
+        <Tour @bind-Open="tourOpen" Steps="steps" Placement="TourPlacement.Auto" />
+
+        @code {
+            private bool tourOpen;
+            private IReadOnlyList<TourStep> steps =
+            [
+                new TourStep { TargetId = "save-button", Title = "Save", Description = "Commit the draft." },
+            ];
+        }
+        """;
+}

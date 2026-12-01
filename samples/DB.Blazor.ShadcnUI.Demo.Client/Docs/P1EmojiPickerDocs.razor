@@ -1,0 +1,89 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@if (Slug == "emoji-picker")
+{
+    <DocPage Title="Emoji Picker"
+             Description="A searchable, categorized emoji picker with GitHub shortcodes, skin tones and a virtualized grid."
+             Code="@Code" Usage="@Usage">
+        <Preview>
+            <div class="docs-preview-block flex max-w-xl flex-col gap-3">
+                <EmojiPicker @bind-Value="_value" AriaLabel="Reaction" />
+                <span class="text-sm text-muted-foreground">@Status(_value)</span>
+            </div>
+        </Preview>
+        <Examples>
+            <h3 class="docs-example-title">Basic</h3>
+            <DocExample Page="P1EmojiPickerDocs" Title="Basic" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-xl flex-col gap-3">
+                    <EmojiPicker @bind-Value="_basic" Placeholder="Add a reaction" AriaLabel="Reaction" />
+                    <span class="text-sm text-muted-foreground">@Status(_basic)</span>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Skin tones</h3>
+            <DocExample Page="P1EmojiPickerDocs" Title="Skin tones" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-xl flex-col gap-3">
+                    <EmojiPicker @bind-Value="_toned" Tone="EmojiSkinTone.Dark" AriaLabel="Reaction"
+                                 Placeholder="Pick with dark tone" />
+                    <span class="text-sm text-muted-foreground">@Status(_toned)</span>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Custom categories</h3>
+            <DocExample Page="P1EmojiPickerDocs" Title="Custom categories" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-xl flex-col gap-3">
+                    <EmojiPicker @bind-Value="_custom" Categories="_customCategories" Columns="6"
+                                 ShowSkinTones="false" AriaLabel="Project icon" Placeholder="Pick an icon" />
+                    <span class="text-sm text-muted-foreground">@Status(_custom)</span>
+                </div>
+            </DocExample>
+        </Examples>
+    </DocPage>
+}
+
+@code {
+    /// <summary>The component slug from the route.</summary>
+    [Parameter] public string? Slug { get; set; }
+
+    private string? _value;
+    private string? _basic;
+    private string? _toned;
+    private string? _custom;
+
+    private readonly IReadOnlyList<EmojiCategory> _customCategories =
+    [
+        new("reactions", "Reactions",
+        [
+            new Emoji { Char = "👍", Name = "thumbs up", Category = "reactions", Shortcode = "+1", Keywords = ["like", "yes"] },
+            new Emoji { Char = "🎉", Name = "party popper", Category = "reactions", Shortcode = "tada", Keywords = ["celebrate", "party"] },
+            new Emoji { Char = "❤️", Name = "red heart", Category = "reactions", Shortcode = "heart", Keywords = ["love", "like"] },
+        ]),
+        new("status", "Status",
+        [
+            new Emoji { Char = "✅", Name = "check mark button", Category = "status", Shortcode = "white_check_mark", Keywords = ["done", "ok"] },
+            new Emoji { Char = "🚧", Name = "construction", Category = "status", Shortcode = "construction", Keywords = ["wip", "progress"] },
+            new Emoji { Char = "🔥", Name = "fire", Category = "status", Shortcode = "fire", Keywords = ["hot", "lit"] },
+        ]),
+    ];
+
+    private static string Status(string? value) =>
+        string.IsNullOrEmpty(value) ? "No emoji selected" : $"Selected: {value}";
+
+    private const string Code = """
+        <EmojiPicker @bind-Value="_value" AriaLabel="Reaction" Placeholder="Add a reaction" />
+
+        @code {
+            private string? _value;
+        }
+        """;
+
+    private const string Usage = """
+        @using DB.Blazor.ShadcnUI.Components
+
+        <EmojiPicker @bind-Value="reaction" Placeholder="Add a reaction" />
+
+        @code {
+            private string? reaction;
+        }
+        """;
+}
