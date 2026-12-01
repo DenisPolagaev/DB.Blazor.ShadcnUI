@@ -17,7 +17,7 @@ async function openDocsPage(page: Page, path: string, slot: string): Promise<voi
 test.describe("cascader and credit card input", () => {
   test("cascader drills through columns and keeps a breadcrumb", async ({ page }) => {
     const errors = watchErrors(page);
-    await openDocsPage(page, "/docs/cascader", "cascader");
+    await openDocsPage(page, "/docs/components/cascader", "cascader");
 
     const basic = page.locator("#cascader-basic");
     await basic.locator("[data-slot='cascader-trigger']").click();
@@ -38,7 +38,7 @@ test.describe("cascader and credit card input", () => {
 
   test("cascader search filters, highlights and commits a leaf", async ({ page }) => {
     const errors = watchErrors(page);
-    await openDocsPage(page, "/docs/cascader", "cascader");
+    await openDocsPage(page, "/docs/components/cascader", "cascader");
 
     const basic = page.locator("#cascader-basic");
     await basic.locator("[data-slot='cascader-trigger']").click();
@@ -59,7 +59,7 @@ test.describe("cascader and credit card input", () => {
 
   test("cascader multiple selection adds tags and clears them", async ({ page }) => {
     const errors = watchErrors(page);
-    await openDocsPage(page, "/docs/cascader", "cascader");
+    await openDocsPage(page, "/docs/components/cascader", "cascader");
 
     const multi = page.locator("#cascader-multiple");
     await multi.locator("[data-slot='cascader-trigger']").click();
@@ -83,7 +83,7 @@ test.describe("cascader and credit card input", () => {
 
   test("credit card input formats the number, expiry and brand", async ({ page }) => {
     const errors = watchErrors(page);
-    await openDocsPage(page, "/docs/credit-card-input", "credit-card-input");
+    await openDocsPage(page, "/docs/components/credit-card-input", "credit-card-input");
 
     const basic = page.locator("#cc-basic");
     const number = basic.locator("[data-slot='credit-card-number']");
@@ -107,7 +107,7 @@ test.describe("cascader and credit card input", () => {
 
   test("credit card input validates and flips to the CVC side", async ({ page }) => {
     const errors = watchErrors(page);
-    await openDocsPage(page, "/docs/credit-card-input", "credit-card-input");
+    await openDocsPage(page, "/docs/components/credit-card-input", "credit-card-input");
 
     const validated = page.locator("#cc-validated");
     const number = validated.locator("[data-slot='credit-card-number']");
