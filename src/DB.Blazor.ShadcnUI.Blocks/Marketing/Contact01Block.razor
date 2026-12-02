@@ -1,0 +1,79 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `twblocks/blocks/contact/contact1.tsx` (MIT). *@
+
+<div data-slot="block" class="w-full py-20 lg:py-40">
+    <div class="container max-w-6xl mx-auto px-6 box-border">
+        <div class="grid lg:grid-cols-2 gap-10">
+            <div class="flex flex-col gap-6">
+                <div class="flex flex-col gap-4">
+                    <div>
+                        <Badge>Contact</Badge>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <h4 class="text-3xl md:text-5xl tracking-tighter max-w-xl text-left font-normal">
+                            Something new
+                        </h4>
+                        <p class="text-lg leading-relaxed tracking-tight text-muted-foreground max-w-sm text-left">
+                            Managing a small business today is already tough. Avoid
+                            further complications by ditching outdated, tedious trade
+                            methods.
+                        </p>
+                    </div>
+                </div>
+                @foreach (var point in Points)
+                {
+                    <div class="flex flex-row gap-6 items-start text-left">
+                        <BlockIcon Name="Check" Class="w-4 h-4 mt-2 text-primary" />
+                        <div class="flex flex-col gap-1">
+                            <p>@point</p>
+                            <p class="text-muted-foreground text-sm">We&apos;ve made it easy to use and understand.</p>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="justify-center flex items-center">
+                <div class="rounded-md max-w-sm flex flex-col border p-8 gap-4">
+                    <p>Book a meeting</p>
+                    <div class="grid w-full max-w-sm items-center gap-1">
+                        <Label For="date">Date</Label>
+                        <Popover>
+                            <PopoverTrigger>
+                                <Button Variant="ButtonVariant.Outline" Class="w-full max-w-sm justify-start text-left font-normal">
+                                    <BlockIcon Name="Calendar" Class="mr-2 h-4 w-4" />
+                                    @(_date is { } date ? date.ToString("MMMM d, yyyy", CultureInfo.InvariantCulture) : "Pick a date")
+                                </Button>
+                            </PopoverTrigger>
+                            <PopoverContent Class="w-auto p-0">
+                                <Calendar Mode="CalendarMode.Single" Selected="_date" SelectedChanged="value => _date = value" />
+                            </PopoverContent>
+                        </Popover>
+                    </div>
+                    <div class="grid w-full max-w-sm items-center gap-1">
+                        <Label For="firstname">First name</Label>
+                        <Input id="firstname" Type="text" />
+                    </div>
+                    <div class="grid w-full max-w-sm items-center gap-1">
+                        <Label For="lastname">Last name</Label>
+                        <Input id="lastname" Type="text" />
+                    </div>
+                    <div class="grid w-full max-w-sm items-center gap-1">
+                        <Label For="resume">Upload resume</Label>
+                        <Input id="resume" Type="file" />
+                    </div>
+
+                    <Button Class="gap-4 w-full">
+                        Book the meeting <BlockIcon Name="MoveRight" Class="w-4 h-4" />
+                    </Button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private static readonly string[] Points = ["Easy to use", "Fast and reliable", "Beautiful and modern"];
+
+    private DateOnly? _date = DateOnly.FromDateTime(DateTime.Today);
+}

@@ -3,7 +3,7 @@
 
 @if (Root is { IsVisible: true })
 {
-    <div data-slot="dialog-portal" class="@WrapperClass">
+    <div data-slot="dialog-portal" class="contents @WrapperClass">
         <div data-slot="dialog-overlay" data-state="@(Root.IsOpen ? "open" : "closed")"
              class="cn-dialog-overlay fixed inset-0 isolate z-50"
              style="@OverlayStyle"

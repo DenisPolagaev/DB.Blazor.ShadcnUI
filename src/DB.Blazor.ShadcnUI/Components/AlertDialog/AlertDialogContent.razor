@@ -4,7 +4,7 @@
 
 @if (Root is { IsVisible: true })
 {
-    <div data-slot="alert-dialog-portal">
+    <div data-slot="alert-dialog-portal" class="contents">
         <div data-slot="alert-dialog-overlay" data-state="@(Root.IsOpen ? "open" : "closed")"
              class="cn-alert-dialog-overlay fixed inset-0 z-50"></div>
         <div @ref="_panel" role="alertdialog" aria-modal="true" tabindex="-1" data-slot="alert-dialog-content"

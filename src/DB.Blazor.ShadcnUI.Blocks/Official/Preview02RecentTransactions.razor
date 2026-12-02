@@ -1,0 +1,76 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `blocks/preview-02/cards/recent-transactions.tsx`. *@
+
+<Card>
+    <CardHeader>
+        <CardTitle>Recent Transactions</CardTitle>
+        <CardDescription>Your latest account activity.</CardDescription>
+        <CardAction>
+            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm">View All</Button>
+        </CardAction>
+    </CardHeader>
+    <CardContent>
+        <Table>
+            <TableBody>
+                @foreach (var transaction in Transactions)
+                {
+                    <TableRow>
+                        <TableCell Class="w-10">
+                            <div class="flex size-10 items-center justify-center rounded-lg bg-muted">
+                                <BlockIcon Name="@transaction.Icon" Class="size-4 shrink-0" />
+                            </div>
+                        </TableCell>
+                        <TableCell>
+                            <div class="flex flex-col">
+                                <span class="font-medium">@transaction.Name</span>
+                                <span class="text-sm text-muted-foreground">@transaction.Category</span>
+                            </div>
+                        </TableCell>
+                        <TableCell Class="text-sm text-muted-foreground">@transaction.When</TableCell>
+                        <TableCell Class="text-right">
+                            <span class="@(transaction.Positive ? "text-sm font-semibold text-emerald-500 tabular-nums" : "text-sm font-semibold tabular-nums")">
+                                @transaction.Amount
+                            </span>
+                        </TableCell>
+                        <TableCell Class="w-8">
+                            <DropdownMenu>
+                                <DropdownMenuTrigger>
+                                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm">
+                                        <BlockIcon Name="MoreHorizontal" />
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent Align="end">
+                                    <DropdownMenuItem>View details</DropdownMenuItem>
+                                    <DropdownMenuItem>Add note</DropdownMenuItem>
+                                    <DropdownMenuItem>Categorize</DropdownMenuItem>
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuItem>Dispute</DropdownMenuItem>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                        </TableCell>
+                    </TableRow>
+                }
+            </TableBody>
+        </Table>
+    </CardContent>
+</Card>
+
+@code {
+    private static readonly IReadOnlyList<Transaction> Transactions =
+    [
+        new("Coffee", "Blue Bottle Coffee", "Food & Drink", "Today, 10:24 AM", "-$6.50", false),
+        new("ShoppingCart", "Whole Foods Market", "Groceries", "Yesterday", "-$142.30", false),
+        new("Wallet", "Stripe Payout", "Income", "Oct 12", "+$4,200.00", true),
+        new("Route", "Uber Technologies", "Transport", "Oct 11", "-$24.10", false),
+        new("Presentation", "Netflix Subscription", "Entertainment", "Oct 10", "-$19.99", false),
+    ];
+
+    private sealed record Transaction(
+        string Icon,
+        string Name,
+        string Category,
+        string When,
+        string Amount,
+        bool Positive);
+}

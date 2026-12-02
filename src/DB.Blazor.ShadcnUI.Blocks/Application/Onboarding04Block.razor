@@ -1,0 +1,85 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `blocks.so/content/components/onboarding/onboarding-04.tsx` (MIT). *@
+
+<div data-slot="block" class="flex min-h-dvh items-center justify-center bg-background p-4">
+    <div class="mx-auto w-full min-w-0 max-w-sm sm:min-w-sm">
+        <h3 class="font-semibold text-foreground text-lg">Quick start</h3>
+        <p class="mt-1 text-muted-foreground text-sm">Set up your backend in four simple steps</p>
+        <Accordion TItem="string" Type="AccordionType.Single" Class="mt-6 space-y-2"
+                   Value="_openItem" ValueChanged="value => _openItem = value">
+            @for (var index = 0; index < Steps.Length; index++)
+            {
+                var step = Steps[index];
+                var status = index < _activeStep ? "complete" : index == _activeStep ? "current" : "upcoming";
+                <AccordionItem Class="border-b! rounded-lg border shadow-xs" Value="@step.Title">
+                    <AccordionTrigger Class="px-4 hover:no-underline">
+                        <div class="flex items-center space-x-2">
+                            @if (status == "complete")
+                            {
+                                <span class="flex size-5 items-center justify-center">
+                                    <BlockIcon Name="CircleCheck" Class="size-6 shrink-0 text-foreground" />
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="size-5 shrink-0 rounded-full border border-border"></span>
+                            }
+                            <p class="@($"font-medium text-sm {(status == "upcoming" ? "text-muted-foreground/60" : "text-foreground")}")">
+                                @step.Title
+                            </p>
+                        </div>
+                    </AccordionTrigger>
+                    <AccordionContent Class="px-4">
+                        <div class="flex items-center justify-center rounded-md bg-muted px-4 py-5 ring-1 ring-ring ring-inset">
+                            <div class="max-w-xs text-center">
+                                <BlockIcon Name="@step.Icon" Class="mx-auto size-7 shrink-0 text-muted-foreground" />
+                                <p class="mt-4 font-semibold text-muted-foreground text-sm">@step.Subtitle</p>
+                                <p class="mt-1 text-muted-foreground text-sm">@step.Description</p>
+                                @if (status == "complete")
+                                {
+                                    <Button Class="mt-6" Size="ButtonSize.Sm" Variant="ButtonVariant.Outline">@step.ButtonText</Button>
+                                }
+                                else
+                                {
+                                    <Button Class="mt-6" Size="ButtonSize.Sm" Disabled="@(status == "upcoming")"
+                                            OnClick="() => CompleteIfCurrent(status)">@step.ButtonText</Button>
+                                }
+                            </div>
+                        </div>
+                    </AccordionContent>
+                </AccordionItem>
+            }
+        </Accordion>
+    </div>
+</div>
+
+@code {
+    private static readonly Step[] Steps =
+    [
+        new("Settings2", "Configure your environment", "Environment ready", "Set up your development environment with API keys and preferences.", "Edit settings"),
+        new("Database", "Connect your database", "Add connection", "Link your PostgreSQL, MySQL, or MongoDB instance to get started.", "Add database"),
+        new("Calculator", "Define your schema", "Create schema", "Model your data with types, relations, and validation rules.", "Open editor"),
+        new("ChartBar", "Build your first API", "Generate endpoints", "Auto-generate REST or GraphQL endpoints from your schema in seconds.", "Generate API"),
+    ];
+
+    private int _activeStep = 1;
+
+    private string? _openItem = "Connect your database";
+
+    private void Complete()
+    {
+        _activeStep++;
+        _openItem = _activeStep < Steps.Length ? Steps[_activeStep].Title : null;
+    }
+
+    private void CompleteIfCurrent(string status)
+    {
+        if (status == "current")
+        {
+            Complete();
+        }
+    }
+
+    private sealed record Step(string Icon, string Title, string Subtitle, string Description, string ButtonText);
+}

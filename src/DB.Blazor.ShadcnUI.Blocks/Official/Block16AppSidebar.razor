@@ -1,0 +1,29 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* registry/bases/radix/blocks/sidebar-16/components/app-sidebar.tsx *@
+
+<Sidebar Class="top-(--header-height) h-[calc(100svh-var(--header-height))]!">
+    <SidebarHeader>
+        <SidebarMenu>
+            <SidebarMenuItem>
+                <SidebarMenuButton Href="#" Size="SidebarMenuButtonSize.Lg">
+                    <div class="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
+                        <BlockIcon Name="Terminal" Class="size-4" />
+                    </div>
+                    <div class="grid flex-1 text-left text-sm leading-tight">
+                        <span class="truncate font-medium">Acme Inc</span>
+                        <span class="truncate text-xs">Enterprise</span>
+                    </div>
+                </SidebarMenuButton>
+            </SidebarMenuItem>
+        </SidebarMenu>
+    </SidebarHeader>
+    <SidebarContent>
+        <Block16NavMain />
+        <Block16NavProjects />
+        <Block16NavSecondary Class="mt-auto" />
+    </SidebarContent>
+    <SidebarFooter>
+        <Block16NavUser />
+    </SidebarFooter>
+</Sidebar>

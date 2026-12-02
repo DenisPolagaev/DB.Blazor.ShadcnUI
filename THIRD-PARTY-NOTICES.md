@@ -74,6 +74,75 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## twblocks
+
+The marketing blocks in `src/DB.Blazor.ShadcnUI.Blocks/Marketing` (`Hero01`–`Hero05`, `Cta01`/`Cta02`,
+`Feature01`–`Feature09`, `Stats01`/`Stats02`, `Case01`/`Case02`, `Pricing01`/`Pricing02`,
+`Faq01`/`Faq02`, `Testimonials01`, `Header01`, `Footer01`, `Contact01`, `Blog01`/`Blog02`) are ported
+from [twblocks](https://github.com/tommyjepsen/twblocks): the section layouts, copy and Tailwind class
+lists. The React/framer-motion behaviour is replaced by Blazor state and the library's own
+`Carousel`, `Accordion`, `Popover`, `Calendar` and `CompareSlider`.
+
+twblocks is distributed under the MIT license:
+
+```
+MIT License
+
+Copyright (c) 2024 Tommy Jepsen
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## blocks.so
+
+The application blocks in `src/DB.Blazor.ShadcnUI.Blocks/Application` (`Metrics01`–`Metrics15`,
+`FormLayout01`–`FormLayout05`, `Onboarding01`–`Onboarding07`) are ported from
+[blocks.so](https://github.com/ephraimduncan/blocks): the card grids, form layouts, onboarding
+checklists and timelines. Recharts figures are rebuilt as the library's `Chart`, `Progress` or a
+CSS ring, and the React state hooks become Blazor parameters and fields.
+
+blocks.so is distributed under the MIT license:
+
+```
+MIT License
+
+Copyright (c) 2025 Ephraim Duncan
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
 ## tw-animate-css
 
 `styles/tw-animate.css` is vendored from [tw-animate-css](https://github.com/Wombosvideo/tw-animate-css)

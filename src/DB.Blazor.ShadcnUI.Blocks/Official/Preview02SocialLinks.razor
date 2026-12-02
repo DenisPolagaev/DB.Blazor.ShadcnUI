@@ -1,0 +1,53 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `blocks/preview-02/cards/social-links.tsx`. *@
+
+<Card>
+    <CardHeader>
+        <CardTitle>Social Links</CardTitle>
+    </CardHeader>
+    <CardContent>
+        <FieldGroup>
+            <Field>
+                <FieldLabel For="spotify-url">Spotify Artist URL</FieldLabel>
+                <InputGroup>
+                    <InputGroupAddon>
+                        <BlockIcon Name="PlusCircle" />
+                    </InputGroupAddon>
+                    <InputGroupInput id="spotify-url" Value="spotify.com/artist/3j...2k" />
+                </InputGroup>
+            </Field>
+            <Field>
+                <FieldLabel For="instagram-handle">Instagram Handle</FieldLabel>
+                <InputGroup>
+                    <InputGroupAddon>
+                        <BlockIcon Name="Image" />
+                    </InputGroupAddon>
+                    <InputGroupInput id="instagram-handle" Value="@@julianduryea_music" />
+                </InputGroup>
+            </Field>
+            <Field>
+                <FieldLabel For="soundcloud-url">SoundCloud URL</FieldLabel>
+                <InputGroup>
+                    <InputGroupAddon>
+                        <BlockIcon Name="Globe" />
+                    </InputGroupAddon>
+                    <InputGroupInput id="soundcloud-url" Placeholder="soundcloud.com/username" />
+                </InputGroup>
+            </Field>
+            <Field>
+                <FieldLabel For="website-url">Website</FieldLabel>
+                <InputGroup>
+                    <InputGroupAddon>
+                        <BlockIcon Name="Globe" />
+                    </InputGroupAddon>
+                    <InputGroupInput id="website-url" Placeholder="https://yoursite.com" />
+                </InputGroup>
+            </Field>
+        </FieldGroup>
+    </CardContent>
+    <CardFooter Class="justify-end gap-2 style-sera:justify-center">
+        <Button Variant="ButtonVariant.Secondary" Class="style-sera:flex-1">Discard</Button>
+        <Button Class="style-sera:flex-1">Save Changes</Button>
+    </CardFooter>
+</Card>

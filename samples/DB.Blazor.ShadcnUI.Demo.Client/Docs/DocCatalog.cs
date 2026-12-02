@@ -195,9 +195,10 @@ public static class DocCatalog
     ];
 
     /// <summary>
-    /// The registry blocks from `registry/bases/radix/blocks` that the site lists (its category
-    /// metadata hides the `preview-*` theme galleries and puts dashboard/authentication behind the
-    /// featured slots).
+    /// Every block the Blocks package ships: the shadcn/ui registry blocks
+    /// (`registry/bases/radix/blocks`), the twblocks marketing sections and the blocks.so
+    /// application screens. The category metadata hides the `preview-*` theme galleries and puts
+    /// dashboard/authentication behind the featured slots.
     /// </summary>
     public static readonly IReadOnlyList<BlockEntry> Blocks =
     [
@@ -228,6 +229,63 @@ public static class DocCatalog
         new("signup-04", "Signup 04", "A signup page with form and image.", "signup"),
         new("signup-05", "Signup 05", "A simple signup form with social providers.", "signup"),
         new("dashboard-01", "Dashboard 01", "A dashboard with sidebar, charts and data table.", "dashboard"),
+        new("hero-01", "Hero 01", "A centered hero with a launch badge and two calls to action.", "hero"),
+        new("hero-02", "Hero 02", "A centered hero with an outline badge.", "hero"),
+        new("hero-03", "Hero 03", "A split hero with a media panel.", "hero"),
+        new("hero-04", "Hero 04", "A split hero with a three-panel media grid.", "hero"),
+        new("hero-05", "Hero 05", "A centered hero with a rotating headline word.", "hero"),
+        new("cta-01", "CTA 01", "A muted call-to-action band inside the container.", "cta"),
+        new("cta-02", "CTA 02", "A full-width muted call-to-action band.", "cta"),
+        new("feature-01", "Feature 01", "A bordered feature panel with a checklist.", "feature"),
+        new("feature-02", "Feature 02", "A feature section with a six-item checklist grid.", "feature"),
+        new("feature-03", "Feature 03", "A feature row with the media panel first.", "feature"),
+        new("feature-04", "Feature 04", "A feature row with the copy first.", "feature"),
+        new("feature-05", "Feature 05", "A three-column feature card grid.", "feature"),
+        new("feature-06", "Feature 06", "A bento feature grid with two wide cards.", "feature"),
+        new("feature-07", "Feature 07", "A four-column bento feature grid.", "feature"),
+        new("feature-08", "Feature 08", "A feature block with a screenshot carousel.", "feature"),
+        new("feature-09", "Feature 09", "A feature block with a light/dark comparison slider.", "feature"),
+        new("stats-01", "Stats 01", "Four metric cards in a single row.", "stats"),
+        new("stats-02", "Stats 02", "A split section with four metric cards.", "stats"),
+        new("case-01", "Case 01", "A logo carousel for social proof.", "case"),
+        new("case-02", "Case 02", "A fading logo carousel beside a title.", "case"),
+        new("pricing-01", "Pricing 01", "Three pricing cards with a highlighted plan.", "pricing"),
+        new("pricing-02", "Pricing 02", "A pricing comparison matrix.", "pricing"),
+        new("faq-01", "FAQ 01", "A split FAQ with an accordion and contact action.", "faq"),
+        new("faq-02", "FAQ 02", "A centered FAQ with a full-width accordion.", "faq"),
+        new("testimonials-01", "Testimonials 01", "A testimonial carousel with author avatars.", "testimonials"),
+        new("header-01", "Header 01", "A sticky header with a navigation menu and mobile drawer.", "shell"),
+        new("footer-01", "Footer 01", "A dark footer with a link grid and legal links.", "shell"),
+        new("contact-01", "Contact 01", "A contact section with a meeting form and date picker.", "shell"),
+        new("blog-01", "Blog 01", "A four-card latest-articles grid.", "shell"),
+        new("blog-02", "Blog 02", "A featured article with two secondary posts.", "shell"),
+        new("metrics-01", "Metrics 01", "Four KPI cards joined into a single segmented panel.", "metrics"),
+        new("metrics-02", "Metrics 02", "Three KPI cards with trend badges and previous values.", "metrics"),
+        new("metrics-03", "Metrics 03", "Four compact KPI cards with a change figure.", "metrics"),
+        new("metrics-04", "Metrics 04", "Three KPI cards with trend badges.", "metrics"),
+        new("metrics-05", "Metrics 05", "Three KPI cards with a link footer.", "metrics"),
+        new("metrics-06", "Metrics 06", "Regional revenue cards with goal progress bars.", "metrics"),
+        new("metrics-07", "Metrics 07", "Plan usage rings for workspaces, dashboards and storage.", "metrics"),
+        new("metrics-08", "Metrics 08", "Budget usage rings per department.", "metrics"),
+        new("metrics-09", "Metrics 09", "Four quota cards with progress bars.", "metrics"),
+        new("metrics-10", "Metrics 10", "Three stock cards with an area sparkline.", "metrics"),
+        new("metrics-11", "Metrics 11", "Resource usage cards with a budget dialog.", "metrics"),
+        new("metrics-12", "Metrics 12", "A usage list with per-row rings.", "metrics"),
+        new("metrics-13", "Metrics 13", "A segmented storage bar with a legend.", "metrics"),
+        new("metrics-14", "Metrics 14", "A monthly usage card with a resource breakdown.", "metrics"),
+        new("metrics-15", "Metrics 15", "An investment growth projection list.", "metrics"),
+        new("form-layout-01", "Form Layout 01", "A registration form in a six-column grid.", "forms"),
+        new("form-layout-02", "Form Layout 02", "A settings form with sections, selects and radio options.", "forms"),
+        new("form-layout-03", "Form Layout 03", "A settings form with checkbox groups.", "forms"),
+        new("form-layout-04", "Form Layout 04", "An early-access form with workspace package cards.", "forms"),
+        new("form-layout-05", "Form Layout 05", "A workspace form with a plan picker and summary panel.", "forms"),
+        new("onboarding-01", "Onboarding 01", "An expandable getting-started checklist.", "onboarding"),
+        new("onboarding-02", "Onboarding 02", "A four-step setup checklist with progress.", "onboarding"),
+        new("onboarding-03", "Onboarding 03", "A store setup stepper with progress.", "onboarding"),
+        new("onboarding-04", "Onboarding 04", "A backend quick-start accordion.", "onboarding"),
+        new("onboarding-05", "Onboarding 05", "A project activity timeline.", "onboarding"),
+        new("onboarding-06", "Onboarding 06", "A deployment progress timeline.", "onboarding"),
+        new("onboarding-07", "Onboarding 07", "A data migration run with live progress and logs.", "onboarding"),
         new("preview", "Preview", "The UI-elements preview block used by the theme gallery.", "preview"),
         new("preview-02", "Preview 02", "The commerce-dashboard preview block used by the theme gallery.", "preview"),
         new("preview-03", "Preview 03", "The chat-workspace preview block used by the theme gallery.", "preview"),
@@ -257,6 +315,38 @@ public static class DocCatalog
         ("dashboard", "Dashboard", "An application shell with a sidebar, cards, charts and a data table.",
         [
             "dashboard-01",
+        ]),
+        ("marketing-hero", "Hero & CTA", "Opening sections and closing calls to action.",
+        [
+            "hero-01", "hero-02", "hero-03", "hero-04", "hero-05", "cta-01", "cta-02",
+        ]),
+        ("marketing-features", "Features & Stats", "Feature grids, metric cards and customer logos.",
+        [
+            "feature-01", "feature-02", "feature-03", "feature-04", "feature-05", "feature-06", "feature-07",
+            "feature-08", "feature-09", "stats-01", "stats-02", "case-01", "case-02",
+        ]),
+        ("marketing-pricing", "Pricing, FAQ & Testimonials", "Plans, answers and social proof.",
+        [
+            "pricing-01", "pricing-02", "faq-01", "faq-02", "testimonials-01",
+        ]),
+        ("marketing-shell", "Header, Footer & Content", "Site chrome and the pages it frames.",
+        [
+            "header-01", "footer-01", "contact-01", "blog-01", "blog-02",
+        ]),
+        ("metrics", "Metrics", "KPI, usage and quota cards for dashboards and settings.",
+        [
+            "metrics-01", "metrics-02", "metrics-03", "metrics-04", "metrics-05", "metrics-06", "metrics-07",
+            "metrics-08", "metrics-09", "metrics-10", "metrics-11", "metrics-12", "metrics-13", "metrics-14",
+            "metrics-15",
+        ]),
+        ("forms", "Forms", "Complete form layouts: registration, settings, plans and early access.",
+        [
+            "form-layout-01", "form-layout-02", "form-layout-03", "form-layout-04", "form-layout-05",
+        ]),
+        ("onboarding", "Onboarding", "Getting-started checklists, setup steppers and progress timelines.",
+        [
+            "onboarding-01", "onboarding-02", "onboarding-03", "onboarding-04", "onboarding-05",
+            "onboarding-06", "onboarding-07",
         ]),
         ("theme-previews", "Theme Previews", "The UI-elements, commerce and chat previews used by the theme gallery.",
         [

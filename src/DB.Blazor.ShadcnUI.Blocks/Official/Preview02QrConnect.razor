@@ -1,0 +1,103 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `blocks/preview-02/cards/qr-connect.tsx`. The upstream renders a real QR code with
+   `react-qr-code`; without a JS interop dependency the port draws the same white, bordered
+   QR card with a deterministic module grid (three finder patterns) as inline SVG. *@
+
+<Card>
+    <CardContent Class="flex justify-center pt-6">
+        <div class="rounded-xl border bg-white p-4">
+            <svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 @GridSize @GridSize"
+                 role="img" aria-label="QR code to connect the Ledger mobile app" shape-rendering="crispEdges">
+                <rect width="@GridSize" height="@GridSize" fill="#ffffff" />
+                @foreach (var (x, y) in _modules)
+                {
+                    <rect x="@x" y="@y" width="1" height="1" fill="#000000" />
+                }
+            </svg>
+        </div>
+    </CardContent>
+    <CardHeader Class="text-center">
+        <CardTitle>Scan to connect your mobile device</CardTitle>
+        <CardDescription>
+            Open the Ledger mobile app and scan this code to link your device.
+        </CardDescription>
+    </CardHeader>
+    <CardFooter>
+        <Button Variant="ButtonVariant.Secondary" Class="w-full">Got it</Button>
+    </CardFooter>
+</Card>
+
+@code {
+    private const int GridSize = 25;
+    private const string Value = "https://ledger.app/connect/jd-4829";
+
+    private IReadOnlyList<(int X, int Y)> _modules = [];
+
+    protected override void OnInitialized() => _modules = BuildModules();
+
+    // A deterministic pseudo-QR: three 7×7 finder patterns, their quiet rings, and a seeded
+    // module fill. The seed is a stable FNV-1a hash so server prerender and the WASM render
+    // produce the same markup.
+    private static IReadOnlyList<(int X, int Y)> BuildModules()
+    {
+        var random = new Random(Seed(Value));
+        var modules = new List<(int X, int Y)>();
+
+        for (var y = 0; y < GridSize; y++)
+        {
+            for (var x = 0; x < GridSize; x++)
+            {
+                if (InFinder(x, y) || IsTiming(x, y))
+                {
+                    continue;
+                }
+
+                if (random.Next(2) == 0)
+                {
+                    modules.Add((x, y));
+                }
+            }
+        }
+
+        AddFinder(modules, 0, 0);
+        AddFinder(modules, GridSize - 7, 0);
+        AddFinder(modules, 0, GridSize - 7);
+        return modules;
+    }
+
+    private static void AddFinder(List<(int X, int Y)> modules, int left, int top)
+    {
+        for (var y = 0; y < 7; y++)
+        {
+            for (var x = 0; x < 7; x++)
+            {
+                var border = x is 0 or 6 || y is 0 or 6;
+                var center = x is >= 2 and <= 4 && y is >= 2 and <= 4;
+                if (border || center)
+                {
+                    modules.Add((left + x, top + y));
+                }
+            }
+        }
+    }
+
+    private static bool InFinder(int x, int y) =>
+        (x < 8 && y < 8)
+        || (x >= GridSize - 8 && y < 8)
+        || (x < 8 && y >= GridSize - 8);
+
+    private static bool IsTiming(int x, int y) =>
+        (x == 6 && y >= 8 && y < GridSize - 8) || (y == 6 && x >= 8 && x < GridSize - 8);
+
+    private static int Seed(string value)
+    {
+        var hash = 2166136261u;
+        foreach (var character in value)
+        {
+            hash = (hash ^ character) * 16777619u;
+        }
+
+        return (int)(hash & 0x7fffffff);
+    }
+}

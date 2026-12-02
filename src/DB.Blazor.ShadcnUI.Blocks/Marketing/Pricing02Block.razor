@@ -1,0 +1,90 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `twblocks/blocks/pricing/pricing2.tsx` (MIT). *@
+
+<div data-slot="block" class="w-full py-20 lg:py-40">
+    <div class="container mx-auto px-6 box-border">
+        <div class="flex text-center justify-center items-center gap-4 flex-col">
+            <Badge>Pricing</Badge>
+            <div class="flex gap-2 flex-col">
+                <h2 class="text-3xl md:text-5xl tracking-tighter max-w-xl text-center font-normal">
+                    Prices that make sense!
+                </h2>
+                <p class="text-lg leading-relaxed tracking-tight text-muted-foreground max-w-xl text-center">
+                    Managing a small business today is already tough.
+                </p>
+            </div>
+            <div class="grid text-left w-full grid-cols-3 lg:grid-cols-4 divide-x pt-20">
+                <div class="col-span-3 lg:col-span-1"></div>
+                @foreach (var plan in Plans)
+                {
+                    <div class="px-3 py-1 md:px-6 md:py-4 gap-2 flex flex-col">
+                        <p class="text-2xl">@plan.Name</p>
+                        <p class="text-sm text-muted-foreground">
+                            Our goal is to streamline SMB trade, making it easier and faster
+                            than ever for everyone and everywhere.
+                        </p>
+                        <p class="flex flex-col lg:flex-row lg:items-center gap-2 text-xl mt-8">
+                            <span class="text-4xl">$40</span>
+                            <span class="text-sm text-muted-foreground">/ month</span>
+                        </p>
+                        <Button Variant="@plan.ButtonVariant" Class="gap-4 mt-8">
+                            @plan.ButtonText
+                            <BlockIcon Name="@plan.ButtonIcon" Class="w-4 h-4" />
+                        </Button>
+                    </div>
+                }
+
+                <div class="px-3 lg:px-6 col-span-3 lg:col-span-1 py-4"><b>Features</b></div>
+                <div></div>
+                <div></div>
+                <div></div>
+
+                @foreach (var feature in Features)
+                {
+                    <div class="px-3 lg:px-6 col-span-3 lg:col-span-1 py-4">@feature.Name</div>
+                    @foreach (var value in feature.Values)
+                    {
+                        <div class="px-3 py-1 md:px-6 md:py-4 flex justify-center">
+                            @if (value == "check")
+                            {
+                                <BlockIcon Name="Check" Class="w-4 h-4 text-primary" />
+                            }
+                            else if (value == "minus")
+                            {
+                                <BlockIcon Name="Minus" Class="w-4 h-4 text-muted-foreground" />
+                            }
+                            else
+                            {
+                                <p class="text-muted-foreground text-sm">@value</p>
+                            }
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private static readonly Plan[] Plans =
+    [
+        new("Startup", ButtonVariant.Outline, "Try it", "MoveRight"),
+        new("Growth", ButtonVariant.Default, "Try it", "MoveRight"),
+        new("Enterprise", ButtonVariant.Outline, "Contact us", "PhoneCall"),
+    ];
+
+    private static readonly Feature[] Features =
+    [
+        new("SSO", ["check", "check", "check"]),
+        new("AI Assistant", ["minus", "check", "check"]),
+        new("Version Control", ["minus", "check", "check"]),
+        new("Members", ["5 members", "25 members", "100+ members"]),
+        new("Multiplayer Mode", ["minus", "check", "check"]),
+        new("Orchestration", ["minus", "check", "check"]),
+    ];
+
+    private sealed record Plan(string Name, ButtonVariant ButtonVariant, string ButtonText, string ButtonIcon);
+
+    private sealed record Feature(string Name, string[] Values);
+}

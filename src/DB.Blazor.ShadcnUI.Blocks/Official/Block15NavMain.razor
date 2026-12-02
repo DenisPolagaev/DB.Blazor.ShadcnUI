@@ -1,0 +1,27 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* registry/bases/radix/blocks/sidebar-15/components/nav-main.tsx *@
+
+<SidebarMenu>
+    @foreach (var item in Items)
+    {
+        <SidebarMenuItem>
+            <SidebarMenuButton Href="@item.Url" IsActive="@item.IsActive">
+                <BlockIcon Name="@item.Icon" />
+                <span>@item.Title</span>
+            </SidebarMenuButton>
+        </SidebarMenuItem>
+    }
+</SidebarMenu>
+
+@code {
+    private sealed record NavItem(string Title, string Url, string Icon, bool IsActive = false);
+
+    private static readonly NavItem[] Items =
+    [
+        new("Search", "#", "Search"),
+        new("Ask AI", "#", "Sparkles"),
+        new("Home", "#", "Home", true),
+        new("Inbox", "#", "Inbox"),
+    ];
+}

@@ -1,0 +1,63 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `blocks.so/content/components/form-layout/form-layout-01.tsx` (MIT). *@
+
+<div data-slot="block" class="flex items-center justify-center p-10">
+    <div class="sm:mx-auto sm:max-w-2xl">
+        <h3 class="text-balance font-semibold text-2xl text-foreground dark:text-foreground">Register to workspace</h3>
+        <p class="mt-1 text-pretty text-muted-foreground text-sm dark:text-muted-foreground">
+            Take a few moments to register for your company&apos;s workspace
+        </p>
+        <form action="#" class="mt-8" method="post">
+            <div class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-6">
+                <div class="col-span-full sm:col-span-3">
+                    <Field Class="gap-2">
+                        <FieldLabel For="first-name">First name <span class="text-red-500">*</span></FieldLabel>
+                        <Input autocomplete="first-name" id="first-name" name="first-name" Placeholder="First name" required="true" Type="text" />
+                    </Field>
+                </div>
+                <div class="col-span-full sm:col-span-3">
+                    <Field Class="gap-2">
+                        <FieldLabel For="last-name">Last name <span class="text-red-500">*</span></FieldLabel>
+                        <Input autocomplete="last-name" id="last-name" name="last-name" Placeholder="Last name" required="true" Type="text" />
+                    </Field>
+                </div>
+                <div class="col-span-full">
+                    <Field Class="gap-2">
+                        <FieldLabel For="email">Email <span class="text-red-500">*</span></FieldLabel>
+                        <Input autocomplete="email" id="email" name="email" Placeholder="Email" required="true" Type="email" />
+                    </Field>
+                </div>
+                <div class="col-span-full">
+                    <Field Class="gap-2">
+                        <FieldLabel For="address">Address</FieldLabel>
+                        <Input autocomplete="street-address" id="address" name="address" Placeholder="Address" Type="text" />
+                    </Field>
+                </div>
+                <div class="col-span-full sm:col-span-2">
+                    <Field Class="gap-2">
+                        <FieldLabel For="city">City</FieldLabel>
+                        <Input autocomplete="address-level2" id="city" name="city" Placeholder="City" Type="text" />
+                    </Field>
+                </div>
+                <div class="col-span-full sm:col-span-2">
+                    <Field Class="gap-2">
+                        <FieldLabel For="state">State</FieldLabel>
+                        <Input autocomplete="address-level1" id="state" name="state" Placeholder="State" Type="text" />
+                    </Field>
+                </div>
+                <div class="col-span-full sm:col-span-2">
+                    <Field Class="gap-2">
+                        <FieldLabel For="postal-code">Postal code</FieldLabel>
+                        <Input autocomplete="postal-code" id="postal-code" name="postal-code" Placeholder="Postal code" />
+                    </Field>
+                </div>
+            </div>
+            <Separator Class="my-6" />
+            <div class="flex items-center justify-end space-x-4">
+                <Button Class="whitespace-nowrap" Type="button" Variant="ButtonVariant.Outline">Cancel</Button>
+                <Button Class="whitespace-nowrap" Type="submit">Submit</Button>
+            </div>
+        </form>
+    </div>
+</div>

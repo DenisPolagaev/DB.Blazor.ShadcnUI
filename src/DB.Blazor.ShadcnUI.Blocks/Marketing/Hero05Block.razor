@@ -1,0 +1,65 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `twblocks/blocks/hero/hero5.tsx` (MIT). The framer-motion word swap is a 2 s timer here. *@
+@implements IDisposable
+
+<div data-slot="block" class="w-full">
+    <div class="container mx-auto px-6 box-border">
+        <div class="flex gap-8 py-20 lg:py-40 items-center justify-center flex-col">
+            <div>
+                <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm" Class="gap-4">
+                    Read our launch article <BlockIcon Name="MoveRight" Class="w-4 h-4" />
+                </Button>
+            </div>
+            <div class="flex gap-4 flex-col">
+                <h1 class="text-5xl md:text-7xl max-w-2xl tracking-tighter text-center font-normal">
+                    <span>This is something</span>
+                    <span class="relative flex w-full justify-center overflow-hidden text-center md:pb-4 md:pt-1">
+                        &nbsp;
+                        <span class="absolute font-semibold">@Titles[_index]</span>
+                    </span>
+                </h1>
+                <p class="text-lg md:text-xl leading-relaxed tracking-tight text-muted-foreground max-w-2xl text-center">
+                    Managing a small business today is already tough. Avoid further
+                    complications by ditching outdated, tedious trade methods. Our goal
+                    is to streamline SMB trade, making it easier and faster than ever.
+                </p>
+            </div>
+            <div class="flex flex-row gap-3">
+                <Button Size="ButtonSize.Lg" Class="gap-4" Variant="ButtonVariant.Outline">
+                    Jump on a call <BlockIcon Name="PhoneCall" Class="w-4 h-4" />
+                </Button>
+                <Button Size="ButtonSize.Lg" Class="gap-4">
+                    Sign up here <BlockIcon Name="MoveRight" Class="w-4 h-4" />
+                </Button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private static readonly string[] Titles = ["amazing", "new", "wonderful", "beautiful", "smart"];
+
+    private Timer? _timer;
+
+    private int _index;
+
+    /// <inheritdoc />
+    protected override void OnInitialized() =>
+        _timer = new Timer(
+            _ => _ = InvokeAsync(() =>
+            {
+                _index = (_index + 1) % Titles.Length;
+                StateHasChanged();
+            }),
+            null,
+            TimeSpan.FromSeconds(2),
+            TimeSpan.FromSeconds(2));
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        _timer?.Dispose();
+        GC.SuppressFinalize(this);
+    }
+}

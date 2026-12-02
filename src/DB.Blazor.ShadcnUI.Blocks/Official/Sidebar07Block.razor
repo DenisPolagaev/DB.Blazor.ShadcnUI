@@ -1,0 +1,97 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `apps/v4/registry/bases/radix/blocks/sidebar-07`
+   (page.tsx + components/app-sidebar.tsx + nav-main.tsx + nav-projects.tsx + nav-user.tsx
+   + team-switcher.tsx). *@
+
+<SidebarProvider>
+    <Sidebar Collapsible="SidebarCollapsible.Icon">
+        <SidebarHeader>
+            <Block07TeamSwitcher Teams="Teams" />
+        </SidebarHeader>
+        <SidebarContent>
+            <Block07NavMain Items="NavMain" />
+            <Block07NavProjects Projects="Projects" />
+        </SidebarContent>
+        <SidebarFooter>
+            <Block07NavUser User="User" />
+        </SidebarFooter>
+        <SidebarRail />
+    </Sidebar>
+    <SidebarInset>
+        <header class="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
+            <div class="flex items-center gap-2 px-4">
+                <SidebarTrigger Class="-ml-1" />
+                <Separator Orientation="ShadcnOrientation.Vertical" Class="mr-2 h-4" />
+                <Breadcrumb>
+                    <BreadcrumbList>
+                        <BreadcrumbItem Class="hidden md:block">
+                            <BreadcrumbLink Href="#">Build Your Application</BreadcrumbLink>
+                        </BreadcrumbItem>
+                        <BreadcrumbSeparator Class="hidden md:block" />
+                        <BreadcrumbItem>
+                            <BreadcrumbPage>Data Fetching</BreadcrumbPage>
+                        </BreadcrumbItem>
+                    </BreadcrumbList>
+                </Breadcrumb>
+            </div>
+        </header>
+        <div class="flex flex-1 flex-col gap-4 p-4 pt-0">
+            <div class="grid auto-rows-min gap-4 md:grid-cols-3">
+                <div class="aspect-video rounded-xl bg-muted/50"></div>
+                <div class="aspect-video rounded-xl bg-muted/50"></div>
+                <div class="aspect-video rounded-xl bg-muted/50"></div>
+            </div>
+            <div class="min-h-screen flex-1 rounded-xl bg-muted/50 md:min-h-min"></div>
+        </div>
+    </SidebarInset>
+</SidebarProvider>
+
+@code {
+    private static readonly Block07NavUser.UserInfo User =
+        new("shadcn", "m@example.com", "_content/DB.Blazor.ShadcnUI.Blocks/avatars/shadcn.jpg");
+
+    private static readonly IReadOnlyList<Block07TeamSwitcher.Team> Teams =
+    [
+        new("Acme Inc", "LayoutGrid", "Enterprise"),
+        new("Acme Corp.", "AudioLines", "Startup"),
+        new("Evil Corp.", "Terminal", "Free"),
+    ];
+
+    private static readonly IReadOnlyList<Block07NavMain.NavItem> NavMain =
+    [
+        new("Playground", "TerminalSquare", true,
+        [
+            new("History", "#"),
+            new("Starred", "#"),
+            new("Settings", "#"),
+        ]),
+        new("Models", "Bot", false,
+        [
+            new("Genesis", "#"),
+            new("Explorer", "#"),
+            new("Quantum", "#"),
+        ]),
+        new("Documentation", "BookOpen", false,
+        [
+            new("Introduction", "#"),
+            new("Get Started", "#"),
+            new("Tutorials", "#"),
+            new("Changelog", "#"),
+        ]),
+        new("Settings", "Settings2", false,
+        [
+            new("General", "#"),
+            new("Team", "#"),
+            new("Billing", "#"),
+            new("Limits", "#"),
+        ]),
+    ];
+
+    private static readonly IReadOnlyList<Block07NavProjects.Project> Projects =
+    [
+        new("Design Engineering", "#", "Frame"),
+        new("Sales & Marketing", "#", "PieChart"),
+        new("Travel", "#", "Map"),
+    ];
+}

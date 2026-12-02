@@ -1,0 +1,63 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `blocks.so/content/components/onboarding/onboarding-03.tsx` (MIT). *@
+
+<div data-slot="block" class="flex min-h-dvh items-center justify-center bg-background p-4">
+    <div class="sm:mx-auto sm:max-w-lg">
+        <h3 class="font-semibold text-foreground text-lg">Store setup</h3>
+        <p class="mt-1 text-muted-foreground text-sm leading-6">
+            Complete each step to launch your online store.
+        </p>
+        <div class="mt-4 flex items-center justify-end space-x-4">
+            <span class="text-muted-foreground text-sm">Step @(_activeStep + 1)/@Steps.Length</span>
+            <Progress Class="w-32" Value="@(_activeStep / (double)Steps.Length * 100)" />
+        </div>
+        <ul class="mt-4 space-y-4">
+            @for (var index = 0; index < Steps.Length; index++)
+            {
+                var step = Steps[index];
+                var active = index == _activeStep;
+                <li>
+                    <button class="@($"relative w-full cursor-pointer rounded-lg border bg-card p-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 {(active ? "border-foreground/20" : "border-border")}")"
+                            type="button" @onclick="() => _activeStep = index">
+                        <div class="flex items-start space-x-3">
+                            @if (index < _activeStep)
+                            {
+                                <BlockIcon Name="CircleCheck" Class="size-6 shrink-0 text-foreground" />
+                            }
+                            else
+                            {
+                                <span class="flex size-6 items-center justify-center font-medium text-muted-foreground">@step.Id.</span>
+                            }
+                            <div>
+                                <h3 class="@($"font-medium {(index < _activeStep ? "text-muted-foreground line-through" : "text-foreground")}")">@step.Title</h3>
+                                <p class="mt-1 text-muted-foreground text-sm leading-6">@step.Description</p>
+                            </div>
+                        </div>
+                    </button>
+                </li>
+            }
+        </ul>
+        <div class="mt-6 rounded-lg bg-muted p-4">
+            <h4 class="font-medium text-foreground text-sm">Need help?</h4>
+            <p class="mt-1 text-muted-foreground text-sm">
+                Connect with a member of our team at
+                <a class="font-medium text-primary" href="mailto:help@example.com">help@example.com</a>.
+            </p>
+        </div>
+    </div>
+</div>
+
+@code {
+    private static readonly Step[] Steps =
+    [
+        new("1", "Create your store", "Choose a name, pick a subdomain, and configure your store's basic settings."),
+        new("2", "Add your products", "Upload your catalog with photos, pricing, and inventory details."),
+        new("3", "Set up payments", "Connect Stripe or PayPal to start accepting orders from customers."),
+        new("4", "Launch your store", "Review everything and publish your storefront to the world."),
+    ];
+
+    private int _activeStep;
+
+    private sealed record Step(string Id, string Title, string Description);
+}

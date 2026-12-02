@@ -1,0 +1,56 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `blocks.so/content/components/onboarding/onboarding-05.tsx` (MIT). *@
+
+<div data-slot="block" class="flex min-h-dvh items-center justify-center bg-background p-4">
+    <div class="sm:max-w-lg md:mx-auto">
+        <h3 class="font-medium text-foreground">Project activity</h3>
+        <p class="mt-1 text-muted-foreground text-sm leading-6">Recent updates from your team</p>
+        <ul class="mt-6 space-y-6 pb-2">
+            @for (var index = 0; index < Steps.Length; index++)
+            {
+                var step = Steps[index];
+                <li class="relative flex gap-x-3">
+                    <div class="@($"absolute top-0 left-0 flex w-6 justify-center {(index == Steps.Length - 1 ? "h-6" : "-bottom-6")}")">
+                        <span class="w-px bg-border"></span>
+                    </div>
+                    <div class="flex items-start space-x-2">
+                        <div class="flex items-center space-x-2">
+                            <div class="relative flex size-6 flex-none items-center justify-center bg-background">
+                                @if (step.Created)
+                                {
+                                    <div class="size-3 rounded-full border border-gray-300 bg-muted/50 ring-4 ring-background"></div>
+                                }
+                                else
+                                {
+                                    <div class="size-3 rounded-full border border-gray-300 bg-background ring-4 ring-background"></div>
+                                }
+                            </div>
+                            <span class="@($"{step.BgColor} inline-flex size-6 flex-none items-center justify-center rounded-full text-primary-foreground text-xs")">
+                                @step.Initial
+                            </span>
+                        </div>
+                        <p class="mt-0.5 font-medium text-foreground text-sm">
+                            @step.Name
+                            <span class="font-normal text-muted-foreground"> @step.Description</span>
+                            <span class="font-normal text-muted-foreground/60"> &#8729; @step.Time</span>
+                        </p>
+                    </div>
+                </li>
+            }
+        </ul>
+    </div>
+</div>
+
+@code {
+    private static readonly Step[] Steps =
+    [
+        new("Sarah K.", "S", "bg-violet-500", true, "Created project \"Brand Refresh\"", "3d ago"),
+        new("Marcus L.", "M", "bg-orange-500", true, "Uploaded 12 design assets", "2d ago"),
+        new("Sarah K.", "S", "bg-emerald-500", true, "Shared prototype with stakeholders", "2h ago"),
+        new("Jamie R.", "J", "bg-fuchsia-500", true, "Left feedback on homepage layout", "5min ago"),
+        new("Team Ops", "T", "bg-blue-500", false, "Scheduled design review meeting", "today 2:30pm"),
+    ];
+
+    private sealed record Step(string Name, string Initial, string BgColor, bool Created, string Description, string Time);
+}

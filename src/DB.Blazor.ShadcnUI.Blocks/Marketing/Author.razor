@@ -1,0 +1,12 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* The "By <avatar> John Johnsen" line the blog cards share. *@
+
+<p class="flex flex-row gap-2 text-sm items-center">
+    <span class="text-muted-foreground">By</span>
+    <Avatar Class="h-6 w-6">
+        <AvatarImage Src="_content/DB.Blazor.ShadcnUI.Blocks/avatars/shadcn.jpg" />
+        <AvatarFallback>CN</AvatarFallback>
+    </Avatar>
+    <span>John Johnsen</span>
+</p>

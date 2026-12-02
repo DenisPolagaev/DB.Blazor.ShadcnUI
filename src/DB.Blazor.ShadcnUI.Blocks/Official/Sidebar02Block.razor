@@ -1,0 +1,179 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `apps/v4/registry/bases/radix/blocks/sidebar-02`
+   (page.tsx + components/app-sidebar.tsx + search-form.tsx + version-switcher.tsx). *@
+
+<SidebarProvider>
+    <Sidebar>
+        <SidebarHeader>
+            <SidebarMenu>
+                <SidebarMenuItem>
+                    <DropdownMenu @bind-Open="_versionMenuOpen">
+                        <DropdownMenuTrigger>
+                            <SidebarMenuButton Size="SidebarMenuButtonSize.Lg"
+                                               Class="@(_versionMenuOpen ? "bg-sidebar-accent text-sidebar-accent-foreground" : null)">
+                                <div class="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
+                                    <BlockIcon Name="LayoutGrid" Class="size-4" />
+                                </div>
+                                <div class="flex flex-col gap-0.5 leading-none">
+                                    <span class="font-medium">Documentation</span>
+                                    <span class="">v@_version</span>
+                                </div>
+                                <BlockIcon Name="ChevronsUpDown" Class="ml-auto" />
+                            </SidebarMenuButton>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent Class="w-(--radix-dropdown-menu-trigger-width)" Align="start">
+                            @foreach (var version in Versions)
+                            {
+                                var selected = version;
+                                <DropdownMenuItem OnClick="@(() => { _version = selected; })">
+                                    v@version
+                                    @if (version == _version)
+                                    {
+                                        <BlockIcon Name="Check" Class="ml-auto" />
+                                    }
+                                </DropdownMenuItem>
+                            }
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                </SidebarMenuItem>
+            </SidebarMenu>
+            <form>
+                <SidebarGroup Class="py-0">
+                    <SidebarGroupContent Class="relative">
+                        <Label For="search" Class="sr-only">Search</Label>
+                        <SidebarInput Id="search" Placeholder="Search the docs..." Class="pl-8" />
+                        <BlockIcon Name="Search"
+                                    Class="pointer-events-none absolute top-1/2 left-2 size-4 -translate-y-1/2 opacity-50 select-none" />
+                    </SidebarGroupContent>
+                </SidebarGroup>
+            </form>
+        </SidebarHeader>
+        <SidebarContent Class="gap-0">
+            @foreach (var group in NavMain)
+            {
+                var title = group.Title;
+                <Collapsible Open="@IsGroupOpen(title)" OpenChanged="@(open => SetGroupOpen(title, open))">
+                    <SidebarGroup>
+                        <CollapsibleTrigger>
+                            <SidebarGroupLabel Class="group/label text-sm text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                                @group.Title
+                                <BlockIcon Name="ChevronRight"
+                                            Class="@(IsGroupOpen(title) ? "ml-auto rotate-90 transition-transform" : "ml-auto transition-transform")" />
+                            </SidebarGroupLabel>
+                        </CollapsibleTrigger>
+                        <CollapsibleContent>
+                            <SidebarGroupContent>
+                                <SidebarMenu>
+                                    @foreach (var link in group.Links)
+                                    {
+                                        <SidebarMenuItem>
+                                            <SidebarMenuButton Href="@link.Url" IsActive="@link.IsActive">@link.Title</SidebarMenuButton>
+                                        </SidebarMenuItem>
+                                    }
+                                </SidebarMenu>
+                            </SidebarGroupContent>
+                        </CollapsibleContent>
+                    </SidebarGroup>
+                </Collapsible>
+            }
+        </SidebarContent>
+        <SidebarRail />
+    </Sidebar>
+    <SidebarInset>
+        <header class="sticky top-0 flex h-16 shrink-0 items-center gap-2 border-b bg-background px-4">
+            <SidebarTrigger Class="-ml-1" />
+            <Separator Orientation="ShadcnOrientation.Vertical" Class="mr-2 h-4" />
+            <Breadcrumb>
+                <BreadcrumbList>
+                    <BreadcrumbItem Class="hidden md:block">
+                        <BreadcrumbLink Href="#">Build Your Application</BreadcrumbLink>
+                    </BreadcrumbItem>
+                    <BreadcrumbSeparator Class="hidden md:block" />
+                    <BreadcrumbItem>
+                        <BreadcrumbPage>Data Fetching</BreadcrumbPage>
+                    </BreadcrumbItem>
+                </BreadcrumbList>
+            </Breadcrumb>
+        </header>
+        <div class="flex flex-1 flex-col gap-4 p-4">
+            @for (var index = 0; index < 24; index++)
+            {
+                <div class="aspect-video h-12 w-full rounded-lg bg-muted/50"></div>
+            }
+        </div>
+    </SidebarInset>
+</SidebarProvider>
+
+@code {
+    private static readonly string[] Versions = ["1.0.1", "1.1.0-alpha", "2.0.0-beta1"];
+
+    private string _version = Versions[0];
+    private bool _versionMenuOpen;
+
+    /// <summary>Groups the user folded away; every group starts open like the upstream `defaultOpen`.</summary>
+    private readonly HashSet<string> _closedGroups = new(StringComparer.Ordinal);
+
+    private bool IsGroupOpen(string title) => !_closedGroups.Contains(title);
+
+    private void SetGroupOpen(string title, bool open)
+    {
+        if (open)
+        {
+            _closedGroups.Remove(title);
+        }
+        else
+        {
+            _closedGroups.Add(title);
+        }
+    }
+
+    private sealed record Link(string Title, string Url, bool IsActive = false);
+
+    private sealed record Group(string Title, IReadOnlyList<Link> Links);
+
+    private static readonly Group[] NavMain =
+    [
+        new("Getting Started",
+        [
+            new("Installation", "#"),
+            new("Project Structure", "#"),
+        ]),
+        new("Build Your Application",
+        [
+            new("Routing", "#"),
+            new("Data Fetching", "#", true),
+            new("Rendering", "#"),
+            new("Caching", "#"),
+            new("Styling", "#"),
+            new("Optimizing", "#"),
+            new("Configuring", "#"),
+            new("Testing", "#"),
+            new("Authentication", "#"),
+            new("Deploying", "#"),
+            new("Upgrading", "#"),
+            new("Examples", "#"),
+        ]),
+        new("API Reference",
+        [
+            new("Components", "#"),
+            new("File Conventions", "#"),
+            new("Functions", "#"),
+            new("next.config.js Options", "#"),
+            new("CLI", "#"),
+            new("Edge Runtime", "#"),
+        ]),
+        new("Architecture",
+        [
+            new("Accessibility", "#"),
+            new("Fast Refresh", "#"),
+            new("Next.js Compiler", "#"),
+            new("Supported Browsers", "#"),
+            new("Turbopack", "#"),
+        ]),
+        new("Community",
+        [
+            new("Contribution Guide", "#"),
+        ]),
+    ];
+}

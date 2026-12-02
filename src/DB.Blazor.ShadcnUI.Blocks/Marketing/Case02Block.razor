@@ -1,0 +1,29 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `twblocks/blocks/case/case2.tsx` (MIT). The autoplay hook becomes a plain carousel. *@
+
+<div data-slot="block" class="w-full py-20 lg:py-40">
+    <div class="container mx-auto px-6 box-border">
+        <div class="grid grid-cols-5 gap-10 items-center">
+            <h3 class="text-xl tracking-tighter lg:max-w-xl font-normal text-left">
+                Trusted by market leaders
+            </h3>
+            <div class="relative w-full col-span-4">
+                <div class="bg-linear-to-r from-background via-white/0 to-background z-10 absolute left-0 top-0 right-0 bottom-0 w-full h-full"></div>
+                <Carousel Class="w-full">
+                    <CarouselContent>
+                        @for (var index = 1; index <= 25; index++)
+                        {
+                            var logo = index;
+                            <CarouselItem Class="basis-1/4 lg:basis-1/6" @key="logo">
+                                <div class="flex rounded-md aspect-square bg-muted items-center justify-center p-2">
+                                    <span class="text-sm">Logo @logo</span>
+                                </div>
+                            </CarouselItem>
+                        }
+                    </CarouselContent>
+                </Carousel>
+            </div>
+        </div>
+    </div>
+</div>

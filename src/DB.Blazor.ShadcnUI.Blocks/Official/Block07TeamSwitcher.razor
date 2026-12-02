@@ -1,0 +1,64 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `apps/v4/registry/bases/radix/blocks/sidebar-07/components/team-switcher.tsx`. *@
+
+<SidebarMenu>
+    <SidebarMenuItem>
+        @if (Active is { } active)
+        {
+            <DropdownMenu @bind-Open="_menuOpen">
+                <DropdownMenuTrigger>
+                    <SidebarMenuButton Size="SidebarMenuButtonSize.Lg"
+                                       Class="@(_menuOpen ? "bg-sidebar-accent text-sidebar-accent-foreground" : null)">
+                        <div class="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
+                            <BlockIcon Name="@active.Icon" />
+                        </div>
+                        <div class="grid flex-1 text-left text-sm leading-tight">
+                            <span class="truncate font-medium">@active.Name</span>
+                            <span class="truncate text-xs">@active.Plan</span>
+                        </div>
+                        <BlockIcon Name="ChevronsUpDown" Class="ml-auto" />
+                    </SidebarMenuButton>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent Class="w-fit" Align="start" Side="@Side" SideOffset="4">
+                    <DropdownMenuLabel Class="text-xs text-muted-foreground">Teams</DropdownMenuLabel>
+                    @for (var i = 0; i < Teams.Count; i++)
+                    {
+                        var index = i;
+                        var team = Teams[i];
+                        <DropdownMenuItem Class="gap-2 p-2" OnClick="@(() => { _activeIndex = index; })">
+                            <div class="flex size-6 items-center justify-center rounded-md border">
+                                <BlockIcon Name="@team.Icon" />
+                            </div>
+                            @team.Name
+                            <DropdownMenuShortcut>⌘@(index + 1)</DropdownMenuShortcut>
+                        </DropdownMenuItem>
+                    }
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem Class="gap-2 p-2">
+                        <div class="flex size-6 items-center justify-center rounded-md border bg-transparent">
+                            <BlockIcon Name="Plus" Class="size-4" />
+                        </div>
+                        <div class="font-medium text-muted-foreground">Add team</div>
+                    </DropdownMenuItem>
+                </DropdownMenuContent>
+            </DropdownMenu>
+        }
+    </SidebarMenuItem>
+</SidebarMenu>
+
+@code {
+    [CascadingParameter] private SidebarProvider? Root { get; set; }
+
+    [Parameter, EditorRequired] public IReadOnlyList<Team> Teams { get; set; } = [];
+
+    private int _activeIndex;
+    private bool _menuOpen;
+
+    private Team? Active => Teams.Count == 0 ? null : Teams[Math.Clamp(_activeIndex, 0, Teams.Count - 1)];
+
+    private string Side => Root?.IsMobile == true ? "bottom" : "right";
+
+    /// <summary>A workspace in the switcher.</summary>
+    public sealed record Team(string Name, string Icon, string Plan);
+}

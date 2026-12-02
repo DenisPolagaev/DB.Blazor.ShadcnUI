@@ -1,0 +1,43 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `twblocks/blocks/feature/feature8.tsx` (MIT). *@
+
+<div data-slot="block" class="w-full py-20 lg:py-40">
+    <div class="container mx-auto px-6 box-border">
+        <div class="grid grid-cols-1 lg:grid-cols-2 justify-end items-end gap-10">
+            <div class="flex gap-4 flex-col items-start">
+                <div>
+                    <Badge>Platform</Badge>
+                </div>
+                <div class="flex gap-2 flex-col">
+                    <h2 class="text-xl md:text-3xl lg:text-5xl tracking-tighter lg:max-w-xl font-normal text-left">
+                        This is the start of something new
+                    </h2>
+                    <p class="text-lg max-w-xl lg:max-w-sm leading-relaxed tracking-tight text-muted-foreground text-left">
+                        Managing a small business today is already tough. Avoid further
+                        complications by ditching outdated, tedious trade methods. Our
+                        goal is to streamline SMB trade, making it easier and faster than
+                        ever.
+                    </p>
+                </div>
+            </div>
+            <div class="w-full max-w-full px-6">
+                <Carousel>
+                    <CarouselContent>
+                        @for (var index = 1; index <= 5; index++)
+                        {
+                            var slide = index;
+                            <CarouselItem @key="slide">
+                                <div class="flex rounded-md aspect-video bg-muted items-center justify-center p-6">
+                                    <span class="text-sm">Platform Screenshot @slide</span>
+                                </div>
+                            </CarouselItem>
+                        }
+                    </CarouselContent>
+                    <CarouselPrevious />
+                    <CarouselNext />
+                </Carousel>
+            </div>
+        </div>
+    </div>
+</div>

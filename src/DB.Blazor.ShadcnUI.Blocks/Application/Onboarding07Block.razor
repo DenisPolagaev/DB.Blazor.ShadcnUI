@@ -1,0 +1,142 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `blocks.so/content/components/onboarding/onboarding-07.tsx` (MIT). *@
+@implements IDisposable
+
+<div data-slot="block" class="flex min-h-dvh items-center justify-center bg-background p-4">
+    <div class="w-full max-w-xl">
+        <div class="flex items-center justify-between">
+            <h3 class="font-semibold text-foreground">Data Migration</h3>
+            <Button Class="@(AllComplete ? "opacity-100" : "pointer-events-none opacity-0")"
+                    Size="ButtonSize.Icon" Variant="ButtonVariant.Secondary" OnClick="RunAgain">
+                <BlockIcon Name="RefreshCw" Class="size-4" />
+            </Button>
+        </div>
+        <p class="mt-1 text-muted-foreground text-sm leading-6">Migrating records from your legacy system</p>
+        <div class="mt-6 flex items-center space-x-2">
+            @foreach (var step in _steps)
+            {
+                <div class="w-full truncate">
+                    <Progress Class="h-1.5" Value="@step.Value" />
+                    <div class="mt-2 flex items-center space-x-1 truncate">
+                        @if (step.Value >= 100)
+                        {
+                            <BlockIcon Name="CircleCheck" Class="size-4 shrink-0 text-primary" />
+                        }
+                        else
+                        {
+                            <BlockIcon Name="LoaderCircle" Class="size-4 shrink-0 animate-spin text-primary" />
+                        }
+                        <p class="truncate text-muted-foreground text-xs">@step.Description</p>
+                    </div>
+                </div>
+            }
+        </div>
+        <Accordion TItem="string" Type="AccordionType.Single" Class="mt-8" DefaultValue="@("logs")">
+            <AccordionItem Class="rounded-sm border-b-0" Value="@("logs")">
+                <AccordionTrigger Class="font-medium text-foreground text-sm">Logs overview (@_steps.Length)</AccordionTrigger>
+                <AccordionContent>
+                    <ul class="mt-2 space-y-6 pb-2">
+                        @for (var index = 0; index < _steps.Length; index++)
+                        {
+                            var step = _steps[index];
+                            <li class="relative flex gap-x-3">
+                                <div class="@($"absolute top-0 left-0 flex w-6 justify-center {(index == _steps.Length - 1 ? "h-6" : "-bottom-6")}")">
+                                    <span class="w-px bg-border"></span>
+                                </div>
+                                <div class="flex items-start space-x-2.5">
+                                    <div class="relative flex size-6 flex-none items-center justify-center bg-background">
+                                        @if (step.Value >= 100)
+                                        {
+                                            <div class="size-3 rounded-full border border-border bg-muted/50 ring-4 ring-background"></div>
+                                        }
+                                        else
+                                        {
+                                            <div class="size-3 rounded-full border border-border bg-background ring-4 ring-background"></div>
+                                        }
+                                    </div>
+                                    <div>
+                                        <p class="mt-0.5 font-medium text-foreground text-sm">@step.Description</p>
+                                        @if (step.Value >= 100)
+                                        {
+                                            <p class="text-muted-foreground text-sm leading-6">
+                                                Created on @step.CreatedOn, Runtime: @step.RunTime
+                                            </p>
+                                        }
+                                        else
+                                        {
+                                            <p class="text-muted-foreground text-sm leading-6">
+                                                12,847 of 28,500 records processed...
+                                            </p>
+                                        }
+                                    </div>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                </AccordionContent>
+            </AccordionItem>
+        </Accordion>
+    </div>
+</div>
+
+@code {
+    private static readonly Step[] InitialSteps =
+    [
+        new("Export records", 100, "2024-03-10 09:32", "12min 18s"),
+        new("Transform schema", 100, "2024-03-10 10:03", "18min 45s"),
+        new("Import to new system", 45, null, null),
+    ];
+
+    private readonly Step[] _steps = InitialSteps.Select(step => step with { }).ToArray();
+
+    private Timer? _timer;
+
+    private bool AllComplete => _steps.All(step => step.Value >= 100);
+
+    /// <inheritdoc />
+    protected override void OnInitialized() => Start();
+
+    private void Start()
+    {
+        _timer?.Dispose();
+        _timer = new Timer(
+            _ => _ = InvokeAsync(() =>
+            {
+                if (_steps[2].Value >= 100)
+                {
+                    return;
+                }
+
+                _steps[2] = _steps[2] with { Value = Math.Min(_steps[2].Value + 1.5, 100) };
+                if (_steps[2].Value >= 100)
+                {
+                    _steps[2] = new Step("Import to new system", 100, "2024-03-10 10:47", "6min 32s");
+                }
+
+                StateHasChanged();
+            }),
+            null,
+            TimeSpan.FromMilliseconds(120),
+            TimeSpan.FromMilliseconds(120));
+    }
+
+    private void RunAgain()
+    {
+        for (var index = 0; index < InitialSteps.Length; index++)
+        {
+            _steps[index] = InitialSteps[index];
+        }
+
+        Start();
+    }
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        _timer?.Dispose();
+        GC.SuppressFinalize(this);
+    }
+
+    private sealed record Step(string Description, double Value, string? CreatedOn, string? RunTime);
+}

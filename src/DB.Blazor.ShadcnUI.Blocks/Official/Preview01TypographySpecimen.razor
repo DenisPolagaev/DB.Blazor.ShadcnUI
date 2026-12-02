@@ -1,0 +1,84 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `blocks/preview/cards/typography-specimen.tsx`. *@
+
+<Card>
+    <CardContent Class="flex flex-col gap-2">
+        <div class="text-xs font-medium text-muted-foreground uppercase">
+            @HeadingLabel - @BodyLabel
+        </div>
+        <p class="cn-font-heading text-2xl font-medium style-sera:text-lg style-sera:font-semibold style-sera:tracking-wider style-sera:uppercase">
+            Designing with rhythm and hierarchy.
+        </p>
+        <p class="text-sm leading-relaxed text-muted-foreground">
+            A strong body style keeps long-form content readable and balances the
+            visual weight of headings.
+        </p>
+        <p class="text-sm leading-relaxed text-muted-foreground">
+            Thoughtful spacing and cadence help paragraphs scan quickly without
+            feeling dense.
+        </p>
+    </CardContent>
+    <CardFooter>
+        <Dialog>
+            <DialogTrigger>
+                <Button Variant="ButtonVariant.Outline" Class="w-full">
+                    Share Feedback
+                </Button>
+            </DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Share Feedback</DialogTitle>
+                    <DialogDescription>
+                        Let us know how we can improve your experience.
+                    </DialogDescription>
+                </DialogHeader>
+                <FieldGroup>
+                    <div class="grid grid-cols-2 gap-3">
+                        <Field>
+                            <FieldLabel For="feedback-name">Name</FieldLabel>
+                            <Input Id="feedback-name" Placeholder="Your name" />
+                        </Field>
+                        <Field>
+                            <FieldLabel For="feedback-email">Email</FieldLabel>
+                            <Input Id="feedback-email" Type="email" Placeholder="@("you@example.com")" />
+                        </Field>
+                    </div>
+                    <Field>
+                        <FieldLabel For="feedback-category">Category</FieldLabel>
+                        <Select TItem="string" DefaultValue="@("general")">
+                            <SelectTrigger Id="feedback-category" Class="w-full">
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectGroup>
+                                    <SelectItem Value="@("general")">General</SelectItem>
+                                    <SelectItem Value="@("bug")">Bug Report</SelectItem>
+                                    <SelectItem Value="@("feature")">Feature Request</SelectItem>
+                                    <SelectItem Value="@("improvement")">Improvement</SelectItem>
+                                </SelectGroup>
+                            </SelectContent>
+                        </Select>
+                    </Field>
+                    <Field>
+                        <FieldLabel For="feedback-message">Message</FieldLabel>
+                        <Textarea Id="feedback-message" Placeholder="Tell us what's on your mind..."
+                                  Class="min-h-24 resize-none" />
+                    </Field>
+                </FieldGroup>
+                <DialogFooter>
+                    <DialogClose>
+                        <Button Variant="ButtonVariant.Outline">Cancel</Button>
+                    </DialogClose>
+                    <Button>Submit</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    </CardFooter>
+</Card>
+
+@code {
+    private const string HeadingLabel = "Inherit";
+
+    private const string BodyLabel = "Geist";
+}

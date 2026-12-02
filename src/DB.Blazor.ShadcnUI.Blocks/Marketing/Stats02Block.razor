@@ -1,0 +1,55 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `twblocks/blocks/stats/stats2.tsx` (MIT). *@
+
+<div data-slot="block" class="w-full py-20 lg:py-40">
+    <div class="container mx-auto px-6 box-border">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+            <div class="flex gap-4 flex-col items-start">
+                <div>
+                    <Badge>Platform</Badge>
+                </div>
+                <div class="flex gap-2 flex-col">
+                    <h2 class="text-xl md:text-3xl md:text-5xl tracking-tighter lg:max-w-xl font-normal text-left">
+                        This is the start of something new
+                    </h2>
+                    <p class="text-lg lg:max-w-sm leading-relaxed tracking-tight text-muted-foreground text-left">
+                        Managing a small business today is already tough. Avoid further
+                        complications by ditching outdated, tedious trade methods. Our
+                        goal is to streamline SMB trade, making it easier and faster than
+                        ever.
+                    </p>
+                </div>
+            </div>
+            <div class="flex justify-center items-center">
+                <div class="grid text-left grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 w-full gap-2">
+                    @foreach (var stat in Stats)
+                    {
+                        <div class="flex gap-0 flex-col justify-between p-6 border rounded-md">
+                            <BlockIcon Name="@stat.Icon" Class="@($"w-4 h-4 mb-10 {stat.IconClass}")" />
+                            <h2 class="text-4xl tracking-tighter max-w-xl text-left font-normal flex flex-row gap-4 items-end">
+                                @stat.Value
+                                <span class="text-muted-foreground text-sm tracking-normal">@stat.Change</span>
+                            </h2>
+                            <p class="text-base leading-relaxed tracking-tight text-muted-foreground max-w-xl text-left">
+                                @stat.Label
+                            </p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private static readonly Stat[] Stats =
+    [
+        new("MoveUpRight", "text-primary", "500.000", "+20.1%", "Monthly active users"),
+        new("MoveDownLeft", "text-destructive", "20.105", "-2%", "Daily active users"),
+        new("MoveUpRight", "text-primary", "$523.520", "+8%", "Monthly recurring revenue"),
+        new("MoveUpRight", "text-primary", "$1052", "+2%", "Cost per acquisition"),
+    ];
+
+    private sealed record Stat(string Icon, string IconClass, string Value, string Change, string Label);
+}

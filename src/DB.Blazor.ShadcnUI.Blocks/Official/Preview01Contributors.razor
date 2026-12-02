@@ -1,0 +1,50 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `blocks/preview/cards/contributors.tsx`: the grayscale avatar wall. GitHub profile images
+   are replaced with the demo's `/avatars` set. *@
+
+<Card Class="max-w-sm">
+    <CardHeader>
+        <CardTitle>
+            Contributors <Badge Variant="BadgeVariant.Secondary">312</Badge>
+        </CardTitle>
+    </CardHeader>
+    <CardContent>
+        <div class="flex flex-wrap gap-2">
+            @foreach (var contributor in Contributors)
+            {
+                <Avatar Class="grayscale">
+                    <AvatarImage Src="@contributor.Image" Alt="@contributor.Name" />
+                    <AvatarFallback>@contributor.Name.Substring(0, 1)</AvatarFallback>
+                </Avatar>
+            }
+        </div>
+    </CardContent>
+    <CardFooter>
+        <a href="#" class="text-sm underline underline-offset-4">
+            + 810 contributors
+        </a>
+    </CardFooter>
+</Card>
+
+@code {
+    private static readonly (string Name, string Image)[] Contributors =
+    [
+        ("shadcn", "_content/DB.Blazor.ShadcnUI.Blocks/avatars/shadcn.jpg"),
+        ("vercel", "_content/DB.Blazor.ShadcnUI.Blocks/avatars/01.png"),
+        ("nextjs", "_content/DB.Blazor.ShadcnUI.Blocks/avatars/02.png"),
+        ("tailwindlabs", "_content/DB.Blazor.ShadcnUI.Blocks/avatars/03.png"),
+        ("typescript-lang", "_content/DB.Blazor.ShadcnUI.Blocks/avatars/04.png"),
+        ("eslint", "_content/DB.Blazor.ShadcnUI.Blocks/avatars/05.png"),
+        ("prettier", "_content/DB.Blazor.ShadcnUI.Blocks/avatars/06.png"),
+        ("babel", "_content/DB.Blazor.ShadcnUI.Blocks/avatars/07.png"),
+        ("webpack", "_content/DB.Blazor.ShadcnUI.Blocks/avatars/08.png"),
+        ("rollup", "_content/DB.Blazor.ShadcnUI.Blocks/avatars/09.png"),
+        ("parcel", "_content/DB.Blazor.ShadcnUI.Blocks/avatars/10.png"),
+        ("vite", "_content/DB.Blazor.ShadcnUI.Blocks/avatars/01.png"),
+        ("react", "_content/DB.Blazor.ShadcnUI.Blocks/avatars/02.png"),
+        ("vue", "_content/DB.Blazor.ShadcnUI.Blocks/avatars/03.png"),
+        ("angular", "_content/DB.Blazor.ShadcnUI.Blocks/avatars/04.png"),
+        ("solid", "_content/DB.Blazor.ShadcnUI.Blocks/avatars/05.png"),
+    ];
+}

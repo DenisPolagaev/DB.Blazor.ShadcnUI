@@ -1,0 +1,35 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `blocks/preview/cards/no-team-members.tsx`. *@
+
+<Card>
+    <CardContent>
+        <Empty Class="h-56 border">
+            <EmptyHeader>
+                <EmptyMedia>
+                    <AvatarGroup Class="grayscale">
+                        <Avatar Size="AvatarSize.Lg">
+                            <AvatarImage src="_content/DB.Blazor.ShadcnUI.Blocks/avatars/shadcn.jpg" Alt="shadcn" />
+                            <AvatarFallback>CN</AvatarFallback>
+                        </Avatar>
+                        <Avatar Size="AvatarSize.Lg">
+                            <AvatarImage src="_content/DB.Blazor.ShadcnUI.Blocks/avatars/01.png" Alt="maxleiter" />
+                            <AvatarFallback>LR</AvatarFallback>
+                        </Avatar>
+                        <Avatar Size="AvatarSize.Lg">
+                            <AvatarImage src="_content/DB.Blazor.ShadcnUI.Blocks/avatars/02.png" Alt="evilrabbit" />
+                            <AvatarFallback>ER</AvatarFallback>
+                        </Avatar>
+                    </AvatarGroup>
+                </EmptyMedia>
+                <EmptyTitle>No Team Members</EmptyTitle>
+                <EmptyDescription>
+                    Invite your team to collaborate on this project.
+                </EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+                <Button Size="ButtonSize.Sm">Invite Members</Button>
+            </EmptyContent>
+        </Empty>
+    </CardContent>
+</Card>

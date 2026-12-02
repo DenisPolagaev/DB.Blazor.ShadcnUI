@@ -1,0 +1,51 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `blocks.so/content/components/stats/stats-07.tsx` (MIT). The Recharts radial bar is a
+   conic-gradient ring so the block stays a pure Razor composition. *@
+
+<div data-slot="block" class="flex w-full items-center justify-center p-10">
+    <div class="w-full">
+        <h2 class="text-balance font-medium text-foreground text-xl">Plan overview</h2>
+        <p class="mt-1 text-pretty text-muted-foreground text-sm leading-6">
+            You are currently on the
+            <span class="font-medium text-foreground">starter plan</span>.
+            <a class="inline-flex items-center gap-1 text-primary hover:underline hover:underline-offset-4" href="#">
+                View other plans
+                <BlockIcon Name="ExternalLink" Class="size-4" />
+            </a>
+        </p>
+        <dl class="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            @foreach (var item in Data)
+            {
+                <Card Class="p-4 shadow-2xs">
+                    <CardContent Class="flex items-center space-x-4 p-0">
+                        <div class="relative flex items-center justify-center">
+                            <div class="flex h-[80px] w-[80px] items-center justify-center rounded-full"
+                                 style="@($"background: conic-gradient(var(--primary) {item.Capacity}%, var(--muted) 0)")">
+                                <div class="flex h-[62px] w-[62px] items-center justify-center rounded-full bg-card">
+                                    <span class="font-medium text-base text-foreground">@item.Capacity%</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <dt class="font-medium text-foreground text-sm">@item.Name</dt>
+                            <dd class="text-muted-foreground text-sm">@item.Current of @item.Allowed used</dd>
+                        </div>
+                    </CardContent>
+                </Card>
+            }
+        </dl>
+    </div>
+</div>
+
+@code {
+    private static readonly Item[] Data =
+    [
+        new("Workspaces", 20, 1, 5),
+        new("Dashboards", 10, 2, 20),
+        new("Chart widgets", 30, 15, 50),
+        new("Storage", 50, 25, 100),
+    ];
+
+    private sealed record Item(string Name, int Capacity, int Current, int Allowed);
+}

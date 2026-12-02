@@ -1,0 +1,40 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Ported 1:1 from apps/v4/registry/bases/radix/blocks/login-01 (page.tsx + components/login-form.tsx). *@
+
+<div class="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
+    <div class="w-full max-w-sm">
+        <div class="flex flex-col gap-6">
+            <Card>
+                <CardHeader>
+                    <CardTitle>Login to your account</CardTitle>
+                    <CardDescription>Enter your email below to login to your account</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <form @onsubmit:preventDefault>
+                        <FieldGroup>
+                            <Field>
+                                <FieldLabel For="email">Email</FieldLabel>
+                                <Input id="email" Type="email" Placeholder="m@example.com" required="true" />
+                            </Field>
+                            <Field>
+                                <div class="flex items-center">
+                                    <FieldLabel For="password">Password</FieldLabel>
+                                    <a href="#" class="ml-auto inline-block text-sm underline-offset-4 hover:underline">Forgot your password?</a>
+                                </div>
+                                <Input id="password" Type="password" required="true" />
+                            </Field>
+                            <Field>
+                                <Button Type="submit">Login</Button>
+                                <Button Variant="ButtonVariant.Outline" Type="button">Login with Google</Button>
+                                <FieldDescription Class="text-center">
+                                    Don't have an account? <a href="#">Sign up</a>
+                                </FieldDescription>
+                            </Field>
+                        </FieldGroup>
+                    </form>
+                </CardContent>
+            </Card>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,209 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `blocks/preview/cards/codespaces-card.tsx`: the Codespaces/Local tabs, the empty state
+   and the "Create Codespace" spinner. The upstream 2 s timeout is a Blazor delay. *@
+
+<Card>
+    <CardContent>
+        <Tabs TItem="string" DefaultValue="@("codespaces")">
+            <TabsList Class="w-full">
+                <TabsTrigger Value="@("codespaces")">Codespaces</TabsTrigger>
+                <TabsTrigger Value="@("local")">Local</TabsTrigger>
+            </TabsList>
+            <TabsContent Value="@("codespaces")">
+                <Item Size="ItemSize.Sm" Class="px-1 pt-2">
+                    <ItemContent>
+                        <ItemTitle>Codespaces</ItemTitle>
+                        <ItemDescription>Your workspaces in the cloud</ItemDescription>
+                    </ItemContent>
+                    <ItemActions>
+                        <Tooltip>
+                            <TooltipTrigger>
+                                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm">
+                                    <BlockIcon Name="Plus" />
+                                </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                                Create a codespace on main
+                            </TooltipContent>
+                        </Tooltip>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger>
+                                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm">
+                                    <BlockIcon Name="MoreHorizontal" />
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent Align="end" Class="w-56">
+                                <DropdownMenuGroup>
+                                    <DropdownMenuItem>
+                                        <BlockIcon Name="Plus" />
+                                        New with options...
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem>
+                                        <BlockIcon Name="Archive" />
+                                        Configure container
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem>
+                                        <BlockIcon Name="Sparkles" />
+                                        Set up prebuilds
+                                    </DropdownMenuItem>
+                                </DropdownMenuGroup>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuGroup>
+                                    <DropdownMenuItem>
+                                        <BlockIcon Name="Archive" />
+                                        Manage codespaces
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem>
+                                        <BlockIcon Name="Share" />
+                                        Share deep link
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem>
+                                        <BlockIcon Name="Info" />
+                                        What are codespaces?
+                                    </DropdownMenuItem>
+                                </DropdownMenuGroup>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    </ItemActions>
+                </Item>
+                <Separator Class="-mx-2 my-2 w-auto!" />
+                <Empty Class="p-4">
+                    <EmptyHeader>
+                        <EmptyMedia Variant="EmptyMediaVariant.Icon">
+                            <BlockIcon Name="Archive" />
+                        </EmptyMedia>
+                        <EmptyTitle>No codespaces</EmptyTitle>
+                        <EmptyDescription>
+                            You don't have any codespaces with this repository
+                            checked out
+                        </EmptyDescription>
+                    </EmptyHeader>
+                    <EmptyContent>
+                        <Button Size="ButtonSize.Sm" OnClick="CreateCodespaceAsync" Disabled="_creatingCodespace">
+                            @if (_creatingCodespace)
+                            {
+                                <Spinner data-icon="inline-start" />
+                            }
+                            Create Codespace
+                        </Button>
+                        <a href="#learn-more" class="text-xs text-muted-foreground underline underline-offset-4">
+                            Learn more about codespaces
+                        </a>
+                    </EmptyContent>
+                </Empty>
+                <Separator Class="-mx-2 my-2 w-auto!" />
+                <div class="p-1.5 text-xs text-muted-foreground">
+                    Codespace usage for this repository is paid for by <span class="font-medium">@("shadcn")</span>.
+                </div>
+            </TabsContent>
+            <TabsContent Value="@("local")">
+                <Item Size="ItemSize.Sm" Class="hidden p-0">
+                    <ItemContent>
+                        <ItemTitle Class="gap-2">
+                            <BlockIcon Name="Terminal" Class="size-4" />
+                            Clone
+                        </ItemTitle>
+                    </ItemContent>
+                    <ItemActions>
+                        <Tooltip>
+                            <TooltipTrigger>
+                                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Icon">
+                                    <BlockIcon Name="Info" />
+                                </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                                Which remote URL should I use?
+                            </TooltipContent>
+                        </Tooltip>
+                    </ItemActions>
+                </Item>
+                <Tabs TItem="string" DefaultValue="@("https")">
+                    <TabsList Variant="TabsListVariant.Line" Class="w-full justify-start border-b *:[button]:flex-0">
+                        <TabsTrigger Value="@("https")">HTTPS</TabsTrigger>
+                        <TabsTrigger Value="@("ssh")">SSH</TabsTrigger>
+                        <TabsTrigger Value="@("cli")">GitHub CLI</TabsTrigger>
+                    </TabsList>
+                    <div class="rounded-md border bg-muted/30 p-2">
+                        <TabsContent Value="@("https")">
+                            <Field Class="gap-2">
+                                <FieldLabel For="https-url" Class="sr-only">HTTPS URL</FieldLabel>
+                                <InputGroup>
+                                    <InputGroupAddon Align="InputGroupAlign.InlineEnd">
+                                        <InputGroupButton Variant="ButtonVariant.Ghost" Size="InputGroupButtonSize.IconXs">
+                                            <BlockIcon Name="Copy" />
+                                        </InputGroupButton>
+                                    </InputGroupAddon>
+                                    <InputGroupInput Id="https-url" Value="https://github.com/shadcn-ui/ui.git" ReadOnly="true" />
+                                </InputGroup>
+                                <FieldDescription>
+                                    Clone using the web URL.
+                                </FieldDescription>
+                            </Field>
+                        </TabsContent>
+                        <TabsContent Value="@("ssh")">
+                            <Field Class="gap-2">
+                                <FieldLabel For="ssh-url" Class="sr-only">SSH URL</FieldLabel>
+                                <InputGroup>
+                                    <InputGroupAddon Align="InputGroupAlign.InlineEnd">
+                                        <InputGroupButton Variant="ButtonVariant.Ghost" Size="InputGroupButtonSize.IconXs">
+                                            <BlockIcon Name="Copy" />
+                                        </InputGroupButton>
+                                    </InputGroupAddon>
+                                    <InputGroupInput Id="ssh-url" Value="git@github.com:shadcn-ui/ui.git" ReadOnly="true" />
+                                </InputGroup>
+                                <FieldDescription>
+                                    Use a password-protected SSH key.
+                                </FieldDescription>
+                            </Field>
+                        </TabsContent>
+                        <TabsContent Value="@("cli")">
+                            <Field Class="gap-2">
+                                <FieldLabel For="cli-command" Class="sr-only">CLI Command</FieldLabel>
+                                <InputGroup>
+                                    <InputGroupAddon Align="InputGroupAlign.InlineEnd">
+                                        <InputGroupButton Variant="ButtonVariant.Ghost" Size="InputGroupButtonSize.IconXs">
+                                            <BlockIcon Name="Copy" />
+                                        </InputGroupButton>
+                                    </InputGroupAddon>
+                                    <InputGroupInput Id="cli-command" Value="gh repo clone shadcn-ui/ui" ReadOnly="true" />
+                                </InputGroup>
+                                <FieldDescription>
+                                    Work fast with our official CLI.
+                                    <a href="#learn-more">Learn more</a>
+                                </FieldDescription>
+                            </Field>
+                        </TabsContent>
+                    </div>
+                </Tabs>
+                <Separator Class="-mx-2 my-2 w-auto!" />
+                <div class="flex flex-col">
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="justify-start gap-1.5">
+                        <BlockIcon Name="AppWindow" data-icon="inline-start" />
+                        Open with GitHub Desktop
+                    </Button>
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="justify-start gap-1.5">
+                        <BlockIcon Name="Download" data-icon="inline-start" />
+                        Download ZIP
+                    </Button>
+                </div>
+            </TabsContent>
+        </Tabs>
+    </CardContent>
+</Card>
+
+@code {
+    private bool _creatingCodespace;
+
+    private async Task CreateCodespaceAsync()
+    {
+        if (_creatingCodespace)
+        {
+            return;
+        }
+
+        _creatingCodespace = true;
+        await Task.Delay(2000);
+        _creatingCodespace = false;
+    }
+}

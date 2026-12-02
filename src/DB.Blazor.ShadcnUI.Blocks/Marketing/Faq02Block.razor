@@ -1,0 +1,47 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `twblocks/blocks/faq/faq2.tsx` (MIT). *@
+
+<div data-slot="block" class="w-full py-20 lg:py-40">
+    <div class="container mx-auto px-6 box-border">
+        <div class="flex flex-col gap-10">
+            <div class="flex text-center justify-center items-center gap-4 flex-col">
+                <Badge Variant="BadgeVariant.Outline">FAQ</Badge>
+                <div class="flex gap-2 flex-col">
+                    <h4 class="text-3xl md:text-5xl tracking-tighter max-w-xl text-center font-normal">
+                        This is the start of something new
+                    </h4>
+                    <p class="text-lg leading-relaxed tracking-tight text-muted-foreground max-w-xl text-center">
+                        Managing a small business today is already tough. Avoid further
+                        complications by ditching outdated, tedious trade methods. Our
+                        goal is to streamline SMB trade, making it easier and faster than
+                        ever.
+                    </p>
+                </div>
+                <div>
+                    <Button Class="gap-4" Variant="ButtonVariant.Outline">
+                        Any questions? Reach out <BlockIcon Name="PhoneCall" Class="w-4 h-4" />
+                    </Button>
+                </div>
+            </div>
+
+            <div class="max-w-3xl w-full mx-auto">
+                <Accordion TItem="string" Type="AccordionType.Single" Collapsible="true" Class="w-full">
+                    @for (var index = 0; index < 8; index++)
+                    {
+                        var item = index;
+                        <AccordionItem Value="@($"index-{item}")">
+                            <AccordionTrigger>This is the start of something new</AccordionTrigger>
+                            <AccordionContent>
+                                Managing a small business today is already tough. Avoid
+                                further complications by ditching outdated, tedious trade
+                                methods. Our goal is to streamline SMB trade, making it easier
+                                and faster than ever.
+                            </AccordionContent>
+                        </AccordionItem>
+                    }
+                </Accordion>
+            </div>
+        </div>
+    </div>
+</div>

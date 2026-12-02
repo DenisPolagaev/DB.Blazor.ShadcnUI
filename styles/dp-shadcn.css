@@ -40,6 +40,8 @@
 
 @source "../src/DB.Blazor.ShadcnUI/**/*.razor";
 @source "../src/DB.Blazor.ShadcnUI/**/*.cs";
+@source "../src/DB.Blazor.ShadcnUI.Blocks/**/*.razor";
+@source "../src/DB.Blazor.ShadcnUI.Blocks/**/*.cs";
 
 /* shadcn/ui v4 dark mode: `.dark` on <html>, or on any ancestor. */
 @custom-variant dark (&:where(.dark, .dark *));

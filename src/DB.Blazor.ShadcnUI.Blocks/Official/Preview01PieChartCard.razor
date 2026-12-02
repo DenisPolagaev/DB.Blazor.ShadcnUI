@@ -1,0 +1,69 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@using System.Globalization
+
+@* Port of `blocks/preview/cards/pie-chart-card.tsx`: the doughnut with the visitor total in the
+   middle, the browser legend and the top-browser progress bar. *@
+
+<Card>
+    <CardHeader Class="pb-0">
+        <CardTitle>Browser Share</CardTitle>
+        <CardDescription>January - June 2026</CardDescription>
+        <CardAction>
+            <Badge Variant="BadgeVariant.Outline">@TopBrowserLabel</Badge>
+        </CardAction>
+    </CardHeader>
+    <CardContent Class="pt-0">
+        <ChartContainer Config="_chartConfig" Class="mx-auto aspect-square max-h-[190px]" InitialHeight="190">
+            <ChartPie Data="_data" InnerRadius="50" CenterLabel="@TotalVisitors.ToString("N0", EnUs)"
+                      CenterDescription="Visitors" AriaLabel="Browser share for January to June 2026">
+                <ChartTooltip Cursor="false" HideLabel="true" />
+                <ChartLegend NameKey="browser" Class="translate-y-2" />
+            </ChartPie>
+        </ChartContainer>
+    </CardContent>
+    <CardFooter Class="flex-col items-stretch gap-2">
+        <div class="flex items-center text-xs">
+            <span class="font-medium">@TopBrowserLabel</span>
+            <span class="ml-auto text-muted-foreground tabular-nums">
+                @(TopBrowserShare)%
+            </span>
+        </div>
+        <Progress Value="TopBrowserShare" Class="**:data-[slot=progress-indicator]:bg-chart-3" />
+    </CardFooter>
+</Card>
+
+@code {
+    private static readonly CultureInfo EnUs = CultureInfo.GetCultureInfo("en-US");
+
+    private static readonly (string Key, string Label, double Visitors)[] Browsers =
+    [
+        ("chrome", "Chrome", 275),
+        ("safari", "Safari", 200),
+        ("firefox", "Firefox", 287),
+        ("edge", "Edge", 173),
+    ];
+
+    private static readonly double TotalVisitors = Browsers.Sum(browser => browser.Visitors);
+
+    private static readonly (string Key, string Label, double Visitors) TopBrowser =
+        Browsers.MaxBy(browser => browser.Visitors);
+
+    private static readonly int TopBrowserShare =
+        (int)Math.Round(TopBrowser.Visitors / TotalVisitors * 100);
+
+    private static string TopBrowserLabel => TopBrowser.Label;
+
+    private readonly ChartConfig _chartConfig = new()
+    {
+        ["visitors"] = new ChartConfigItem { Label = "Visitors" },
+        ["chrome"] = new ChartConfigItem { Label = "Chrome", Color = "var(--chart-1)" },
+        ["safari"] = new ChartConfigItem { Label = "Safari", Color = "var(--chart-2)" },
+        ["firefox"] = new ChartConfigItem { Label = "Firefox", Color = "var(--chart-3)" },
+        ["edge"] = new ChartConfigItem { Label = "Edge", Color = "var(--chart-4)" },
+    };
+
+    private readonly ChartPieDatum[] _data = Browsers
+        .Select(browser => new ChartPieDatum(browser.Label, browser.Visitors, browser.Key))
+        .ToArray();
+}

@@ -6,13 +6,19 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const dir = "samples/DB.Blazor.ShadcnUI.Demo.Client/Blocks";
-const output = path.join(dir, "BlockCode.cs");
+const root = "src/DB.Blazor.ShadcnUI.Blocks";
+const output = "samples/DB.Blazor.ShadcnUI.Demo.Client/Blocks/BlockCode.cs";
 
-const files = fs
-  .readdirSync(dir)
-  .filter((file) => file.endsWith(".razor"))
-  .filter((file) => !["BlockRenderer.razor", "BlockViewer.razor", "BlockPreview.razor"].includes(file));
+const excluded = new Set(["BlockIcon.razor", "BlockRenderer.razor", "BlockViewer.razor", "BlockPreview.razor"]);
+
+const walk = (directory) =>
+  fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(directory, entry.name);
+    if (entry.isDirectory()) return walk(full);
+    return entry.name.endsWith(".razor") && !excluded.has(entry.name) ? [full] : [];
+  });
+
+const files = walk(root);
 
 const slugOfBlock = (name) => {
   const base = name.replace(/Block$/, "");
@@ -55,6 +61,12 @@ const mainName = (slug) => {
   if (/^sidebar-\d+$/.test(slug)) return `Sidebar${slug.split("-")[1]}Block`;
   if (/^login-\d+$/.test(slug)) return `Login${slug.split("-")[1]}Block`;
   if (/^signup-\d+$/.test(slug)) return `Signup${slug.split("-")[1]}Block`;
+  const parts = slug.split("-");
+  const number = parts.pop();
+  if (number && /^\d+$/.test(number) && parts.length > 0) {
+    const word = parts.map((part) => `${part[0].toUpperCase()}${part.slice(1)}`).join("");
+    return `${word}${number}Block`;
+  }
   return null;
 };
 
@@ -68,7 +80,7 @@ for (const [slug, entries] of [...bySlug].sort(([a], [b]) => a.localeCompare(b))
   });
   const items = ordered
     .map(({ name, file }) => {
-      const code = fs.readFileSync(path.join(dir, file), "utf8").replaceAll("\r\n", "\n").trimEnd();
+      const code = fs.readFileSync(file, "utf8").replaceAll("\r\n", "\n").trimEnd();
       const quotes = fence(code);
       const indented = code
         .split("\n")

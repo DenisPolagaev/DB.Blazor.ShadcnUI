@@ -1,0 +1,103 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `blocks.so/content/components/onboarding/onboarding-02.tsx` (MIT). *@
+
+<div data-slot="block" class="flex min-h-dvh items-center justify-center bg-background p-4">
+    <div class="w-full max-w-xl">
+        <div class="mb-6">
+            <h3 class="font-semibold text-foreground text-lg">Set up your workspace</h3>
+            <p class="mt-1 text-muted-foreground text-sm">
+                Complete these steps to get your team up and running
+            </p>
+            <div class="mt-4">
+                <div class="flex items-center justify-between text-sm">
+                    <span class="text-muted-foreground">
+                        @if (AllDone)
+                        {
+                            <span class="font-medium text-emerald-600">All done 🎉</span>
+                        }
+                        else
+                        {
+                            <span><span class="font-medium text-foreground">@_completed.Count</span> of @Steps.Length completed</span>
+                        }
+                    </span>
+                </div>
+                <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                    <div class="h-full rounded-full bg-emerald-500 transition-all duration-500"
+                         style="@($"width: {(_completed.Count / (double)Steps.Length * 100).ToString("0.###", CultureInfo.InvariantCulture)}%")"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="space-y-3">
+            @for (var index = 0; index < Steps.Length; index++)
+            {
+                var step = Steps[index];
+                var completed = _completed.Contains(index);
+                var active = index == CurrentStep;
+                <div class="@($"rounded-lg border p-4 transition-colors {(active ? "border-primary/30 bg-muted/50" : "border-border bg-background")}")">
+                    <div class="flex gap-3">
+                        <div class="mt-0.5 shrink-0">
+                            @if (completed)
+                            {
+                                <div class="flex size-7 items-center justify-center">
+                                    <BlockIcon Name="CircleCheck" Class="size-7 text-emerald-500" />
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="@($"flex size-7 items-center justify-center rounded-full font-semibold text-xs {(active ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground")}")">
+                                    @(index + 1)
+                                </div>
+                            }
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-start gap-3">
+                                <div class="min-w-0 flex-1">
+                                    <p class="@($"font-medium leading-6 {(completed ? "text-muted-foreground/50 line-through" : active ? "text-foreground" : "text-muted-foreground")}")">
+                                        @step.Title
+                                    </p>
+                                    <p class="@($"mt-0.5 text-sm leading-5 {(active ? "text-muted-foreground" : "text-muted-foreground/60")}")">
+                                        @step.Description
+                                    </p>
+                                    @if (active)
+                                    {
+                                        <Button Size="ButtonSize.Sm" Class="mt-3" OnClick="() => Complete(index)">
+                                            <BlockIcon Name="@step.Icon" Class="-ml-0.5 size-4 shrink-0" />
+                                            @step.ActionLabel
+                                        </Button>
+                                    }
+                                </div>
+                                <BlockIcon Name="@step.Icon"
+                                           Class="@($"mt-0.5 size-5 shrink-0 {(completed ? "text-muted-foreground/30" : active ? "text-primary" : "text-muted-foreground/40")}")" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private static readonly Step[] Steps =
+    [
+        new("Rocket", "Create your workspace", "Name your workspace and pick a URL. This is where your team will collaborate on everything.", "Get started"),
+        new("Users", "Invite your team", "Add teammates by email so everyone can collaborate in real time across projects.", "Send invites"),
+        new("Folder", "Set up your first project", "Create a project to organize tasks, docs, and milestones all in one place.", "Create project"),
+        new("Plug", "Connect your tools", "Link Slack, GitHub, or Figma to keep your workflow in sync automatically.", "Browse integrations"),
+    ];
+
+    private readonly HashSet<int> _completed = [0];
+
+    private int CurrentStep => Array.FindIndex(Enumerable.Range(0, Steps.Length).ToArray(), index => !_completed.Contains(index));
+
+    private bool AllDone => _completed.Count == Steps.Length;
+
+    private void Complete(int index)
+    {
+        _completed.Add(index);
+    }
+
+    private sealed record Step(string Icon, string Title, string Description, string ActionLabel);
+}

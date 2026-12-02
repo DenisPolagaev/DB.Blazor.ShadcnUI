@@ -1,0 +1,34 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `blocks.so/content/components/stats/stats-03.tsx` (MIT). *@
+
+<div data-slot="block" class="flex w-full items-center justify-center p-10">
+    <dl class="grid w-full grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        @foreach (var item in Data)
+        {
+            <Card Class="p-6 py-4 shadow-2xs">
+                <CardContent Class="p-0">
+                    <dt class="font-medium text-muted-foreground text-sm">@item.Name</dt>
+                    <dd class="mt-2 flex items-baseline space-x-2.5">
+                        <span class="font-semibold text-3xl text-foreground tabular-nums">@item.Value</span>
+                        <span class="@($"font-medium text-sm {(item.Positive ? "text-green-800 dark:text-green-400" : "text-red-800 dark:text-red-400")}")">
+                            @item.Change
+                        </span>
+                    </dd>
+                </CardContent>
+            </Card>
+        }
+    </dl>
+</div>
+
+@code {
+    private static readonly Metric[] Data =
+    [
+        new("Unique visitors", "10,450", "-12.5%", false),
+        new("Bounce rate", "56.1%", "+1.8%", true),
+        new("Visit duration", "5.2min", "+19.7%", true),
+        new("Conversion rate", "3.2%", "-2.4%", false),
+    ];
+
+    private sealed record Metric(string Name, string Value, string Change, bool Positive);
+}

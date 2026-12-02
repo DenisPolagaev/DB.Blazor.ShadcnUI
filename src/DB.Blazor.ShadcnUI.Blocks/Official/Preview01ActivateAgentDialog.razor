@@ -1,0 +1,67 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `blocks/preview/cards/activate-agent-dialog.tsx` (the whole card; the upstream name is a
+   leftover — the card itself is static). *@
+
+<Card>
+    <CardHeader>
+        <CardTitle>Ship faster &amp; safer with Vercel Agent</CardTitle>
+        <CardDescription>
+            Your use is subject to Vercel's
+            <a href="#">Public Beta Agreement</a> and
+            <a href="#">AI Product Terms</a>.
+        </CardDescription>
+    </CardHeader>
+    <CardContent Class="flex flex-col gap-4">
+        <ItemGroup Class="gap-0">
+            <Item Size="ItemSize.Xs" Class="px-0">
+                <ItemMedia Variant="ItemMediaVariant.Icon" Class="self-start">
+                    <BlockIcon Name="CircleCheck" Class="size-5 fill-primary text-primary-foreground" />
+                </ItemMedia>
+                <ItemContent>
+                    <ItemTitle Class="inline leading-relaxed font-normal text-muted-foreground *:[strong]:font-medium *:[strong]:text-foreground">
+                        <strong>Code reviews</strong> with full codebase context to catch
+                        <strong>hard-to-find</strong> bugs.
+                    </ItemTitle>
+                </ItemContent>
+            </Item>
+            <Item Size="ItemSize.Xs" Class="px-0">
+                <ItemMedia Variant="ItemMediaVariant.Icon" Class="self-start">
+                    <BlockIcon Name="CircleCheck" Class="size-5 fill-primary text-primary-foreground" />
+                </ItemMedia>
+                <ItemContent>
+                    <ItemTitle Class="inline leading-relaxed font-normal text-muted-foreground *:[strong]:font-medium *:[strong]:text-foreground">
+                        <strong>Code suggestions</strong> validated in sandboxes before you
+                        merge.
+                    </ItemTitle>
+                </ItemContent>
+            </Item>
+            <Item Size="ItemSize.Xs" Class="px-0">
+                <ItemMedia Variant="ItemMediaVariant.Icon" Class="self-start">
+                    <BlockIcon Name="CircleCheck" Class="size-5 fill-primary text-primary-foreground" />
+                </ItemMedia>
+                <ItemContent>
+                    <ItemTitle Class="inline leading-relaxed font-normal text-muted-foreground *:[strong]:font-medium *:[strong]:text-foreground">
+                        <strong>Root-cause analysis</strong> for production issues with
+                        deployment context.
+                        <Badge Variant="BadgeVariant.Secondary" Class="bg-chart-1 text-chart-5">
+                            Requires Observability Plus
+                        </Badge>
+                    </ItemTitle>
+                </ItemContent>
+            </Item>
+        </ItemGroup>
+        <Alert>
+            <AlertDescription>
+                Pro teams get $100 in Vercel Agent trial credit for 2 weeks after
+                activation.
+            </AlertDescription>
+        </Alert>
+    </CardContent>
+    <CardFooter Class="justify-end gap-2">
+        <Button Variant="ButtonVariant.Outline" Class="style-sera:hidden">
+            Cancel
+        </Button>
+        <Button Class="style-sera:w-full">Enable with $100 credits</Button>
+    </CardFooter>
+</Card>

@@ -1,0 +1,120 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `preview-03/components/prompt-input.tsx`: the composer with the add menu and the
+   send/stop pair. The value is owned by the card so a reset can refill the next scripted turn. *@
+
+<form class="w-full" id="chat-form" @onsubmit="HandleSubmitAsync" @onsubmit:preventDefault>
+    <FieldGroup Class="gap-1">
+        <InputGroup>
+            <InputGroupTextarea Value="@Value" ValueChanged="HandleValueChangedAsync"
+                                Placeholder="Ask me anything..."
+                                Class="h-10 min-h-10 overflow-y-auto transition-all" />
+            <InputGroupAddon Align="InputGroupAlign.BlockEnd" Class="p-2">
+                <DropdownMenu>
+                    <DropdownMenuTrigger>
+                        <InputGroupButton Variant="ButtonVariant.Ghost" Size="InputGroupButtonSize.IconSm">
+                            <BlockIcon Name="Plus" />
+                            <span class="sr-only">Add</span>
+                        </InputGroupButton>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent Class="w-fit">
+                        <DropdownMenuGroup>
+                            <DropdownMenuItem>
+                                <BlockIcon Name="File" />
+                                Add Photos and Files
+                            </DropdownMenuItem>
+                            <DropdownMenuItem>
+                                <BlockIcon Name="AppWindow" />
+                                Take a Screenshot
+                            </DropdownMenuItem>
+                        </DropdownMenuGroup>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuGroup>
+                            <DropdownMenuItem>
+                                <BlockIcon Name="Image" />
+                                Create Image
+                            </DropdownMenuItem>
+                            <DropdownMenuItem>
+                                <BlockIcon Name="Brain" />
+                                Deep Research
+                            </DropdownMenuItem>
+                            <DropdownMenuItem>
+                                <BlockIcon Name="Globe" />
+                                Web Search
+                            </DropdownMenuItem>
+                        </DropdownMenuGroup>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuGroup>
+                            <DropdownMenuSub>
+                                <DropdownMenuSubTrigger>
+                                    <BlockIcon Name="MoreHorizontal" />
+                                    More
+                                </DropdownMenuSubTrigger>
+                                <DropdownMenuSubContent>
+                                    <DropdownMenuItem>
+                                        <BlockIcon Name="Bot" />
+                                        Agent Mode
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem>
+                                        <BlockIcon Name="BookOpen" />
+                                        Add Sources
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem>
+                                        <BlockIcon Name="Check" />
+                                        Create Tasks
+                                    </DropdownMenuItem>
+                                </DropdownMenuSubContent>
+                            </DropdownMenuSub>
+                        </DropdownMenuGroup>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+                <InputGroupButton Variant="ButtonVariant.Default" Size="InputGroupButtonSize.IconSm"
+                                  Type="submit" Disabled="@(Busy || string.IsNullOrWhiteSpace(Value))"
+                                  Class="ml-auto data-[visible=false]:hidden"
+                                  data-visible="@(CanStop ? "false" : "true")">
+                    <BlockIcon Name="ArrowUp" />
+                    <span class="sr-only">Send</span>
+                </InputGroupButton>
+                <InputGroupButton Variant="ButtonVariant.Default" Size="InputGroupButtonSize.IconSm"
+                                  Type="button" Class="ml-auto data-[visible=false]:hidden"
+                                  data-visible="@(CanStop ? "true" : "false")">
+                    <BlockIcon Name="StopCircle" Class="fill-foreground" />
+                    <span class="sr-only">Stop</span>
+                </InputGroupButton>
+            </InputGroupAddon>
+        </InputGroup>
+    </FieldGroup>
+</form>
+
+@code {
+    /// <summary>The textarea value, owned by the card.</summary>
+    [Parameter] public string? Value { get; set; }
+
+    /// <summary>Two-way binding for <see cref="Value"/>.</summary>
+    [Parameter] public EventCallback<string?> ValueChanged { get; set; }
+
+    /// <summary>Runs with the trimmed, non-empty draft when the form is submitted.</summary>
+    [Parameter] public EventCallback<string> OnSubmit { get; set; }
+
+    /// <summary>While a reply is streaming the send button disables and the field cannot submit.</summary>
+    [Parameter] public bool Busy { get; set; }
+
+    /// <summary>The stop button replaces send while a reply streams.</summary>
+    [Parameter] public bool CanStop { get; set; }
+
+    private async Task HandleValueChangedAsync(string? value)
+    {
+        Value = value;
+        await ValueChanged.InvokeAsync(value);
+    }
+
+    private async Task HandleSubmitAsync()
+    {
+        if (Busy || string.IsNullOrWhiteSpace(Value))
+        {
+            return;
+        }
+
+        await OnSubmit.InvokeAsync(Value);
+    }
+}

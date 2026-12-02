@@ -1,0 +1,128 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `blocks.so/content/components/stats/stats-11.tsx` (MIT). *@
+
+<div data-slot="block" class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-4">
+    @foreach (var card in Cards)
+    {
+        <Card Class="relative max-w-[280px] overflow-hidden shadow-2xs">
+            <CardContent Class="p-4 py-0 pb-8">
+                <h5 class="font-normal text-muted-foreground text-xs uppercase leading-none tracking-wide dark:text-foreground/80">
+                    @card.Title
+                </h5>
+
+                <div class="mt-2 flex items-baseline gap-1">
+                    <div class="font-medium text-[1.2rem] text-foreground tabular-nums leading-none">@card.Value</div>
+                    <div class="text-muted-foreground text-xs leading-none">/ @card.Limit</div>
+                </div>
+
+                <div class="mt-3">
+                    <div class="relative h-1 w-full overflow-hidden rounded-full bg-muted">
+                        <div class="@($"h-full w-full origin-left transition-transform duration-200 ease-out {card.ProgressColor}")"
+                             style="@($"transform: scaleX({(Math.Min(card.Percentage, 100) / 100).ToString("0.###", CultureInfo.InvariantCulture)})")"></div>
+                    </div>
+
+                    @if (card.Details is { Length: > 0 })
+                    {
+                        <div class="my-6 mb-8">
+                            <div class="flex flex-col gap-3">
+                                @foreach (var detail in card.Details)
+                                {
+                                    <div class="flex w-full items-center text-muted-foreground text-xs leading-none dark:text-foreground/70">
+                                        <div class="@($"mr-[6px] h-2 w-2 rounded-full {detail.Color}")"></div>
+                                        <div class="mr-1">@detail.Label</div>
+                                        <div class="h-[9px] flex-1 border-border border-b-2 border-dotted"></div>
+                                        <div class="ml-1 tabular-nums">@detail.Value</div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    @if (card.Status is not null)
+                    {
+                        <div class="pt-2">
+                            <div class="text-emerald-600 dark:text-emerald-400">@card.Status</div>
+                        </div>
+                    }
+
+                    @if (card.Warning is not null)
+                    {
+                        <div class="pt-2">
+                            <div class="text-amber-700 text-sm dark:text-amber-400">@card.Warning</div>
+                        </div>
+                    }
+                </div>
+
+                <div class="absolute right-0 bottom-0 left-0">
+                    <Button Variant="ButtonVariant.Ghost"
+                            Class="h-8 w-full justify-start gap-0 rounded-none bg-muted/50 text-blue-500 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-300"
+                            OnClick="() => OnCardAction(card)">
+                        <BlockIcon Name="@(card.Title == "Cost" ? "Pencil" : "Box")" Class="h-4 w-4" />
+                        <span class="ml-1 text-xs">@card.ActionLabel</span>
+                    </Button>
+                </div>
+            </CardContent>
+        </Card>
+    }
+</div>
+
+<Dialog @bind-Open="_budgetDialogOpen">
+    <DialogContent Class="sm:max-w-md">
+        <DialogHeader>
+            <DialogTitle>Update budget</DialogTitle>
+            <DialogDescription>
+                When your monthly cost reaches the max budget, we send an email and
+                throttle your database. You will not be charged beyond your set
+                budget for this database.
+            </DialogDescription>
+        </DialogHeader>
+
+        <div class="space-y-2">
+            <Label For="budget">Max budget per month</Label>
+            <Input id="budget" Type="number" Placeholder="150" Value="_budget" ValueChanged="value => _budget = value" />
+        </div>
+
+        <DialogFooter Class="pt-2">
+            <Button Variant="ButtonVariant.Outline" OnClick="() => _budgetDialogOpen = false">Cancel</Button>
+            <Button OnClick="() => _budgetDialogOpen = false">Update</Button>
+        </DialogFooter>
+    </DialogContent>
+</Dialog>
+
+@code {
+    private static readonly CardModel[] Cards =
+    [
+        new("Commands", "13.8M", "Unlimited", 67, "bg-blue-500", "Upgrade",
+            [new("Writes", "11,276,493", "bg-emerald-500"), new("Reads", "2,548,921", "bg-blue-500")], null, null),
+        new("Bandwidth", "141 GB", "150 GB", 94, "bg-orange-500", "Upgrade", null, null,
+            "There will be a charge for the excessive bandwidth over the limit."),
+        new("Storage", "37 GB", "500 GB", 7.4, "bg-emerald-500", "Upgrade", null, "It's all right.", null),
+        new("Cost", "$73.42", "$150 Budget", 48.95, "bg-emerald-500", "Change Budget", null, "It's all right.", null),
+    ];
+
+    private bool _budgetDialogOpen;
+
+    private string _budget = "150";
+
+    private void OnCardAction(CardModel card)
+    {
+        if (card.Title == "Cost")
+        {
+            _budgetDialogOpen = true;
+        }
+    }
+
+    private sealed record Detail(string Label, string Value, string Color);
+
+    private sealed record CardModel(
+        string Title,
+        string Value,
+        string Limit,
+        double Percentage,
+        string ProgressColor,
+        string ActionLabel,
+        Detail[]? Details,
+        string? Status,
+        string? Warning);
+}

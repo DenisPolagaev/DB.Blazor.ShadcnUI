@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/DB.Blazor.ShadcnUI/DB.Blazor.ShadcnUI.csproj" />
+    <Project Path="src/DB.Blazor.ShadcnUI.Blocks/DB.Blazor.ShadcnUI.Blocks.csproj" />
     <Project Path="src/DB.Blazor.ShadcnUI.Icons.Hugeicons/DB.Blazor.ShadcnUI.Icons.Hugeicons.csproj" />
     <Project Path="src/DB.Blazor.ShadcnUI.Icons.Lucide/DB.Blazor.ShadcnUI.Icons.Lucide.csproj" />
     <Project Path="src/DB.Blazor.ShadcnUI.Icons.Phosphor/DB.Blazor.ShadcnUI.Icons.Phosphor.csproj" />

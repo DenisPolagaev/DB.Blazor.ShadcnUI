@@ -1,0 +1,45 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `blocks/preview/cards/shortcuts.tsx`. *@
+
+<Card>
+    <CardContent>
+        <div class="flex flex-col gap-3">
+            <div class="text-sm font-medium">Shortcuts</div>
+            <ItemGroup Class="gap-2 text-muted-foreground" data-size="xs">
+                @for (var i = 0; i < Shortcuts.Length; i++)
+                {
+                    var shortcut = Shortcuts[i];
+                    if (i > 0)
+                    {
+                        <ItemSeparator />
+                    }
+                    <Item Variant="ItemVariant.Default" Size="ItemSize.Xs" Class="border-0 px-0 py-0">
+                        <ItemHeader>
+                            <ItemTitle Class="font-normal">@shortcut.Label</ItemTitle>
+                            <ItemActions>
+                                <div class="flex gap-1">
+                                    @foreach (var key in shortcut.Keys)
+                                    {
+                                        <Kbd>@key</Kbd>
+                                    }
+                                </div>
+                            </ItemActions>
+                        </ItemHeader>
+                    </Item>
+                }
+            </ItemGroup>
+        </div>
+    </CardContent>
+</Card>
+
+@code {
+    private static readonly (string Label, string[] Keys)[] Shortcuts =
+    [
+        ("Search", ["⌘", "K"]),
+        ("Quick Actions", ["⌘", "J"]),
+        ("New File", ["⌘", "N"]),
+        ("Save", ["⌘", "S"]),
+        ("Toggle Sidebar", ["⌘", "B"]),
+    ];
+}

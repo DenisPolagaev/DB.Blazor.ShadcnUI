@@ -1,0 +1,33 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `twblocks/blocks/hero/hero1.tsx` (MIT). *@
+
+<div data-slot="block" class="w-full">
+    <div class="container mx-auto px-6 box-border">
+        <div class="flex gap-8 py-20 lg:py-40 items-center justify-center flex-col">
+            <div>
+                <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm" Class="gap-4">
+                    Read our launch article <BlockIcon Name="MoveRight" Class="w-4 h-4" />
+                </Button>
+            </div>
+            <div class="flex gap-4 flex-col">
+                <h1 class="text-5xl md:text-7xl max-w-2xl tracking-tighter text-center font-normal">
+                    This is the start of something new
+                </h1>
+                <p class="text-lg md:text-xl leading-relaxed tracking-tight text-muted-foreground max-w-2xl text-center">
+                    Managing a small business today is already tough. Avoid further
+                    complications by ditching outdated, tedious trade methods. Our goal
+                    is to streamline SMB trade, making it easier and faster than ever.
+                </p>
+            </div>
+            <div class="flex flex-row gap-3">
+                <Button Size="ButtonSize.Lg" Class="gap-4" Variant="ButtonVariant.Outline">
+                    Jump on a call <BlockIcon Name="PhoneCall" Class="w-4 h-4" />
+                </Button>
+                <Button Size="ButtonSize.Lg" Class="gap-4">
+                    Sign up here <BlockIcon Name="MoveRight" Class="w-4 h-4" />
+                </Button>
+            </div>
+        </div>
+    </div>
+</div>

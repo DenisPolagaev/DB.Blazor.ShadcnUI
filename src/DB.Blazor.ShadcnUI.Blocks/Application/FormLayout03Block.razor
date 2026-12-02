@@ -1,0 +1,155 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `blocks.so/content/components/form-layout/form-layout-03.tsx` (MIT). *@
+
+<div data-slot="block" class="flex items-center justify-center p-10">
+    <form>
+        <div class="grid grid-cols-1 gap-10 md:grid-cols-3">
+            <div>
+                <h2 class="text-balance font-semibold text-foreground dark:text-foreground">Personal information</h2>
+                <p class="mt-1 text-pretty text-muted-foreground text-sm leading-6 dark:text-muted-foreground">
+                    Lorem ipsum dolor sit amet, consetetur sadipscing elitr.
+                </p>
+            </div>
+            <div class="sm:max-w-3xl md:col-span-2">
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-6">
+                    <div class="col-span-full sm:col-span-3">
+                        <Field Class="gap-2">
+                            <FieldLabel For="first-name">First name</FieldLabel>
+                            <Input autocomplete="given-name" id="first-name" name="first-name" Placeholder="Emma" Type="text" />
+                        </Field>
+                    </div>
+                    <div class="col-span-full sm:col-span-3">
+                        <Field Class="gap-2">
+                            <FieldLabel For="last-name">Last name</FieldLabel>
+                            <Input autocomplete="family-name" id="last-name" name="last-name" Placeholder="Crown" Type="text" />
+                        </Field>
+                    </div>
+                    <div class="col-span-full">
+                        <Field Class="gap-2">
+                            <FieldLabel For="email">Email</FieldLabel>
+                            <Input autocomplete="email" id="email" name="email" Placeholder="emma@company.com" Type="email" />
+                        </Field>
+                    </div>
+                    <div class="col-span-full sm:col-span-3">
+                        <Field Class="gap-2">
+                            <FieldLabel For="birthyear">Birth year</FieldLabel>
+                            <Input id="birthyear" name="year" Placeholder="1990" Type="number" />
+                        </Field>
+                    </div>
+                    <div class="col-span-full sm:col-span-3">
+                        <Field Class="gap-2">
+                            <FieldLabel For="role">Role</FieldLabel>
+                            <Input disabled="true" id="role" name="role" Placeholder="Senior Manager" Type="text" />
+                            <FieldDescription>Roles can only be changed by system admin.</FieldDescription>
+                        </Field>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <Separator Class="my-8" />
+        <div class="grid grid-cols-1 gap-10 md:grid-cols-3">
+            <div>
+                <h2 class="text-balance font-semibold text-foreground dark:text-foreground">Workspace settings</h2>
+                <p class="mt-1 text-pretty text-muted-foreground text-sm leading-6 dark:text-muted-foreground">
+                    Lorem ipsum dolor sit amet, consetetur sadipscing elitr.
+                </p>
+            </div>
+            <div class="sm:max-w-3xl md:col-span-2">
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-6">
+                    <div class="col-span-full sm:col-span-3">
+                        <Field Class="gap-2">
+                            <FieldLabel For="workspace-name">Workspace name</FieldLabel>
+                            <Input id="workspace-name" name="workspace-name" Placeholder="Test workspace" Type="text" />
+                        </Field>
+                    </div>
+                    <div class="col-span-full sm:col-span-3">
+                        <Field Class="gap-2">
+                            <FieldLabel For="visibility">Visibility</FieldLabel>
+                            <Select TItem="string" DefaultValue="@("private")" Name="visibility">
+                                <SelectTrigger id="visibility">
+                                    <SelectValue Placeholder="Select visibility" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem Value="@("public")">Public</SelectItem>
+                                    <SelectItem Value="@("private")">Private</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </Field>
+                    </div>
+                    <div class="col-span-full">
+                        <Field Class="gap-2">
+                            <FieldLabel For="workspace-description">Workspace description</FieldLabel>
+                            <Textarea id="workspace-description" name="workspace-description" rows="4" />
+                            <FieldDescription>Note: description provided will not be displayed externally.</FieldDescription>
+                        </Field>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <Separator Class="my-8" />
+        <div class="grid grid-cols-1 gap-10 md:grid-cols-3">
+            <div>
+                <h2 class="text-balance font-semibold text-foreground dark:text-foreground">Notification settings</h2>
+                <p class="mt-1 text-pretty text-muted-foreground text-sm leading-6 dark:text-muted-foreground">
+                    Lorem ipsum dolor sit amet, consetetur sadipscing elitr.
+                </p>
+            </div>
+            <div class="sm:max-w-3xl md:col-span-2">
+                <fieldset>
+                    <legend class="font-medium text-foreground text-sm dark:text-foreground">Team</legend>
+                    <FieldDescription Class="mt-1 leading-6">
+                        Configure the types of team alerts you want to receive.
+                    </FieldDescription>
+                    <div class="mt-2">
+                        @foreach (var item in TeamOptions)
+                        {
+                            <div class="flex items-center gap-x-3 py-1">
+                                <Checkbox id="@item.Id" name="@item.Id" Checked="@item.Checked" />
+                                <FieldLabel Class="font-normal" For="@item.Id">@item.Label</FieldLabel>
+                            </div>
+                        }
+                    </div>
+                </fieldset>
+                <fieldset class="mt-6">
+                    <legend class="font-medium text-foreground text-sm dark:text-foreground">Usage</legend>
+                    <FieldDescription Class="mt-1 leading-6">
+                        Configure the types of usage alerts you want to receive.
+                    </FieldDescription>
+                    <div class="mt-2">
+                        @foreach (var item in UsageOptions)
+                        {
+                            <div class="flex items-center gap-x-3 py-1">
+                                <Checkbox id="@item.Id" name="@item.Id" Checked="@item.Checked" />
+                                <FieldLabel Class="font-normal" For="@item.Id">@item.Label</FieldLabel>
+                            </div>
+                        }
+                    </div>
+                </fieldset>
+            </div>
+        </div>
+        <Separator Class="my-8" />
+        <div class="flex items-center justify-end space-x-4">
+            <Button Class="whitespace-nowrap" Type="button" Variant="ButtonVariant.Outline">Go back</Button>
+            <Button Class="whitespace-nowrap" Type="submit">Save settings</Button>
+        </div>
+    </form>
+</div>
+
+@code {
+    private static readonly Option[] TeamOptions =
+    [
+        new("team-requests", "Team join requests", true),
+        new("team-activity-digest", "Weekly team activity digest", false),
+    ];
+
+    private static readonly Option[] UsageOptions =
+    [
+        new("api-requests", "API requests", false),
+        new("workspace-execution", "Workspace loading times", false),
+        new("query-caching", "Query caching", true),
+        new("storage", "Storage", true),
+    ];
+
+    private sealed record Option(string Id, string Label, bool Checked);
+}

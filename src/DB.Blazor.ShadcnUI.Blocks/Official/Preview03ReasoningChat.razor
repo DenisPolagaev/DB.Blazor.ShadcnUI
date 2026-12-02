@@ -1,0 +1,231 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `preview-03/cards/reasoning-chat.tsx`: layered reasoning parts above every assistant
+   reply, three traces on the first turn and one on the follow-up. *@
+
+<Preview03Example Title="Reasoning">
+    <Card Class="max-h-140 min-h-0 flex-1">
+        <CardHeader>
+            <CardTitle>Reasoning trace</CardTitle>
+            <CardDescription>
+                Layered reasoning traces across multiple assistant turns.
+            </CardDescription>
+            <CardAction>
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Icon" aria-label="Start over"
+                        OnClick="Reset">
+                    <BlockIcon Name="Plus" />
+                </Button>
+            </CardAction>
+        </CardHeader>
+        <CardContent Class="flex-1 overflow-hidden p-0">
+            <MessageScrollerProvider>
+                <MessageScroller>
+                    <MessageScrollerViewport>
+                        <MessageScrollerContent Class="p-(--card-spacing)">
+                            @foreach (var entry in _entries)
+                            {
+                                <MessageScrollerItem MessageId="@entry.Id"
+                                                     ScrollAnchor="@(entry.Role == EntryRole.User)">
+                                    <Message Align="@(entry.Role == EntryRole.User ? MessageAlign.End : MessageAlign.Start)"
+                                             data-role="@(entry.Role == EntryRole.User ? "user" : "assistant")">
+                                        <MessageContent Class="@(entry.Role == EntryRole.User ? "flex-col items-end gap-2" : "flex-col items-start gap-2")">
+                                            @foreach (var script in entry.Reasoning)
+                                            {
+                                                <div data-slot="part-reasoning" class="w-full max-w-full min-w-0">
+                                                    <div class="w-full shimmer">
+                                                        <span class="whitespace-pre-wrap">@ReasoningText(script)</span>
+                                                    </div>
+                                                </div>
+                                            }
+                                            @if (entry.Role == EntryRole.User)
+                                            {
+                                                <Bubble>
+                                                    <BubbleContent>@entry.Text</BubbleContent>
+                                                </Bubble>
+                                            }
+                                            else if (entry.TextScript > 0)
+                                            {
+                                                <Bubble Variant="BubbleVariant.Ghost">
+                                                    <BubbleContent>
+                                                        @switch (entry.TextScript)
+                                                        {
+                                                            case 1:
+                                                                <div class="flex flex-col gap-3">
+                                                                    <p>
+                                                                        The API can be fast while the interface still
+                                                                        <strong class="font-medium">feels</strong> slow.
+                                                                    </p>
+                                                                    <p>Start by checking:</p>
+                                                                    <ul class="flex list-disc flex-col gap-1 pl-5">
+                                                                        <li>whether the button gives immediate feedback</li>
+                                                                        <li>whether skeletons match the final layout</li>
+                                                                        <li>whether any reflow happens after data arrives</li>
+                                                                        <li>whether the loading state appears near the content it replaces</li>
+                                                                    </ul>
+                                                                </div>
+                                                                break;
+                                                            case 2:
+                                                                <div class="flex flex-col gap-3">
+                                                                    <p>
+                                                                        Fix <strong class="font-medium">immediate feedback</strong> first.
+                                                                    </p>
+                                                                    <p>
+                                                                        When someone clicks "Refresh", the button should disable and
+                                                                        show a spinner within one frame — before the network round
+                                                                        trip. That single change often cuts perceived latency in half.
+                                                                    </p>
+                                                                    <p>
+                                                                        Measure it with a screen recording and count frames between
+                                                                        click and visual response.
+                                                                    </p>
+                                                                </div>
+                                                                break;
+                                                            default:
+                                                                <p>@entry.Text</p>
+                                                                break;
+                                                        }
+                                                    </BubbleContent>
+                                                </Bubble>
+                                            }
+                                        </MessageContent>
+                                    </Message>
+                                </MessageScrollerItem>
+                            }
+                        </MessageScrollerContent>
+                    </MessageScrollerViewport>
+                    <MessageScrollerButton />
+                </MessageScroller>
+            </MessageScrollerProvider>
+        </CardContent>
+        <CardFooter>
+            <Preview03PromptInput Value="@_draft" ValueChanged="HandleDraftChangedAsync"
+                                  OnSubmit="SubmitAsync" />
+        </CardFooter>
+    </Card>
+</Preview03Example>
+
+@code {
+    private const string Reasoning1 =
+        """
+        The user is separating perceived performance from backend latency. They likely measured API response times and found them acceptable, but users still complain about slowness.
+
+        I should avoid jumping straight to server-side optimizations and instead frame the answer around what people actually experience.
+        """;
+
+    private const string Reasoning2 =
+        """
+        Perceived slowness usually lives in the gap between user action and visible feedback:
+
+        - input latency before the request fires
+        - loading state placement and timing
+        - layout shifts when data arrives
+        - whether optimistic UI gives immediate acknowledgment
+
+        For a dashboard, I should also consider chart re-renders, independent card fetches, and skeleton dimensions that do not match the final layout.
+        """;
+
+    private const string Reasoning3 =
+        """
+        Ranking likely bottlenecks for this scenario:
+
+        1. No immediate feedback on filter or refresh actions
+        2. Skeleton cards that collapse or expand when data lands
+        3. Waterfall requests where each widget fetches on its own
+        4. Empty-state flashes because stale data is not shown while revalidating
+
+        The answer should stay practical and ordered by impact, not by how technical each fix sounds.
+        """;
+
+    private const string Reasoning4 =
+        """
+        The user wants prioritization, not another diagnostic list.
+
+        Given the dashboard context, immediate feedback and layout stability usually beat micro-optimizations. I should recommend one fix with a clear way to measure success.
+        """;
+
+    private readonly List<Entry> _entries = [];
+
+    private string? _draft = string.Empty;
+    private int _scriptIndex;
+
+    private enum EntryRole
+    {
+        User,
+        Assistant,
+    }
+
+    private sealed record Entry(
+        string Id,
+        EntryRole Role,
+        string Text,
+        IReadOnlyList<int> Reasoning,
+        int TextScript);
+
+    private sealed record ScriptTurn(string User, int[] Reasoning, int Text);
+
+    private static readonly ScriptTurn[] Script =
+    [
+        new("Explain why the dashboard feels slow even though the API is fast.", [1, 2, 3], 1),
+        new("What should I fix first?", [4], 2),
+    ];
+
+    protected override void OnInitialized()
+    {
+        for (var index = 0; index < Script.Length; index++)
+        {
+            AppendTurn(index);
+        }
+
+        _scriptIndex = Script.Length;
+    }
+
+    private static string ReasoningText(int script) => script switch
+    {
+        1 => Reasoning1,
+        2 => Reasoning2,
+        3 => Reasoning3,
+        _ => Reasoning4,
+    };
+
+    private void Reset()
+    {
+        _entries.Clear();
+        _scriptIndex = 0;
+        _draft = Script[0].User;
+    }
+
+    private async Task SubmitAsync(string input)
+    {
+        if (string.IsNullOrWhiteSpace(input))
+        {
+            return;
+        }
+
+        if (_scriptIndex < Script.Length && string.Equals(Script[_scriptIndex].User, input, StringComparison.Ordinal))
+        {
+            AppendTurn(_scriptIndex);
+            _scriptIndex++;
+            _draft = _scriptIndex < Script.Length ? Script[_scriptIndex].User : string.Empty;
+        }
+        else
+        {
+            _entries.Add(new Entry($"user-{Guid.NewGuid():N}", EntryRole.User, input, [], 0));
+            _draft = string.Empty;
+        }
+
+        await Task.CompletedTask;
+    }
+
+    private Task HandleDraftChangedAsync(string? value)
+    {
+        _draft = value;
+        return Task.CompletedTask;
+    }
+
+    private void AppendTurn(int index)
+    {
+        var turn = Script[index];
+        _entries.Add(new Entry($"user-{index}", EntryRole.User, turn.User, [], 0));
+        _entries.Add(new Entry($"assistant-{index}", EntryRole.Assistant, string.Empty, turn.Reasoning, turn.Text));
+    }
+}

@@ -1,0 +1,38 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `blocks/preview/cards/book-appointment.tsx`. *@
+
+<Card>
+    <CardHeader>
+        <CardTitle>Book Appointment</CardTitle>
+        <CardDescription>Dr. Sarah Chen · Cardiology</CardDescription>
+    </CardHeader>
+    <CardContent Class="flex flex-col gap-4">
+        <FieldGroup>
+            <Field>
+                <FieldLabel>Available on March 18, 2026</FieldLabel>
+                <ToggleGroup TItem="string" Type="ToggleGroupType.Multiple" Spacing="2" DefaultValues="DefaultSlots">
+                    @foreach (var (time, index) in Times.Select((time, index) => (time, index)))
+                    {
+                        <ToggleGroupItem Value="@($"slot-{index}")">
+                            @time
+                        </ToggleGroupItem>
+                    }
+                </ToggleGroup>
+            </Field>
+        </FieldGroup>
+        <Alert>
+            <AlertTitle>New patient?</AlertTitle>
+            <AlertDescription>Please arrive 15 minutes early.</AlertDescription>
+        </Alert>
+    </CardContent>
+    <CardFooter>
+        <Button Class="w-full">Book Appointment</Button>
+    </CardFooter>
+</Card>
+
+@code {
+    private static readonly string[] Times = ["9:00 AM", "10:30 AM", "11:00 AM", "1:30 PM"];
+
+    private static readonly string[] DefaultSlots = ["slot-0"];
+}

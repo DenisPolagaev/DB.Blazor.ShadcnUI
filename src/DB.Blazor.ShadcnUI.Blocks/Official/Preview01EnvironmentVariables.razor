@@ -1,0 +1,34 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `blocks/preview/cards/environment-variables.tsx`. *@
+
+<Card>
+    <CardHeader>
+        <CardTitle>Environment Variables</CardTitle>
+        <CardDescription>Production · 8 variables</CardDescription>
+    </CardHeader>
+    <CardContent Class="flex flex-col gap-2">
+        @foreach (var env in Variables)
+        {
+            <div class="flex items-center gap-2 rounded-md px-2.5 py-2 font-mono text-xs ring ring-border">
+                <span class="font-medium">@env.Key</span>
+                <span class="ml-auto text-muted-foreground">
+                    @(env.Masked ? "••••••••" : "https://api.example.com")
+                </span>
+            </div>
+        }
+    </CardContent>
+    <CardFooter>
+        <Button Variant="ButtonVariant.Outline">Edit</Button>
+        <Button Class="ml-auto">Deploy</Button>
+    </CardFooter>
+</Card>
+
+@code {
+    private static readonly (string Key, bool Masked)[] Variables =
+    [
+        ("DATABASE_URL", true),
+        ("NEXT_PUBLIC_API", false),
+        ("STRIPE_SECRET", true),
+    ];
+}

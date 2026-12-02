@@ -1,0 +1,15 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* registry/bases/radix/blocks/sidebar-16/components/search-form.tsx *@
+
+<form class="@Class">
+    <div class="relative">
+        <Label For="search" Class="sr-only">Search</Label>
+        <SidebarInput id="search" Placeholder="Type to search..." Class="h-8 pl-7" />
+        <BlockIcon Name="Search" Class="pointer-events-none absolute top-1/2 left-2 size-4 -translate-y-1/2 opacity-50 select-none" />
+    </div>
+</form>
+
+@code {
+    [Parameter] public string? Class { get; set; }
+}

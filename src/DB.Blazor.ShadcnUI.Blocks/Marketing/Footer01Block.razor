@@ -1,0 +1,72 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `twblocks/blocks/footer/footer1.tsx` (MIT). *@
+
+<div data-slot="block" class="w-full py-20 lg:py-40 bg-foreground text-background">
+    <div class="container mx-auto px-6 box-border">
+        <div class="grid lg:grid-cols-2 gap-10 items-center">
+            <div class="flex gap-8 flex-col items-start">
+                <div class="flex gap-2 flex-col">
+                    <h2 class="text-3xl md:text-5xl tracking-tighter max-w-xl font-normal text-left">
+                        TWBlocks&trade;
+                    </h2>
+                    <p class="text-lg max-w-lg leading-relaxed tracking-tight text-background/75 text-left">
+                        Managing a small business today is already tough.
+                    </p>
+                </div>
+                <div class="flex gap-20 flex-row">
+                    <div class="flex flex-col text-sm max-w-lg leading-relaxed tracking-tight text-background/75 text-left">
+                        <p>1 Tailwind Way</p>
+                        <p>Menlo Park</p>
+                        <p>CA 94025</p>
+                    </div>
+                    <div class="flex flex-col text-sm max-w-lg leading-relaxed tracking-tight text-background/75 text-left">
+                        <a href="/">Terms of service</a>
+                        <a href="/">Privacy Policy</a>
+                    </div>
+                </div>
+            </div>
+            <div class="grid lg:grid-cols-3 gap-10 items-start">
+                @foreach (var item in NavigationItems)
+                {
+                    <div class="flex text-base gap-1 flex-col items-start">
+                        <div class="flex flex-col gap-2">
+                            <a href="@item.Href" class="flex justify-between items-center">
+                                <span class="text-xl">@item.Title</span>
+                            </a>
+                            @foreach (var subItem in item.Items)
+                            {
+                                <a href="@subItem.Href" class="flex justify-between items-center">
+                                    <span class="text-background/75">@subItem.Title</span>
+                                </a>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private static readonly NavItem[] NavigationItems =
+    [
+        new("Home", "/", []),
+        new("Product", "/", [
+            new("Reports", "/reports"),
+            new("Statistics", "/statistics"),
+            new("Dashboards", "/dashboards"),
+            new("Recordings", "/recordings"),
+        ]),
+        new("Company", "/", [
+            new("About us", "/about"),
+            new("Fundraising", "/fundraising"),
+            new("Investors", "/investors"),
+            new("Contact us", "/contact"),
+        ]),
+    ];
+
+    private sealed record NavItem(string Title, string Href, NavLink[] Items);
+
+    private sealed record NavLink(string Title, string Href);
+}

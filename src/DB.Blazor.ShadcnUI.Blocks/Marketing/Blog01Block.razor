@@ -1,0 +1,26 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `twblocks/blocks/blog/blog1.tsx` (MIT). *@
+
+<div data-slot="block" class="w-full py-20 lg:py-40">
+    <div class="container mx-auto px-6 box-border flex flex-col gap-14">
+        <div class="flex w-full flex-col sm:flex-row sm:justify-between sm:items-center gap-8">
+            <h4 class="text-3xl md:text-5xl tracking-tighter max-w-xl font-normal">Latest articles</h4>
+            <Button Class="gap-4">
+                View all articles <BlockIcon Name="MoveRight" Class="w-4 h-4" />
+            </Button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            @for (var index = 0; index < 4; index++)
+            {
+                <div class="flex flex-col gap-2 hover:opacity-75 cursor-pointer">
+                    <div class="bg-muted rounded-md aspect-video mb-4"></div>
+                    <h3 class="text-xl tracking-tight">Pay supplier invoices</h3>
+                    <p class="text-muted-foreground text-base">
+                        Our goal is to streamline SMB trade, making it easier and faster than ever.
+                    </p>
+                </div>
+            }
+        </div>
+    </div>
+</div>

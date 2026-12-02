@@ -1,0 +1,90 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `blocks/preview/cards/bar-chart-card.tsx`: six months of grouped desktop/mobile bars, the
+   dashed tooltip indicator, the legend and the three statistic columns. *@
+
+<Card>
+    <CardHeader>
+        <CardTitle Class="text-lg">Traffic channels</CardTitle>
+        <CardDescription Class="line-clamp-2 text-sm leading-snug">
+            Monthly desktop and mobile traffic for the last six months—compare
+            volume and mix across platforms and devices at a glance.
+        </CardDescription>
+    </CardHeader>
+    <CardContent Class="flex flex-col gap-4 pt-0">
+        <ChartContainer Config="_chartConfig" Class="max-h-[180px] w-full" InitialHeight="180">
+            <Chart Data="_data" Series="_series" Height="180" ShowYAxis="false"
+                   AriaLabel="Monthly desktop and mobile traffic">
+                <ChartTooltip Cursor="false" Indicator="ChartTooltipIndicator.Dashed" />
+                <ChartLegend />
+            </Chart>
+        </ChartContainer>
+        <div class="grid w-full grid-cols-3 divide-x divide-border/60">
+            <div class="px-2 text-center">
+                <div class="text-[0.65rem] text-muted-foreground uppercase">
+                    Desktop
+                </div>
+                <div class="text-sm font-medium tabular-nums">
+                    @DesktopTotal.ToString("N0", EnUs)
+                </div>
+            </div>
+            <div class="px-2 text-center">
+                <div class="text-[0.65rem] text-muted-foreground uppercase">
+                    Mobile
+                </div>
+                <div class="text-sm font-medium tabular-nums">
+                    @MobileTotal.ToString("N0", EnUs)
+                </div>
+            </div>
+            <div class="px-2 text-center">
+                <div class="text-[0.65rem] text-muted-foreground uppercase">
+                    Mix Delta
+                </div>
+                <div class="text-sm font-medium tabular-nums">
+                    @(DesktopDelta > 0 ? "+" : "")@(DesktopDelta)%
+                </div>
+            </div>
+        </div>
+    </CardContent>
+    <CardFooter>
+        <Button Class="w-full">View report</Button>
+    </CardFooter>
+</Card>
+
+@code {
+    private static readonly System.Globalization.CultureInfo EnUs =
+        System.Globalization.CultureInfo.GetCultureInfo("en-US");
+
+    private static readonly (string Month, double Desktop, double Mobile)[] Rows =
+    [
+        ("January", 186, 80),
+        ("February", 305, 200),
+        ("March", 237, 120),
+        ("April", 73, 190),
+        ("May", 209, 130),
+        ("June", 214, 140),
+    ];
+
+    private static readonly double DesktopTotal = Rows.Sum(row => row.Desktop);
+
+    private static readonly double MobileTotal = Rows.Sum(row => row.Mobile);
+
+    private static readonly int DesktopDelta =
+        (int)Math.Round((DesktopTotal - MobileTotal) / MobileTotal * 100);
+
+    private readonly ChartConfig _chartConfig = new()
+    {
+        ["desktop"] = new ChartConfigItem { Label = "Desktop", Color = "var(--chart-1)" },
+        ["mobile"] = new ChartConfigItem { Label = "Mobile", Color = "var(--chart-2)" },
+    };
+
+    private readonly ChartSeries[] _series =
+    [
+        new() { DataKey = "desktop", Radius = 6 },
+        new() { DataKey = "mobile", Radius = 6 },
+    ];
+
+    private readonly ChartDatum[] _data = Rows
+        .Select(row => new ChartDatum(row.Month, ("desktop", row.Desktop), ("mobile", row.Mobile)))
+        .ToArray();
+}

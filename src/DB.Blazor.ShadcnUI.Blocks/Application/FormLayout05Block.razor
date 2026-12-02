@@ -1,0 +1,156 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `blocks.so/content/components/form-layout/form-layout-05.tsx` (MIT). *@
+
+<div data-slot="block" class="flex items-center justify-center p-10">
+    <form class="sm:mx-auto sm:max-w-7xl">
+        <h3 class="text-balance font-semibold text-foreground text-xl">Create new design workspace</h3>
+        <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+            <div class="mt-6 lg:col-span-7">
+                <div class="space-y-4 md:space-y-6">
+                    <div class="md:flex md:items-center md:space-x-4">
+                        <div class="md:w-1/4">
+                            <Field Class="gap-2">
+                                <FieldLabel For="organization">Organization</FieldLabel>
+                                <Select TItem="string" DefaultValue="@("1")">
+                                    <SelectTrigger Class="w-full" id="organization" Name="organization">
+                                        <SelectValue Placeholder="Select organization" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem Value="@("1")">Acme, Inc.</SelectItem>
+                                        <SelectItem Value="@("2")">Hero Labs</SelectItem>
+                                        <SelectItem Value="@("3")">Rose Holding</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </Field>
+                        </div>
+                        <div class="mt-4 md:mt-0 md:w-3/4">
+                            <Field Class="gap-2">
+                                <FieldLabel For="workspace">Workspace name</FieldLabel>
+                                <Input id="workspace" name="workspace" />
+                            </Field>
+                        </div>
+                    </div>
+                    <div>
+                        <Field Class="gap-2">
+                            <FieldLabel For="region">Region</FieldLabel>
+                            <Select TItem="string" DefaultValue="@("iad1")">
+                                <SelectTrigger id="region" Name="region">
+                                    <SelectValue Placeholder="Select region" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem Value="@("fra1")">eu-central-1 (Frankfurt, Germany)</SelectItem>
+                                    <SelectItem Value="@("iad1")">us-east-1 (Washington, D.C., USA)</SelectItem>
+                                    <SelectItem Value="@("lhr1")">eu-west-2 (London, United Kingdom)</SelectItem>
+                                    <SelectItem Value="@("sfo1")">us-west-1 (San Francisco, USA)</SelectItem>
+                                    <SelectItem Value="@("sin1")">ap-southeast-1 (Singapore)</SelectItem>
+                                </SelectContent>
+                            </Select>
+                            <FieldDescription>
+                                For best performance, choose a region closest to your operations
+                            </FieldDescription>
+                        </Field>
+                    </div>
+                </div>
+                <h4 class="mt-14 text-balance font-medium">Plan type<span class="text-red-500">*</span></h4>
+                <RadioGroup TItem="string" Class="mt-4 space-y-4" Value="_selected"
+                            ValueChanged="value => _selected = value ?? Plans[0].Name">
+                    @foreach (var plan in Plans)
+                    {
+                        <label class="@($"relative block cursor-pointer rounded-md border bg-background transition {(_selected == plan.Name ? "border-primary/20 ring-2 ring-primary/20" : "border-border")}")"
+                               for="@plan.Name">
+                            <div class="flex items-start space-x-4 px-6 py-4">
+                                <div class="mt-1 flex h-4 w-4 shrink-0 items-center justify-center">
+                                    <RadioGroupItem TItem="string" id="@plan.Name" Value="@plan.Name" />
+                                </div>
+                                <div class="w-full">
+                                    <p class="text-pretty leading-6">
+                                        <span class="font-semibold text-foreground">@plan.Name</span>
+                                        @if (plan.Recommended)
+                                        {
+                                            <Badge Variant="BadgeVariant.Secondary" Class="ml-2">recommended</Badge>
+                                        }
+                                    </p>
+                                    <ul class="mt-2 space-y-1">
+                                        @foreach (var feature in plan.Features)
+                                        {
+                                            <li class="flex items-center gap-2 text-sm">
+                                                <BlockIcon Name="Check" Class="h-4 w-4 text-muted-foreground" />
+                                                @feature
+                                            </li>
+                                        }
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between rounded-b-md border-border border-t bg-muted px-6 py-3">
+                                <a class="inline-flex items-center gap-1 text-primary text-sm hover:underline hover:underline-offset-4" href="@plan.Href">
+                                    Learn more
+                                    <BlockIcon Name="ExternalLink" Class="h-4 w-4" />
+                                </a>
+                                <div>
+                                    <span class="font-semibold text-foreground text-lg">@plan.Price</span>
+                                    <span class="text-muted-foreground text-sm">/mo</span>
+                                </div>
+                            </div>
+                        </label>
+                    }
+                </RadioGroup>
+            </div>
+            <div class="lg:col-span-5">
+                <Card Class="bg-muted shadow-none">
+                    <CardContent>
+                        <h4 class="text-balance font-semibold text-foreground text-sm">
+                            Choose the right plan for your design team
+                        </h4>
+                        <p class="mt-2 text-pretty text-muted-foreground text-sm leading-6">
+                            Our flexible plans are designed to scale with your team&apos;s
+                            needs. All plans include core design collaboration features
+                            with varying levels of storage and support.
+                        </p>
+                        <ul class="mt-4 space-y-1">
+                            @foreach (var item in Highlights)
+                            {
+                                <li class="flex items-center space-x-2 py-1.5 text-foreground">
+                                    <BlockIcon Name="CircleCheck" Class="h-5 w-5 text-primary" />
+                                    <span class="truncate text-sm">@item</span>
+                                </li>
+                            }
+                        </ul>
+                        <a class="mt-4 inline-flex items-center gap-1 text-primary text-sm" href="#">
+                            Learn more
+                            <BlockIcon Name="ExternalLink" Class="h-4 w-4" />
+                        </a>
+                    </CardContent>
+                </Card>
+            </div>
+        </div>
+        <Separator Class="my-10" />
+        <div class="flex items-center justify-end space-x-4">
+            <Button Type="button" Variant="ButtonVariant.Ghost">Cancel</Button>
+            <Button Type="submit">Update</Button>
+        </div>
+    </form>
+</div>
+
+@code {
+    private static readonly string[] Highlights =
+    [
+        "Used by top design teams worldwide",
+        "Seamless integration with design tools",
+        "Real-time collaboration features",
+    ];
+
+    private static readonly Plan[] Plans =
+    [
+        new("Creator", ["Up to 3 design projects", "Basic collaboration tools", "5GB cloud storage", "Community forum support"],
+            "$15", "#", false),
+        new("Team", ["Unlimited design projects", "Advanced collaboration suite", "50GB cloud storage", "Priority email support"],
+            "$49", "#", true),
+        new("Agency", ["Unlimited projects and team members", "Client portal access", "250GB cloud storage", "White-labeling options", "Dedicated account manager"],
+            "$99", "#", false),
+    ];
+
+    private string? _selected = "Creator";
+
+    private sealed record Plan(string Name, string[] Features, string Price, string Href, bool Recommended);
+}

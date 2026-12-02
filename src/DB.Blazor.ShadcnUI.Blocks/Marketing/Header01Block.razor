@@ -1,0 +1,110 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `twblocks/blocks/header/header1.tsx` (MIT). *@
+
+<header data-slot="block" class="w-full z-40 sticky top-0 left-0 bg-background">
+    <div class="container relative mx-auto px-6 box-border min-h-20 flex gap-4 flex-row lg:grid lg:grid-cols-3 items-center">
+        <div class="justify-start items-center gap-4 lg:flex hidden flex-row">
+            <NavigationMenu TItem="string" Class="flex justify-start items-start">
+                <NavigationMenuList Class="flex justify-start gap-4 flex-row">
+                    @foreach (var item in NavigationItems)
+                    {
+                        <NavigationMenuItem TItem="string">
+                            @if (item.Items.Length == 0)
+                            {
+                                <NavigationMenuLink Href="@item.Href" Class="px-3 py-2 text-sm font-medium">@item.Title</NavigationMenuLink>
+                            }
+                            else
+                            {
+                                <NavigationMenuTrigger Class="font-medium text-sm">@item.Title</NavigationMenuTrigger>
+                                <NavigationMenuContent Class="w-[450px]! p-4">
+                                    <div class="flex flex-col lg:grid grid-cols-2 gap-4">
+                                        <div class="flex flex-col h-full justify-between">
+                                            <div class="flex flex-col">
+                                                <p class="text-base">@item.Title</p>
+                                                <p class="text-muted-foreground text-sm">@item.Description</p>
+                                            </div>
+                                            <Button Size="ButtonSize.Sm" Class="mt-10">Book a call today</Button>
+                                        </div>
+                                        <div class="flex flex-col text-sm h-full justify-end">
+                                            @foreach (var subItem in item.Items)
+                                            {
+                                                <NavigationMenuLink Href="@subItem.Href"
+                                                                    Class="flex flex-row justify-between items-center hover:bg-muted py-2 px-4 rounded">
+                                                    <span>@subItem.Title</span>
+                                                    <BlockIcon Name="MoveRight" Class="w-4 h-4 text-muted-foreground" />
+                                                </NavigationMenuLink>
+                                            }
+                                        </div>
+                                    </div>
+                                </NavigationMenuContent>
+                            }
+                        </NavigationMenuItem>
+                    }
+                </NavigationMenuList>
+            </NavigationMenu>
+        </div>
+        <div class="flex lg:justify-center">
+            <p class="font-semibold">TWBlocks</p>
+        </div>
+        <div class="flex justify-end w-full gap-4">
+            <Button Variant="ButtonVariant.Ghost" Class="hidden md:inline">Book a demo</Button>
+            <div class="border-r hidden md:inline"></div>
+            <Button Variant="ButtonVariant.Outline">Sign in</Button>
+            <Button>Get started</Button>
+        </div>
+        <div class="flex w-12 shrink lg:hidden items-end justify-end">
+            <Button Variant="ButtonVariant.Ghost" OnClick="() => _isOpen = !_isOpen">
+                <BlockIcon Name="@(_isOpen ? "X" : "Menu")" Class="w-5 h-5" />
+            </Button>
+            @if (_isOpen)
+            {
+                <div class="absolute top-20 border-t flex flex-col w-full right-0 bg-background shadow-lg py-4 container gap-8 px-6 box-border">
+                    @foreach (var item in NavigationItems)
+                    {
+                        <div>
+                            <div class="flex flex-col gap-2">
+                                <a href="@item.Href" class="flex justify-between items-center" @onclick="() => _isOpen = false">
+                                    <span class="text-lg">@item.Title</span>
+                                    <BlockIcon Name="MoveRight" Class="w-4 h-4 stroke-1 text-muted-foreground" />
+                                </a>
+                                @foreach (var subItem in item.Items)
+                                {
+                                    <a href="@subItem.Href" class="flex justify-between items-center" @onclick="() => _isOpen = false">
+                                        <span class="text-muted-foreground">@subItem.Title</span>
+                                        <BlockIcon Name="MoveRight" Class="w-4 h-4 stroke-1" />
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</header>
+
+@code {
+    private bool _isOpen;
+
+    private static readonly NavItem[] NavigationItems =
+    [
+        new("Home", "/", string.Empty, []),
+        new("Product", "/", "Managing a small business today is already tough.", [
+            new("Reports", "/reports"),
+            new("Statistics", "/statistics"),
+            new("Dashboards", "/dashboards"),
+            new("Recordings", "/recordings"),
+        ]),
+        new("Company", "/", "Managing a small business today is already tough.", [
+            new("About us", "/about"),
+            new("Fundraising", "/fundraising"),
+            new("Investors", "/investors"),
+            new("Contact us", "/contact"),
+        ]),
+    ];
+
+    private sealed record NavItem(string Title, string Href, string Description, NavLink[] Items);
+
+    private sealed record NavLink(string Title, string Href);
+}

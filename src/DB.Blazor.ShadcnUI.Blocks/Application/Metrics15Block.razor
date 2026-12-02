@@ -1,0 +1,33 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `blocks.so/content/components/stats/stats-15.tsx` (MIT). *@
+
+<div data-slot="block" class="w-full max-w-2xs">
+    <h3 class="text-balance font-medium text-foreground text-sm">Investment growth projection</h3>
+    <ul class="mt-2 divide-y divide-border text-sm" role="list">
+        @foreach (var item in Data)
+        {
+            <li class="flex items-center justify-between py-3">
+                <span class="text-muted-foreground">@item.Label</span>
+                <span class="flex items-center gap-3 tabular-nums">
+                    <span class="text-right font-medium text-foreground">@item.Value</span>
+                    <span aria-hidden="true" class="h-5 w-px bg-border"></span>
+                    <span class="w-15 rounded bg-emerald-50 px-1.5 py-1 text-center font-semibold text-emerald-600 text-xs dark:bg-emerald-400/10 dark:text-emerald-400">
+                        @item.Percentage
+                    </span>
+                </span>
+            </li>
+        }
+    </ul>
+</div>
+
+@code {
+    private static readonly Item[] Data =
+    [
+        new("After 1 year", "$2,400", "+8.2%"),
+        new("After 5 years", "$14,800", "+24.6%"),
+        new("After 10 years", "$38,500", "+52.1%"),
+    ];
+
+    private sealed record Item(string Label, string Value, string Percentage);
+}

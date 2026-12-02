@@ -1,0 +1,73 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `blocks/preview-02/cards/notification-settings.tsx`. *@
+
+<Card>
+    <CardHeader>
+        <CardTitle>Notifications</CardTitle>
+        <CardDescription>
+            Choose what you want to be notified about.
+        </CardDescription>
+    </CardHeader>
+    <CardContent>
+        <FieldGroup>
+            <Field Orientation="FieldOrientation.Horizontal">
+                <Checkbox id="notify-all" Checked="_all" Indeterminate="_some"
+                          CheckedChanged="OnSelectAll" IndeterminateChanged="OnIndeterminateCleared" />
+                <FieldContent>
+                    <FieldLabel For="notify-all">Select all</FieldLabel>
+                </FieldContent>
+            </Field>
+            @foreach (var notification in Notifications)
+            {
+                var id = notification.Id;
+                <Field Orientation="FieldOrientation.Horizontal">
+                    <Checkbox id="@($"notify-{id}")" Checked="_checked[id]"
+                              CheckedChanged="@(value => OnToggle(id, value))" />
+                    <FieldContent>
+                        <FieldLabel For="@($"notify-{id}")">@notification.Label</FieldLabel>
+                        <FieldDescription>@notification.Description</FieldDescription>
+                    </FieldContent>
+                </Field>
+            }
+        </FieldGroup>
+    </CardContent>
+    <CardFooter>
+        <Button Class="w-full">Save Preferences</Button>
+    </CardFooter>
+</Card>
+
+@code {
+    private static readonly Notification[] Notifications =
+    [
+        new("transactions", "Transaction alerts", "Deposits, withdrawals, and transfers.", true),
+        new("security", "Security alerts", "Login attempts and account changes.", true),
+        new("goals", "Goal milestones", "Updates at 25%, 50%, 75%, and 100%.", false),
+        new("market", "Market updates", "Daily portfolio summary and price alerts.", false),
+    ];
+
+    private readonly Dictionary<string, bool> _checked = Notifications
+        .ToDictionary(notification => notification.Id, notification => notification.DefaultChecked);
+
+    private bool _all => Notifications.All(notification => _checked[notification.Id]);
+
+    private bool _some => Notifications.Any(notification => _checked[notification.Id]) && !_all;
+
+    private void OnSelectAll(bool value)
+    {
+        foreach (var notification in Notifications)
+        {
+            _checked[notification.Id] = value;
+        }
+    }
+
+    private void OnIndeterminateCleared(bool value)
+    {
+        // The indeterminate click is already handled by CheckedChanged(true); the extra callback
+        // exists so the state mirror stays predictable when the mixed state is cancelled.
+    }
+
+    private void OnToggle(string id, bool value) => _checked[id] = value;
+
+    private sealed record Notification(string Id, string Label, string Description, bool DefaultChecked);
+}

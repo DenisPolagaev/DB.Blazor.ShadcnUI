@@ -1,0 +1,59 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `blocks/preview/cards/invite-team.tsx`. *@
+
+<Card>
+    <CardHeader>
+        <CardTitle>Invite Team</CardTitle>
+        <CardDescription>Add members to your workspace</CardDescription>
+    </CardHeader>
+    <CardContent Class="flex flex-col gap-4">
+        <div class="flex flex-col gap-3">
+            @foreach (var invite in Invites)
+            {
+                <div class="flex items-center gap-2">
+                    <Input Value="@invite.Email" Class="flex-1" />
+                    <Select TItem="string" DefaultValue="@invite.Role">
+                        <SelectTrigger Class="w-24">
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent Position="SelectPosition.Popper">
+                            <SelectGroup>
+                                <SelectItem Value="@("admin")">Admin</SelectItem>
+                                <SelectItem Value="@("editor")">Editor</SelectItem>
+                                <SelectItem Value="@("viewer")">Viewer</SelectItem>
+                            </SelectGroup>
+                        </SelectContent>
+                    </Select>
+                </div>
+            }
+        </div>
+        <Button Variant="ButtonVariant.Outline">
+            <BlockIcon Name="Plus" data-icon="inline-start" />
+            Add another
+        </Button>
+        <Separator />
+        <Field>
+            <FieldLabel For="invite-link">Or share invite link</FieldLabel>
+            <InputGroup>
+                <InputGroupInput Id="invite-link" Value="https://app.co/invite/x8f2k" ReadOnly="true" />
+                <InputGroupAddon Align="InputGroupAlign.InlineEnd">
+                    <InputGroupButton Size="InputGroupButtonSize.IconXs" aria-label="Copy link">
+                        <BlockIcon Name="Copy" />
+                    </InputGroupButton>
+                </InputGroupAddon>
+            </InputGroup>
+        </Field>
+    </CardContent>
+    <CardFooter>
+        <Button Class="w-full">Send Invites</Button>
+    </CardFooter>
+</Card>
+
+@code {
+    private static readonly (string Email, string Role)[] Invites =
+    [
+        ("alex@example.com", "editor"),
+        ("sam@example.com", "viewer"),
+    ];
+}

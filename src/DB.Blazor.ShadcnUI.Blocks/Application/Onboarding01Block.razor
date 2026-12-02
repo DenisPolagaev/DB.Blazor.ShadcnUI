@@ -1,0 +1,137 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `blocks.so/content/components/onboarding/onboarding-01.tsx` (MIT). *@
+
+@if (_dismissed)
+{
+    <div data-slot="block" class="flex min-h-dvh items-center justify-center bg-background p-4">
+        <div class="text-center">
+            <p class="text-pretty text-muted-foreground">Checklist dismissed</p>
+            <button class="mt-2 text-primary text-sm underline" @onclick="() => _dismissed = false">Show again</button>
+        </div>
+    </div>
+}
+else
+{
+    <div data-slot="block" class="flex min-h-dvh items-center justify-center bg-background p-4">
+        <div class="w-full max-w-lg">
+            <div class="w-md rounded-lg border bg-card p-4 text-card-foreground shadow-xs">
+                <div class="mr-2 mb-4 flex flex-col justify-between sm:flex-row sm:items-center">
+                    <h3 class="ml-2 text-balance font-semibold text-foreground">Get started with Acme</h3>
+                    <div class="mt-2 flex items-center justify-end sm:mt-0">
+                        <svg class="-rotate-90" height="14" viewBox="0 0 14 14" width="14">
+                            <circle class="stroke-muted" cx="7" cy="7" fill="none" pathLength="100" r="6" stroke-width="2" />
+                            <circle class="stroke-primary" cx="7" cy="7" fill="none" pathLength="100" r="6"
+                                    stroke-dasharray="100" stroke-linecap="round" stroke-width="2"
+                                    style="@($"stroke-dashoffset: {(100 - RemainingPercent).ToString("0.###", CultureInfo.InvariantCulture)}")" />
+                        </svg>
+                        <div class="mr-3 ml-1.5 text-muted-foreground text-sm">
+                            <span class="font-medium text-foreground">@CompletedCount</span>
+                            / <span class="font-medium text-foreground">@_steps.Length</span> completed
+                        </div>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger>
+                                <Button Class="h-6 w-6" Size="ButtonSize.Icon" Variant="ButtonVariant.Ghost">
+                                    <BlockIcon Name="MoreHorizontal" Class="h-4 w-4 shrink-0" />
+                                    <span class="sr-only">Options</span>
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent Align="end" Class="w-40">
+                                <DropdownMenuItem OnClick="() => _dismissed = true">
+                                    <BlockIcon Name="Archive" Class="mr-2 h-4 w-4 shrink-0" />
+                                    Dismiss
+                                </DropdownMenuItem>
+                                <DropdownMenuItem>
+                                    <BlockIcon Name="Mail" Class="mr-2 h-4 w-4 shrink-0" />
+                                    Give feedback
+                                </DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    </div>
+                </div>
+
+                <div class="space-y-0">
+                    @for (var index = 0; index < _steps.Length; index++)
+                    {
+                        var step = _steps[index];
+                        var open = _openStepId == step.Id;
+                        var previousOpen = index > 0 && _openStepId == _steps[index - 1].Id;
+                        <div class="@($"group {(open ? "rounded-lg" : string.Empty)} {(!(index == 0 || open || previousOpen) ? "border-border border-t" : string.Empty)}")">
+                            <div class="block w-full cursor-pointer rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                                 role="button" tabindex="0" @onclick="() => Toggle(step.Id)">
+                                <div class="@($"relative overflow-hidden rounded-lg transition-colors {(open ? "border border-border bg-muted" : string.Empty)}")">
+                                    <div class="relative flex items-center justify-between gap-3 py-3 pr-2 pl-4">
+                                        <div class="flex w-full gap-3">
+                                            <div class="shrink-0">
+                                                @if (step.Completed)
+                                                {
+                                                    <BlockIcon Name="CircleCheck" Class="mt-1 size-4.5 shrink-0 text-primary" />
+                                                }
+                                                else
+                                                {
+                                                    <BlockIcon Name="CircleDashed" Class="mt-1 size-5 shrink-0 text-muted-foreground/40" />
+                                                }
+                                            </div>
+                                            <div class="mt-0.5 grow">
+                                                <h4 class="@($"font-semibold {(step.Completed ? "text-primary" : "text-foreground")}")">@step.Title</h4>
+                                                @if (open)
+                                                {
+                                                    <p class="mt-2 text-pretty text-muted-foreground text-sm sm:max-w-64 md:max-w-xs">
+                                                        @step.Description
+                                                    </p>
+                                                    <Button Size="ButtonSize.Sm" Class="mt-3"
+                                                            OnClick="() => Complete(step)">
+                                                        @step.ActionLabel
+                                                    </Button>
+                                                }
+                                            </div>
+                                        </div>
+                                        @if (!open)
+                                        {
+                                            <BlockIcon Name="ChevronRight" Class="h-4 w-4 shrink-0 text-muted-foreground" />
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private readonly Step[] _steps =
+    [
+        new("profile", "Complete your profile", "Add your name, photo, and role so your team knows who you are.", true, "Edit profile"),
+        new("workspace", "Set up your workspace", "Customize your workspace with a name, icon, and default settings.", false, "Configure workspace"),
+        new("invite", "Invite your team", "Bring your teammates on board so you can collaborate in real time.", false, "Send invites"),
+        new("integrations", "Connect integrations", "Link your favorite tools like Slack, GitHub, and Linear to streamline workflows.", false, "Browse integrations"),
+        new("workflow", "Create your first workflow", "Automate a repetitive task with a simple drag-and-drop workflow builder.", false, "Build workflow"),
+        new("notifications", "Set up notifications", "Choose how and when you want to be notified about updates and mentions.", false, "Manage notifications"),
+    ];
+
+    private string? _openStepId = "workspace";
+
+    private bool _dismissed;
+
+    private int CompletedCount => _steps.Count(step => step.Completed);
+
+    private double RemainingPercent => (_steps.Length - CompletedCount) / (double)_steps.Length * 100;
+
+    private void Toggle(string id) => _openStepId = _openStepId == id ? null : id;
+
+    private void Complete(Step step)
+    {
+        var index = Array.IndexOf(_steps, step);
+        if (index >= 0)
+        {
+            _steps[index] = step with { Completed = true };
+        }
+
+        _openStepId = _steps.FirstOrDefault(item => !item.Completed)?.Id;
+    }
+
+    private sealed record Step(string Id, string Title, string Description, bool Completed, string ActionLabel);
+}

@@ -1,0 +1,120 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@using System.Globalization
+
+@* Port of `blocks/preview/cards/live-waveform.tsx`. Upstream streams the microphone into a canvas
+   through Web Audio; the port has no JS interop, so the same card renders an SVG-free bar
+   waveform that is idle, animating (processing) or active, driven by @code state only. *@
+
+<Card>
+    <CardHeader>
+        <CardTitle>Live Audio Waveform</CardTitle>
+        <CardDescription>
+            Real-time microphone input visualization with audio reactivity
+        </CardDescription>
+    </CardHeader>
+    <CardContent>
+        <div class="relative h-full w-full" style="height: 80px" role="img" aria-label="@AriaLabel">
+            @if (!_active && !_processing)
+            {
+                <div class="absolute top-1/2 right-0 left-0 -translate-y-1/2 border-t-2 border-dotted border-muted-foreground/20"></div>
+            }
+            <div class="flex h-full w-full items-center justify-between gap-[2px] overflow-hidden">
+                @for (var i = 0; i < Levels.Length; i++)
+                {
+                    <div class="w-[3px] shrink-0 rounded-full bg-gray-500" style="@BarStyle(i)"></div>
+                }
+            </div>
+            <style>
+                @@keyframes preview-wave {
+                    from { transform: scaleY(0.35); }
+                    to { transform: scaleY(1); }
+                }
+            </style>
+        </div>
+    </CardContent>
+    <CardFooter Class="gap-2">
+        <Button Size="ButtonSize.Sm" Variant="@(_active ? ButtonVariant.Default : ButtonVariant.Outline)"
+                OnClick="ToggleActive">
+            @(_active ? "Stop" : "Start") Listening
+        </Button>
+        <Button Size="ButtonSize.Sm" Variant="@(_processing ? ButtonVariant.Default : ButtonVariant.Outline)"
+                OnClick="ToggleProcessing">
+            @(_processing ? "Stop" : "Start") Processing
+        </Button>
+        <Button Size="ButtonSize.Sm" Variant="ButtonVariant.Outline" OnClick="ToggleMode">
+            @(_mode == "static" ? "Static" : "Scrolling")
+        </Button>
+    </CardFooter>
+</Card>
+
+@code {
+    private static readonly double[] Levels = BuildLevels();
+
+    private bool _active;
+    private bool _processing = true;
+    private string _mode = "static";
+
+    private string AriaLabel => _active
+        ? "Live audio waveform"
+        : _processing
+            ? "Processing audio"
+            : "Audio waveform idle";
+
+    private void ToggleActive()
+    {
+        _active = !_active;
+        if (_active)
+        {
+            _processing = false;
+        }
+    }
+
+    private void ToggleProcessing()
+    {
+        _processing = !_processing;
+        if (_processing)
+        {
+            _active = false;
+        }
+    }
+
+    private void ToggleMode() => _mode = _mode == "static" ? "scrolling" : "static";
+
+    private string BarStyle(int index)
+    {
+        if (!_active && !_processing)
+        {
+            return "height: 2px; opacity: 0.2";
+        }
+
+        var level = Levels[index];
+        var height = _active ? 6 + level * 54 : 4 + level * 44;
+        var style = string.Create(
+            CultureInfo.InvariantCulture,
+            $"height: {Math.Round(height, 1)}px");
+        if (!_active)
+        {
+            style += string.Create(
+                CultureInfo.InvariantCulture,
+                $"; animation: preview-wave 1.2s ease-in-out infinite alternate; animation-delay: -{index * 45}ms");
+        }
+
+        return style;
+    }
+
+    private static double[] BuildLevels()
+    {
+        var levels = new double[44];
+        var half = levels.Length / 2d;
+        for (var i = 0; i < levels.Length; i++)
+        {
+            var normalized = (i - half) / half;
+            var centerWeight = 1 - Math.Abs(normalized) * 0.4;
+            var wave = 0.35 + (0.25 * Math.Sin(i * 0.8)) + (0.2 * Math.Cos(i * 0.35));
+            levels[i] = Math.Clamp(wave * centerWeight, 0.05, 1);
+        }
+
+        return levels;
+    }
+}

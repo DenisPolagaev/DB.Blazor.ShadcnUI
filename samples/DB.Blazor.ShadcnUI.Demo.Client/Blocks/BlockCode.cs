@@ -11,11 +11,330 @@ public static class BlockCode
 {
     private static readonly Dictionary<string, IReadOnlyList<BlockFile>> Files = new(StringComparer.Ordinal)
     {
+        ["blog-01"] =
+        [
+                new("Blog01Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `twblocks/blocks/blog/blog1.tsx` (MIT). *@
+
+                    <div data-slot="block" class="w-full py-20 lg:py-40">
+                        <div class="container mx-auto px-6 box-border flex flex-col gap-14">
+                            <div class="flex w-full flex-col sm:flex-row sm:justify-between sm:items-center gap-8">
+                                <h4 class="text-3xl md:text-5xl tracking-tighter max-w-xl font-normal">Latest articles</h4>
+                                <Button Class="gap-4">
+                                    View all articles <BlockIcon Name="MoveRight" Class="w-4 h-4" />
+                                </Button>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                                @for (var index = 0; index < 4; index++)
+                                {
+                                    <div class="flex flex-col gap-2 hover:opacity-75 cursor-pointer">
+                                        <div class="bg-muted rounded-md aspect-video mb-4"></div>
+                                        <h3 class="text-xl tracking-tight">Pay supplier invoices</h3>
+                                        <p class="text-muted-foreground text-base">
+                                            Our goal is to streamline SMB trade, making it easier and faster than ever.
+                                        </p>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    """),
+        ],
+
+        ["blog-02"] =
+        [
+                new("Blog02Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `twblocks/blocks/blog/blog2.tsx` (MIT). *@
+
+                    <div data-slot="block" class="w-full py-20 lg:py-40">
+                        <div class="container mx-auto px-6 box-border flex flex-col gap-14">
+                            <div class="flex w-full flex-col sm:flex-row sm:justify-between sm:items-center gap-8">
+                                <h4 class="text-3xl md:text-5xl tracking-tighter max-w-xl font-normal">Latest articles</h4>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                <div class="flex flex-col gap-4 hover:opacity-75 cursor-pointer md:col-span-2">
+                                    <div class="bg-muted rounded-md aspect-video"></div>
+                                    <div class="flex flex-row gap-4 items-center">
+                                        <Badge>News</Badge>
+                                        <Author />
+                                    </div>
+                                    <div class="flex flex-col gap-2">
+                                        <h3 class="max-w-3xl text-4xl tracking-tight">Pay supplier invoices</h3>
+                                        <p class="max-w-3xl text-muted-foreground text-base">
+                                            Managing a small business today is already tough. Avoid further
+                                            complications by ditching outdated, tedious trade methods. Our
+                                            goal is to streamline SMB trade, making it easier and faster than
+                                            ever.
+                                        </p>
+                                    </div>
+                                </div>
+                                @for (var index = 0; index < 2; index++)
+                                {
+                                    <div class="flex flex-col gap-4 hover:opacity-75 cursor-pointer">
+                                        <div class="bg-muted rounded-md aspect-video"></div>
+                                        <div class="flex flex-row gap-4 items-center">
+                                            <Badge>News</Badge>
+                                            <Author />
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <h3 class="max-w-3xl text-2xl tracking-tight">Pay supplier invoices</h3>
+                                            <p class="max-w-3xl text-muted-foreground text-base">
+                                                Managing a small business today is already tough. Avoid further
+                                                complications by ditching outdated, tedious trade methods. Our
+                                                goal is to streamline SMB trade, making it easier and faster than
+                                                ever.
+                                            </p>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    """),
+        ],
+
+        ["case-01"] =
+        [
+                new("Case01Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `twblocks/blocks/case/case1.tsx` (MIT). The autoplay hook becomes a plain carousel. *@
+
+                    <div data-slot="block" class="w-full py-20 lg:py-40">
+                        <div class="container mx-auto px-6 box-border">
+                            <div class="flex flex-col gap-10">
+                                <h2 class="text-xl md:text-3xl md:text-5xl tracking-tighter lg:max-w-xl font-normal text-left">
+                                    Trusted by thousands of businesses worldwide
+                                </h2>
+                                <Carousel Class="w-full">
+                                    <CarouselContent>
+                                        @for (var index = 1; index <= 15; index++)
+                                        {
+                                            var logo = index;
+                                            <CarouselItem Class="basis-1/4 lg:basis-1/6" @key="logo">
+                                                <div class="flex rounded-md aspect-square bg-muted items-center justify-center p-6">
+                                                    <span class="text-sm">Logo @logo</span>
+                                                </div>
+                                            </CarouselItem>
+                                        }
+                                    </CarouselContent>
+                                </Carousel>
+                            </div>
+                        </div>
+                    </div>
+                    """),
+        ],
+
+        ["case-02"] =
+        [
+                new("Case02Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `twblocks/blocks/case/case2.tsx` (MIT). The autoplay hook becomes a plain carousel. *@
+
+                    <div data-slot="block" class="w-full py-20 lg:py-40">
+                        <div class="container mx-auto px-6 box-border">
+                            <div class="grid grid-cols-5 gap-10 items-center">
+                                <h3 class="text-xl tracking-tighter lg:max-w-xl font-normal text-left">
+                                    Trusted by market leaders
+                                </h3>
+                                <div class="relative w-full col-span-4">
+                                    <div class="bg-linear-to-r from-background via-white/0 to-background z-10 absolute left-0 top-0 right-0 bottom-0 w-full h-full"></div>
+                                    <Carousel Class="w-full">
+                                        <CarouselContent>
+                                            @for (var index = 1; index <= 25; index++)
+                                            {
+                                                var logo = index;
+                                                <CarouselItem Class="basis-1/4 lg:basis-1/6" @key="logo">
+                                                    <div class="flex rounded-md aspect-square bg-muted items-center justify-center p-2">
+                                                        <span class="text-sm">Logo @logo</span>
+                                                    </div>
+                                                </CarouselItem>
+                                            }
+                                        </CarouselContent>
+                                    </Carousel>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    """),
+        ],
+
+        ["contact-01"] =
+        [
+                new("Contact01Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `twblocks/blocks/contact/contact1.tsx` (MIT). *@
+
+                    <div data-slot="block" class="w-full py-20 lg:py-40">
+                        <div class="container max-w-6xl mx-auto px-6 box-border">
+                            <div class="grid lg:grid-cols-2 gap-10">
+                                <div class="flex flex-col gap-6">
+                                    <div class="flex flex-col gap-4">
+                                        <div>
+                                            <Badge>Contact</Badge>
+                                        </div>
+                                        <div class="flex flex-col gap-2">
+                                            <h4 class="text-3xl md:text-5xl tracking-tighter max-w-xl text-left font-normal">
+                                                Something new
+                                            </h4>
+                                            <p class="text-lg leading-relaxed tracking-tight text-muted-foreground max-w-sm text-left">
+                                                Managing a small business today is already tough. Avoid
+                                                further complications by ditching outdated, tedious trade
+                                                methods.
+                                            </p>
+                                        </div>
+                                    </div>
+                                    @foreach (var point in Points)
+                                    {
+                                        <div class="flex flex-row gap-6 items-start text-left">
+                                            <BlockIcon Name="Check" Class="w-4 h-4 mt-2 text-primary" />
+                                            <div class="flex flex-col gap-1">
+                                                <p>@point</p>
+                                                <p class="text-muted-foreground text-sm">We&apos;ve made it easy to use and understand.</p>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+
+                                <div class="justify-center flex items-center">
+                                    <div class="rounded-md max-w-sm flex flex-col border p-8 gap-4">
+                                        <p>Book a meeting</p>
+                                        <div class="grid w-full max-w-sm items-center gap-1">
+                                            <Label For="date">Date</Label>
+                                            <Popover>
+                                                <PopoverTrigger>
+                                                    <Button Variant="ButtonVariant.Outline" Class="w-full max-w-sm justify-start text-left font-normal">
+                                                        <BlockIcon Name="Calendar" Class="mr-2 h-4 w-4" />
+                                                        @(_date is { } date ? date.ToString("MMMM d, yyyy", CultureInfo.InvariantCulture) : "Pick a date")
+                                                    </Button>
+                                                </PopoverTrigger>
+                                                <PopoverContent Class="w-auto p-0">
+                                                    <Calendar Mode="CalendarMode.Single" Selected="_date" SelectedChanged="value => _date = value" />
+                                                </PopoverContent>
+                                            </Popover>
+                                        </div>
+                                        <div class="grid w-full max-w-sm items-center gap-1">
+                                            <Label For="firstname">First name</Label>
+                                            <Input id="firstname" Type="text" />
+                                        </div>
+                                        <div class="grid w-full max-w-sm items-center gap-1">
+                                            <Label For="lastname">Last name</Label>
+                                            <Input id="lastname" Type="text" />
+                                        </div>
+                                        <div class="grid w-full max-w-sm items-center gap-1">
+                                            <Label For="resume">Upload resume</Label>
+                                            <Input id="resume" Type="file" />
+                                        </div>
+
+                                        <Button Class="gap-4 w-full">
+                                            Book the meeting <BlockIcon Name="MoveRight" Class="w-4 h-4" />
+                                        </Button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    @code {
+                        private static readonly string[] Points = ["Easy to use", "Fast and reliable", "Beautiful and modern"];
+
+                        private DateOnly? _date = DateOnly.FromDateTime(DateTime.Today);
+                    }
+                    """),
+        ],
+
+        ["cta-01"] =
+        [
+                new("Cta01Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `twblocks/blocks/cta/cta1.tsx` (MIT). *@
+
+                    <div data-slot="block" class="w-full py-20 lg:py-40">
+                        <div class="container mx-auto px-6 box-border">
+                            <div class="flex flex-col text-center bg-muted rounded-md p-4 lg:p-14 gap-8 items-center">
+                                <div>
+                                    <Badge>Get started</Badge>
+                                </div>
+                                <div class="flex flex-col gap-2">
+                                    <h3 class="text-3xl md:text-5xl tracking-tighter max-w-xl font-normal">
+                                        Try our platform today!
+                                    </h3>
+                                    <p class="text-lg leading-relaxed tracking-tight text-muted-foreground max-w-xl">
+                                        Managing a small business today is already tough. Avoid further
+                                        complications by ditching outdated, tedious trade methods. Our goal
+                                        is to streamline SMB trade, making it easier and faster than ever.
+                                    </p>
+                                </div>
+                                <div class="flex flex-row gap-4">
+                                    <Button Class="gap-4" Variant="ButtonVariant.Outline">
+                                        Jump on a call <BlockIcon Name="PhoneCall" Class="w-4 h-4" />
+                                    </Button>
+                                    <Button Class="gap-4">
+                                        Sign up here <BlockIcon Name="MoveRight" Class="w-4 h-4" />
+                                    </Button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    """),
+        ],
+
+        ["cta-02"] =
+        [
+                new("Cta02Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `twblocks/blocks/cta/cta2.tsx` (MIT). *@
+
+                    <div data-slot="block" class="w-full py-20 lg:py-40 bg-muted">
+                        <div class="container mx-auto px-6 box-border">
+                            <div class="flex flex-col text-center py-14 gap-4 items-center">
+                                <div>
+                                    <Badge>Get started</Badge>
+                                </div>
+                                <div class="flex flex-col gap-2">
+                                    <h3 class="text-3xl md:text-5xl tracking-tighter max-w-xl font-normal">
+                                        Try our platform today!
+                                    </h3>
+                                    <p class="text-lg leading-relaxed tracking-tight text-muted-foreground max-w-xl">
+                                        Managing a small business today is already tough. Avoid further
+                                        complications by ditching outdated, tedious trade methods. Our goal
+                                        is to streamline SMB trade, making it easier and faster than ever.
+                                    </p>
+                                </div>
+                                <div class="flex flex-row gap-4">
+                                    <Button Class="gap-4" Variant="ButtonVariant.Outline">
+                                        Jump on a call <BlockIcon Name="PhoneCall" Class="w-4 h-4" />
+                                    </Button>
+                                    <Button Class="gap-4">
+                                        Sign up here <BlockIcon Name="MoveRight" Class="w-4 h-4" />
+                                    </Button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    """),
+        ],
+
         ["dashboard-01"] =
         [
                 new("Dashboard01Block",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `apps/v4/registry/bases/radix/blocks/dashboard-01/page.tsx`. *@
 
@@ -48,7 +367,7 @@ public static class BlockCode
                     """),
                 new("Dashboard01AppSidebarContent",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of the `app-sidebar` content (`nav-main`, `nav-documents`, `nav-secondary`, `nav-user`)
                        from `blocks/dashboard-01/components`. The `Sidebar` shell lives in `Dashboard01Block.razor`. *@
@@ -57,7 +376,7 @@ public static class BlockCode
                             <SidebarMenu>
                                 <SidebarMenuItem>
                                     <SidebarMenuButton Href="#" Class="data-[slot=sidebar-menu-button]:p-1.5!">
-                                        <LucideIcon Name="Terminal" Class="size-5!" />
+                                        <BlockIcon Name="Terminal" Class="size-5!" />
                                         <span class="text-base font-semibold">Acme Inc.</span>
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
@@ -71,11 +390,11 @@ public static class BlockCode
                                         <SidebarMenuItem Class="flex items-center gap-2">
                                             <SidebarMenuButton Tooltip="Quick Create"
                                                                Class="min-w-8 bg-primary text-primary-foreground duration-200 ease-linear hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground">
-                                                <LucideIcon Name="PlusCircle" />
+                                                <BlockIcon Name="PlusCircle" />
                                                 <span>Quick Create</span>
                                             </SidebarMenuButton>
                                             <Button Size="ButtonSize.Icon" Variant="ButtonVariant.Outline" Class="size-8 group-data-[collapsible=icon]:opacity-0">
-                                                <LucideIcon Name="Mail" />
+                                                <BlockIcon Name="Mail" />
                                                 <span class="sr-only">Inbox</span>
                                             </Button>
                                         </SidebarMenuItem>
@@ -83,31 +402,31 @@ public static class BlockCode
                                     <SidebarMenu>
                                         <SidebarMenuItem>
                                             <SidebarMenuButton Tooltip="Dashboard">
-                                                <LucideIcon Name="LayoutGrid" />
+                                                <BlockIcon Name="LayoutGrid" />
                                                 <span>Dashboard</span>
                                             </SidebarMenuButton>
                                         </SidebarMenuItem>
                                         <SidebarMenuItem>
                                             <SidebarMenuButton Tooltip="Lifecycle">
-                                                <LucideIcon Name="List" />
+                                                <BlockIcon Name="List" />
                                                 <span>Lifecycle</span>
                                             </SidebarMenuButton>
                                         </SidebarMenuItem>
                                         <SidebarMenuItem>
                                             <SidebarMenuButton Tooltip="Analytics">
-                                                <LucideIcon Name="ChartBar" />
+                                                <BlockIcon Name="ChartBar" />
                                                 <span>Analytics</span>
                                             </SidebarMenuButton>
                                         </SidebarMenuItem>
                                         <SidebarMenuItem>
                                             <SidebarMenuButton Tooltip="Projects">
-                                                <LucideIcon Name="Folder" />
+                                                <BlockIcon Name="Folder" />
                                                 <span>Projects</span>
                                             </SidebarMenuButton>
                                         </SidebarMenuItem>
                                         <SidebarMenuItem>
                                             <SidebarMenuButton Tooltip="Team">
-                                                <LucideIcon Name="Users" />
+                                                <BlockIcon Name="Users" />
                                                 <span>Team</span>
                                             </SidebarMenuButton>
                                         </SidebarMenuItem>
@@ -121,28 +440,28 @@ public static class BlockCode
                                 <SidebarMenu>
                                     <SidebarMenuItem>
                                         <SidebarMenuButton Href="#">
-                                            <LucideIcon Name="Table" />
+                                            <BlockIcon Name="Table" />
                                             <span>Data Library</span>
                                         </SidebarMenuButton>
                                         <DropdownMenu>
                                             <DropdownMenuTrigger>
                                                 <SidebarMenuAction ShowOnHover="true" Class="rounded-sm data-[state=open]:bg-accent">
-                                                    <LucideIcon Name="MoreHorizontal" />
+                                                    <BlockIcon Name="MoreHorizontal" />
                                                     <span class="sr-only">More</span>
                                                 </SidebarMenuAction>
                                             </DropdownMenuTrigger>
                                             <DropdownMenuContent Class="w-24 rounded-lg" Side="right" Align="start">
                                                 <DropdownMenuItem>
-                                                    <LucideIcon Name="Folder" />
+                                                    <BlockIcon Name="Folder" />
                                                     <span>Open</span>
                                                 </DropdownMenuItem>
                                                 <DropdownMenuItem>
-                                                    <LucideIcon Name="Share" />
+                                                    <BlockIcon Name="Share" />
                                                     <span>Share</span>
                                                 </DropdownMenuItem>
                                                 <DropdownMenuSeparator />
                                                 <DropdownMenuItem Variant="DropdownMenuItemVariant.Destructive">
-                                                    <LucideIcon Name="Trash2" />
+                                                    <BlockIcon Name="Trash2" />
                                                     <span>Delete</span>
                                                 </DropdownMenuItem>
                                             </DropdownMenuContent>
@@ -150,28 +469,28 @@ public static class BlockCode
                                     </SidebarMenuItem>
                                     <SidebarMenuItem>
                                         <SidebarMenuButton Href="#">
-                                            <LucideIcon Name="ChartLine" />
+                                            <BlockIcon Name="ChartLine" />
                                             <span>Reports</span>
                                         </SidebarMenuButton>
                                         <DropdownMenu>
                                             <DropdownMenuTrigger>
                                                 <SidebarMenuAction ShowOnHover="true" Class="rounded-sm data-[state=open]:bg-accent">
-                                                    <LucideIcon Name="MoreHorizontal" />
+                                                    <BlockIcon Name="MoreHorizontal" />
                                                     <span class="sr-only">More</span>
                                                 </SidebarMenuAction>
                                             </DropdownMenuTrigger>
                                             <DropdownMenuContent Class="w-24 rounded-lg" Side="right" Align="start">
                                                 <DropdownMenuItem>
-                                                    <LucideIcon Name="Folder" />
+                                                    <BlockIcon Name="Folder" />
                                                     <span>Open</span>
                                                 </DropdownMenuItem>
                                                 <DropdownMenuItem>
-                                                    <LucideIcon Name="Share" />
+                                                    <BlockIcon Name="Share" />
                                                     <span>Share</span>
                                                 </DropdownMenuItem>
                                                 <DropdownMenuSeparator />
                                                 <DropdownMenuItem Variant="DropdownMenuItemVariant.Destructive">
-                                                    <LucideIcon Name="Trash2" />
+                                                    <BlockIcon Name="Trash2" />
                                                     <span>Delete</span>
                                                 </DropdownMenuItem>
                                             </DropdownMenuContent>
@@ -179,28 +498,28 @@ public static class BlockCode
                                     </SidebarMenuItem>
                                     <SidebarMenuItem>
                                         <SidebarMenuButton Href="#">
-                                            <LucideIcon Name="File" />
+                                            <BlockIcon Name="File" />
                                             <span>Word Assistant</span>
                                         </SidebarMenuButton>
                                         <DropdownMenu>
                                             <DropdownMenuTrigger>
                                                 <SidebarMenuAction ShowOnHover="true" Class="rounded-sm data-[state=open]:bg-accent">
-                                                    <LucideIcon Name="MoreHorizontal" />
+                                                    <BlockIcon Name="MoreHorizontal" />
                                                     <span class="sr-only">More</span>
                                                 </SidebarMenuAction>
                                             </DropdownMenuTrigger>
                                             <DropdownMenuContent Class="w-24 rounded-lg" Side="right" Align="start">
                                                 <DropdownMenuItem>
-                                                    <LucideIcon Name="Folder" />
+                                                    <BlockIcon Name="Folder" />
                                                     <span>Open</span>
                                                 </DropdownMenuItem>
                                                 <DropdownMenuItem>
-                                                    <LucideIcon Name="Share" />
+                                                    <BlockIcon Name="Share" />
                                                     <span>Share</span>
                                                 </DropdownMenuItem>
                                                 <DropdownMenuSeparator />
                                                 <DropdownMenuItem Variant="DropdownMenuItemVariant.Destructive">
-                                                    <LucideIcon Name="Trash2" />
+                                                    <BlockIcon Name="Trash2" />
                                                     <span>Delete</span>
                                                 </DropdownMenuItem>
                                             </DropdownMenuContent>
@@ -208,7 +527,7 @@ public static class BlockCode
                                     </SidebarMenuItem>
                                     <SidebarMenuItem>
                                         <SidebarMenuButton Class="text-sidebar-foreground/70">
-                                            <LucideIcon Name="MoreHorizontal" Class="text-sidebar-foreground/70" />
+                                            <BlockIcon Name="MoreHorizontal" Class="text-sidebar-foreground/70" />
                                             <span>More</span>
                                         </SidebarMenuButton>
                                     </SidebarMenuItem>
@@ -221,19 +540,19 @@ public static class BlockCode
                                     <SidebarMenu>
                                         <SidebarMenuItem>
                                             <SidebarMenuButton Href="#">
-                                                <LucideIcon Name="Settings2" />
+                                                <BlockIcon Name="Settings2" />
                                                 <span>Settings</span>
                                             </SidebarMenuButton>
                                         </SidebarMenuItem>
                                         <SidebarMenuItem>
                                             <SidebarMenuButton Href="#">
-                                                <LucideIcon Name="HelpCircle" />
+                                                <BlockIcon Name="HelpCircle" />
                                                 <span>Get Help</span>
                                             </SidebarMenuButton>
                                         </SidebarMenuItem>
                                         <SidebarMenuItem>
                                             <SidebarMenuButton Href="#">
-                                                <LucideIcon Name="Search" />
+                                                <BlockIcon Name="Search" />
                                                 <span>Search</span>
                                             </SidebarMenuButton>
                                         </SidebarMenuItem>
@@ -250,14 +569,14 @@ public static class BlockCode
                                             <SidebarMenuButton Size="SidebarMenuButtonSize.Lg"
                                                                Class="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground">
                                                 <Avatar Class="h-8 w-8 rounded-lg grayscale">
-                                                    <AvatarImage Src="/avatars/shadcn.jpg" Alt="shadcn" />
+                                                    <AvatarImage src="_content/DB.Blazor.ShadcnUI.Blocks/avatars/shadcn.jpg" Alt="shadcn" />
                                                     <AvatarFallback Class="rounded-lg">CN</AvatarFallback>
                                                 </Avatar>
                                                 <div class="grid flex-1 text-left text-sm leading-tight">
                                                     <span class="truncate font-medium">shadcn</span>
                                                     <span class="truncate text-xs text-muted-foreground">m@example.com</span>
                                                 </div>
-                                                <LucideIcon Name="MoreHorizontal" Class="ml-auto size-4 rotate-90" />
+                                                <BlockIcon Name="MoreHorizontal" Class="ml-auto size-4 rotate-90" />
                                             </SidebarMenuButton>
                                         </DropdownMenuTrigger>
                                         <DropdownMenuContent Class="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
@@ -265,7 +584,7 @@ public static class BlockCode
                                             <DropdownMenuLabel Class="p-0 font-normal">
                                                 <div class="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                                                     <Avatar Class="h-8 w-8 rounded-lg">
-                                                        <AvatarImage Src="/avatars/shadcn.jpg" Alt="shadcn" />
+                                                        <AvatarImage src="_content/DB.Blazor.ShadcnUI.Blocks/avatars/shadcn.jpg" Alt="shadcn" />
                                                         <AvatarFallback Class="rounded-lg">CN</AvatarFallback>
                                                     </Avatar>
                                                     <div class="grid flex-1 text-left text-sm leading-tight">
@@ -277,21 +596,21 @@ public static class BlockCode
                                             <DropdownMenuSeparator />
                                             <DropdownMenuGroup>
                                                 <DropdownMenuItem>
-                                                    <LucideIcon Name="User" />
+                                                    <BlockIcon Name="User" />
                                                     Account
                                                 </DropdownMenuItem>
                                                 <DropdownMenuItem>
-                                                    <LucideIcon Name="CreditCard" />
+                                                    <BlockIcon Name="CreditCard" />
                                                     Billing
                                                 </DropdownMenuItem>
                                                 <DropdownMenuItem>
-                                                    <LucideIcon Name="Bell" />
+                                                    <BlockIcon Name="Bell" />
                                                     Notifications
                                                 </DropdownMenuItem>
                                             </DropdownMenuGroup>
                                             <DropdownMenuSeparator />
                                             <DropdownMenuItem>
-                                                <LucideIcon Name="LogOut" />
+                                                <BlockIcon Name="LogOut" />
                                                 Log out
                                             </DropdownMenuItem>
                                         </DropdownMenuContent>
@@ -302,7 +621,7 @@ public static class BlockCode
                     """),
                 new("Dashboard01ChartArea",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
                     @using System.Globalization
 
                     @* Port of `blocks/dashboard-01/components/chart-area-interactive.tsx`. *@
@@ -317,14 +636,14 @@ public static class BlockCode
                                 <span class="@@[540px]/card:hidden">Last 3 months</span>
                             </CardDescription>
                             <CardAction>
-                                <ToggleGroup Type="ToggleGroupType.Single" Value="@_timeRange" ValueChanged="OnTimeRangeChanged"
+                                <ToggleGroup TItem="string" Type="ToggleGroupType.Single" Value="@_timeRange" ValueChanged="OnTimeRangeChanged"
                                              Variant="ToggleVariant.Outline"
                                              Class="hidden *:data-[slot=toggle-group-item]:px-4! @@[767px]/card:flex">
                                     <ToggleGroupItem Value="90d">Last 3 months</ToggleGroupItem>
                                     <ToggleGroupItem Value="30d">Last 30 days</ToggleGroupItem>
                                     <ToggleGroupItem Value="7d">Last 7 days</ToggleGroupItem>
                                 </ToggleGroup>
-                                <Select Value="@_timeRange" ValueChanged="OnTimeRangeChanged">
+                                <Select TItem="string" Value="@_timeRange" ValueChanged="OnTimeRangeChanged">
                                     <SelectTrigger Class="flex w-40 **:data-[slot=select-value]:block **:data-[slot=select-value]:truncate @@[767px]/card:hidden"
                                                    Size="SelectSize.Sm" aria-label="Select a value">
                                         <SelectValue Placeholder="Last 3 months" />
@@ -448,46 +767,46 @@ public static class BlockCode
                     """),
                 new("Dashboard01DataTable",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
                     @using System.Globalization
 
                     @* Port of `blocks/dashboard-01/components/data-table.tsx` and the `data.json` rows.
                        The table chrome (tabs, tabs list, columns menu, footer) is composed here from the
                        ported primitives, exactly like the upstream block composes TanStack Table. *@
 
-                    <Tabs Value="@_tab" ValueChanged="OnTabChanged" Class="w-full flex-col justify-start gap-6">
+                    <Tabs TItem="string" Value="@_tab" ValueChanged="OnTabChanged" Class="w-full flex-col justify-start gap-6">
                         <div class="flex items-center justify-between px-4 lg:px-6">
                             <Label For="view-selector" Class="sr-only">View</Label>
-                            <Select Value="@_tab" ValueChanged="OnTabChanged">
+                            <Select TItem="string" Value="@_tab" ValueChanged="OnTabChanged">
                                 <SelectTrigger Class="flex w-fit @@4xl/main:hidden" Size="SelectSize.Sm" id="view-selector">
                                     <SelectValue Placeholder="Select a view" />
                                 </SelectTrigger>
                                 <SelectContent>
                                     <SelectGroup>
-                                        <SelectItem Value="outline">Outline</SelectItem>
-                                        <SelectItem Value="past-performance">Past Performance</SelectItem>
-                                        <SelectItem Value="key-personnel">Key Personnel</SelectItem>
-                                        <SelectItem Value="focus-documents">Focus Documents</SelectItem>
+                                        <SelectItem Value="@("outline")">Outline</SelectItem>
+                                        <SelectItem Value="@("past-performance")">Past Performance</SelectItem>
+                                        <SelectItem Value="@("key-personnel")">Key Personnel</SelectItem>
+                                        <SelectItem Value="@("focus-documents")">Focus Documents</SelectItem>
                                     </SelectGroup>
                                 </SelectContent>
                             </Select>
                             <TabsList Class="hidden **:data-[slot=badge]:size-5 **:data-[slot=badge]:rounded-full **:data-[slot=badge]:bg-muted-foreground/30 **:data-[slot=badge]:px-1 @@4xl/main:flex">
-                                <TabsTrigger Value="outline">Outline</TabsTrigger>
-                                <TabsTrigger Value="past-performance">
+                                <TabsTrigger Value="@("outline")">Outline</TabsTrigger>
+                                <TabsTrigger Value="@("past-performance")">
                                     Past Performance <Badge Variant="BadgeVariant.Secondary">3</Badge>
                                 </TabsTrigger>
-                                <TabsTrigger Value="key-personnel">
+                                <TabsTrigger Value="@("key-personnel")">
                                     Key Personnel <Badge Variant="BadgeVariant.Secondary">2</Badge>
                                 </TabsTrigger>
-                                <TabsTrigger Value="focus-documents">Focus Documents</TabsTrigger>
+                                <TabsTrigger Value="@("focus-documents")">Focus Documents</TabsTrigger>
                             </TabsList>
                             <div class="flex items-center gap-2">
                                 <DropdownMenu>
                                     <DropdownMenuTrigger>
                                         <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm">
-                                            <LucideIcon Name="Table" data-icon="inline-start" />
+                                            <BlockIcon Name="Table" data-icon="inline-start" />
                                             Columns
-                                            <LucideIcon Name="ChevronDown" data-icon="inline-end" />
+                                            <BlockIcon Name="ChevronDown" data-icon="inline-end" />
                                         </Button>
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent Align="end" Class="w-32">
@@ -500,13 +819,13 @@ public static class BlockCode
                                     </DropdownMenuContent>
                                 </DropdownMenu>
                                 <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" OnClick="AddSection">
-                                    <LucideIcon Name="Plus" />
+                                    <BlockIcon Name="Plus" />
                                     <span class="hidden lg:inline">Add Section</span>
                                 </Button>
                             </div>
                         </div>
 
-                        <TabsContent Value="outline" Style="@(_tab == "outline" ? null : "display: none")" Class="relative flex flex-col gap-4 overflow-auto px-4 lg:px-6">
+                        <TabsContent Value="@("outline")" Style="@(_tab == "outline" ? null : "display: none")" Class="relative flex flex-col gap-4 overflow-auto px-4 lg:px-6">
                             <div class="overflow-hidden rounded-lg border">
                                 <Table>
                                     <TableHeader Class="sticky top-0 z-10 bg-muted">
@@ -564,7 +883,7 @@ public static class BlockCode
                                                             Class="size-7 text-muted-foreground hover:bg-transparent"
                                                             draggable="true" aria-label="Drag to reorder"
                                                             @ondragstart="() => StartDrag(row.Id)" @ondragend="EndDrag">
-                                                        <LucideIcon Name="MoreHorizontal" Class="size-3 rotate-90 text-muted-foreground" />
+                                                        <BlockIcon Name="MoreHorizontal" Class="size-3 rotate-90 text-muted-foreground" />
                                                         <span class="sr-only">Drag to reorder</span>
                                                     </Button>
                                                 </TableCell>
@@ -599,7 +918,7 @@ public static class BlockCode
                                                                 <div class="grid gap-2">
                                                                     <div class="flex gap-2 leading-none font-medium">
                                                                         Trending up by 5.2% this month
-                                                                        <LucideIcon Name="TrendingUp" Class="size-4" />
+                                                                        <BlockIcon Name="TrendingUp" Class="size-4" />
                                                                     </div>
                                                                     <div class="text-muted-foreground">
                                                                         Showing total visitors for the last 6 months. This is just
@@ -617,35 +936,35 @@ public static class BlockCode
                                                                     <div class="grid grid-cols-2 gap-4">
                                                                         <div class="flex flex-col gap-3">
                                                                             <Label For="type">Type</Label>
-                                                                            <Select DefaultValue="@row.Type">
+                                                                            <Select TItem="string" DefaultValue="@row.Type">
                                                                                 <SelectTrigger id="type" Class="w-full">
                                                                                     <SelectValue Placeholder="Select a type" />
                                                                                 </SelectTrigger>
                                                                                 <SelectContent>
                                                                                     <SelectGroup>
-                                                                                        <SelectItem Value="Table of Contents">Table of Contents</SelectItem>
-                                                                                        <SelectItem Value="Executive Summary">Executive Summary</SelectItem>
-                                                                                        <SelectItem Value="Technical Approach">Technical Approach</SelectItem>
-                                                                                        <SelectItem Value="Design">Design</SelectItem>
-                                                                                        <SelectItem Value="Capabilities">Capabilities</SelectItem>
-                                                                                        <SelectItem Value="Focus Documents">Focus Documents</SelectItem>
-                                                                                        <SelectItem Value="Narrative">Narrative</SelectItem>
-                                                                                        <SelectItem Value="Cover Page">Cover Page</SelectItem>
+                                                                                        <SelectItem Value="@("Table of Contents")">Table of Contents</SelectItem>
+                                                                                        <SelectItem Value="@("Executive Summary")">Executive Summary</SelectItem>
+                                                                                        <SelectItem Value="@("Technical Approach")">Technical Approach</SelectItem>
+                                                                                        <SelectItem Value="@("Design")">Design</SelectItem>
+                                                                                        <SelectItem Value="@("Capabilities")">Capabilities</SelectItem>
+                                                                                        <SelectItem Value="@("Focus Documents")">Focus Documents</SelectItem>
+                                                                                        <SelectItem Value="@("Narrative")">Narrative</SelectItem>
+                                                                                        <SelectItem Value="@("Cover Page")">Cover Page</SelectItem>
                                                                                     </SelectGroup>
                                                                                 </SelectContent>
                                                                             </Select>
                                                                         </div>
                                                                         <div class="flex flex-col gap-3">
                                                                             <Label For="status">Status</Label>
-                                                                            <Select DefaultValue="@row.Status">
+                                                                            <Select TItem="string" DefaultValue="@row.Status">
                                                                                 <SelectTrigger id="status" Class="w-full">
                                                                                     <SelectValue Placeholder="Select a status" />
                                                                                 </SelectTrigger>
                                                                                 <SelectContent>
                                                                                     <SelectGroup>
-                                                                                        <SelectItem Value="Done">Done</SelectItem>
-                                                                                        <SelectItem Value="In Progress">In Progress</SelectItem>
-                                                                                        <SelectItem Value="Not Started">Not Started</SelectItem>
+                                                                                        <SelectItem Value="@("Done")">Done</SelectItem>
+                                                                                        <SelectItem Value="@("In Progress")">In Progress</SelectItem>
+                                                                                        <SelectItem Value="@("Not Started")">Not Started</SelectItem>
                                                                                     </SelectGroup>
                                                                                 </SelectContent>
                                                                             </Select>
@@ -665,15 +984,15 @@ public static class BlockCode
                                                                     </div>
                                                                     <div class="flex flex-col gap-3">
                                                                         <Label For="reviewer">Reviewer</Label>
-                                                                        <Select DefaultValue="@row.Reviewer">
+                                                                        <Select TItem="string" DefaultValue="@row.Reviewer">
                                                                             <SelectTrigger id="reviewer" Class="w-full">
                                                                                 <SelectValue Placeholder="Select a reviewer" />
                                                                             </SelectTrigger>
                                                                             <SelectContent>
                                                                                 <SelectGroup>
-                                                                                    <SelectItem Value="Eddie Lake">Eddie Lake</SelectItem>
-                                                                                    <SelectItem Value="Jamik Tashpulatov">Jamik Tashpulatov</SelectItem>
-                                                                                    <SelectItem Value="Emily Whalen">Emily Whalen</SelectItem>
+                                                                                    <SelectItem Value="@("Eddie Lake")">Eddie Lake</SelectItem>
+                                                                                    <SelectItem Value="@("Jamik Tashpulatov")">Jamik Tashpulatov</SelectItem>
+                                                                                    <SelectItem Value="@("Emily Whalen")">Emily Whalen</SelectItem>
                                                                                 </SelectGroup>
                                                                             </SelectContent>
                                                                         </Select>
@@ -705,11 +1024,11 @@ public static class BlockCode
                                                         <Badge Variant="BadgeVariant.Outline" Class="px-1.5 text-muted-foreground">
                                                             @if (row.Status == "Done")
                                                             {
-                                                                <LucideIcon Name="CircleCheck" Class="fill-green-500 dark:fill-green-400" />
+                                                                <BlockIcon Name="CircleCheck" Class="fill-green-500 dark:fill-green-400" />
                                                             }
                                                             else
                                                             {
-                                                                <LucideIcon Name="RotateCw" />
+                                                                <BlockIcon Name="RotateCw" />
                                                             }
                                                             @row.Status
                                                         </Badge>
@@ -747,15 +1066,15 @@ public static class BlockCode
                                                         else
                                                         {
                                                             <Label For="@($"{row.Id}-reviewer")" Class="sr-only">Reviewer</Label>
-                                                            <Select Value="@row.Reviewer" ValueChanged="@(value => row.Reviewer = value ?? "Assign reviewer")">
+                                                            <Select TItem="string" Value="@row.Reviewer" ValueChanged="@(value => row.Reviewer = value ?? "Assign reviewer")">
                                                                 <SelectTrigger Class="w-38 **:data-[slot=select-value]:block **:data-[slot=select-value]:truncate"
                                                                                Size="SelectSize.Sm" id="@($"{row.Id}-reviewer")">
                                                                     <SelectValue Placeholder="Assign reviewer" />
                                                                 </SelectTrigger>
                                                                 <SelectContent Align="end">
                                                                     <SelectGroup>
-                                                                        <SelectItem Value="Eddie Lake">Eddie Lake</SelectItem>
-                                                                        <SelectItem Value="Jamik Tashpulatov">Jamik Tashpulatov</SelectItem>
+                                                                        <SelectItem Value="@("Eddie Lake")">Eddie Lake</SelectItem>
+                                                                        <SelectItem Value="@("Jamik Tashpulatov")">Jamik Tashpulatov</SelectItem>
                                                                     </SelectGroup>
                                                                 </SelectContent>
                                                             </Select>
@@ -767,7 +1086,7 @@ public static class BlockCode
                                                         <DropdownMenuTrigger>
                                                             <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Icon"
                                                                     Class="flex size-8 text-muted-foreground data-[state=open]:bg-muted">
-                                                                <LucideIcon Name="MoreHorizontal" Class="rotate-90" />
+                                                                <BlockIcon Name="MoreHorizontal" Class="rotate-90" />
                                                                 <span class="sr-only">Open menu</span>
                                                             </Button>
                                                         </DropdownMenuTrigger>
@@ -793,7 +1112,7 @@ public static class BlockCode
                                 <div class="flex w-full items-center gap-8 lg:w-fit">
                                     <div class="hidden items-center gap-2 lg:flex">
                                         <Label For="rows-per-page" Class="text-sm font-medium">Rows per page</Label>
-                                        <Select Value="@PageSizeValue" ValueChanged="OnPageSizeChanged">
+                                        <Select TItem="string" Value="@PageSizeValue" ValueChanged="OnPageSizeChanged">
                                             <SelectTrigger Size="SelectSize.Sm" Class="w-20" id="rows-per-page">
                                                 <SelectValue Placeholder="@PageSizeValue" />
                                             </SelectTrigger>
@@ -814,36 +1133,36 @@ public static class BlockCode
                                         <Button Variant="ButtonVariant.Outline" Class="hidden h-8 w-8 p-0 lg:flex"
                                                 Disabled="@(CurrentPage <= 1)" OnClick="GoToFirstPage">
                                             <span class="sr-only">Go to first page</span>
-                                            <LucideIcon Name="ChevronRight" Class="size-4 rotate-180" />
-                                            <LucideIcon Name="ChevronRight" Class="-ml-1 size-4 rotate-180" />
+                                            <BlockIcon Name="ChevronRight" Class="size-4 rotate-180" />
+                                            <BlockIcon Name="ChevronRight" Class="-ml-1 size-4 rotate-180" />
                                         </Button>
                                         <Button Variant="ButtonVariant.Outline" Class="size-8" Size="ButtonSize.Icon"
                                                 Disabled="@(CurrentPage <= 1)" OnClick="GoToPreviousPage">
                                             <span class="sr-only">Go to previous page</span>
-                                            <LucideIcon Name="ChevronRight" Class="size-4 rotate-180" />
+                                            <BlockIcon Name="ChevronRight" Class="size-4 rotate-180" />
                                         </Button>
                                         <Button Variant="ButtonVariant.Outline" Class="size-8" Size="ButtonSize.Icon"
                                                 Disabled="@(CurrentPage >= PageCount)" OnClick="GoToNextPage">
                                             <span class="sr-only">Go to next page</span>
-                                            <LucideIcon Name="ChevronRight" Class="size-4" />
+                                            <BlockIcon Name="ChevronRight" Class="size-4" />
                                         </Button>
                                         <Button Variant="ButtonVariant.Outline" Class="hidden size-8 lg:flex" Size="ButtonSize.Icon"
                                                 Disabled="@(CurrentPage >= PageCount)" OnClick="GoToLastPage">
                                             <span class="sr-only">Go to last page</span>
-                                            <LucideIcon Name="ChevronRight" Class="size-4" />
-                                            <LucideIcon Name="ChevronRight" Class="-ml-1 size-4" />
+                                            <BlockIcon Name="ChevronRight" Class="size-4" />
+                                            <BlockIcon Name="ChevronRight" Class="-ml-1 size-4" />
                                         </Button>
                                     </div>
                                 </div>
                             </div>
                         </TabsContent>
-                        <TabsContent Value="past-performance" Style="@(_tab == "past-performance" ? null : "display: none")" Class="flex flex-col px-4 lg:px-6">
+                        <TabsContent Value="@("past-performance")" Style="@(_tab == "past-performance" ? null : "display: none")" Class="flex flex-col px-4 lg:px-6">
                             <div class="aspect-video w-full flex-1 rounded-lg border border-dashed"></div>
                         </TabsContent>
-                        <TabsContent Value="key-personnel" Style="@(_tab == "key-personnel" ? null : "display: none")" Class="flex flex-col px-4 lg:px-6">
+                        <TabsContent Value="@("key-personnel")" Style="@(_tab == "key-personnel" ? null : "display: none")" Class="flex flex-col px-4 lg:px-6">
                             <div class="aspect-video w-full flex-1 rounded-lg border border-dashed"></div>
                         </TabsContent>
-                        <TabsContent Value="focus-documents" Style="@(_tab == "focus-documents" ? null : "display: none")" Class="flex flex-col px-4 lg:px-6">
+                        <TabsContent Value="@("focus-documents")" Style="@(_tab == "focus-documents" ? null : "display: none")" Class="flex flex-col px-4 lg:px-6">
                             <div class="aspect-video w-full flex-1 rounded-lg border border-dashed"></div>
                         </TabsContent>
                     </Tabs>
@@ -1200,7 +1519,7 @@ public static class BlockCode
                     """),
                 new("Dashboard01SectionCards",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/dashboard-01/components/section-cards.tsx`. *@
 
@@ -1213,7 +1532,7 @@ public static class BlockCode
                                 </CardTitle>
                                 <CardAction>
                                     <Badge Variant="BadgeVariant.Outline">
-                                        <LucideIcon Name="TrendingUp" />
+                                        <BlockIcon Name="TrendingUp" />
                                         +12.5%
                                     </Badge>
                                 </CardAction>
@@ -1221,7 +1540,7 @@ public static class BlockCode
                             <CardFooter Class="flex-col items-start gap-1.5 text-sm">
                                 <div class="line-clamp-1 flex gap-2 font-medium">
                                     Trending up this month
-                                    <LucideIcon Name="TrendingUp" Class="size-4" />
+                                    <BlockIcon Name="TrendingUp" Class="size-4" />
                                 </div>
                                 <div class="text-muted-foreground">
                                     Visitors for the last 6 months
@@ -1236,7 +1555,7 @@ public static class BlockCode
                                 </CardTitle>
                                 <CardAction>
                                     <Badge Variant="BadgeVariant.Outline">
-                                        <LucideIcon Name="ArrowDown" />
+                                        <BlockIcon Name="ArrowDown" />
                                         -20%
                                     </Badge>
                                 </CardAction>
@@ -1244,7 +1563,7 @@ public static class BlockCode
                             <CardFooter Class="flex-col items-start gap-1.5 text-sm">
                                 <div class="line-clamp-1 flex gap-2 font-medium">
                                     Down 20% this period
-                                    <LucideIcon Name="ArrowDown" Class="size-4" />
+                                    <BlockIcon Name="ArrowDown" Class="size-4" />
                                 </div>
                                 <div class="text-muted-foreground">
                                     Acquisition needs attention
@@ -1259,7 +1578,7 @@ public static class BlockCode
                                 </CardTitle>
                                 <CardAction>
                                     <Badge Variant="BadgeVariant.Outline">
-                                        <LucideIcon Name="TrendingUp" />
+                                        <BlockIcon Name="TrendingUp" />
                                         +12.5%
                                     </Badge>
                                 </CardAction>
@@ -1267,7 +1586,7 @@ public static class BlockCode
                             <CardFooter Class="flex-col items-start gap-1.5 text-sm">
                                 <div class="line-clamp-1 flex gap-2 font-medium">
                                     Strong user retention
-                                    <LucideIcon Name="TrendingUp" Class="size-4" />
+                                    <BlockIcon Name="TrendingUp" Class="size-4" />
                                 </div>
                                 <div class="text-muted-foreground">Engagement exceed targets</div>
                             </CardFooter>
@@ -1280,7 +1599,7 @@ public static class BlockCode
                                 </CardTitle>
                                 <CardAction>
                                     <Badge Variant="BadgeVariant.Outline">
-                                        <LucideIcon Name="TrendingUp" />
+                                        <BlockIcon Name="TrendingUp" />
                                         +4.5%
                                     </Badge>
                                 </CardAction>
@@ -1288,7 +1607,7 @@ public static class BlockCode
                             <CardFooter Class="flex-col items-start gap-1.5 text-sm">
                                 <div class="line-clamp-1 flex gap-2 font-medium">
                                     Steady performance increase
-                                    <LucideIcon Name="TrendingUp" Class="size-4" />
+                                    <BlockIcon Name="TrendingUp" Class="size-4" />
                                 </div>
                                 <div class="text-muted-foreground">Meets growth projections</div>
                             </CardFooter>
@@ -1297,7 +1616,7 @@ public static class BlockCode
                     """),
                 new("Dashboard01SiteHeader",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/dashboard-01/components/site-header.tsx`. *@
 
@@ -1311,11 +1630,1642 @@ public static class BlockCode
                     """),
         ],
 
+        ["faq-01"] =
+        [
+                new("Faq01Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `twblocks/blocks/faq/faq1.tsx` (MIT). *@
+
+                    <div data-slot="block" class="w-full py-20 lg:py-40">
+                        <div class="container mx-auto px-6 box-border">
+                            <div class="grid lg:grid-cols-2 gap-10">
+                                <div class="flex gap-10 flex-col">
+                                    <div class="flex gap-4 flex-col">
+                                        <div>
+                                            <Badge Variant="BadgeVariant.Outline">FAQ</Badge>
+                                        </div>
+                                        <div class="flex gap-2 flex-col">
+                                            <h4 class="text-3xl md:text-5xl tracking-tighter max-w-xl text-left font-normal">
+                                                This is the start of something new
+                                            </h4>
+                                            <p class="text-lg max-w-xl lg:max-w-lg leading-relaxed tracking-tight text-muted-foreground text-left">
+                                                Managing a small business today is already tough. Avoid further
+                                                complications by ditching outdated, tedious trade methods. Our
+                                                goal is to streamline SMB trade, making it easier and faster
+                                                than ever.
+                                            </p>
+                                        </div>
+                                        <div>
+                                            <Button Class="gap-4" Variant="ButtonVariant.Outline">
+                                                Any questions? Reach out <BlockIcon Name="PhoneCall" Class="w-4 h-4" />
+                                            </Button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <Accordion TItem="string" Type="AccordionType.Single" Collapsible="true" Class="w-full">
+                                    @for (var index = 0; index < 8; index++)
+                                    {
+                                        var item = index;
+                                        <AccordionItem Value="@($"index-{item}")">
+                                            <AccordionTrigger>This is the start of something new</AccordionTrigger>
+                                            <AccordionContent>
+                                                Managing a small business today is already tough. Avoid further
+                                                complications by ditching outdated, tedious trade methods. Our
+                                                goal is to streamline SMB trade, making it easier and faster
+                                                than ever.
+                                            </AccordionContent>
+                                        </AccordionItem>
+                                    }
+                                </Accordion>
+                            </div>
+                        </div>
+                    </div>
+                    """),
+        ],
+
+        ["faq-02"] =
+        [
+                new("Faq02Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `twblocks/blocks/faq/faq2.tsx` (MIT). *@
+
+                    <div data-slot="block" class="w-full py-20 lg:py-40">
+                        <div class="container mx-auto px-6 box-border">
+                            <div class="flex flex-col gap-10">
+                                <div class="flex text-center justify-center items-center gap-4 flex-col">
+                                    <Badge Variant="BadgeVariant.Outline">FAQ</Badge>
+                                    <div class="flex gap-2 flex-col">
+                                        <h4 class="text-3xl md:text-5xl tracking-tighter max-w-xl text-center font-normal">
+                                            This is the start of something new
+                                        </h4>
+                                        <p class="text-lg leading-relaxed tracking-tight text-muted-foreground max-w-xl text-center">
+                                            Managing a small business today is already tough. Avoid further
+                                            complications by ditching outdated, tedious trade methods. Our
+                                            goal is to streamline SMB trade, making it easier and faster than
+                                            ever.
+                                        </p>
+                                    </div>
+                                    <div>
+                                        <Button Class="gap-4" Variant="ButtonVariant.Outline">
+                                            Any questions? Reach out <BlockIcon Name="PhoneCall" Class="w-4 h-4" />
+                                        </Button>
+                                    </div>
+                                </div>
+
+                                <div class="max-w-3xl w-full mx-auto">
+                                    <Accordion TItem="string" Type="AccordionType.Single" Collapsible="true" Class="w-full">
+                                        @for (var index = 0; index < 8; index++)
+                                        {
+                                            var item = index;
+                                            <AccordionItem Value="@($"index-{item}")">
+                                                <AccordionTrigger>This is the start of something new</AccordionTrigger>
+                                                <AccordionContent>
+                                                    Managing a small business today is already tough. Avoid
+                                                    further complications by ditching outdated, tedious trade
+                                                    methods. Our goal is to streamline SMB trade, making it easier
+                                                    and faster than ever.
+                                                </AccordionContent>
+                                            </AccordionItem>
+                                        }
+                                    </Accordion>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    """),
+        ],
+
+        ["feature-01"] =
+        [
+                new("Feature01Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `twblocks/blocks/feature/feature1.tsx` (MIT). *@
+
+                    <div data-slot="block" class="w-full py-20 lg:py-40">
+                        <div class="container mx-auto px-6 box-border">
+                            <div class="grid border rounded-lg container py-8 px-6 box-border grid-cols-1 gap-8 items-center lg:grid-cols-2">
+                                <div class="flex gap-10 flex-col">
+                                    <div class="flex gap-4 flex-col">
+                                        <div>
+                                            <Badge Variant="BadgeVariant.Outline">Platform</Badge>
+                                        </div>
+                                        <div class="flex gap-2 flex-col">
+                                            <h2 class="text-3xl lg:text-5xl tracking-tighter max-w-xl text-left font-normal">
+                                                Something new!
+                                            </h2>
+                                            <p class="text-lg leading-relaxed tracking-tight text-muted-foreground max-w-xl text-left">
+                                                Managing a small business today is already tough.
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div class="grid lg:pl-6 grid-cols-1 sm:grid-cols-3 items-start lg:grid-cols-1 gap-6">
+                                        <div class="flex flex-row gap-6 items-start">
+                                            <BlockIcon Name="Check" Class="w-4 h-4 mt-2 text-primary" />
+                                            <div class="flex flex-col gap-1">
+                                                <p>Easy to use</p>
+                                                <p class="text-muted-foreground text-sm">We&apos;ve made it easy to use and understand.</p>
+                                            </div>
+                                        </div>
+                                        <div class="flex flex-row gap-6 items-start">
+                                            <BlockIcon Name="Check" Class="w-4 h-4 mt-2 text-primary" />
+                                            <div class="flex flex-col gap-1">
+                                                <p>Fast and reliable</p>
+                                                <p class="text-muted-foreground text-sm">We&apos;ve made it fast and reliable.</p>
+                                            </div>
+                                        </div>
+                                        <div class="flex flex-row gap-6 items-start">
+                                            <BlockIcon Name="Check" Class="w-4 h-4 mt-2 text-primary" />
+                                            <div class="flex flex-col gap-1">
+                                                <p>Beautiful and modern</p>
+                                                <p class="text-muted-foreground text-sm">We&apos;ve made it beautiful and modern.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="bg-muted rounded-md aspect-square"></div>
+                            </div>
+                        </div>
+                    </div>
+                    """),
+        ],
+
+        ["feature-02"] =
+        [
+                new("Feature02Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `twblocks/blocks/feature/feature2.tsx` (MIT). *@
+
+                    <div data-slot="block" class="w-full py-20 lg:py-40">
+                        <div class="container mx-auto px-6 box-border">
+                            <div class="flex gap-4 py-20 lg:py-40 flex-col items-start">
+                                <div>
+                                    <Badge>Platform</Badge>
+                                </div>
+                                <div class="flex gap-2 flex-col">
+                                    <h2 class="text-3xl md:text-5xl tracking-tighter lg:max-w-xl font-normal">
+                                        Something new!
+                                    </h2>
+                                    <p class="text-lg max-w-xl lg:max-w-xl leading-relaxed tracking-tight text-muted-foreground">
+                                        Managing a small business today is already tough.
+                                    </p>
+                                </div>
+                                <div class="flex gap-10 pt-12 flex-col w-full">
+                                    <div class="grid grid-cols-2 items-start lg:grid-cols-3 gap-10">
+                                        @for (var index = 0; index < 6; index++)
+                                        {
+                                            <div class="flex flex-row gap-6 w-full items-start">
+                                                <BlockIcon Name="Check" Class="w-4 h-4 mt-2 text-primary" />
+                                                <div class="flex flex-col gap-1">
+                                                    <p>@FeatureTitles[index % 3]</p>
+                                                    <p class="text-muted-foreground text-sm">@FeatureDescriptions[index % 3]</p>
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    @code {
+                        private static readonly string[] FeatureTitles = ["Easy to use", "Fast and reliable", "Beautiful and modern"];
+
+                        private static readonly string[] FeatureDescriptions =
+                        [
+                            "We've made it easy to use and understand.",
+                            "We've made it fast and reliable.",
+                            "We've made it beautiful and modern.",
+                        ];
+                    }
+                    """),
+        ],
+
+        ["feature-03"] =
+        [
+                new("Feature03Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `twblocks/blocks/feature/feature3.tsx` (MIT). *@
+
+                    <div data-slot="block" class="w-full py-20 lg:py-40">
+                        <div class="container mx-auto px-6 box-border">
+                            <div class="flex flex-col-reverse lg:flex-row gap-10 lg:items-center">
+                                <div class="bg-muted rounded-md w-full aspect-video h-full flex-1"></div>
+                                <div class="flex gap-4 pl-0 lg:pl-20 flex-col flex-1">
+                                    <div>
+                                        <Badge>Platform</Badge>
+                                    </div>
+                                    <div class="flex gap-2 flex-col">
+                                        <h2 class="text-xl md:text-3xl lg:text-5xl tracking-tighter lg:max-w-xl font-normal text-left">
+                                            This is the start of something new
+                                        </h2>
+                                        <p class="text-lg max-w-xl lg:max-w-sm leading-relaxed tracking-tight text-muted-foreground text-left">
+                                            Managing a small business today is already tough. Avoid further
+                                            complications by ditching outdated, tedious trade methods. Our
+                                            goal is to streamline SMB trade, making it easier and faster than
+                                            ever.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    """),
+        ],
+
+        ["feature-04"] =
+        [
+                new("Feature04Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `twblocks/blocks/feature/feature4.tsx` (MIT). *@
+
+                    <div data-slot="block" class="w-full py-20 lg:py-40">
+                        <div class="container mx-auto px-6 box-border">
+                            <div class="flex flex-col lg:flex-row gap-10 lg:items-center">
+                                <div class="flex gap-4 flex-col flex-1">
+                                    <div>
+                                        <Badge>Platform</Badge>
+                                    </div>
+                                    <div class="flex gap-2 flex-col">
+                                        <h2 class="text-xl md:text-3xl lg:text-5xl tracking-tighter lg:max-w-xl font-normal text-left">
+                                            This is the start of something new
+                                        </h2>
+                                        <p class="text-lg max-w-xl lg:max-w-sm leading-relaxed tracking-tight text-muted-foreground text-left">
+                                            Managing a small business today is already tough. Avoid further
+                                            complications by ditching outdated, tedious trade methods. Our
+                                            goal is to streamline SMB trade, making it easier and faster than
+                                            ever.
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="bg-muted rounded-md w-full aspect-video h-full flex-1"></div>
+                            </div>
+                        </div>
+                    </div>
+                    """),
+        ],
+
+        ["feature-05"] =
+        [
+                new("Feature05Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `twblocks/blocks/feature/feature5.tsx` (MIT). *@
+
+                    <div data-slot="block" class="w-full py-20 lg:py-40">
+                        <div class="container mx-auto px-6 box-border">
+                            <div class="flex flex-col gap-10">
+                                <div class="flex gap-4 flex-col items-start">
+                                    <div>
+                                        <Badge>Platform</Badge>
+                                    </div>
+                                    <div class="flex gap-2 flex-col">
+                                        <h2 class="text-3xl md:text-5xl tracking-tighter max-w-xl font-normal text-left">
+                                            Something new!
+                                        </h2>
+                                        <p class="text-lg max-w-xl lg:max-w-lg leading-relaxed tracking-tight text-muted-foreground text-left">
+                                            Managing a small business today is already tough.
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                                    @for (var index = 0; index < 6; index++)
+                                    {
+                                        <div class="flex flex-col gap-2">
+                                            <div class="bg-muted rounded-md aspect-video mb-2"></div>
+                                            <h3 class="text-xl tracking-tight">Pay supplier invoices</h3>
+                                            <p class="text-muted-foreground text-base">
+                                                Our goal is to streamline SMB trade, making it easier and faster
+                                                than ever.
+                                            </p>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    """),
+        ],
+
+        ["feature-06"] =
+        [
+                new("Feature06Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `twblocks/blocks/feature/feature6.tsx` (MIT). *@
+
+                    <div data-slot="block" class="w-full py-20 lg:py-40">
+                        <div class="container mx-auto px-6 box-border">
+                            <div class="flex flex-col gap-10">
+                                <div class="flex gap-4 flex-col items-start">
+                                    <div>
+                                        <Badge>Platform</Badge>
+                                    </div>
+                                    <div class="flex gap-2 flex-col">
+                                        <h2 class="text-3xl md:text-5xl tracking-tighter max-w-xl font-normal text-left">
+                                            Something new!
+                                        </h2>
+                                        <p class="text-lg max-w-xl lg:max-w-lg leading-relaxed tracking-tight text-muted-foreground text-left">
+                                            Managing a small business today is already tough.
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                                    <div class="bg-muted rounded-md h-full lg:col-span-2 p-6 aspect-square lg:aspect-auto flex justify-between flex-col">
+                                        <BlockIcon Name="User" Class="w-8 h-8 stroke-1" />
+                                        <div class="flex flex-col">
+                                            <h3 class="text-xl tracking-tight">Pay supplier invoices</h3>
+                                            <p class="text-muted-foreground max-w-xs text-base">
+                                                Our goal is to streamline SMB trade, making it easier and faster
+                                                than ever.
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div class="bg-muted rounded-md aspect-square p-6 flex justify-between flex-col">
+                                        <BlockIcon Name="User" Class="w-8 h-8 stroke-1" />
+                                        <div class="flex flex-col">
+                                            <h3 class="text-xl tracking-tight">Pay supplier invoices</h3>
+                                            <p class="text-muted-foreground max-w-xs text-base">
+                                                Our goal is to streamline SMB trade, making it easier and faster
+                                                than ever.
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div class="bg-muted rounded-md aspect-square p-6 flex justify-between flex-col">
+                                        <BlockIcon Name="User" Class="w-8 h-8 stroke-1" />
+                                        <div class="flex flex-col">
+                                            <h3 class="text-xl tracking-tight">Pay supplier invoices</h3>
+                                            <p class="text-muted-foreground max-w-xs text-base">
+                                                Our goal is to streamline SMB trade, making it easier and faster
+                                                than ever.
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div class="bg-muted rounded-md h-full lg:col-span-2 p-6 aspect-square lg:aspect-auto flex justify-between flex-col">
+                                        <BlockIcon Name="User" Class="w-8 h-8 stroke-1" />
+                                        <div class="flex flex-col">
+                                            <h3 class="text-xl tracking-tight">Pay supplier invoices</h3>
+                                            <p class="text-muted-foreground max-w-xs text-base">
+                                                Our goal is to streamline SMB trade, making it easier and faster
+                                                than ever.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    """),
+        ],
+
+        ["feature-07"] =
+        [
+                new("Feature07Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `twblocks/blocks/feature/feature7.tsx` (MIT). *@
+
+                    <div data-slot="block" class="w-full py-20 lg:py-40">
+                        <div class="container mx-auto px-6 box-border">
+                            <div class="flex flex-col gap-10">
+                                <div class="flex gap-4 flex-col items-start">
+                                    <div>
+                                        <Badge>Platform</Badge>
+                                    </div>
+                                    <div class="flex gap-2 flex-col">
+                                        <h2 class="text-3xl md:text-5xl tracking-tighter max-w-xl font-normal text-left">
+                                            Something new!
+                                        </h2>
+                                        <p class="text-lg max-w-xl lg:max-w-lg leading-relaxed tracking-tight text-muted-foreground text-left">
+                                            Managing a small business today is already tough.
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="flex flex-col sm:grid sm:grid-cols-2 lg:grid lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                                    <div class="bg-muted h-full w-full rounded-md aspect-square p-6 flex justify-between flex-col lg:col-span-2 lg:row-span-2">
+                                        <BlockIcon Name="User" Class="w-8 h-8 stroke-1" />
+                                        <div class="flex flex-col">
+                                            <h3 class="text-xl tracking-tight">Pay supplier invoices</h3>
+                                            <p class="text-muted-foreground max-w-xs text-base">
+                                                Our goal is to streamline SMB trade, making it easier and faster
+                                                than ever.
+                                            </p>
+                                        </div>
+                                    </div>
+                                    @for (var index = 0; index < 5; index++)
+                                    {
+                                        <div class="bg-muted h-full rounded-md aspect-square p-6 flex justify-between flex-col">
+                                            <BlockIcon Name="User" Class="w-8 h-8 stroke-1" />
+                                            <div class="flex flex-col">
+                                                <h3 class="text-xl tracking-tight">Pay supplier invoices</h3>
+                                                <p class="text-muted-foreground max-w-xs text-base">
+                                                    Our goal is to streamline SMB trade, making it easier and faster
+                                                    than ever.
+                                                </p>
+                                            </div>
+                                        </div>
+                                    }
+                                    <div class="bg-muted h-full rounded-md p-6 flex justify-between flex-col lg:col-span-2">
+                                        <BlockIcon Name="User" Class="w-8 h-8 stroke-1" />
+                                        <div class="flex flex-col">
+                                            <h3 class="text-xl tracking-tight">Pay supplier invoices</h3>
+                                            <p class="text-muted-foreground max-w-xs text-base">
+                                                Our goal is to streamline SMB trade, making it easier and faster
+                                                than ever.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    """),
+        ],
+
+        ["feature-08"] =
+        [
+                new("Feature08Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `twblocks/blocks/feature/feature8.tsx` (MIT). *@
+
+                    <div data-slot="block" class="w-full py-20 lg:py-40">
+                        <div class="container mx-auto px-6 box-border">
+                            <div class="grid grid-cols-1 lg:grid-cols-2 justify-end items-end gap-10">
+                                <div class="flex gap-4 flex-col items-start">
+                                    <div>
+                                        <Badge>Platform</Badge>
+                                    </div>
+                                    <div class="flex gap-2 flex-col">
+                                        <h2 class="text-xl md:text-3xl lg:text-5xl tracking-tighter lg:max-w-xl font-normal text-left">
+                                            This is the start of something new
+                                        </h2>
+                                        <p class="text-lg max-w-xl lg:max-w-sm leading-relaxed tracking-tight text-muted-foreground text-left">
+                                            Managing a small business today is already tough. Avoid further
+                                            complications by ditching outdated, tedious trade methods. Our
+                                            goal is to streamline SMB trade, making it easier and faster than
+                                            ever.
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="w-full max-w-full px-6">
+                                    <Carousel>
+                                        <CarouselContent>
+                                            @for (var index = 1; index <= 5; index++)
+                                            {
+                                                var slide = index;
+                                                <CarouselItem @key="slide">
+                                                    <div class="flex rounded-md aspect-video bg-muted items-center justify-center p-6">
+                                                        <span class="text-sm">Platform Screenshot @slide</span>
+                                                    </div>
+                                                </CarouselItem>
+                                            }
+                                        </CarouselContent>
+                                        <CarouselPrevious />
+                                        <CarouselNext />
+                                    </Carousel>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    """),
+        ],
+
+        ["feature-09"] =
+        [
+                new("Feature09Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `twblocks/blocks/feature/feature9.tsx` (MIT). The upstream image slider is
+                       the library's CompareSlider over two neutral panels. *@
+
+                    <div data-slot="block" class="w-full py-20 lg:py-40">
+                        <div class="container mx-auto px-6 box-border">
+                            <div class="flex flex-col gap-4">
+                                <div>
+                                    <Badge>Platform</Badge>
+                                </div>
+                                <div class="flex gap-2 flex-col">
+                                    <h2 class="text-3xl md:text-5xl tracking-tighter lg:max-w-xl font-normal">
+                                        Something new!
+                                    </h2>
+                                    <p class="text-lg max-w-xl lg:max-w-xl leading-relaxed tracking-tight text-muted-foreground">
+                                        Managing a small business today is already tough.
+                                    </p>
+                                </div>
+                                <div class="pt-12 w-full">
+                                    <CompareSlider BeforeLabel="Light" AfterLabel="Dark" AriaLabel="Light and dark mode comparison"
+                                                   Style="height: 420px">
+                                        <Before>
+                                            <div class="h-full w-full bg-muted"></div>
+                                        </Before>
+                                        <After>
+                                            <div class="h-full w-full bg-foreground"></div>
+                                        </After>
+                                    </CompareSlider>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    """),
+        ],
+
+        ["footer-01"] =
+        [
+                new("Footer01Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `twblocks/blocks/footer/footer1.tsx` (MIT). *@
+
+                    <div data-slot="block" class="w-full py-20 lg:py-40 bg-foreground text-background">
+                        <div class="container mx-auto px-6 box-border">
+                            <div class="grid lg:grid-cols-2 gap-10 items-center">
+                                <div class="flex gap-8 flex-col items-start">
+                                    <div class="flex gap-2 flex-col">
+                                        <h2 class="text-3xl md:text-5xl tracking-tighter max-w-xl font-normal text-left">
+                                            TWBlocks&trade;
+                                        </h2>
+                                        <p class="text-lg max-w-lg leading-relaxed tracking-tight text-background/75 text-left">
+                                            Managing a small business today is already tough.
+                                        </p>
+                                    </div>
+                                    <div class="flex gap-20 flex-row">
+                                        <div class="flex flex-col text-sm max-w-lg leading-relaxed tracking-tight text-background/75 text-left">
+                                            <p>1 Tailwind Way</p>
+                                            <p>Menlo Park</p>
+                                            <p>CA 94025</p>
+                                        </div>
+                                        <div class="flex flex-col text-sm max-w-lg leading-relaxed tracking-tight text-background/75 text-left">
+                                            <a href="/">Terms of service</a>
+                                            <a href="/">Privacy Policy</a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="grid lg:grid-cols-3 gap-10 items-start">
+                                    @foreach (var item in NavigationItems)
+                                    {
+                                        <div class="flex text-base gap-1 flex-col items-start">
+                                            <div class="flex flex-col gap-2">
+                                                <a href="@item.Href" class="flex justify-between items-center">
+                                                    <span class="text-xl">@item.Title</span>
+                                                </a>
+                                                @foreach (var subItem in item.Items)
+                                                {
+                                                    <a href="@subItem.Href" class="flex justify-between items-center">
+                                                        <span class="text-background/75">@subItem.Title</span>
+                                                    </a>
+                                                }
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    @code {
+                        private static readonly NavItem[] NavigationItems =
+                        [
+                            new("Home", "/", []),
+                            new("Product", "/", [
+                                new("Reports", "/reports"),
+                                new("Statistics", "/statistics"),
+                                new("Dashboards", "/dashboards"),
+                                new("Recordings", "/recordings"),
+                            ]),
+                            new("Company", "/", [
+                                new("About us", "/about"),
+                                new("Fundraising", "/fundraising"),
+                                new("Investors", "/investors"),
+                                new("Contact us", "/contact"),
+                            ]),
+                        ];
+
+                        private sealed record NavItem(string Title, string Href, NavLink[] Items);
+
+                        private sealed record NavLink(string Title, string Href);
+                    }
+                    """),
+        ],
+
+        ["formlayout-01"] =
+        [
+                new("FormLayout01Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `blocks.so/content/components/form-layout/form-layout-01.tsx` (MIT). *@
+
+                    <div data-slot="block" class="flex items-center justify-center p-10">
+                        <div class="sm:mx-auto sm:max-w-2xl">
+                            <h3 class="text-balance font-semibold text-2xl text-foreground dark:text-foreground">Register to workspace</h3>
+                            <p class="mt-1 text-pretty text-muted-foreground text-sm dark:text-muted-foreground">
+                                Take a few moments to register for your company&apos;s workspace
+                            </p>
+                            <form action="#" class="mt-8" method="post">
+                                <div class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-6">
+                                    <div class="col-span-full sm:col-span-3">
+                                        <Field Class="gap-2">
+                                            <FieldLabel For="first-name">First name <span class="text-red-500">*</span></FieldLabel>
+                                            <Input autocomplete="first-name" id="first-name" name="first-name" Placeholder="First name" required="true" Type="text" />
+                                        </Field>
+                                    </div>
+                                    <div class="col-span-full sm:col-span-3">
+                                        <Field Class="gap-2">
+                                            <FieldLabel For="last-name">Last name <span class="text-red-500">*</span></FieldLabel>
+                                            <Input autocomplete="last-name" id="last-name" name="last-name" Placeholder="Last name" required="true" Type="text" />
+                                        </Field>
+                                    </div>
+                                    <div class="col-span-full">
+                                        <Field Class="gap-2">
+                                            <FieldLabel For="email">Email <span class="text-red-500">*</span></FieldLabel>
+                                            <Input autocomplete="email" id="email" name="email" Placeholder="Email" required="true" Type="email" />
+                                        </Field>
+                                    </div>
+                                    <div class="col-span-full">
+                                        <Field Class="gap-2">
+                                            <FieldLabel For="address">Address</FieldLabel>
+                                            <Input autocomplete="street-address" id="address" name="address" Placeholder="Address" Type="text" />
+                                        </Field>
+                                    </div>
+                                    <div class="col-span-full sm:col-span-2">
+                                        <Field Class="gap-2">
+                                            <FieldLabel For="city">City</FieldLabel>
+                                            <Input autocomplete="address-level2" id="city" name="city" Placeholder="City" Type="text" />
+                                        </Field>
+                                    </div>
+                                    <div class="col-span-full sm:col-span-2">
+                                        <Field Class="gap-2">
+                                            <FieldLabel For="state">State</FieldLabel>
+                                            <Input autocomplete="address-level1" id="state" name="state" Placeholder="State" Type="text" />
+                                        </Field>
+                                    </div>
+                                    <div class="col-span-full sm:col-span-2">
+                                        <Field Class="gap-2">
+                                            <FieldLabel For="postal-code">Postal code</FieldLabel>
+                                            <Input autocomplete="postal-code" id="postal-code" name="postal-code" Placeholder="Postal code" />
+                                        </Field>
+                                    </div>
+                                </div>
+                                <Separator Class="my-6" />
+                                <div class="flex items-center justify-end space-x-4">
+                                    <Button Class="whitespace-nowrap" Type="button" Variant="ButtonVariant.Outline">Cancel</Button>
+                                    <Button Class="whitespace-nowrap" Type="submit">Submit</Button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    """),
+        ],
+
+        ["formlayout-02"] =
+        [
+                new("FormLayout02Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `blocks.so/content/components/form-layout/form-layout-02.tsx` (MIT). *@
+
+                    <div data-slot="block" class="flex items-center justify-center p-10">
+                        <form>
+                            <div class="grid grid-cols-1 gap-10 md:grid-cols-3">
+                                <div>
+                                    <h2 class="text-balance font-semibold text-foreground dark:text-foreground">Personal information</h2>
+                                    <p class="mt-1 text-pretty text-muted-foreground text-sm leading-6 dark:text-muted-foreground">
+                                        Lorem ipsum dolor sit amet, consetetur sadipscing elitr.
+                                    </p>
+                                </div>
+                                <div class="sm:max-w-3xl md:col-span-2">
+                                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-6">
+                                        <div class="col-span-full sm:col-span-3">
+                                            <Field Class="gap-2">
+                                                <FieldLabel For="first-name">First name</FieldLabel>
+                                                <Input autocomplete="given-name" id="first-name" name="first-name" Placeholder="Emma" Type="text" />
+                                            </Field>
+                                        </div>
+                                        <div class="col-span-full sm:col-span-3">
+                                            <Field Class="gap-2">
+                                                <FieldLabel For="last-name">Last name</FieldLabel>
+                                                <Input autocomplete="family-name" id="last-name" name="last-name" Placeholder="Crown" Type="text" />
+                                            </Field>
+                                        </div>
+                                        <div class="col-span-full">
+                                            <Field Class="gap-2">
+                                                <FieldLabel For="email">Email</FieldLabel>
+                                                <Input autocomplete="email" id="email" name="email" Placeholder="emma@company.com" Type="email" />
+                                            </Field>
+                                        </div>
+                                        <div class="col-span-full sm:col-span-3">
+                                            <Field Class="gap-2">
+                                                <FieldLabel For="birthyear">Birth year</FieldLabel>
+                                                <Input id="birthyear" name="year" Placeholder="1990" Type="number" />
+                                            </Field>
+                                        </div>
+                                        <div class="col-span-full sm:col-span-3">
+                                            <Field Class="gap-2">
+                                                <FieldLabel For="role">Role</FieldLabel>
+                                                <Input disabled="true" id="role" name="role" Placeholder="Senior Manager" Type="text" />
+                                                <FieldDescription>Roles can only be changed by system admin.</FieldDescription>
+                                            </Field>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <Separator Class="my-8" />
+                            <div class="grid grid-cols-1 gap-10 md:grid-cols-3">
+                                <div>
+                                    <h2 class="text-balance font-semibold text-foreground dark:text-foreground">Workspace settings</h2>
+                                    <p class="mt-1 text-pretty text-muted-foreground text-sm leading-6 dark:text-muted-foreground">
+                                        Lorem ipsum dolor sit amet, consetetur sadipscing elitr.
+                                    </p>
+                                </div>
+                                <div class="sm:max-w-3xl md:col-span-2">
+                                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-6">
+                                        <div class="col-span-full sm:col-span-3">
+                                            <Field Class="gap-2">
+                                                <FieldLabel For="workspace-name">Workspace name</FieldLabel>
+                                                <Input id="workspace-name" name="workspace-name" Placeholder="Test workspace" Type="text" />
+                                            </Field>
+                                        </div>
+                                        <div class="col-span-full sm:col-span-3">
+                                            <Field Class="gap-2">
+                                                <FieldLabel For="visibility">Visibility</FieldLabel>
+                                                <Select TItem="string" DefaultValue="@("private")" Name="visibility">
+                                                    <SelectTrigger id="visibility">
+                                                        <SelectValue Placeholder="Select visibility" />
+                                                    </SelectTrigger>
+                                                    <SelectContent>
+                                                        <SelectItem Value="@("public")">Public</SelectItem>
+                                                        <SelectItem Value="@("private")">Private</SelectItem>
+                                                    </SelectContent>
+                                                </Select>
+                                            </Field>
+                                        </div>
+                                        <div class="col-span-full">
+                                            <Field Class="gap-2">
+                                                <FieldLabel For="workspace-description">Workspace description</FieldLabel>
+                                                <Textarea id="workspace-description" name="workspace-description" rows="4" />
+                                                <FieldDescription>Note: description provided will not be displayed externally.</FieldDescription>
+                                            </Field>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <Separator Class="my-8" />
+                            <div class="grid grid-cols-1 gap-10 md:grid-cols-3">
+                                <div>
+                                    <h2 class="text-balance font-semibold text-foreground dark:text-foreground">Notification settings</h2>
+                                    <p class="mt-1 text-pretty text-muted-foreground text-sm leading-6 dark:text-muted-foreground">
+                                        Lorem ipsum dolor sit amet, consetetur sadipscing elitr.
+                                    </p>
+                                </div>
+                                <div class="sm:max-w-3xl md:col-span-2">
+                                    <fieldset>
+                                        <legend class="font-medium text-foreground text-sm dark:text-foreground">Newsletter</legend>
+                                        <FieldDescription Class="mt-2 leading-6" id="newsletter-description">
+                                            Change how often you want to receive updates from our newsletter.
+                                        </FieldDescription>
+                                        <RadioGroup TItem="string" Class="mt-6" DefaultValue="@("never")">
+                                            @foreach (var option in NewsletterOptions)
+                                            {
+                                                <div class="flex items-center gap-x-3">
+                                                    <RadioGroupItem TItem="string" id="@option.Value" Value="@option.Value" aria-describedby="newsletter-description" />
+                                                    <FieldLabel Class="font-normal" For="@option.Value">@option.Label</FieldLabel>
+                                                </div>
+                                            }
+                                        </RadioGroup>
+                                    </fieldset>
+                                </div>
+                            </div>
+                            <Separator Class="my-8" />
+                            <div class="flex items-center justify-end space-x-4">
+                                <Button Class="whitespace-nowrap" Type="button" Variant="ButtonVariant.Outline">Go back</Button>
+                                <Button Class="whitespace-nowrap" Type="submit">Save settings</Button>
+                            </div>
+                        </form>
+                    </div>
+
+                    @code {
+                        private static readonly Option[] NewsletterOptions =
+                        [
+                            new("every-week", "Every week"),
+                            new("every-month", "Every month"),
+                            new("never", "Never"),
+                        ];
+
+                        private sealed record Option(string Value, string Label);
+                    }
+                    """),
+        ],
+
+        ["formlayout-03"] =
+        [
+                new("FormLayout03Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `blocks.so/content/components/form-layout/form-layout-03.tsx` (MIT). *@
+
+                    <div data-slot="block" class="flex items-center justify-center p-10">
+                        <form>
+                            <div class="grid grid-cols-1 gap-10 md:grid-cols-3">
+                                <div>
+                                    <h2 class="text-balance font-semibold text-foreground dark:text-foreground">Personal information</h2>
+                                    <p class="mt-1 text-pretty text-muted-foreground text-sm leading-6 dark:text-muted-foreground">
+                                        Lorem ipsum dolor sit amet, consetetur sadipscing elitr.
+                                    </p>
+                                </div>
+                                <div class="sm:max-w-3xl md:col-span-2">
+                                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-6">
+                                        <div class="col-span-full sm:col-span-3">
+                                            <Field Class="gap-2">
+                                                <FieldLabel For="first-name">First name</FieldLabel>
+                                                <Input autocomplete="given-name" id="first-name" name="first-name" Placeholder="Emma" Type="text" />
+                                            </Field>
+                                        </div>
+                                        <div class="col-span-full sm:col-span-3">
+                                            <Field Class="gap-2">
+                                                <FieldLabel For="last-name">Last name</FieldLabel>
+                                                <Input autocomplete="family-name" id="last-name" name="last-name" Placeholder="Crown" Type="text" />
+                                            </Field>
+                                        </div>
+                                        <div class="col-span-full">
+                                            <Field Class="gap-2">
+                                                <FieldLabel For="email">Email</FieldLabel>
+                                                <Input autocomplete="email" id="email" name="email" Placeholder="emma@company.com" Type="email" />
+                                            </Field>
+                                        </div>
+                                        <div class="col-span-full sm:col-span-3">
+                                            <Field Class="gap-2">
+                                                <FieldLabel For="birthyear">Birth year</FieldLabel>
+                                                <Input id="birthyear" name="year" Placeholder="1990" Type="number" />
+                                            </Field>
+                                        </div>
+                                        <div class="col-span-full sm:col-span-3">
+                                            <Field Class="gap-2">
+                                                <FieldLabel For="role">Role</FieldLabel>
+                                                <Input disabled="true" id="role" name="role" Placeholder="Senior Manager" Type="text" />
+                                                <FieldDescription>Roles can only be changed by system admin.</FieldDescription>
+                                            </Field>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <Separator Class="my-8" />
+                            <div class="grid grid-cols-1 gap-10 md:grid-cols-3">
+                                <div>
+                                    <h2 class="text-balance font-semibold text-foreground dark:text-foreground">Workspace settings</h2>
+                                    <p class="mt-1 text-pretty text-muted-foreground text-sm leading-6 dark:text-muted-foreground">
+                                        Lorem ipsum dolor sit amet, consetetur sadipscing elitr.
+                                    </p>
+                                </div>
+                                <div class="sm:max-w-3xl md:col-span-2">
+                                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-6">
+                                        <div class="col-span-full sm:col-span-3">
+                                            <Field Class="gap-2">
+                                                <FieldLabel For="workspace-name">Workspace name</FieldLabel>
+                                                <Input id="workspace-name" name="workspace-name" Placeholder="Test workspace" Type="text" />
+                                            </Field>
+                                        </div>
+                                        <div class="col-span-full sm:col-span-3">
+                                            <Field Class="gap-2">
+                                                <FieldLabel For="visibility">Visibility</FieldLabel>
+                                                <Select TItem="string" DefaultValue="@("private")" Name="visibility">
+                                                    <SelectTrigger id="visibility">
+                                                        <SelectValue Placeholder="Select visibility" />
+                                                    </SelectTrigger>
+                                                    <SelectContent>
+                                                        <SelectItem Value="@("public")">Public</SelectItem>
+                                                        <SelectItem Value="@("private")">Private</SelectItem>
+                                                    </SelectContent>
+                                                </Select>
+                                            </Field>
+                                        </div>
+                                        <div class="col-span-full">
+                                            <Field Class="gap-2">
+                                                <FieldLabel For="workspace-description">Workspace description</FieldLabel>
+                                                <Textarea id="workspace-description" name="workspace-description" rows="4" />
+                                                <FieldDescription>Note: description provided will not be displayed externally.</FieldDescription>
+                                            </Field>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <Separator Class="my-8" />
+                            <div class="grid grid-cols-1 gap-10 md:grid-cols-3">
+                                <div>
+                                    <h2 class="text-balance font-semibold text-foreground dark:text-foreground">Notification settings</h2>
+                                    <p class="mt-1 text-pretty text-muted-foreground text-sm leading-6 dark:text-muted-foreground">
+                                        Lorem ipsum dolor sit amet, consetetur sadipscing elitr.
+                                    </p>
+                                </div>
+                                <div class="sm:max-w-3xl md:col-span-2">
+                                    <fieldset>
+                                        <legend class="font-medium text-foreground text-sm dark:text-foreground">Team</legend>
+                                        <FieldDescription Class="mt-1 leading-6">
+                                            Configure the types of team alerts you want to receive.
+                                        </FieldDescription>
+                                        <div class="mt-2">
+                                            @foreach (var item in TeamOptions)
+                                            {
+                                                <div class="flex items-center gap-x-3 py-1">
+                                                    <Checkbox id="@item.Id" name="@item.Id" Checked="@item.Checked" />
+                                                    <FieldLabel Class="font-normal" For="@item.Id">@item.Label</FieldLabel>
+                                                </div>
+                                            }
+                                        </div>
+                                    </fieldset>
+                                    <fieldset class="mt-6">
+                                        <legend class="font-medium text-foreground text-sm dark:text-foreground">Usage</legend>
+                                        <FieldDescription Class="mt-1 leading-6">
+                                            Configure the types of usage alerts you want to receive.
+                                        </FieldDescription>
+                                        <div class="mt-2">
+                                            @foreach (var item in UsageOptions)
+                                            {
+                                                <div class="flex items-center gap-x-3 py-1">
+                                                    <Checkbox id="@item.Id" name="@item.Id" Checked="@item.Checked" />
+                                                    <FieldLabel Class="font-normal" For="@item.Id">@item.Label</FieldLabel>
+                                                </div>
+                                            }
+                                        </div>
+                                    </fieldset>
+                                </div>
+                            </div>
+                            <Separator Class="my-8" />
+                            <div class="flex items-center justify-end space-x-4">
+                                <Button Class="whitespace-nowrap" Type="button" Variant="ButtonVariant.Outline">Go back</Button>
+                                <Button Class="whitespace-nowrap" Type="submit">Save settings</Button>
+                            </div>
+                        </form>
+                    </div>
+
+                    @code {
+                        private static readonly Option[] TeamOptions =
+                        [
+                            new("team-requests", "Team join requests", true),
+                            new("team-activity-digest", "Weekly team activity digest", false),
+                        ];
+
+                        private static readonly Option[] UsageOptions =
+                        [
+                            new("api-requests", "API requests", false),
+                            new("workspace-execution", "Workspace loading times", false),
+                            new("query-caching", "Query caching", true),
+                            new("storage", "Storage", true),
+                        ];
+
+                        private sealed record Option(string Id, string Label, bool Checked);
+                    }
+                    """),
+        ],
+
+        ["formlayout-04"] =
+        [
+                new("FormLayout04Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `blocks.so/content/components/form-layout/form-layout-04.tsx` (MIT). *@
+
+                    <div data-slot="block" class="flex items-center justify-center p-10">
+                        <div class="sm:mx-auto sm:max-w-2xl">
+                            <h3 class="text-balance font-semibold text-foreground text-lg">Apply for early access</h3>
+                            <p class="mt-1 text-pretty text-muted-foreground text-sm leading-6">
+                                Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam
+                                nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat.
+                            </p>
+                            <form action="#" class="mt-8" method="post">
+                                <div class="grid grid-cols-1 gap-4 sm:grid-cols-6">
+                                    <div class="col-span-full sm:col-span-3">
+                                        <Field Class="gap-2">
+                                            <FieldLabel For="first-name">First name<span class="text-red-500">*</span></FieldLabel>
+                                            <Input autocomplete="given-name" id="first-name" name="first-name" Placeholder="Emma" required="true" Type="text" />
+                                        </Field>
+                                    </div>
+                                    <div class="col-span-full sm:col-span-3">
+                                        <Field Class="gap-2">
+                                            <FieldLabel For="last-name">Last name</FieldLabel>
+                                            <Input autocomplete="family-name" id="last-name" name="last-name" Placeholder="Crown" Type="text" />
+                                        </Field>
+                                    </div>
+                                    <div class="col-span-full">
+                                        <Field Class="gap-2">
+                                            <FieldLabel For="email">Work email<span class="text-red-500">*</span></FieldLabel>
+                                            <Input autocomplete="email" id="email" name="email" Placeholder="emma@company.com" required="true" Type="email" />
+                                        </Field>
+                                    </div>
+                                    <div class="col-span-full sm:col-span-3">
+                                        <Field Class="gap-2">
+                                            <FieldLabel For="company">Company</FieldLabel>
+                                            <Input autocomplete="organization" id="company" name="company" Placeholder="Company, Inc." Type="text" />
+                                        </Field>
+                                    </div>
+                                    <div class="col-span-full sm:col-span-3">
+                                        <Field Class="gap-2">
+                                            <FieldLabel For="size">Company size (employees)</FieldLabel>
+                                            <Select TItem="string" DefaultValue="@("")">
+                                                <SelectTrigger id="size" Name="size">
+                                                    <SelectValue Placeholder="Select company size" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem Value="@("1-9")">1-9</SelectItem>
+                                                    <SelectItem Value="@("10-50")">10-50</SelectItem>
+                                                    <SelectItem Value="@("50-250")">50-250</SelectItem>
+                                                    <SelectItem Value="@("250+")">250+</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                        </Field>
+                                    </div>
+                                    <Separator Class="col-span-full my-4" />
+                                    <div class="col-span-full">
+                                        <FieldLabel Class="mb-4 block font-semibold text-foreground">Select a workspace package</FieldLabel>
+
+                                        <RadioGroup TItem="string" Class="grid grid-cols-1 gap-5 sm:grid-cols-3"
+                                                    Value="_selectedWorkspace" ValueChanged="value => _selectedWorkspace = value ?? Workspaces[0].Id">
+                                            @foreach (var item in Workspaces)
+                                            {
+                                                <div class="relative flex flex-col gap-2 rounded-md border border-input p-4 shadow-xs outline-none has-data-checked:border-ring">
+                                                    <div class="flex justify-between">
+                                                        <RadioGroupItem TItem="string" Class="order-1 after:absolute after:inset-0" id="@item.Id" Value="@item.Id" />
+                                                        <FieldLabel Class="block font-medium text-foreground text-sm" For="@item.Id">@item.Title</FieldLabel>
+                                                    </div>
+                                                    <div class="flex h-full flex-col justify-between">
+                                                        <p class="mt-1 text-pretty text-muted-foreground text-sm">@item.Description</p>
+                                                        <span class="mt-4 block font-medium text-foreground text-sm">@item.Users</span>
+                                                    </div>
+                                                </div>
+                                            }
+                                        </RadioGroup>
+
+                                        <FieldDescription Class="mt-2!"><sup>1</sup> $0.5/10K requests after limit reach.</FieldDescription>
+                                        <FieldDescription Class="mt-1"><sup>2</sup> No credit card required for registration.</FieldDescription>
+                                    </div>
+                                </div>
+                                <Separator Class="my-6" />
+                                <div class="flex items-center justify-end space-x-4">
+                                    <Button Class="whitespace-nowrap" Type="button" Variant="ButtonVariant.Outline">Go back</Button>
+                                    <Button Class="whitespace-nowrap" Type="submit">Apply</Button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    @code {
+                        private static readonly Workspace[] Workspaces =
+                        [
+                            new("1", "Starter", "Up to 10,000 requests per day.", "Free"),
+                            new("2", "Premium", "500,000 requests per day¹", "$900/month²"),
+                            new("3", "Enterprise", "Based on your specific needs", "Custom"),
+                        ];
+
+                        private string? _selectedWorkspace = "1";
+
+                        private sealed record Workspace(string Id, string Title, string Description, string Users);
+                    }
+                    """),
+        ],
+
+        ["formlayout-05"] =
+        [
+                new("FormLayout05Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `blocks.so/content/components/form-layout/form-layout-05.tsx` (MIT). *@
+
+                    <div data-slot="block" class="flex items-center justify-center p-10">
+                        <form class="sm:mx-auto sm:max-w-7xl">
+                            <h3 class="text-balance font-semibold text-foreground text-xl">Create new design workspace</h3>
+                            <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+                                <div class="mt-6 lg:col-span-7">
+                                    <div class="space-y-4 md:space-y-6">
+                                        <div class="md:flex md:items-center md:space-x-4">
+                                            <div class="md:w-1/4">
+                                                <Field Class="gap-2">
+                                                    <FieldLabel For="organization">Organization</FieldLabel>
+                                                    <Select TItem="string" DefaultValue="@("1")">
+                                                        <SelectTrigger Class="w-full" id="organization" Name="organization">
+                                                            <SelectValue Placeholder="Select organization" />
+                                                        </SelectTrigger>
+                                                        <SelectContent>
+                                                            <SelectItem Value="@("1")">Acme, Inc.</SelectItem>
+                                                            <SelectItem Value="@("2")">Hero Labs</SelectItem>
+                                                            <SelectItem Value="@("3")">Rose Holding</SelectItem>
+                                                        </SelectContent>
+                                                    </Select>
+                                                </Field>
+                                            </div>
+                                            <div class="mt-4 md:mt-0 md:w-3/4">
+                                                <Field Class="gap-2">
+                                                    <FieldLabel For="workspace">Workspace name</FieldLabel>
+                                                    <Input id="workspace" name="workspace" />
+                                                </Field>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <Field Class="gap-2">
+                                                <FieldLabel For="region">Region</FieldLabel>
+                                                <Select TItem="string" DefaultValue="@("iad1")">
+                                                    <SelectTrigger id="region" Name="region">
+                                                        <SelectValue Placeholder="Select region" />
+                                                    </SelectTrigger>
+                                                    <SelectContent>
+                                                        <SelectItem Value="@("fra1")">eu-central-1 (Frankfurt, Germany)</SelectItem>
+                                                        <SelectItem Value="@("iad1")">us-east-1 (Washington, D.C., USA)</SelectItem>
+                                                        <SelectItem Value="@("lhr1")">eu-west-2 (London, United Kingdom)</SelectItem>
+                                                        <SelectItem Value="@("sfo1")">us-west-1 (San Francisco, USA)</SelectItem>
+                                                        <SelectItem Value="@("sin1")">ap-southeast-1 (Singapore)</SelectItem>
+                                                    </SelectContent>
+                                                </Select>
+                                                <FieldDescription>
+                                                    For best performance, choose a region closest to your operations
+                                                </FieldDescription>
+                                            </Field>
+                                        </div>
+                                    </div>
+                                    <h4 class="mt-14 text-balance font-medium">Plan type<span class="text-red-500">*</span></h4>
+                                    <RadioGroup TItem="string" Class="mt-4 space-y-4" Value="_selected"
+                                                ValueChanged="value => _selected = value ?? Plans[0].Name">
+                                        @foreach (var plan in Plans)
+                                        {
+                                            <label class="@($"relative block cursor-pointer rounded-md border bg-background transition {(_selected == plan.Name ? "border-primary/20 ring-2 ring-primary/20" : "border-border")}")"
+                                                   for="@plan.Name">
+                                                <div class="flex items-start space-x-4 px-6 py-4">
+                                                    <div class="mt-1 flex h-4 w-4 shrink-0 items-center justify-center">
+                                                        <RadioGroupItem TItem="string" id="@plan.Name" Value="@plan.Name" />
+                                                    </div>
+                                                    <div class="w-full">
+                                                        <p class="text-pretty leading-6">
+                                                            <span class="font-semibold text-foreground">@plan.Name</span>
+                                                            @if (plan.Recommended)
+                                                            {
+                                                                <Badge Variant="BadgeVariant.Secondary" Class="ml-2">recommended</Badge>
+                                                            }
+                                                        </p>
+                                                        <ul class="mt-2 space-y-1">
+                                                            @foreach (var feature in plan.Features)
+                                                            {
+                                                                <li class="flex items-center gap-2 text-sm">
+                                                                    <BlockIcon Name="Check" Class="h-4 w-4 text-muted-foreground" />
+                                                                    @feature
+                                                                </li>
+                                                            }
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                                <div class="flex items-center justify-between rounded-b-md border-border border-t bg-muted px-6 py-3">
+                                                    <a class="inline-flex items-center gap-1 text-primary text-sm hover:underline hover:underline-offset-4" href="@plan.Href">
+                                                        Learn more
+                                                        <BlockIcon Name="ExternalLink" Class="h-4 w-4" />
+                                                    </a>
+                                                    <div>
+                                                        <span class="font-semibold text-foreground text-lg">@plan.Price</span>
+                                                        <span class="text-muted-foreground text-sm">/mo</span>
+                                                    </div>
+                                                </div>
+                                            </label>
+                                        }
+                                    </RadioGroup>
+                                </div>
+                                <div class="lg:col-span-5">
+                                    <Card Class="bg-muted shadow-none">
+                                        <CardContent>
+                                            <h4 class="text-balance font-semibold text-foreground text-sm">
+                                                Choose the right plan for your design team
+                                            </h4>
+                                            <p class="mt-2 text-pretty text-muted-foreground text-sm leading-6">
+                                                Our flexible plans are designed to scale with your team&apos;s
+                                                needs. All plans include core design collaboration features
+                                                with varying levels of storage and support.
+                                            </p>
+                                            <ul class="mt-4 space-y-1">
+                                                @foreach (var item in Highlights)
+                                                {
+                                                    <li class="flex items-center space-x-2 py-1.5 text-foreground">
+                                                        <BlockIcon Name="CircleCheck" Class="h-5 w-5 text-primary" />
+                                                        <span class="truncate text-sm">@item</span>
+                                                    </li>
+                                                }
+                                            </ul>
+                                            <a class="mt-4 inline-flex items-center gap-1 text-primary text-sm" href="#">
+                                                Learn more
+                                                <BlockIcon Name="ExternalLink" Class="h-4 w-4" />
+                                            </a>
+                                        </CardContent>
+                                    </Card>
+                                </div>
+                            </div>
+                            <Separator Class="my-10" />
+                            <div class="flex items-center justify-end space-x-4">
+                                <Button Type="button" Variant="ButtonVariant.Ghost">Cancel</Button>
+                                <Button Type="submit">Update</Button>
+                            </div>
+                        </form>
+                    </div>
+
+                    @code {
+                        private static readonly string[] Highlights =
+                        [
+                            "Used by top design teams worldwide",
+                            "Seamless integration with design tools",
+                            "Real-time collaboration features",
+                        ];
+
+                        private static readonly Plan[] Plans =
+                        [
+                            new("Creator", ["Up to 3 design projects", "Basic collaboration tools", "5GB cloud storage", "Community forum support"],
+                                "$15", "#", false),
+                            new("Team", ["Unlimited design projects", "Advanced collaboration suite", "50GB cloud storage", "Priority email support"],
+                                "$49", "#", true),
+                            new("Agency", ["Unlimited projects and team members", "Client portal access", "250GB cloud storage", "White-labeling options", "Dedicated account manager"],
+                                "$99", "#", false),
+                        ];
+
+                        private string? _selected = "Creator";
+
+                        private sealed record Plan(string Name, string[] Features, string Price, string Href, bool Recommended);
+                    }
+                    """),
+        ],
+
+        ["header-01"] =
+        [
+                new("Header01Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `twblocks/blocks/header/header1.tsx` (MIT). *@
+
+                    <header data-slot="block" class="w-full z-40 sticky top-0 left-0 bg-background">
+                        <div class="container relative mx-auto px-6 box-border min-h-20 flex gap-4 flex-row lg:grid lg:grid-cols-3 items-center">
+                            <div class="justify-start items-center gap-4 lg:flex hidden flex-row">
+                                <NavigationMenu TItem="string" Class="flex justify-start items-start">
+                                    <NavigationMenuList Class="flex justify-start gap-4 flex-row">
+                                        @foreach (var item in NavigationItems)
+                                        {
+                                            <NavigationMenuItem TItem="string">
+                                                @if (item.Items.Length == 0)
+                                                {
+                                                    <NavigationMenuLink Href="@item.Href" Class="px-3 py-2 text-sm font-medium">@item.Title</NavigationMenuLink>
+                                                }
+                                                else
+                                                {
+                                                    <NavigationMenuTrigger Class="font-medium text-sm">@item.Title</NavigationMenuTrigger>
+                                                    <NavigationMenuContent Class="w-[450px]! p-4">
+                                                        <div class="flex flex-col lg:grid grid-cols-2 gap-4">
+                                                            <div class="flex flex-col h-full justify-between">
+                                                                <div class="flex flex-col">
+                                                                    <p class="text-base">@item.Title</p>
+                                                                    <p class="text-muted-foreground text-sm">@item.Description</p>
+                                                                </div>
+                                                                <Button Size="ButtonSize.Sm" Class="mt-10">Book a call today</Button>
+                                                            </div>
+                                                            <div class="flex flex-col text-sm h-full justify-end">
+                                                                @foreach (var subItem in item.Items)
+                                                                {
+                                                                    <NavigationMenuLink Href="@subItem.Href"
+                                                                                        Class="flex flex-row justify-between items-center hover:bg-muted py-2 px-4 rounded">
+                                                                        <span>@subItem.Title</span>
+                                                                        <BlockIcon Name="MoveRight" Class="w-4 h-4 text-muted-foreground" />
+                                                                    </NavigationMenuLink>
+                                                                }
+                                                            </div>
+                                                        </div>
+                                                    </NavigationMenuContent>
+                                                }
+                                            </NavigationMenuItem>
+                                        }
+                                    </NavigationMenuList>
+                                </NavigationMenu>
+                            </div>
+                            <div class="flex lg:justify-center">
+                                <p class="font-semibold">TWBlocks</p>
+                            </div>
+                            <div class="flex justify-end w-full gap-4">
+                                <Button Variant="ButtonVariant.Ghost" Class="hidden md:inline">Book a demo</Button>
+                                <div class="border-r hidden md:inline"></div>
+                                <Button Variant="ButtonVariant.Outline">Sign in</Button>
+                                <Button>Get started</Button>
+                            </div>
+                            <div class="flex w-12 shrink lg:hidden items-end justify-end">
+                                <Button Variant="ButtonVariant.Ghost" OnClick="() => _isOpen = !_isOpen">
+                                    <BlockIcon Name="@(_isOpen ? "X" : "Menu")" Class="w-5 h-5" />
+                                </Button>
+                                @if (_isOpen)
+                                {
+                                    <div class="absolute top-20 border-t flex flex-col w-full right-0 bg-background shadow-lg py-4 container gap-8 px-6 box-border">
+                                        @foreach (var item in NavigationItems)
+                                        {
+                                            <div>
+                                                <div class="flex flex-col gap-2">
+                                                    <a href="@item.Href" class="flex justify-between items-center" @onclick="() => _isOpen = false">
+                                                        <span class="text-lg">@item.Title</span>
+                                                        <BlockIcon Name="MoveRight" Class="w-4 h-4 stroke-1 text-muted-foreground" />
+                                                    </a>
+                                                    @foreach (var subItem in item.Items)
+                                                    {
+                                                        <a href="@subItem.Href" class="flex justify-between items-center" @onclick="() => _isOpen = false">
+                                                            <span class="text-muted-foreground">@subItem.Title</span>
+                                                            <BlockIcon Name="MoveRight" Class="w-4 h-4 stroke-1" />
+                                                        </a>
+                                                    }
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </header>
+
+                    @code {
+                        private bool _isOpen;
+
+                        private static readonly NavItem[] NavigationItems =
+                        [
+                            new("Home", "/", string.Empty, []),
+                            new("Product", "/", "Managing a small business today is already tough.", [
+                                new("Reports", "/reports"),
+                                new("Statistics", "/statistics"),
+                                new("Dashboards", "/dashboards"),
+                                new("Recordings", "/recordings"),
+                            ]),
+                            new("Company", "/", "Managing a small business today is already tough.", [
+                                new("About us", "/about"),
+                                new("Fundraising", "/fundraising"),
+                                new("Investors", "/investors"),
+                                new("Contact us", "/contact"),
+                            ]),
+                        ];
+
+                        private sealed record NavItem(string Title, string Href, string Description, NavLink[] Items);
+
+                        private sealed record NavLink(string Title, string Href);
+                    }
+                    """),
+        ],
+
+        ["hero-01"] =
+        [
+                new("Hero01Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `twblocks/blocks/hero/hero1.tsx` (MIT). *@
+
+                    <div data-slot="block" class="w-full">
+                        <div class="container mx-auto px-6 box-border">
+                            <div class="flex gap-8 py-20 lg:py-40 items-center justify-center flex-col">
+                                <div>
+                                    <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm" Class="gap-4">
+                                        Read our launch article <BlockIcon Name="MoveRight" Class="w-4 h-4" />
+                                    </Button>
+                                </div>
+                                <div class="flex gap-4 flex-col">
+                                    <h1 class="text-5xl md:text-7xl max-w-2xl tracking-tighter text-center font-normal">
+                                        This is the start of something new
+                                    </h1>
+                                    <p class="text-lg md:text-xl leading-relaxed tracking-tight text-muted-foreground max-w-2xl text-center">
+                                        Managing a small business today is already tough. Avoid further
+                                        complications by ditching outdated, tedious trade methods. Our goal
+                                        is to streamline SMB trade, making it easier and faster than ever.
+                                    </p>
+                                </div>
+                                <div class="flex flex-row gap-3">
+                                    <Button Size="ButtonSize.Lg" Class="gap-4" Variant="ButtonVariant.Outline">
+                                        Jump on a call <BlockIcon Name="PhoneCall" Class="w-4 h-4" />
+                                    </Button>
+                                    <Button Size="ButtonSize.Lg" Class="gap-4">
+                                        Sign up here <BlockIcon Name="MoveRight" Class="w-4 h-4" />
+                                    </Button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    """),
+        ],
+
+        ["hero-02"] =
+        [
+                new("Hero02Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `twblocks/blocks/hero/hero2.tsx` (MIT). *@
+
+                    <div data-slot="block" class="w-full">
+                        <div class="container mx-auto px-6 box-border">
+                            <div class="flex gap-8 py-20 lg:py-40 items-center justify-center flex-col">
+                                <div>
+                                    <Badge Variant="BadgeVariant.Outline">We&apos;re live!</Badge>
+                                </div>
+                                <div class="flex gap-4 flex-col">
+                                    <h1 class="text-5xl md:text-7xl max-w-2xl tracking-tighter text-center font-normal">
+                                        This is the start of something new
+                                    </h1>
+                                    <p class="text-lg md:text-xl leading-relaxed tracking-tight text-muted-foreground max-w-2xl text-center">
+                                        Managing a small business today is already tough. Avoid further
+                                        complications by ditching outdated, tedious trade methods. Our goal
+                                        is to streamline SMB trade, making it easier and faster than ever.
+                                    </p>
+                                </div>
+                                <div class="flex flex-row gap-3">
+                                    <Button Size="ButtonSize.Lg" Class="gap-4" Variant="ButtonVariant.Outline">
+                                        Jump on a call <BlockIcon Name="PhoneCall" Class="w-4 h-4" />
+                                    </Button>
+                                    <Button Size="ButtonSize.Lg" Class="gap-4">
+                                        Sign up here <BlockIcon Name="MoveRight" Class="w-4 h-4" />
+                                    </Button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    """),
+        ],
+
+        ["hero-03"] =
+        [
+                new("Hero03Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `twblocks/blocks/hero/hero3.tsx` (MIT). *@
+
+                    <div data-slot="block" class="w-full py-20 lg:py-40">
+                        <div class="container mx-auto px-6 box-border">
+                            <div class="grid grid-cols-1 gap-8 items-center lg:grid-cols-2">
+                                <div class="flex gap-4 flex-col">
+                                    <div>
+                                        <Badge Variant="BadgeVariant.Outline">We&apos;re live!</Badge>
+                                    </div>
+                                    <div class="flex gap-4 flex-col">
+                                        <h1 class="text-5xl md:text-7xl max-w-lg tracking-tighter text-left font-normal">
+                                            This is the start of something!
+                                        </h1>
+                                        <p class="text-xl leading-relaxed tracking-tight text-muted-foreground max-w-md text-left">
+                                            Managing a small business today is already tough. Avoid further
+                                            complications by ditching outdated, tedious trade methods. Our
+                                            goal is to streamline SMB trade, making it easier and faster than
+                                            ever.
+                                        </p>
+                                    </div>
+                                    <div class="flex flex-row gap-4">
+                                        <Button Size="ButtonSize.Lg" Class="gap-4" Variant="ButtonVariant.Outline">
+                                            Jump on a call <BlockIcon Name="PhoneCall" Class="w-4 h-4" />
+                                        </Button>
+                                        <Button Size="ButtonSize.Lg" Class="gap-4">
+                                            Sign up here <BlockIcon Name="MoveRight" Class="w-4 h-4" />
+                                        </Button>
+                                    </div>
+                                </div>
+                                <div class="bg-muted rounded-md aspect-square"></div>
+                            </div>
+                        </div>
+                    </div>
+                    """),
+        ],
+
+        ["hero-04"] =
+        [
+                new("Hero04Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `twblocks/blocks/hero/hero4.tsx` (MIT). *@
+
+                    <div data-slot="block" class="w-full py-20 lg:py-40">
+                        <div class="container mx-auto px-6 box-border">
+                            <div class="grid grid-cols-1 gap-8 items-center md:grid-cols-2">
+                                <div class="flex gap-4 flex-col">
+                                    <div>
+                                        <Badge Variant="BadgeVariant.Outline">We&apos;re live!</Badge>
+                                    </div>
+                                    <div class="flex gap-4 flex-col">
+                                        <h1 class="text-5xl md:text-7xl max-w-lg tracking-tighter text-left font-normal">
+                                            This is the start of something!
+                                        </h1>
+                                        <p class="text-xl leading-relaxed tracking-tight text-muted-foreground max-w-md text-left">
+                                            Managing a small business today is already tough. Avoid further
+                                            complications by ditching outdated, tedious trade methods. Our
+                                            goal is to streamline SMB trade, making it easier and faster than
+                                            ever.
+                                        </p>
+                                    </div>
+                                    <div class="flex flex-row gap-4">
+                                        <Button Size="ButtonSize.Lg" Class="gap-4" Variant="ButtonVariant.Outline">
+                                            Jump on a call <BlockIcon Name="PhoneCall" Class="w-4 h-4" />
+                                        </Button>
+                                        <Button Size="ButtonSize.Lg" Class="gap-4">
+                                            Sign up here <BlockIcon Name="MoveRight" Class="w-4 h-4" />
+                                        </Button>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-2 gap-8">
+                                    <div class="bg-muted rounded-md aspect-square"></div>
+                                    <div class="bg-muted rounded-md row-span-2"></div>
+                                    <div class="bg-muted rounded-md aspect-square"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    """),
+        ],
+
+        ["hero-05"] =
+        [
+                new("Hero05Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `twblocks/blocks/hero/hero5.tsx` (MIT). The framer-motion word swap is a 2 s timer here. *@
+                    @implements IDisposable
+
+                    <div data-slot="block" class="w-full">
+                        <div class="container mx-auto px-6 box-border">
+                            <div class="flex gap-8 py-20 lg:py-40 items-center justify-center flex-col">
+                                <div>
+                                    <Button Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm" Class="gap-4">
+                                        Read our launch article <BlockIcon Name="MoveRight" Class="w-4 h-4" />
+                                    </Button>
+                                </div>
+                                <div class="flex gap-4 flex-col">
+                                    <h1 class="text-5xl md:text-7xl max-w-2xl tracking-tighter text-center font-normal">
+                                        <span>This is something</span>
+                                        <span class="relative flex w-full justify-center overflow-hidden text-center md:pb-4 md:pt-1">
+                                            &nbsp;
+                                            <span class="absolute font-semibold">@Titles[_index]</span>
+                                        </span>
+                                    </h1>
+                                    <p class="text-lg md:text-xl leading-relaxed tracking-tight text-muted-foreground max-w-2xl text-center">
+                                        Managing a small business today is already tough. Avoid further
+                                        complications by ditching outdated, tedious trade methods. Our goal
+                                        is to streamline SMB trade, making it easier and faster than ever.
+                                    </p>
+                                </div>
+                                <div class="flex flex-row gap-3">
+                                    <Button Size="ButtonSize.Lg" Class="gap-4" Variant="ButtonVariant.Outline">
+                                        Jump on a call <BlockIcon Name="PhoneCall" Class="w-4 h-4" />
+                                    </Button>
+                                    <Button Size="ButtonSize.Lg" Class="gap-4">
+                                        Sign up here <BlockIcon Name="MoveRight" Class="w-4 h-4" />
+                                    </Button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    @code {
+                        private static readonly string[] Titles = ["amazing", "new", "wonderful", "beautiful", "smart"];
+
+                        private Timer? _timer;
+
+                        private int _index;
+
+                        /// <inheritdoc />
+                        protected override void OnInitialized() =>
+                            _timer = new Timer(
+                                _ => _ = InvokeAsync(() =>
+                                {
+                                    _index = (_index + 1) % Titles.Length;
+                                    StateHasChanged();
+                                }),
+                                null,
+                                TimeSpan.FromSeconds(2),
+                                TimeSpan.FromSeconds(2));
+
+                        /// <inheritdoc />
+                        public void Dispose()
+                        {
+                            _timer?.Dispose();
+                            GC.SuppressFinalize(this);
+                        }
+                    }
+                    """),
+        ],
+
         ["login-01"] =
         [
                 new("Login01Block",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Ported 1:1 from apps/v4/registry/bases/radix/blocks/login-01 (page.tsx + components/login-form.tsx). *@
 
@@ -1362,7 +3312,7 @@ public static class BlockCode
         [
                 new("Login02Block",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Ported 1:1 from apps/v4/registry/bases/radix/blocks/login-02 (page.tsx + components/login-form.tsx). *@
 
@@ -1371,7 +3321,7 @@ public static class BlockCode
                             <div class="flex justify-center gap-2 md:justify-start">
                                 <a href="#" class="flex items-center gap-2 font-medium">
                                     <div class="flex size-6 items-center justify-center rounded-md bg-primary text-primary-foreground">
-                                        <LucideIcon Name="Layout" Class="size-4" />
+                                        <BlockIcon Name="Layout" Class="size-4" />
                                     </div>
                                     Acme Inc.
                                 </a>
@@ -1418,7 +3368,7 @@ public static class BlockCode
                             </div>
                         </div>
                         <div class="relative hidden bg-muted lg:block">
-                            <img src="/placeholder.svg" alt="Image" class="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale" />
+                            <img src="_content/DB.Blazor.ShadcnUI.Blocks/placeholder.svg" alt="Image" class="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale" />
                         </div>
                     </div>
                     """),
@@ -1428,7 +3378,7 @@ public static class BlockCode
         [
                 new("Login03Block",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Ported 1:1 from apps/v4/registry/bases/radix/blocks/login-03 (page.tsx + components/login-form.tsx). *@
 
@@ -1436,7 +3386,7 @@ public static class BlockCode
                         <div class="flex w-full max-w-sm flex-col gap-6">
                             <a href="#" class="flex items-center gap-2 self-center font-medium">
                                 <div class="flex size-6 items-center justify-center rounded-md bg-primary text-primary-foreground">
-                                    <LucideIcon Name="Layout" Class="size-4" />
+                                    <BlockIcon Name="Layout" Class="size-4" />
                                 </div>
                                 Acme Inc.
                             </a>
@@ -1500,7 +3450,7 @@ public static class BlockCode
         [
                 new("Login04Block",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Ported 1:1 from apps/v4/registry/bases/radix/blocks/login-04 (page.tsx + components/login-form.tsx). *@
 
@@ -1560,7 +3510,7 @@ public static class BlockCode
                                             </FieldGroup>
                                         </form>
                                         <div class="relative hidden bg-muted md:block">
-                                            <img src="/placeholder.svg" alt="Image" class="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale" />
+                                            <img src="_content/DB.Blazor.ShadcnUI.Blocks/placeholder.svg" alt="Image" class="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale" />
                                         </div>
                                     </CardContent>
                                 </Card>
@@ -1577,7 +3527,7 @@ public static class BlockCode
         [
                 new("Login05Block",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Ported 1:1 from apps/v4/registry/bases/radix/blocks/login-05 (page.tsx + components/login-form.tsx). *@
 
@@ -1589,7 +3539,7 @@ public static class BlockCode
                                         <div class="flex flex-col items-center gap-2 text-center">
                                             <a href="#" class="flex flex-col items-center gap-2 font-medium">
                                                 <div class="flex size-8 items-center justify-center rounded-md">
-                                                    <LucideIcon Name="Layout" Class="size-6" />
+                                                    <BlockIcon Name="Layout" Class="size-6" />
                                                 </div>
                                                 <span class="sr-only">Acme Inc.</span>
                                             </a>
@@ -1631,11 +3581,1601 @@ public static class BlockCode
                     """),
         ],
 
+        ["metrics-01"] =
+        [
+                new("Metrics01Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `blocks.so/content/components/stats/stats-01.tsx` (MIT). *@
+
+                    <div data-slot="block" class="flex items-center justify-center p-10">
+                        <div class="mx-auto grid grid-cols-1 gap-px rounded-xl bg-border sm:grid-cols-2 lg:grid-cols-4">
+                            @for (var index = 0; index < Data.Length; index++)
+                            {
+                                var stat = Data[index];
+                                <Card Class="@($"rounded-none border-0 py-0 shadow-none {(index == 0 ? "rounded-l-xl" : index == Data.Length - 1 ? "rounded-r-xl" : string.Empty)}")">
+                                    <CardContent Class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 p-4 sm:p-6">
+                                        <div class="font-medium text-muted-foreground text-sm">@stat.Name</div>
+                                        <div class="@($"font-medium text-xs tabular-nums {(stat.Positive ? "text-green-800 dark:text-green-400" : "text-red-800 dark:text-red-400")}")">
+                                            @stat.Change
+                                        </div>
+                                        <div class="w-full flex-none font-medium text-3xl text-foreground tabular-nums tracking-tight">
+                                            @stat.Value
+                                        </div>
+                                    </CardContent>
+                                </Card>
+                            }
+                        </div>
+                    </div>
+
+                    @code {
+                        private static readonly Stat[] Data =
+                        [
+                            new("Profit", "$287,654.00", "+8.32%", true),
+                            new("Late payments", "$9,435.00", "-12.64%", false),
+                            new("Pending orders", "$173,229.00", "+2.87%", true),
+                            new("Operating costs", "$52,891.00", "-5.73%", false),
+                        ];
+
+                        private sealed record Stat(string Name, string Value, string Change, bool Positive);
+                    }
+                    """),
+        ],
+
+        ["metrics-02"] =
+        [
+                new("Metrics02Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `blocks.so/content/components/stats/stats-02.tsx` (MIT). *@
+
+                    <div data-slot="block" class="flex items-center justify-center p-10">
+                        <div class="grid grid-cols-1 divide-y divide-border overflow-hidden rounded-lg bg-border md:grid-cols-3 md:divide-x md:divide-y-0">
+                            @foreach (var item in Stats)
+                            {
+                                <Card Class="rounded-none border-0 py-0 shadow-sm">
+                                    <CardContent Class="p-4 sm:p-6">
+                                        <CardTitle Class="font-normal text-base">@item.Metric</CardTitle>
+                                        <div class="mt-1 flex items-baseline gap-2 md:block lg:flex">
+                                            <div class="flex items-baseline font-semibold text-2xl text-primary tabular-nums">
+                                                @item.Current
+                                                <span class="ml-2 font-medium text-muted-foreground text-sm tabular-nums">
+                                                    from @item.Previous
+                                                </span>
+                                            </div>
+                                            <Badge Variant="BadgeVariant.Outline"
+                                                   Class="@($"inline-flex h-auto items-center border-transparent px-1.5 py-0.5 ps-2.5 font-medium text-xs tabular-nums md:mt-2 lg:mt-0 [&>svg]:size-5! {(item.Up ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400" : "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400")}")">
+                                                <BlockIcon Name="@(item.Up ? "TrendingUp" : "TrendingDown")"
+                                                           Class="@($"-ml-1 mr-0.5 h-5 w-5 shrink-0 self-center {(item.Up ? "text-green-500" : "text-red-500")}")" />
+                                                <span class="sr-only">@(item.Up ? "Increased" : "Decreased") by </span>
+                                                @item.Difference
+                                            </Badge>
+                                        </div>
+                                    </CardContent>
+                                </Card>
+                            }
+                        </div>
+                    </div>
+
+                    @code {
+                        private static readonly Stat[] Stats =
+                        [
+                            new("Active Users", "128,456", "115,789", "10.9%", true),
+                            new("Conversion Rate", "5.32%", "6.18%", "0.86%", false),
+                            new("Avg. Session Duration", "3m 42s", "3m 15s", "13.8%", true),
+                        ];
+
+                        private sealed record Stat(string Metric, string Current, string Previous, string Difference, bool Up);
+                    }
+                    """),
+        ],
+
+        ["metrics-03"] =
+        [
+                new("Metrics03Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `blocks.so/content/components/stats/stats-03.tsx` (MIT). *@
+
+                    <div data-slot="block" class="flex w-full items-center justify-center p-10">
+                        <dl class="grid w-full grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                            @foreach (var item in Data)
+                            {
+                                <Card Class="p-6 py-4 shadow-2xs">
+                                    <CardContent Class="p-0">
+                                        <dt class="font-medium text-muted-foreground text-sm">@item.Name</dt>
+                                        <dd class="mt-2 flex items-baseline space-x-2.5">
+                                            <span class="font-semibold text-3xl text-foreground tabular-nums">@item.Value</span>
+                                            <span class="@($"font-medium text-sm {(item.Positive ? "text-green-800 dark:text-green-400" : "text-red-800 dark:text-red-400")}")">
+                                                @item.Change
+                                            </span>
+                                        </dd>
+                                    </CardContent>
+                                </Card>
+                            }
+                        </dl>
+                    </div>
+
+                    @code {
+                        private static readonly Metric[] Data =
+                        [
+                            new("Unique visitors", "10,450", "-12.5%", false),
+                            new("Bounce rate", "56.1%", "+1.8%", true),
+                            new("Visit duration", "5.2min", "+19.7%", true),
+                            new("Conversion rate", "3.2%", "-2.4%", false),
+                        ];
+
+                        private sealed record Metric(string Name, string Value, string Change, bool Positive);
+                    }
+                    """),
+        ],
+
+        ["metrics-04"] =
+        [
+                new("Metrics04Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `blocks.so/content/components/stats/stats-04.tsx` (MIT). *@
+
+                    <div data-slot="block" class="flex w-full items-center justify-center p-10">
+                        <dl class="grid w-full grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                            @foreach (var item in Data)
+                            {
+                                <Card Class="w-full p-6 py-4 shadow-2xs">
+                                    <CardContent Class="p-0">
+                                        <div class="flex items-center justify-between">
+                                            <dt class="font-medium text-muted-foreground text-sm">@item.Name</dt>
+                                            <Badge Class="@($"tabular-nums {(item.Positive ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400" : "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400")}")">
+                                                <BlockIcon Name="@(item.Positive ? "TrendingUp" : "TrendingDown")" data-icon="inline-start" />
+                                                <span class="sr-only">@(item.Positive ? "Increased" : "Decreased") by </span>
+                                                @item.Change
+                                            </Badge>
+                                        </div>
+                                        <dd class="mt-2 font-semibold text-3xl text-foreground tabular-nums">@item.Value</dd>
+                                    </CardContent>
+                                </Card>
+                            }
+                        </dl>
+                    </div>
+
+                    @code {
+                        private static readonly Metric[] Data =
+                        [
+                            new("Daily active users", "3,450", "+12.1%", true),
+                            new("Weekly sessions", "1,342", "-9.8%", false),
+                            new("Duration", "5.2min", "+7.7%", true),
+                        ];
+
+                        private sealed record Metric(string Name, string Value, string Change, bool Positive);
+                    }
+                    """),
+        ],
+
+        ["metrics-05"] =
+        [
+                new("Metrics05Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `blocks.so/content/components/stats/stats-05.tsx` (MIT). *@
+
+                    <div data-slot="block" class="flex w-full items-center justify-center p-10">
+                        <dl class="grid w-full grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                            @foreach (var item in Data)
+                            {
+                                <Card Class="gap-0 p-0 shadow-2xs">
+                                    <CardContent Class="p-6">
+                                        <dd class="flex items-start justify-between space-x-2">
+                                            <span class="truncate text-muted-foreground text-sm">@item.Name</span>
+                                            <span class="@($"font-medium text-sm {(item.Positive ? "text-emerald-700 dark:text-emerald-500" : "text-red-700 dark:text-red-500")}")">
+                                                @item.Change
+                                            </span>
+                                        </dd>
+                                        <dd class="mt-1 font-semibold text-3xl text-foreground tabular-nums">@item.Value</dd>
+                                    </CardContent>
+                                    <CardFooter Class="flex justify-end border-border border-t p-0!">
+                                        <a class="px-6 py-3 font-medium text-primary text-sm hover:text-primary/90" href="@item.Href">
+                                            View more &#8594;
+                                        </a>
+                                    </CardFooter>
+                                </Card>
+                            }
+                        </dl>
+                    </div>
+
+                    @code {
+                        private static readonly Stat[] Data =
+                        [
+                            new("Monthly recurring revenue", "$34.1K", "+6.1%", true, "#"),
+                            new("Users", "500.1K", "+19.2%", true, "#"),
+                            new("User growth", "11.3%", "-1.2%", false, "#"),
+                        ];
+
+                        private sealed record Stat(string Name, string Value, string Change, bool Positive, string Href);
+                    }
+                    """),
+        ],
+
+        ["metrics-06"] =
+        [
+                new("Metrics06Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `blocks.so/content/components/stats/stats-06.tsx` (MIT). *@
+
+                    <div data-slot="block" class="@@container flex w-full items-center justify-center p-10">
+                        <dl class="grid w-full @@2xl:grid-cols-3 grid-cols-1 @@2xl:divide-x divide-y @@2xl:divide-y-0 divide-foreground/10 overflow-hidden rounded-xl bg-background shadow-[0_0_0_1px_oklch(0_0_0/0.06),0_1px_2px_-1px_oklch(0_0_0/0.06),0_2px_4px_0_oklch(0_0_0/0.04)] dark:shadow-[0_0_0_1px_oklch(1_0_0/0.08)]">
+                            @foreach (var item in Data)
+                            {
+                                <div class="group relative flex flex-col gap-6 p-6 hover:bg-muted/40">
+                                    <div class="flex items-center justify-between gap-3">
+                                        <dt class="truncate font-medium text-foreground text-sm">@item.Name</dt>
+                                        <dd class="flex shrink-0 items-center gap-2 text-muted-foreground text-sm">
+                                            <span aria-hidden="true" class="@($"size-1.5 rounded-full {item.Status.Color}")"></span>
+                                            @item.Status.Label
+                                        </dd>
+                                    </div>
+                                    <dd class="font-semibold text-3xl text-foreground tabular-nums tracking-tight">@item.Stat</dd>
+                                    <dd class="flex flex-col gap-2">
+                                        <div class="flex items-center justify-between text-sm">
+                                            <span class="text-muted-foreground">Goals achieved</span>
+                                            <span class="font-medium text-foreground tabular-nums">@item.GoalsAchieved/5</span>
+                                        </div>
+                                        <div aria-hidden="true" class="flex gap-1">
+                                            @for (var goal = 1; goal <= 5; goal++)
+                                            {
+                                                <span class="@($"h-1.5 flex-1 rounded-full {(goal <= item.GoalsAchieved ? item.Status.Color : "bg-foreground/10")}")"></span>
+                                            }
+                                        </div>
+                                    </dd>
+                                    <dd class="text-sm">
+                                        <a class="flex items-center gap-1 font-medium text-foreground focus:outline-none" href="@item.Href">
+                                            <span aria-hidden="true" class="absolute inset-0"></span>
+                                            View region
+                                            <BlockIcon Name="ArrowRight" Class="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
+                                        </a>
+                                    </dd>
+                                </div>
+                            }
+                        </dl>
+                    </div>
+
+                    @code {
+                        private static readonly Status Within = new("On track", "bg-emerald-500");
+                        private static readonly Status Observe = new("Needs attention", "bg-amber-500");
+                        private static readonly Status Critical = new("At risk", "bg-red-500");
+
+                        private static readonly Item[] Data =
+                        [
+                            new("Europe", "$10,023", 3, Observe, "#"),
+                            new("North America", "$14,092", 5, Within, "#"),
+                            new("Asia", "$113,232", 1, Critical, "#"),
+                        ];
+
+                        private sealed record Status(string Label, string Color);
+
+                        private sealed record Item(string Name, string Stat, int GoalsAchieved, Status Status, string Href);
+                    }
+                    """),
+        ],
+
+        ["metrics-07"] =
+        [
+                new("Metrics07Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `blocks.so/content/components/stats/stats-07.tsx` (MIT). The Recharts radial bar is a
+                       conic-gradient ring so the block stays a pure Razor composition. *@
+
+                    <div data-slot="block" class="flex w-full items-center justify-center p-10">
+                        <div class="w-full">
+                            <h2 class="text-balance font-medium text-foreground text-xl">Plan overview</h2>
+                            <p class="mt-1 text-pretty text-muted-foreground text-sm leading-6">
+                                You are currently on the
+                                <span class="font-medium text-foreground">starter plan</span>.
+                                <a class="inline-flex items-center gap-1 text-primary hover:underline hover:underline-offset-4" href="#">
+                                    View other plans
+                                    <BlockIcon Name="ExternalLink" Class="size-4" />
+                                </a>
+                            </p>
+                            <dl class="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                                @foreach (var item in Data)
+                                {
+                                    <Card Class="p-4 shadow-2xs">
+                                        <CardContent Class="flex items-center space-x-4 p-0">
+                                            <div class="relative flex items-center justify-center">
+                                                <div class="flex h-[80px] w-[80px] items-center justify-center rounded-full"
+                                                     style="@($"background: conic-gradient(var(--primary) {item.Capacity}%, var(--muted) 0)")">
+                                                    <div class="flex h-[62px] w-[62px] items-center justify-center rounded-full bg-card">
+                                                        <span class="font-medium text-base text-foreground">@item.Capacity%</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <dt class="font-medium text-foreground text-sm">@item.Name</dt>
+                                                <dd class="text-muted-foreground text-sm">@item.Current of @item.Allowed used</dd>
+                                            </div>
+                                        </CardContent>
+                                    </Card>
+                                }
+                            </dl>
+                        </div>
+                    </div>
+
+                    @code {
+                        private static readonly Item[] Data =
+                        [
+                            new("Workspaces", 20, 1, 5),
+                            new("Dashboards", 10, 2, 20),
+                            new("Chart widgets", 30, 15, 50),
+                            new("Storage", 50, 25, 100),
+                        ];
+
+                        private sealed record Item(string Name, int Capacity, int Current, int Allowed);
+                    }
+                    """),
+        ],
+
+        ["metrics-08"] =
+        [
+                new("Metrics08Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `blocks.so/content/components/stats/stats-08.tsx` (MIT). The Recharts radial bar is a
+                       conic-gradient ring. *@
+
+                    <div data-slot="block" class="flex w-full items-center justify-center p-10">
+                        <dl class="grid w-full grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                            @foreach (var item in Data)
+                            {
+                                <Card Class="gap-0 p-0 shadow-2xs">
+                                    <CardContent Class="p-4">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="relative flex items-center justify-center">
+                                                <div class="flex h-[80px] w-[80px] items-center justify-center rounded-full"
+                                                     style="@($"background: conic-gradient({item.Fill} {item.Progress}%, var(--muted) 0)")">
+                                                    <div class="flex h-[62px] w-[62px] items-center justify-center rounded-full bg-card">
+                                                        <span class="font-medium text-base text-foreground">@item.Progress%</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <dd class="font-medium text-base text-foreground">@item.Current / @item.Budget</dd>
+                                                <dt class="text-muted-foreground text-sm">Budget @item.Name</dt>
+                                            </div>
+                                        </div>
+                                    </CardContent>
+                                    <CardFooter Class="flex items-center justify-end border-border border-t p-0!">
+                                        <a class="px-6 py-3 font-medium text-primary text-sm hover:text-primary/90" href="@item.Href">
+                                            View more &#8594;
+                                        </a>
+                                    </CardFooter>
+                                </Card>
+                            }
+                        </dl>
+                    </div>
+
+                    @code {
+                        private static readonly Item[] Data =
+                        [
+                            new("HR", 25, "$1,000", "$250", "var(--chart-1)", "#"),
+                            new("Marketing", 55, "$1,000", "$550", "var(--chart-2)", "#"),
+                            new("Finance", 85, "$1,000", "$850", "var(--chart-3)", "#"),
+                            new("Engineering", 70, "$2,000", "$1,400", "var(--chart-4)", "#"),
+                        ];
+
+                        private sealed record Item(string Name, int Progress, string Budget, string Current, string Fill, string Href);
+                    }
+                    """),
+        ],
+
+        ["metrics-09"] =
+        [
+                new("Metrics09Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `blocks.so/content/components/stats/stats-09.tsx` (MIT). *@
+
+                    <div data-slot="block" class="flex w-full items-center justify-center p-10">
+                        <dl class="grid w-full grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                            @foreach (var item in Data)
+                            {
+                                <Card Class="py-4 shadow-2xs">
+                                    <CardContent>
+                                        <dt class="text-muted-foreground text-sm">@item.Name</dt>
+                                        <dd class="font-semibold text-2xl text-foreground tabular-nums">@item.Stat</dd>
+                                        <Progress Class="mt-6 h-2" Value="@item.Percentage" />
+                                        <dd class="mt-2 flex items-center justify-between text-sm">
+                                            <span class="text-primary">@item.Percentage.ToString("0.##", CultureInfo.InvariantCulture)%</span>
+                                            <span class="text-muted-foreground">@item.Stat of @item.Limit</span>
+                                        </dd>
+                                    </CardContent>
+                                </Card>
+                            }
+                        </dl>
+                    </div>
+
+                    @code {
+                        private static readonly Item[] Data =
+                        [
+                            new("Requests", "996", "10,000", 9.96),
+                            new("Credits", "$672", "$1,000", 67.2),
+                            new("Storage", "1.85", "10GB", 18.5),
+                            new("API Calls", "4,328", "5,000", 86.56),
+                        ];
+
+                        private sealed record Item(string Name, string Stat, string Limit, double Percentage);
+                    }
+                    """),
+        ],
+
+        ["metrics-10"] =
+        [
+                new("Metrics10Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `blocks.so/content/components/stats/stats-10.tsx` (MIT). The Recharts area sparkline is
+                       the library's Chart with an area series. *@
+
+                    <div data-slot="block" class="flex w-full items-center justify-center p-10">
+                        <dl class="grid w-full grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                            @foreach (var item in Stocks)
+                            {
+                                <Card Class="overflow-hidden p-0 shadow-2xs">
+                                    <CardContent Class="p-0">
+                                        <div class="p-4 pb-0">
+                                            <dt class="font-medium text-foreground text-sm">
+                                                @item.Name
+                                                <span class="font-normal text-muted-foreground">(@item.Ticker)</span>
+                                            </dt>
+                                            <div class="flex items-baseline justify-between">
+                                                <dd class="@($"font-semibold text-lg {(item.Positive ? "text-green-600 dark:text-green-500" : "text-red-600 dark:text-red-500")}")">
+                                                    @item.Value
+                                                </dd>
+                                                <dd class="flex items-center space-x-1 text-sm">
+                                                    <span class="font-medium text-foreground">@item.Change</span>
+                                                    <span class="@($"{(item.Positive ? "text-green-600 dark:text-green-500" : "text-red-600 dark:text-red-500")}")">
+                                                        (@item.PercentageChange)
+                                                    </span>
+                                                </dd>
+                                            </div>
+                                        </div>
+
+                                        <div class="mt-2 h-16 overflow-hidden">
+                                            <Chart Data="@item.Data" Series="@item.Series" Height="64"
+                                                   ShowXAxis="false" ShowYAxis="false" AriaLabel="@($"{item.Name} price trend")" />
+                                        </div>
+                                    </CardContent>
+                                </Card>
+                            }
+                        </dl>
+                    </div>
+
+                    @code {
+                        private static readonly DateTime Start = new(2023, 11, 24);
+
+                        private static readonly (string Date, double Alpha, double Beta, double Gamma)[] Prices =
+                        [
+                            ("Nov 24, 2023", 142.87, 65.32, 83.25), ("Nov 25, 2023", 151.43, 59.78, 79.64),
+                            ("Nov 26, 2023", 157.28, 64.21, 76.19), ("Nov 27, 2023", 162.94, 57.46, 72.84),
+                            ("Nov 28, 2023", 148.37, 49.82, 81.56), ("Nov 29, 2023", 139.56, 55.63, 92.38),
+                            ("Nov 30, 2023", 145.83, 61.27, 88.75), ("Dec 01, 2023", 138.29, 68.94, 93.42),
+                            ("Dec 02, 2023", 129.64, 74.56, 97.18), ("Dec 03, 2023", 119.82, 71.38, 89.43),
+                            ("Dec 04, 2023", 128.54, 63.95, 92.76), ("Dec 05, 2023", 137.21, 58.47, 84.29),
+                            ("Dec 06, 2023", 134.68, 69.12, 79.38), ("Dec 07, 2023", 152.73, 73.89, 81.42),
+                            ("Dec 08, 2023", 168.59, 78.54, 75.68),
+                        ];
+
+                        private static readonly Stock[] Stocks =
+                        [
+                            new("Alpha Corp", "ACP", "$168.59", "+15.86", "+10.4%", true, "alpha", "#15803d"),
+                            new("Beta Solutions", "BTS", "$78.54", "+4.65", "+6.3%", true, "beta", "#15803d"),
+                            new("Gamma Industries", "GMI", "$75.68", "-5.74", "-7.1%", false, "gamma", "#dc2626"),
+                        ];
+
+                        private sealed record Stock(
+                            string Name,
+                            string Ticker,
+                            string Value,
+                            string Change,
+                            string PercentageChange,
+                            bool Positive,
+                            string Key,
+                            string Color)
+                        {
+                            public IReadOnlyList<ChartDatum> Data => Build(Key);
+
+                            public IReadOnlyList<ChartSeries> Series =>
+                            [
+                                new()
+                                {
+                                    DataKey = Key,
+                                    Type = ChartSeriesType.Area,
+                                    Color = Color,
+                                    Curve = ChartCurveType.Monotone,
+                                    StrokeWidth = 1.5,
+                                    FillOpacity = 0.3,
+                                },
+                            ];
+
+                            private static IReadOnlyList<ChartDatum> Build(string key) =>
+                                Prices.Select(price => new ChartDatum(
+                                    price.Date,
+                                    (key, key switch
+                                    {
+                                        "alpha" => price.Alpha,
+                                        "beta" => price.Beta,
+                                        _ => price.Gamma,
+                                    }))).ToList();
+                        }
+                    }
+                    """),
+        ],
+
+        ["metrics-11"] =
+        [
+                new("Metrics11Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `blocks.so/content/components/stats/stats-11.tsx` (MIT). *@
+
+                    <div data-slot="block" class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-4">
+                        @foreach (var card in Cards)
+                        {
+                            <Card Class="relative max-w-[280px] overflow-hidden shadow-2xs">
+                                <CardContent Class="p-4 py-0 pb-8">
+                                    <h5 class="font-normal text-muted-foreground text-xs uppercase leading-none tracking-wide dark:text-foreground/80">
+                                        @card.Title
+                                    </h5>
+
+                                    <div class="mt-2 flex items-baseline gap-1">
+                                        <div class="font-medium text-[1.2rem] text-foreground tabular-nums leading-none">@card.Value</div>
+                                        <div class="text-muted-foreground text-xs leading-none">/ @card.Limit</div>
+                                    </div>
+
+                                    <div class="mt-3">
+                                        <div class="relative h-1 w-full overflow-hidden rounded-full bg-muted">
+                                            <div class="@($"h-full w-full origin-left transition-transform duration-200 ease-out {card.ProgressColor}")"
+                                                 style="@($"transform: scaleX({(Math.Min(card.Percentage, 100) / 100).ToString("0.###", CultureInfo.InvariantCulture)})")"></div>
+                                        </div>
+
+                                        @if (card.Details is { Length: > 0 })
+                                        {
+                                            <div class="my-6 mb-8">
+                                                <div class="flex flex-col gap-3">
+                                                    @foreach (var detail in card.Details)
+                                                    {
+                                                        <div class="flex w-full items-center text-muted-foreground text-xs leading-none dark:text-foreground/70">
+                                                            <div class="@($"mr-[6px] h-2 w-2 rounded-full {detail.Color}")"></div>
+                                                            <div class="mr-1">@detail.Label</div>
+                                                            <div class="h-[9px] flex-1 border-border border-b-2 border-dotted"></div>
+                                                            <div class="ml-1 tabular-nums">@detail.Value</div>
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </div>
+                                        }
+
+                                        @if (card.Status is not null)
+                                        {
+                                            <div class="pt-2">
+                                                <div class="text-emerald-600 dark:text-emerald-400">@card.Status</div>
+                                            </div>
+                                        }
+
+                                        @if (card.Warning is not null)
+                                        {
+                                            <div class="pt-2">
+                                                <div class="text-amber-700 text-sm dark:text-amber-400">@card.Warning</div>
+                                            </div>
+                                        }
+                                    </div>
+
+                                    <div class="absolute right-0 bottom-0 left-0">
+                                        <Button Variant="ButtonVariant.Ghost"
+                                                Class="h-8 w-full justify-start gap-0 rounded-none bg-muted/50 text-blue-500 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-300"
+                                                OnClick="() => OnCardAction(card)">
+                                            <BlockIcon Name="@(card.Title == "Cost" ? "Pencil" : "Box")" Class="h-4 w-4" />
+                                            <span class="ml-1 text-xs">@card.ActionLabel</span>
+                                        </Button>
+                                    </div>
+                                </CardContent>
+                            </Card>
+                        }
+                    </div>
+
+                    <Dialog @bind-Open="_budgetDialogOpen">
+                        <DialogContent Class="sm:max-w-md">
+                            <DialogHeader>
+                                <DialogTitle>Update budget</DialogTitle>
+                                <DialogDescription>
+                                    When your monthly cost reaches the max budget, we send an email and
+                                    throttle your database. You will not be charged beyond your set
+                                    budget for this database.
+                                </DialogDescription>
+                            </DialogHeader>
+
+                            <div class="space-y-2">
+                                <Label For="budget">Max budget per month</Label>
+                                <Input id="budget" Type="number" Placeholder="150" Value="_budget" ValueChanged="value => _budget = value" />
+                            </div>
+
+                            <DialogFooter Class="pt-2">
+                                <Button Variant="ButtonVariant.Outline" OnClick="() => _budgetDialogOpen = false">Cancel</Button>
+                                <Button OnClick="() => _budgetDialogOpen = false">Update</Button>
+                            </DialogFooter>
+                        </DialogContent>
+                    </Dialog>
+
+                    @code {
+                        private static readonly CardModel[] Cards =
+                        [
+                            new("Commands", "13.8M", "Unlimited", 67, "bg-blue-500", "Upgrade",
+                                [new("Writes", "11,276,493", "bg-emerald-500"), new("Reads", "2,548,921", "bg-blue-500")], null, null),
+                            new("Bandwidth", "141 GB", "150 GB", 94, "bg-orange-500", "Upgrade", null, null,
+                                "There will be a charge for the excessive bandwidth over the limit."),
+                            new("Storage", "37 GB", "500 GB", 7.4, "bg-emerald-500", "Upgrade", null, "It's all right.", null),
+                            new("Cost", "$73.42", "$150 Budget", 48.95, "bg-emerald-500", "Change Budget", null, "It's all right.", null),
+                        ];
+
+                        private bool _budgetDialogOpen;
+
+                        private string _budget = "150";
+
+                        private void OnCardAction(CardModel card)
+                        {
+                            if (card.Title == "Cost")
+                            {
+                                _budgetDialogOpen = true;
+                            }
+                        }
+
+                        private sealed record Detail(string Label, string Value, string Color);
+
+                        private sealed record CardModel(
+                            string Title,
+                            string Value,
+                            string Limit,
+                            double Percentage,
+                            string ProgressColor,
+                            string ActionLabel,
+                            Detail[]? Details,
+                            string? Status,
+                            string? Warning);
+                    }
+                    """),
+        ],
+
+        ["metrics-12"] =
+        [
+                new("Metrics12Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `blocks.so/content/components/stats/stats-12.tsx` (MIT). The Recharts donut is a
+                       conic-gradient ring. *@
+
+                    <Card Class="w-full max-w-md gap-3 py-5 shadow-2xs">
+                        <CardHeader Class="px-5">
+                            <div data-slot="block" class="flex items-center justify-between">
+                                <div class="flex flex-col">
+                                    <h3 class="text-balance font-medium text-sm">Last 30 days</h3>
+                                    <p class="text-pretty font-medium text-muted-foreground text-xs">Updated just now</p>
+                                </div>
+                                <Button Size="ButtonSize.Sm" Class="h-6 font-medium text-xs">Upgrade</Button>
+                            </div>
+                        </CardHeader>
+
+                        <CardContent Class="px-3 pt-0">
+                            <div class="space-y-0">
+                                @for (var index = 0; index < UsageData.Length; index++)
+                                {
+                                    var item = UsageData[index];
+                                    <div class="@($"flex items-center gap-3 rounded-sm p-2 transition-colors hover:bg-muted/50 {(index % 2 == 1 ? "bg-muted/20" : string.Empty)}")">
+                                        <div class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full"
+                                             style="@($"background: conic-gradient(#3B82F6 {item.Percentage.ToString("0.##", CultureInfo.InvariantCulture)}%, var(--muted) 0)")">
+                                            <div class="h-3 w-3 rounded-full bg-card"></div>
+                                        </div>
+                                        <span class="flex-1 truncate text-sm leading-4">@item.Name</span>
+                                        <span class="font-medium text-muted-foreground text-xs tabular-nums tracking-tighter">
+                                            @item.Current /
+                                            <span class="text-foreground">@item.Limit</span>
+                                        </span>
+                                    </div>
+                                }
+                            </div>
+                        </CardContent>
+                    </Card>
+
+                    @code {
+                        private static readonly Usage[] UsageData =
+                        [
+                            new("ISR Reads", "358K", "1M", 35.8),
+                            new("Edge Requests", "317K", "1M", 31.7),
+                            new("Fast Origin Transfer", "3.07 GB", "10 GB", 30.7),
+                            new("Speed Insights Data Points", "791", "10K", 7.9),
+                            new("Fast Data Transfer", "4.98 GB", "100 GB", 5.0),
+                            new("Function Duration", "3.1 GB-Hrs", "100 GB-Hrs", 3.1),
+                            new("Web Analytics Events", "1.3K", "50K", 2.6),
+                            new("ISR Writes", "4.8K", "200K", 2.4),
+                            new("Function Invocations", "19K", "1M", 1.9),
+                            new("Image Optimization - Cache Reads", "4.3K", "300K", 1.4),
+                        ];
+
+                        private sealed record Usage(string Name, string Current, string Limit, double Percentage);
+                    }
+                    """),
+        ],
+
+        ["metrics-13"] =
+        [
+                new("Metrics13Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `blocks.so/content/components/stats/stats-13.tsx` (MIT). *@
+
+                    <Card Class="w-full max-w-4xl shadow-sm">
+                        <CardContent Class="py-0">
+                            <p class="mb-4 text-pretty text-base text-muted-foreground">
+                                Using Storage
+                                <span class="font-semibold text-foreground tabular-nums">8,300 MB</span>
+                                of 15 GB
+                            </p>
+
+                            <div class="mb-4 flex h-2.5 w-full overflow-hidden rounded-full bg-muted">
+                                @foreach (var segment in Segments)
+                                {
+                                    <div aria-label="@segment.Label" role="progressbar" aria-valuemax="15000" aria-valuemin="0"
+                                         aria-valuenow="@segment.Value" class="@($"h-full {segment.Color}")"
+                                         style="@($"width: {(segment.Value / 15000d * 100).ToString("0.###", CultureInfo.InvariantCulture)}%")"></div>
+                                }
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-x-8 gap-y-2">
+                                @foreach (var segment in Segments)
+                                {
+                                    <div class="flex items-center gap-2">
+                                        <span aria-hidden="true" class="@($"size-3 shrink-0 rounded {segment.Color}")"></span>
+                                        <span class="text-muted-foreground text-sm">@segment.Label</span>
+                                        <span class="text-muted-foreground text-sm tabular-nums">@segment.Value MB</span>
+                                    </div>
+                                }
+                                <div class="flex items-center gap-2">
+                                    <span aria-hidden="true" class="size-3 shrink-0 rounded-sm bg-muted"></span>
+                                    <span class="text-muted-foreground text-sm">Free</span>
+                                    <span class="text-muted-foreground text-sm tabular-nums">6,700 MB</span>
+                                </div>
+                            </div>
+                        </CardContent>
+                    </Card>
+
+                    @code {
+                        private static readonly Segment[] Segments =
+                        [
+                            new("Documents", 2400, "bg-blue-500"),
+                            new("Photos", 1800, "bg-emerald-500"),
+                            new("Videos", 3200, "bg-amber-500"),
+                            new("Music", 900, "bg-purple-500"),
+                        ];
+
+                        private sealed record Segment(string Label, int Value, string Color);
+                    }
+                    """),
+        ],
+
+        ["metrics-14"] =
+        [
+                new("Metrics14Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `blocks.so/content/components/stats/stats-14.tsx` (MIT). *@
+
+                    <Card Class="w-full max-w-sm shadow-none">
+                        <CardContent Class="flex flex-col justify-between pt-0">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h3 class="text-balance font-bold text-foreground text-sm">Usage</h3>
+                                    <Badge Variant="BadgeVariant.Secondary"
+                                           Class="bg-amber-50 text-amber-700 ring-1 ring-amber-500/30 dark:bg-amber-400/10 dark:text-amber-300 dark:ring-amber-400/20">
+                                        +12.5%
+                                    </Badge>
+                                </div>
+
+                                <p class="mt-2 flex items-baseline gap-2 text-pretty">
+                                    <span class="text-foreground text-xl">$860</span>
+                                    <span class="text-muted-foreground text-sm">this month</span>
+                                </p>
+
+                                <div class="mt-4">
+                                    <p class="text-pretty font-medium text-foreground text-sm">Resource breakdown</p>
+                                    <div class="mt-2 flex items-center gap-0.5">
+                                        @foreach (var item in Data)
+                                        {
+                                            <div class="@($"{item.Color} h-1.5 rounded-xs")" style="@($"width: {item.Percentage.ToString("0.##", CultureInfo.InvariantCulture)}%")"></div>
+                                        }
+                                    </div>
+                                </div>
+
+                                <ul class="mt-5 space-y-2" role="list">
+                                    @foreach (var item in Data)
+                                    {
+                                        <li class="flex items-center gap-2 text-xs">
+                                            <span aria-hidden="true" class="@($"{item.Color} size-2.5 rounded-xs")"></span>
+                                            <span class="text-foreground">@item.Label</span>
+                                            <span class="text-muted-foreground">($@item.Amount / @item.Percentage.ToString("0.##", CultureInfo.InvariantCulture)%)</span>
+                                        </li>
+                                    }
+                                </ul>
+                            </div>
+
+                            <p class="mt-6 text-pretty text-muted-foreground text-xs">
+                                Configure limits in
+                                <a class="text-emerald-600 hover:underline dark:text-emerald-400" href="#">resource settings.</a>
+                            </p>
+                        </CardContent>
+                    </Card>
+
+                    @code {
+                        private static readonly Item[] Data =
+                        [
+                            new("Compute", 450, 52.3, "bg-emerald-500 dark:bg-emerald-400"),
+                            new("Storage", 285, 33.1, "bg-amber-500 dark:bg-amber-400"),
+                            new("Bandwidth", 125, 14.6, "bg-rose-500 dark:bg-rose-400"),
+                        ];
+
+                        private sealed record Item(string Label, int Amount, double Percentage, string Color);
+                    }
+                    """),
+        ],
+
+        ["metrics-15"] =
+        [
+                new("Metrics15Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `blocks.so/content/components/stats/stats-15.tsx` (MIT). *@
+
+                    <div data-slot="block" class="w-full max-w-2xs">
+                        <h3 class="text-balance font-medium text-foreground text-sm">Investment growth projection</h3>
+                        <ul class="mt-2 divide-y divide-border text-sm" role="list">
+                            @foreach (var item in Data)
+                            {
+                                <li class="flex items-center justify-between py-3">
+                                    <span class="text-muted-foreground">@item.Label</span>
+                                    <span class="flex items-center gap-3 tabular-nums">
+                                        <span class="text-right font-medium text-foreground">@item.Value</span>
+                                        <span aria-hidden="true" class="h-5 w-px bg-border"></span>
+                                        <span class="w-15 rounded bg-emerald-50 px-1.5 py-1 text-center font-semibold text-emerald-600 text-xs dark:bg-emerald-400/10 dark:text-emerald-400">
+                                            @item.Percentage
+                                        </span>
+                                    </span>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+
+                    @code {
+                        private static readonly Item[] Data =
+                        [
+                            new("After 1 year", "$2,400", "+8.2%"),
+                            new("After 5 years", "$14,800", "+24.6%"),
+                            new("After 10 years", "$38,500", "+52.1%"),
+                        ];
+
+                        private sealed record Item(string Label, string Value, string Percentage);
+                    }
+                    """),
+        ],
+
+        ["onboarding-01"] =
+        [
+                new("Onboarding01Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `blocks.so/content/components/onboarding/onboarding-01.tsx` (MIT). *@
+
+                    @if (_dismissed)
+                    {
+                        <div data-slot="block" class="flex min-h-dvh items-center justify-center bg-background p-4">
+                            <div class="text-center">
+                                <p class="text-pretty text-muted-foreground">Checklist dismissed</p>
+                                <button class="mt-2 text-primary text-sm underline" @onclick="() => _dismissed = false">Show again</button>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div data-slot="block" class="flex min-h-dvh items-center justify-center bg-background p-4">
+                            <div class="w-full max-w-lg">
+                                <div class="w-md rounded-lg border bg-card p-4 text-card-foreground shadow-xs">
+                                    <div class="mr-2 mb-4 flex flex-col justify-between sm:flex-row sm:items-center">
+                                        <h3 class="ml-2 text-balance font-semibold text-foreground">Get started with Acme</h3>
+                                        <div class="mt-2 flex items-center justify-end sm:mt-0">
+                                            <svg class="-rotate-90" height="14" viewBox="0 0 14 14" width="14">
+                                                <circle class="stroke-muted" cx="7" cy="7" fill="none" pathLength="100" r="6" stroke-width="2" />
+                                                <circle class="stroke-primary" cx="7" cy="7" fill="none" pathLength="100" r="6"
+                                                        stroke-dasharray="100" stroke-linecap="round" stroke-width="2"
+                                                        style="@($"stroke-dashoffset: {(100 - RemainingPercent).ToString("0.###", CultureInfo.InvariantCulture)}")" />
+                                            </svg>
+                                            <div class="mr-3 ml-1.5 text-muted-foreground text-sm">
+                                                <span class="font-medium text-foreground">@CompletedCount</span>
+                                                / <span class="font-medium text-foreground">@_steps.Length</span> completed
+                                            </div>
+                                            <DropdownMenu>
+                                                <DropdownMenuTrigger>
+                                                    <Button Class="h-6 w-6" Size="ButtonSize.Icon" Variant="ButtonVariant.Ghost">
+                                                        <BlockIcon Name="MoreHorizontal" Class="h-4 w-4 shrink-0" />
+                                                        <span class="sr-only">Options</span>
+                                                    </Button>
+                                                </DropdownMenuTrigger>
+                                                <DropdownMenuContent Align="end" Class="w-40">
+                                                    <DropdownMenuItem OnClick="() => _dismissed = true">
+                                                        <BlockIcon Name="Archive" Class="mr-2 h-4 w-4 shrink-0" />
+                                                        Dismiss
+                                                    </DropdownMenuItem>
+                                                    <DropdownMenuItem>
+                                                        <BlockIcon Name="Mail" Class="mr-2 h-4 w-4 shrink-0" />
+                                                        Give feedback
+                                                    </DropdownMenuItem>
+                                                </DropdownMenuContent>
+                                            </DropdownMenu>
+                                        </div>
+                                    </div>
+
+                                    <div class="space-y-0">
+                                        @for (var index = 0; index < _steps.Length; index++)
+                                        {
+                                            var step = _steps[index];
+                                            var open = _openStepId == step.Id;
+                                            var previousOpen = index > 0 && _openStepId == _steps[index - 1].Id;
+                                            <div class="@($"group {(open ? "rounded-lg" : string.Empty)} {(!(index == 0 || open || previousOpen) ? "border-border border-t" : string.Empty)}")">
+                                                <div class="block w-full cursor-pointer rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                                                     role="button" tabindex="0" @onclick="() => Toggle(step.Id)">
+                                                    <div class="@($"relative overflow-hidden rounded-lg transition-colors {(open ? "border border-border bg-muted" : string.Empty)}")">
+                                                        <div class="relative flex items-center justify-between gap-3 py-3 pr-2 pl-4">
+                                                            <div class="flex w-full gap-3">
+                                                                <div class="shrink-0">
+                                                                    @if (step.Completed)
+                                                                    {
+                                                                        <BlockIcon Name="CircleCheck" Class="mt-1 size-4.5 shrink-0 text-primary" />
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <BlockIcon Name="CircleDashed" Class="mt-1 size-5 shrink-0 text-muted-foreground/40" />
+                                                                    }
+                                                                </div>
+                                                                <div class="mt-0.5 grow">
+                                                                    <h4 class="@($"font-semibold {(step.Completed ? "text-primary" : "text-foreground")}")">@step.Title</h4>
+                                                                    @if (open)
+                                                                    {
+                                                                        <p class="mt-2 text-pretty text-muted-foreground text-sm sm:max-w-64 md:max-w-xs">
+                                                                            @step.Description
+                                                                        </p>
+                                                                        <Button Size="ButtonSize.Sm" Class="mt-3"
+                                                                                OnClick="() => Complete(step)">
+                                                                            @step.ActionLabel
+                                                                        </Button>
+                                                                    }
+                                                                </div>
+                                                            </div>
+                                                            @if (!open)
+                                                            {
+                                                                <BlockIcon Name="ChevronRight" Class="h-4 w-4 shrink-0 text-muted-foreground" />
+                                                            }
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    @code {
+                        private readonly Step[] _steps =
+                        [
+                            new("profile", "Complete your profile", "Add your name, photo, and role so your team knows who you are.", true, "Edit profile"),
+                            new("workspace", "Set up your workspace", "Customize your workspace with a name, icon, and default settings.", false, "Configure workspace"),
+                            new("invite", "Invite your team", "Bring your teammates on board so you can collaborate in real time.", false, "Send invites"),
+                            new("integrations", "Connect integrations", "Link your favorite tools like Slack, GitHub, and Linear to streamline workflows.", false, "Browse integrations"),
+                            new("workflow", "Create your first workflow", "Automate a repetitive task with a simple drag-and-drop workflow builder.", false, "Build workflow"),
+                            new("notifications", "Set up notifications", "Choose how and when you want to be notified about updates and mentions.", false, "Manage notifications"),
+                        ];
+
+                        private string? _openStepId = "workspace";
+
+                        private bool _dismissed;
+
+                        private int CompletedCount => _steps.Count(step => step.Completed);
+
+                        private double RemainingPercent => (_steps.Length - CompletedCount) / (double)_steps.Length * 100;
+
+                        private void Toggle(string id) => _openStepId = _openStepId == id ? null : id;
+
+                        private void Complete(Step step)
+                        {
+                            var index = Array.IndexOf(_steps, step);
+                            if (index >= 0)
+                            {
+                                _steps[index] = step with { Completed = true };
+                            }
+
+                            _openStepId = _steps.FirstOrDefault(item => !item.Completed)?.Id;
+                        }
+
+                        private sealed record Step(string Id, string Title, string Description, bool Completed, string ActionLabel);
+                    }
+                    """),
+        ],
+
+        ["onboarding-02"] =
+        [
+                new("Onboarding02Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `blocks.so/content/components/onboarding/onboarding-02.tsx` (MIT). *@
+
+                    <div data-slot="block" class="flex min-h-dvh items-center justify-center bg-background p-4">
+                        <div class="w-full max-w-xl">
+                            <div class="mb-6">
+                                <h3 class="font-semibold text-foreground text-lg">Set up your workspace</h3>
+                                <p class="mt-1 text-muted-foreground text-sm">
+                                    Complete these steps to get your team up and running
+                                </p>
+                                <div class="mt-4">
+                                    <div class="flex items-center justify-between text-sm">
+                                        <span class="text-muted-foreground">
+                                            @if (AllDone)
+                                            {
+                                                <span class="font-medium text-emerald-600">All done 🎉</span>
+                                            }
+                                            else
+                                            {
+                                                <span><span class="font-medium text-foreground">@_completed.Count</span> of @Steps.Length completed</span>
+                                            }
+                                        </span>
+                                    </div>
+                                    <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                                        <div class="h-full rounded-full bg-emerald-500 transition-all duration-500"
+                                             style="@($"width: {(_completed.Count / (double)Steps.Length * 100).ToString("0.###", CultureInfo.InvariantCulture)}%")"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="space-y-3">
+                                @for (var index = 0; index < Steps.Length; index++)
+                                {
+                                    var step = Steps[index];
+                                    var completed = _completed.Contains(index);
+                                    var active = index == CurrentStep;
+                                    <div class="@($"rounded-lg border p-4 transition-colors {(active ? "border-primary/30 bg-muted/50" : "border-border bg-background")}")">
+                                        <div class="flex gap-3">
+                                            <div class="mt-0.5 shrink-0">
+                                                @if (completed)
+                                                {
+                                                    <div class="flex size-7 items-center justify-center">
+                                                        <BlockIcon Name="CircleCheck" Class="size-7 text-emerald-500" />
+                                                    </div>
+                                                }
+                                                else
+                                                {
+                                                    <div class="@($"flex size-7 items-center justify-center rounded-full font-semibold text-xs {(active ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground")}")">
+                                                        @(index + 1)
+                                                    </div>
+                                                }
+                                            </div>
+                                            <div class="min-w-0 flex-1">
+                                                <div class="flex items-start gap-3">
+                                                    <div class="min-w-0 flex-1">
+                                                        <p class="@($"font-medium leading-6 {(completed ? "text-muted-foreground/50 line-through" : active ? "text-foreground" : "text-muted-foreground")}")">
+                                                            @step.Title
+                                                        </p>
+                                                        <p class="@($"mt-0.5 text-sm leading-5 {(active ? "text-muted-foreground" : "text-muted-foreground/60")}")">
+                                                            @step.Description
+                                                        </p>
+                                                        @if (active)
+                                                        {
+                                                            <Button Size="ButtonSize.Sm" Class="mt-3" OnClick="() => Complete(index)">
+                                                                <BlockIcon Name="@step.Icon" Class="-ml-0.5 size-4 shrink-0" />
+                                                                @step.ActionLabel
+                                                            </Button>
+                                                        }
+                                                    </div>
+                                                    <BlockIcon Name="@step.Icon"
+                                                               Class="@($"mt-0.5 size-5 shrink-0 {(completed ? "text-muted-foreground/30" : active ? "text-primary" : "text-muted-foreground/40")}")" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    @code {
+                        private static readonly Step[] Steps =
+                        [
+                            new("Rocket", "Create your workspace", "Name your workspace and pick a URL. This is where your team will collaborate on everything.", "Get started"),
+                            new("Users", "Invite your team", "Add teammates by email so everyone can collaborate in real time across projects.", "Send invites"),
+                            new("Folder", "Set up your first project", "Create a project to organize tasks, docs, and milestones all in one place.", "Create project"),
+                            new("Plug", "Connect your tools", "Link Slack, GitHub, or Figma to keep your workflow in sync automatically.", "Browse integrations"),
+                        ];
+
+                        private readonly HashSet<int> _completed = [0];
+
+                        private int CurrentStep => Array.FindIndex(Enumerable.Range(0, Steps.Length).ToArray(), index => !_completed.Contains(index));
+
+                        private bool AllDone => _completed.Count == Steps.Length;
+
+                        private void Complete(int index)
+                        {
+                            _completed.Add(index);
+                        }
+
+                        private sealed record Step(string Icon, string Title, string Description, string ActionLabel);
+                    }
+                    """),
+        ],
+
+        ["onboarding-03"] =
+        [
+                new("Onboarding03Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `blocks.so/content/components/onboarding/onboarding-03.tsx` (MIT). *@
+
+                    <div data-slot="block" class="flex min-h-dvh items-center justify-center bg-background p-4">
+                        <div class="sm:mx-auto sm:max-w-lg">
+                            <h3 class="font-semibold text-foreground text-lg">Store setup</h3>
+                            <p class="mt-1 text-muted-foreground text-sm leading-6">
+                                Complete each step to launch your online store.
+                            </p>
+                            <div class="mt-4 flex items-center justify-end space-x-4">
+                                <span class="text-muted-foreground text-sm">Step @(_activeStep + 1)/@Steps.Length</span>
+                                <Progress Class="w-32" Value="@(_activeStep / (double)Steps.Length * 100)" />
+                            </div>
+                            <ul class="mt-4 space-y-4">
+                                @for (var index = 0; index < Steps.Length; index++)
+                                {
+                                    var step = Steps[index];
+                                    var active = index == _activeStep;
+                                    <li>
+                                        <button class="@($"relative w-full cursor-pointer rounded-lg border bg-card p-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 {(active ? "border-foreground/20" : "border-border")}")"
+                                                type="button" @onclick="() => _activeStep = index">
+                                            <div class="flex items-start space-x-3">
+                                                @if (index < _activeStep)
+                                                {
+                                                    <BlockIcon Name="CircleCheck" Class="size-6 shrink-0 text-foreground" />
+                                                }
+                                                else
+                                                {
+                                                    <span class="flex size-6 items-center justify-center font-medium text-muted-foreground">@step.Id.</span>
+                                                }
+                                                <div>
+                                                    <h3 class="@($"font-medium {(index < _activeStep ? "text-muted-foreground line-through" : "text-foreground")}")">@step.Title</h3>
+                                                    <p class="mt-1 text-muted-foreground text-sm leading-6">@step.Description</p>
+                                                </div>
+                                            </div>
+                                        </button>
+                                    </li>
+                                }
+                            </ul>
+                            <div class="mt-6 rounded-lg bg-muted p-4">
+                                <h4 class="font-medium text-foreground text-sm">Need help?</h4>
+                                <p class="mt-1 text-muted-foreground text-sm">
+                                    Connect with a member of our team at
+                                    <a class="font-medium text-primary" href="mailto:help@example.com">help@example.com</a>.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    @code {
+                        private static readonly Step[] Steps =
+                        [
+                            new("1", "Create your store", "Choose a name, pick a subdomain, and configure your store's basic settings."),
+                            new("2", "Add your products", "Upload your catalog with photos, pricing, and inventory details."),
+                            new("3", "Set up payments", "Connect Stripe or PayPal to start accepting orders from customers."),
+                            new("4", "Launch your store", "Review everything and publish your storefront to the world."),
+                        ];
+
+                        private int _activeStep;
+
+                        private sealed record Step(string Id, string Title, string Description);
+                    }
+                    """),
+        ],
+
+        ["onboarding-04"] =
+        [
+                new("Onboarding04Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `blocks.so/content/components/onboarding/onboarding-04.tsx` (MIT). *@
+
+                    <div data-slot="block" class="flex min-h-dvh items-center justify-center bg-background p-4">
+                        <div class="mx-auto w-full min-w-0 max-w-sm sm:min-w-sm">
+                            <h3 class="font-semibold text-foreground text-lg">Quick start</h3>
+                            <p class="mt-1 text-muted-foreground text-sm">Set up your backend in four simple steps</p>
+                            <Accordion TItem="string" Type="AccordionType.Single" Class="mt-6 space-y-2"
+                                       Value="_openItem" ValueChanged="value => _openItem = value">
+                                @for (var index = 0; index < Steps.Length; index++)
+                                {
+                                    var step = Steps[index];
+                                    var status = index < _activeStep ? "complete" : index == _activeStep ? "current" : "upcoming";
+                                    <AccordionItem Class="border-b! rounded-lg border shadow-xs" Value="@step.Title">
+                                        <AccordionTrigger Class="px-4 hover:no-underline">
+                                            <div class="flex items-center space-x-2">
+                                                @if (status == "complete")
+                                                {
+                                                    <span class="flex size-5 items-center justify-center">
+                                                        <BlockIcon Name="CircleCheck" Class="size-6 shrink-0 text-foreground" />
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="size-5 shrink-0 rounded-full border border-border"></span>
+                                                }
+                                                <p class="@($"font-medium text-sm {(status == "upcoming" ? "text-muted-foreground/60" : "text-foreground")}")">
+                                                    @step.Title
+                                                </p>
+                                            </div>
+                                        </AccordionTrigger>
+                                        <AccordionContent Class="px-4">
+                                            <div class="flex items-center justify-center rounded-md bg-muted px-4 py-5 ring-1 ring-ring ring-inset">
+                                                <div class="max-w-xs text-center">
+                                                    <BlockIcon Name="@step.Icon" Class="mx-auto size-7 shrink-0 text-muted-foreground" />
+                                                    <p class="mt-4 font-semibold text-muted-foreground text-sm">@step.Subtitle</p>
+                                                    <p class="mt-1 text-muted-foreground text-sm">@step.Description</p>
+                                                    @if (status == "complete")
+                                                    {
+                                                        <Button Class="mt-6" Size="ButtonSize.Sm" Variant="ButtonVariant.Outline">@step.ButtonText</Button>
+                                                    }
+                                                    else
+                                                    {
+                                                        <Button Class="mt-6" Size="ButtonSize.Sm" Disabled="@(status == "upcoming")"
+                                                                OnClick="() => CompleteIfCurrent(status)">@step.ButtonText</Button>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </AccordionContent>
+                                    </AccordionItem>
+                                }
+                            </Accordion>
+                        </div>
+                    </div>
+
+                    @code {
+                        private static readonly Step[] Steps =
+                        [
+                            new("Settings2", "Configure your environment", "Environment ready", "Set up your development environment with API keys and preferences.", "Edit settings"),
+                            new("Database", "Connect your database", "Add connection", "Link your PostgreSQL, MySQL, or MongoDB instance to get started.", "Add database"),
+                            new("Calculator", "Define your schema", "Create schema", "Model your data with types, relations, and validation rules.", "Open editor"),
+                            new("ChartBar", "Build your first API", "Generate endpoints", "Auto-generate REST or GraphQL endpoints from your schema in seconds.", "Generate API"),
+                        ];
+
+                        private int _activeStep = 1;
+
+                        private string? _openItem = "Connect your database";
+
+                        private void Complete()
+                        {
+                            _activeStep++;
+                            _openItem = _activeStep < Steps.Length ? Steps[_activeStep].Title : null;
+                        }
+
+                        private void CompleteIfCurrent(string status)
+                        {
+                            if (status == "current")
+                            {
+                                Complete();
+                            }
+                        }
+
+                        private sealed record Step(string Icon, string Title, string Subtitle, string Description, string ButtonText);
+                    }
+                    """),
+        ],
+
+        ["onboarding-05"] =
+        [
+                new("Onboarding05Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `blocks.so/content/components/onboarding/onboarding-05.tsx` (MIT). *@
+
+                    <div data-slot="block" class="flex min-h-dvh items-center justify-center bg-background p-4">
+                        <div class="sm:max-w-lg md:mx-auto">
+                            <h3 class="font-medium text-foreground">Project activity</h3>
+                            <p class="mt-1 text-muted-foreground text-sm leading-6">Recent updates from your team</p>
+                            <ul class="mt-6 space-y-6 pb-2">
+                                @for (var index = 0; index < Steps.Length; index++)
+                                {
+                                    var step = Steps[index];
+                                    <li class="relative flex gap-x-3">
+                                        <div class="@($"absolute top-0 left-0 flex w-6 justify-center {(index == Steps.Length - 1 ? "h-6" : "-bottom-6")}")">
+                                            <span class="w-px bg-border"></span>
+                                        </div>
+                                        <div class="flex items-start space-x-2">
+                                            <div class="flex items-center space-x-2">
+                                                <div class="relative flex size-6 flex-none items-center justify-center bg-background">
+                                                    @if (step.Created)
+                                                    {
+                                                        <div class="size-3 rounded-full border border-gray-300 bg-muted/50 ring-4 ring-background"></div>
+                                                    }
+                                                    else
+                                                    {
+                                                        <div class="size-3 rounded-full border border-gray-300 bg-background ring-4 ring-background"></div>
+                                                    }
+                                                </div>
+                                                <span class="@($"{step.BgColor} inline-flex size-6 flex-none items-center justify-center rounded-full text-primary-foreground text-xs")">
+                                                    @step.Initial
+                                                </span>
+                                            </div>
+                                            <p class="mt-0.5 font-medium text-foreground text-sm">
+                                                @step.Name
+                                                <span class="font-normal text-muted-foreground"> @step.Description</span>
+                                                <span class="font-normal text-muted-foreground/60"> &#8729; @step.Time</span>
+                                            </p>
+                                        </div>
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+
+                    @code {
+                        private static readonly Step[] Steps =
+                        [
+                            new("Sarah K.", "S", "bg-violet-500", true, "Created project \"Brand Refresh\"", "3d ago"),
+                            new("Marcus L.", "M", "bg-orange-500", true, "Uploaded 12 design assets", "2d ago"),
+                            new("Sarah K.", "S", "bg-emerald-500", true, "Shared prototype with stakeholders", "2h ago"),
+                            new("Jamie R.", "J", "bg-fuchsia-500", true, "Left feedback on homepage layout", "5min ago"),
+                            new("Team Ops", "T", "bg-blue-500", false, "Scheduled design review meeting", "today 2:30pm"),
+                        ];
+
+                        private sealed record Step(string Name, string Initial, string BgColor, bool Created, string Description, string Time);
+                    }
+                    """),
+        ],
+
+        ["onboarding-06"] =
+        [
+                new("Onboarding06Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `blocks.so/content/components/onboarding/onboarding-06.tsx` (MIT). *@
+
+                    <div data-slot="block" class="flex min-h-dvh items-center justify-center bg-background p-4">
+                        <div class="sm:mx-auto sm:max-w-lg">
+                            <h3 class="font-medium text-foreground">Deployment progress</h3>
+                            <ul class="mt-6 space-y-6">
+                                @for (var index = 0; index < Steps.Length; index++)
+                                {
+                                    var step = Steps[index];
+                                    <li class="relative flex gap-x-3">
+                                        <div class="@($"absolute top-0 left-0 flex w-6 justify-center {(index == Steps.Length - 1 ? "h-6" : "-bottom-6")}")">
+                                            <span class="w-px bg-border"></span>
+                                        </div>
+                                        <div class="flex items-start space-x-2.5">
+                                            <div class="relative flex size-6 flex-none items-center justify-center bg-background">
+                                                @if (step.Type == "done")
+                                                {
+                                                    <BlockIcon Name="Check" Class="size-5 text-primary" />
+                                                }
+                                                else if (step.Type == "in progress")
+                                                {
+                                                    <div class="size-2.5 rounded-full bg-primary ring-4 ring-background"></div>
+                                                }
+                                                else
+                                                {
+                                                    <div class="size-3 rounded-full border border-border bg-background ring-4 ring-background"></div>
+                                                }
+                                            </div>
+                                            <div>
+                                                <p class="mt-0.5 font-medium text-foreground text-sm">
+                                                    @step.Title
+                                                    <span class="font-normal text-muted-foreground/60"> &#8729; @step.Time</span>
+                                                </p>
+                                                <p class="mt-0.5 text-muted-foreground text-sm leading-6">@step.Description</p>
+                                            </div>
+                                        </div>
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+
+                    @code {
+                        private static readonly Step[] Steps =
+                        [
+                            new("done", "Repository connected", "Linked GitHub repository to deployment pipeline", "3d ago"),
+                            new("done", "Build configuration set", "Configured build commands and environment variables", "2d ago"),
+                            new("done", "Domain configured", "Custom domain verified and SSL certificate issued", "31min ago"),
+                            new("in progress", "Running health checks", "Verifying all endpoints respond correctly", "Running now..."),
+                            new("open", "Go live", "Switch traffic to the new deployment", "Upcoming"),
+                        ];
+
+                        private sealed record Step(string Type, string Title, string Description, string Time);
+                    }
+                    """),
+        ],
+
+        ["onboarding-07"] =
+        [
+                new("Onboarding07Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `blocks.so/content/components/onboarding/onboarding-07.tsx` (MIT). *@
+                    @implements IDisposable
+
+                    <div data-slot="block" class="flex min-h-dvh items-center justify-center bg-background p-4">
+                        <div class="w-full max-w-xl">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-semibold text-foreground">Data Migration</h3>
+                                <Button Class="@(AllComplete ? "opacity-100" : "pointer-events-none opacity-0")"
+                                        Size="ButtonSize.Icon" Variant="ButtonVariant.Secondary" OnClick="RunAgain">
+                                    <BlockIcon Name="RefreshCw" Class="size-4" />
+                                </Button>
+                            </div>
+                            <p class="mt-1 text-muted-foreground text-sm leading-6">Migrating records from your legacy system</p>
+                            <div class="mt-6 flex items-center space-x-2">
+                                @foreach (var step in _steps)
+                                {
+                                    <div class="w-full truncate">
+                                        <Progress Class="h-1.5" Value="@step.Value" />
+                                        <div class="mt-2 flex items-center space-x-1 truncate">
+                                            @if (step.Value >= 100)
+                                            {
+                                                <BlockIcon Name="CircleCheck" Class="size-4 shrink-0 text-primary" />
+                                            }
+                                            else
+                                            {
+                                                <BlockIcon Name="LoaderCircle" Class="size-4 shrink-0 animate-spin text-primary" />
+                                            }
+                                            <p class="truncate text-muted-foreground text-xs">@step.Description</p>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                            <Accordion TItem="string" Type="AccordionType.Single" Class="mt-8" DefaultValue="@("logs")">
+                                <AccordionItem Class="rounded-sm border-b-0" Value="@("logs")">
+                                    <AccordionTrigger Class="font-medium text-foreground text-sm">Logs overview (@_steps.Length)</AccordionTrigger>
+                                    <AccordionContent>
+                                        <ul class="mt-2 space-y-6 pb-2">
+                                            @for (var index = 0; index < _steps.Length; index++)
+                                            {
+                                                var step = _steps[index];
+                                                <li class="relative flex gap-x-3">
+                                                    <div class="@($"absolute top-0 left-0 flex w-6 justify-center {(index == _steps.Length - 1 ? "h-6" : "-bottom-6")}")">
+                                                        <span class="w-px bg-border"></span>
+                                                    </div>
+                                                    <div class="flex items-start space-x-2.5">
+                                                        <div class="relative flex size-6 flex-none items-center justify-center bg-background">
+                                                            @if (step.Value >= 100)
+                                                            {
+                                                                <div class="size-3 rounded-full border border-border bg-muted/50 ring-4 ring-background"></div>
+                                                            }
+                                                            else
+                                                            {
+                                                                <div class="size-3 rounded-full border border-border bg-background ring-4 ring-background"></div>
+                                                            }
+                                                        </div>
+                                                        <div>
+                                                            <p class="mt-0.5 font-medium text-foreground text-sm">@step.Description</p>
+                                                            @if (step.Value >= 100)
+                                                            {
+                                                                <p class="text-muted-foreground text-sm leading-6">
+                                                                    Created on @step.CreatedOn, Runtime: @step.RunTime
+                                                                </p>
+                                                            }
+                                                            else
+                                                            {
+                                                                <p class="text-muted-foreground text-sm leading-6">
+                                                                    12,847 of 28,500 records processed...
+                                                                </p>
+                                                            }
+                                                        </div>
+                                                    </div>
+                                                </li>
+                                            }
+                                        </ul>
+                                    </AccordionContent>
+                                </AccordionItem>
+                            </Accordion>
+                        </div>
+                    </div>
+
+                    @code {
+                        private static readonly Step[] InitialSteps =
+                        [
+                            new("Export records", 100, "2024-03-10 09:32", "12min 18s"),
+                            new("Transform schema", 100, "2024-03-10 10:03", "18min 45s"),
+                            new("Import to new system", 45, null, null),
+                        ];
+
+                        private readonly Step[] _steps = InitialSteps.Select(step => step with { }).ToArray();
+
+                        private Timer? _timer;
+
+                        private bool AllComplete => _steps.All(step => step.Value >= 100);
+
+                        /// <inheritdoc />
+                        protected override void OnInitialized() => Start();
+
+                        private void Start()
+                        {
+                            _timer?.Dispose();
+                            _timer = new Timer(
+                                _ => _ = InvokeAsync(() =>
+                                {
+                                    if (_steps[2].Value >= 100)
+                                    {
+                                        return;
+                                    }
+
+                                    _steps[2] = _steps[2] with { Value = Math.Min(_steps[2].Value + 1.5, 100) };
+                                    if (_steps[2].Value >= 100)
+                                    {
+                                        _steps[2] = new Step("Import to new system", 100, "2024-03-10 10:47", "6min 32s");
+                                    }
+
+                                    StateHasChanged();
+                                }),
+                                null,
+                                TimeSpan.FromMilliseconds(120),
+                                TimeSpan.FromMilliseconds(120));
+                        }
+
+                        private void RunAgain()
+                        {
+                            for (var index = 0; index < InitialSteps.Length; index++)
+                            {
+                                _steps[index] = InitialSteps[index];
+                            }
+
+                            Start();
+                        }
+
+                        /// <inheritdoc />
+                        public void Dispose()
+                        {
+                            _timer?.Dispose();
+                            GC.SuppressFinalize(this);
+                        }
+
+                        private sealed record Step(string Description, double Value, string? CreatedOn, string? RunTime);
+                    }
+                    """),
+        ],
+
         ["preview"] =
         [
                 new("PreviewBlock",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `apps/v4/registry/bases/radix/blocks/preview/index.tsx`: the theme-gallery preview page.
                        Seven fixed-width columns of cards that exercise every ported component. The page is a
@@ -1700,7 +5240,7 @@ public static class BlockCode
                     """),
                 new("Preview01ActivateAgentDialog",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview/cards/activate-agent-dialog.tsx` (the whole card; the upstream name is a
                        leftover — the card itself is static). *@
@@ -1718,7 +5258,7 @@ public static class BlockCode
                             <ItemGroup Class="gap-0">
                                 <Item Size="ItemSize.Xs" Class="px-0">
                                     <ItemMedia Variant="ItemMediaVariant.Icon" Class="self-start">
-                                        <LucideIcon Name="CircleCheck" Class="size-5 fill-primary text-primary-foreground" />
+                                        <BlockIcon Name="CircleCheck" Class="size-5 fill-primary text-primary-foreground" />
                                     </ItemMedia>
                                     <ItemContent>
                                         <ItemTitle Class="inline leading-relaxed font-normal text-muted-foreground *:[strong]:font-medium *:[strong]:text-foreground">
@@ -1729,7 +5269,7 @@ public static class BlockCode
                                 </Item>
                                 <Item Size="ItemSize.Xs" Class="px-0">
                                     <ItemMedia Variant="ItemMediaVariant.Icon" Class="self-start">
-                                        <LucideIcon Name="CircleCheck" Class="size-5 fill-primary text-primary-foreground" />
+                                        <BlockIcon Name="CircleCheck" Class="size-5 fill-primary text-primary-foreground" />
                                     </ItemMedia>
                                     <ItemContent>
                                         <ItemTitle Class="inline leading-relaxed font-normal text-muted-foreground *:[strong]:font-medium *:[strong]:text-foreground">
@@ -1740,7 +5280,7 @@ public static class BlockCode
                                 </Item>
                                 <Item Size="ItemSize.Xs" Class="px-0">
                                     <ItemMedia Variant="ItemMediaVariant.Icon" Class="self-start">
-                                        <LucideIcon Name="CircleCheck" Class="size-5 fill-primary text-primary-foreground" />
+                                        <BlockIcon Name="CircleCheck" Class="size-5 fill-primary text-primary-foreground" />
                                     </ItemMedia>
                                     <ItemContent>
                                         <ItemTitle Class="inline leading-relaxed font-normal text-muted-foreground *:[strong]:font-medium *:[strong]:text-foreground">
@@ -1770,10 +5310,11 @@ public static class BlockCode
                     """),
                 new("Preview01AnalyticsCard",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview/cards/analytics-card.tsx`: the small analytics card whose area chart
-                       starts with the third month's tooltip active (Recharts' defaultIndex). *@
+                       shows the third month's tooltip as soon as the card is hovered (Recharts' defaultIndex; the box
+                       itself only appears on hover). *@
 
                     <Card Size="CardSize.Sm" Class="mx-auto w-full max-w-sm data-[size=sm]:pb-0">
                         <CardHeader>
@@ -1825,7 +5366,7 @@ public static class BlockCode
                     """),
                 new("Preview01AnomalyAlert",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview/cards/anomaly-alert.tsx`. *@
 
@@ -1848,7 +5389,7 @@ public static class BlockCode
                     """),
                 new("Preview01BarChartCard",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview/cards/bar-chart-card.tsx`: six months of grouped desktop/mobile bars, the
                        dashed tooltip indicator, the legend and the three statistic columns. *@
@@ -1941,7 +5482,7 @@ public static class BlockCode
                     """),
                 new("Preview01BookAppointment",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview/cards/book-appointment.tsx`. *@
 
@@ -1954,7 +5495,7 @@ public static class BlockCode
                             <FieldGroup>
                                 <Field>
                                     <FieldLabel>Available on March 18, 2026</FieldLabel>
-                                    <ToggleGroup Type="ToggleGroupType.Multiple" Spacing="2" DefaultValues="DefaultSlots">
+                                    <ToggleGroup TItem="string" Type="ToggleGroupType.Multiple" Spacing="2" DefaultValues="DefaultSlots">
                                         @foreach (var (time, index) in Times.Select((time, index) => (time, index)))
                                         {
                                             <ToggleGroupItem Value="@($"slot-{index}")">
@@ -1982,19 +5523,19 @@ public static class BlockCode
                     """),
                 new("Preview01CodespacesCard",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview/cards/codespaces-card.tsx`: the Codespaces/Local tabs, the empty state
                        and the "Create Codespace" spinner. The upstream 2 s timeout is a Blazor delay. *@
 
                     <Card>
                         <CardContent>
-                            <Tabs DefaultValue="codespaces">
+                            <Tabs TItem="string" DefaultValue="@("codespaces")">
                                 <TabsList Class="w-full">
-                                    <TabsTrigger Value="codespaces">Codespaces</TabsTrigger>
-                                    <TabsTrigger Value="local">Local</TabsTrigger>
+                                    <TabsTrigger Value="@("codespaces")">Codespaces</TabsTrigger>
+                                    <TabsTrigger Value="@("local")">Local</TabsTrigger>
                                 </TabsList>
-                                <TabsContent Value="codespaces">
+                                <TabsContent Value="@("codespaces")">
                                     <Item Size="ItemSize.Sm" Class="px-1 pt-2">
                                         <ItemContent>
                                             <ItemTitle>Codespaces</ItemTitle>
@@ -2004,7 +5545,7 @@ public static class BlockCode
                                             <Tooltip>
                                                 <TooltipTrigger>
                                                     <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm">
-                                                        <LucideIcon Name="Plus" />
+                                                        <BlockIcon Name="Plus" />
                                                     </Button>
                                                 </TooltipTrigger>
                                                 <TooltipContent>
@@ -2014,36 +5555,36 @@ public static class BlockCode
                                             <DropdownMenu>
                                                 <DropdownMenuTrigger>
                                                     <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm">
-                                                        <LucideIcon Name="MoreHorizontal" />
+                                                        <BlockIcon Name="MoreHorizontal" />
                                                     </Button>
                                                 </DropdownMenuTrigger>
                                                 <DropdownMenuContent Align="end" Class="w-56">
                                                     <DropdownMenuGroup>
                                                         <DropdownMenuItem>
-                                                            <LucideIcon Name="Plus" />
+                                                            <BlockIcon Name="Plus" />
                                                             New with options...
                                                         </DropdownMenuItem>
                                                         <DropdownMenuItem>
-                                                            <LucideIcon Name="Archive" />
+                                                            <BlockIcon Name="Archive" />
                                                             Configure container
                                                         </DropdownMenuItem>
                                                         <DropdownMenuItem>
-                                                            <LucideIcon Name="Sparkles" />
+                                                            <BlockIcon Name="Sparkles" />
                                                             Set up prebuilds
                                                         </DropdownMenuItem>
                                                     </DropdownMenuGroup>
                                                     <DropdownMenuSeparator />
                                                     <DropdownMenuGroup>
                                                         <DropdownMenuItem>
-                                                            <LucideIcon Name="Archive" />
+                                                            <BlockIcon Name="Archive" />
                                                             Manage codespaces
                                                         </DropdownMenuItem>
                                                         <DropdownMenuItem>
-                                                            <LucideIcon Name="Share" />
+                                                            <BlockIcon Name="Share" />
                                                             Share deep link
                                                         </DropdownMenuItem>
                                                         <DropdownMenuItem>
-                                                            <LucideIcon Name="Info" />
+                                                            <BlockIcon Name="Info" />
                                                             What are codespaces?
                                                         </DropdownMenuItem>
                                                     </DropdownMenuGroup>
@@ -2055,7 +5596,7 @@ public static class BlockCode
                                     <Empty Class="p-4">
                                         <EmptyHeader>
                                             <EmptyMedia Variant="EmptyMediaVariant.Icon">
-                                                <LucideIcon Name="Archive" />
+                                                <BlockIcon Name="Archive" />
                                             </EmptyMedia>
                                             <EmptyTitle>No codespaces</EmptyTitle>
                                             <EmptyDescription>
@@ -2081,11 +5622,11 @@ public static class BlockCode
                                         Codespace usage for this repository is paid for by <span class="font-medium">@("shadcn")</span>.
                                     </div>
                                 </TabsContent>
-                                <TabsContent Value="local">
+                                <TabsContent Value="@("local")">
                                     <Item Size="ItemSize.Sm" Class="hidden p-0">
                                         <ItemContent>
                                             <ItemTitle Class="gap-2">
-                                                <LucideIcon Name="Terminal" Class="size-4" />
+                                                <BlockIcon Name="Terminal" Class="size-4" />
                                                 Clone
                                             </ItemTitle>
                                         </ItemContent>
@@ -2093,7 +5634,7 @@ public static class BlockCode
                                             <Tooltip>
                                                 <TooltipTrigger>
                                                     <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Icon">
-                                                        <LucideIcon Name="Info" />
+                                                        <BlockIcon Name="Info" />
                                                     </Button>
                                                 </TooltipTrigger>
                                                 <TooltipContent>
@@ -2102,20 +5643,20 @@ public static class BlockCode
                                             </Tooltip>
                                         </ItemActions>
                                     </Item>
-                                    <Tabs DefaultValue="https">
+                                    <Tabs TItem="string" DefaultValue="@("https")">
                                         <TabsList Variant="TabsListVariant.Line" Class="w-full justify-start border-b *:[button]:flex-0">
-                                            <TabsTrigger Value="https">HTTPS</TabsTrigger>
-                                            <TabsTrigger Value="ssh">SSH</TabsTrigger>
-                                            <TabsTrigger Value="cli">GitHub CLI</TabsTrigger>
+                                            <TabsTrigger Value="@("https")">HTTPS</TabsTrigger>
+                                            <TabsTrigger Value="@("ssh")">SSH</TabsTrigger>
+                                            <TabsTrigger Value="@("cli")">GitHub CLI</TabsTrigger>
                                         </TabsList>
                                         <div class="rounded-md border bg-muted/30 p-2">
-                                            <TabsContent Value="https">
+                                            <TabsContent Value="@("https")">
                                                 <Field Class="gap-2">
                                                     <FieldLabel For="https-url" Class="sr-only">HTTPS URL</FieldLabel>
                                                     <InputGroup>
                                                         <InputGroupAddon Align="InputGroupAlign.InlineEnd">
                                                             <InputGroupButton Variant="ButtonVariant.Ghost" Size="InputGroupButtonSize.IconXs">
-                                                                <LucideIcon Name="Copy" />
+                                                                <BlockIcon Name="Copy" />
                                                             </InputGroupButton>
                                                         </InputGroupAddon>
                                                         <InputGroupInput Id="https-url" Value="https://github.com/shadcn-ui/ui.git" ReadOnly="true" />
@@ -2125,13 +5666,13 @@ public static class BlockCode
                                                     </FieldDescription>
                                                 </Field>
                                             </TabsContent>
-                                            <TabsContent Value="ssh">
+                                            <TabsContent Value="@("ssh")">
                                                 <Field Class="gap-2">
                                                     <FieldLabel For="ssh-url" Class="sr-only">SSH URL</FieldLabel>
                                                     <InputGroup>
                                                         <InputGroupAddon Align="InputGroupAlign.InlineEnd">
                                                             <InputGroupButton Variant="ButtonVariant.Ghost" Size="InputGroupButtonSize.IconXs">
-                                                                <LucideIcon Name="Copy" />
+                                                                <BlockIcon Name="Copy" />
                                                             </InputGroupButton>
                                                         </InputGroupAddon>
                                                         <InputGroupInput Id="ssh-url" Value="git@github.com:shadcn-ui/ui.git" ReadOnly="true" />
@@ -2141,13 +5682,13 @@ public static class BlockCode
                                                     </FieldDescription>
                                                 </Field>
                                             </TabsContent>
-                                            <TabsContent Value="cli">
+                                            <TabsContent Value="@("cli")">
                                                 <Field Class="gap-2">
                                                     <FieldLabel For="cli-command" Class="sr-only">CLI Command</FieldLabel>
                                                     <InputGroup>
                                                         <InputGroupAddon Align="InputGroupAlign.InlineEnd">
                                                             <InputGroupButton Variant="ButtonVariant.Ghost" Size="InputGroupButtonSize.IconXs">
-                                                                <LucideIcon Name="Copy" />
+                                                                <BlockIcon Name="Copy" />
                                                             </InputGroupButton>
                                                         </InputGroupAddon>
                                                         <InputGroupInput Id="cli-command" Value="gh repo clone shadcn-ui/ui" ReadOnly="true" />
@@ -2163,11 +5704,11 @@ public static class BlockCode
                                     <Separator Class="-mx-2 my-2 w-auto!" />
                                     <div class="flex flex-col">
                                         <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="justify-start gap-1.5">
-                                            <LucideIcon Name="AppWindow" data-icon="inline-start" />
+                                            <BlockIcon Name="AppWindow" data-icon="inline-start" />
                                             Open with GitHub Desktop
                                         </Button>
                                         <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="justify-start gap-1.5">
-                                            <LucideIcon Name="Download" data-icon="inline-start" />
+                                            <BlockIcon Name="Download" data-icon="inline-start" />
                                             Download ZIP
                                         </Button>
                                     </div>
@@ -2194,7 +5735,7 @@ public static class BlockCode
                     """),
                 new("Preview01ContributionsActivity",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview/cards/contributions-activity.tsx`. *@
 
@@ -2246,7 +5787,7 @@ public static class BlockCode
                     """),
                 new("Preview01Contributors",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview/cards/contributors.tsx`: the grayscale avatar wall. GitHub profile images
                        are replaced with the demo's `/avatars` set. *@
@@ -2278,28 +5819,28 @@ public static class BlockCode
                     @code {
                         private static readonly (string Name, string Image)[] Contributors =
                         [
-                            ("shadcn", "/avatars/shadcn.jpg"),
-                            ("vercel", "/avatars/01.png"),
-                            ("nextjs", "/avatars/02.png"),
-                            ("tailwindlabs", "/avatars/03.png"),
-                            ("typescript-lang", "/avatars/04.png"),
-                            ("eslint", "/avatars/05.png"),
-                            ("prettier", "/avatars/06.png"),
-                            ("babel", "/avatars/07.png"),
-                            ("webpack", "/avatars/08.png"),
-                            ("rollup", "/avatars/09.png"),
-                            ("parcel", "/avatars/10.png"),
-                            ("vite", "/avatars/01.png"),
-                            ("react", "/avatars/02.png"),
-                            ("vue", "/avatars/03.png"),
-                            ("angular", "/avatars/04.png"),
-                            ("solid", "/avatars/05.png"),
+                            ("shadcn", "_content/DB.Blazor.ShadcnUI.Blocks/avatars/shadcn.jpg"),
+                            ("vercel", "_content/DB.Blazor.ShadcnUI.Blocks/avatars/01.png"),
+                            ("nextjs", "_content/DB.Blazor.ShadcnUI.Blocks/avatars/02.png"),
+                            ("tailwindlabs", "_content/DB.Blazor.ShadcnUI.Blocks/avatars/03.png"),
+                            ("typescript-lang", "_content/DB.Blazor.ShadcnUI.Blocks/avatars/04.png"),
+                            ("eslint", "_content/DB.Blazor.ShadcnUI.Blocks/avatars/05.png"),
+                            ("prettier", "_content/DB.Blazor.ShadcnUI.Blocks/avatars/06.png"),
+                            ("babel", "_content/DB.Blazor.ShadcnUI.Blocks/avatars/07.png"),
+                            ("webpack", "_content/DB.Blazor.ShadcnUI.Blocks/avatars/08.png"),
+                            ("rollup", "_content/DB.Blazor.ShadcnUI.Blocks/avatars/09.png"),
+                            ("parcel", "_content/DB.Blazor.ShadcnUI.Blocks/avatars/10.png"),
+                            ("vite", "_content/DB.Blazor.ShadcnUI.Blocks/avatars/01.png"),
+                            ("react", "_content/DB.Blazor.ShadcnUI.Blocks/avatars/02.png"),
+                            ("vue", "_content/DB.Blazor.ShadcnUI.Blocks/avatars/03.png"),
+                            ("angular", "_content/DB.Blazor.ShadcnUI.Blocks/avatars/04.png"),
+                            ("solid", "_content/DB.Blazor.ShadcnUI.Blocks/avatars/05.png"),
                         ];
                     }
                     """),
                 new("Preview01EnvironmentVariables",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview/cards/environment-variables.tsx`. *@
 
@@ -2336,7 +5877,7 @@ public static class BlockCode
                     """),
                 new("Preview01FeedbackForm",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview/cards/feedback-form.tsx`. The form's submit is swallowed (upstream has no
                        submit handler either); the native select and the textarea keep their state. *@
@@ -2402,7 +5943,7 @@ public static class BlockCode
                     """),
                 new("Preview01FileUpload",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview/cards/file-upload.tsx`. *@
 
@@ -2415,7 +5956,7 @@ public static class BlockCode
                             <Empty Class="border">
                                 <EmptyHeader>
                                     <EmptyMedia Variant="EmptyMediaVariant.Icon">
-                                        <LucideIcon Name="Download" />
+                                        <BlockIcon Name="Download" />
                                     </EmptyMedia>
                                     <EmptyTitle>Upload files</EmptyTitle>
                                     <EmptyDescription>PNG, JPG, PDF up to 10MB</EmptyDescription>
@@ -2429,7 +5970,7 @@ public static class BlockCode
                     """),
                 new("Preview01GithubProfile",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview/cards/github-profile.tsx`. *@
 
@@ -2490,7 +6031,7 @@ public static class BlockCode
                     """),
                 new("Preview01IconPreviewGrid",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview/cards/icon-preview-grid.tsx`: the sixteen lucide glyphs the preview
                        grid shows, each in a ringed 8×8 tile. *@
@@ -2501,7 +6042,7 @@ public static class BlockCode
                                 @foreach (var icon in Icons)
                                 {
                                     <div class="flex size-8 items-center justify-center rounded-md ring ring-border style-sera:rounded-none *:[svg]:size-4">
-                                        <LucideIcon Name="@icon" />
+                                        <BlockIcon Name="@icon" />
                                     </div>
                                 }
                             </div>
@@ -2533,7 +6074,7 @@ public static class BlockCode
                     """),
                 new("Preview01InviteTeam",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview/cards/invite-team.tsx`. *@
 
@@ -2548,15 +6089,15 @@ public static class BlockCode
                                 {
                                     <div class="flex items-center gap-2">
                                         <Input Value="@invite.Email" Class="flex-1" />
-                                        <Select DefaultValue="@invite.Role">
+                                        <Select TItem="string" DefaultValue="@invite.Role">
                                             <SelectTrigger Class="w-24">
                                                 <SelectValue />
                                             </SelectTrigger>
                                             <SelectContent Position="SelectPosition.Popper">
                                                 <SelectGroup>
-                                                    <SelectItem Value="admin">Admin</SelectItem>
-                                                    <SelectItem Value="editor">Editor</SelectItem>
-                                                    <SelectItem Value="viewer">Viewer</SelectItem>
+                                                    <SelectItem Value="@("admin")">Admin</SelectItem>
+                                                    <SelectItem Value="@("editor")">Editor</SelectItem>
+                                                    <SelectItem Value="@("viewer")">Viewer</SelectItem>
                                                 </SelectGroup>
                                             </SelectContent>
                                         </Select>
@@ -2564,7 +6105,7 @@ public static class BlockCode
                                 }
                             </div>
                             <Button Variant="ButtonVariant.Outline">
-                                <LucideIcon Name="Plus" data-icon="inline-start" />
+                                <BlockIcon Name="Plus" data-icon="inline-start" />
                                 Add another
                             </Button>
                             <Separator />
@@ -2574,7 +6115,7 @@ public static class BlockCode
                                     <InputGroupInput Id="invite-link" Value="https://app.co/invite/x8f2k" ReadOnly="true" />
                                     <InputGroupAddon Align="InputGroupAlign.InlineEnd">
                                         <InputGroupButton Size="InputGroupButtonSize.IconXs" aria-label="Copy link">
-                                            <LucideIcon Name="Copy" />
+                                            <BlockIcon Name="Copy" />
                                         </InputGroupButton>
                                     </InputGroupAddon>
                                 </InputGroup>
@@ -2595,7 +6136,7 @@ public static class BlockCode
                     """),
                 new("Preview01Invoice",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @using System.Globalization
 
@@ -2689,7 +6230,7 @@ public static class BlockCode
                     """),
                 new("Preview01LiveWaveform",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @using System.Globalization
 
@@ -2812,7 +6353,7 @@ public static class BlockCode
                     """),
                 new("Preview01NoTeamMembers",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview/cards/no-team-members.tsx`. *@
 
@@ -2823,15 +6364,15 @@ public static class BlockCode
                                     <EmptyMedia>
                                         <AvatarGroup Class="grayscale">
                                             <Avatar Size="AvatarSize.Lg">
-                                                <AvatarImage Src="/avatars/shadcn.jpg" Alt="shadcn" />
+                                                <AvatarImage src="_content/DB.Blazor.ShadcnUI.Blocks/avatars/shadcn.jpg" Alt="shadcn" />
                                                 <AvatarFallback>CN</AvatarFallback>
                                             </Avatar>
                                             <Avatar Size="AvatarSize.Lg">
-                                                <AvatarImage Src="/avatars/01.png" Alt="maxleiter" />
+                                                <AvatarImage src="_content/DB.Blazor.ShadcnUI.Blocks/avatars/01.png" Alt="maxleiter" />
                                                 <AvatarFallback>LR</AvatarFallback>
                                             </Avatar>
                                             <Avatar Size="AvatarSize.Lg">
-                                                <AvatarImage Src="/avatars/02.png" Alt="evilrabbit" />
+                                                <AvatarImage src="_content/DB.Blazor.ShadcnUI.Blocks/avatars/02.png" Alt="evilrabbit" />
                                                 <AvatarFallback>ER</AvatarFallback>
                                             </Avatar>
                                         </AvatarGroup>
@@ -2850,7 +6391,7 @@ public static class BlockCode
                     """),
                 new("Preview01NotFound",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview/cards/not-found.tsx`. *@
 
@@ -2868,7 +6409,7 @@ public static class BlockCode
                                     <InputGroup Class="w-3/4">
                                         <InputGroupInput Placeholder="Try searching for pages..." />
                                         <InputGroupAddon>
-                                            <LucideIcon Name="Search" />
+                                            <BlockIcon Name="Search" />
                                         </InputGroupAddon>
                                         <InputGroupAddon Align="InputGroupAlign.InlineEnd">
                                             <Kbd>/</Kbd>
@@ -2882,14 +6423,14 @@ public static class BlockCode
                     """),
                 new("Preview01ObservabilityCard",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview/cards/observability-card.tsx`. Upstream loads an Unsplash photo; the demo
                        ships `/placeholder.svg`, so that is used instead of an external request. *@
 
                     <Card Class="relative w-full max-w-md overflow-hidden pt-0">
                         <div class="absolute inset-0 z-30 aspect-video bg-primary opacity-50 mix-blend-color"></div>
-                        <img src="/placeholder.svg" alt="Photo by mymind on Unsplash" title="Photo by mymind on Unsplash"
+                        <img src="_content/DB.Blazor.ShadcnUI.Blocks/placeholder.svg" alt="Photo by mymind on Unsplash" title="Photo by mymind on Unsplash"
                              class="relative z-20 aspect-video w-full object-cover brightness-60 grayscale" />
                         <CardHeader>
                             <CardTitle>Observability Plus is replacing Monitoring</CardTitle>
@@ -2902,7 +6443,7 @@ public static class BlockCode
                         <CardFooter>
                             <Button>
                                 Create Query
-                                <LucideIcon Name="Plus" data-icon="inline-end" />
+                                <BlockIcon Name="Plus" data-icon="inline-end" />
                             </Button>
                             <Badge Variant="BadgeVariant.Secondary" Class="ml-auto">
                                 Warning
@@ -2912,7 +6453,7 @@ public static class BlockCode
                     """),
                 new("Preview01PieChartCard",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @using System.Globalization
 
@@ -2984,7 +6525,7 @@ public static class BlockCode
                     """),
                 new("Preview01ReportBug",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview/cards/report-bug.tsx`. *@
 
@@ -3002,32 +6543,32 @@ public static class BlockCode
                                 <div class="grid grid-cols-2 gap-3">
                                     <Field>
                                         <FieldLabel For="bug-severity">Severity</FieldLabel>
-                                        <Select DefaultValue="medium">
+                                        <Select TItem="string" DefaultValue="@("medium")">
                                             <SelectTrigger Id="bug-severity" Class="w-full">
                                                 <SelectValue />
                                             </SelectTrigger>
                                             <SelectContent>
                                                 <SelectGroup>
-                                                    <SelectItem Value="critical">Critical</SelectItem>
-                                                    <SelectItem Value="high">High</SelectItem>
-                                                    <SelectItem Value="medium">Medium</SelectItem>
-                                                    <SelectItem Value="low">Low</SelectItem>
+                                                    <SelectItem Value="@("critical")">Critical</SelectItem>
+                                                    <SelectItem Value="@("high")">High</SelectItem>
+                                                    <SelectItem Value="@("medium")">Medium</SelectItem>
+                                                    <SelectItem Value="@("low")">Low</SelectItem>
                                                 </SelectGroup>
                                             </SelectContent>
                                         </Select>
                                     </Field>
                                     <Field>
                                         <FieldLabel For="bug-component">Component</FieldLabel>
-                                        <Select DefaultValue="dashboard">
+                                        <Select TItem="string" DefaultValue="@("dashboard")">
                                             <SelectTrigger Id="bug-component" Class="w-full">
                                                 <SelectValue />
                                             </SelectTrigger>
                                             <SelectContent>
                                                 <SelectGroup>
-                                                    <SelectItem Value="dashboard">Dashboard</SelectItem>
-                                                    <SelectItem Value="auth">Auth</SelectItem>
-                                                    <SelectItem Value="api">API</SelectItem>
-                                                    <SelectItem Value="billing">Billing</SelectItem>
+                                                    <SelectItem Value="@("dashboard")">Dashboard</SelectItem>
+                                                    <SelectItem Value="@("auth")">Auth</SelectItem>
+                                                    <SelectItem Value="@("api")">API</SelectItem>
+                                                    <SelectItem Value="@("billing")">Billing</SelectItem>
                                                 </SelectGroup>
                                             </SelectContent>
                                         </Select>
@@ -3055,7 +6596,7 @@ public static class BlockCode
                     """),
                 new("Preview01ShippingAddress",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview/cards/shipping-address.tsx`. *@
 
@@ -3081,15 +6622,15 @@ public static class BlockCode
                                     </Field>
                                     <Field>
                                         <FieldLabel For="shipping-state">State</FieldLabel>
-                                        <Select DefaultValue="CA">
+                                        <Select TItem="string" DefaultValue="@("CA")">
                                             <SelectTrigger Id="shipping-state" Class="w-full">
                                                 <SelectValue />
                                             </SelectTrigger>
                                             <SelectContent>
                                                 <SelectGroup>
-                                                    <SelectItem Value="CA">California</SelectItem>
-                                                    <SelectItem Value="NY">New York</SelectItem>
-                                                    <SelectItem Value="TX">Texas</SelectItem>
+                                                    <SelectItem Value="@("CA")">California</SelectItem>
+                                                    <SelectItem Value="@("NY")">New York</SelectItem>
+                                                    <SelectItem Value="@("TX")">Texas</SelectItem>
                                                 </SelectGroup>
                                             </SelectContent>
                                         </Select>
@@ -3102,15 +6643,15 @@ public static class BlockCode
                                     </Field>
                                     <Field>
                                         <FieldLabel For="shipping-country">Country</FieldLabel>
-                                        <Select DefaultValue="US">
+                                        <Select TItem="string" DefaultValue="@("US")">
                                             <SelectTrigger Id="shipping-country" Class="w-full">
                                                 <SelectValue />
                                             </SelectTrigger>
                                             <SelectContent>
                                                 <SelectGroup>
-                                                    <SelectItem Value="US">United States</SelectItem>
-                                                    <SelectItem Value="CA">Canada</SelectItem>
-                                                    <SelectItem Value="UK">United Kingdom</SelectItem>
+                                                    <SelectItem Value="@("US")">United States</SelectItem>
+                                                    <SelectItem Value="@("CA")">Canada</SelectItem>
+                                                    <SelectItem Value="@("UK")">United Kingdom</SelectItem>
                                                 </SelectGroup>
                                             </SelectContent>
                                         </Select>
@@ -3136,7 +6677,7 @@ public static class BlockCode
                     """),
                 new("Preview01Shortcuts",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview/cards/shortcuts.tsx`. *@
 
@@ -3184,7 +6725,7 @@ public static class BlockCode
                     """),
                 new("Preview01SkeletonLoading",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview/cards/skeleton-loading.tsx`. *@
 
@@ -3211,7 +6752,7 @@ public static class BlockCode
                     """),
                 new("Preview01SleepReport",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview/cards/sleep-report.tsx`: the stacked deep/light/REM bars without axes or
                        tooltip, plus the four summary cells. *@
@@ -3288,7 +6829,7 @@ public static class BlockCode
                     """),
                 new("Preview01StyleOverview",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview/cards/style-overview.tsx`. Upstream reads the style and font from the
                        create page's design-system search params; the demo renders its selected preset (Nova) and its
@@ -3344,7 +6885,7 @@ public static class BlockCode
                     """),
                 new("Preview01TypographySpecimen",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview/cards/typography-specimen.tsx`. *@
 
@@ -3392,16 +6933,16 @@ public static class BlockCode
                                         </div>
                                         <Field>
                                             <FieldLabel For="feedback-category">Category</FieldLabel>
-                                            <Select DefaultValue="general">
+                                            <Select TItem="string" DefaultValue="@("general")">
                                                 <SelectTrigger Id="feedback-category" Class="w-full">
                                                     <SelectValue />
                                                 </SelectTrigger>
                                                 <SelectContent>
                                                     <SelectGroup>
-                                                        <SelectItem Value="general">General</SelectItem>
-                                                        <SelectItem Value="bug">Bug Report</SelectItem>
-                                                        <SelectItem Value="feature">Feature Request</SelectItem>
-                                                        <SelectItem Value="improvement">Improvement</SelectItem>
+                                                        <SelectItem Value="@("general")">General</SelectItem>
+                                                        <SelectItem Value="@("bug")">Bug Report</SelectItem>
+                                                        <SelectItem Value="@("feature")">Feature Request</SelectItem>
+                                                        <SelectItem Value="@("improvement")">Improvement</SelectItem>
                                                     </SelectGroup>
                                                 </SelectContent>
                                             </Select>
@@ -3431,7 +6972,7 @@ public static class BlockCode
                     """),
                 new("Preview01UIElements",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview/cards/ui-elements.tsx`: one card per component family; every control is
                        live (buttons, modal, menu, radio, checkbox, switch, slider). *@
@@ -3467,7 +7008,7 @@ public static class BlockCode
                                         <InputGroupInput Placeholder="Name" />
                                         <InputGroupAddon Align="InputGroupAlign.InlineEnd">
                                             <InputGroupText>
-                                                <LucideIcon Name="Search" />
+                                                <BlockIcon Name="Search" />
                                             </InputGroupText>
                                         </InputGroupAddon>
                                     </InputGroup>
@@ -3482,9 +7023,9 @@ public static class BlockCode
                                     <Badge Variant="BadgeVariant.Secondary">Secondary</Badge>
                                     <Badge Variant="BadgeVariant.Outline">Outline</Badge>
                                 </div>
-                                <RadioGroup DefaultValue="apple" Class="ml-auto flex w-fit gap-3">
-                                    <RadioGroupItem Value="apple" />
-                                    <RadioGroupItem Value="banana" />
+                                <RadioGroup TItem="string" DefaultValue="@("apple")" Class="ml-auto flex w-fit gap-3">
+                                    <RadioGroupItem Value="@("apple")" />
+                                    <RadioGroupItem Value="@("banana")" />
                                 </RadioGroup>
                                 <div class="flex gap-3">
                                     <Checkbox Checked="true" />
@@ -3525,7 +7066,7 @@ public static class BlockCode
                                     <DropdownMenu>
                                         <DropdownMenuTrigger>
                                             <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Icon">
-                                                <LucideIcon Name="ChevronUp" />
+                                                <BlockIcon Name="ChevronUp" />
                                             </Button>
                                         </DropdownMenuTrigger>
                                         <DropdownMenuContent Align="end" Side="top" Class="w-fit">
@@ -3564,7 +7105,7 @@ public static class BlockCode
                     """),
                 new("Preview01UsageCard",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @using System.Globalization
 
@@ -3633,7 +7174,7 @@ public static class BlockCode
                     """),
                 new("Preview01Visitors",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview/cards/visitors.tsx`: the six-month area chart with the hidden X axis and
                        the month-over-month badge. *@
@@ -3694,7 +7235,7 @@ public static class BlockCode
                     """),
                 new("Preview01WeeklyFitnessSummary",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview/cards/weekly-fitness-summary.tsx`: seven day columns, each with a
                        load bar whose height is the percentage of the track. *@
@@ -3742,7 +7283,7 @@ public static class BlockCode
         [
                 new("Preview02Block",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `apps/v4/registry/bases/radix/blocks/preview-02/index.tsx`: the commerce-dashboard
                        theme gallery. Every card is a `Preview02<Part>` component in this folder, in the same
@@ -3809,7 +7350,7 @@ public static class BlockCode
                     """),
                 new("Preview02AccountAccess",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview-02/cards/account-access.tsx`. *@
 
@@ -3839,13 +7380,13 @@ public static class BlockCode
                         </CardContent>
                         <CardFooter Class="flex-col gap-4">
                             <Button Class="w-full">
-                                <LucideIcon Name="CircleDot" />
+                                <BlockIcon Name="CircleDot" />
                                 Update Security
                             </Button>
                             <Item Variant="ItemVariant.Muted">
                                 <a href="#" class="flex w-full items-center gap-3">
                                     <ItemMedia Variant="ItemMediaVariant.Icon">
-                                        <LucideIcon Name="CircleAlert" Class="text-destructive" />
+                                        <BlockIcon Name="CircleAlert" Class="text-destructive" />
                                     </ItemMedia>
                                     <ItemContent>
                                         <ItemTitle>Danger Zone</ItemTitle>
@@ -3853,7 +7394,7 @@ public static class BlockCode
                                             Archive account and remove catalog
                                         </ItemDescription>
                                     </ItemContent>
-                                    <LucideIcon Name="ArrowRight" Class="size-4" />
+                                    <BlockIcon Name="ArrowRight" Class="size-4" />
                                 </a>
                             </Item>
                         </CardFooter>
@@ -3861,7 +7402,7 @@ public static class BlockCode
                     """),
                 new("Preview02CardOverview",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview-02/cards/card-overview.tsx`. *@
 
@@ -3931,7 +7472,7 @@ public static class BlockCode
                     """),
                 new("Preview02ClaimableBalance",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview-02/cards/claimable-balance.tsx`. *@
 
@@ -3973,7 +7514,7 @@ public static class BlockCode
                     """),
                 new("Preview02ContributionHistory",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview-02/cards/contribution-history.tsx`. *@
 
@@ -4044,7 +7585,7 @@ public static class BlockCode
                     """),
                 new("Preview02CoverArt",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview-02/cards/cover-art.tsx`. The upstream "Upload Artwork" button is a
                        `<Button asChild>` around a `<label>`; here the label carries the same button classes so a
@@ -4058,7 +7599,7 @@ public static class BlockCode
                             </Label>
                             <Item Class="aspect-square" Variant="ItemVariant.Outline">
                                 <label for="cover-art" class="flex size-full cursor-pointer items-center justify-center">
-                                    <LucideIcon Name="Image" Class="size-10 text-muted-foreground/50" />
+                                    <BlockIcon Name="Image" Class="size-10 text-muted-foreground/50" />
                                 </label>
                             </Item>
                             <input id="cover-art" type="file" accept="image/jpeg,image/png" class="sr-only" />
@@ -4083,7 +7624,7 @@ public static class BlockCode
                     """),
                 new("Preview02DividendIncome",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview-02/cards/dividend-income.tsx`. *@
 
@@ -4095,7 +7636,7 @@ public static class BlockCode
                             </CardDescription>
                             <CardAction>
                                 <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" Class="bg-muted">
-                                    <LucideIcon Name="X" />
+                                    <BlockIcon Name="X" />
                                 </Button>
                             </CardAction>
                         </CardHeader>
@@ -4169,7 +7710,7 @@ public static class BlockCode
                     """),
                 new("Preview02EmptyConnectBank",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview-02/cards/empty-connect-bank.tsx`. *@
 
@@ -4177,7 +7718,7 @@ public static class BlockCode
                         <CardContent>
                             <Empty Class="p-4">
                                 <EmptyMedia Variant="EmptyMediaVariant.Icon">
-                                    <LucideIcon Name="CreditCard" />
+                                    <BlockIcon Name="CreditCard" />
                                 </EmptyMedia>
                                 <EmptyHeader>
                                     <EmptyTitle>Connect Bank</EmptyTitle>
@@ -4195,7 +7736,7 @@ public static class BlockCode
                     """),
                 new("Preview02EmptyDistributeTrack",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview-02/cards/empty-distribute-track.tsx`. *@
 
@@ -4203,7 +7744,7 @@ public static class BlockCode
                         <CardContent>
                             <Empty Class="p-4">
                                 <EmptyMedia Variant="EmptyMediaVariant.Icon">
-                                    <LucideIcon Name="Plus" />
+                                    <BlockIcon Name="Plus" />
                                 </EmptyMedia>
                                 <EmptyHeader>
                                     <EmptyTitle>Distribute Track</EmptyTitle>
@@ -4221,7 +7762,7 @@ public static class BlockCode
                     """),
                 new("Preview02EmptyExploreCatalog",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview-02/cards/empty-explore-catalog.tsx`. *@
 
@@ -4229,7 +7770,7 @@ public static class BlockCode
                         <CardContent>
                             <Empty Class="p-4">
                                 <EmptyMedia Variant="EmptyMediaVariant.Icon">
-                                    <LucideIcon Name="AudioLines" />
+                                    <BlockIcon Name="AudioLines" />
                                 </EmptyMedia>
                                 <EmptyHeader>
                                     <EmptyTitle>Explore Catalog</EmptyTitle>
@@ -4247,25 +7788,25 @@ public static class BlockCode
                     """),
                 new("Preview02Faq",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview-02/cards/faq.tsx`. *@
 
                     <Card>
                         <CardContent>
-                            <Tabs DefaultValue="general">
+                            <Tabs TItem="string" DefaultValue="@("general")">
                                 <TabsList Class="w-full">
-                                    <TabsTrigger Value="general" Class="flex-1">General</TabsTrigger>
-                                    <TabsTrigger Value="billing" Class="flex-1">Billing</TabsTrigger>
-                                    <TabsTrigger Value="goals" Class="flex-1">Goals</TabsTrigger>
+                                    <TabsTrigger Value="@("general")" Class="flex-1">General</TabsTrigger>
+                                    <TabsTrigger Value="@("billing")" Class="flex-1">Billing</TabsTrigger>
+                                    <TabsTrigger Value="@("goals")" Class="flex-1">Goals</TabsTrigger>
                                 </TabsList>
-                                <TabsContent Value="general">
+                                <TabsContent Value="@("general")">
                                     <Preview02FaqQuestions Questions="GeneralQuestions" />
                                 </TabsContent>
-                                <TabsContent Value="billing">
+                                <TabsContent Value="@("billing")">
                                     <Preview02FaqQuestions Questions="BillingQuestions" />
                                 </TabsContent>
-                                <TabsContent Value="goals">
+                                <TabsContent Value="@("goals")">
                                     <Preview02FaqQuestions Questions="GoalsQuestions" />
                                 </TabsContent>
                             </Tabs>
@@ -4310,9 +7851,9 @@ public static class BlockCode
                     """),
                 new("Preview02FaqQuestions",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
-                    <Accordion Type="AccordionType.Single" Collapsible="true" DefaultValue="item-0">
+                    <Accordion TItem="string" Type="AccordionType.Single" Collapsible="true" DefaultValue="@("item-0")">
                         @for (var index = 0; index < Questions.Length; index++)
                         {
                             var item = Questions[index];
@@ -4329,7 +7870,7 @@ public static class BlockCode
                     """),
                 new("Preview02FrontDoor",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview-02/cards/front-door.tsx`. *@
 
@@ -4340,7 +7881,7 @@ public static class BlockCode
                             <CardAction>
                                 <div class="flex items-center gap-1.5 text-sm text-muted-foreground">
                                     Locked
-                                    <LucideIcon Name="CircleDot" Class="size-4" />
+                                    <BlockIcon Name="CircleDot" Class="size-4" />
                                 </div>
                             </CardAction>
                         </CardHeader>
@@ -4353,7 +7894,7 @@ public static class BlockCode
                     """),
                 new("Preview02IndexInvesting",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview-02/cards/index-investing.tsx`. *@
 
@@ -4376,7 +7917,7 @@ public static class BlockCode
                     """),
                 new("Preview02KitchenIsland",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview-02/cards/kitchen-island.tsx`. *@
 
@@ -4391,18 +7932,18 @@ public static class BlockCode
                         <CardContent Class="flex flex-col gap-4">
                             <div class="flex flex-col gap-2">
                                 <span class="sr-only">Scenes</span>
-                                <ToggleGroup Type="ToggleGroupType.Single" Value="@_scene" ValueChanged="OnSceneChanged"
+                                <ToggleGroup TItem="string" Type="ToggleGroupType.Single" Value="@_scene" ValueChanged="OnSceneChanged"
                                              Variant="ToggleVariant.Outline" Spacing="1" Class="flex-wrap">
-                                    <ToggleGroupItem Value="cooking" Disabled="!_enabled">Cooking</ToggleGroupItem>
-                                    <ToggleGroupItem Value="dining" Disabled="!_enabled">Dining</ToggleGroupItem>
-                                    <ToggleGroupItem Value="nightlight" Disabled="!_enabled">Nightlight</ToggleGroupItem>
-                                    <ToggleGroupItem Value="focus" Disabled="!_enabled">Focus</ToggleGroupItem>
+                                    <ToggleGroupItem Value="@("cooking")" Disabled="!_enabled">Cooking</ToggleGroupItem>
+                                    <ToggleGroupItem Value="@("dining")" Disabled="!_enabled">Dining</ToggleGroupItem>
+                                    <ToggleGroupItem Value="@("nightlight")" Disabled="!_enabled">Nightlight</ToggleGroupItem>
+                                    <ToggleGroupItem Value="@("focus")" Disabled="!_enabled">Focus</ToggleGroupItem>
                                 </ToggleGroup>
                             </div>
                             <ItemGroup>
                                 <Item Size="ItemSize.Sm" Variant="ItemVariant.Outline">
                                     <ItemMedia Variant="ItemMediaVariant.Icon">
-                                        <LucideIcon Name="Sun" />
+                                        <BlockIcon Name="Sun" />
                                     </ItemMedia>
                                     <ItemContent Class="flex-row items-center gap-3">
                                         <ItemTitle Class="shrink-0">Brightness</ItemTitle>
@@ -4414,7 +7955,7 @@ public static class BlockCode
                                 </Item>
                                 <Item Size="ItemSize.Sm" Variant="ItemVariant.Outline">
                                     <ItemMedia Variant="ItemMediaVariant.Icon">
-                                        <LucideIcon Name="Activity" />
+                                        <BlockIcon Name="Activity" />
                                     </ItemMedia>
                                     <ItemContent Class="flex-row items-center gap-3">
                                         <ItemTitle Class="shrink-0">Color Temp</ItemTitle>
@@ -4426,7 +7967,7 @@ public static class BlockCode
                                 </Item>
                                 <Item Size="ItemSize.Sm" Variant="ItemVariant.Outline">
                                     <ItemMedia Variant="ItemMediaVariant.Icon">
-                                        <LucideIcon Name="VolumeOff" />
+                                        <BlockIcon Name="VolumeOff" />
                                     </ItemMedia>
                                     <ItemContent Class="flex-row items-center gap-3">
                                         <ItemTitle Class="shrink-0">Volume</ItemTitle>
@@ -4438,7 +7979,7 @@ public static class BlockCode
                                 </Item>
                                 <Item Size="ItemSize.Sm" Variant="ItemVariant.Outline">
                                     <ItemMedia Variant="ItemMediaVariant.Icon">
-                                        <LucideIcon Name="Clock" />
+                                        <BlockIcon Name="Clock" />
                                     </ItemMedia>
                                     <ItemContent Class="flex-row items-center gap-3">
                                         <ItemTitle Class="shrink-0">Fade</ItemTitle>
@@ -4499,7 +8040,7 @@ public static class BlockCode
                     """),
                 new("Preview02LoadingCard",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview-02/cards/loading-card.tsx`. *@
 
@@ -4524,7 +8065,7 @@ public static class BlockCode
                     """),
                 new("Preview02NewMilestone",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview-02/cards/new-milestone.tsx`. *@
 
@@ -4562,7 +8103,7 @@ public static class BlockCode
                     """),
                 new("Preview02NotificationSettings",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview-02/cards/notification-settings.tsx`. *@
 
@@ -4638,7 +8179,7 @@ public static class BlockCode
                     """),
                 new("Preview02Payments",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview-02/cards/payments.tsx`. *@
 
@@ -4654,7 +8195,7 @@ public static class BlockCode
                                         <DropdownMenu>
                                             <DropdownMenuTrigger>
                                                 <Button Size="ButtonSize.IconSm" Variant="ButtonVariant.Ghost">
-                                                    <LucideIcon Name="MoreHorizontal" />
+                                                    <BlockIcon Name="MoreHorizontal" />
                                                     <span class="sr-only">Account options</span>
                                                 </Button>
                                             </DropdownMenuTrigger>
@@ -4681,13 +8222,13 @@ public static class BlockCode
                                     <Item Variant="ItemVariant.Muted">
                                         <a href="#" class="flex w-full items-center gap-4">
                                             <ItemMedia Variant="ItemMediaVariant.Icon">
-                                                <LucideIcon Name="@row.Icon" />
+                                                <BlockIcon Name="@row.Icon" />
                                             </ItemMedia>
                                             <ItemContent>
                                                 <ItemTitle>@row.Title</ItemTitle>
                                                 <ItemDescription>@row.Description</ItemDescription>
                                             </ItemContent>
-                                            <LucideIcon Name="ChevronRight" Class="size-4 shrink-0 text-muted-foreground" />
+                                            <BlockIcon Name="ChevronRight" Class="size-4 shrink-0 text-muted-foreground" />
                                         </a>
                                     </Item>
                                 }
@@ -4709,7 +8250,7 @@ public static class BlockCode
                     """),
                 new("Preview02PayoutThreshold",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
                     @using System.Globalization
 
                     @* Port of `blocks/preview-02/cards/payout-threshold.tsx`. *@
@@ -4722,7 +8263,7 @@ public static class BlockCode
                             </CardDescription>
                             <CardAction>
                                 <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" Class="bg-muted">
-                                    <LucideIcon Name="X" />
+                                    <BlockIcon Name="X" />
                                 </Button>
                             </CardAction>
                         </CardHeader>
@@ -4730,16 +8271,16 @@ public static class BlockCode
                             <FieldGroup>
                                 <Field>
                                     <FieldLabel For="@_currency?.TriggerId">Preferred Currency</FieldLabel>
-                                    <Select @ref="_currency" DefaultValue="usd">
+                                    <Select TItem="string" @ref="_currency" DefaultValue="@("usd")">
                                         <SelectTrigger Class="w-full">
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>
                                             <SelectGroup>
-                                                <SelectItem Value="usd">USD — United States Dollar</SelectItem>
-                                                <SelectItem Value="eur">EUR — Euro</SelectItem>
-                                                <SelectItem Value="gbp">GBP — British Pound</SelectItem>
-                                                <SelectItem Value="jpy">JPY — Japanese Yen</SelectItem>
+                                                <SelectItem Value="@("usd")">USD — United States Dollar</SelectItem>
+                                                <SelectItem Value="@("eur")">EUR — Euro</SelectItem>
+                                                <SelectItem Value="@("gbp")">GBP — British Pound</SelectItem>
+                                                <SelectItem Value="@("jpy")">JPY — Japanese Yen</SelectItem>
                                             </SelectGroup>
                                         </SelectContent>
                                     </Select>
@@ -4771,7 +8312,7 @@ public static class BlockCode
 
                     @code {
                         private double _amount = 2500;
-                        private Select? _currency;
+                        private Select<string>? _currency;
 
                         private void OnAmountChanged(double value) => _amount = value;
 
@@ -4788,7 +8329,7 @@ public static class BlockCode
                     """),
                 new("Preview02PowerUsage",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview-02/cards/power-usage.tsx`. *@
 
@@ -4850,7 +8391,7 @@ public static class BlockCode
                     """),
                 new("Preview02Preferences",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview-02/cards/preferences.tsx`. *@
 
@@ -4862,7 +8403,7 @@ public static class BlockCode
                             </CardDescription>
                             <CardAction>
                                 <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" Class="bg-muted">
-                                    <LucideIcon Name="X" />
+                                    <BlockIcon Name="X" />
                                 </Button>
                             </CardAction>
                         </CardHeader>
@@ -4870,16 +8411,16 @@ public static class BlockCode
                             <FieldGroup>
                                 <Field>
                                     <FieldLabel For="@_currency?.TriggerId">Default Currency</FieldLabel>
-                                    <Select @ref="_currency" DefaultValue="usd">
+                                    <Select TItem="string" @ref="_currency" DefaultValue="@("usd")">
                                         <SelectTrigger Class="w-full">
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>
                                             <SelectGroup>
-                                                <SelectItem Value="usd">USD — United States Dollar</SelectItem>
-                                                <SelectItem Value="eur">EUR — Euro</SelectItem>
-                                                <SelectItem Value="gbp">GBP — British Pound</SelectItem>
-                                                <SelectItem Value="jpy">JPY — Japanese Yen</SelectItem>
+                                                <SelectItem Value="@("usd")">USD — United States Dollar</SelectItem>
+                                                <SelectItem Value="@("eur")">EUR — Euro</SelectItem>
+                                                <SelectItem Value="@("gbp")">GBP — British Pound</SelectItem>
+                                                <SelectItem Value="@("jpy")">JPY — Japanese Yen</SelectItem>
                                             </SelectGroup>
                                         </SelectContent>
                                     </Select>
@@ -4918,7 +8459,7 @@ public static class BlockCode
                     @code {
                         private bool _publicStatistics = true;
                         private bool _emailNotifications = true;
-                        private Select? _currency;
+                        private Select<string>? _currency;
 
                         private void OnPublicStatisticsChanged(bool value) => _publicStatistics = value;
 
@@ -4935,7 +8476,7 @@ public static class BlockCode
                     """),
                 new("Preview02QrConnect",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview-02/cards/qr-connect.tsx`. The upstream renders a real QR code with
                        `react-qr-code`; without a JS interop dependency the port draws the same white, bordered
@@ -5041,7 +8582,7 @@ public static class BlockCode
                     """),
                 new("Preview02ReceivingMethod",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview-02/cards/receiving-method.tsx`. *@
 
@@ -5051,7 +8592,7 @@ public static class BlockCode
                             <CardTitle>Receiving Method</CardTitle>
                             <CardAction>
                                 <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" Class="bg-muted">
-                                    <LucideIcon Name="X" />
+                                    <BlockIcon Name="X" />
                                 </Button>
                             </CardAction>
                         </CardHeader>
@@ -5063,11 +8604,11 @@ public static class BlockCode
                                 </Field>
                                 <FieldSet>
                                     <FieldLegend Variant="FieldLegendVariant.Label">Receiving Method</FieldLegend>
-                                    <RadioGroup DefaultValue="bank"
+                                    <RadioGroup TItem="string" DefaultValue="@("bank")"
                                                 Class="grid grid-cols-1 items-start gap-3 md:grid-cols-2 style-sera:grid-cols-1">
                                         <FieldLabel For="method-bank">
                                             <Field Orientation="FieldOrientation.Horizontal" Class="pb-2.5">
-                                                <RadioGroupItem Value="bank" id="method-bank" />
+                                                <RadioGroupItem Value="@("bank")" id="method-bank" />
                                                 <FieldContent>
                                                     <FieldTitle>Bank Transfer</FieldTitle>
                                                     <FieldDescription>SWIFT / IBAN</FieldDescription>
@@ -5076,7 +8617,7 @@ public static class BlockCode
                                         </FieldLabel>
                                         <FieldLabel For="method-paypal">
                                             <Field Orientation="FieldOrientation.Horizontal" Class="pb-2.5">
-                                                <RadioGroupItem Value="paypal" id="method-paypal" />
+                                                <RadioGroupItem Value="@("paypal")" id="method-paypal" />
                                                 <FieldContent>
                                                     <FieldTitle>PayPal</FieldTitle>
                                                     <FieldDescription Class="line-clamp-1">Instant Payout</FieldDescription>
@@ -5098,7 +8639,7 @@ public static class BlockCode
                     """),
                 new("Preview02RecentTransactions",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview-02/cards/recent-transactions.tsx`. *@
 
@@ -5118,7 +8659,7 @@ public static class BlockCode
                                         <TableRow>
                                             <TableCell Class="w-10">
                                                 <div class="flex size-10 items-center justify-center rounded-lg bg-muted">
-                                                    <LucideIcon Name="@transaction.Icon" Class="size-4 shrink-0" />
+                                                    <BlockIcon Name="@transaction.Icon" Class="size-4 shrink-0" />
                                                 </div>
                                             </TableCell>
                                             <TableCell>
@@ -5137,7 +8678,7 @@ public static class BlockCode
                                                 <DropdownMenu>
                                                     <DropdownMenuTrigger>
                                                         <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm">
-                                                            <LucideIcon Name="MoreHorizontal" />
+                                                            <BlockIcon Name="MoreHorizontal" />
                                                         </Button>
                                                     </DropdownMenuTrigger>
                                                     <DropdownMenuContent Align="end">
@@ -5177,7 +8718,7 @@ public static class BlockCode
                     """),
                 new("Preview02ReleaseCatalog",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview-02/cards/release-catalog.tsx`. *@
 
@@ -5186,15 +8727,15 @@ public static class BlockCode
                             <div class="flex items-center justify-between gap-3">
                                 <InputGroup Class="max-w-sm">
                                     <InputGroupAddon>
-                                        <LucideIcon Name="Search" />
+                                        <BlockIcon Name="Search" />
                                     </InputGroupAddon>
                                     <InputGroupInput Placeholder="Search holdings or tickers..." />
                                 </InputGroup>
-                                <ToggleGroup Type="ToggleGroupType.Single" DefaultValue="etfs"
+                                <ToggleGroup TItem="string" Type="ToggleGroupType.Single" DefaultValue="@("etfs")"
                                              Variant="ToggleVariant.Outline" Spacing="1">
-                                    <ToggleGroupItem Value="stocks">Stocks</ToggleGroupItem>
-                                    <ToggleGroupItem Value="etfs">ETFs</ToggleGroupItem>
-                                    <ToggleGroupItem Value="reits">REITs</ToggleGroupItem>
+                                    <ToggleGroupItem Value="@("stocks")">Stocks</ToggleGroupItem>
+                                    <ToggleGroupItem Value="@("etfs")">ETFs</ToggleGroupItem>
+                                    <ToggleGroupItem Value="@("reits")">REITs</ToggleGroupItem>
                                 </ToggleGroup>
                             </div>
                         </CardHeader>
@@ -5247,7 +8788,7 @@ public static class BlockCode
                     """),
                 new("Preview02RollerShades",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
                     @using System.Globalization
 
                     @* Port of `blocks/preview-02/cards/roller-shades.tsx`. *@
@@ -5268,11 +8809,11 @@ public static class BlockCode
                             </div>
                         </CardContent>
                         <CardFooter>
-                            <ToggleGroup Type="ToggleGroupType.Single" Value="@Preset" ValueChanged="OnPresetChanged"
+                            <ToggleGroup TItem="string" Type="ToggleGroupType.Single" Value="@Preset" ValueChanged="OnPresetChanged"
                                          Variant="ToggleVariant.Outline" Spacing="1" Class="w-full">
-                                <ToggleGroupItem Value="open" Class="flex-1">Open</ToggleGroupItem>
-                                <ToggleGroupItem Value="half" Class="flex-1">Half</ToggleGroupItem>
-                                <ToggleGroupItem Value="closed" Class="flex-1">Closed</ToggleGroupItem>
+                                <ToggleGroupItem Value="@("open")" Class="flex-1">Open</ToggleGroupItem>
+                                <ToggleGroupItem Value="@("half")" Class="flex-1">Half</ToggleGroupItem>
+                                <ToggleGroupItem Value="@("closed")" Class="flex-1">Closed</ToggleGroupItem>
                             </ToggleGroup>
                         </CardFooter>
                     </Card>
@@ -5305,7 +8846,7 @@ public static class BlockCode
                     """),
                 new("Preview02SavingsProgress",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview-02/cards/savings-progress.tsx`. *@
 
@@ -5357,7 +8898,7 @@ public static class BlockCode
                     """),
                 new("Preview02SavingsTargets",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview-02/cards/savings-targets.tsx`. *@
 
@@ -5455,7 +8996,7 @@ public static class BlockCode
                     """),
                 new("Preview02SidebarNav",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview-02/cards/sidebar-nav.tsx`: two compact, non-collapsible sidebars in
                        cards. The upstream markup is a plain list, so the port keeps the same groups/items in data. *@
@@ -5478,7 +9019,7 @@ public static class BlockCode
                                                             {
                                                                 <SidebarMenuItem>
                                                                     <SidebarMenuButton IsActive="item.Active">
-                                                                        <LucideIcon Name="@item.Icon" />
+                                                                        <BlockIcon Name="@item.Icon" />
                                                                         @item.Label
                                                                     </SidebarMenuButton>
                                                                 </SidebarMenuItem>
@@ -5544,7 +9085,7 @@ public static class BlockCode
                     """),
                 new("Preview02SocialLinks",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview-02/cards/social-links.tsx`. *@
 
@@ -5558,7 +9099,7 @@ public static class BlockCode
                                     <FieldLabel For="spotify-url">Spotify Artist URL</FieldLabel>
                                     <InputGroup>
                                         <InputGroupAddon>
-                                            <LucideIcon Name="PlusCircle" />
+                                            <BlockIcon Name="PlusCircle" />
                                         </InputGroupAddon>
                                         <InputGroupInput id="spotify-url" Value="spotify.com/artist/3j...2k" />
                                     </InputGroup>
@@ -5567,7 +9108,7 @@ public static class BlockCode
                                     <FieldLabel For="instagram-handle">Instagram Handle</FieldLabel>
                                     <InputGroup>
                                         <InputGroupAddon>
-                                            <LucideIcon Name="Image" />
+                                            <BlockIcon Name="Image" />
                                         </InputGroupAddon>
                                         <InputGroupInput id="instagram-handle" Value="@@julianduryea_music" />
                                     </InputGroup>
@@ -5576,7 +9117,7 @@ public static class BlockCode
                                     <FieldLabel For="soundcloud-url">SoundCloud URL</FieldLabel>
                                     <InputGroup>
                                         <InputGroupAddon>
-                                            <LucideIcon Name="Globe" />
+                                            <BlockIcon Name="Globe" />
                                         </InputGroupAddon>
                                         <InputGroupInput id="soundcloud-url" Placeholder="soundcloud.com/username" />
                                     </InputGroup>
@@ -5585,7 +9126,7 @@ public static class BlockCode
                                     <FieldLabel For="website-url">Website</FieldLabel>
                                     <InputGroup>
                                         <InputGroupAddon>
-                                            <LucideIcon Name="Globe" />
+                                            <BlockIcon Name="Globe" />
                                         </InputGroupAddon>
                                         <InputGroupInput id="website-url" Placeholder="https://yoursite.com" />
                                     </InputGroup>
@@ -5600,7 +9141,7 @@ public static class BlockCode
                     """),
                 new("Preview02StockPerformance",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview-02/cards/stock-performance.tsx`. *@
 
@@ -5613,7 +9154,7 @@ public static class BlockCode
                             <FieldGroup>
                                 <Field>
                                     <FieldLabel For="ticker-select">Ticker</FieldLabel>
-                                    <Combobox Value="@_ticker" ValueChanged="OnTickerChanged">
+                                    <Combobox TItem="string" Value="@_ticker" ValueChanged="OnTickerChanged">
                                         <ComboboxInput id="ticker-select" Placeholder="Search ticker..." />
                                         <ComboboxContent>
                                             <ComboboxEmpty>No tickers found.</ComboboxEmpty>
@@ -5698,7 +9239,7 @@ public static class BlockCode
                     """),
                 new("Preview02SyncingState",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview-02/cards/syncing-state.tsx`. *@
 
@@ -5724,7 +9265,7 @@ public static class BlockCode
                     """),
                 new("Preview02TransferFunds",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `blocks/preview-02/cards/transfer-funds.tsx`. *@
 
@@ -5736,7 +9277,7 @@ public static class BlockCode
                             </CardDescription>
                             <CardAction>
                                 <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSm" Class="bg-muted">
-                                    <LucideIcon Name="X" />
+                                    <BlockIcon Name="X" />
                                 </Button>
                             </CardAction>
                         </CardHeader>
@@ -5753,28 +9294,28 @@ public static class BlockCode
                                 </Field>
                                 <Field>
                                     <FieldLabel For="@_from?.TriggerId">From Account</FieldLabel>
-                                    <Select @ref="_from" DefaultValue="checking">
+                                    <Select TItem="string" @ref="_from" DefaultValue="@("checking")">
                                         <SelectTrigger Class="w-full">
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent Position="SelectPosition.Popper">
                                             <SelectGroup>
-                                                <SelectItem Value="checking">Main Checking (··8402) — $12,450.00</SelectItem>
-                                                <SelectItem Value="business">Business (··7731) — $8,920.00</SelectItem>
+                                                <SelectItem Value="@("checking")">Main Checking (··8402) — $12,450.00</SelectItem>
+                                                <SelectItem Value="@("business")">Business (··7731) — $8,920.00</SelectItem>
                                             </SelectGroup>
                                         </SelectContent>
                                     </Select>
                                 </Field>
                                 <Field>
                                     <FieldLabel For="@_to?.TriggerId">To Account</FieldLabel>
-                                    <Select @ref="_to" DefaultValue="savings">
+                                    <Select TItem="string" @ref="_to" DefaultValue="@("savings")">
                                         <SelectTrigger Class="w-full">
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent Position="SelectPosition.Popper">
                                             <SelectGroup>
-                                                <SelectItem Value="savings">High Yield Savings (··1192) — $42,100.00</SelectItem>
-                                                <SelectItem Value="investment">Investment (··3349) — $18,200.00</SelectItem>
+                                                <SelectItem Value="@("savings")">High Yield Savings (··1192) — $42,100.00</SelectItem>
+                                                <SelectItem Value="@("investment")">Investment (··3349) — $18,200.00</SelectItem>
                                             </SelectGroup>
                                         </SelectContent>
                                     </Select>
@@ -5805,8 +9346,8 @@ public static class BlockCode
                     </Card>
 
                     @code {
-                        private Select? _from;
-                        private Select? _to;
+                        private Select<string>? _from;
+                        private Select<string>? _to;
 
                         protected override void OnAfterRender(bool firstRender)
                         {
@@ -5819,7 +9360,7 @@ public static class BlockCode
                     """),
                 new("Preview02UpcomingPayments",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
                     @using System.Globalization
 
                     @* Port of `blocks/preview-02/cards/upcoming-payments.tsx`. *@
@@ -5876,7 +9417,7 @@ public static class BlockCode
         [
                 new("Preview03Block",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `apps/v4/registry/bases/radix/blocks/preview-03/index.tsx`: the chat-workspace gallery.
                        Four conversation variants (simple, group, reasoning, files) sit in the upstream seven-column
@@ -5907,7 +9448,7 @@ public static class BlockCode
                     """),
                 new("Preview03Example",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `apps/v4/registry/bases/radix/components/example.tsx` as the preview-03 cards use it:
                        a muted caption above the card inside a transparent, padded-free frame
@@ -5938,7 +9479,7 @@ public static class BlockCode
                     """),
                 new("Preview03FilesChat",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `preview-03/cards/files-chat.tsx`: image and document file parts on both sides of the
                        turn, rendered as attachments above the text. *@
@@ -5951,7 +9492,7 @@ public static class BlockCode
                                 <CardAction>
                                     <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Icon" aria-label="Start over"
                                             OnClick="Reset">
-                                        <LucideIcon Name="Plus" />
+                                        <BlockIcon Name="Plus" />
                                     </Button>
                                 </CardAction>
                             </CardHeader>
@@ -5979,7 +9520,7 @@ public static class BlockCode
                                                                             </AttachmentMedia>
                                                                             <AttachmentContent Class="flex items-center gap-2">
                                                                                 <AttachmentMedia Class="size-7">
-                                                                                    <LucideIcon Name="Image" />
+                                                                                    <BlockIcon Name="Image" />
                                                                                 </AttachmentMedia>
                                                                                 <span class="min-w-0 flex-1">
                                                                                     <AttachmentTitle>@file.Filename</AttachmentTitle>
@@ -5997,7 +9538,7 @@ public static class BlockCode
                                                                     {
                                                                         <Attachment Class="w-full max-w-80">
                                                                             <AttachmentMedia>
-                                                                                <LucideIcon Name="FileText" />
+                                                                                <BlockIcon Name="FileText" />
                                                                             </AttachmentMedia>
                                                                             <AttachmentContent>
                                                                                 <AttachmentTitle>@file.Filename</AttachmentTitle>
@@ -6005,7 +9546,7 @@ public static class BlockCode
                                                                             </AttachmentContent>
                                                                             <AttachmentActions>
                                                                                 <AttachmentAction aria-hidden="true" tabindex="-1">
-                                                                                    <LucideIcon Name="ExternalLink" />
+                                                                                    <BlockIcon Name="ExternalLink" />
                                                                                 </AttachmentAction>
                                                                             </AttachmentActions>
                                                                             <AttachmentTrigger Href="@file.Url" target="_blank"
@@ -6079,7 +9620,7 @@ public static class BlockCode
 
                         private static readonly FilePart[] UserFiles =
                         [
-                            new("workspace.png", "image/png", "/placeholder.svg"),
+                            new("workspace.png", "image/png", "_content/DB.Blazor.ShadcnUI.Blocks/placeholder.svg"),
                             new(
                                 "research-brief.pdf",
                                 "application/pdf",
@@ -6089,7 +9630,7 @@ public static class BlockCode
 
                         private static readonly FilePart[] AssistantFiles =
                         [
-                            new("annotated-workspace.png", "image/png", "/placeholder.svg"),
+                            new("annotated-workspace.png", "image/png", "_content/DB.Blazor.ShadcnUI.Blocks/placeholder.svg"),
                             new("file-review-notes.pdf", "application/pdf", "https://example.com/file-review-notes.pdf"),
                         ];
 
@@ -6145,7 +9686,7 @@ public static class BlockCode
                     """),
                 new("Preview03GroupChat",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `preview-03/cards/group-chat.tsx`: several people in one thread, own bubbles tinted and
                        join/leave markers between the turns. The preview opens on the completed dinner plan. *@
@@ -6160,7 +9701,7 @@ public static class BlockCode
                                 <CardAction>
                                     <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Icon" aria-label="Start over"
                                             OnClick="Reset">
-                                        <LucideIcon Name="Plus" />
+                                        <BlockIcon Name="Plus" />
                                     </Button>
                                 </CardAction>
                             </CardHeader>
@@ -6384,7 +9925,7 @@ public static class BlockCode
                     """),
                 new("Preview03PromptInput",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `preview-03/components/prompt-input.tsx`: the composer with the add menu and the
                        send/stop pair. The value is owned by the card so a reset can refill the next scripted turn. *@
@@ -6399,33 +9940,33 @@ public static class BlockCode
                                     <DropdownMenu>
                                         <DropdownMenuTrigger>
                                             <InputGroupButton Variant="ButtonVariant.Ghost" Size="InputGroupButtonSize.IconSm">
-                                                <LucideIcon Name="Plus" />
+                                                <BlockIcon Name="Plus" />
                                                 <span class="sr-only">Add</span>
                                             </InputGroupButton>
                                         </DropdownMenuTrigger>
                                         <DropdownMenuContent Class="w-fit">
                                             <DropdownMenuGroup>
                                                 <DropdownMenuItem>
-                                                    <LucideIcon Name="File" />
+                                                    <BlockIcon Name="File" />
                                                     Add Photos and Files
                                                 </DropdownMenuItem>
                                                 <DropdownMenuItem>
-                                                    <LucideIcon Name="AppWindow" />
+                                                    <BlockIcon Name="AppWindow" />
                                                     Take a Screenshot
                                                 </DropdownMenuItem>
                                             </DropdownMenuGroup>
                                             <DropdownMenuSeparator />
                                             <DropdownMenuGroup>
                                                 <DropdownMenuItem>
-                                                    <LucideIcon Name="Image" />
+                                                    <BlockIcon Name="Image" />
                                                     Create Image
                                                 </DropdownMenuItem>
                                                 <DropdownMenuItem>
-                                                    <LucideIcon Name="Brain" />
+                                                    <BlockIcon Name="Brain" />
                                                     Deep Research
                                                 </DropdownMenuItem>
                                                 <DropdownMenuItem>
-                                                    <LucideIcon Name="Globe" />
+                                                    <BlockIcon Name="Globe" />
                                                     Web Search
                                                 </DropdownMenuItem>
                                             </DropdownMenuGroup>
@@ -6433,20 +9974,20 @@ public static class BlockCode
                                             <DropdownMenuGroup>
                                                 <DropdownMenuSub>
                                                     <DropdownMenuSubTrigger>
-                                                        <LucideIcon Name="MoreHorizontal" />
+                                                        <BlockIcon Name="MoreHorizontal" />
                                                         More
                                                     </DropdownMenuSubTrigger>
                                                     <DropdownMenuSubContent>
                                                         <DropdownMenuItem>
-                                                            <LucideIcon Name="Bot" />
+                                                            <BlockIcon Name="Bot" />
                                                             Agent Mode
                                                         </DropdownMenuItem>
                                                         <DropdownMenuItem>
-                                                            <LucideIcon Name="BookOpen" />
+                                                            <BlockIcon Name="BookOpen" />
                                                             Add Sources
                                                         </DropdownMenuItem>
                                                         <DropdownMenuItem>
-                                                            <LucideIcon Name="Check" />
+                                                            <BlockIcon Name="Check" />
                                                             Create Tasks
                                                         </DropdownMenuItem>
                                                     </DropdownMenuSubContent>
@@ -6458,13 +9999,13 @@ public static class BlockCode
                                                       Type="submit" Disabled="@(Busy || string.IsNullOrWhiteSpace(Value))"
                                                       Class="ml-auto data-[visible=false]:hidden"
                                                       data-visible="@(CanStop ? "false" : "true")">
-                                        <LucideIcon Name="ArrowUp" />
+                                        <BlockIcon Name="ArrowUp" />
                                         <span class="sr-only">Send</span>
                                     </InputGroupButton>
                                     <InputGroupButton Variant="ButtonVariant.Default" Size="InputGroupButtonSize.IconSm"
                                                       Type="button" Class="ml-auto data-[visible=false]:hidden"
                                                       data-visible="@(CanStop ? "true" : "false")">
-                                        <LucideIcon Name="StopCircle" Class="fill-foreground" />
+                                        <BlockIcon Name="StopCircle" Class="fill-foreground" />
                                         <span class="sr-only">Stop</span>
                                     </InputGroupButton>
                                 </InputGroupAddon>
@@ -6507,7 +10048,7 @@ public static class BlockCode
                     """),
                 new("Preview03ReasoningChat",
                     """"
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `preview-03/cards/reasoning-chat.tsx`: layered reasoning parts above every assistant
                        reply, three traces on the first turn and one on the follow-up. *@
@@ -6522,7 +10063,7 @@ public static class BlockCode
                                 <CardAction>
                                     <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Icon" aria-label="Start over"
                                             OnClick="Reset">
-                                        <LucideIcon Name="Plus" />
+                                        <BlockIcon Name="Plus" />
                                     </Button>
                                 </CardAction>
                             </CardHeader>
@@ -6741,7 +10282,7 @@ public static class BlockCode
                     """"),
                 new("Preview03SimpleChat",
                     """"
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `preview-03/cards/simple-chat.tsx`. The card opens on the completed scripted
                        conversation; the plus button starts it over from the first prompt. *@
@@ -6753,7 +10294,7 @@ public static class BlockCode
                                 <CardDescription>A simple chat example.</CardDescription>
                                 <CardAction>
                                     <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Icon" OnClick="Reset">
-                                        <LucideIcon Name="Plus" />
+                                        <BlockIcon Name="Plus" />
                                     </Button>
                                 </CardAction>
                             </CardHeader>
@@ -6914,11 +10455,191 @@ public static class BlockCode
                     """"),
         ],
 
+        ["pricing-01"] =
+        [
+                new("Pricing01Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `twblocks/blocks/pricing/pricing1.tsx` (MIT). *@
+
+                    <div data-slot="block" class="w-full py-20 lg:py-40">
+                        <div class="container mx-auto px-6 box-border">
+                            <div class="flex text-center justify-center items-center gap-4 flex-col">
+                                <Badge>Pricing</Badge>
+                                <div class="flex gap-2 flex-col">
+                                    <h2 class="text-3xl md:text-5xl tracking-tighter max-w-xl text-center font-normal">
+                                        Prices that make sense!
+                                    </h2>
+                                    <p class="text-lg leading-relaxed tracking-tight text-muted-foreground max-w-xl text-center">
+                                        Managing a small business today is already tough.
+                                    </p>
+                                </div>
+                                <div class="grid pt-20 text-left grid-cols-1 lg:grid-cols-3 w-full gap-8">
+                                    @foreach (var plan in Plans)
+                                    {
+                                        <Card Class="@($"w-full rounded-md {plan.CardClass}")">
+                                            <CardHeader>
+                                                <CardTitle>
+                                                    <span class="flex flex-row gap-4 items-center font-normal">@plan.Name</span>
+                                                </CardTitle>
+                                                <CardDescription>
+                                                    Our goal is to streamline SMB trade, making it easier and faster
+                                                    than ever for everyone and everywhere.
+                                                </CardDescription>
+                                            </CardHeader>
+                                            <CardContent>
+                                                <div class="flex flex-col gap-8 justify-start">
+                                                    <p class="flex flex-row items-center gap-2 text-xl">
+                                                        <span class="text-4xl">@plan.Price</span>
+                                                        <span class="text-sm text-muted-foreground">/ month</span>
+                                                    </p>
+                                                    <div class="flex flex-col gap-4 justify-start">
+                                                        @for (var index = 0; index < 3; index++)
+                                                        {
+                                                            <div class="flex flex-row gap-4">
+                                                                <BlockIcon Name="Check" Class="w-4 h-4 mt-2 text-primary" />
+                                                                <div class="flex flex-col">
+                                                                    <p>Fast and reliable</p>
+                                                                    <p class="text-muted-foreground text-sm">We&apos;ve made it fast and reliable.</p>
+                                                                </div>
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                    <Button Variant="@plan.ButtonVariant" Class="gap-4">
+                                                        @plan.ButtonText
+                                                        <BlockIcon Name="@plan.ButtonIcon" Class="w-4 h-4" />
+                                                    </Button>
+                                                </div>
+                                            </CardContent>
+                                        </Card>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    @code {
+                        private static readonly Plan[] Plans =
+                        [
+                            new("Startup", "$40", "shadow-none", ButtonVariant.Outline, "Sign up today", "MoveRight"),
+                            new("Growth", "$40", "shadow-2xl", ButtonVariant.Default, "Sign up today", "MoveRight"),
+                            new("Enterprise", "$40", "shadow-none", ButtonVariant.Outline, "Book a meeting", "PhoneCall"),
+                        ];
+
+                        private sealed record Plan(
+                            string Name,
+                            string Price,
+                            string CardClass,
+                            ButtonVariant ButtonVariant,
+                            string ButtonText,
+                            string ButtonIcon);
+                    }
+                    """),
+        ],
+
+        ["pricing-02"] =
+        [
+                new("Pricing02Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `twblocks/blocks/pricing/pricing2.tsx` (MIT). *@
+
+                    <div data-slot="block" class="w-full py-20 lg:py-40">
+                        <div class="container mx-auto px-6 box-border">
+                            <div class="flex text-center justify-center items-center gap-4 flex-col">
+                                <Badge>Pricing</Badge>
+                                <div class="flex gap-2 flex-col">
+                                    <h2 class="text-3xl md:text-5xl tracking-tighter max-w-xl text-center font-normal">
+                                        Prices that make sense!
+                                    </h2>
+                                    <p class="text-lg leading-relaxed tracking-tight text-muted-foreground max-w-xl text-center">
+                                        Managing a small business today is already tough.
+                                    </p>
+                                </div>
+                                <div class="grid text-left w-full grid-cols-3 lg:grid-cols-4 divide-x pt-20">
+                                    <div class="col-span-3 lg:col-span-1"></div>
+                                    @foreach (var plan in Plans)
+                                    {
+                                        <div class="px-3 py-1 md:px-6 md:py-4 gap-2 flex flex-col">
+                                            <p class="text-2xl">@plan.Name</p>
+                                            <p class="text-sm text-muted-foreground">
+                                                Our goal is to streamline SMB trade, making it easier and faster
+                                                than ever for everyone and everywhere.
+                                            </p>
+                                            <p class="flex flex-col lg:flex-row lg:items-center gap-2 text-xl mt-8">
+                                                <span class="text-4xl">$40</span>
+                                                <span class="text-sm text-muted-foreground">/ month</span>
+                                            </p>
+                                            <Button Variant="@plan.ButtonVariant" Class="gap-4 mt-8">
+                                                @plan.ButtonText
+                                                <BlockIcon Name="@plan.ButtonIcon" Class="w-4 h-4" />
+                                            </Button>
+                                        </div>
+                                    }
+
+                                    <div class="px-3 lg:px-6 col-span-3 lg:col-span-1 py-4"><b>Features</b></div>
+                                    <div></div>
+                                    <div></div>
+                                    <div></div>
+
+                                    @foreach (var feature in Features)
+                                    {
+                                        <div class="px-3 lg:px-6 col-span-3 lg:col-span-1 py-4">@feature.Name</div>
+                                        @foreach (var value in feature.Values)
+                                        {
+                                            <div class="px-3 py-1 md:px-6 md:py-4 flex justify-center">
+                                                @if (value == "check")
+                                                {
+                                                    <BlockIcon Name="Check" Class="w-4 h-4 text-primary" />
+                                                }
+                                                else if (value == "minus")
+                                                {
+                                                    <BlockIcon Name="Minus" Class="w-4 h-4 text-muted-foreground" />
+                                                }
+                                                else
+                                                {
+                                                    <p class="text-muted-foreground text-sm">@value</p>
+                                                }
+                                            </div>
+                                        }
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    @code {
+                        private static readonly Plan[] Plans =
+                        [
+                            new("Startup", ButtonVariant.Outline, "Try it", "MoveRight"),
+                            new("Growth", ButtonVariant.Default, "Try it", "MoveRight"),
+                            new("Enterprise", ButtonVariant.Outline, "Contact us", "PhoneCall"),
+                        ];
+
+                        private static readonly Feature[] Features =
+                        [
+                            new("SSO", ["check", "check", "check"]),
+                            new("AI Assistant", ["minus", "check", "check"]),
+                            new("Version Control", ["minus", "check", "check"]),
+                            new("Members", ["5 members", "25 members", "100+ members"]),
+                            new("Multiplayer Mode", ["minus", "check", "check"]),
+                            new("Orchestration", ["minus", "check", "check"]),
+                        ];
+
+                        private sealed record Plan(string Name, ButtonVariant ButtonVariant, string ButtonText, string ButtonIcon);
+
+                        private sealed record Feature(string Name, string[] Values);
+                    }
+                    """),
+        ],
+
         ["sidebar-01"] =
         [
                 new("Sidebar01Block",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `apps/v4/registry/bases/radix/blocks/sidebar-01`
                        (page.tsx + components/app-sidebar.tsx + search-form.tsx + version-switcher.tsx). *@
@@ -6933,13 +10654,13 @@ public static class BlockCode
                                                 <SidebarMenuButton Size="SidebarMenuButtonSize.Lg"
                                                                    Class="@(_versionMenuOpen ? "bg-sidebar-accent text-sidebar-accent-foreground" : null)">
                                                     <div class="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                                                        <LucideIcon Name="LayoutGrid" Class="size-4" />
+                                                        <BlockIcon Name="LayoutGrid" Class="size-4" />
                                                     </div>
                                                     <div class="flex flex-col gap-0.5 leading-none">
                                                         <span class="font-medium">Documentation</span>
                                                         <span class="">v@_version</span>
                                                     </div>
-                                                    <LucideIcon Name="ChevronsUpDown" Class="ml-auto" />
+                                                    <BlockIcon Name="ChevronsUpDown" Class="ml-auto" />
                                                 </SidebarMenuButton>
                                             </DropdownMenuTrigger>
                                             <DropdownMenuContent Class="w-(--radix-dropdown-menu-trigger-width)" Align="start">
@@ -6950,7 +10671,7 @@ public static class BlockCode
                                                         v@version
                                                         @if (version == _version)
                                                         {
-                                                            <LucideIcon Name="Check" Class="ml-auto" />
+                                                            <BlockIcon Name="Check" Class="ml-auto" />
                                                         }
                                                     </DropdownMenuItem>
                                                 }
@@ -6963,7 +10684,7 @@ public static class BlockCode
                                         <SidebarGroupContent Class="relative">
                                             <Label For="search" Class="sr-only">Search</Label>
                                             <SidebarInput Id="search" Placeholder="Search the docs..." Class="pl-8" />
-                                            <LucideIcon Name="Search"
+                                            <BlockIcon Name="Search"
                                                         Class="pointer-events-none absolute top-1/2 left-2 size-4 -translate-y-1/2 opacity-50 select-none" />
                                         </SidebarGroupContent>
                                     </SidebarGroup>
@@ -7074,7 +10795,7 @@ public static class BlockCode
         [
                 new("Sidebar02Block",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `apps/v4/registry/bases/radix/blocks/sidebar-02`
                        (page.tsx + components/app-sidebar.tsx + search-form.tsx + version-switcher.tsx). *@
@@ -7089,13 +10810,13 @@ public static class BlockCode
                                                 <SidebarMenuButton Size="SidebarMenuButtonSize.Lg"
                                                                    Class="@(_versionMenuOpen ? "bg-sidebar-accent text-sidebar-accent-foreground" : null)">
                                                     <div class="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                                                        <LucideIcon Name="LayoutGrid" Class="size-4" />
+                                                        <BlockIcon Name="LayoutGrid" Class="size-4" />
                                                     </div>
                                                     <div class="flex flex-col gap-0.5 leading-none">
                                                         <span class="font-medium">Documentation</span>
                                                         <span class="">v@_version</span>
                                                     </div>
-                                                    <LucideIcon Name="ChevronsUpDown" Class="ml-auto" />
+                                                    <BlockIcon Name="ChevronsUpDown" Class="ml-auto" />
                                                 </SidebarMenuButton>
                                             </DropdownMenuTrigger>
                                             <DropdownMenuContent Class="w-(--radix-dropdown-menu-trigger-width)" Align="start">
@@ -7106,7 +10827,7 @@ public static class BlockCode
                                                         v@version
                                                         @if (version == _version)
                                                         {
-                                                            <LucideIcon Name="Check" Class="ml-auto" />
+                                                            <BlockIcon Name="Check" Class="ml-auto" />
                                                         }
                                                     </DropdownMenuItem>
                                                 }
@@ -7119,7 +10840,7 @@ public static class BlockCode
                                         <SidebarGroupContent Class="relative">
                                             <Label For="search" Class="sr-only">Search</Label>
                                             <SidebarInput Id="search" Placeholder="Search the docs..." Class="pl-8" />
-                                            <LucideIcon Name="Search"
+                                            <BlockIcon Name="Search"
                                                         Class="pointer-events-none absolute top-1/2 left-2 size-4 -translate-y-1/2 opacity-50 select-none" />
                                         </SidebarGroupContent>
                                     </SidebarGroup>
@@ -7134,7 +10855,7 @@ public static class BlockCode
                                             <CollapsibleTrigger>
                                                 <SidebarGroupLabel Class="group/label text-sm text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
                                                     @group.Title
-                                                    <LucideIcon Name="ChevronRight"
+                                                    <BlockIcon Name="ChevronRight"
                                                                 Class="@(IsGroupOpen(title) ? "ml-auto rotate-90 transition-transform" : "ml-auto transition-transform")" />
                                                 </SidebarGroupLabel>
                                             </CollapsibleTrigger>
@@ -7260,7 +10981,7 @@ public static class BlockCode
         [
                 new("Sidebar03Block",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `apps/v4/registry/bases/radix/blocks/sidebar-03`
                        (page.tsx + components/app-sidebar.tsx). *@
@@ -7272,7 +10993,7 @@ public static class BlockCode
                                     <SidebarMenuItem>
                                         <SidebarMenuButton Size="SidebarMenuButtonSize.Lg" Href="#">
                                             <div class="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                                                <LucideIcon Name="LayoutGrid" Class="size-4" />
+                                                <BlockIcon Name="LayoutGrid" Class="size-4" />
                                             </div>
                                             <div class="flex flex-col gap-0.5 leading-none">
                                                 <span class="font-medium">Documentation</span>
@@ -7393,7 +11114,7 @@ public static class BlockCode
         [
                 new("Sidebar04Block",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `apps/v4/registry/bases/radix/blocks/sidebar-04`
                        (page.tsx + components/app-sidebar.tsx). *@
@@ -7405,7 +11126,7 @@ public static class BlockCode
                                     <SidebarMenuItem>
                                         <SidebarMenuButton Size="SidebarMenuButtonSize.Lg" Href="#">
                                             <div class="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                                                <LucideIcon Name="LayoutGrid" Class="size-4" />
+                                                <BlockIcon Name="LayoutGrid" Class="size-4" />
                                             </div>
                                             <div class="flex flex-col gap-0.5 leading-none">
                                                 <span class="font-medium">Documentation</span>
@@ -7523,7 +11244,7 @@ public static class BlockCode
         [
                 new("Sidebar05Block",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `apps/v4/registry/bases/radix/blocks/sidebar-05`
                        (page.tsx + components/app-sidebar.tsx + search-form.tsx). *@
@@ -7535,7 +11256,7 @@ public static class BlockCode
                                     <SidebarMenuItem>
                                         <SidebarMenuButton Size="SidebarMenuButtonSize.Lg" Href="#">
                                             <div class="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                                                <LucideIcon Name="LayoutGrid" Class="size-4" />
+                                                <BlockIcon Name="LayoutGrid" Class="size-4" />
                                             </div>
                                             <div class="flex flex-col gap-0.5 leading-none">
                                                 <span class="font-medium">Documentation</span>
@@ -7549,7 +11270,7 @@ public static class BlockCode
                                         <SidebarGroupContent Class="relative">
                                             <Label For="search" Class="sr-only">Search</Label>
                                             <SidebarInput Id="search" Placeholder="Search the docs..." Class="pl-8" />
-                                            <LucideIcon Name="Search"
+                                            <BlockIcon Name="Search"
                                                         Class="pointer-events-none absolute top-1/2 left-2 size-4 -translate-y-1/2 opacity-50 select-none" />
                                         </SidebarGroupContent>
                                     </SidebarGroup>
@@ -7568,11 +11289,11 @@ public static class BlockCode
                                                             @group.Title
                                                             @if (IsGroupOpen(title))
                                                             {
-                                                                <LucideIcon Name="Minus" Class="ml-auto" />
+                                                                <BlockIcon Name="Minus" Class="ml-auto" />
                                                             }
                                                             else
                                                             {
-                                                                <LucideIcon Name="Plus" Class="ml-auto" />
+                                                                <BlockIcon Name="Plus" Class="ml-auto" />
                                                             }
                                                         </SidebarMenuButton>
                                                     </CollapsibleTrigger>
@@ -7698,7 +11419,7 @@ public static class BlockCode
         [
                 new("Sidebar06Block",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `apps/v4/registry/bases/radix/blocks/sidebar-06`
                        (page.tsx + components/app-sidebar.tsx + nav-main.tsx + sidebar-opt-in-form.tsx). *@
@@ -7710,7 +11431,7 @@ public static class BlockCode
                                     <SidebarMenuItem>
                                         <SidebarMenuButton Size="SidebarMenuButtonSize.Lg" Href="#">
                                             <div class="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                                                <LucideIcon Name="LayoutGrid" Class="size-4" />
+                                                <BlockIcon Name="LayoutGrid" Class="size-4" />
                                             </div>
                                             <div class="flex flex-col gap-0.5 leading-none">
                                                 <span class="font-medium">Documentation</span>
@@ -7802,7 +11523,7 @@ public static class BlockCode
                     """),
                 new("Block06NavMain",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `apps/v4/registry/bases/radix/blocks/sidebar-06/components/nav-main.tsx`:
                        every nav item opens a dropdown with its sub-pages. *@
@@ -7817,7 +11538,7 @@ public static class BlockCode
                                         <DropdownMenuTrigger>
                                             <SidebarMenuButton Class="@(IsOpen(title) ? "bg-sidebar-accent text-sidebar-accent-foreground" : null)">
                                                 @item.Title
-                                                <LucideIcon Name="MoreHorizontal" Class="ml-auto" />
+                                                <BlockIcon Name="MoreHorizontal" Class="ml-auto" />
                                             </SidebarMenuButton>
                                         </DropdownMenuTrigger>
                                         @if (item.Links.Count > 0)
@@ -7871,7 +11592,7 @@ public static class BlockCode
                     """),
                 new("Block06OptInForm",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `apps/v4/registry/bases/radix/blocks/sidebar-06/components/sidebar-opt-in-form.tsx`. *@
 
@@ -7900,7 +11621,7 @@ public static class BlockCode
         [
                 new("Sidebar07Block",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `apps/v4/registry/bases/radix/blocks/sidebar-07`
                        (page.tsx + components/app-sidebar.tsx + nav-main.tsx + nav-projects.tsx + nav-user.tsx
@@ -7951,7 +11672,7 @@ public static class BlockCode
 
                     @code {
                         private static readonly Block07NavUser.UserInfo User =
-                            new("shadcn", "m@example.com", "/avatars/shadcn.jpg");
+                            new("shadcn", "m@example.com", "_content/DB.Blazor.ShadcnUI.Blocks/avatars/shadcn.jpg");
 
                         private static readonly IReadOnlyList<Block07TeamSwitcher.Team> Teams =
                         [
@@ -8000,7 +11721,7 @@ public static class BlockCode
                     """),
                 new("Block07NavMain",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `apps/v4/registry/bases/radix/blocks/sidebar-07/components/nav-main.tsx`:
                        collapsible platform items with their sub-pages. *@
@@ -8015,9 +11736,9 @@ public static class BlockCode
                                     <SidebarMenuItem>
                                         <CollapsibleTrigger>
                                             <SidebarMenuButton Tooltip="@item.Title">
-                                                <LucideIcon Name="@item.Icon" />
+                                                <BlockIcon Name="@item.Icon" />
                                                 <span>@item.Title</span>
-                                                <LucideIcon Name="ChevronRight"
+                                                <BlockIcon Name="ChevronRight"
                                                             Class="@(IsOpen(title) ? "ml-auto rotate-90 transition-transform duration-200" : "ml-auto transition-transform duration-200")" />
                                             </SidebarMenuButton>
                                         </CollapsibleTrigger>
@@ -8087,7 +11808,7 @@ public static class BlockCode
                     """),
                 new("Block07NavProjects",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `apps/v4/registry/bases/radix/blocks/sidebar-07/components/nav-projects.tsx`. *@
 
@@ -8098,28 +11819,28 @@ public static class BlockCode
                             {
                                 <SidebarMenuItem>
                                     <SidebarMenuButton Href="@project.Url">
-                                        <LucideIcon Name="@project.Icon" />
+                                        <BlockIcon Name="@project.Icon" />
                                         <span>@project.Name</span>
                                     </SidebarMenuButton>
                                     <DropdownMenu>
                                         <DropdownMenuTrigger>
                                             <SidebarMenuAction ShowOnHover="true" Class="aria-expanded:bg-muted">
-                                                <LucideIcon Name="MoreHorizontal" />
+                                                <BlockIcon Name="MoreHorizontal" />
                                                 <span class="sr-only">More</span>
                                             </SidebarMenuAction>
                                         </DropdownMenuTrigger>
                                         <DropdownMenuContent Class="w-fit" Side="@Side" Align="@Align">
                                             <DropdownMenuItem>
-                                                <LucideIcon Name="Folder" />
+                                                <BlockIcon Name="Folder" />
                                                 <span>View Project</span>
                                             </DropdownMenuItem>
                                             <DropdownMenuItem>
-                                                <LucideIcon Name="ArrowRight" />
+                                                <BlockIcon Name="ArrowRight" />
                                                 <span>Share Project</span>
                                             </DropdownMenuItem>
                                             <DropdownMenuSeparator />
                                             <DropdownMenuItem Variant="DropdownMenuItemVariant.Destructive">
-                                                <LucideIcon Name="Trash2" />
+                                                <BlockIcon Name="Trash2" />
                                                 <span>Delete Project</span>
                                             </DropdownMenuItem>
                                         </DropdownMenuContent>
@@ -8128,7 +11849,7 @@ public static class BlockCode
                             }
                             <SidebarMenuItem>
                                 <SidebarMenuButton Class="text-sidebar-foreground/70">
-                                    <LucideIcon Name="MoreHorizontal" Class="text-sidebar-foreground/70" />
+                                    <BlockIcon Name="MoreHorizontal" Class="text-sidebar-foreground/70" />
                                     <span>More</span>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
@@ -8150,7 +11871,7 @@ public static class BlockCode
                     """),
                 new("Block07NavUser",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `apps/v4/registry/bases/radix/blocks/sidebar-07/components/nav-user.tsx`. *@
 
@@ -8168,7 +11889,7 @@ public static class BlockCode
                                             <span class="truncate font-medium">@User.Name</span>
                                             <span class="truncate text-xs">@User.Email</span>
                                         </div>
-                                        <LucideIcon Name="ChevronsUpDown" Class="ml-auto size-4" />
+                                        <BlockIcon Name="ChevronsUpDown" Class="ml-auto size-4" />
                                     </SidebarMenuButton>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent Class="w-fit" Side="@Side" Align="end" SideOffset="4">
@@ -8187,28 +11908,28 @@ public static class BlockCode
                                     <DropdownMenuSeparator />
                                     <DropdownMenuGroup>
                                         <DropdownMenuItem>
-                                            <LucideIcon Name="Sparkles" />
+                                            <BlockIcon Name="Sparkles" />
                                             Upgrade to Pro
                                         </DropdownMenuItem>
                                     </DropdownMenuGroup>
                                     <DropdownMenuSeparator />
                                     <DropdownMenuGroup>
                                         <DropdownMenuItem>
-                                            <LucideIcon Name="BadgeCheck" />
+                                            <BlockIcon Name="BadgeCheck" />
                                             Account
                                         </DropdownMenuItem>
                                         <DropdownMenuItem>
-                                            <LucideIcon Name="CreditCard" />
+                                            <BlockIcon Name="CreditCard" />
                                             Billing
                                         </DropdownMenuItem>
                                         <DropdownMenuItem>
-                                            <LucideIcon Name="Bell" />
+                                            <BlockIcon Name="Bell" />
                                             Notifications
                                         </DropdownMenuItem>
                                     </DropdownMenuGroup>
                                     <DropdownMenuSeparator />
                                     <DropdownMenuItem>
-                                        <LucideIcon Name="LogOut" />
+                                        <BlockIcon Name="LogOut" />
                                         Log out
                                     </DropdownMenuItem>
                                 </DropdownMenuContent>
@@ -8231,7 +11952,7 @@ public static class BlockCode
                     """),
                 new("Block07TeamSwitcher",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `apps/v4/registry/bases/radix/blocks/sidebar-07/components/team-switcher.tsx`. *@
 
@@ -8244,13 +11965,13 @@ public static class BlockCode
                                         <SidebarMenuButton Size="SidebarMenuButtonSize.Lg"
                                                            Class="@(_menuOpen ? "bg-sidebar-accent text-sidebar-accent-foreground" : null)">
                                             <div class="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                                                <LucideIcon Name="@active.Icon" />
+                                                <BlockIcon Name="@active.Icon" />
                                             </div>
                                             <div class="grid flex-1 text-left text-sm leading-tight">
                                                 <span class="truncate font-medium">@active.Name</span>
                                                 <span class="truncate text-xs">@active.Plan</span>
                                             </div>
-                                            <LucideIcon Name="ChevronsUpDown" Class="ml-auto" />
+                                            <BlockIcon Name="ChevronsUpDown" Class="ml-auto" />
                                         </SidebarMenuButton>
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent Class="w-fit" Align="start" Side="@Side" SideOffset="4">
@@ -8261,7 +11982,7 @@ public static class BlockCode
                                             var team = Teams[i];
                                             <DropdownMenuItem Class="gap-2 p-2" OnClick="@(() => { _activeIndex = index; })">
                                                 <div class="flex size-6 items-center justify-center rounded-md border">
-                                                    <LucideIcon Name="@team.Icon" />
+                                                    <BlockIcon Name="@team.Icon" />
                                                 </div>
                                                 @team.Name
                                                 <DropdownMenuShortcut>⌘@(index + 1)</DropdownMenuShortcut>
@@ -8270,7 +11991,7 @@ public static class BlockCode
                                         <DropdownMenuSeparator />
                                         <DropdownMenuItem Class="gap-2 p-2">
                                             <div class="flex size-6 items-center justify-center rounded-md border bg-transparent">
-                                                <LucideIcon Name="Plus" Class="size-4" />
+                                                <BlockIcon Name="Plus" Class="size-4" />
                                             </div>
                                             <div class="font-medium text-muted-foreground">Add team</div>
                                         </DropdownMenuItem>
@@ -8302,7 +12023,7 @@ public static class BlockCode
         [
                 new("Sidebar08Block",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `apps/v4/registry/bases/radix/blocks/sidebar-08`
                        (page.tsx + components/app-sidebar.tsx + nav-main.tsx + nav-projects.tsx + nav-secondary.tsx
@@ -8315,7 +12036,7 @@ public static class BlockCode
                                     <SidebarMenuItem>
                                         <SidebarMenuButton Size="SidebarMenuButtonSize.Lg" Href="#">
                                             <div class="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                                                <LucideIcon Name="Terminal" Class="size-4" />
+                                                <BlockIcon Name="Terminal" Class="size-4" />
                                             </div>
                                             <div class="grid flex-1 text-left text-sm leading-tight">
                                                 <span class="truncate font-medium">Acme Inc</span>
@@ -8365,7 +12086,7 @@ public static class BlockCode
 
                     @code {
                         private static readonly Block08NavUser.UserInfo User =
-                            new("shadcn", "m@example.com", "/avatars/shadcn.jpg");
+                            new("shadcn", "m@example.com", "_content/DB.Blazor.ShadcnUI.Blocks/avatars/shadcn.jpg");
 
                         private static readonly IReadOnlyList<Block08NavMain.NavItem> NavMain =
                         [
@@ -8413,7 +12134,7 @@ public static class BlockCode
                     """),
                 new("Block08NavMain",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `apps/v4/registry/bases/radix/blocks/sidebar-08/components/nav-main.tsx`:
                        the row is a link, a separate chevron action folds the sub-pages. *@
@@ -8427,14 +12148,14 @@ public static class BlockCode
                                 <Collapsible Open="@IsOpen(title)" OpenChanged="@(open => SetOpen(title, open))">
                                     <SidebarMenuItem>
                                         <SidebarMenuButton Href="@item.Url" Tooltip="@item.Title">
-                                            <LucideIcon Name="@item.Icon" />
+                                            <BlockIcon Name="@item.Icon" />
                                             <span>@item.Title</span>
                                         </SidebarMenuButton>
                                         @if (item.Links.Count > 0)
                                         {
                                             <CollapsibleTrigger>
                                                 <SidebarMenuAction Class="@(IsOpen(title) ? "rotate-90" : null)">
-                                                    <LucideIcon Name="ChevronRight" />
+                                                    <BlockIcon Name="ChevronRight" />
                                                     <span class="sr-only">Toggle</span>
                                                 </SidebarMenuAction>
                                             </CollapsibleTrigger>
@@ -8505,7 +12226,7 @@ public static class BlockCode
                     """),
                 new("Block08NavProjects",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `apps/v4/registry/bases/radix/blocks/sidebar-08/components/nav-projects.tsx`. *@
 
@@ -8516,28 +12237,28 @@ public static class BlockCode
                             {
                                 <SidebarMenuItem>
                                     <SidebarMenuButton Href="@project.Url">
-                                        <LucideIcon Name="@project.Icon" />
+                                        <BlockIcon Name="@project.Icon" />
                                         <span>@project.Name</span>
                                     </SidebarMenuButton>
                                     <DropdownMenu>
                                         <DropdownMenuTrigger>
                                             <SidebarMenuAction ShowOnHover="true" Class="aria-expanded:bg-muted">
-                                                <LucideIcon Name="MoreHorizontal" />
+                                                <BlockIcon Name="MoreHorizontal" />
                                                 <span class="sr-only">More</span>
                                             </SidebarMenuAction>
                                         </DropdownMenuTrigger>
                                         <DropdownMenuContent Class="w-48" Side="@Side" Align="@Align">
                                             <DropdownMenuItem>
-                                                <LucideIcon Name="Folder" Class="text-muted-foreground" />
+                                                <BlockIcon Name="Folder" Class="text-muted-foreground" />
                                                 <span>View Project</span>
                                             </DropdownMenuItem>
                                             <DropdownMenuItem>
-                                                <LucideIcon Name="Share" Class="text-muted-foreground" />
+                                                <BlockIcon Name="Share" Class="text-muted-foreground" />
                                                 <span>Share Project</span>
                                             </DropdownMenuItem>
                                             <DropdownMenuSeparator />
                                             <DropdownMenuItem>
-                                                <LucideIcon Name="Trash2" Class="text-muted-foreground" />
+                                                <BlockIcon Name="Trash2" Class="text-muted-foreground" />
                                                 <span>Delete Project</span>
                                             </DropdownMenuItem>
                                         </DropdownMenuContent>
@@ -8546,7 +12267,7 @@ public static class BlockCode
                             }
                             <SidebarMenuItem>
                                 <SidebarMenuButton>
-                                    <LucideIcon Name="MoreHorizontal" />
+                                    <BlockIcon Name="MoreHorizontal" />
                                     <span>More</span>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
@@ -8568,7 +12289,7 @@ public static class BlockCode
                     """),
                 new("Block08NavSecondary",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `apps/v4/registry/bases/radix/blocks/sidebar-08/components/nav-secondary.tsx`. *@
 
@@ -8579,7 +12300,7 @@ public static class BlockCode
                                 {
                                     <SidebarMenuItem>
                                         <SidebarMenuButton Href="@item.Url" Size="SidebarMenuButtonSize.Sm">
-                                            <LucideIcon Name="@item.Icon" />
+                                            <BlockIcon Name="@item.Icon" />
                                             <span>@item.Title</span>
                                         </SidebarMenuButton>
                                     </SidebarMenuItem>
@@ -8600,7 +12321,7 @@ public static class BlockCode
                     """),
                 new("Block08NavUser",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Port of `apps/v4/registry/bases/radix/blocks/sidebar-08/components/nav-user.tsx`. *@
 
@@ -8618,7 +12339,7 @@ public static class BlockCode
                                             <span class="truncate font-medium">@User.Name</span>
                                             <span class="truncate text-xs">@User.Email</span>
                                         </div>
-                                        <LucideIcon Name="ChevronsUpDown" Class="ml-auto size-4" />
+                                        <BlockIcon Name="ChevronsUpDown" Class="ml-auto size-4" />
                                     </SidebarMenuButton>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent Class="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
@@ -8638,28 +12359,28 @@ public static class BlockCode
                                     <DropdownMenuSeparator />
                                     <DropdownMenuGroup>
                                         <DropdownMenuItem>
-                                            <LucideIcon Name="Sparkles" />
+                                            <BlockIcon Name="Sparkles" />
                                             Upgrade to Pro
                                         </DropdownMenuItem>
                                     </DropdownMenuGroup>
                                     <DropdownMenuSeparator />
                                     <DropdownMenuGroup>
                                         <DropdownMenuItem>
-                                            <LucideIcon Name="BadgeCheck" />
+                                            <BlockIcon Name="BadgeCheck" />
                                             Account
                                         </DropdownMenuItem>
                                         <DropdownMenuItem>
-                                            <LucideIcon Name="CreditCard" />
+                                            <BlockIcon Name="CreditCard" />
                                             Billing
                                         </DropdownMenuItem>
                                         <DropdownMenuItem>
-                                            <LucideIcon Name="Bell" />
+                                            <BlockIcon Name="Bell" />
                                             Notifications
                                         </DropdownMenuItem>
                                     </DropdownMenuGroup>
                                     <DropdownMenuSeparator />
                                     <DropdownMenuItem>
-                                        <LucideIcon Name="LogOut" />
+                                        <BlockIcon Name="LogOut" />
                                         Log out
                                     </DropdownMenuItem>
                                 </DropdownMenuContent>
@@ -8686,7 +12407,7 @@ public static class BlockCode
         [
                 new("Sidebar09Block",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* registry/bases/radix/blocks/sidebar-09: collapsible nested sidebars (mail client). *@
 
@@ -8699,7 +12420,7 @@ public static class BlockCode
                                         <SidebarMenuItem>
                                             <SidebarMenuButton Href="#" Size="SidebarMenuButtonSize.Lg" Class="md:h-8 md:p-0">
                                                 <div class="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                                                    <LucideIcon Name="Terminal" Class="size-4" />
+                                                    <BlockIcon Name="Terminal" Class="size-4" />
                                                 </div>
                                                 <div class="grid flex-1 text-left text-sm leading-tight">
                                                     <span class="truncate font-medium">Acme Inc</span>
@@ -8721,7 +12442,7 @@ public static class BlockCode
                                                                 <SidebarMenuButton IsActive="@(_activeTitle == item.Title)"
                                                                                    Class="px-2.5 md:px-2"
                                                                                    OnClick="@(_ => SelectAsync(item))">
-                                                                    <LucideIcon Name="@item.Icon" />
+                                                                    <BlockIcon Name="@item.Icon" />
                                                                     <span>@item.Title</span>
                                                                 </SidebarMenuButton>
                                                             </TooltipTrigger>
@@ -8853,7 +12574,7 @@ public static class BlockCode
                     """),
                 new("Block09NavUser",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* registry/bases/radix/blocks/sidebar-09/components/nav-user.tsx *@
 
@@ -8864,14 +12585,14 @@ public static class BlockCode
                                     <SidebarMenuButton Size="SidebarMenuButtonSize.Lg"
                                                        Class="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground md:h-8 md:p-0">
                                         <Avatar Class="h-8 w-8 rounded-lg">
-                                            <AvatarImage Src="/avatars/shadcn.jpg" Alt="shadcn" />
+                                            <AvatarImage src="_content/DB.Blazor.ShadcnUI.Blocks/avatars/shadcn.jpg" Alt="shadcn" />
                                             <AvatarFallback Class="rounded-lg">CN</AvatarFallback>
                                         </Avatar>
                                         <div class="grid flex-1 text-left text-sm leading-tight">
                                             <span class="truncate font-medium">shadcn</span>
                                             <span class="truncate text-xs">m@example.com</span>
                                         </div>
-                                        <LucideIcon Name="ChevronsUpDown" Class="ml-auto size-4" />
+                                        <BlockIcon Name="ChevronsUpDown" Class="ml-auto size-4" />
                                     </SidebarMenuButton>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent Class="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
@@ -8879,7 +12600,7 @@ public static class BlockCode
                                     <DropdownMenuLabel Class="p-0 font-normal">
                                         <div class="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                                             <Avatar Class="h-8 w-8 rounded-lg">
-                                                <AvatarImage Src="/avatars/shadcn.jpg" Alt="shadcn" />
+                                                <AvatarImage src="_content/DB.Blazor.ShadcnUI.Blocks/avatars/shadcn.jpg" Alt="shadcn" />
                                                 <AvatarFallback Class="rounded-lg">CN</AvatarFallback>
                                             </Avatar>
                                             <div class="grid flex-1 text-left text-sm leading-tight">
@@ -8891,28 +12612,28 @@ public static class BlockCode
                                     <DropdownMenuSeparator />
                                     <DropdownMenuGroup>
                                         <DropdownMenuItem>
-                                            <LucideIcon Name="Sparkles" />
+                                            <BlockIcon Name="Sparkles" />
                                             Upgrade to Pro
                                         </DropdownMenuItem>
                                     </DropdownMenuGroup>
                                     <DropdownMenuSeparator />
                                     <DropdownMenuGroup>
                                         <DropdownMenuItem>
-                                            <LucideIcon Name="BadgeCheck" />
+                                            <BlockIcon Name="BadgeCheck" />
                                             Account
                                         </DropdownMenuItem>
                                         <DropdownMenuItem>
-                                            <LucideIcon Name="CreditCard" />
+                                            <BlockIcon Name="CreditCard" />
                                             Billing
                                         </DropdownMenuItem>
                                         <DropdownMenuItem>
-                                            <LucideIcon Name="Bell" />
+                                            <BlockIcon Name="Bell" />
                                             Notifications
                                         </DropdownMenuItem>
                                     </DropdownMenuGroup>
                                     <DropdownMenuSeparator />
                                     <DropdownMenuItem>
-                                        <LucideIcon Name="LogOut" />
+                                        <BlockIcon Name="LogOut" />
                                         Log out
                                     </DropdownMenuItem>
                                 </DropdownMenuContent>
@@ -8930,7 +12651,7 @@ public static class BlockCode
         [
                 new("Sidebar10Block",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* registry/bases/radix/blocks/sidebar-10: a sidebar in a popover. *@
 
@@ -8953,12 +12674,12 @@ public static class BlockCode
                                     <div class="flex items-center gap-2 text-sm">
                                         <div class="hidden font-medium text-muted-foreground md:inline-block">Edit Oct 08</div>
                                         <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Icon" Class="h-7 w-7">
-                                            <LucideIcon Name="Star" />
+                                            <BlockIcon Name="Star" />
                                         </Button>
                                         <Popover DefaultOpen="true">
                                             <PopoverTrigger>
                                                 <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Icon" Class="h-7 w-7 data-[state=open]:bg-accent">
-                                                    <LucideIcon Name="MoreHorizontal" />
+                                                    <BlockIcon Name="MoreHorizontal" />
                                                 </Button>
                                             </PopoverTrigger>
                                             <PopoverContent Class="w-56 overflow-hidden rounded-lg p-0" Align="end">
@@ -8973,7 +12694,7 @@ public static class BlockCode
                                                                         {
                                                                             <SidebarMenuItem>
                                                                                 <SidebarMenuButton>
-                                                                                    <LucideIcon Name="@item.Icon" />
+                                                                                    <BlockIcon Name="@item.Icon" />
                                                                                     <span>@item.Label</span>
                                                                                 </SidebarMenuButton>
                                                                             </SidebarMenuItem>
@@ -9027,7 +12748,7 @@ public static class BlockCode
                     """),
                 new("Block10AppSidebar",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* registry/bases/radix/blocks/sidebar-10/components/app-sidebar.tsx *@
 
@@ -9046,7 +12767,7 @@ public static class BlockCode
                     """),
                 new("Block10NavFavorites",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* registry/bases/radix/blocks/sidebar-10/components/nav-favorites.tsx *@
 
@@ -9063,7 +12784,7 @@ public static class BlockCode
                                     <DropdownMenu>
                                         <DropdownMenuTrigger>
                                             <SidebarMenuAction ShowOnHover="true" Class="aria-expanded:bg-muted">
-                                                <LucideIcon Name="MoreHorizontal" />
+                                                <BlockIcon Name="MoreHorizontal" />
                                                 <span class="sr-only">More</span>
                                             </SidebarMenuAction>
                                         </DropdownMenuTrigger>
@@ -9071,21 +12792,21 @@ public static class BlockCode
                                                             Side="@(_root?.IsMobile == true ? "bottom" : "right")"
                                                             Align="@(_root?.IsMobile == true ? "end" : "start")">
                                             <DropdownMenuItem>
-                                                <LucideIcon Name="Star" Class="text-muted-foreground" />
+                                                <BlockIcon Name="Star" Class="text-muted-foreground" />
                                                 <span>Remove from Favorites</span>
                                             </DropdownMenuItem>
                                             <DropdownMenuSeparator />
                                             <DropdownMenuItem>
-                                                <LucideIcon Name="Link" Class="text-muted-foreground" />
+                                                <BlockIcon Name="Link" Class="text-muted-foreground" />
                                                 <span>Copy Link</span>
                                             </DropdownMenuItem>
                                             <DropdownMenuItem>
-                                                <LucideIcon Name="ArrowUpRight" Class="text-muted-foreground" />
+                                                <BlockIcon Name="ArrowUpRight" Class="text-muted-foreground" />
                                                 <span>Open in New Tab</span>
                                             </DropdownMenuItem>
                                             <DropdownMenuSeparator />
                                             <DropdownMenuItem>
-                                                <LucideIcon Name="Trash2" Class="text-muted-foreground" />
+                                                <BlockIcon Name="Trash2" Class="text-muted-foreground" />
                                                 <span>Delete</span>
                                             </DropdownMenuItem>
                                         </DropdownMenuContent>
@@ -9094,7 +12815,7 @@ public static class BlockCode
                             }
                             <SidebarMenuItem>
                                 <SidebarMenuButton Class="text-sidebar-foreground/70">
-                                    <LucideIcon Name="MoreHorizontal" />
+                                    <BlockIcon Name="MoreHorizontal" />
                                     <span>More</span>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
@@ -9123,7 +12844,7 @@ public static class BlockCode
                     """),
                 new("Block10NavMain",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* registry/bases/radix/blocks/sidebar-10/components/nav-main.tsx *@
 
@@ -9132,7 +12853,7 @@ public static class BlockCode
                         {
                             <SidebarMenuItem>
                                 <SidebarMenuButton Href="@item.Url" IsActive="@item.IsActive">
-                                    <LucideIcon Name="@item.Icon" />
+                                    <BlockIcon Name="@item.Icon" />
                                     <span>@item.Title</span>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
@@ -9153,7 +12874,7 @@ public static class BlockCode
                     """),
                 new("Block10NavSecondary",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* registry/bases/radix/blocks/sidebar-10/components/nav-secondary.tsx *@
 
@@ -9164,7 +12885,7 @@ public static class BlockCode
                                 {
                                     <SidebarMenuItem>
                                         <SidebarMenuButton Href="@item.Url">
-                                            <LucideIcon Name="@item.Icon" />
+                                            <BlockIcon Name="@item.Icon" />
                                             <span>@item.Title</span>
                                         </SidebarMenuButton>
                                         @if (item.Badge is not null)
@@ -9194,7 +12915,7 @@ public static class BlockCode
                     """),
                 new("Block10NavWorkspaces",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* registry/bases/radix/blocks/sidebar-10/components/nav-workspaces.tsx *@
 
@@ -9214,11 +12935,11 @@ public static class BlockCode
                                             <CollapsibleTrigger>
                                                 <SidebarMenuAction ShowOnHover="true" data-state="@(isOpen ? "open" : "closed")"
                                                                    Class="left-2 bg-sidebar-accent text-sidebar-accent-foreground data-[state=open]:rotate-90">
-                                                    <LucideIcon Name="ChevronRight" />
+                                                    <BlockIcon Name="ChevronRight" />
                                                 </SidebarMenuAction>
                                             </CollapsibleTrigger>
                                             <SidebarMenuAction ShowOnHover="true">
-                                                <LucideIcon Name="Plus" />
+                                                <BlockIcon Name="Plus" />
                                             </SidebarMenuAction>
                                             <CollapsibleContent>
                                                 <SidebarMenuSub>
@@ -9238,7 +12959,7 @@ public static class BlockCode
                                 }
                                 <SidebarMenuItem>
                                     <SidebarMenuButton Class="text-sidebar-foreground/70">
-                                        <LucideIcon Name="MoreHorizontal" />
+                                        <BlockIcon Name="MoreHorizontal" />
                                         <span>More</span>
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
@@ -9302,7 +13023,7 @@ public static class BlockCode
                     """),
                 new("Block10TeamSwitcher",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* registry/bases/radix/blocks/sidebar-10/components/team-switcher.tsx *@
 
@@ -9312,10 +13033,10 @@ public static class BlockCode
                                 <DropdownMenuTrigger>
                                     <SidebarMenuButton Class="w-fit px-1.5">
                                         <div class="flex aspect-square size-5 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
-                                            <LucideIcon Name="@_teams[_activeTeam].Logo" />
+                                            <BlockIcon Name="@_teams[_activeTeam].Logo" />
                                         </div>
                                         <span class="truncate font-medium">@_teams[_activeTeam].Name</span>
-                                        <LucideIcon Name="ChevronDown" Class="opacity-50" />
+                                        <BlockIcon Name="ChevronDown" Class="opacity-50" />
                                     </SidebarMenuButton>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent Class="w-64 rounded-lg" Align="start" Side="bottom" SideOffset="4">
@@ -9325,7 +13046,7 @@ public static class BlockCode
                                         var team = _teams[index];
                                         <DropdownMenuItem Class="gap-2 p-2" OnClick="@(() => _activeTeam = index)">
                                             <div class="flex size-6 items-center justify-center rounded-xs border">
-                                                <LucideIcon Name="@team.Logo" />
+                                                <BlockIcon Name="@team.Logo" />
                                             </div>
                                             @team.Name
                                             <DropdownMenuShortcut>⌘@(index + 1)</DropdownMenuShortcut>
@@ -9334,7 +13055,7 @@ public static class BlockCode
                                     <DropdownMenuSeparator />
                                     <DropdownMenuItem Class="gap-2 p-2">
                                         <div class="flex size-6 items-center justify-center rounded-md border bg-background">
-                                            <LucideIcon Name="Plus" Class="size-4" />
+                                            <BlockIcon Name="Plus" Class="size-4" />
                                         </div>
                                         <div class="font-medium text-muted-foreground">Add team</div>
                                     </DropdownMenuItem>
@@ -9362,7 +13083,7 @@ public static class BlockCode
         [
                 new("Sidebar11Block",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* registry/bases/radix/blocks/sidebar-11: a sidebar with a collapsible file tree. *@
 
@@ -9377,7 +13098,7 @@ public static class BlockCode
                                             {
                                                 <SidebarMenuItem>
                                                     <SidebarMenuButton>
-                                                        <LucideIcon Name="File" />
+                                                        <BlockIcon Name="File" />
                                                         @change.File
                                                     </SidebarMenuButton>
                                                     <SidebarMenuBadge>@change.State</SidebarMenuBadge>
@@ -9472,14 +13193,14 @@ public static class BlockCode
                     """),
                 new("Block11Tree",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* registry/bases/radix/blocks/sidebar-11/components/app-sidebar.tsx: one node of the file tree. *@
 
                     @if (Node.Children is null || Node.Children.Length == 0)
                     {
                         <SidebarMenuButton IsActive="@(Node.Name == "button.tsx")" Class="data-[active=true]:bg-transparent">
-                            <LucideIcon Name="File" />
+                            <BlockIcon Name="File" />
                             @Node.Name
                         </SidebarMenuButton>
                     }
@@ -9489,8 +13210,8 @@ public static class BlockCode
                             <Collapsible Open="@_open" OpenChanged="@(value => _open = value)">
                                 <CollapsibleTrigger>
                                     <SidebarMenuButton>
-                                        <LucideIcon Name="ChevronRight" Class="@(_open ? "rotate-90 transition-transform" : "transition-transform")" />
-                                        <LucideIcon Name="Folder" />
+                                        <BlockIcon Name="ChevronRight" Class="@(_open ? "rotate-90 transition-transform" : "transition-transform")" />
+                                        <BlockIcon Name="Folder" />
                                         @Node.Name
                                     </SidebarMenuButton>
                                 </CollapsibleTrigger>
@@ -9523,7 +13244,7 @@ public static class BlockCode
         [
                 new("Sidebar12Block",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* registry/bases/radix/blocks/sidebar-12: a sidebar with a calendar. *@
 
@@ -9541,7 +13262,7 @@ public static class BlockCode
                                 <SidebarMenu>
                                     <SidebarMenuItem>
                                         <SidebarMenuButton>
-                                            <LucideIcon Name="Plus" />
+                                            <BlockIcon Name="Plus" />
                                             <span>New Calendar</span>
                                         </SidebarMenuButton>
                                     </SidebarMenuItem>
@@ -9574,7 +13295,7 @@ public static class BlockCode
                     """),
                 new("Block12Calendars",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* registry/bases/radix/blocks/sidebar-12/components/calendars.tsx *@
 
@@ -9586,7 +13307,7 @@ public static class BlockCode
                                 <CollapsibleTrigger>
                                     <SidebarGroupLabel Class="group/label w-full text-sm text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
                                         @calendar.Name
-                                        <LucideIcon Name="ChevronRight" Class="@(isOpen ? "ml-auto rotate-90 transition-transform" : "ml-auto transition-transform")" />
+                                        <BlockIcon Name="ChevronRight" Class="@(isOpen ? "ml-auto rotate-90 transition-transform" : "ml-auto transition-transform")" />
                                     </SidebarGroupLabel>
                                 </CollapsibleTrigger>
                                 <CollapsibleContent>
@@ -9599,7 +13320,7 @@ public static class BlockCode
                                                     <SidebarMenuButton>
                                                         <div data-active="@(itemIndex < 2 ? "true" : "false")"
                                                              class="group/calendar-item flex aspect-square size-4 shrink-0 items-center justify-center rounded-sm border border-sidebar-border text-sidebar-primary-foreground data-[active=true]:border-sidebar-primary data-[active=true]:bg-sidebar-primary">
-                                                            <LucideIcon Name="Check" Class="hidden size-3 group-data-[active=true]/calendar-item:block" />
+                                                            <BlockIcon Name="Check" Class="hidden size-3 group-data-[active=true]/calendar-item:block" />
                                                         </div>
                                                         @item
                                                     </SidebarMenuButton>
@@ -9640,7 +13361,7 @@ public static class BlockCode
                     """),
                 new("Block12DatePicker",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* registry/bases/radix/blocks/sidebar-12/components/date-picker.tsx *@
 
@@ -9660,7 +13381,7 @@ public static class BlockCode
                     """),
                 new("Block12NavUser",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* registry/bases/radix/blocks/sidebar-12/components/nav-user.tsx *@
 
@@ -9671,14 +13392,14 @@ public static class BlockCode
                                     <SidebarMenuButton Size="SidebarMenuButtonSize.Lg"
                                                        Class="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground">
                                         <Avatar Class="h-8 w-8 rounded-lg">
-                                            <AvatarImage Src="/avatars/shadcn.jpg" Alt="shadcn" />
+                                            <AvatarImage src="_content/DB.Blazor.ShadcnUI.Blocks/avatars/shadcn.jpg" Alt="shadcn" />
                                             <AvatarFallback Class="rounded-lg">CN</AvatarFallback>
                                         </Avatar>
                                         <div class="grid flex-1 text-left text-sm leading-tight">
                                             <span class="truncate font-medium">shadcn</span>
                                             <span class="truncate text-xs">m@example.com</span>
                                         </div>
-                                        <LucideIcon Name="ChevronsUpDown" Class="ml-auto size-4" />
+                                        <BlockIcon Name="ChevronsUpDown" Class="ml-auto size-4" />
                                     </SidebarMenuButton>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent Class="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
@@ -9686,7 +13407,7 @@ public static class BlockCode
                                     <DropdownMenuLabel Class="p-0 font-normal">
                                         <div class="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                                             <Avatar Class="h-8 w-8 rounded-lg">
-                                                <AvatarImage Src="/avatars/shadcn.jpg" Alt="shadcn" />
+                                                <AvatarImage src="_content/DB.Blazor.ShadcnUI.Blocks/avatars/shadcn.jpg" Alt="shadcn" />
                                                 <AvatarFallback Class="rounded-lg">CN</AvatarFallback>
                                             </Avatar>
                                             <div class="grid flex-1 text-left text-sm leading-tight">
@@ -9698,28 +13419,28 @@ public static class BlockCode
                                     <DropdownMenuSeparator />
                                     <DropdownMenuGroup>
                                         <DropdownMenuItem>
-                                            <LucideIcon Name="Sparkles" />
+                                            <BlockIcon Name="Sparkles" />
                                             Upgrade to Pro
                                         </DropdownMenuItem>
                                     </DropdownMenuGroup>
                                     <DropdownMenuSeparator />
                                     <DropdownMenuGroup>
                                         <DropdownMenuItem>
-                                            <LucideIcon Name="BadgeCheck" />
+                                            <BlockIcon Name="BadgeCheck" />
                                             Account
                                         </DropdownMenuItem>
                                         <DropdownMenuItem>
-                                            <LucideIcon Name="CreditCard" />
+                                            <BlockIcon Name="CreditCard" />
                                             Billing
                                         </DropdownMenuItem>
                                         <DropdownMenuItem>
-                                            <LucideIcon Name="Bell" />
+                                            <BlockIcon Name="Bell" />
                                             Notifications
                                         </DropdownMenuItem>
                                     </DropdownMenuGroup>
                                     <DropdownMenuSeparator />
                                     <DropdownMenuItem>
-                                        <LucideIcon Name="LogOut" />
+                                        <BlockIcon Name="LogOut" />
                                         Log out
                                     </DropdownMenuItem>
                                 </DropdownMenuContent>
@@ -9737,7 +13458,7 @@ public static class BlockCode
         [
                 new("Sidebar13Block",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* registry/bases/radix/blocks/sidebar-13: a sidebar in a dialog. *@
 
@@ -9761,7 +13482,7 @@ public static class BlockCode
                                                         {
                                                             <SidebarMenuItem>
                                                                 <SidebarMenuButton Href="#" IsActive="@(item.Name == "Messages & media")">
-                                                                    <LucideIcon Name="@item.Icon" />
+                                                                    <BlockIcon Name="@item.Icon" />
                                                                     <span>@item.Name</span>
                                                                 </SidebarMenuButton>
                                                             </SidebarMenuItem>
@@ -9825,7 +13546,7 @@ public static class BlockCode
         [
                 new("Sidebar14Block",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* registry/bases/radix/blocks/sidebar-14: a sidebar on the right. *@
 
@@ -9944,7 +13665,7 @@ public static class BlockCode
         [
                 new("Sidebar15Block",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* registry/bases/radix/blocks/sidebar-15: a left and right sidebar. *@
 
@@ -9974,7 +13695,7 @@ public static class BlockCode
                     """),
                 new("Block15Calendars",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* registry/bases/radix/blocks/sidebar-15/components/calendars.tsx *@
 
@@ -9986,7 +13707,7 @@ public static class BlockCode
                                 <CollapsibleTrigger>
                                     <SidebarGroupLabel Class="group/label w-full text-sm text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
                                         @calendar.Name
-                                        <LucideIcon Name="ChevronRight" Class="@(isOpen ? "ml-auto rotate-90 transition-transform" : "ml-auto transition-transform")" />
+                                        <BlockIcon Name="ChevronRight" Class="@(isOpen ? "ml-auto rotate-90 transition-transform" : "ml-auto transition-transform")" />
                                     </SidebarGroupLabel>
                                 </CollapsibleTrigger>
                                 <CollapsibleContent>
@@ -9999,7 +13720,7 @@ public static class BlockCode
                                                     <SidebarMenuButton>
                                                         <div data-active="@(itemIndex < 2 ? "true" : "false")"
                                                              class="group/calendar-item flex aspect-square size-4 shrink-0 items-center justify-center rounded-sm border border-sidebar-border text-sidebar-primary-foreground data-[active=true]:border-sidebar-primary data-[active=true]:bg-sidebar-primary">
-                                                            <LucideIcon Name="Check" Class="hidden size-3 group-data-[active=true]/calendar-item:block" />
+                                                            <BlockIcon Name="Check" Class="hidden size-3 group-data-[active=true]/calendar-item:block" />
                                                         </div>
                                                         @item
                                                     </SidebarMenuButton>
@@ -10040,7 +13761,7 @@ public static class BlockCode
                     """),
                 new("Block15DatePicker",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* registry/bases/radix/blocks/sidebar-15/components/date-picker.tsx *@
 
@@ -10060,7 +13781,7 @@ public static class BlockCode
                     """),
                 new("Block15NavFavorites",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* registry/bases/radix/blocks/sidebar-15/components/nav-favorites.tsx *@
 
@@ -10077,7 +13798,7 @@ public static class BlockCode
                                     <DropdownMenu>
                                         <DropdownMenuTrigger>
                                             <SidebarMenuAction ShowOnHover="true" Class="aria-expanded:bg-muted">
-                                                <LucideIcon Name="MoreHorizontal" />
+                                                <BlockIcon Name="MoreHorizontal" />
                                                 <span class="sr-only">More</span>
                                             </SidebarMenuAction>
                                         </DropdownMenuTrigger>
@@ -10085,21 +13806,21 @@ public static class BlockCode
                                                             Side="@(_root?.IsMobile == true ? "bottom" : "right")"
                                                             Align="@(_root?.IsMobile == true ? "end" : "start")">
                                             <DropdownMenuItem>
-                                                <LucideIcon Name="Star" Class="text-muted-foreground" />
+                                                <BlockIcon Name="Star" Class="text-muted-foreground" />
                                                 <span>Remove from Favorites</span>
                                             </DropdownMenuItem>
                                             <DropdownMenuSeparator />
                                             <DropdownMenuItem>
-                                                <LucideIcon Name="Link" Class="text-muted-foreground" />
+                                                <BlockIcon Name="Link" Class="text-muted-foreground" />
                                                 <span>Copy Link</span>
                                             </DropdownMenuItem>
                                             <DropdownMenuItem>
-                                                <LucideIcon Name="ArrowUpRight" Class="text-muted-foreground" />
+                                                <BlockIcon Name="ArrowUpRight" Class="text-muted-foreground" />
                                                 <span>Open in New Tab</span>
                                             </DropdownMenuItem>
                                             <DropdownMenuSeparator />
                                             <DropdownMenuItem>
-                                                <LucideIcon Name="Trash2" Class="text-muted-foreground" />
+                                                <BlockIcon Name="Trash2" Class="text-muted-foreground" />
                                                 <span>Delete</span>
                                             </DropdownMenuItem>
                                         </DropdownMenuContent>
@@ -10108,7 +13829,7 @@ public static class BlockCode
                             }
                             <SidebarMenuItem>
                                 <SidebarMenuButton Class="text-sidebar-foreground/70">
-                                    <LucideIcon Name="MoreHorizontal" />
+                                    <BlockIcon Name="MoreHorizontal" />
                                     <span>More</span>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
@@ -10137,7 +13858,7 @@ public static class BlockCode
                     """),
                 new("Block15NavMain",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* registry/bases/radix/blocks/sidebar-15/components/nav-main.tsx *@
 
@@ -10146,7 +13867,7 @@ public static class BlockCode
                         {
                             <SidebarMenuItem>
                                 <SidebarMenuButton Href="@item.Url" IsActive="@item.IsActive">
-                                    <LucideIcon Name="@item.Icon" />
+                                    <BlockIcon Name="@item.Icon" />
                                     <span>@item.Title</span>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
@@ -10167,7 +13888,7 @@ public static class BlockCode
                     """),
                 new("Block15NavSecondary",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* registry/bases/radix/blocks/sidebar-15/components/nav-secondary.tsx *@
 
@@ -10178,7 +13899,7 @@ public static class BlockCode
                                 {
                                     <SidebarMenuItem>
                                         <SidebarMenuButton Href="@item.Url">
-                                            <LucideIcon Name="@item.Icon" />
+                                            <BlockIcon Name="@item.Icon" />
                                             <span>@item.Title</span>
                                         </SidebarMenuButton>
                                         @if (item.Badge is not null)
@@ -10208,7 +13929,7 @@ public static class BlockCode
                     """),
                 new("Block15NavUser",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* registry/bases/radix/blocks/sidebar-15/components/nav-user.tsx *@
 
@@ -10219,14 +13940,14 @@ public static class BlockCode
                                     <SidebarMenuButton Size="SidebarMenuButtonSize.Lg"
                                                        Class="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground">
                                         <Avatar Class="h-8 w-8 rounded-lg">
-                                            <AvatarImage Src="/avatars/shadcn.jpg" Alt="shadcn" />
+                                            <AvatarImage src="_content/DB.Blazor.ShadcnUI.Blocks/avatars/shadcn.jpg" Alt="shadcn" />
                                             <AvatarFallback Class="rounded-lg">CN</AvatarFallback>
                                         </Avatar>
                                         <div class="grid flex-1 text-left text-sm leading-tight">
                                             <span class="truncate font-medium">shadcn</span>
                                             <span class="truncate text-xs">m@example.com</span>
                                         </div>
-                                        <LucideIcon Name="ChevronsUpDown" Class="ml-auto size-4" />
+                                        <BlockIcon Name="ChevronsUpDown" Class="ml-auto size-4" />
                                     </SidebarMenuButton>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent Class="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
@@ -10234,7 +13955,7 @@ public static class BlockCode
                                     <DropdownMenuLabel Class="p-0 font-normal">
                                         <div class="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                                             <Avatar Class="h-8 w-8 rounded-lg">
-                                                <AvatarImage Src="/avatars/shadcn.jpg" Alt="shadcn" />
+                                                <AvatarImage src="_content/DB.Blazor.ShadcnUI.Blocks/avatars/shadcn.jpg" Alt="shadcn" />
                                                 <AvatarFallback Class="rounded-lg">CN</AvatarFallback>
                                             </Avatar>
                                             <div class="grid flex-1 text-left text-sm leading-tight">
@@ -10246,28 +13967,28 @@ public static class BlockCode
                                     <DropdownMenuSeparator />
                                     <DropdownMenuGroup>
                                         <DropdownMenuItem>
-                                            <LucideIcon Name="Sparkles" />
+                                            <BlockIcon Name="Sparkles" />
                                             Upgrade to Pro
                                         </DropdownMenuItem>
                                     </DropdownMenuGroup>
                                     <DropdownMenuSeparator />
                                     <DropdownMenuGroup>
                                         <DropdownMenuItem>
-                                            <LucideIcon Name="BadgeCheck" />
+                                            <BlockIcon Name="BadgeCheck" />
                                             Account
                                         </DropdownMenuItem>
                                         <DropdownMenuItem>
-                                            <LucideIcon Name="CreditCard" />
+                                            <BlockIcon Name="CreditCard" />
                                             Billing
                                         </DropdownMenuItem>
                                         <DropdownMenuItem>
-                                            <LucideIcon Name="Bell" />
+                                            <BlockIcon Name="Bell" />
                                             Notifications
                                         </DropdownMenuItem>
                                     </DropdownMenuGroup>
                                     <DropdownMenuSeparator />
                                     <DropdownMenuItem>
-                                        <LucideIcon Name="LogOut" />
+                                        <BlockIcon Name="LogOut" />
                                         Log out
                                     </DropdownMenuItem>
                                 </DropdownMenuContent>
@@ -10281,7 +14002,7 @@ public static class BlockCode
                     """),
                 new("Block15NavWorkspaces",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* registry/bases/radix/blocks/sidebar-15/components/nav-workspaces.tsx *@
 
@@ -10301,11 +14022,11 @@ public static class BlockCode
                                             <CollapsibleTrigger>
                                                 <SidebarMenuAction ShowOnHover="true" data-state="@(isOpen ? "open" : "closed")"
                                                                    Class="left-2 bg-sidebar-accent text-sidebar-accent-foreground data-[state=open]:rotate-90">
-                                                    <LucideIcon Name="ChevronRight" />
+                                                    <BlockIcon Name="ChevronRight" />
                                                 </SidebarMenuAction>
                                             </CollapsibleTrigger>
                                             <SidebarMenuAction ShowOnHover="true">
-                                                <LucideIcon Name="Plus" />
+                                                <BlockIcon Name="Plus" />
                                             </SidebarMenuAction>
                                             <CollapsibleContent>
                                                 <SidebarMenuSub>
@@ -10325,7 +14046,7 @@ public static class BlockCode
                                 }
                                 <SidebarMenuItem>
                                     <SidebarMenuButton Class="text-sidebar-foreground/70">
-                                        <LucideIcon Name="MoreHorizontal" />
+                                        <BlockIcon Name="MoreHorizontal" />
                                         <span>More</span>
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
@@ -10389,7 +14110,7 @@ public static class BlockCode
                     """),
                 new("Block15SidebarLeft",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* registry/bases/radix/blocks/sidebar-15/components/sidebar-left.tsx *@
 
@@ -10408,7 +14129,7 @@ public static class BlockCode
                     """),
                 new("Block15SidebarRight",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* registry/bases/radix/blocks/sidebar-15/components/sidebar-right.tsx *@
 
@@ -10425,7 +14146,7 @@ public static class BlockCode
                             <SidebarMenu>
                                 <SidebarMenuItem>
                                     <SidebarMenuButton>
-                                        <LucideIcon Name="Plus" />
+                                        <BlockIcon Name="Plus" />
                                         <span>New Calendar</span>
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
@@ -10435,7 +14156,7 @@ public static class BlockCode
                     """),
                 new("Block15TeamSwitcher",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* registry/bases/radix/blocks/sidebar-15/components/team-switcher.tsx *@
 
@@ -10445,10 +14166,10 @@ public static class BlockCode
                                 <DropdownMenuTrigger>
                                     <SidebarMenuButton Class="w-fit px-1.5">
                                         <div class="flex aspect-square size-5 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
-                                            <LucideIcon Name="@_teams[_activeTeam].Logo" />
+                                            <BlockIcon Name="@_teams[_activeTeam].Logo" />
                                         </div>
                                         <span class="truncate font-medium">@_teams[_activeTeam].Name</span>
-                                        <LucideIcon Name="ChevronDown" Class="opacity-50" />
+                                        <BlockIcon Name="ChevronDown" Class="opacity-50" />
                                     </SidebarMenuButton>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent Class="w-64 rounded-lg" Align="start" Side="bottom" SideOffset="4">
@@ -10458,7 +14179,7 @@ public static class BlockCode
                                         var team = _teams[index];
                                         <DropdownMenuItem Class="gap-2 p-2" OnClick="@(() => _activeTeam = index)">
                                             <div class="flex size-6 items-center justify-center rounded-xs border">
-                                                <LucideIcon Name="@team.Logo" />
+                                                <BlockIcon Name="@team.Logo" />
                                             </div>
                                             @team.Name
                                             <DropdownMenuShortcut>⌘@(index + 1)</DropdownMenuShortcut>
@@ -10467,7 +14188,7 @@ public static class BlockCode
                                     <DropdownMenuSeparator />
                                     <DropdownMenuItem Class="gap-2 p-2">
                                         <div class="flex size-6 items-center justify-center rounded-md border bg-background">
-                                            <LucideIcon Name="Plus" Class="size-4" />
+                                            <BlockIcon Name="Plus" Class="size-4" />
                                         </div>
                                         <div class="font-medium text-muted-foreground">Add team</div>
                                     </DropdownMenuItem>
@@ -10495,7 +14216,7 @@ public static class BlockCode
         [
                 new("Sidebar16Block",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* registry/bases/radix/blocks/sidebar-16: a sidebar with a sticky site header. *@
 
@@ -10504,7 +14225,7 @@ public static class BlockCode
                             <header class="sticky top-0 z-50 flex w-full items-center border-b bg-background">
                                 <div class="flex h-(--header-height) w-full items-center gap-2 px-4">
                                     <Button Class="h-8 w-8" Variant="ButtonVariant.Ghost" Size="ButtonSize.Icon" OnClick="@(_ => ToggleSidebarAsync())">
-                                        <LucideIcon Name="PanelLeft" />
+                                        <BlockIcon Name="PanelLeft" />
                                     </Button>
                                     <Separator Orientation="ShadcnOrientation.Vertical" Class="mr-2 data-vertical:h-4 data-vertical:self-auto" />
                                     <Breadcrumb Class="hidden sm:block">
@@ -10551,7 +14272,7 @@ public static class BlockCode
                     """),
                 new("Block16AppSidebar",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* registry/bases/radix/blocks/sidebar-16/components/app-sidebar.tsx *@
 
@@ -10561,7 +14282,7 @@ public static class BlockCode
                                 <SidebarMenuItem>
                                     <SidebarMenuButton Href="#" Size="SidebarMenuButtonSize.Lg">
                                         <div class="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                                            <LucideIcon Name="Terminal" Class="size-4" />
+                                            <BlockIcon Name="Terminal" Class="size-4" />
                                         </div>
                                         <div class="grid flex-1 text-left text-sm leading-tight">
                                             <span class="truncate font-medium">Acme Inc</span>
@@ -10583,7 +14304,7 @@ public static class BlockCode
                     """),
                 new("Block16NavMain",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* registry/bases/radix/blocks/sidebar-16/components/nav-main.tsx *@
 
@@ -10596,14 +14317,14 @@ public static class BlockCode
                                 <Collapsible Open="@isOpen" OpenChanged="@(value => SetOpen(item.Title, value))">
                                     <SidebarMenuItem>
                                         <SidebarMenuButton Href="@item.Url" Tooltip="@item.Title">
-                                            <LucideIcon Name="@item.Icon" />
+                                            <BlockIcon Name="@item.Icon" />
                                             <span>@item.Title</span>
                                         </SidebarMenuButton>
                                         @if (item.Items.Length > 0)
                                         {
                                             <CollapsibleTrigger>
                                                 <SidebarMenuAction data-state="@(isOpen ? "open" : "closed")" Class="data-[state=open]:rotate-90">
-                                                    <LucideIcon Name="ChevronRight" />
+                                                    <BlockIcon Name="ChevronRight" />
                                                     <span class="sr-only">Toggle</span>
                                                 </SidebarMenuAction>
                                             </CollapsibleTrigger>
@@ -10678,7 +14399,7 @@ public static class BlockCode
                     """),
                 new("Block16NavProjects",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* registry/bases/radix/blocks/sidebar-16/components/nav-projects.tsx *@
 
@@ -10689,13 +14410,13 @@ public static class BlockCode
                             {
                                 <SidebarMenuItem>
                                     <SidebarMenuButton Href="@item.Url">
-                                        <LucideIcon Name="@item.Icon" />
+                                        <BlockIcon Name="@item.Icon" />
                                         <span>@item.Name</span>
                                     </SidebarMenuButton>
                                     <DropdownMenu>
                                         <DropdownMenuTrigger>
                                             <SidebarMenuAction ShowOnHover="true" Class="aria-expanded:bg-muted">
-                                                <LucideIcon Name="MoreHorizontal" />
+                                                <BlockIcon Name="MoreHorizontal" />
                                                 <span class="sr-only">More</span>
                                             </SidebarMenuAction>
                                         </DropdownMenuTrigger>
@@ -10703,16 +14424,16 @@ public static class BlockCode
                                                             Side="@(_root?.IsMobile == true ? "bottom" : "right")"
                                                             Align="@(_root?.IsMobile == true ? "end" : "start")">
                                             <DropdownMenuItem>
-                                                <LucideIcon Name="Folder" Class="text-muted-foreground" />
+                                                <BlockIcon Name="Folder" Class="text-muted-foreground" />
                                                 <span>View Project</span>
                                             </DropdownMenuItem>
                                             <DropdownMenuItem>
-                                                <LucideIcon Name="Share" Class="text-muted-foreground" />
+                                                <BlockIcon Name="Share" Class="text-muted-foreground" />
                                                 <span>Share Project</span>
                                             </DropdownMenuItem>
                                             <DropdownMenuSeparator />
                                             <DropdownMenuItem>
-                                                <LucideIcon Name="Trash2" Class="text-muted-foreground" />
+                                                <BlockIcon Name="Trash2" Class="text-muted-foreground" />
                                                 <span>Delete Project</span>
                                             </DropdownMenuItem>
                                         </DropdownMenuContent>
@@ -10721,7 +14442,7 @@ public static class BlockCode
                             }
                             <SidebarMenuItem>
                                 <SidebarMenuButton>
-                                    <LucideIcon Name="MoreHorizontal" />
+                                    <BlockIcon Name="MoreHorizontal" />
                                     <span>More</span>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
@@ -10743,7 +14464,7 @@ public static class BlockCode
                     """),
                 new("Block16NavSecondary",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* registry/bases/radix/blocks/sidebar-16/components/nav-secondary.tsx *@
 
@@ -10754,7 +14475,7 @@ public static class BlockCode
                                 {
                                     <SidebarMenuItem>
                                         <SidebarMenuButton Href="@item.Url" Size="SidebarMenuButtonSize.Sm">
-                                            <LucideIcon Name="@item.Icon" />
+                                            <BlockIcon Name="@item.Icon" />
                                             <span>@item.Title</span>
                                         </SidebarMenuButton>
                                     </SidebarMenuItem>
@@ -10777,7 +14498,7 @@ public static class BlockCode
                     """),
                 new("Block16NavUser",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* registry/bases/radix/blocks/sidebar-16/components/nav-user.tsx *@
 
@@ -10788,14 +14509,14 @@ public static class BlockCode
                                     <SidebarMenuButton Size="SidebarMenuButtonSize.Lg"
                                                        Class="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground">
                                         <Avatar Class="h-8 w-8 rounded-lg">
-                                            <AvatarImage Src="/avatars/shadcn.jpg" Alt="shadcn" />
+                                            <AvatarImage src="_content/DB.Blazor.ShadcnUI.Blocks/avatars/shadcn.jpg" Alt="shadcn" />
                                             <AvatarFallback Class="rounded-lg">CN</AvatarFallback>
                                         </Avatar>
                                         <div class="grid flex-1 text-left text-sm leading-tight">
                                             <span class="truncate font-medium">shadcn</span>
                                             <span class="truncate text-xs">m@example.com</span>
                                         </div>
-                                        <LucideIcon Name="ChevronsUpDown" Class="ml-auto size-4" />
+                                        <BlockIcon Name="ChevronsUpDown" Class="ml-auto size-4" />
                                     </SidebarMenuButton>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent Class="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
@@ -10803,7 +14524,7 @@ public static class BlockCode
                                     <DropdownMenuLabel Class="p-0 font-normal">
                                         <div class="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                                             <Avatar Class="h-8 w-8 rounded-lg">
-                                                <AvatarImage Src="/avatars/shadcn.jpg" Alt="shadcn" />
+                                                <AvatarImage src="_content/DB.Blazor.ShadcnUI.Blocks/avatars/shadcn.jpg" Alt="shadcn" />
                                                 <AvatarFallback Class="rounded-lg">CN</AvatarFallback>
                                             </Avatar>
                                             <div class="grid flex-1 text-left text-sm leading-tight">
@@ -10815,28 +14536,28 @@ public static class BlockCode
                                     <DropdownMenuSeparator />
                                     <DropdownMenuGroup>
                                         <DropdownMenuItem>
-                                            <LucideIcon Name="Sparkles" />
+                                            <BlockIcon Name="Sparkles" />
                                             Upgrade to Pro
                                         </DropdownMenuItem>
                                     </DropdownMenuGroup>
                                     <DropdownMenuSeparator />
                                     <DropdownMenuGroup>
                                         <DropdownMenuItem>
-                                            <LucideIcon Name="BadgeCheck" />
+                                            <BlockIcon Name="BadgeCheck" />
                                             Account
                                         </DropdownMenuItem>
                                         <DropdownMenuItem>
-                                            <LucideIcon Name="CreditCard" />
+                                            <BlockIcon Name="CreditCard" />
                                             Billing
                                         </DropdownMenuItem>
                                         <DropdownMenuItem>
-                                            <LucideIcon Name="Bell" />
+                                            <BlockIcon Name="Bell" />
                                             Notifications
                                         </DropdownMenuItem>
                                     </DropdownMenuGroup>
                                     <DropdownMenuSeparator />
                                     <DropdownMenuItem>
-                                        <LucideIcon Name="LogOut" />
+                                        <BlockIcon Name="LogOut" />
                                         Log out
                                     </DropdownMenuItem>
                                 </DropdownMenuContent>
@@ -10850,7 +14571,7 @@ public static class BlockCode
                     """),
                 new("Block16SearchForm",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* registry/bases/radix/blocks/sidebar-16/components/search-form.tsx *@
 
@@ -10858,7 +14579,7 @@ public static class BlockCode
                         <div class="relative">
                             <Label For="search" Class="sr-only">Search</Label>
                             <SidebarInput id="search" Placeholder="Type to search..." Class="h-8 pl-7" />
-                            <LucideIcon Name="Search" Class="pointer-events-none absolute top-1/2 left-2 size-4 -translate-y-1/2 opacity-50 select-none" />
+                            <BlockIcon Name="Search" Class="pointer-events-none absolute top-1/2 left-2 size-4 -translate-y-1/2 opacity-50 select-none" />
                         </div>
                     </form>
 
@@ -10872,7 +14593,7 @@ public static class BlockCode
         [
                 new("Signup01Block",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Ported 1:1 from apps/v4/registry/bases/radix/blocks/signup-01 (page.tsx + components/signup-form.tsx). *@
 
@@ -10929,7 +14650,7 @@ public static class BlockCode
         [
                 new("Signup02Block",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Ported 1:1 from apps/v4/registry/bases/radix/blocks/signup-02 (page.tsx + components/signup-form.tsx). *@
 
@@ -10938,7 +14659,7 @@ public static class BlockCode
                             <div class="flex justify-center gap-2 md:justify-start">
                                 <a href="#" class="flex items-center gap-2 font-medium">
                                     <div class="flex size-6 items-center justify-center rounded-md bg-primary text-primary-foreground">
-                                        <LucideIcon Name="Layout" Class="size-4" />
+                                        <BlockIcon Name="Layout" Class="size-4" />
                                     </div>
                                     Acme Inc.
                                 </a>
@@ -10995,7 +14716,7 @@ public static class BlockCode
                             </div>
                         </div>
                         <div class="relative hidden bg-muted lg:block">
-                            <img src="/placeholder.svg" alt="Image" class="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale" />
+                            <img src="_content/DB.Blazor.ShadcnUI.Blocks/placeholder.svg" alt="Image" class="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale" />
                         </div>
                     </div>
                     """),
@@ -11005,7 +14726,7 @@ public static class BlockCode
         [
                 new("Signup03Block",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Ported 1:1 from apps/v4/registry/bases/radix/blocks/signup-03 (page.tsx + components/signup-form.tsx). *@
 
@@ -11013,7 +14734,7 @@ public static class BlockCode
                         <div class="flex w-full max-w-sm flex-col gap-6">
                             <a href="#" class="flex items-center gap-2 self-center font-medium">
                                 <div class="flex size-6 items-center justify-center rounded-md bg-primary text-primary-foreground">
-                                    <LucideIcon Name="Layout" Class="size-4" />
+                                    <BlockIcon Name="Layout" Class="size-4" />
                                 </div>
                                 Acme Inc.
                             </a>
@@ -11070,7 +14791,7 @@ public static class BlockCode
         [
                 new("Signup04Block",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Ported 1:1 from apps/v4/registry/bases/radix/blocks/signup-04 (page.tsx + components/signup-form.tsx). *@
 
@@ -11139,7 +14860,7 @@ public static class BlockCode
                                             </FieldGroup>
                                         </form>
                                         <div class="relative hidden bg-muted md:block">
-                                            <img src="/placeholder.svg" alt="Image" class="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale" />
+                                            <img src="_content/DB.Blazor.ShadcnUI.Blocks/placeholder.svg" alt="Image" class="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale" />
                                         </div>
                                     </CardContent>
                                 </Card>
@@ -11156,7 +14877,7 @@ public static class BlockCode
         [
                 new("Signup05Block",
                     """
-                    @namespace DB.Blazor.ShadcnUI.Demo.Client.Blocks
+                    @namespace DB.Blazor.ShadcnUI.Blocks
 
                     @* Ported 1:1 from apps/v4/registry/bases/radix/blocks/signup-05 (page.tsx + components/signup-form.tsx). *@
 
@@ -11168,7 +14889,7 @@ public static class BlockCode
                                         <div class="flex flex-col items-center gap-2 text-center">
                                             <a href="#" class="flex flex-col items-center gap-2 font-medium">
                                                 <div class="flex size-8 items-center justify-center rounded-md">
-                                                    <LucideIcon Name="Layout" Class="size-6" />
+                                                    <BlockIcon Name="Layout" Class="size-6" />
                                                 </div>
                                                 <span class="sr-only">Acme Inc.</span>
                                             </a>
@@ -11204,6 +14925,159 @@ public static class BlockCode
                                 <FieldDescription Class="px-6 text-center">
                                     By clicking continue, you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.
                                 </FieldDescription>
+                            </div>
+                        </div>
+                    </div>
+                    """),
+        ],
+
+        ["stats-01"] =
+        [
+                new("Stats01Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `twblocks/blocks/stats/stats1.tsx` (MIT). *@
+
+                    <div data-slot="block" class="w-full py-20 lg:py-40">
+                        <div class="container mx-auto px-6 box-border">
+                            <div class="grid text-left grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 w-full gap-4 lg:gap-8">
+                                @foreach (var stat in Stats)
+                                {
+                                    <div class="flex gap-0 flex-col justify-between p-6 border rounded-md">
+                                        <BlockIcon Name="@stat.Icon" Class="@($"w-4 h-4 mb-10 {stat.IconClass}")" />
+                                        <h2 class="text-4xl tracking-tighter max-w-xl text-left font-normal flex flex-row gap-4 items-end">
+                                            @stat.Value
+                                            <span class="text-muted-foreground text-sm tracking-normal">@stat.Change</span>
+                                        </h2>
+                                        <p class="text-base leading-relaxed tracking-tight text-muted-foreground max-w-xl text-left">
+                                            @stat.Label
+                                        </p>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    @code {
+                        private static readonly Stat[] Stats =
+                        [
+                            new("MoveUpRight", "text-primary", "500.000", "+20.1%", "Monthly active users"),
+                            new("MoveDownLeft", "text-destructive", "20.105", "-2%", "Daily active users"),
+                            new("MoveUpRight", "text-success", "$523.520", "+8%", "Monthly recurring revenue"),
+                            new("MoveUpRight", "text-primary", "$1052", "+2%", "Cost per acquisition"),
+                        ];
+
+                        private sealed record Stat(string Icon, string IconClass, string Value, string Change, string Label);
+                    }
+                    """),
+        ],
+
+        ["stats-02"] =
+        [
+                new("Stats02Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `twblocks/blocks/stats/stats2.tsx` (MIT). *@
+
+                    <div data-slot="block" class="w-full py-20 lg:py-40">
+                        <div class="container mx-auto px-6 box-border">
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                                <div class="flex gap-4 flex-col items-start">
+                                    <div>
+                                        <Badge>Platform</Badge>
+                                    </div>
+                                    <div class="flex gap-2 flex-col">
+                                        <h2 class="text-xl md:text-3xl md:text-5xl tracking-tighter lg:max-w-xl font-normal text-left">
+                                            This is the start of something new
+                                        </h2>
+                                        <p class="text-lg lg:max-w-sm leading-relaxed tracking-tight text-muted-foreground text-left">
+                                            Managing a small business today is already tough. Avoid further
+                                            complications by ditching outdated, tedious trade methods. Our
+                                            goal is to streamline SMB trade, making it easier and faster than
+                                            ever.
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="flex justify-center items-center">
+                                    <div class="grid text-left grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 w-full gap-2">
+                                        @foreach (var stat in Stats)
+                                        {
+                                            <div class="flex gap-0 flex-col justify-between p-6 border rounded-md">
+                                                <BlockIcon Name="@stat.Icon" Class="@($"w-4 h-4 mb-10 {stat.IconClass}")" />
+                                                <h2 class="text-4xl tracking-tighter max-w-xl text-left font-normal flex flex-row gap-4 items-end">
+                                                    @stat.Value
+                                                    <span class="text-muted-foreground text-sm tracking-normal">@stat.Change</span>
+                                                </h2>
+                                                <p class="text-base leading-relaxed tracking-tight text-muted-foreground max-w-xl text-left">
+                                                    @stat.Label
+                                                </p>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    @code {
+                        private static readonly Stat[] Stats =
+                        [
+                            new("MoveUpRight", "text-primary", "500.000", "+20.1%", "Monthly active users"),
+                            new("MoveDownLeft", "text-destructive", "20.105", "-2%", "Daily active users"),
+                            new("MoveUpRight", "text-primary", "$523.520", "+8%", "Monthly recurring revenue"),
+                            new("MoveUpRight", "text-primary", "$1052", "+2%", "Cost per acquisition"),
+                        ];
+
+                        private sealed record Stat(string Icon, string IconClass, string Value, string Change, string Label);
+                    }
+                    """),
+        ],
+
+        ["testimonials-01"] =
+        [
+                new("Testimonials01Block",
+                    """
+                    @namespace DB.Blazor.ShadcnUI.Blocks
+
+                    @* Port of `twblocks/blocks/testimonials/testimonials1.tsx` (MIT). The autoplay hook becomes a plain carousel. *@
+
+                    <div data-slot="block" class="w-full py-20 lg:py-40">
+                        <div class="container mx-auto px-6 box-border">
+                            <div class="flex flex-col gap-10">
+                                <h2 class="text-3xl md:text-5xl tracking-tighter lg:max-w-xl font-normal text-left">
+                                    Trusted by thousands of businesses worldwide
+                                </h2>
+                                <Carousel Class="w-full">
+                                    <CarouselContent>
+                                        @for (var index = 0; index < 15; index++)
+                                        {
+                                            <CarouselItem Class="lg:basis-1/2 mr-4" @key="index">
+                                                <div class="bg-muted rounded-md h-full lg:col-span-2 p-6 aspect-video flex justify-between flex-col">
+                                                    <BlockIcon Name="User" Class="w-8 h-8 stroke-1" />
+                                                    <div class="flex flex-col gap-4">
+                                                        <div class="flex flex-col">
+                                                            <h3 class="text-xl tracking-tight">Best decision</h3>
+                                                            <p class="text-muted-foreground max-w-xs text-base">
+                                                                Our goal was to streamline SMB trade, making it easier
+                                                                and faster than ever and we did it together.
+                                                            </p>
+                                                        </div>
+                                                        <p class="flex flex-row gap-2 text-sm items-center">
+                                                            <span class="text-muted-foreground">By</span>
+                                                            <Avatar Class="h-6 w-6">
+                                                                <AvatarImage Src="_content/DB.Blazor.ShadcnUI.Blocks/avatars/shadcn.jpg" />
+                                                                <AvatarFallback>CN</AvatarFallback>
+                                                            </Avatar>
+                                                            <span>John Johnsen</span>
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </CarouselItem>
+                                        }
+                                    </CarouselContent>
+                                </Carousel>
                             </div>
                         </div>
                     </div>

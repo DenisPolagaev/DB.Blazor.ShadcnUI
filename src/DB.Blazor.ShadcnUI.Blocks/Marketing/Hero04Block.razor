@@ -1,0 +1,39 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `twblocks/blocks/hero/hero4.tsx` (MIT). *@
+
+<div data-slot="block" class="w-full py-20 lg:py-40">
+    <div class="container mx-auto px-6 box-border">
+        <div class="grid grid-cols-1 gap-8 items-center md:grid-cols-2">
+            <div class="flex gap-4 flex-col">
+                <div>
+                    <Badge Variant="BadgeVariant.Outline">We&apos;re live!</Badge>
+                </div>
+                <div class="flex gap-4 flex-col">
+                    <h1 class="text-5xl md:text-7xl max-w-lg tracking-tighter text-left font-normal">
+                        This is the start of something!
+                    </h1>
+                    <p class="text-xl leading-relaxed tracking-tight text-muted-foreground max-w-md text-left">
+                        Managing a small business today is already tough. Avoid further
+                        complications by ditching outdated, tedious trade methods. Our
+                        goal is to streamline SMB trade, making it easier and faster than
+                        ever.
+                    </p>
+                </div>
+                <div class="flex flex-row gap-4">
+                    <Button Size="ButtonSize.Lg" Class="gap-4" Variant="ButtonVariant.Outline">
+                        Jump on a call <BlockIcon Name="PhoneCall" Class="w-4 h-4" />
+                    </Button>
+                    <Button Size="ButtonSize.Lg" Class="gap-4">
+                        Sign up here <BlockIcon Name="MoveRight" Class="w-4 h-4" />
+                    </Button>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-8">
+                <div class="bg-muted rounded-md aspect-square"></div>
+                <div class="bg-muted rounded-md row-span-2"></div>
+                <div class="bg-muted rounded-md aspect-square"></div>
+            </div>
+        </div>
+    </div>
+</div>

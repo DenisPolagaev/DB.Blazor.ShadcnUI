@@ -22,9 +22,10 @@ context, and explicit two-way parameters instead of React state.
 ```
 libs/DB.Blazor.ShadcnUI
 |-- src/DB.Blazor.ShadcnUI          the library (Razor class library, net10.0 + net11.0)
+|-- src/DB.Blazor.ShadcnUI.Blocks  ready-made page blocks (registry + marketing + application)
 |-- src/DB.Blazor.ShadcnUI.Icons.*  the whole glyph library of one icon set, one package per set
 |-- samples/DB.Blazor.ShadcnUI.Demo Blazor Web App demo (InteractiveServer + InteractiveWebAssembly)
-|-- tests/DB.Blazor.ShadcnUI.Tests  bUnit + xUnit v3 tests (2229 tests)
+|-- tests/DB.Blazor.ShadcnUI.Tests  bUnit + xUnit v3 tests (2317 tests)
 |-- tests/e2e                      Playwright browser tests (one suite per component family, 481 specs)
 |-- styles/dp-shadcn.css            Tailwind v4 source of the shipped stylesheet
 |-- styles/style-nova.css           the presets (semantic `cn-*` classes), scoped to `.style-<preset>`
@@ -40,13 +41,33 @@ libs/DB.Blazor.ShadcnUI
 
 ```xml
 <ProjectReference Include="libs/DB.Blazor.ShadcnUI/src/DB.Blazor.ShadcnUI/DB.Blazor.ShadcnUI.csproj" />
+<!-- Optional: 87 ready-made page blocks built from the components above. -->
+<ProjectReference Include="libs/DB.Blazor.ShadcnUI/src/DB.Blazor.ShadcnUI.Blocks/DB.Blazor.ShadcnUI.Blocks.csproj" />
 ```
 
 `_Imports.razor`:
 
 ```razor
 @using DB.Blazor.ShadcnUI.Components
+@using DB.Blazor.ShadcnUI.Blocks
 ```
+
+A block is an ordinary Razor component, so it can be dropped into any page:
+
+```razor
+<Hero01Block />
+<Feature05Block />
+<Metrics09Block />
+```
+
+`DB.Blazor.ShadcnUI.Blocks` ships the 30 shadcn/ui registry blocks plus 57 new ones:
+30 marketing sections (hero, features, pricing, stats, testimonials, FAQ, CTA, header, footer,
+contact, blog, customer logos), 15 metrics cards, 5 complete form layouts and 7 onboarding flows.
+They render the same `data-slot`/`cn-*` contract as the components, so
+they follow the active style preset and dark mode without extra CSS. Motion and chart pieces the
+upstream React sources get from framer-motion, embla or Recharts are rebuilt on the port: timers and
+state for the word swap and onboarding progress, `Carousel` for the logo rows, `Chart` for the
+sparklines, and CSS conic rings for the radial gauges.
 
 Icon packages are optional: the components' own glyphs ship with the library, and rendering a
 library's icons by name (`<ShadcnIcon Name="activity" />`) needs that set's package
@@ -112,6 +133,7 @@ To re-theme, override the tokens — no rebuild of the library is needed:
 | Overlays | `Dialog` (+7), `AlertDialog` (+8), `Sheet` (+6), `Drawer` (+7), `DropdownMenu` (+13), `Popover` (+6), `Tooltip`/`TooltipProvider`/`TooltipTrigger`/`TooltipContent`, `Command` (+8, including `CommandDialog`), `ContextMenu` (+14), `HoverCard` |
 | Composition | `Item` (+9), `Empty` (+5), `Toggle`/`ToggleGroup`, `Collapsible`, `ScrollArea`, `Slider`, `Sonner` toaster, `Carousel` (+4), `Resizable` (+2), `CodeBlock` (+7) |
 | AI elements | `Attachment` (+8), `Bubble` (+3), `Marker` (+2), `Message` (+5), `MessageScroller` (+5), `Trace` (+7) |
+| Blocks | 30 shadcn/ui registry blocks (16 sidebar, 5 login, 5 signup, dashboard, 3 previews), 30 marketing sections, 15 metrics cards, 5 form layouts, 7 onboarding flows |
 
 63 families: the whole v4 registry, including `CodeBlock` with an optional shiki bridge.
 Components that upstream builds on third-party libraries (`react-day-picker`, `embla-carousel`,
@@ -354,9 +376,10 @@ project). The
 sidebar keeps upstream's documentation groups: **Components** (the registry families),
 **Charts** (the chart gallery), **Graph** (the mdxcn text figures) and **AI Elements** (the 21
 agentic-interface patterns from `content/docs/ai-elements`), plus the AI Elements index. `/blocks`
-lists the ported registry blocks (16 sidebars, 5 logins, 5 signups and the dashboard) in the upstream
-interactive BlockViewer (live iframe, Preview/Code, device widths, open/refresh, copy command) and the
-three internal preview compositions; `/docs/charts/{type}` is the chart gallery with all 70 upstream
+lists the ported blocks in the upstream interactive BlockViewer (live iframe, Preview/Code, device
+widths, open/refresh, copy command) and the three internal preview compositions: the 30 shadcn
+registry blocks, 30 marketing sections, 15 metrics cards, 5 form layouts and 7 onboarding flows.
+`/docs/charts/{type}` is the chart gallery with all 70 upstream
 examples, and `/docs/graph/{slug}` the glyph graphs; `/typeset` is the
 upstream typeset builder (five content fixtures, font/rhythm pickers, live iframe preview, history,
 shuffle, preset CSS and the Blazor install prompt); `/create` is the design-system builder (style,
@@ -398,8 +421,8 @@ dotnet run --project samples/DB.Blazor.ShadcnUI.Demo   # http://localhost:5199
 
 ```powershell
 dotnet build DB.Blazor.ShadcnUI.slnx        # library for net10.0 + net11.0, demo, tests
-dotnet test tests/DB.Blazor.ShadcnUI.Tests  # 2214 tests (bUnit + xUnit v3)
-npx playwright test                       # 481 browser tests (needs a Chromium/Edge channel)
+dotnet test tests/DB.Blazor.ShadcnUI.Tests  # 2317 tests (bUnit + xUnit v3)
+npx playwright test                       # 487 browser tests (needs a Chromium/Edge channel)
 dotnet run --project samples/DB.Blazor.ShadcnUI.Demo   # http://localhost:5199
 
 # Only after changing a component's class list, styles/dp-shadcn.css, styles/style-nova.css or a demo page:
@@ -411,6 +434,9 @@ node scripts/build-component-summaries.mjs   # needs a library build for the XML
 
 # Only after changing a browser module in js/: minifies js/*.js -> src/.../wwwroot/dp-*.js
 npm run build:js
+
+# Only after adding, renaming or moving a block in src/DB.Blazor.ShadcnUI.Blocks:
+node scripts/port-block-code.mjs   # refreshes the Code tab source in the demo
 
 # Optional syntax highlighting used by the demo's code blocks (shiki, bundled with esbuild):
 npm run build:highlight                  # -> samples/.../wwwroot/dp-shiki-highlighter.js
@@ -432,7 +458,9 @@ the blocks stay readable plain text. The Code Block page carries the same instru
 
 MIT — see [LICENSE](LICENSE).
 
-The ported class strings, markup and tokens come from [shadcn/ui](https://ui.shadcn.com) (MIT) and
-the inline glyphs from [lucide](https://lucide.dev) (ISC); the full texts are in
+The ported class strings, markup and tokens come from [shadcn/ui](https://ui.shadcn.com) (MIT),
+the inline glyphs from [lucide](https://lucide.dev) (ISC), the marketing sections from
+[twblocks](https://github.com/tommyjepsen/twblocks) (MIT) and the application blocks from
+[blocks.so](https://github.com/ephraimduncan/blocks) (MIT); the full texts are in
 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 

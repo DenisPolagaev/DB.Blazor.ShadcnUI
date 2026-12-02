@@ -1,0 +1,107 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* registry/bases/radix/blocks/sidebar-11: a sidebar with a collapsible file tree. *@
+
+<SidebarProvider>
+    <Sidebar>
+        <SidebarContent>
+            <SidebarGroup>
+                <SidebarGroupLabel>Changes</SidebarGroupLabel>
+                <SidebarGroupContent>
+                    <SidebarMenu>
+                        @foreach (var change in Changes)
+                        {
+                            <SidebarMenuItem>
+                                <SidebarMenuButton>
+                                    <BlockIcon Name="File" />
+                                    @change.File
+                                </SidebarMenuButton>
+                                <SidebarMenuBadge>@change.State</SidebarMenuBadge>
+                            </SidebarMenuItem>
+                        }
+                    </SidebarMenu>
+                </SidebarGroupContent>
+            </SidebarGroup>
+            <SidebarGroup>
+                <SidebarGroupLabel>Files</SidebarGroupLabel>
+                <SidebarGroupContent>
+                    <SidebarMenu>
+                        @foreach (var item in Tree)
+                        {
+                            <Block11Tree Node="item" />
+                        }
+                    </SidebarMenu>
+                </SidebarGroupContent>
+            </SidebarGroup>
+        </SidebarContent>
+        <SidebarRail />
+    </Sidebar>
+    <SidebarInset>
+        <header class="flex h-16 shrink-0 items-center gap-2 border-b px-4">
+            <SidebarTrigger Class="-ml-1" />
+            <Separator Orientation="ShadcnOrientation.Vertical" Class="mr-2 data-vertical:h-4 data-vertical:self-auto" />
+            <Breadcrumb>
+                <BreadcrumbList>
+                    <BreadcrumbItem Class="hidden md:block">
+                        <BreadcrumbLink Href="#">components</BreadcrumbLink>
+                    </BreadcrumbItem>
+                    <BreadcrumbSeparator Class="hidden md:block" />
+                    <BreadcrumbItem Class="hidden md:block">
+                        <BreadcrumbLink Href="#">ui</BreadcrumbLink>
+                    </BreadcrumbItem>
+                    <BreadcrumbSeparator Class="hidden md:block" />
+                    <BreadcrumbItem>
+                        <BreadcrumbPage>button.tsx</BreadcrumbPage>
+                    </BreadcrumbItem>
+                </BreadcrumbList>
+            </Breadcrumb>
+        </header>
+        <div class="flex flex-1 flex-col gap-4 p-4">
+            <div class="grid auto-rows-min gap-4 md:grid-cols-3">
+                <div class="aspect-video rounded-xl bg-muted/50"></div>
+                <div class="aspect-video rounded-xl bg-muted/50"></div>
+                <div class="aspect-video rounded-xl bg-muted/50"></div>
+            </div>
+            <div class="min-h-screen flex-1 rounded-xl bg-muted/50 md:min-h-min"></div>
+        </div>
+    </SidebarInset>
+</SidebarProvider>
+
+@code {
+    private sealed record Change(string File, string State);
+
+    private static readonly Change[] Changes =
+    [
+        new("README.md", "M"),
+        new("api/hello/route.ts", "U"),
+        new("app/layout.tsx", "M"),
+    ];
+
+    private static readonly Block11Tree.TreeNode[] Tree =
+    [
+        new("app",
+        [
+            new("api",
+            [
+                new("hello", [new("route.ts")]),
+            ]),
+            new("page.tsx"),
+            new("layout.tsx"),
+            new("blog", [new("page.tsx")]),
+        ]),
+        new("components",
+        [
+            new("ui", [new("button.tsx"), new("card.tsx")]),
+            new("header.tsx"),
+            new("footer.tsx"),
+        ]),
+        new("lib", [new("util.ts")]),
+        new("public", [new("favicon.ico"), new("vercel.svg")]),
+        new(".eslintrc.json"),
+        new(".gitignore"),
+        new("next.config.js"),
+        new("tailwind.config.js"),
+        new("package.json"),
+        new("README.md"),
+    ];
+}

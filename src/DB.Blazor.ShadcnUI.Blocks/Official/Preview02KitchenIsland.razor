@@ -1,0 +1,120 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `blocks/preview-02/cards/kitchen-island.tsx`. *@
+
+<Card>
+    <CardHeader>
+        <CardTitle>Kitchen Island</CardTitle>
+        <CardDescription>Hue Color Ambient</CardDescription>
+        <CardAction>
+            <Switch Checked="_enabled" CheckedChanged="OnEnabledChanged" />
+        </CardAction>
+    </CardHeader>
+    <CardContent Class="flex flex-col gap-4">
+        <div class="flex flex-col gap-2">
+            <span class="sr-only">Scenes</span>
+            <ToggleGroup TItem="string" Type="ToggleGroupType.Single" Value="@_scene" ValueChanged="OnSceneChanged"
+                         Variant="ToggleVariant.Outline" Spacing="1" Class="flex-wrap">
+                <ToggleGroupItem Value="@("cooking")" Disabled="!_enabled">Cooking</ToggleGroupItem>
+                <ToggleGroupItem Value="@("dining")" Disabled="!_enabled">Dining</ToggleGroupItem>
+                <ToggleGroupItem Value="@("nightlight")" Disabled="!_enabled">Nightlight</ToggleGroupItem>
+                <ToggleGroupItem Value="@("focus")" Disabled="!_enabled">Focus</ToggleGroupItem>
+            </ToggleGroup>
+        </div>
+        <ItemGroup>
+            <Item Size="ItemSize.Sm" Variant="ItemVariant.Outline">
+                <ItemMedia Variant="ItemMediaVariant.Icon">
+                    <BlockIcon Name="Sun" />
+                </ItemMedia>
+                <ItemContent Class="flex-row items-center gap-3">
+                    <ItemTitle Class="shrink-0">Brightness</ItemTitle>
+                </ItemContent>
+                <ItemActions Class="flex-1">
+                    <Slider Value="_brightness" ValueChanged="OnBrightnessChanged" Max="100"
+                            Disabled="!_enabled" Class="w-full" />
+                </ItemActions>
+            </Item>
+            <Item Size="ItemSize.Sm" Variant="ItemVariant.Outline">
+                <ItemMedia Variant="ItemMediaVariant.Icon">
+                    <BlockIcon Name="Activity" />
+                </ItemMedia>
+                <ItemContent Class="flex-row items-center gap-3">
+                    <ItemTitle Class="shrink-0">Color Temp</ItemTitle>
+                </ItemContent>
+                <ItemActions Class="flex-1">
+                    <Slider Value="_colorTemp" ValueChanged="OnColorTempChanged" Max="100"
+                            Disabled="!_enabled" />
+                </ItemActions>
+            </Item>
+            <Item Size="ItemSize.Sm" Variant="ItemVariant.Outline">
+                <ItemMedia Variant="ItemMediaVariant.Icon">
+                    <BlockIcon Name="VolumeOff" />
+                </ItemMedia>
+                <ItemContent Class="flex-row items-center gap-3">
+                    <ItemTitle Class="shrink-0">Volume</ItemTitle>
+                </ItemContent>
+                <ItemActions Class="flex-1">
+                    <Slider Value="_volume" ValueChanged="OnVolumeChanged" Max="100"
+                            Disabled="!_enabled" />
+                </ItemActions>
+            </Item>
+            <Item Size="ItemSize.Sm" Variant="ItemVariant.Outline">
+                <ItemMedia Variant="ItemMediaVariant.Icon">
+                    <BlockIcon Name="Clock" />
+                </ItemMedia>
+                <ItemContent Class="flex-row items-center gap-3">
+                    <ItemTitle Class="shrink-0">Fade</ItemTitle>
+                </ItemContent>
+                <ItemActions Class="flex-1">
+                    <Slider Value="_fade" ValueChanged="OnFadeChanged" Max="100"
+                            Disabled="!_enabled" />
+                </ItemActions>
+            </Item>
+        </ItemGroup>
+    </CardContent>
+</Card>
+
+@code {
+    private bool _enabled = true;
+    private string _scene = "cooking";
+    private double _brightness = 90;
+    private double _colorTemp = 70;
+    private double _volume = 30;
+    private double _fade;
+
+    private void OnEnabledChanged(bool value) => _enabled = value;
+
+    private void OnSceneChanged(string? value)
+    {
+        if (string.IsNullOrEmpty(value))
+        {
+            return;
+        }
+
+        _scene = value;
+        var preset = Scenes[value];
+        _brightness = preset.Brightness;
+        _colorTemp = preset.ColorTemp;
+        _volume = preset.Volume;
+        _fade = preset.Fade;
+    }
+
+    private void OnBrightnessChanged(double value) => _brightness = value;
+
+    private void OnColorTempChanged(double value) => _colorTemp = value;
+
+    private void OnVolumeChanged(double value) => _volume = value;
+
+    private void OnFadeChanged(double value) => _fade = value;
+
+    private static readonly IReadOnlyDictionary<string, Preset> Scenes =
+        new Dictionary<string, Preset>
+        {
+            ["cooking"] = new(90, 70, 30, 0),
+            ["dining"] = new(50, 40, 20, 60),
+            ["nightlight"] = new(15, 20, 0, 80),
+            ["focus"] = new(100, 85, 0, 0),
+        };
+
+    private sealed record Preset(double Brightness, double ColorTemp, double Volume, double Fade);
+}

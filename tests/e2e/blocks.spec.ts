@@ -6,8 +6,17 @@ const GROUPS = [
   { slug: "login", name: "Login", count: 5 },
   { slug: "signup", name: "Signup", count: 5 },
   { slug: "dashboard", name: "Dashboard", count: 1 },
+  { slug: "marketing-hero", name: "Hero & CTA", count: 7 },
+  { slug: "marketing-features", name: "Features & Stats", count: 13 },
+  { slug: "marketing-pricing", name: "Pricing, FAQ & Testimonials", count: 5 },
+  { slug: "marketing-shell", name: "Header, Footer & Content", count: 5 },
+  { slug: "metrics", name: "Metrics", count: 15 },
+  { slug: "forms", name: "Forms", count: 5 },
+  { slug: "onboarding", name: "Onboarding", count: 7 },
   { slug: "theme-previews", name: "Theme Previews", count: 3 },
 ] as const;
+
+const TOTAL_BLOCKS = GROUPS.reduce((total, group) => total + group.count, 0);
 
 async function openBlocks(page: Page, path: string): Promise<void> {
   const response = await page.goto(path, { waitUntil: "domcontentloaded" });
@@ -23,8 +32,8 @@ test.describe("blocks section", () => {
 
     await expect(page.locator(".site-nav a[href='/blocks']")).toHaveText("Blocks");
     await expect(page.locator(".blocks-page > h1")).toHaveText("Blocks");
-    await expect(page.locator(".blocks-index .blocks-group")).toHaveCount(5);
-    await expect(page.locator(".blocks-index .block-viewer")).toHaveCount(30);
+    await expect(page.locator(".blocks-index .blocks-group")).toHaveCount(12);
+    await expect(page.locator(".blocks-index .block-viewer")).toHaveCount(TOTAL_BLOCKS);
     await expect(page.locator(".blocks-index h2.docs-h2", { hasText: "Sidebar" })).toBeVisible();
 
     // Each entry is the upstream viewer, not a bare page: preview and code tabs over a live iframe.
@@ -83,7 +92,7 @@ test.describe("blocks section", () => {
     await expect(page.locator(".blocks-index .docs-empty")).toBeVisible();
 
     await page.locator("#blocks-search").fill("");
-    await expect(viewers).toHaveCount(30);
+    await expect(viewers).toHaveCount(TOTAL_BLOCKS);
     expect(errors).toEqual([]);
   });
 
@@ -101,12 +110,51 @@ test.describe("blocks section", () => {
       expect(srcs.every((src) => src.startsWith("/blocks/"))).toBe(true);
     }
 
-    for (const slug of ["sidebar-01", "sidebar-07", "login-01", "signup-01", "dashboard-01"]) {
+    for (const slug of ["sidebar-01", "sidebar-07", "login-01", "signup-01", "dashboard-01", "hero-01", "metrics-09", "form-layout-01", "onboarding-01"]) {
       await openBlocks(page, `/blocks/${slug}`);
       const standalone = page.locator(".blocks-standalone");
       await expect(standalone, slug).toBeVisible();
       await expect(standalone.getByText("Porting in progress"), slug).toHaveCount(0);
       await expect(page.locator(".site-header"), slug).toBeHidden();
+    }
+
+    expect(errors).toEqual([]);
+  });
+
+  test("previews load lazily as they approach the viewport", async ({ page }) => {
+    const errors = watchErrors(page);
+    await openBlocks(page, "/blocks");
+
+    const frames = page.locator(".blocks-index iframe");
+    await expect
+      .poll(async () => frames.count(), { timeout: 20_000 })
+      .toBeGreaterThan(0);
+    const initial = await frames.count();
+    expect(initial, "the gallery must not boot all 87 Blazor apps at once").toBeLessThan(10);
+    await expect(page.locator("#sidebar-01 .block-viewer-iframe")).toHaveCount(1);
+
+    await page.evaluate(() => window.scrollTo(0, 4200));
+    await expect.poll(async () => page.locator("#sidebar-05 .block-viewer-iframe").count(), { timeout: 20_000 })
+      .toBe(1);
+    await expect.poll(async () => page.locator("#sidebar-01 .block-viewer-iframe").count(), { timeout: 20_000 })
+      .toBe(0);
+    expect(errors).toEqual([]);
+  });
+
+  test("the marketing, metrics, form and onboarding blocks render their content", async ({ page }) => {
+    const errors = watchErrors(page);
+
+    const cases = [
+      { slug: "hero-01", text: "This is the start of something new" },
+      { slug: "metrics-09", text: "Requests" },
+      { slug: "form-layout-01", text: "Register to workspace" },
+      { slug: "onboarding-01", text: "Get started with Acme" },
+    ];
+
+    for (const entry of cases) {
+      await openBlocks(page, `/blocks/${entry.slug}`);
+      const block = page.locator(".blocks-standalone");
+      await expect(block.getByText(entry.text, { exact: false }).first(), entry.slug).toBeVisible({ timeout: 20_000 });
     }
 
     expect(errors).toEqual([]);

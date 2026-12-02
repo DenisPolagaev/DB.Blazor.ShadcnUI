@@ -1,0 +1,78 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `apps/v4/registry/bases/radix/blocks/sidebar-07/components/nav-user.tsx`. *@
+
+<SidebarMenu>
+    <SidebarMenuItem>
+        <DropdownMenu @bind-Open="_menuOpen">
+            <DropdownMenuTrigger>
+                <SidebarMenuButton Size="SidebarMenuButtonSize.Lg"
+                                   Class="@(_menuOpen ? "bg-sidebar-accent text-sidebar-accent-foreground" : null)">
+                    <Avatar Class="h-8 w-8 rounded-lg">
+                        <AvatarImage Src="@User.Avatar" Alt="@User.Name" />
+                        <AvatarFallback Class="rounded-lg">CN</AvatarFallback>
+                    </Avatar>
+                    <div class="grid flex-1 text-left text-sm leading-tight">
+                        <span class="truncate font-medium">@User.Name</span>
+                        <span class="truncate text-xs">@User.Email</span>
+                    </div>
+                    <BlockIcon Name="ChevronsUpDown" Class="ml-auto size-4" />
+                </SidebarMenuButton>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent Class="w-fit" Side="@Side" Align="end" SideOffset="4">
+                <DropdownMenuLabel Class="p-0 font-normal">
+                    <div class="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
+                        <Avatar Class="h-8 w-8 rounded-lg">
+                            <AvatarImage Src="@User.Avatar" Alt="@User.Name" />
+                            <AvatarFallback Class="rounded-lg">CN</AvatarFallback>
+                        </Avatar>
+                        <div class="grid flex-1 text-left text-sm leading-tight">
+                            <span class="truncate font-medium">@User.Name</span>
+                            <span class="truncate text-xs">@User.Email</span>
+                        </div>
+                    </div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuGroup>
+                    <DropdownMenuItem>
+                        <BlockIcon Name="Sparkles" />
+                        Upgrade to Pro
+                    </DropdownMenuItem>
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+                <DropdownMenuGroup>
+                    <DropdownMenuItem>
+                        <BlockIcon Name="BadgeCheck" />
+                        Account
+                    </DropdownMenuItem>
+                    <DropdownMenuItem>
+                        <BlockIcon Name="CreditCard" />
+                        Billing
+                    </DropdownMenuItem>
+                    <DropdownMenuItem>
+                        <BlockIcon Name="Bell" />
+                        Notifications
+                    </DropdownMenuItem>
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem>
+                    <BlockIcon Name="LogOut" />
+                    Log out
+                </DropdownMenuItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
+    </SidebarMenuItem>
+</SidebarMenu>
+
+@code {
+    [CascadingParameter] private SidebarProvider? Root { get; set; }
+
+    [Parameter, EditorRequired] public UserInfo User { get; set; } = default!;
+
+    private bool _menuOpen;
+
+    private string Side => Root?.IsMobile == true ? "bottom" : "right";
+
+    /// <summary>The signed-in account.</summary>
+    public sealed record UserInfo(string Name, string Email, string Avatar);
+}

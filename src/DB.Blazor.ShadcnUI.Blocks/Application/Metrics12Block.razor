@@ -1,0 +1,54 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `blocks.so/content/components/stats/stats-12.tsx` (MIT). The Recharts donut is a
+   conic-gradient ring. *@
+
+<Card Class="w-full max-w-md gap-3 py-5 shadow-2xs">
+    <CardHeader Class="px-5">
+        <div data-slot="block" class="flex items-center justify-between">
+            <div class="flex flex-col">
+                <h3 class="text-balance font-medium text-sm">Last 30 days</h3>
+                <p class="text-pretty font-medium text-muted-foreground text-xs">Updated just now</p>
+            </div>
+            <Button Size="ButtonSize.Sm" Class="h-6 font-medium text-xs">Upgrade</Button>
+        </div>
+    </CardHeader>
+
+    <CardContent Class="px-3 pt-0">
+        <div class="space-y-0">
+            @for (var index = 0; index < UsageData.Length; index++)
+            {
+                var item = UsageData[index];
+                <div class="@($"flex items-center gap-3 rounded-sm p-2 transition-colors hover:bg-muted/50 {(index % 2 == 1 ? "bg-muted/20" : string.Empty)}")">
+                    <div class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full"
+                         style="@($"background: conic-gradient(#3B82F6 {item.Percentage.ToString("0.##", CultureInfo.InvariantCulture)}%, var(--muted) 0)")">
+                        <div class="h-3 w-3 rounded-full bg-card"></div>
+                    </div>
+                    <span class="flex-1 truncate text-sm leading-4">@item.Name</span>
+                    <span class="font-medium text-muted-foreground text-xs tabular-nums tracking-tighter">
+                        @item.Current /
+                        <span class="text-foreground">@item.Limit</span>
+                    </span>
+                </div>
+            }
+        </div>
+    </CardContent>
+</Card>
+
+@code {
+    private static readonly Usage[] UsageData =
+    [
+        new("ISR Reads", "358K", "1M", 35.8),
+        new("Edge Requests", "317K", "1M", 31.7),
+        new("Fast Origin Transfer", "3.07 GB", "10 GB", 30.7),
+        new("Speed Insights Data Points", "791", "10K", 7.9),
+        new("Fast Data Transfer", "4.98 GB", "100 GB", 5.0),
+        new("Function Duration", "3.1 GB-Hrs", "100 GB-Hrs", 3.1),
+        new("Web Analytics Events", "1.3K", "50K", 2.6),
+        new("ISR Writes", "4.8K", "200K", 2.4),
+        new("Function Invocations", "19K", "1M", 1.9),
+        new("Image Optimization - Cache Reads", "4.3K", "300K", 1.4),
+    ];
+
+    private sealed record Usage(string Name, string Current, string Limit, double Percentage);
+}

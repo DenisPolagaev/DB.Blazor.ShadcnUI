@@ -1,0 +1,97 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `blocks.so/content/components/stats/stats-10.tsx` (MIT). The Recharts area sparkline is
+   the library's Chart with an area series. *@
+
+<div data-slot="block" class="flex w-full items-center justify-center p-10">
+    <dl class="grid w-full grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        @foreach (var item in Stocks)
+        {
+            <Card Class="overflow-hidden p-0 shadow-2xs">
+                <CardContent Class="p-0">
+                    <div class="p-4 pb-0">
+                        <dt class="font-medium text-foreground text-sm">
+                            @item.Name
+                            <span class="font-normal text-muted-foreground">(@item.Ticker)</span>
+                        </dt>
+                        <div class="flex items-baseline justify-between">
+                            <dd class="@($"font-semibold text-lg {(item.Positive ? "text-green-600 dark:text-green-500" : "text-red-600 dark:text-red-500")}")">
+                                @item.Value
+                            </dd>
+                            <dd class="flex items-center space-x-1 text-sm">
+                                <span class="font-medium text-foreground">@item.Change</span>
+                                <span class="@($"{(item.Positive ? "text-green-600 dark:text-green-500" : "text-red-600 dark:text-red-500")}")">
+                                    (@item.PercentageChange)
+                                </span>
+                            </dd>
+                        </div>
+                    </div>
+
+                    <div class="mt-2 h-16 overflow-hidden">
+                        <Chart Data="@item.Data" Series="@item.Series" Height="64"
+                               ShowXAxis="false" ShowYAxis="false" AriaLabel="@($"{item.Name} price trend")" />
+                    </div>
+                </CardContent>
+            </Card>
+        }
+    </dl>
+</div>
+
+@code {
+    private static readonly DateTime Start = new(2023, 11, 24);
+
+    private static readonly (string Date, double Alpha, double Beta, double Gamma)[] Prices =
+    [
+        ("Nov 24, 2023", 142.87, 65.32, 83.25), ("Nov 25, 2023", 151.43, 59.78, 79.64),
+        ("Nov 26, 2023", 157.28, 64.21, 76.19), ("Nov 27, 2023", 162.94, 57.46, 72.84),
+        ("Nov 28, 2023", 148.37, 49.82, 81.56), ("Nov 29, 2023", 139.56, 55.63, 92.38),
+        ("Nov 30, 2023", 145.83, 61.27, 88.75), ("Dec 01, 2023", 138.29, 68.94, 93.42),
+        ("Dec 02, 2023", 129.64, 74.56, 97.18), ("Dec 03, 2023", 119.82, 71.38, 89.43),
+        ("Dec 04, 2023", 128.54, 63.95, 92.76), ("Dec 05, 2023", 137.21, 58.47, 84.29),
+        ("Dec 06, 2023", 134.68, 69.12, 79.38), ("Dec 07, 2023", 152.73, 73.89, 81.42),
+        ("Dec 08, 2023", 168.59, 78.54, 75.68),
+    ];
+
+    private static readonly Stock[] Stocks =
+    [
+        new("Alpha Corp", "ACP", "$168.59", "+15.86", "+10.4%", true, "alpha", "#15803d"),
+        new("Beta Solutions", "BTS", "$78.54", "+4.65", "+6.3%", true, "beta", "#15803d"),
+        new("Gamma Industries", "GMI", "$75.68", "-5.74", "-7.1%", false, "gamma", "#dc2626"),
+    ];
+
+    private sealed record Stock(
+        string Name,
+        string Ticker,
+        string Value,
+        string Change,
+        string PercentageChange,
+        bool Positive,
+        string Key,
+        string Color)
+    {
+        public IReadOnlyList<ChartDatum> Data => Build(Key);
+
+        public IReadOnlyList<ChartSeries> Series =>
+        [
+            new()
+            {
+                DataKey = Key,
+                Type = ChartSeriesType.Area,
+                Color = Color,
+                Curve = ChartCurveType.Monotone,
+                StrokeWidth = 1.5,
+                FillOpacity = 0.3,
+            },
+        ];
+
+        private static IReadOnlyList<ChartDatum> Build(string key) =>
+            Prices.Select(price => new ChartDatum(
+                price.Date,
+                (key, key switch
+                {
+                    "alpha" => price.Alpha,
+                    "beta" => price.Beta,
+                    _ => price.Gamma,
+                }))).ToList();
+    }
+}

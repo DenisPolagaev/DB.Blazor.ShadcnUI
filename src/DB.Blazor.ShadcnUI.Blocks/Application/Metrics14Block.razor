@@ -1,0 +1,59 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `blocks.so/content/components/stats/stats-14.tsx` (MIT). *@
+
+<Card Class="w-full max-w-sm shadow-none">
+    <CardContent Class="flex flex-col justify-between pt-0">
+        <div>
+            <div class="flex items-center gap-2">
+                <h3 class="text-balance font-bold text-foreground text-sm">Usage</h3>
+                <Badge Variant="BadgeVariant.Secondary"
+                       Class="bg-amber-50 text-amber-700 ring-1 ring-amber-500/30 dark:bg-amber-400/10 dark:text-amber-300 dark:ring-amber-400/20">
+                    +12.5%
+                </Badge>
+            </div>
+
+            <p class="mt-2 flex items-baseline gap-2 text-pretty">
+                <span class="text-foreground text-xl">$860</span>
+                <span class="text-muted-foreground text-sm">this month</span>
+            </p>
+
+            <div class="mt-4">
+                <p class="text-pretty font-medium text-foreground text-sm">Resource breakdown</p>
+                <div class="mt-2 flex items-center gap-0.5">
+                    @foreach (var item in Data)
+                    {
+                        <div class="@($"{item.Color} h-1.5 rounded-xs")" style="@($"width: {item.Percentage.ToString("0.##", CultureInfo.InvariantCulture)}%")"></div>
+                    }
+                </div>
+            </div>
+
+            <ul class="mt-5 space-y-2" role="list">
+                @foreach (var item in Data)
+                {
+                    <li class="flex items-center gap-2 text-xs">
+                        <span aria-hidden="true" class="@($"{item.Color} size-2.5 rounded-xs")"></span>
+                        <span class="text-foreground">@item.Label</span>
+                        <span class="text-muted-foreground">($@item.Amount / @item.Percentage.ToString("0.##", CultureInfo.InvariantCulture)%)</span>
+                    </li>
+                }
+            </ul>
+        </div>
+
+        <p class="mt-6 text-pretty text-muted-foreground text-xs">
+            Configure limits in
+            <a class="text-emerald-600 hover:underline dark:text-emerald-400" href="#">resource settings.</a>
+        </p>
+    </CardContent>
+</Card>
+
+@code {
+    private static readonly Item[] Data =
+    [
+        new("Compute", 450, 52.3, "bg-emerald-500 dark:bg-emerald-400"),
+        new("Storage", 285, 33.1, "bg-amber-500 dark:bg-amber-400"),
+        new("Bandwidth", 125, 14.6, "bg-rose-500 dark:bg-rose-400"),
+    ];
+
+    private sealed record Item(string Label, int Amount, double Percentage, string Color);
+}

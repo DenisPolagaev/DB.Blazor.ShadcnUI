@@ -1,0 +1,68 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `blocks/preview/cards/report-bug.tsx`. *@
+
+<Card>
+    <CardHeader>
+        <CardTitle>Report Bug</CardTitle>
+        <CardDescription>Help us fix issues faster.</CardDescription>
+    </CardHeader>
+    <CardContent>
+        <FieldGroup>
+            <Field>
+                <FieldLabel For="bug-title">Title</FieldLabel>
+                <Input Id="bug-title" Placeholder="Brief description of the issue" />
+            </Field>
+            <div class="grid grid-cols-2 gap-3">
+                <Field>
+                    <FieldLabel For="bug-severity">Severity</FieldLabel>
+                    <Select TItem="string" DefaultValue="@("medium")">
+                        <SelectTrigger Id="bug-severity" Class="w-full">
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectGroup>
+                                <SelectItem Value="@("critical")">Critical</SelectItem>
+                                <SelectItem Value="@("high")">High</SelectItem>
+                                <SelectItem Value="@("medium")">Medium</SelectItem>
+                                <SelectItem Value="@("low")">Low</SelectItem>
+                            </SelectGroup>
+                        </SelectContent>
+                    </Select>
+                </Field>
+                <Field>
+                    <FieldLabel For="bug-component">Component</FieldLabel>
+                    <Select TItem="string" DefaultValue="@("dashboard")">
+                        <SelectTrigger Id="bug-component" Class="w-full">
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectGroup>
+                                <SelectItem Value="@("dashboard")">Dashboard</SelectItem>
+                                <SelectItem Value="@("auth")">Auth</SelectItem>
+                                <SelectItem Value="@("api")">API</SelectItem>
+                                <SelectItem Value="@("billing")">Billing</SelectItem>
+                            </SelectGroup>
+                        </SelectContent>
+                    </Select>
+                </Field>
+            </div>
+            <Field>
+                <FieldLabel For="bug-steps">Steps to reproduce</FieldLabel>
+                <Textarea Id="bug-steps" Placeholder="@StepsPlaceholder" Class="min-h-24 resize-none" />
+            </Field>
+        </FieldGroup>
+    </CardContent>
+    <CardFooter>
+        <Field Orientation="FieldOrientation.Horizontal" Class="justify-end style-sera:justify-center">
+            <Button Variant="ButtonVariant.Outline" Class="style-sera:flex-1">
+                Attach File
+            </Button>
+            <Button Class="style-sera:flex-1">Submit Bug</Button>
+        </Field>
+    </CardFooter>
+</Card>
+
+@code {
+    private const string StepsPlaceholder = "1. Go to\n2. Click on\n3. Observe...";
+}

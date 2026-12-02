@@ -1,0 +1,50 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Ported 1:1 from apps/v4/registry/bases/radix/blocks/signup-01 (page.tsx + components/signup-form.tsx). *@
+
+<div class="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
+    <div class="w-full max-w-sm">
+        <Card>
+            <CardHeader>
+                <CardTitle>Create an account</CardTitle>
+                <CardDescription>Enter your information below to create your account</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <form @onsubmit:preventDefault>
+                    <FieldGroup>
+                        <Field>
+                            <FieldLabel For="name">Full Name</FieldLabel>
+                            <Input id="name" Type="text" Placeholder="John Doe" required="true" />
+                        </Field>
+                        <Field>
+                            <FieldLabel For="email">Email</FieldLabel>
+                            <Input id="email" Type="email" Placeholder="m@example.com" required="true" />
+                            <FieldDescription>
+                                We'll use this to contact you. We will not share your email with anyone else.
+                            </FieldDescription>
+                        </Field>
+                        <Field>
+                            <FieldLabel For="password">Password</FieldLabel>
+                            <Input id="password" Type="password" required="true" />
+                            <FieldDescription>Must be at least 8 characters long.</FieldDescription>
+                        </Field>
+                        <Field>
+                            <FieldLabel For="confirm-password">Confirm Password</FieldLabel>
+                            <Input id="confirm-password" Type="password" required="true" />
+                            <FieldDescription>Please confirm your password.</FieldDescription>
+                        </Field>
+                        <FieldGroup>
+                            <Field>
+                                <Button Type="submit">Create Account</Button>
+                                <Button Variant="ButtonVariant.Outline" Type="button">Sign up with Google</Button>
+                                <FieldDescription Class="px-6 text-center">
+                                    Already have an account? <a href="#">Sign in</a>
+                                </FieldDescription>
+                            </Field>
+                        </FieldGroup>
+                    </FieldGroup>
+                </form>
+            </CardContent>
+        </Card>
+    </div>
+</div>

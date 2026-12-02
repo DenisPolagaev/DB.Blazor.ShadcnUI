@@ -1,0 +1,38 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* registry/bases/radix/blocks/sidebar-10/components/nav-secondary.tsx *@
+
+<SidebarGroup Class="@Class">
+    <SidebarGroupContent>
+        <SidebarMenu>
+            @foreach (var item in Items)
+            {
+                <SidebarMenuItem>
+                    <SidebarMenuButton Href="@item.Url">
+                        <BlockIcon Name="@item.Icon" />
+                        <span>@item.Title</span>
+                    </SidebarMenuButton>
+                    @if (item.Badge is not null)
+                    {
+                        <SidebarMenuBadge>@item.Badge</SidebarMenuBadge>
+                    }
+                </SidebarMenuItem>
+            }
+        </SidebarMenu>
+    </SidebarGroupContent>
+</SidebarGroup>
+
+@code {
+    [Parameter] public string? Class { get; set; }
+
+    private sealed record NavItem(string Title, string Url, string Icon, string? Badge = null);
+
+    private static readonly NavItem[] Items =
+    [
+        new("Calendar", "#", "Calendar"),
+        new("Settings", "#", "Settings2"),
+        new("Templates", "#", "LayoutGrid"),
+        new("Trash", "#", "Trash2"),
+        new("Help", "#", "HelpCircle"),
+    ];
+}

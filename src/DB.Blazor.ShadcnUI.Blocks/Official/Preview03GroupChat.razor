@@ -1,0 +1,236 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `preview-03/cards/group-chat.tsx`: several people in one thread, own bubbles tinted and
+   join/leave markers between the turns. The preview opens on the completed dinner plan. *@
+
+<Preview03Example Title="Group Chat">
+    <Card Class="max-h-140 min-h-0 flex-1">
+        <CardHeader>
+            <CardTitle>Saturday dinner plans</CardTitle>
+            <CardDescription Class="leading-relaxed">
+                A group chat with multiple users. Includes tinted bubbles for user messages.
+            </CardDescription>
+            <CardAction>
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Icon" aria-label="Start over"
+                        OnClick="Reset">
+                    <BlockIcon Name="Plus" />
+                </Button>
+            </CardAction>
+        </CardHeader>
+        <CardContent Class="flex-1 overflow-hidden p-0">
+            <MessageScrollerProvider>
+                <MessageScroller>
+                    <MessageScrollerViewport>
+                        <MessageScrollerContent Class="p-(--card-spacing)">
+                            @foreach (var entry in _entries)
+                            {
+                                if (entry.Kind == EntryKind.Marker)
+                                {
+                                    <MessageScrollerItem ScrollAnchor="false">
+                                        <Marker Variant="MarkerVariant.Separator">
+                                            <MarkerContent>@entry.Text</MarkerContent>
+                                        </Marker>
+                                    </MessageScrollerItem>
+                                    continue;
+                                }
+
+                                var isOwnMessage = entry.Role == EntryRole.User && entry.Name is null;
+                                <MessageScrollerItem MessageId="@entry.Id"
+                                                     ScrollAnchor="@StartsModelTurn(entry.Text)">
+                                    <Message Align="@(isOwnMessage ? MessageAlign.End : MessageAlign.Start)"
+                                             data-role="@(entry.Role == EntryRole.User ? "user" : "assistant")">
+                                        @if (!isOwnMessage)
+                                        {
+                                            <MessageHeader>
+                                                @(entry.Role == EntryRole.Assistant ? "Chat" : entry.Name ?? "Unknown")
+                                            </MessageHeader>
+                                        }
+                                        <MessageContent>
+                                            @if (entry.Role == EntryRole.Assistant)
+                                            {
+                                                <Bubble Variant="BubbleVariant.Ghost">
+                                                    <BubbleContent>
+                                                        <div class="flex flex-col gap-3">
+                                                            <p>
+                                                                Here's a simple <strong class="font-medium">Saturday potluck</strong>
+                                                                for the three of you:
+                                                            </p>
+                                                            <p><strong class="font-medium">Who brings what</strong></p>
+                                                            <ul class="flex list-disc flex-col gap-1 pl-5">
+                                                                <li><strong class="font-medium">You:</strong> main — salmon or mushroom risotto</li>
+                                                                <li><strong class="font-medium">Stella:</strong> salad + bread</li>
+                                                                <li><strong class="font-medium">Marcus:</strong> appetizers + drinks</li>
+                                                                <li><strong class="font-medium">Chat:</strong> dessert ideas below</li>
+                                                            </ul>
+                                                            <p><strong class="font-medium">Menu</strong></p>
+                                                            <ul class="flex list-disc flex-col gap-1 pl-5">
+                                                                <li><strong class="font-medium">Starter:</strong> caprese skewers or whipped ricotta crostini</li>
+                                                                <li>
+                                                                    <strong class="font-medium">Main:</strong> lemon-herb salmon with roasted
+                                                                    asparagus <em>(or risotto for vegetarians)</em>
+                                                                </li>
+                                                                <li><strong class="font-medium">Side:</strong> arugula salad with shaved parmesan</li>
+                                                                <li><strong class="font-medium">Dessert:</strong> berry crisp or pistachio gelato</li>
+                                                            </ul>
+                                                            <p>
+                                                                <strong class="font-medium">Timing:</strong> aim for
+                                                                <strong class="font-medium">6:30 PM</strong> so Marcus can set up apps
+                                                                while you finish the main.
+                                                            </p>
+                                                            <p>
+                                                                Want me to scale this for
+                                                                <strong class="font-medium">6 guests</strong> or swap the main for
+                                                                something vegetarian-only?
+                                                            </p>
+                                                        </div>
+                                                    </BubbleContent>
+                                                </Bubble>
+                                            }
+                                            else
+                                            {
+                                                <Bubble Variant="@(isOwnMessage ? BubbleVariant.Tinted : BubbleVariant.Default)">
+                                                    <BubbleContent>@entry.Text</BubbleContent>
+                                                </Bubble>
+                                            }
+                                        </MessageContent>
+                                    </Message>
+                                </MessageScrollerItem>
+                            }
+                        </MessageScrollerContent>
+                    </MessageScrollerViewport>
+                    <MessageScrollerButton />
+                </MessageScroller>
+            </MessageScrollerProvider>
+        </CardContent>
+        <CardFooter Class="flex-col items-stretch gap-2">
+            <p class="px-1 text-xs text-muted-foreground">
+                Posting as @SenderName.
+            </p>
+            <Preview03PromptInput Value="@_draft" ValueChanged="HandleDraftChangedAsync"
+                                  OnSubmit="SubmitAsync" />
+        </CardFooter>
+    </Card>
+</Preview03Example>
+
+@code {
+    private readonly List<Entry> _entries = [];
+
+    private string? _draft = string.Empty;
+    private int _scriptIndex;
+
+    private enum EntryRole
+    {
+        User,
+        Assistant,
+    }
+
+    private enum EntryKind
+    {
+        Message,
+        Marker,
+    }
+
+    /// <summary>One transcript row: a message or a join/leave marker.</summary>
+    private sealed record Entry(string Id, EntryKind Kind, EntryRole Role, string Text, string? Name);
+
+    private sealed record ScriptTurn(string Text, string? Name, int Reply, string[] Markers);
+
+    private static readonly ScriptTurn[] Script =
+    [
+        new(
+            "Hey everyone — dinner this Saturday? I was thinking something casual at my place.",
+            null,
+            0,
+            ["Stella joined the chat"]
+        ),
+        new(
+            "I'm in! Should we do potluck or does someone want to cook the whole thing?",
+            "Stella",
+            0,
+            ["Marcus joined the chat"]
+        ),
+        new(
+            "Potluck sounds good. I can handle appetizers and drinks.",
+            "Marcus",
+            0,
+            ["Aleena joined the chat"]
+        ),
+        new("Alright! Aleena?", null, 0, []),
+        new("Can't make it. I'm out of town. 😭", "Aleena", 0, []),
+        new("Sorry guys, let's catch up another time. Bye.", "Aleena", 0, ["Aleena left the chat"]),
+        new(
+            "@chat, can you suggest a menu and split up what each of us should bring?",
+            null,
+            1,
+            []
+        ),
+    ];
+
+    private string SenderName =>
+        _scriptIndex < Script.Length && Script[_scriptIndex].Name is { } name ? name : "You";
+
+    protected override void OnInitialized()
+    {
+        // `chat.get(INITIAL_MESSAGE_COUNT)` opens on the completed thread with its markers.
+        for (var index = 0; index < Script.Length; index++)
+        {
+            AppendTurn(index);
+        }
+
+        _scriptIndex = Script.Length;
+    }
+
+    private void Reset()
+    {
+        _entries.Clear();
+        _scriptIndex = 0;
+        _draft = Script[0].Text;
+    }
+
+    private async Task SubmitAsync(string input)
+    {
+        if (string.IsNullOrWhiteSpace(input))
+        {
+            return;
+        }
+
+        if (_scriptIndex < Script.Length && string.Equals(Script[_scriptIndex].Text, input, StringComparison.Ordinal))
+        {
+            AppendTurn(_scriptIndex);
+            _scriptIndex++;
+            _draft = _scriptIndex < Script.Length ? Script[_scriptIndex].Text : string.Empty;
+        }
+        else
+        {
+            _entries.Add(new Entry($"user-{Guid.NewGuid():N}", EntryKind.Message, EntryRole.User, input, null));
+            _draft = string.Empty;
+        }
+
+        await Task.CompletedTask;
+    }
+
+    private Task HandleDraftChangedAsync(string? value)
+    {
+        _draft = value;
+        return Task.CompletedTask;
+    }
+
+    private static bool StartsModelTurn(string text) =>
+        text.TrimStart().StartsWith("@chat,", StringComparison.OrdinalIgnoreCase);
+
+    private void AppendTurn(int index)
+    {
+        var turn = Script[index];
+        _entries.Add(new Entry($"user-{index}", EntryKind.Message, EntryRole.User, turn.Text, turn.Name));
+
+        if (turn.Reply > 0)
+        {
+            _entries.Add(new Entry($"assistant-{index}", EntryKind.Message, EntryRole.Assistant, string.Empty, null));
+        }
+
+        foreach (var marker in turn.Markers)
+        {
+            _entries.Add(new Entry($"marker-{index}-{marker}", EntryKind.Marker, EntryRole.User, marker, null));
+        }
+    }
+}

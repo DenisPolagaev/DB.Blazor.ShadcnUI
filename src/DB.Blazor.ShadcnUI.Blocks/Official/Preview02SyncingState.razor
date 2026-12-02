@@ -1,0 +1,23 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `blocks/preview-02/cards/syncing-state.tsx`. *@
+
+<Card>
+    <CardContent Class="p-0">
+        <Empty Class="p-4">
+            <EmptyHeader>
+                <EmptyMedia Variant="EmptyMediaVariant.Icon">
+                    <Spinner />
+                </EmptyMedia>
+                <EmptyTitle>Syncing your accounts</EmptyTitle>
+                <EmptyDescription>
+                    We're pulling in your latest transactions. This usually takes
+                    a few seconds.
+                </EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+                <Button Variant="ButtonVariant.Outline">Cancel</Button>
+            </EmptyContent>
+        </Empty>
+    </CardContent>
+</Card>

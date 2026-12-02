@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <!-- Same two runtimes as the component library: net10.0 for the current LTS host,
+         net11.0 for the Geoportal. -->
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <RootNamespace>DB.Blazor.ShadcnUI.Blocks</RootNamespace>
+    <AssemblyName>DB.Blazor.ShadcnUI.Blocks</AssemblyName>
+    <IsPackable>true</IsPackable>
+    <PackageId>DB.Blazor.ShadcnUI.Blocks</PackageId>
+    <Description>Ready-made page blocks for DB.Blazor.ShadcnUI: the shadcn/ui registry blocks, marketing sections and application screens, authored in Razor. MIT licensed.</Description>
+    <PackageTags>blazor;blazor-server;blazor-wasm;shadcn;tailwind;blocks;templates;ui</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DB.Blazor.ShadcnUI\DB.Blazor.ShadcnUI.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" Condition="Exists('..\..\README.md')" />
+  </ItemGroup>
+
+</Project>

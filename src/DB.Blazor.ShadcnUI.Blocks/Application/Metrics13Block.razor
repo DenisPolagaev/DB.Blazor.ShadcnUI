@@ -1,0 +1,50 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+
+@* Port of `blocks.so/content/components/stats/stats-13.tsx` (MIT). *@
+
+<Card Class="w-full max-w-4xl shadow-sm">
+    <CardContent Class="py-0">
+        <p class="mb-4 text-pretty text-base text-muted-foreground">
+            Using Storage
+            <span class="font-semibold text-foreground tabular-nums">8,300 MB</span>
+            of 15 GB
+        </p>
+
+        <div class="mb-4 flex h-2.5 w-full overflow-hidden rounded-full bg-muted">
+            @foreach (var segment in Segments)
+            {
+                <div aria-label="@segment.Label" role="progressbar" aria-valuemax="15000" aria-valuemin="0"
+                     aria-valuenow="@segment.Value" class="@($"h-full {segment.Color}")"
+                     style="@($"width: {(segment.Value / 15000d * 100).ToString("0.###", CultureInfo.InvariantCulture)}%")"></div>
+            }
+        </div>
+
+        <div class="flex flex-wrap items-center gap-x-8 gap-y-2">
+            @foreach (var segment in Segments)
+            {
+                <div class="flex items-center gap-2">
+                    <span aria-hidden="true" class="@($"size-3 shrink-0 rounded {segment.Color}")"></span>
+                    <span class="text-muted-foreground text-sm">@segment.Label</span>
+                    <span class="text-muted-foreground text-sm tabular-nums">@segment.Value MB</span>
+                </div>
+            }
+            <div class="flex items-center gap-2">
+                <span aria-hidden="true" class="size-3 shrink-0 rounded-sm bg-muted"></span>
+                <span class="text-muted-foreground text-sm">Free</span>
+                <span class="text-muted-foreground text-sm tabular-nums">6,700 MB</span>
+            </div>
+        </div>
+    </CardContent>
+</Card>
+
+@code {
+    private static readonly Segment[] Segments =
+    [
+        new("Documents", 2400, "bg-blue-500"),
+        new("Photos", 1800, "bg-emerald-500"),
+        new("Videos", 3200, "bg-amber-500"),
+        new("Music", 900, "bg-purple-500"),
+    ];
+
+    private sealed record Segment(string Label, int Value, string Color);
+}
