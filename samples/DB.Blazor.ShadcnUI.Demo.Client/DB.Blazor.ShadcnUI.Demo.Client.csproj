@@ -29,6 +29,13 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\DB.Blazor.ShadcnUI\DB.Blazor.ShadcnUI.csproj" />
+    <!-- The docs' "Icons By Name" example renders one icon of every set, so the demo installs all
+         five icon packages. An app only references the sets it actually uses. -->
+    <ProjectReference Include="..\..\src\DB.Blazor.ShadcnUI.Icons.Hugeicons\DB.Blazor.ShadcnUI.Icons.Hugeicons.csproj" />
+    <ProjectReference Include="..\..\src\DB.Blazor.ShadcnUI.Icons.Lucide\DB.Blazor.ShadcnUI.Icons.Lucide.csproj" />
+    <ProjectReference Include="..\..\src\DB.Blazor.ShadcnUI.Icons.Phosphor\DB.Blazor.ShadcnUI.Icons.Phosphor.csproj" />
+    <ProjectReference Include="..\..\src\DB.Blazor.ShadcnUI.Icons.Remixicon\DB.Blazor.ShadcnUI.Icons.Remixicon.csproj" />
+    <ProjectReference Include="..\..\src\DB.Blazor.ShadcnUI.Icons.Tabler\DB.Blazor.ShadcnUI.Icons.Tabler.csproj" />
   </ItemGroup>
 
   <!--

@@ -118,6 +118,94 @@ public static class ShadcnIconData
     /// <summary>The kebab-case name of <paramref name="glyph"/> in the upstream sets.</summary>
     public static string Name(ShadcnGlyph glyph) => Names[glyph];
 
+    /// <summary>The name <paramref name="library"/>'s own package gives a glyph slot, for class lists such as <c>tabler-icon-dots</c>.</summary>
+    /// <param name="library">The built-in library.</param>
+    /// <param name="glyph">The glyph slot.</param>
+    public static string UpstreamName(ShadcnIconLibrary library, ShadcnGlyph glyph) => library switch
+    {
+        ShadcnIconLibrary.Lucide => glyph switch
+        {
+            ShadcnGlyph.MoreHorizontal => "ellipsis",
+            ShadcnGlyph.Loader => "loader-circle",
+            _ => Name(glyph),
+        },
+        ShadcnIconLibrary.Tabler => glyph switch
+        {
+            ShadcnGlyph.MoreHorizontal => "dots",
+            ShadcnGlyph.ArrowUpDown => "arrows-up-down",
+            ShadcnGlyph.PanelLeft => "layout-sidebar",
+            ShadcnGlyph.Info => "info-circle",
+            ShadcnGlyph.TriangleAlert => "alert-triangle",
+            ShadcnGlyph.OctagonX => "alert-octagon",
+            _ => Name(glyph),
+        },
+        ShadcnIconLibrary.Hugeicons => glyph switch
+        {
+            ShadcnGlyph.ChevronDown => "ArrowDown01Icon",
+            ShadcnGlyph.ChevronUp => "ArrowUp01Icon",
+            ShadcnGlyph.ChevronRight => "ArrowRight01Icon",
+            ShadcnGlyph.ChevronLeft => "ArrowLeft01Icon",
+            ShadcnGlyph.MoreHorizontal => "MoreHorizontalCircle01Icon",
+            ShadcnGlyph.Check => "Tick02Icon",
+            ShadcnGlyph.X => "Cancel01Icon",
+            ShadcnGlyph.Search => "Search01Icon",
+            ShadcnGlyph.Minus => "MinusSignIcon",
+            ShadcnGlyph.Plus => "Add01Icon",
+            ShadcnGlyph.Circle => "CircleIcon",
+            ShadcnGlyph.ArrowDown => "ArrowDown02Icon",
+            ShadcnGlyph.ArrowUpDown => "ArrowUpDownIcon",
+            ShadcnGlyph.PanelLeft => "SidebarLeftIcon",
+            ShadcnGlyph.CircleCheck => "CheckmarkCircle02Icon",
+            ShadcnGlyph.Info => "InformationCircleIcon",
+            ShadcnGlyph.TriangleAlert => "Alert02Icon",
+            ShadcnGlyph.OctagonX => "MultiplicationSignCircleIcon",
+            ShadcnGlyph.Loader => "Loading03Icon",
+            ShadcnGlyph.Copy => "Copy01Icon",
+            _ => Name(glyph),
+        },
+        ShadcnIconLibrary.Phosphor => glyph switch
+        {
+            ShadcnGlyph.ChevronDown => "caret-down",
+            ShadcnGlyph.ChevronUp => "caret-up",
+            ShadcnGlyph.ChevronRight => "caret-right",
+            ShadcnGlyph.ChevronLeft => "caret-left",
+            ShadcnGlyph.MoreHorizontal => "dots-three",
+            ShadcnGlyph.Search => "magnifying-glass",
+            ShadcnGlyph.ArrowUpDown => "arrows-down-up",
+            ShadcnGlyph.PanelLeft => "sidebar",
+            ShadcnGlyph.CircleCheck => "check-circle",
+            ShadcnGlyph.TriangleAlert => "warning",
+            ShadcnGlyph.OctagonX => "x-circle",
+            ShadcnGlyph.Loader => "spinner",
+            _ => Name(glyph),
+        },
+        ShadcnIconLibrary.Remixicon => glyph switch
+        {
+            ShadcnGlyph.ChevronDown => "arrow-down-s-line",
+            ShadcnGlyph.ChevronUp => "arrow-up-s-line",
+            ShadcnGlyph.ChevronRight => "arrow-right-s-line",
+            ShadcnGlyph.ChevronLeft => "arrow-left-s-line",
+            ShadcnGlyph.MoreHorizontal => "more-line",
+            ShadcnGlyph.Check => "check-line",
+            ShadcnGlyph.X => "close-line",
+            ShadcnGlyph.Search => "search-line",
+            ShadcnGlyph.Minus => "subtract-line",
+            ShadcnGlyph.Plus => "add-line",
+            ShadcnGlyph.Circle => "checkbox-blank-circle-line",
+            ShadcnGlyph.ArrowDown => "arrow-down-line",
+            ShadcnGlyph.ArrowUpDown => "arrow-up-down-line",
+            ShadcnGlyph.PanelLeft => "side-bar-line",
+            ShadcnGlyph.CircleCheck => "checkbox-circle-line",
+            ShadcnGlyph.Info => "information-line",
+            ShadcnGlyph.TriangleAlert => "error-warning-line",
+            ShadcnGlyph.OctagonX => "close-circle-line",
+            ShadcnGlyph.Loader => "loader-line",
+            ShadcnGlyph.Copy => "file-copy-line",
+            _ => Name(glyph),
+        },
+        _ => Name(glyph),
+    };
+
     /// <summary>The default <c>width</c>/<c>height</c> the upstream renderer gives a glyph of this set.</summary>
     public static string DefaultSize(ShadcnIconLibrary library) => library switch
     {
@@ -132,8 +220,8 @@ public static class ShadcnIconData
     /// <summary>The class list the upstream renderer always puts on the <c>&lt;svg&gt;</c>, or <c>null</c>.</summary>
     public static string? ClassName(ShadcnIconLibrary library, ShadcnGlyph glyph) => library switch
     {
-        ShadcnIconLibrary.Lucide => $"lucide lucide-{Name(glyph)}",
-        ShadcnIconLibrary.Tabler => $"tabler-icon tabler-icon-{Name(glyph)}",
+        ShadcnIconLibrary.Lucide => $"lucide lucide-{UpstreamName(library, glyph)}",
+        ShadcnIconLibrary.Tabler => $"tabler-icon tabler-icon-{UpstreamName(library, glyph)}",
         ShadcnIconLibrary.Remixicon => "remixicon",
         _ => null,
     };

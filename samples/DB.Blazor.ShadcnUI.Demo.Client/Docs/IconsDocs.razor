@@ -3,7 +3,7 @@
 @if (Slug == "icons")
 {
     <DocPage Title="Icons"
-             Description="shadcn/ui generates components for five icon libraries; the port ships all five, IconLibraryProvider switches the glyphs of a subtree, and any IShadcnIconSet plugs into the same switch."
+             Description="shadcn/ui generates components for five icon libraries; the port ships all five as installable icon packages, IconLibraryProvider switches the glyphs of a subtree, any IShadcnIconSet plugs into the same switch, and every icon of an installed library renders by its own name."
              Code="@IconsCode" Usage="@IconsUsage">
         <Preview>
             <IconLibraryProvider Library="@_previewLibrary">
@@ -111,6 +111,22 @@
                     </div>
                 </IconLibraryProvider>
             </DocExample>
+
+            <h3 class="docs-example-title">Icons By Name</h3>
+            <DocExample Page="IconsDocs" Title="Icons By Name" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-md flex-col gap-2">
+                    @foreach (var library in Libraries)
+                    {
+                        <IconLibraryProvider Set="SetFor(library)">
+                            <div class="flex items-center gap-3">
+                                <span class="w-24 text-sm text-muted-foreground">@Label(library)</span>
+                                <ShadcnIcon Name="@GlyphName(library)" Size="20" />
+                                <code class="text-xs text-muted-foreground">@GlyphName(library)</code>
+                            </div>
+                        </IconLibraryProvider>
+                    }
+                </div>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -130,6 +146,26 @@
     private ShadcnIconLibrary _previewLibrary = ShadcnIconLibrary.Lucide;
 
     private static string Label(ShadcnIconLibrary library) => library.ToString();
+
+    /// <summary>The icon package of <paramref name="library"/>: the full set, slots and its own names.</summary>
+    private static IShadcnIconSet SetFor(ShadcnIconLibrary library) => library switch
+    {
+        ShadcnIconLibrary.Tabler => ShadcnTablerIcons.All,
+        ShadcnIconLibrary.Hugeicons => ShadcnHugeicons.All,
+        ShadcnIconLibrary.Phosphor => ShadcnPhosphorIcons.All,
+        ShadcnIconLibrary.Remixicon => ShadcnRemixiconIcons.All,
+        _ => ShadcnLucideIcons.All,
+    };
+
+    /// <summary>One icon name per library, in the form that library's own package uses.</summary>
+    private static string GlyphName(ShadcnIconLibrary library) => library switch
+    {
+        ShadcnIconLibrary.Tabler => "activity",
+        ShadcnIconLibrary.Hugeicons => "Activity01",
+        ShadcnIconLibrary.Phosphor => "acorn",
+        ShadcnIconLibrary.Remixicon => "search-line",
+        _ => "activity",
+    };
 
     private const string IconsCode =
         """

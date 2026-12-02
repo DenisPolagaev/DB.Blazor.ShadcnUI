@@ -1,6 +1,11 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/DB.Blazor.ShadcnUI/DB.Blazor.ShadcnUI.csproj" />
+    <Project Path="src/DB.Blazor.ShadcnUI.Icons.Hugeicons/DB.Blazor.ShadcnUI.Icons.Hugeicons.csproj" />
+    <Project Path="src/DB.Blazor.ShadcnUI.Icons.Lucide/DB.Blazor.ShadcnUI.Icons.Lucide.csproj" />
+    <Project Path="src/DB.Blazor.ShadcnUI.Icons.Phosphor/DB.Blazor.ShadcnUI.Icons.Phosphor.csproj" />
+    <Project Path="src/DB.Blazor.ShadcnUI.Icons.Remixicon/DB.Blazor.ShadcnUI.Icons.Remixicon.csproj" />
+    <Project Path="src/DB.Blazor.ShadcnUI.Icons.Tabler/DB.Blazor.ShadcnUI.Icons.Tabler.csproj" />
   </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/DB.Blazor.ShadcnUI.Demo/DB.Blazor.ShadcnUI.Demo.csproj" />

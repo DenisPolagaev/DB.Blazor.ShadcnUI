@@ -27,7 +27,7 @@ public abstract class ShadcnIconBase : ComponentBase
     protected IShadcnIconSet IconSet => IconContext?.Set ?? ShadcnBuiltInIconSet.Lucide;
 
     /// <summary>The built-in library in effect, or Lucide when <see cref="IconSet"/> is a custom set.</summary>
-    protected ShadcnIconLibrary Library => IconSet is ShadcnBuiltInIconSet builtIn ? builtIn.Library : ShadcnIconLibrary.Lucide;
+    protected ShadcnIconLibrary Library => IconSet is ShadcnLibraryIconSet librarySet ? librarySet.Library : ShadcnIconLibrary.Lucide;
 
     /// <summary>The name the glyph is looked up by: the slot's kebab-case name, or <see cref="Name"/>.</summary>
     protected string? GlyphName => Glyph is { } glyph ? ShadcnIconData.Name(glyph) : Name;
@@ -126,5 +126,5 @@ public sealed record ShadcnIconContext(IShadcnIconSet Set)
     }
 
     /// <summary>The built-in library of <see cref="Set"/>, or Lucide when the set is a custom one.</summary>
-    public ShadcnIconLibrary Library => Set is ShadcnBuiltInIconSet builtIn ? builtIn.Library : ShadcnIconLibrary.Lucide;
+    public ShadcnIconLibrary Library => Set is ShadcnLibraryIconSet librarySet ? librarySet.Library : ShadcnIconLibrary.Lucide;
 }

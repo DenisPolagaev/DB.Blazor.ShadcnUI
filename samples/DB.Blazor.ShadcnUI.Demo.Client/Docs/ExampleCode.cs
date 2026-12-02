@@ -6267,6 +6267,22 @@ public static class ExampleCode
         </IconLibraryProvider>
         """,
 
+        ["IconsDocs|Icons By Name"] =
+            """
+        <div class="flex w-full max-w-md flex-col gap-2">
+            @foreach (var library in Libraries)
+            {
+                <IconLibraryProvider Set="SetFor(library)">
+                    <div class="flex items-center gap-3">
+                        <span class="w-24 text-sm text-muted-foreground">@Label(library)</span>
+                        <ShadcnIcon Name="@GlyphName(library)" Size="20" />
+                        <code class="text-xs text-muted-foreground">@GlyphName(library)</code>
+                    </div>
+                </IconLibraryProvider>
+            }
+        </div>
+        """,
+
         ["LayoutDocs|16:9"] =
             """
         <div style="width: 100%; max-width: 420px">

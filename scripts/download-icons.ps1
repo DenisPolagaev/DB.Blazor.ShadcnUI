@@ -1,6 +1,11 @@
 # Downloads the five icon sets shadcn/ui offers (the exact glyphs the port renders) so
 # `node scripts/build-icon-data.mjs` can regenerate Utilities/ShadcnIconData.g.cs.
 #
+# With -Full it also downloads the whole packages (about 15,700 glyphs) so
+# `node scripts/build-icon-libraries.mjs` can regenerate the icon packages
+# (src/DB.Blazor.ShadcnUI.Icons.<Set>/Resources/<set>.dat) that resolve <ShadcnIcon Name="..."> by
+# the library's own names. Those go to <OutputDirectory>/full/<set>/package.
+#
 # Sources/versions match the packages shadcn/ui v4 pins (pnpm-lock.yaml):
 #   lucide-react 0.474.0, @tabler/icons-react 3.34.1, @hugeicons/core-free-icons 1.2.1,
 #   @phosphor-icons/react 2.1.10, @remixicon/react 4.7.0.
@@ -9,11 +14,12 @@
 #   lucide-static 0.473.0, @tabler/icons 3.34.1, @hugeicons/core-free-icons 1.2.1,
 #   @phosphor-icons/core 2.1.1, remixicon 4.7.0.
 #
-# Usage: powershell -ExecutionPolicy Bypass -File scripts/download-icons.ps1
-# The generator reads $env:ICONS_DIR or %TEMP%\icons.
+# Usage: powershell -ExecutionPolicy Bypass -File scripts/download-icons.ps1 [-Full]
+# The generators read $env:ICONS_DIR or %TEMP%\icons.
 [CmdletBinding()]
 param(
-    [string]$OutputDirectory = (Join-Path $env:TEMP 'icons')
+    [string]$OutputDirectory = (Join-Path $env:TEMP 'icons'),
+    [switch]$Full
 )
 
 $ErrorActionPreference = 'Stop'
@@ -98,6 +104,43 @@ foreach ($key in $remixicon.Keys) {
 }
 foreach ($key in $hugeicons.Keys) {
     Save-Icon 'hugeicons' $key "https://unpkg.com/@hugeicons/core-free-icons@1.2.1/dist/esm/$($hugeicons[$key]).js" 'js'
+}
+
+if ($Full) {
+    # The whole packages, for the names outside the slot table. A tarball is one request per set and
+    # `tar` ships with Windows, so this stays a few downloads instead of ~15,700.
+    $packages = [ordered]@{
+        'lucide' = 'https://registry.npmjs.org/lucide-static/-/lucide-static-0.473.0.tgz'
+        'tabler' = 'https://registry.npmjs.org/@tabler/icons/-/icons-3.34.1.tgz'
+        'phosphor' = 'https://registry.npmjs.org/@phosphor-icons/core/-/core-2.1.1.tgz'
+        'remixicon' = 'https://registry.npmjs.org/remixicon/-/remixicon-4.7.0.tgz'
+        'hugeicons' = 'https://registry.npmjs.org/@hugeicons/core-free-icons/-/core-free-icons-1.2.1.tgz'
+    }
+
+    foreach ($name in $packages.Keys) {
+        $tgz = Join-Path $OutputDirectory "$name-full.tgz"
+        $destination = Join-Path $OutputDirectory "full\$name"
+        if (Test-Path (Join-Path $destination 'package')) {
+            continue
+        }
+
+        for ($attempt = 0; $attempt -lt 4; $attempt++) {
+            try {
+                Invoke-WebRequest -UseBasicParsing $packages[$name] -OutFile $tgz -TimeoutSec 600
+                break
+            }
+            catch {
+                Start-Sleep -Milliseconds 300
+                if ($attempt -eq 3) {
+                    throw "Failed to download $($packages[$name])"
+                }
+            }
+        }
+
+        New-Item -ItemType Directory -Force -Path $destination | Out-Null
+        tar -xzf $tgz -C $destination
+        Write-Host "Extracted $name to $destination"
+    }
 }
 
 Get-ChildItem $OutputDirectory -Recurse -File | Group-Object DirectoryName | Select-Object Name, Count

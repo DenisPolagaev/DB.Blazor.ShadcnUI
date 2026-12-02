@@ -22,8 +22,9 @@ context, and explicit two-way parameters instead of React state.
 ```
 libs/DB.Blazor.ShadcnUI
 |-- src/DB.Blazor.ShadcnUI          the library (Razor class library, net10.0 + net11.0)
+|-- src/DB.Blazor.ShadcnUI.Icons.*  the whole glyph library of one icon set, one package per set
 |-- samples/DB.Blazor.ShadcnUI.Demo Blazor Web App demo (InteractiveServer + InteractiveWebAssembly)
-|-- tests/DB.Blazor.ShadcnUI.Tests  bUnit + xUnit v3 tests (2214 tests)
+|-- tests/DB.Blazor.ShadcnUI.Tests  bUnit + xUnit v3 tests (2229 tests)
 |-- tests/e2e                      Playwright browser tests (one suite per component family, 481 specs)
 |-- styles/dp-shadcn.css            Tailwind v4 source of the shipped stylesheet
 |-- styles/style-nova.css           the presets (semantic `cn-*` classes), scoped to `.style-<preset>`
@@ -46,6 +47,11 @@ libs/DB.Blazor.ShadcnUI
 ```razor
 @using DB.Blazor.ShadcnUI.Components
 ```
+
+Icon packages are optional: the components' own glyphs ship with the library, and rendering a
+library's icons by name (`<ShadcnIcon Name="activity" />`) needs that set's package
+(`DB.Blazor.ShadcnUI.Icons.Lucide`, `.Tabler`, `.Hugeicons`, `.Phosphor`, `.Remixicon`) plus
+`@using DB.Blazor.ShadcnUI.Icons`.
 
 `index.html` / `App.razor` — no `npm` required. Load the shared base and one theme; the base is
 cached while the theme file is the only thing that changes when the user switches presets:
@@ -233,6 +239,49 @@ same per-glyph fallback the shadcn/ui docs use. `TryGet` takes the kebab-case sl
 inner markup, so a custom set is not restricted to stroke icons on a 24×24 grid. `<ShadcnIcon
 Name="…">` renders by name from whatever set is in scope; a name no set knows renders an empty
 `<svg>` rather than throwing.
+
+The five built-in sets carry their **whole** glyph library, in one package per set, so a name
+outside the slot table resolves the way that package spells it. Install only the sets you render by
+name:
+
+```xml
+<PackageReference Include="DB.Blazor.ShadcnUI.Icons.Lucide" Version="0.5.1" />
+```
+
+```razor
+<IconLibraryProvider Set="ShadcnLucideIcons.All">
+    <ShadcnIcon Name="activity" Size="16" />   @* Lucide's own name; the slots still resolve *@
+    <ChevronDownIcon />                        @* the normalized slot, same glyph *@
+</IconLibraryProvider>
+
+<IconLibraryProvider Set="ShadcnTablerIcons.All">
+    <ShadcnIcon Name="dots" Size="16" />       @* Tabler's own name for `more-horizontal` *@
+</IconLibraryProvider>
+
+<IconLibraryProvider Set="ShadcnPhosphorIcons.All">
+    <ShadcnIcon Name="acorn" Size="16" />      @* Phosphor: `acorn`, `caret-down`, … *@
+</IconLibraryProvider>
+```
+
+`Library="ShadcnIconLibrary.Tabler"` still works without a package: it selects the port's own glyph
+table, which is what the components themselves render (the slots). Names are matched ignoring
+separators and case (`search-line`, `SearchLine`), and the slot table wins where both exist, so
+components keep rendering the same glyph in every set. A free-form name needs its set's package;
+without one, `Name="activity"` renders an empty `<svg>`.
+
+| package | glyphs | embedded, deflated |
+| --- | --- | --- |
+| `DB.Blazor.ShadcnUI` (core) | the 20 slots the components render | — |
+| `…Icons.Lucide` | 1 548 | 69 KB |
+| `…Icons.Tabler` | 4 964 | 226 KB |
+| `…Icons.Hugeicons` | 4 559 | 993 KB |
+| `…Icons.Phosphor` | 1 512 | 189 KB |
+| `…Icons.Remixicon` | 3 135 | 451 KB |
+
+A package's data is parsed lazily: the set is decompressed on the first lookup of a name the slot
+table does not have, so an app that only renders component glyphs never pays for it.
+`scripts/download-icons.ps1 -Full` + `scripts/build-icon-libraries.mjs` regenerate the resources
+(`src/DB.Blazor.ShadcnUI.Icons.*/Resources/*.dat`) and the shared attribute table.
 
 ## How the React contract maps to Blazor
 

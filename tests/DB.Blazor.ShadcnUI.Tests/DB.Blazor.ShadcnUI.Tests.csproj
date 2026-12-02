@@ -15,6 +15,13 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\DB.Blazor.ShadcnUI\DB.Blazor.ShadcnUI.csproj" />
+    <!-- The icon-packaging contract: the core resolves the normalized slots, a package adds its
+         library's full glyph data. Every set is installed so each one is pinned by a test. -->
+    <ProjectReference Include="..\..\src\DB.Blazor.ShadcnUI.Icons.Hugeicons\DB.Blazor.ShadcnUI.Icons.Hugeicons.csproj" />
+    <ProjectReference Include="..\..\src\DB.Blazor.ShadcnUI.Icons.Lucide\DB.Blazor.ShadcnUI.Icons.Lucide.csproj" />
+    <ProjectReference Include="..\..\src\DB.Blazor.ShadcnUI.Icons.Phosphor\DB.Blazor.ShadcnUI.Icons.Phosphor.csproj" />
+    <ProjectReference Include="..\..\src\DB.Blazor.ShadcnUI.Icons.Remixicon\DB.Blazor.ShadcnUI.Icons.Remixicon.csproj" />
+    <ProjectReference Include="..\..\src\DB.Blazor.ShadcnUI.Icons.Tabler\DB.Blazor.ShadcnUI.Icons.Tabler.csproj" />
     <ProjectReference Include="..\..\samples\DB.Blazor.ShadcnUI.Demo.Client\DB.Blazor.ShadcnUI.Demo.Client.csproj" />
   </ItemGroup>
 

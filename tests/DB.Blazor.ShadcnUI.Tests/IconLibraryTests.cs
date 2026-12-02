@@ -1,5 +1,6 @@
 using Bunit;
 using DB.Blazor.ShadcnUI.Components;
+using DB.Blazor.ShadcnUI.Icons;
 using Microsoft.AspNetCore.Components;
 using System.Diagnostics.CodeAnalysis;
 using Xunit;
@@ -259,6 +260,93 @@ public class IconLibraryTests : BunitContext
 
         Assert.False(ShadcnBuiltInIconSet.Lucide.TryGet("not-a-glyph", out _));
     }
+
+    [Fact]
+    public void Icons_RenderAnyNameOfTheInstalledLibrary()
+    {
+        var svg = RenderIcon(Packaged(ShadcnIconLibrary.Lucide), "activity").Find("svg");
+
+        Assert.Equal("lucide lucide-activity", svg.GetAttribute("class"));
+        Assert.Contains("M22 12h-2.48", svg.InnerHtml);
+    }
+
+    [Fact]
+    public void Icons_ResolveTheLibraryNameIgnoringCase()
+    {
+        var svg = RenderIcon(Packaged(ShadcnIconLibrary.Lucide), "Activity").Find("svg");
+
+        Assert.Contains("M22 12h-2.48", svg.InnerHtml);
+    }
+
+    [Fact]
+    public void Provider_RendersTheNamesEachLibraryUses()
+    {
+        var tabler = RenderIcon(Packaged(ShadcnIconLibrary.Tabler), "activity").Find("svg");
+        Assert.Equal("tabler-icon tabler-icon-activity", tabler.GetAttribute("class"));
+        Assert.Contains("M3 12h4l3 8l4 -16l3 8h4", tabler.InnerHtml);
+
+        var phosphor = RenderIcon(Packaged(ShadcnIconLibrary.Phosphor), "acorn").Find("svg");
+        Assert.Equal("0 0 256 256", phosphor.GetAttribute("viewBox"));
+        Assert.Equal("currentColor", phosphor.GetAttribute("fill"));
+
+        var remixicon = RenderIcon(Packaged(ShadcnIconLibrary.Remixicon), "search-line").Find("svg");
+        Assert.Equal("remixicon", remixicon.GetAttribute("class"));
+        Assert.Equal("currentColor", remixicon.GetAttribute("fill"));
+
+        var hugeicons = RenderIcon(Packaged(ShadcnIconLibrary.Hugeicons), "Activity01").Find("svg");
+        Assert.Equal("2", hugeicons.GetAttribute("stroke-width"));
+        Assert.Null(hugeicons.GetAttribute("class"));
+    }
+
+    [Fact]
+    public void Provider_KeepsTheSlotMappingForNormalizedNames()
+    {
+        // Tabler has no `more-horizontal` icon of its own: the slot must still resolve through the
+        // slot table, which maps it to Tabler's `dots`.
+        var svg = RenderIcon(ShadcnBuiltInIconSet.Tabler, "more-horizontal").Find("svg");
+
+        Assert.Equal("tabler-icon tabler-icon-dots", svg.GetAttribute("class"));
+    }
+
+    [Fact]
+    public void CoreSets_ResolveOnlyTheNormalizedSlots()
+    {
+        // The core package carries the slots the components render, not a library's whole glyph set:
+        // a free-form name needs that set's icon package.
+        var svg = RenderIcon(ShadcnBuiltInIconSet.Lucide, "activity").Find("svg");
+
+        Assert.Equal(string.Empty, svg.InnerHtml);
+    }
+
+    [Fact]
+    public void Provider_DoesNotSubstituteAnotherLibrariesName()
+    {
+        // `acorn` exists in Phosphor only; library-specific names do not fall back to Lucide.
+        var svg = RenderIcon(Packaged(ShadcnIconLibrary.Tabler), "acorn").Find("svg");
+
+        Assert.Equal(string.Empty, svg.InnerHtml);
+    }
+
+    /// <summary>The icon package of <paramref name="library"/>: the normalized slots plus its whole glyph set.</summary>
+    private static IShadcnIconSet Packaged(ShadcnIconLibrary library) => library switch
+    {
+        ShadcnIconLibrary.Tabler => ShadcnTablerIcons.All,
+        ShadcnIconLibrary.Hugeicons => ShadcnHugeicons.All,
+        ShadcnIconLibrary.Phosphor => ShadcnPhosphorIcons.All,
+        ShadcnIconLibrary.Remixicon => ShadcnRemixiconIcons.All,
+        _ => ShadcnLucideIcons.All,
+    };
+
+    /// <summary>Renders <see cref="ShadcnIcon"/> by name inside a provider that selects <paramref name="set"/>.</summary>
+    private IRenderedComponent<IconLibraryProvider> RenderIcon(IShadcnIconSet set, string name) =>
+        Render<IconLibraryProvider>(parameters => parameters
+            .Add(provider => provider.Set, set)
+            .AddChildContent(child =>
+            {
+                child.OpenComponent<ShadcnIcon>(0);
+                child.AddAttribute(1, "Name", name);
+                child.CloseComponent();
+            }));
 
     /// <summary>
     /// A consumer-style set: its own viewport, its own class name and a single slot. It pins the
