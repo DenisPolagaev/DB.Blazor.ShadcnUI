@@ -72,6 +72,25 @@ public class LocalizationTests : BunitContext
     }
 
     [Fact]
+    public void ThreadUiCulture_LocalizesWhenNoExplicitCultureWasAssigned()
+    {
+        // A Blazor WebAssembly host cannot rely on an ambient value surviving a render dispatch,
+        // so the app-wide culture it already sets for its own resources must be enough.
+        var previous = CultureInfo.DefaultThreadCurrentUICulture;
+        try
+        {
+            ShadcnLocalizer.UseEnglish();
+            CultureInfo.DefaultThreadCurrentUICulture = new CultureInfo("ru");
+
+            Assert.Equal("Закрыть", ShadcnLocalizer.Get("Close"));
+        }
+        finally
+        {
+            CultureInfo.DefaultThreadCurrentUICulture = previous;
+        }
+    }
+
+    [Fact]
     public void MissingKey_FallsBackToTheKey()
     {
         ShadcnLocalizer.Culture = new CultureInfo("ru");

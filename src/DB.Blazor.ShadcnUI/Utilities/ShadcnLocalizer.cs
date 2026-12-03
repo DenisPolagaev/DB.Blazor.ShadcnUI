@@ -13,7 +13,9 @@ namespace DB.Blazor.ShadcnUI;
 /// English is the default on purpose: the component tests pin the shipped markup, and a machine or
 /// CI runner whose UI culture is Russian must not change what the library renders unless the host
 /// explicitly asks for it. Hosts that want the request culture call <see cref="UseCurrentCulture"/>
-/// from their layout/startup, or assign <see cref="Culture"/> themselves.
+/// from their layout/startup, assign <see cref="Culture"/> themselves, or set
+/// <see cref="CultureInfo.DefaultThreadCurrentUICulture"/> for the whole app (the last one also
+/// survives Blazor WebAssembly's render dispatches, where an ambient value does not).
 /// </para>
 /// <para>
 /// Keys are the English source strings, so a missing translation falls back to the key and a new
@@ -48,8 +50,16 @@ public static class ShadcnLocalizer
     /// </summary>
     public static bool IsRightToLeft => CurrentCulture.TextInfo.IsRightToLeft;
 
-    /// <summary>The effective UI culture (English when <see cref="Culture"/> is not set).</summary>
-    public static CultureInfo CurrentCulture => Culture ?? CultureInfo.GetCultureInfo("en");
+    /// <summary>The effective UI culture: the assigned <see cref="Culture"/>, else the host's
+    /// <see cref="CultureInfo.DefaultThreadCurrentUICulture"/>, else English.</summary>
+    /// <remarks>
+    /// The fallback is not a convenience: an <see cref="AsyncLocal{T}"/> value assigned from a
+    /// component does not survive the next Blazor WebAssembly dispatch, so a browser host can only
+    /// reach the toolkit through the thread default it already sets for its own resources. Tests and
+    /// hosts that never set either still get English.
+    /// </remarks>
+    public static CultureInfo CurrentCulture =>
+        Culture ?? CultureInfo.DefaultThreadCurrentUICulture ?? CultureInfo.GetCultureInfo("en");
 
     /// <summary>Uses the ambient UI culture for every subsequent render.</summary>
     public static void UseCurrentCulture() => Culture = CultureInfo.CurrentUICulture;
