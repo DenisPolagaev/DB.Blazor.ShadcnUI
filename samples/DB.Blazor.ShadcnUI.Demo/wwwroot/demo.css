@@ -1715,11 +1715,6 @@ h1[tabindex='-1']:focus-visible {
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
-  scrollbar-width: none;
-}
-
-.create-customizer-body::-webkit-scrollbar {
-  display: none;
 }
 
 .create-fields {
@@ -1801,11 +1796,6 @@ h1[tabindex='-1']:focus-visible {
   background: var(--popover);
   color: var(--popover-foreground);
   box-shadow: 0 18px 40px rgb(0 0 0 / 0.35), 0 0 0 1px color-mix(in oklch, var(--foreground) 15%, transparent);
-  scrollbar-width: none;
-}
-
-.create-picker-popover::-webkit-scrollbar {
-  display: none;
 }
 
 .create-customizer-actions {
@@ -2255,14 +2245,10 @@ h1[tabindex='-1']:focus-visible {
    --------------------------------------------------------------------------------------------- */
 
 /* The preview iframes are static documents that own their scroll. Upstream hides the frame's
-   scrollbar (wheel/touch still scrolls), so the rounded preview card does not grow an OS bar. */
+   scrollbar (wheel/touch still scrolls), so the rounded preview card does not grow an OS bar.
+   The `no-scrollbar` utility is applied on <body> in App.razor. */
 body.preview-document {
-  scrollbar-width: none;
   overscroll-behavior: contain;
-}
-
-body.preview-document::-webkit-scrollbar {
-  display: none;
 }
 
 @media (min-width: 768px) {

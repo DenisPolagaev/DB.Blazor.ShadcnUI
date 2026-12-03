@@ -18,7 +18,7 @@
                     </svg>
                 </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent Side="right" Align="start" Class="create-picker-popover">
+            <DropdownMenuContent Side="right" Align="start" Class="no-scrollbar create-picker-popover">
                 <DropdownMenuItem OnClick="CopyPresetAsync">Copy preset</DropdownMenuItem>
                 <DropdownMenuItem OnClick="OpenPresetAsync">Open preset...</DropdownMenuItem>
                 <DropdownMenuItem OnClick="RandomizeAsync">Shuffle</DropdownMenuItem>
@@ -31,7 +31,7 @@
         </DropdownMenu>
     </CardHeader>
 
-    <CardContent Class="create-customizer-body">
+    <CardContent Class="no-scrollbar create-customizer-body">
         <FieldGroup Class="create-fields">
             <DropdownMenu>
                 <DropdownMenuTrigger>
@@ -40,7 +40,7 @@
                         <span class="create-picker-value">@CreateOptions.StyleTitle(State.Style)</span>
                     </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent Side="right" Align="start" Class="create-picker-popover">
+                <DropdownMenuContent Side="right" Align="start" Class="no-scrollbar create-picker-popover">
                     <DropdownMenuRadioGroup TItem="string" Value="@State.Style" ValueChanged="OnStyleAsync">
                         <DropdownMenuGroup>
                             @foreach (var option in CreateOptions.Styles)
@@ -64,7 +64,7 @@
                         </span>
                     </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent Side="right" Align="start" Class="create-picker-popover">
+                <DropdownMenuContent Side="right" Align="start" Class="no-scrollbar create-picker-popover">
                     <DropdownMenuRadioGroup TItem="string" Value="@State.BaseColor" ValueChanged="OnBaseColorAsync">
                         <DropdownMenuGroup>
                             @foreach (var option in CreateOptions.BaseColors)
@@ -86,7 +86,7 @@
                         </span>
                     </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent Side="right" Align="start" Class="create-picker-popover create-picker-scroll">
+                <DropdownMenuContent Side="right" Align="start" Class="no-scrollbar create-picker-popover create-picker-scroll">
                     <DropdownMenuRadioGroup TItem="string" Value="@State.Theme" ValueChanged="OnThemeAsync">
                         <DropdownMenuGroup>
                             @foreach (var option in AvailableThemes.Where(theme => IsBaseColor(theme.Name)))
@@ -115,7 +115,7 @@
                         </span>
                     </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent Side="right" Align="start" Class="create-picker-popover create-picker-scroll">
+                <DropdownMenuContent Side="right" Align="start" Class="no-scrollbar create-picker-popover create-picker-scroll">
                     <DropdownMenuRadioGroup TItem="string" Value="@State.ChartColor" ValueChanged="OnChartColorAsync">
                         <DropdownMenuGroup>
                             @foreach (var option in AvailableThemes.Where(theme => IsBaseColor(theme.Name)))
@@ -143,7 +143,7 @@
                         <span class="create-picker-value create-picker-ellipsis">@HeadingTitle</span>
                     </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent Side="right" Align="start" Class="create-picker-popover create-picker-scroll">
+                <DropdownMenuContent Side="right" Align="start" Class="no-scrollbar create-picker-popover create-picker-scroll">
                     <DropdownMenuRadioGroup TItem="string" Value="@State.FontHeading" ValueChanged="OnFontHeadingAsync">
                         <DropdownMenuGroup>
                             <DropdownMenuRadioItem Value="@("inherit")">Inherit - @BodyTitle</DropdownMenuRadioItem>
@@ -170,7 +170,7 @@
                         <span class="create-picker-value create-picker-ellipsis">@BodyTitle</span>
                     </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent Side="right" Align="start" Class="create-picker-popover create-picker-scroll">
+                <DropdownMenuContent Side="right" Align="start" Class="no-scrollbar create-picker-popover create-picker-scroll">
                     <DropdownMenuRadioGroup TItem="string" Value="@State.Font" ValueChanged="OnFontAsync">
                         @foreach (var group in FontGroups)
                         {
@@ -195,7 +195,7 @@
                         <span class="create-picker-value">@CreateOptions.IconLibraryTitle(State.IconLibrary)</span>
                     </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent Side="right" Align="start" Class="create-picker-popover">
+                <DropdownMenuContent Side="right" Align="start" Class="no-scrollbar create-picker-popover">
                     <DropdownMenuRadioGroup TItem="string" Value="@State.IconLibrary" ValueChanged="OnIconLibraryAsync">
                         <DropdownMenuGroup>
                             @foreach (var option in CreateOptions.IconLibraries)
@@ -224,7 +224,7 @@
                             <span class="create-picker-value">@CreateOptions.RadiusLabel(State.Radius)</span>
                         </button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent Side="right" Align="start" Class="create-picker-popover">
+                    <DropdownMenuContent Side="right" Align="start" Class="no-scrollbar create-picker-popover">
                         <DropdownMenuRadioGroup TItem="string" Value="@State.Radius" ValueChanged="OnRadiusAsync">
                             <DropdownMenuGroup>
                                 @foreach (var option in CreateOptions.Radii.Where(option => option.Value == "default"))
@@ -256,7 +256,7 @@
                         <span class="create-picker-value create-picker-ellipsis">@CreateOptions.MenuColorLabel(State.MenuColor)</span>
                     </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent Side="right" Align="start" Class="create-picker-popover">
+                <DropdownMenuContent Side="right" Align="start" Class="no-scrollbar create-picker-popover">
                     <DropdownMenuGroup>
                         <DropdownMenuLabel>Color</DropdownMenuLabel>
                         <DropdownMenuRadioGroup TItem="string" Value="@MenuColorChoice" ValueChanged="OnMenuColorChoiceAsync">
@@ -282,7 +282,7 @@
                         <span class="create-picker-value">@CreateOptions.MenuAccentLabel(State.MenuAccent)</span>
                     </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent Side="right" Align="start" Class="create-picker-popover">
+                <DropdownMenuContent Side="right" Align="start" Class="no-scrollbar create-picker-popover">
                     <DropdownMenuRadioGroup TItem="string" Value="@State.MenuAccent" ValueChanged="OnMenuAccentAsync">
                         <DropdownMenuGroup>
                             @foreach (var option in CreateOptions.MenuAccents)
