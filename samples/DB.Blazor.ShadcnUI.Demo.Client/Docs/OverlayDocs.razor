@@ -3040,7 +3040,7 @@ else if (Slug == "tooltip")
 
 else if (Slug == "drawer")
 {
-    <DocPage Title="Drawer" Description="A drawer component for React."
+    <DocPage Title="Drawer" Description="A drawer component for Blazor."
              Code="@DrawerCode" Usage="@DrawerUsage">
         <Preview>
             <Drawer>
@@ -3097,6 +3097,37 @@ else if (Slug == "drawer")
                         </div>
                         <DrawerFooter>
                             <DrawerClose><Button Variant="ButtonVariant.Outline">Close</Button></DrawerClose>
+                        </DrawerFooter>
+                    </DrawerContent>
+                </Drawer>
+            </DocExample>
+
+            <h3 class="docs-example-title">Snap Points</h3>
+            <DocExample Page="OverlayDocs" Title="Snap Points" BodyClass="docs-preview-body">
+                <Drawer SnapPoints="@(new double[] { 0.5, 1 })">
+                    <DrawerTrigger><Button Variant="ButtonVariant.Outline">Open snap drawer</Button></DrawerTrigger>
+                    <DrawerContent>
+                        <DrawerHeader>
+                            <DrawerTitle>Snap Points</DrawerTitle>
+                            <DrawerDescription>
+                                Drag the handle up to expand to the full page, or down to collapse.
+                            </DrawerDescription>
+                        </DrawerHeader>
+                        <div class="flex-1 overflow-y-auto px-4 text-sm leading-normal">
+                            <p class="mb-4">
+                                The drawer opens at half the viewport height. Pull the handle upward to
+                                reveal the full-page state; the overlay darkens as the sheet grows.
+                            </p>
+                            @for (var i = 0; i < 8; i++)
+                            {
+                                <p class="mb-4 text-muted-foreground">
+                                    Scrollable snap-point content line @(i + 1).
+                                </p>
+                            }
+                        </div>
+                        <DrawerFooter>
+                            <Button>Confirm</Button>
+                            <DrawerClose><Button Variant="ButtonVariant.Outline">Cancel</Button></DrawerClose>
                         </DrawerFooter>
                     </DrawerContent>
                 </Drawer>

@@ -13008,6 +13008,37 @@ public static class ExampleCode
         </Drawer>
         """,
 
+        ["OverlayDocs|Snap Points"] =
+            """
+        <Drawer SnapPoints="@(new double[] { 0.5, 1 })">
+            <DrawerTrigger><Button Variant="ButtonVariant.Outline">Open snap drawer</Button></DrawerTrigger>
+            <DrawerContent>
+                <DrawerHeader>
+                    <DrawerTitle>Snap Points</DrawerTitle>
+                    <DrawerDescription>
+                        Drag the handle up to expand to the full page, or down to collapse.
+                    </DrawerDescription>
+                </DrawerHeader>
+                <div class="flex-1 overflow-y-auto px-4 text-sm leading-normal">
+                    <p class="mb-4">
+                        The drawer opens at half the viewport height. Pull the handle upward to
+                        reveal the full-page state; the overlay darkens as the sheet grows.
+                    </p>
+                    @for (var i = 0; i < 8; i++)
+                    {
+                        <p class="mb-4 text-muted-foreground">
+                            Scrollable snap-point content line @(i + 1).
+                        </p>
+                    }
+                </div>
+                <DrawerFooter>
+                    <Button>Confirm</Button>
+                    <DrawerClose><Button Variant="ButtonVariant.Outline">Cancel</Button></DrawerClose>
+                </DrawerFooter>
+            </DrawerContent>
+        </Drawer>
+        """,
+
         ["P0ActionBarDocs|Text Selection"] =
             """
         <div class="flex w-full max-w-full flex-col gap-3">

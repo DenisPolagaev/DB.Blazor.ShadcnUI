@@ -205,11 +205,11 @@ public class OverlayComponentTests : BunitContext
     }
 
     [Theory]
-    [InlineData(DrawerDirection.Top, "top")]
-    [InlineData(DrawerDirection.Right, "right")]
-    [InlineData(DrawerDirection.Bottom, "bottom")]
-    [InlineData(DrawerDirection.Left, "left")]
-    public void Drawer_RendersDirectionAndHandle(DrawerDirection direction, string value)
+    [InlineData(DrawerDirection.Top, "top", "up", "y")]
+    [InlineData(DrawerDirection.Right, "right", "right", "x")]
+    [InlineData(DrawerDirection.Bottom, "bottom", "down", "y")]
+    [InlineData(DrawerDirection.Left, "left", "left", "x")]
+    public void Drawer_RendersDirectionAndHandle(DrawerDirection direction, string value, string swipeDirection, string swipeAxis)
     {
         var cut = Render<Drawer>(parameters => parameters
             .Add(p => p.Direction, direction)
@@ -223,9 +223,47 @@ public class OverlayComponentTests : BunitContext
 
         var content = cut.Find("[data-slot='drawer-content']");
         Assert.Equal(value, content.GetAttribute("data-vaul-drawer-direction"));
+        Assert.Equal(swipeDirection, content.GetAttribute("data-swipe-direction"));
+        Assert.Equal(swipeAxis, content.GetAttribute("data-swipe-axis"));
         Assert.Contains("duration-200", content.ClassName);
         Assert.Contains($"data-[vaul-drawer-direction={value}]:data-open:slide-in-from-", content.ClassName);
-        Assert.NotNull(content.QuerySelector(".cn-drawer-handle"));
+        Assert.NotNull(content.QuerySelector(".cn-drawer-swipe-handle"));
+    }
+
+    [Fact]
+    public void Drawer_CanHideTheSwipeHandle()
+    {
+        var cut = Render<Drawer>(parameters => parameters
+            .Add(p => p.ShowSwipeHandle, false)
+            .Add(p => p.DefaultOpen, true)
+            .AddChildContent(builder =>
+            {
+                builder.OpenComponent<DrawerContent>(0);
+                builder.CloseComponent();
+            }));
+
+        Assert.Empty(cut.FindAll(".cn-drawer-swipe-handle"));
+    }
+
+    [Theory]
+    [InlineData(DrawerDirection.Bottom, true)]
+    [InlineData(DrawerDirection.Top, false)]
+    public void Drawer_RendersSnapPointsOnlyForTheBottomDirection(DrawerDirection direction, bool expected)
+    {
+        var cut = Render<Drawer>(parameters => parameters
+            .Add(p => p.Direction, direction)
+            .Add(p => p.SnapPoints, new double[] { 0.5, 1 })
+            .Add(p => p.DefaultOpen, true)
+            .AddChildContent(builder =>
+            {
+                builder.OpenComponent<DrawerContent>(0);
+                builder.CloseComponent();
+            }));
+
+        var content = cut.Find("[data-slot='drawer-content']");
+        var overlay = cut.Find("[data-slot='drawer-overlay']");
+        Assert.Equal(expected, content.HasAttribute("data-snap-points"));
+        Assert.Equal(expected, overlay.HasAttribute("data-snap-points"));
     }
 
     [Fact]

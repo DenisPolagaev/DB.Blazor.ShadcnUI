@@ -109,6 +109,67 @@ test.describe("overlays", () => {
     await expect(page.locator("[data-slot='drawer-content']")).toHaveCount(0);
   });
 
+  test("drawer closes on a swipe past the threshold", async ({ page }) => {
+    await openDocs(page, "drawer", "drawer-trigger");
+    const body = firstPreviewBody(page);
+
+    await body.locator("[data-slot='drawer-trigger']").click();
+    const content = page.locator("[data-slot='drawer-content']").first();
+    await expect(content).toBeVisible();
+    await expect(content).toHaveAttribute("data-swipe-direction", "down");
+
+    const handle = content.locator("[data-slot='drawer-swipe-handle']");
+    await expect(handle).toBeVisible();
+
+    const panelBox = await content.boundingBox();
+    const handleBox = await handle.boundingBox();
+    expect(panelBox).not.toBeNull();
+    expect(handleBox).not.toBeNull();
+    if (!panelBox || !handleBox) {
+      return;
+    }
+
+    const startX = handleBox.x + handleBox.width / 2;
+    const startY = handleBox.y + handleBox.height / 2;
+    await page.mouse.move(startX, startY);
+    await page.mouse.down();
+    await page.mouse.move(startX, startY + panelBox.height * 0.7, { steps: 16 });
+    await page.mouse.up();
+
+    await expect(page.locator("[data-slot='drawer-content']")).toHaveCount(0, { timeout: 4000 });
+  });
+
+  test("drawer snap points expand from half height to the full page", async ({ page }) => {
+    await openDocs(page, "drawer", "drawer-trigger");
+
+    await page.getByRole("button", { name: "Open snap drawer" }).first().click();
+    const content = page.locator("[data-slot='drawer-content']").first();
+    await expect(content).toBeVisible();
+    await expect(content).toHaveAttribute("data-snap-points", "");
+    await expect(content).not.toHaveAttribute("data-expanded", "");
+
+    // The opening animation settles at the first snap point (half the viewport).
+    await page.waitForTimeout(450);
+
+    const handle = content.locator("[data-slot='drawer-swipe-handle']");
+    const panelBox = await content.boundingBox();
+    const handleBox = await handle.boundingBox();
+    expect(panelBox).not.toBeNull();
+    expect(handleBox).not.toBeNull();
+    if (!panelBox || !handleBox) {
+      return;
+    }
+
+    const startX = handleBox.x + handleBox.width / 2;
+    const startY = handleBox.y + handleBox.height / 2;
+    await page.mouse.move(startX, startY);
+    await page.mouse.down();
+    await page.mouse.move(startX, Math.max(10, startY - panelBox.height * 0.45), { steps: 18 });
+    await page.mouse.up();
+
+    await expect(content).toHaveAttribute("data-expanded", "", { timeout: 4000 });
+  });
+
   test("popover opens and closes on outside click / Escape", async ({ page }) => {
     await openDocs(page, "popover", "popover-trigger");
     const body = firstPreviewBody(page);
