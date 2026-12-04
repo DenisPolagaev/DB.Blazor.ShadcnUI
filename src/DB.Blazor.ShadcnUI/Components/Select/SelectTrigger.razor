@@ -2,7 +2,7 @@
 @inherits ShadcnComponent
 @implements IAsyncDisposable
 
-<button @ref="_trigger" type="button" id="@Root?.TriggerId" role="combobox" aria-controls="@Root?.ContentId"
+<button @ref="_trigger" type="button" id="@(Id ?? Root?.TriggerId)" role="combobox" aria-controls="@Root?.ContentId"
         aria-expanded="@(Root?.IsOpen == true ? "true" : "false")"
         aria-required="@(Root?.Required == true ? "true" : null)" aria-autocomplete="none"
         aria-invalid="@(Root?.IsInvalid == true ? "true" : null)" data-invalid="@(Root?.IsInvalid == true ? "true" : null)"
@@ -41,6 +41,12 @@
 
     /// <summary>Disables the trigger in addition to the root's <c>Select.Disabled</c>.</summary>
     [Parameter] public bool Disabled { get; set; }
+
+    /// <summary>
+    /// Explicit element id of the trigger; the root's generated id is used when omitted. A
+    /// <c>FieldLabel For</c> needs this, because the generated id is not known to the consumer.
+    /// </summary>
+    [Parameter] public string? Id { get; set; }
 
     /// <summary>The <c>SelectValue</c> children.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
