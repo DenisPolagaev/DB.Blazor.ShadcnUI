@@ -132,11 +132,22 @@ public partial class DialogContent : ShadcnOverlayBase
     };
 
     /// <summary>The panel style: consumer style, then the size, min-size and stacking declarations.</summary>
+    /// <remarks>
+    /// A centered panel is kept on screen with <c>inset: 0; margin: auto</c> instead of the
+    /// <c>-translate-x/y-1/2</c> classes: a transform makes the panel the containing block of the
+    /// <c>position: fixed</c> floating layers inside it (select lists, menus, popovers), and their
+    /// viewport coordinates then place them in a corner. Without the transform they resolve against
+    /// the viewport, which is what <c>positionFloating</c> computes.
+    /// </remarks>
     private string? PanelStyle => StyleWith(
         Length("width", Width),
         Length("height", Height),
         Length("min-width", MinWidth),
         Length("min-height", MinHeight),
+        Side == DialogSide.Center
+            ? "transform: none; translate: none; rotate: none; scale: none; top: 0; right: 0; bottom: 0; left: 0; margin: auto"
+                + (HasHeight ? null : "; height: fit-content")
+            : null,
         $"z-index: {ZIndex}",
         HasWidth || HasHeight ? "max-width: calc(100vw - 2rem)" : null,
         HasHeight ? "max-height: calc(100vh - 2rem)" : null);
