@@ -206,4 +206,7 @@ public partial class InputGroupInput : ShadcnComponent, IAsyncDisposable
             _bridge = null;
         }
     }
+
+    /// <summary>Focuses the underlying input element.</summary>
+    public ValueTask FocusAsync() => _input.FocusAsync();
 }
