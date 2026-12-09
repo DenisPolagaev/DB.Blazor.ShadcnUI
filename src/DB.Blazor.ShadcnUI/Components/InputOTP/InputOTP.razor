@@ -2,11 +2,14 @@
 @inherits ShadcnComponent
 
 <div data-slot="input-otp" class="@ContainerClasses" style="@Style">
-    <input @ref="_input" type="@Type" inputmode="@InputMode" pattern="@HtmlPattern" autocomplete="@Autocomplete" maxlength="@SlotCount"
-           value="@Current" disabled="@Disabled" data-pattern="@MaskPattern" data-index-map="@IndexMap"
+    <input @ref="_input" type="@Type" inputmode="@EffectiveInputMode" pattern="@HtmlPattern"
+           autocomplete="@EffectiveAutoComplete" maxlength="@SlotCount"
+           value="@Current" name="@Name" required="@Required" readonly="@ReadOnly" disabled="@Disabled"
+           data-pattern="@MaskPattern" data-index-map="@IndexMap"
+           aria-label="@AriaLabel" aria-required="@(Required ? "true" : null)"
            aria-invalid="@(IsInvalid ? "true" : null)" data-invalid="@(IsInvalid ? "true" : null)"
            class="cn-input-otp-input absolute inset-0 h-full w-full cursor-text bg-transparent text-transparent caret-transparent outline-none disabled:cursor-not-allowed"
-           @oninput="HandleInputAsync" @onfocus="HandleFocus" @onblur="HandleBlur" @attributes="AdditionalAttributes" />
+           @oninput="HandleInputAsync" @onfocus="HandleFocus" @onblur="HandleBlur" @attributes="InputAttributes" />
     <CascadingValue Value="this" IsFixed="true">
         @if (Layout is { Count: > 0 } layout)
         {
@@ -50,8 +53,9 @@
     /// <summary>Container content: slots, groups, separators.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
-    private string InputMode => _mask is { } mask ? (mask.AllDigits ? "numeric" : "text")
-        : string.Equals(Type, "text", StringComparison.OrdinalIgnoreCase) ? "text" : "numeric";
+    private string EffectiveInputMode => InputMode ?? (_mask is { } mask
+        ? (mask.AllDigits ? "numeric" : "text")
+        : string.Equals(Type, "text", StringComparison.OrdinalIgnoreCase) ? "text" : "numeric");
 
     private string? ContainerClasses => MergeClass("cn-input-otp relative flex items-center has-disabled:opacity-50");
 }

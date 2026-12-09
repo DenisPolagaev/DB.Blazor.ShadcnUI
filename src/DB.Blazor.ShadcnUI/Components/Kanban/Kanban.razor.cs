@@ -59,9 +59,31 @@ public partial class Kanban : ShadcnComponent, IAsyncDisposable
     [Parameter]
     public bool AddCard { get; set; } = true;
 
+    /// <summary>
+    /// Also renders the add-card button. It composes with <see cref="AddCard"/>: the button only
+    /// appears when both are <c>true</c>. Defaults to <c>true</c>.
+    /// </summary>
+    [Parameter]
+    public bool ShowAddCard { get; set; } = true;
+
+    /// <summary>Text of the add-card button; defaults to "Add card".</summary>
+    [Parameter]
+    public string? AddCardText { get; set; }
+
     /// <summary>Invoked when the add-card button of a column is clicked.</summary>
     [Parameter]
     public Func<KanbanColumn, Task>? AddCardAsync { get; set; }
+
+    /// <summary>Raised with the card after a click on a card (the drag gesture is unaffected).</summary>
+    [Parameter]
+    public EventCallback<KanbanCard> CardClicked { get; set; }
+
+    /// <summary>
+    /// Replaces the whole built-in content of a column (its header, cards and add-card button)
+    /// with custom markup. The column <c>section</c> and its data attributes stay in place.
+    /// </summary>
+    [Parameter]
+    public RenderFragment<KanbanColumn>? ColumnTemplate { get; set; }
 
     /// <summary>Accessible name of the board; <c>Kanban board</c> by default.</summary>
     [Parameter]
@@ -81,7 +103,11 @@ public partial class Kanban : ShadcnComponent, IAsyncDisposable
     /// <inheritdoc />
     protected override string SlotName => "kanban";
 
-    private string EffectiveAriaLabel => AriaLabel ?? "Kanban board";
+    private string EffectiveAriaLabel => AriaLabel ?? ShadcnLocalizer.Get("Kanban board");
+
+    private string EffectiveAddCardText => AddCardText ?? ShadcnLocalizer.Get("Add card");
+
+    private bool ShowAddCardButton => AddCard && ShowAddCard;
 
     private string? Classes => MergeClass(Cx(
         "cn-kanban flex w-full gap-2 overflow-x-auto",
@@ -218,6 +244,13 @@ public partial class Kanban : ShadcnComponent, IAsyncDisposable
         }
 
         await AddCardAsync(column);
+    }
+
+    /// <summary>Raises <see cref="CardClicked"/> for a card.</summary>
+    /// <param name="card">The clicked card.</param>
+    public async Task ClickCardAsync(KanbanCard card)
+    {
+        await CardClicked.InvokeAsync(card);
     }
 
     /// <inheritdoc />

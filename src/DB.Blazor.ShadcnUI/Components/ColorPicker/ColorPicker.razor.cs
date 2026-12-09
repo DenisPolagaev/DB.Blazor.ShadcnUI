@@ -108,6 +108,18 @@ public partial class ColorPicker : ShadcnComponent, IAsyncDisposable
     [Parameter]
     public string? AriaLabel { get; set; }
 
+    /// <summary>Native form field name; a hidden input submits the formatted value.</summary>
+    [Parameter]
+    public string? Name { get; set; }
+
+    /// <summary>Explicit id of the trigger button; needed by a <c>FieldLabel For</c>.</summary>
+    [Parameter]
+    public string? Id { get; set; }
+
+    /// <summary>Marks the trigger <c>aria-required</c> and the hidden form value required.</summary>
+    [Parameter]
+    public bool Required { get; set; }
+
     /// <summary>Expression for validation messages when the picker is used inside an <c>EditForm</c>.</summary>
     [Parameter]
     public Expression<Func<string?>>? ValueExpression { get; set; }
@@ -119,7 +131,10 @@ public partial class ColorPicker : ShadcnComponent, IAsyncDisposable
     /// <inheritdoc />
     protected override string SlotName => "color-picker";
 
-    private string TriggerId => $"{ElementId}-trigger";
+    private string TriggerId => Id ?? $"{ElementId}-trigger";
+
+    /// <summary>Splatted root attributes with the explicit <c>Class</c>/<c>Style</c> winning.</summary>
+    private IReadOnlyDictionary<string, object>? RootAttributes => FormAttributeSplat.Root(AdditionalAttributes);
 
     private IReadOnlyList<string> EffectiveSwatches => Swatches ?? DefaultSwatches;
 

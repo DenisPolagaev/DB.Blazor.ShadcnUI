@@ -6,7 +6,8 @@
    lives on the outer div for every shape, and the SVG itself is decorative. `Shape=Line` keeps
    the shadcn/ui markup byte for byte; `Circle`/`Gauge` port DiceUI's circular-progress/gauge
    geometry (SVG + stroke-dasharray/dashoffset, colours through the `stroke-*` utilities). *@
-<div data-slot="progress" role="progressbar" aria-valuemin="0" aria-valuemax="@MaxValueText"
+<div data-slot="progress" role="progressbar" aria-label="@EffectiveAriaLabel"
+     aria-valuemin="0" aria-valuemax="@MaxValueText"
      aria-valuenow="@ValueText" data-value="@ValueText" data-max="@MaxValueText"
      data-shape="@ShapeAttribute" class="@Classes" style="@RootStyle" @attributes="AdditionalAttributes">
     @if (Shape == ProgressShape.Line)
@@ -68,12 +69,20 @@
     /// <summary>Width and height of the square SVG in pixels, 64 by default. Ignored by <c>Line</c>.</summary>
     [Parameter] public double Size { get; set; } = 64;
 
+    /// <summary>
+    /// Accessible name of the progress bar. When <c>null</c> (the default) the localized
+    /// "Progress" string is used; the <c>aria-valuenow/min/max</c> contract is unchanged.
+    /// </summary>
+    [Parameter] public string? AriaLabel { get; set; }
+
     /// <summary>The single 0..1 progress fraction shared by every geometry; <c>null</c> is indeterminate.</summary>
     private double? Fraction => Value is double value
         ? Max <= 0d ? 0d : Math.Clamp(value / Max, 0d, 1d)
         : null;
 
     private string MaxValueText => Max.ToString(CultureInfo.InvariantCulture);
+
+    private string EffectiveAriaLabel => AriaLabel ?? ShadcnLocalizer.Get("Progress");
 
     private string? ValueText => Value?.ToString(CultureInfo.InvariantCulture);
 

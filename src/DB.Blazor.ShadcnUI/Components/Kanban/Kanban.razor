@@ -17,6 +17,12 @@
                  data-accent="@column.Accent" role="list" aria-labelledby="@ColumnHeaderId(column)"
                  class="@ColumnClasses"
                  style="@(string.IsNullOrWhiteSpace(column.Accent) ? null : $"border-top: 3px solid {column.Accent}")">
+            @if (ColumnTemplate is not null)
+            {
+                @ColumnTemplate(column)
+            }
+            else
+            {
             <div data-slot="kanban-column-header" class="flex items-center justify-between gap-2">
                 <h3 id="@ColumnHeaderId(column)" class="text-sm font-medium">@column.Title</h3>
                 <span data-slot="kanban-column-count" class="text-xs text-muted-foreground tabular-nums">
@@ -38,7 +44,8 @@
                     var card = column.Cards[index];
                     <div data-slot="kanban-card" data-card-id="@card.Id" data-column-id="@column.Id"
                          data-index="@index" role="listitem" tabindex="@CardTabIndex(false)"
-                         aria-roledescription="Kanban card" class="@CardClasses(false)" @key="card.Id">
+                         aria-roledescription="Kanban card" class="@CardClasses(false)" @key="card.Id"
+                         @onclick="() => ClickCardAsync(card)">
                         @if (CardTemplate is not null)
                         {
                             @CardTemplate(card)
@@ -81,16 +88,17 @@
                 }
             </div>
 
-            @if (AddCard)
+            @if (ShowAddCardButton)
             {
                 <button type="button" data-slot="kanban-add-card"
-                        aria-label="@($"Add card to {column.Title}")"
+                        aria-label="@ShadcnLocalizer.Format("Add card to {0}", column.Title)"
                         disabled="@(Disabled)"
                         class="cn-kanban-add-card flex items-center justify-center gap-1 rounded-md border border-dashed border-border bg-background px-2 py-1 text-xs transition-colors disabled:pointer-events-none disabled:opacity-50"
                         @onclick="() => RequestAddCardAsync(column)">
                     <PlusIcon Class="size-3" />
-                    Add card
+                    @EffectiveAddCardText
                 </button>
+            }
             }
         </section>
     }

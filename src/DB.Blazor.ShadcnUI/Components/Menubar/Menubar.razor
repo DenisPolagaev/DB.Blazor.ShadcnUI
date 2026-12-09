@@ -1,7 +1,7 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @inherits ShadcnComponent
 
-<div @ref="_root" role="menubar" data-slot="menubar" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+<div @ref="_root" role="menubar" data-slot="menubar" dir="@Dir" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
     <CascadingValue Value="this" IsFixed="true">
         @ChildContent
     </CascadingValue>

@@ -7,11 +7,12 @@
 @* The native InputFile is stretched over the dropzone: a mouse click, Enter/Space and a browser
    file drop all reach it without custom JavaScript. The queue below is regular Blazor markup. *@
 <div data-slot="file-upload" data-disabled="@(Disabled ? "true" : null)" class="@Classes" style="@Style"
-     @attributes="AdditionalAttributes">
+     @attributes="RootAttributes">
     @if (ShowDropzone)
     {
         <div data-slot="file-upload-dropzone" role="button" tabindex="@(Disabled ? "-1" : "0")"
              aria-label="@EffectiveAriaLabel" aria-disabled="@(Disabled ? "true" : null)"
+             aria-required="@(Required ? "true" : null)"
              data-dragging="@(_isDragging ? "true" : null)" data-disabled="@(Disabled ? "true" : null)"
              class="@DropzoneClasses"
              @onclick="HandleDropzoneClickAsync"
@@ -35,9 +36,10 @@
                     @ShadcnLocalizer.Format("Up to {0}", FileUploadItem.FormatSize(maxSize))
                 </span>
             }
-            <InputFile id="@_inputId" data-slot="file-upload-input"
+            <InputFile id="@EffectiveInputId" data-slot="file-upload-input"
                        class="absolute inset-0 z-10 size-full cursor-pointer opacity-0"
                        multiple="@(Multiple ? "multiple" : null)" accept="@Accept"
+                       required="@(Required ? "required" : null)"
                        disabled="@(Disabled ? "disabled" : null)" tabindex="-1"
                        @onclick:stopPropagation="true"
                        OnChange="HandleInputFileChangeAsync" />
@@ -45,8 +47,9 @@
     }
     else
     {
-        <InputFile id="@_inputId" data-slot="file-upload-input" class="sr-only"
+        <InputFile id="@EffectiveInputId" data-slot="file-upload-input" class="sr-only"
                    multiple="@(Multiple ? "multiple" : null)" accept="@Accept"
+                   required="@(Required ? "required" : null)"
                    disabled="@(Disabled ? "disabled" : null)" tabindex="-1"
                    OnChange="HandleInputFileChangeAsync" />
     }

@@ -35,6 +35,8 @@ public partial class MediaPlayer : ShadcnComponent, IAsyncDisposable
     private string? _boundSignature;
     private int _trackIndex;
     private int _lastTrackIndexParameter;
+    private bool _lastMutedParameter;
+    private double _lastVolumeParameter = 1;
     private double _volume = 1;
     private double _progress;
     private double _currentTime;
@@ -98,6 +100,36 @@ public partial class MediaPlayer : ShadcnComponent, IAsyncDisposable
     /// <summary>The initial playback rate, <c>1</c> by default.</summary>
     [Parameter]
     public double PlaybackRate { get; set; } = 1;
+
+    /// <summary>
+    /// Whether the media starts muted, <c>false</c> by default. The value is written to the
+    /// <c>&lt;audio&gt;</c>/<c>&lt;video&gt;</c> element and reflected after the mute button is
+    /// pressed; changing the parameter later updates the element again.
+    /// </summary>
+    [Parameter]
+    public bool Muted { get; set; }
+
+    /// <summary>
+    /// Initial volume as a fraction in <c>[0, 1]</c>, <c>1</c> by default. The value is clamped and
+    /// written to the media element; changing the parameter later updates it again. A positive
+    /// volume un-mutes the player unless <see cref="Muted"/> is set.
+    /// </summary>
+    [Parameter]
+    public double Volume { get; set; } = 1;
+
+    /// <summary>
+    /// Renders the custom transport controls, <c>true</c> by default. When <c>false</c> the whole
+    /// controls block (transport, seek, volume, rate and fullscreen buttons) is omitted; the
+    /// <c>&lt;audio&gt;</c>/<c>&lt;video&gt;</c> element itself is unchanged.
+    /// </summary>
+    [Parameter]
+    public bool ShowControls { get; set; } = true;
+
+    /// <summary>
+    /// Renders the current-time and duration labels inside the controls, <c>true</c> by default.
+    /// </summary>
+    [Parameter]
+    public bool ShowTime { get; set; } = true;
 
     /// <summary>Raised when the user selects another playlist track.</summary>
     [Parameter]
@@ -167,6 +199,12 @@ public partial class MediaPlayer : ShadcnComponent, IAsyncDisposable
 
     private string VolumeValue => (_volume * 100d).ToString("0", CultureInfo.InvariantCulture);
 
+    /// <summary>The HTML <c>muted</c> attribute: present only while muted.</summary>
+    private string? MutedAttribute => _muted ? "true" : null;
+
+    /// <summary>The HTML <c>volume</c> attribute as a fraction in <c>[0, 1]</c>.</summary>
+    private string VolumeAttribute => _volume.ToString("0.###", CultureInfo.InvariantCulture);
+
     private string RateLabel => string.Concat(EffectivePlaybackRate, "×");
 
     private string? DataState => _error is not null
@@ -186,6 +224,10 @@ public partial class MediaPlayer : ShadcnComponent, IAsyncDisposable
         _trackIndex = TrackIndex;
         _lastTrackIndexParameter = TrackIndex;
         _playbackRate = NormalizeRate(PlaybackRate);
+        _muted = Muted;
+        _lastMutedParameter = Muted;
+        _volume = NormalizeVolume(Volume);
+        _lastVolumeParameter = Volume;
     }
 
     /// <inheritdoc />
@@ -195,6 +237,22 @@ public partial class MediaPlayer : ShadcnComponent, IAsyncDisposable
         {
             _lastTrackIndexParameter = TrackIndex;
             _trackIndex = TrackIndex;
+        }
+
+        if (Muted != _lastMutedParameter)
+        {
+            _lastMutedParameter = Muted;
+            _muted = Muted;
+        }
+
+        if (!Volume.Equals(_lastVolumeParameter))
+        {
+            _lastVolumeParameter = Volume;
+            _volume = NormalizeVolume(Volume);
+            if (_volume > 0d && !Muted)
+            {
+                _muted = false;
+            }
         }
 
         _trackIndex = CurrentTrackIndex;
@@ -585,6 +643,9 @@ public partial class MediaPlayer : ShadcnComponent, IAsyncDisposable
 
     private static double NormalizeRate(double rate) =>
         double.IsFinite(rate) && rate > 0d ? Math.Clamp(rate, 0.25d, 4d) : 1d;
+
+    private static double NormalizeVolume(double volume) =>
+        double.IsFinite(volume) ? Math.Clamp(volume, 0d, 1d) : 1d;
 
     private static string FormatTime(double seconds)
     {

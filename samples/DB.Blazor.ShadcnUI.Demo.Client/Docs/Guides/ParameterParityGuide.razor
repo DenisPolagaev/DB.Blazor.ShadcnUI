@@ -1,0 +1,183 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+@using DB.Blazor.ShadcnUI.Components
+
+@* Plan 1 showcase: the additive parameter contracts that are easy to miss in the generated API
+   tables. Every control here uses the new typed parameters instead of falling back to
+   AdditionalAttributes, so the page is also the visual acceptance check for 0.6.0. *@
+
+<article class="docs-article">
+    <nav class="docs-crumbs" aria-label="Breadcrumb">
+        <a href="/docs">Docs</a>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="m9 18 6-6-6-6" />
+        </svg>
+        <span>Parameter parity</span>
+    </nav>
+
+    <h1 class="docs-title">Parameter parity</h1>
+    <p class="docs-description">
+        The 0.6.0 form, overlay, data and accessibility parameters, used directly instead of
+        <code>AdditionalAttributes</code>. The change is additive: every old call keeps working.
+    </p>
+
+    <h2 class="docs-h2" id="forms">Forms</h2>
+    <p class="docs-section-text">
+        Native validation and autofill attributes now have typed parameters on the input family.
+        They render on the real <code>&lt;input&gt;</code>/<code>&lt;textarea&gt;</code>, so
+        <code>FieldLabel For</code>, browser validation and password managers all see them.
+    </p>
+    <div class="docs-preview">
+        <div class="docs-preview-body grid w-full max-w-sm gap-4">
+            <Field>
+                <FieldLabel For="parity-email">Work email</FieldLabel>
+                <Input Id="parity-email" Type="email" Placeholder="name@example.com"
+                       Required="true" AutoComplete="email" AriaLabel="Work email"
+                       MaxLength="120" SpellCheck="false" />
+                <FieldDescription>A required, autofilled email field.</FieldDescription>
+            </Field>
+            <Field>
+                <FieldLabel For="parity-notes">Notes</FieldLabel>
+                <Textarea Id="parity-notes" Rows="3" MaxLength="200" Wrap="soft"
+                          Placeholder="A few words..." AriaLabel="Notes" />
+            </Field>
+            <Field>
+                <FieldLabel For="parity-topics">Topics</FieldLabel>
+                <NativeSelect Id="parity-topics" Multiple="true" Required="true" AriaLabel="Topics"
+                              Class="w-full" Style="height: 6rem">
+                    <NativeSelectOption Value="forms">Forms</NativeSelectOption>
+                    <NativeSelectOption Value="overlays">Overlays</NativeSelectOption>
+                    <NativeSelectOption Value="data">Data</NativeSelectOption>
+                </NativeSelect>
+            </Field>
+            <div class="flex items-center gap-2">
+                <Checkbox Id="parity-terms" Name="terms" Required="true" AriaLabel="Accept terms" />
+                <Label For="parity-terms">Accept the terms</Label>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="docs-h2" id="overlays">Overlays</h2>
+    <p class="docs-section-text">
+        <code>Popover</code> and <code>Tooltip</code> expose the Radix flags as parameters; the
+        defaults match the previous behaviour.
+    </p>
+    <div class="docs-preview">
+        <div class="docs-preview-body flex flex-wrap items-center gap-3">
+            <Popover CloseOnEscape="false" CloseOnOverlayClick="false" ZIndex="70" AriaLabel="Dimensions">
+                <PopoverTrigger>
+                    <Button Variant="ButtonVariant.Outline">Open persistent popover</Button>
+                </PopoverTrigger>
+                <PopoverContent>
+                    <PopoverHeader>
+                        <PopoverTitle>Dimensions</PopoverTitle>
+                        <PopoverDescription>Escape and outside clicks keep this open.</PopoverDescription>
+                    </PopoverHeader>
+                </PopoverContent>
+            </Popover>
+            <Tooltip>
+                <TooltipTrigger>
+                    <Button Variant="ButtonVariant.Outline">Arrowless tooltip</Button>
+                </TooltipTrigger>
+                <TooltipContent Arrow="false" Interactive="false">No arrow, no hover bridge.</TooltipContent>
+            </Tooltip>
+        </div>
+    </div>
+
+    <h2 class="docs-h2" id="data">Data and tree</h2>
+    <p class="docs-section-text">
+        <code>Tree</code> adds <code>ShowExpandAll</code>, item events and a retryable lazy-load
+        error row. Expand the branch or use the toolbar button.
+    </p>
+    <div class="docs-preview">
+        <div class="docs-preview-body w-full max-w-sm">
+            <Tree TValue="string" Items="@_files" AriaLabel="Project files" ShowExpandAll="true"
+                  ItemClick="@(item => _selected = item.Label)" />
+            <p class="mt-2 text-sm text-muted-foreground">Selected: @_selected</p>
+        </div>
+    </div>
+
+    <h2 class="docs-h2" id="media">Media</h2>
+    <p class="docs-section-text">
+        The player starts muted at 35% volume and hides the time labels while keeping the transport.
+    </p>
+    <div class="docs-preview">
+        <div class="docs-preview-body w-full max-w-xl">
+            <MediaPlayer Src="@_tone" Title="Signal tone" Artist="DB.Blazor.ShadcnUI"
+                         Muted="true" Volume="0.35" ShowTime="false" />
+        </div>
+    </div>
+
+    <h2 class="docs-h2" id="notes">Migration notes</h2>
+    <ul class="docs-section-text list-disc ps-5">
+        <li>Every addition is additive; no parameter, event or class name changed.</li>
+        <li><code>Id</code> now targets the documented interactive element; a splatted <code>id</code> still works.</li>
+        <li><code>DataTable.SelectionMode</code> defaults to <code>CheckBox</code>, matching the previous checkbox column.</li>
+        <li><code>DataTable</code>, <code>EventCalendar</code>, <code>Kanban</code>, <code>Gantt</code> and <code>Tree</code> templates fall back to the existing markup when unset.</li>
+        <li>Modals keep trapping/restoring focus by default; set <code>TrapFocus="false"</code> or <code>RestoreFocus="false"</code> to opt out.</li>
+    </ul>
+</article>
+
+@code {
+    private string _selected = "none";
+
+    private static readonly IReadOnlyList<TreeItem<string>> _files =
+    [
+        new TreeItem<string>
+        {
+            Id = "src",
+            Label = "src",
+            Value = "src",
+            Children =
+            [
+                new TreeItem<string> { Id = "components", Label = "components", Value = "components" },
+                new TreeItem<string> { Id = "styles", Label = "styles", Value = "styles" },
+            ],
+        },
+        new TreeItem<string>
+        {
+            Id = "public",
+            Label = "public",
+            Value = "public",
+            Children =
+            [
+                new TreeItem<string> { Id = "logo", Label = "logo.svg", Value = "logo" },
+            ],
+        },
+        new TreeItem<string> { Id = "package", Label = "package.json", Value = "package" },
+    ];
+
+    private static readonly string _tone = BuildTone();
+
+    private static string BuildTone()
+    {
+        const int sampleRate = 8000;
+        const int seconds = 2;
+        const int count = sampleRate * seconds;
+        var samples = new byte[count];
+        for (var index = 0; index < count; index++)
+        {
+            samples[index] = (byte)(128 + (int)(28 * Math.Sin(2 * Math.PI * 440 * index / sampleRate)));
+        }
+
+        using var stream = new MemoryStream();
+        using (var writer = new BinaryWriter(stream, System.Text.Encoding.UTF8, leaveOpen: true))
+        {
+            writer.Write("RIFF"u8);
+            writer.Write(36 + count);
+            writer.Write("WAVE"u8);
+            writer.Write("fmt "u8);
+            writer.Write(16);
+            writer.Write((short)1);
+            writer.Write((short)1);
+            writer.Write(sampleRate);
+            writer.Write(sampleRate);
+            writer.Write((short)1);
+            writer.Write((short)8);
+            writer.Write("data"u8);
+            writer.Write(count);
+            writer.Write(samples);
+        }
+
+        return "data:audio/wav;base64," + Convert.ToBase64String(stream.ToArray());
+    }
+}

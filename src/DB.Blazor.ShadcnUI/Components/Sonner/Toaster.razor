@@ -1,17 +1,21 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @using Microsoft.AspNetCore.Components.Web
+@inherits ShadcnComponent
 @implements IDisposable
 @inject ToastService Toasts
 
 @* shadcn's `sonner` is a thin wrapper around the Sonner package; the port reproduces its layout
    (bottom-right stack, status icon, title + description, dismiss button) on the shadcn tokens, with
    the same slide/fade utilities and a per-toast auto-dismiss timer. *@
-<section data-slot="toaster" aria-label="@ShadcnLocalizer.Get("Notifications")" aria-live="polite"
-         class="toaster group pointer-events-none fixed inset-x-0 bottom-0 z-50 flex flex-col items-center gap-2 p-4 sm:items-end">
-    @foreach (var toast in Toasts.Toasts)
+<section data-slot="toaster" aria-label="@(AriaLabel ?? ShadcnLocalizer.Get("Notifications"))" aria-live="polite"
+         data-position="@PositionValue" data-expanded="@(Expand ? "true" : "false")"
+         class="@Classes" style="@StyleWith(OffsetStyle)" @attributes="AdditionalAttributes">
+    @{ var index = 0; }
+    @foreach (var toast in VisibleToasts)
     {
         var assertive = IsAssertive(toast.Type);
         var handlers = HandlerFor(toast.Id);
+        var stackClass = !Expand && index++ > 0 ? "-mt-3" : null;
         <div @key="toast.Id" data-slot="sonner-toast" data-type="@TypeName(toast.Type)"
              data-state="@(_closing.Contains(toast.Id) ? "closed" : "open")"
              data-dismissible="@(toast.Dismissible ? "true" : "false")"
@@ -19,7 +23,7 @@
              aria-live="@(assertive ? "assertive" : "polite")"
              aria-atomic="true"
              tabindex="@(toast.OnClick is null ? null : "0")"
-             class="@Cn.Merge("cn-toast pointer-events-auto grid w-full max-w-sm gap-1 border bg-popover p-4 text-sm text-popover-foreground shadow-lg duration-200 data-open:animate-in data-open:fade-in-0 data-open:slide-in-from-bottom-2 data-closed:animate-out data-closed:fade-out-0 data-closed:slide-out-to-bottom-2", toast.OnClick is null ? null : "cursor-pointer")"
+             class="@Cn.Merge("cn-toast pointer-events-auto grid w-full max-w-sm gap-1 border bg-popover p-4 text-sm text-popover-foreground shadow-lg duration-200 data-open:animate-in data-open:fade-in-0 data-open:slide-in-from-bottom-2 data-closed:animate-out data-closed:fade-out-0 data-closed:slide-out-to-bottom-2", stackClass, toast.OnClick is null ? null : "cursor-pointer")"
              @onclick="handlers.Click"
              @onkeydown="handlers.KeyDown"
              @onmouseenter="handlers.Enter"
@@ -63,7 +67,7 @@
                         <div class="text-muted-foreground">@toast.Description</div>
                     }
                 </div>
-                @if (toast.CloseButton && toast.Dismissible)
+                @if (toast.CloseButton && CloseButton && toast.Dismissible)
                 {
                     <button type="button" data-slot="sonner-close" aria-label="@ShadcnLocalizer.Get("Close")"
                             class="ml-auto rounded-xs opacity-70 transition-opacity hover:opacity-100"
@@ -95,6 +99,34 @@
     /// <summary>How long a toast that does not set its own duration stays on screen.</summary>
     [Parameter] public int DurationMilliseconds { get; set; } = 4000;
 
+    /// <summary>Where the stack sits on screen; bottom-right by default (Sonner's default).</summary>
+    [Parameter] public ToasterPosition Position { get; set; } = ToasterPosition.BottomRight;
+
+    /// <summary>
+    /// Maximum number of toasts rendered at once, keeping the newest. <see langword="null"/> or a
+    /// non-positive value renders every queued toast.
+    /// </summary>
+    [Parameter] public int? MaxToasts { get; set; }
+
+    /// <summary>
+    /// Whether toasts render their close button by default; <see langword="true"/> by default. A
+    /// toast whose <see cref="ToastOptions.CloseButton"/> is <see langword="false"/> never renders
+    /// one.
+    /// </summary>
+    [Parameter] public bool CloseButton { get; set; } = true;
+
+    /// <summary>
+    /// Lays the stack out expanded (the default, matching the previous behaviour) or as a compact
+    /// overlapping stack when <see langword="false"/>.
+    /// </summary>
+    [Parameter] public bool Expand { get; set; } = true;
+
+    /// <summary>CSS length added as the stack padding, overriding the preset <c>p-4</c> when set.</summary>
+    [Parameter] public string? Offset { get; set; }
+
+    /// <summary>Accessible name of the notification region; defaults to the localized "Notifications".</summary>
+    [Parameter] public string? AriaLabel { get; set; }
+
     private const int CloseAnimationMilliseconds = 200;
 
     private readonly HashSet<Guid> _closing = new();
@@ -103,6 +135,40 @@
     private readonly Dictionary<Guid, ToastHandlers> _handlers = new();
 
     private bool _disposed;
+
+    /// <summary>The newest toasts, capped by <see cref="MaxToasts"/>.</summary>
+    private IEnumerable<ToastMessage> VisibleToasts =>
+        MaxToasts is > 0 ? Toasts.Toasts.Take(MaxToasts.Value) : Toasts.Toasts;
+
+    /// <summary>The <c>data-position</c> value used for styling hooks and tests.</summary>
+    private string PositionValue => Position switch
+    {
+        ToasterPosition.TopLeft => "top-left",
+        ToasterPosition.TopCenter => "top-center",
+        ToasterPosition.TopRight => "top-right",
+        ToasterPosition.BottomLeft => "bottom-left",
+        ToasterPosition.BottomCenter => "bottom-center",
+        _ => "bottom-right",
+    };
+
+    /// <summary>Positioning classes of the stack; the default reproduces the bottom-right preset.</summary>
+    private string PositionClasses => Position switch
+    {
+        ToasterPosition.TopLeft => "top-0 left-0 items-start",
+        ToasterPosition.TopCenter => "top-0 inset-x-0 items-center",
+        ToasterPosition.TopRight => "top-0 right-0 items-end",
+        ToasterPosition.BottomLeft => "bottom-0 left-0 items-start",
+        ToasterPosition.BottomCenter => "bottom-0 inset-x-0 items-center",
+        _ => "inset-x-0 bottom-0 items-center sm:items-end",
+    };
+
+    private string? Classes => MergeClass(Cx(
+        "toaster group pointer-events-none fixed z-50 flex flex-col p-4",
+        Expand ? "gap-2" : "gap-0",
+        PositionClasses));
+
+    private string? OffsetStyle =>
+        string.IsNullOrWhiteSpace(Offset) ? null : $"padding: {Offset.Trim()}";
 
     protected override void OnInitialized() => Toasts.Changed += HandleChanged;
 

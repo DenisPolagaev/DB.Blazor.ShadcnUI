@@ -4,15 +4,17 @@
 
 @* `dp-voice.js` wraps SpeechRecognition and enumerateDevices. The markup keeps the transcript in a
    polite live region, so a screen reader follows the dictation without polling the component. *@
-<div @ref="_root" data-slot="voice-input" data-listening="@(IsListening ? "true" : null)"
+<div @ref="_root" id="@Id" data-slot="voice-input" data-listening="@(IsListening ? "true" : null)"
      data-supported="@(IsSupported is bool supported ? (supported ? "true" : "false") : null)"
      data-unsupported="@(IsSupported == false ? "true" : null)"
+     data-disabled="@(Disabled ? "true" : null)" data-readonly="@(ReadOnly ? "true" : null)"
      data-error="@(_error is null ? null : "true")"
-     class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+     class="@Classes" style="@Style" @attributes="RootAttributes">
     <div class="cn-voice-input-controls flex items-center gap-2">
         <Button DataSlot="voice-input-button" Variant="@(IsListening ? ButtonVariant.Default : ButtonVariant.Outline)"
-                Size="ButtonSize.IconSm" OnClick="HandleButtonClickAsync"
+                Size="ButtonSize.IconSm" OnClick="HandleButtonClickAsync" Disabled="@(Disabled || ReadOnly)"
                 aria-pressed="@(IsListening ? "true" : "false")"
+                aria-required="@(Required ? "true" : null)"
                 aria-label="@(IsListening ? ShadcnLocalizer.Get("Stop listening") : EffectiveAriaLabel)">
             <span aria-hidden="true">@(IsListening ? "■" : "🎙")</span>
         </Button>
@@ -21,7 +23,7 @@
         {
             <select data-slot="voice-input-mic" aria-label="@ShadcnLocalizer.Get("Microphone")"
                     class="cn-voice-input-mic h-8 min-w-0 flex-1 rounded-md border border-input bg-transparent px-2 text-sm"
-                    value="@_selectedDevice" @onchange="HandleDeviceChangeAsync">
+                    value="@_selectedDevice" disabled="@IsLocked" @onchange="HandleDeviceChangeAsync">
                 <option value="">@ShadcnLocalizer.Get("Default microphone")</option>
                 @foreach (var device in _devices)
                 {
@@ -55,4 +57,10 @@
     <span class="sr-only" aria-live="polite">
         @(IsListening ? ShadcnLocalizer.Get("Listening") : ShadcnLocalizer.Get("Not listening"))
     </span>
+
+    @if (!string.IsNullOrEmpty(Name))
+    {
+        <input type="hidden" name="@Name" value="@(Value ?? string.Empty)"
+               required="@(Required ? "required" : null)" />
+    }
 </div>

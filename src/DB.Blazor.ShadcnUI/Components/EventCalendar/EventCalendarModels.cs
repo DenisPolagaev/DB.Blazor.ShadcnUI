@@ -118,6 +118,15 @@ public sealed class CalendarAppointment
 /// <param name="View">The view the range belongs to.</param>
 public sealed record EventCalendarLoadArgs(DateOnly RangeStart, DateOnly RangeEnd, EventCalendarView View);
 
+/// <summary>
+/// The context of <see cref="EventCalendar.HeaderTemplate"/>: one rendered header and the date it
+/// describes.
+/// </summary>
+/// <param name="Date">The day, week or month the header belongs to.</param>
+/// <param name="Title">The default text the built-in header would render.</param>
+/// <param name="View">The view that renders the header.</param>
+public sealed record EventCalendarHeaderContext(DateOnly Date, string Title, EventCalendarView View);
+
 /// <summary>Reported after a pointer or keyboard move of an appointment.</summary>
 /// <param name="Appointment">The appointment as it was before the move.</param>
 /// <param name="OldStart">The start before the move.</param>

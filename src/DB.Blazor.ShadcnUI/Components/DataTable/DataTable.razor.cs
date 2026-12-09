@@ -82,10 +82,65 @@ public partial class DataTable<TItem> : ShadcnComponent
 
     /// <summary>
     /// Enables the selection column. Selection additionally requires <see cref="RowId"/>, so the
-    /// effective default is "on exactly when <see cref="RowId"/> is set".
+    /// effective default is "on exactly when <see cref="RowId"/> is set". When this is <c>false</c>
+    /// no selection mode is active.
     /// </summary>
     [Parameter]
     public bool Selectable { get; set; } = true;
+
+    /// <summary>
+    /// How rows are selected. The default, <see cref="DataTableSelectionMode.CheckBox"/>, renders
+    /// the leading checkbox column as before; <see cref="DataTableSelectionMode.Single"/> and
+    /// <see cref="DataTableSelectionMode.Multiple"/> select on a row click instead, and
+    /// <see cref="DataTableSelectionMode.None"/> disables selection. Selection still requires
+    /// <see cref="RowId"/> and <see cref="Selectable"/>.
+    /// </summary>
+    [Parameter]
+    public DataTableSelectionMode SelectionMode { get; set; } = DataTableSelectionMode.CheckBox;
+
+    /// <summary>
+    /// Shows a loading row (and marks the root <c>aria-busy</c>) while rows are being fetched. The
+    /// existing rows stay rendered, so the state also composes with <see cref="Virtualize"/>.
+    /// Defaults to <c>false</c>.
+    /// </summary>
+    [Parameter]
+    public bool IsLoading { get; set; }
+
+    /// <summary>Renders the table header row. Defaults to <c>true</c>.</summary>
+    [Parameter]
+    public bool ShowHeader { get; set; } = true;
+
+    /// <summary>
+    /// Raised with the row item after a click on a body row. The click still applies the selection
+    /// when <see cref="SelectionMode"/> is <see cref="DataTableSelectionMode.Single"/> or
+    /// <see cref="DataTableSelectionMode.Multiple"/>.
+    /// </summary>
+    [Parameter]
+    public EventCallback<TItem> RowClick { get; set; }
+
+    /// <summary>Raised with the row item after a double click on a body row.</summary>
+    [Parameter]
+    public EventCallback<TItem> RowDoubleClick { get; set; }
+
+    /// <summary>Raised with the item and column after a click on a body cell.</summary>
+    [Parameter]
+    public EventCallback<DataTableCellEventArgs<TItem>> CellClick { get; set; }
+
+    /// <summary>
+    /// Raised with the item, column and mouse event when a body cell is right-clicked. The browser
+    /// context menu is suppressed while a handler is attached.
+    /// </summary>
+    [Parameter]
+    public EventCallback<DataTableCellEventArgs<TItem>> CellContextMenu { get; set; }
+
+    /// <summary>
+    /// Renders a custom body for an item row in place of the visible-column cells. The leading
+    /// expand/selection cells and the trailing row-edit cell stay in place, so the row still takes
+    /// part in expansion, selection and row editing. When <c>null</c> the cells render exactly as
+    /// before.
+    /// </summary>
+    [Parameter]
+    public RenderFragment<TItem>? RowRender { get; set; }
 
     /// <summary>Text of the row spanning the table when no row matches. Defaults to the localized "No results.".</summary>
     [Parameter]
@@ -312,7 +367,16 @@ public partial class DataTable<TItem> : ShadcnComponent
 
     private string EffectiveEmptyText => EmptyText ?? ShadcnLocalizer.Get("NoResults");
 
-    private bool CanSelect => Selectable && RowId is not null;
+    private bool CanSelect =>
+        Selectable && RowId is not null && SelectionMode != DataTableSelectionMode.None;
+
+    /// <summary>Whether the leading checkbox column is rendered (only in checkbox mode).</summary>
+    private bool CanSelectCheckBox => CanSelect && SelectionMode == DataTableSelectionMode.CheckBox;
+
+    /// <summary>Whether a row click can activate the row (select it or raise <see cref="RowClick"/>).</summary>
+    private bool IsRowClickable =>
+        RowClick.HasDelegate ||
+        (CanSelect && SelectionMode is DataTableSelectionMode.Single or DataTableSelectionMode.Multiple);
 
     private bool CanExpand => RowDetail is not null || LoadChildData is not null;
 
@@ -585,7 +649,7 @@ public partial class DataTable<TItem> : ShadcnComponent
     }
 
     private int ColumnCount =>
-        VisibleColumns.Count + (CanSelect ? 1 : 0) + (CanExpand ? 1 : 0) + (CanRowEdit ? 1 : 0);
+        VisibleColumns.Count + (CanSelectCheckBox ? 1 : 0) + (CanExpand ? 1 : 0) + (CanRowEdit ? 1 : 0);
 
     private string PageSizeValue => _pageSize.ToString(CultureInfo.InvariantCulture);
 
@@ -1498,6 +1562,100 @@ public partial class DataTable<TItem> : ShadcnComponent
         Invalidate();
         await SelectedIdsChanged.InvokeAsync(new HashSet<string>(_selected, StringComparer.Ordinal));
         await RaiseStateChangedAsync();
+    }
+
+    /// <summary>Applies the click selection for the current mode, then raises <see cref="RowClick"/>.</summary>
+    private async Task OnRowClickAsync(TItem item)
+    {
+        await SelectRowFromClickAsync(item);
+        if (RowClick.HasDelegate)
+        {
+            await RowClick.InvokeAsync(item);
+        }
+    }
+
+    /// <summary>Single replaces the selection, multiple toggles the row; checkbox mode ignores clicks.</summary>
+    private async Task SelectRowFromClickAsync(TItem item)
+    {
+        if (!CanSelect)
+        {
+            return;
+        }
+
+        var id = GetRowId(item);
+        if (id is null)
+        {
+            return;
+        }
+
+        bool changed;
+        switch (SelectionMode)
+        {
+            case DataTableSelectionMode.Single:
+                if (_selected.Count == 1 && _selected.Contains(id))
+                {
+                    return;
+                }
+
+                _selected.Clear();
+                _selected.Add(id);
+                changed = true;
+                break;
+            case DataTableSelectionMode.Multiple:
+                changed = _selected.Remove(id) || _selected.Add(id);
+                break;
+            default:
+                return;
+        }
+
+        if (!changed)
+        {
+            return;
+        }
+
+        Invalidate();
+        await SelectedIdsChanged.InvokeAsync(new HashSet<string>(_selected, StringComparer.Ordinal));
+        await RaiseStateChangedAsync();
+    }
+
+    private async Task OnRowDoubleClickAsync(TItem item)
+    {
+        if (RowDoubleClick.HasDelegate)
+        {
+            await RowDoubleClick.InvokeAsync(item);
+        }
+    }
+
+    /// <summary>Enter/Space activate a clickable row, mirroring the mouse click.</summary>
+    private async Task OnRowKeyDownAsync(KeyboardEventArgs args, TItem item)
+    {
+        if (!IsRowClickable)
+        {
+            return;
+        }
+
+        if (string.Equals(args.Key, "Enter", StringComparison.Ordinal) ||
+            string.Equals(args.Key, " ", StringComparison.Ordinal) ||
+            string.Equals(args.Key, "Space", StringComparison.Ordinal))
+        {
+            await OnRowClickAsync(item);
+        }
+    }
+
+    private async Task OnCellClickAsync(DataTableLeaf leaf, DataTableColumn<TItem> column, MouseEventArgs args)
+    {
+        if (CellClick.HasDelegate)
+        {
+            await CellClick.InvokeAsync(new DataTableCellEventArgs<TItem>(leaf.Item, column, args));
+        }
+    }
+
+    private async Task OnCellContextMenuAsync(DataTableLeaf leaf, DataTableColumn<TItem> column, MouseEventArgs args)
+    {
+        if (CellContextMenu.HasDelegate)
+        {
+            await CellContextMenu.InvokeAsync(new DataTableCellEventArgs<TItem>(leaf.Item, column, args));
+        }
     }
 
     private async Task TogglePageSelectionAsync()

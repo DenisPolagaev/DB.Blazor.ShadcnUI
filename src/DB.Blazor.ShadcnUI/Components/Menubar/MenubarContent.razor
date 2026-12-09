@@ -4,7 +4,8 @@
 @if (Root is { IsVisible: true })
 {
     <div @ref="_panel" role="menu" tabindex="-1" data-slot="menubar-content"
-         data-state="@(Root.IsOpen ? "open" : "closed")" id="@Root.ContentId" class="@Classes" style="@StyleWith("position: fixed", "left: 0", "top: 0", "visibility: hidden")"
+         data-state="@(Root.IsOpen ? "open" : "closed")" id="@Root.ContentId"
+         aria-label="@(Root.Bar?.AriaLabel)" dir="@(Root.Bar?.Dir)" class="@Classes" style="@StyleWith("position: fixed", "left: 0", "top: 0", "visibility: hidden")"
          @attributes="AdditionalAttributes">
         @ChildContent
     </div>

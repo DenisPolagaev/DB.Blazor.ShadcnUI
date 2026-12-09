@@ -69,6 +69,14 @@ public partial class StepperItem : ShadcnComponent, IDisposable
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>
+    /// Optional accessible name of the step trigger. When <c>null</c> (the default) the trigger is
+    /// named by its title/description content; set it when the visible title is not descriptive
+    /// enough, for example to include the step number.
+    /// </summary>
+    [Parameter]
+    public string? AriaLabel { get; set; }
+
     /// <summary>The effective 0-based index (<see cref="Value"/> or <see cref="Index"/>).</summary>
     public int EffectiveIndex => Value ?? Index;
 

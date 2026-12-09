@@ -112,6 +112,14 @@ public partial class Gantt : ShadcnComponent, IAsyncDisposable
     [Parameter]
     public EventCallback<GanttTask> TaskClicked { get; set; }
 
+    /// <summary>
+    /// Replaces the built-in content of a task bar and its task-list row with custom markup. The
+    /// bar button, its data attributes, the progress fill and the resize handles stay in place; the
+    /// default label renders when this is <c>null</c>.
+    /// </summary>
+    [Parameter]
+    public RenderFragment<GanttTask>? TaskTemplate { get; set; }
+
     /// <summary>Raised after a drag or keyboard move and before the consumer persists it.</summary>
     [Parameter]
     public EventCallback<GanttTaskMove> TaskMoved { get; set; }

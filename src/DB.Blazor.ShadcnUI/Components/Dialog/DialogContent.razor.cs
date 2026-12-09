@@ -88,6 +88,34 @@ public partial class DialogContent : ShadcnOverlayBase
     [Parameter]
     public bool Modal { get; set; } = true;
 
+    /// <summary>
+    /// Returns focus to the element that opened the dialog when it closes; <see langword="true"/>
+    /// by default. When <see langword="false"/> the opener keeps no focus.
+    /// </summary>
+    [Parameter]
+    public bool RestoreFocus { get; set; } = true;
+
+    /// <summary>
+    /// Keeps Tab inside the panel while it is open; <see langword="true"/> by default. When
+    /// <see langword="false"/> Tab moves through the page normally.
+    /// </summary>
+    [Parameter]
+    public bool TrapFocus { get; set; } = true;
+
+    /// <summary>
+    /// Accessible name of the panel. When set it takes precedence over the generated
+    /// <c>aria-labelledby</c>, so a dialog without a title is still named.
+    /// </summary>
+    [Parameter]
+    public string? AriaLabel { get; set; }
+
+    /// <summary>
+    /// Text direction of the panel: <c>ltr</c>, <c>rtl</c> or <see langword="null"/> for the
+    /// document default.
+    /// </summary>
+    [Parameter]
+    public string? Dir { get; set; }
+
     /// <summary>Inline <c>z-index</c> of the overlay and panel; 50 by default.</summary>
     [Parameter]
     public int ZIndex { get; set; } = 50;
@@ -173,7 +201,7 @@ public partial class DialogContent : ShadcnOverlayBase
 
         if (Modal)
         {
-            await SyncAsync(_panel, Root?.ContentId, open);
+            await SyncAsync(_panel, Root?.ContentId, open, TrapFocus, RestoreFocus);
         }
         else
         {

@@ -87,6 +87,18 @@ public partial class PhoneInput : ShadcnComponent
     [Parameter]
     public string? AriaLabel { get; set; }
 
+    /// <summary>Explicit id of the number field; needed by a <c>FieldLabel For</c>.</summary>
+    [Parameter]
+    public string? Id { get; set; }
+
+    /// <summary>Marks the number field <c>required</c> and <c>aria-required</c>.</summary>
+    [Parameter]
+    public bool Required { get; set; }
+
+    /// <summary>The number field's <c>autocomplete</c>; <c>tel</c> by default.</summary>
+    [Parameter]
+    public string? AutoComplete { get; set; }
+
     /// <summary>Expression for validation messages when the field is used inside an <c>EditForm</c>.</summary>
     [Parameter]
     public Expression<Func<string?>>? ValueExpression { get; set; }
@@ -125,6 +137,9 @@ public partial class PhoneInput : ShadcnComponent
 
     private string? Classes =>
         MergeClass("cn-phone-input flex w-full min-w-0 items-center");
+
+    /// <summary>Splatted root attributes with the explicit <c>Class</c>/<c>Style</c> winning.</summary>
+    private IReadOnlyDictionary<string, object>? RootAttributes => FormAttributeSplat.Root(AdditionalAttributes);
 
     private string? InputClasses =>
         Cn.Join(

@@ -9,12 +9,12 @@
 *@
 <div data-slot="date-picker" data-disabled="@(Disabled ? "true" : null)"
      aria-invalid="@RootAriaInvalid" data-invalid="@RootDataInvalid"
-     class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+     class="@Classes" style="@Styles" @attributes="Attributes">
     <Popover @ref="_popover" Open="Open" OpenChanged="HandleOpenChangedAsync">
         <div class="relative flex w-full min-w-0 items-center">
             <input data-slot="date-picker-input" type="text" value="@RenderedText"
-                   placeholder="@EffectivePlaceholder" name="@Name" class="@InputClasses"
-                   autocomplete="off" spellcheck="false"
+                   id="@Id" required="@Required" placeholder="@EffectivePlaceholder" name="@Name"
+                   class="@InputClasses" autocomplete="off" spellcheck="false"
                    disabled="@Disabled" readonly="@InputReadOnly"
                    aria-label="@(AriaLabel ?? ShadcnLocalizer.Get("Date"))"
                    aria-haspopup="dialog" aria-expanded="@(Open ? "true" : "false")"
@@ -67,11 +67,19 @@
                     <div data-slot="date-picker-time" class="flex items-center justify-end border-t p-2">
                         <TimePicker Value="SelectedTime" ValueChanged="HandleTimeChangedAsync"
                                     ShowSeconds="ShowSeconds" Use24Hour="Use24Hour"
-                                    MinuteStep="@EffectiveMinuteStep" Disabled="Disabled" ReadOnly="ReadOnly"
+                                    MinuteStep="@EffectiveMinuteStep" SecondStep="@EffectiveSecondsStep"
+                                    Disabled="Disabled" ReadOnly="ReadOnly"
                                     Class="w-40" AriaLabel="@ShadcnLocalizer.Get("Time")" />
                     </div>
                 }
             </div>
+
+            @if (FooterTemplate is not null)
+            {
+                <div data-slot="date-picker-footer" class="border-t p-2">
+                    @FooterTemplate
+                </div>
+            }
         </PopoverContent>
     </Popover>
 </div>

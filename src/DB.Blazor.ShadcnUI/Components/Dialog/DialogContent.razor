@@ -10,7 +10,8 @@
              @onclick="OnOverlayClickAsync"></div>
         <div @ref="_panel" role="dialog" aria-modal="@(Modal ? "true" : "false")" tabindex="-1" data-slot="dialog-content"
              data-state="@(Root.IsOpen ? "open" : "closed")" data-side="@SideValue" id="@Root.ContentId"
-             aria-labelledby="@Root.TitleId" aria-describedby="@Root.DescriptionId"
+             aria-labelledby="@(string.IsNullOrWhiteSpace(AriaLabel) ? Root.TitleId : null)" aria-describedby="@Root.DescriptionId"
+             aria-label="@AriaLabel" dir="@Dir"
              class="@Classes" style="@PanelStyle" @attributes="AdditionalAttributes">
             @if (Draggable)
             {

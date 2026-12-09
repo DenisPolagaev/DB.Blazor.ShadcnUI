@@ -120,6 +120,17 @@ public partial class DurationPicker : ShadcnComponent
     [Parameter]
     public string? AriaLabel { get; set; }
 
+    /// <summary>Marks the text field as required for form validation.</summary>
+    [Parameter]
+    public bool Required { get; set; }
+
+    /// <summary>
+    /// Typed DOM <c>id</c> of the text field, for <c>Label.For</c> and ARIA wiring. A splatted
+    /// <c>id</c> keeps working when this is left <c>null</c>.
+    /// </summary>
+    [Parameter]
+    public string? Id { get; set; }
+
     private Popover? _popover;
 
     private bool CanClear => AllowClear && !Disabled && !ReadOnly && Value.HasValue;
@@ -137,10 +148,21 @@ public partial class DurationPicker : ShadcnComponent
             ? (ShowSeconds ? "d.hh:mm:ss" : "d.hh:mm")
             : (ShowSeconds ? "hh:mm:ss" : "hh:mm"));
 
-    private string? Classes => MergeClass(
-        Inline
-            ? "cn-duration-picker cn-duration-picker-inline w-full rounded-md border border-input bg-transparent p-2 shadow-xs data-[disabled=true]:opacity-50"
-            : "cn-duration-picker relative flex w-full min-w-0 items-center");
+    private string? Classes => ShadcnSplat.MergeClass(
+        AdditionalAttributes,
+        MergeClass(
+            Inline
+                ? "cn-duration-picker cn-duration-picker-inline w-full rounded-md border border-input bg-transparent p-2 shadow-xs data-[disabled=true]:opacity-50"
+                : "cn-duration-picker relative flex w-full min-w-0 items-center"));
+
+    private string? Styles => ShadcnSplat.MergeStyle(AdditionalAttributes, Style);
+
+    private IReadOnlyDictionary<string, object>? Attributes => ShadcnSplat.Resolve(
+        AdditionalAttributes,
+        ("id", Id),
+        ("aria-required", Required ? "true" : null),
+        ("class", Classes),
+        ("style", Styles));
 
     private string? InputClasses => Cn.Join(
         "cn-input h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 pr-10 text-base tabular-nums shadow-xs " +

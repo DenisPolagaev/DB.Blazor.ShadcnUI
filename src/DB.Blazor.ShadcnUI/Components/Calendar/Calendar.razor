@@ -97,7 +97,8 @@
                     }
                 </div>
 
-                <table role="grid" class="@MonthGridClasses"
+                <table role="@Role" class="@MonthGridClasses"
+                       aria-label="@AriaLabel"
                        aria-labelledby="@(CaptionLayout == CalendarCaptionLayout.Label ? CaptionId(month) : null)"
                        aria-multiselectable="@(Mode == CalendarMode.Single ? null : "true")"
                        @onmouseleave="ClearHoverPreview">

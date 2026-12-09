@@ -76,6 +76,36 @@ public partial class InputOTP : ShadcnComponent, IAsyncDisposable
     [Parameter]
     public bool Disabled { get; set; }
 
+    /// <summary>Makes the input read-only while keeping the value visible.</summary>
+    [Parameter]
+    public bool ReadOnly { get; set; }
+
+    /// <summary>Native <c>name</c> of the real input, so plain forms post the value.</summary>
+    [Parameter]
+    public string? Name { get; set; }
+
+    /// <summary>Marks the real input <c>required</c> and <c>aria-required</c>.</summary>
+    [Parameter]
+    public bool Required { get; set; }
+
+    /// <summary>Accessible name of the real input.</summary>
+    [Parameter]
+    public string? AriaLabel { get; set; }
+
+    /// <summary>
+    /// The real input's <c>autocomplete</c>. When omitted a numeric OTP reports
+    /// <c>one-time-code</c> and a mixed mask reports nothing.
+    /// </summary>
+    [Parameter]
+    public string? AutoComplete { get; set; }
+
+    /// <summary>
+    /// The real input's <c>inputmode</c>. When omitted it follows the mask
+    /// (<c>numeric</c> for an all-digit OTP, <c>text</c> otherwise).
+    /// </summary>
+    [Parameter]
+    public string? InputMode { get; set; }
+
     [Inject]
     private IJSRuntime Js { get; set; } = default!;
 
@@ -142,9 +172,46 @@ public partial class InputOTP : ShadcnComponent, IAsyncDisposable
 
     private string? HtmlPattern => _mask is { } mask ? mask.HtmlPattern : Pattern;
 
-    private string? Autocomplete => IsNumericInput ? "one-time-code" : null;
+    private string? EffectiveAutoComplete => AutoComplete ?? (IsNumericInput ? "one-time-code" : null);
 
     private bool IsNumericInput => _mask is { } mask ? mask.AllDigits : IsLegacyNumericPattern;
+
+    /// <summary>
+    /// The splatted input attributes with the explicit parameters merged over them, so the
+    /// contract parameters win while <c>id</c>, <c>aria-*</c> and the rest still pass through.
+    /// </summary>
+    private IReadOnlyDictionary<string, object>? InputAttributes
+    {
+        get
+        {
+            var attributes = AdditionalAttributes;
+            if (attributes is null || attributes.Count == 0)
+            {
+                return attributes;
+            }
+
+            List<string>? owned = null;
+            AddOwned("name", Name is not null);
+            AddOwned("required", Required);
+            AddOwned("aria-required", Required);
+            AddOwned("readonly", ReadOnly);
+            AddOwned("aria-label", AriaLabel is not null);
+            AddOwned("autocomplete", AutoComplete is not null);
+            AddOwned("inputmode", InputMode is not null);
+            AddOwned("pattern", Pattern is not null);
+
+            return owned is null ? attributes : FormAttributeSplat.Without(attributes, owned.ToArray());
+
+            void AddOwned(string key, bool conditioned)
+            {
+                if (conditioned)
+                {
+                    owned ??= new List<string>();
+                    owned.Add(key);
+                }
+            }
+        }
+    }
 
     private bool IsLegacyNumericPattern =>
         string.IsNullOrEmpty(Pattern) || !Pattern.Any(char.IsLetter);

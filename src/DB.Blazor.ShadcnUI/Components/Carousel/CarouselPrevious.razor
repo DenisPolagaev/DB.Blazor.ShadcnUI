@@ -7,7 +7,7 @@
 @* The arrow is a real <Button> (outline + icon-sm by default) positioned against the `relative`
    carousel root; the module reports whether there is a previous slide, which drives `disabled`. *@
 <Button DataSlot="carousel-previous" Variant="@Variant" Size="@Size" Class="@Classes" Style="@Style"
-        Disabled="@IsDisabled" OnClick="HandleClickAsync" @attributes="AdditionalAttributes">
+        aria-label="@AriaLabel" Disabled="@IsDisabled" OnClick="HandleClickAsync" @attributes="AdditionalAttributes">
     <ChevronLeftIcon Class="cn-rtl-flip" />
     <span class="sr-only">@ShadcnLocalizer.Get("PreviousSlide")</span>
 </Button>
@@ -48,6 +48,12 @@
     /// disabled exactly while the module reports that there is no previous slide.
     /// </summary>
     [Parameter] public bool? Disabled { get; set; }
+
+    /// <summary>
+    /// Optional accessible name of the previous control. When <c>null</c> (the default) the
+    /// localized visible-only "Previous slide" text inside the button names it.
+    /// </summary>
+    [Parameter] public string? AriaLabel { get; set; }
 
     private bool IsDisabled => Disabled ?? (Owner?.CanScrollPrev != true);
 

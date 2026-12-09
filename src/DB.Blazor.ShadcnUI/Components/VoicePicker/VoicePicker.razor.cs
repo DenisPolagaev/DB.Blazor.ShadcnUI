@@ -68,6 +68,26 @@ public partial class VoicePicker : ShadcnComponent, IAsyncDisposable
     [Parameter]
     public string? AriaLabel { get; set; }
 
+    /// <summary>Disables the trigger, selection and preview.</summary>
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    /// <summary>Keeps the list browsable but rejects a new selection.</summary>
+    [Parameter]
+    public bool ReadOnly { get; set; }
+
+    /// <summary>Native form field name; a hidden input submits the selected voice id.</summary>
+    [Parameter]
+    public string? Name { get; set; }
+
+    /// <summary>Explicit id of the trigger button; needed by a <c>FieldLabel For</c>.</summary>
+    [Parameter]
+    public string? Id { get; set; }
+
+    /// <summary>Marks the trigger <c>aria-required</c> and the hidden form value required.</summary>
+    [Parameter]
+    public bool Required { get; set; }
+
     /// <summary>The voices currently offered: <see cref="Voices"/> or the browser list.</summary>
     public IReadOnlyList<VoiceOption> EffectiveVoices => Voices ?? _loadedVoices;
 
@@ -90,6 +110,9 @@ public partial class VoicePicker : ShadcnComponent, IAsyncDisposable
     private string TriggerLabel => SelectedVoice?.Name ?? ShadcnLocalizer.Get("Select a voice…");
 
     private string? Classes => MergeClass("cn-voice-picker relative flex w-full flex-col gap-1");
+
+    /// <summary>Splatted root attributes with the explicit <c>Class</c>/<c>Style</c> winning.</summary>
+    private IReadOnlyDictionary<string, object>? RootAttributes => FormAttributeSplat.Root(AdditionalAttributes);
 
     private const string TriggerClasses =
         "cn-voice-picker-trigger flex h-9 w-full items-center justify-between gap-2 rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50";
@@ -162,7 +185,7 @@ public partial class VoicePicker : ShadcnComponent, IAsyncDisposable
     /// <param name="voice">The voice to preview.</param>
     public async Task PreviewAsync(VoiceOption voice)
     {
-        if (_disposed || voice is null)
+        if (_disposed || Disabled || voice is null)
         {
             return;
         }
@@ -209,6 +232,11 @@ public partial class VoicePicker : ShadcnComponent, IAsyncDisposable
 
     private async Task ToggleOpenAsync()
     {
+        if (Disabled)
+        {
+            return;
+        }
+
         _open = !_open;
         if (_open && Voices is null && !_loaded)
         {
@@ -221,6 +249,11 @@ public partial class VoicePicker : ShadcnComponent, IAsyncDisposable
 
     private async Task SelectVoiceAsync(VoiceOption voice)
     {
+        if (Disabled || ReadOnly)
+        {
+            return;
+        }
+
         Value = voice.Id;
         _open = false;
         await ValueChanged.InvokeAsync(voice.Id);

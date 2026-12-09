@@ -110,6 +110,18 @@ public sealed record DialogOptions
 
     /// <summary>Inline <c>z-index</c> of the overlay and panel; 50 by default.</summary>
     public int ZIndex { get; init; } = 50;
+
+    /// <summary>Returns focus to the opener when the dialog closes; <see langword="true"/> by default.</summary>
+    public bool RestoreFocus { get; init; } = true;
+
+    /// <summary>Keeps Tab inside the panel while it is open; <see langword="true"/> by default.</summary>
+    public bool TrapFocus { get; init; } = true;
+
+    /// <summary>Accessible name of the panel; replaces the generated title reference when set.</summary>
+    public string? AriaLabel { get; init; }
+
+    /// <summary>Text direction of the panel: <c>ltr</c>, <c>rtl</c> or <see langword="null"/>.</summary>
+    public string? Dir { get; init; }
 }
 
 /// <summary>The panel rectangle reported by the drag/resize module.</summary>

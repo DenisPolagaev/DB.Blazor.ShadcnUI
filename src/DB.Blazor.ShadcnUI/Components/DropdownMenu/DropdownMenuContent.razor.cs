@@ -44,7 +44,9 @@ public partial class DropdownMenuContent : ShadcnDismissableBase
                 originVar: "--radix-dropdown-menu-content-transform-origin",
                 availableHeightVar: "--radix-dropdown-menu-content-available-height",
                 focus: "first",
-                contentId: Root.ContentId);
+                contentId: Root.ContentId,
+                loop: Root.Loop,
+                modal: Root.Modal);
         }
     }
 

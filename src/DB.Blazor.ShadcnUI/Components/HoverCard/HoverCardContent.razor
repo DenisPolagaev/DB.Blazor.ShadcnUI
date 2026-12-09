@@ -4,7 +4,8 @@
 @if (Root is { IsVisible: true })
 {
     <div @ref="_panel" tabindex="-1" data-slot="hover-card-content" data-state="@(Root.IsOpen ? "open" : "closed")"
-         id="@Root.ContentId" class="@Classes" style="@StyleWith("position: fixed", "left: 0", "top: 0", "visibility: hidden")" @attributes="AdditionalAttributes">
+         id="@Root.ContentId" aria-label="@Root.AriaLabel"
+         class="@Classes" style="@StyleWith("position: fixed", "left: 0", "top: 0", "visibility: hidden")" @attributes="AdditionalAttributes">
         @ChildContent
     </div>
 }

@@ -1231,4 +1231,22 @@
   <data name="Wed" xml:space="preserve">
     <value>Ср</value>
   </data>
+  <data name="Progress" xml:space="preserve">
+    <value>Прогресс</value>
+  </data>
+  <data name="Scroll area" xml:space="preserve">
+    <value>Область прокрутки</value>
+  </data>
+  <data name="Steps" xml:space="preserve">
+    <value>Шаги</value>
+  </data>
+  <data name="Add card" xml:space="preserve">
+    <value>Добавить карточку</value>
+  </data>
+  <data name="Add card to {0}" xml:space="preserve">
+    <value>Добавить карточку в {0}</value>
+  </data>
+  <data name="Kanban board" xml:space="preserve">
+    <value>Канбан-доска</value>
+  </data>
 </root>

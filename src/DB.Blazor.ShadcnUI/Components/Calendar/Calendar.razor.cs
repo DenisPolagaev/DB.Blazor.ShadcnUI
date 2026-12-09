@@ -282,6 +282,23 @@ public partial class Calendar : ShadcnComponent, IDisposable
     [Parameter]
     public ButtonVariant ButtonVariant { get; set; } = ButtonVariant.Ghost;
 
+    /// <summary>
+    /// Optional accessible name of every month grid. When <c>null</c> (the default) no
+    /// <c>aria-label</c> is rendered; with <see cref="CalendarCaptionLayout.Label"/> the grid is
+    /// already named by its visible caption through <c>aria-labelledby</c>.
+    /// </summary>
+    [Parameter]
+    public string? AriaLabel { get; set; }
+
+    /// <summary>
+    /// ARIA role of the month table, <c>grid</c> by default. The day cells keep
+    /// <c>role="gridcell"</c> and their <c>aria-selected</c>/<c>aria-disabled</c>/<c>aria-current</c>
+    /// contract; set <c>application</c> only when the host implements the full application-style
+    /// keyboard model around the grid.
+    /// </summary>
+    [Parameter]
+    public string Role { get; set; } = "grid";
+
     /// <summary>True when the bound field currently has validation messages.</summary>
     public bool IsInvalid => EditContextBridge.IsInvalid(CurrentEditContext, BoundExpression);
 

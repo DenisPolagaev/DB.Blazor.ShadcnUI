@@ -4,6 +4,8 @@
 
 <span @ref="_trigger" id="@Root?.TriggerId" data-slot="hover-card-trigger" class="contents"
       aria-expanded="@(Root?.IsOpen == true ? "true" : "false")" aria-controls="@Root?.ContentId"
+      aria-disabled="@(Root?.Disabled == true ? "true" : null)"
+      data-disabled="@(Root?.Disabled == true ? "true" : null)"
       @attributes="AdditionalAttributes">@ChildContent</span>
 
 @code {
@@ -55,6 +57,11 @@
     [JSInvokable]
     public void RequestOpen()
     {
+        if (Root?.Disabled == true)
+        {
+            return;
+        }
+
         Cancel(ref _close);
         Cancel(ref _open);
         _open = new CancellationTokenSource();

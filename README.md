@@ -20,21 +20,21 @@ Authoring is one component per folder on a shared `ShadcnComponent` base (`Class
 context, and explicit two-way parameters instead of React state.
 
 ```
-libs/DB.Blazor.ShadcnUI
+DB.Blazor.ShadcnUI
 |-- src/DB.Blazor.ShadcnUI          the library (Razor class library, net10.0 + net11.0)
 |-- src/DB.Blazor.ShadcnUI.Blocks  ready-made page blocks (registry + marketing + application)
 |-- src/DB.Blazor.ShadcnUI.Icons.*  the whole glyph library of one icon set, one package per set
 |-- samples/DB.Blazor.ShadcnUI.Demo Blazor Web App demo (InteractiveServer + InteractiveWebAssembly)
-|-- tests/DB.Blazor.ShadcnUI.Tests  bUnit + xUnit v3 tests (2317 tests)
-|-- tests/e2e                      Playwright browser tests (one suite per component family, 481 specs)
+|-- tests/DB.Blazor.ShadcnUI.Tests  bUnit + xUnit v3 tests (2433 tests)
+|-- tests/e2e                      Playwright browser tests (one suite per component family, 490 specs)
 |-- styles/dp-shadcn.css            Tailwind v4 source of the shipped stylesheet
 |-- styles/style-nova.css           the presets (semantic `cn-*` classes), scoped to `.style-<preset>`
 |-- styles/style-luma.css           … plus `lyra`, `maia`, `mira`, `rhea`, `sera`, `vega`
 |-- styles/tw-animate.css           vendored tw-animate-css (enter/exit, fade/zoom/slide utilities)
 |-- styles/shadcn-utilities.css     vendored shadcn shared utilities (`scroll-fade-*`, `shimmer-*`)
 |-- js                             source of the browser modules (built into `wwwroot`, see below)
-`-- src/DB.Blazor.ShadcnUI/wwwroot   dp-shadcn.css + dp-shadcn.js (overlays/keyboard),
-                                     dp-carousel.js, dp-resizable.js, dp-message-scroller.js
+`-- src/DB.Blazor.ShadcnUI/wwwroot   dp-shadcn.css + the minified dp-*.js modules
+                                    (overlays, carousel, resizable, message scroller, …)
 ```
 
 ## Quick start
@@ -142,6 +142,33 @@ them; each component's docs page describes the replacement for its upstream depe
 
 Together that is every component a site needs to ship: layout, forms, data display, charts,
 navigation, modals and menus.
+
+### Parameter parity (0.6.0 / Plan 1)
+
+`docs/parameter-parity-plan.md` Plan 1 is implemented additively: no existing parameter, event or
+markup contract was renamed or removed. The public surface now carries the form and overlay
+contracts directly where consumers previously had to fall back to `AdditionalAttributes`:
+
+- **Forms:** `Required`, `Id`, `AriaLabel`, `AutoComplete`, `InputMode` and the native validation
+  attributes (`MinLength`, `MaxLength`, `Pattern`, `Rows`, `Wrap`, `Multiple`) on the input family;
+  `Name`/`ReadOnly` on the pickers; `Clearable`/`FooterTemplate`/`SecondsStep` on the date and time
+  pickers. Min/Max/Step guards are shared and never throw.
+- **Overlays:** `Popover`/`Tooltip`/`HoverCard`/menus accept `Disabled`, `AriaLabel`, `Arrow`,
+  `Interactive`, `Loop`, `Dir`, `Modal`, `AutoFocus`, `CloseOnEscape`, `CloseOnOverlayClick` and
+  `ZIndex`; modals add `TrapFocus`/`RestoreFocus`; `Toaster` adds `Position`, `MaxToasts`,
+  `CloseButton`, `Expand`, `Offset` and `AriaLabel`.
+- **Data:** `DataTable.SelectionMode` (`None`/`Single`/`Multiple`/`CheckBox`), `IsLoading`,
+  `ShowHeader`, row/cell click and context-menu events, and `RowRender`; `EventCalendar`,
+  `Kanban` and `Gantt` accept item/header/column/task templates; `Tree` adds `ItemClick`,
+  `ItemContextMenu`, `ShowExpandAll` and a retryable lazy-load error row.
+- **Accessibility/media:** named landmarks and roles across the display components; `MediaPlayer`
+  adds `Muted`, `Volume`, `ShowControls` and `ShowTime`.
+
+Bug fixes in the same pass: a failed `Tree.ExpandAsync` no longer marks the node as loaded,
+`Combobox.ItemsProvider` and `Cascader` loader failures raise `LoadError` and render a retry row
+instead of being swallowed, and the DataTable/Toaster edge cases above are covered by tests.
+Every new member has XML documentation, so the demo's generated **API Reference** tables update
+from the assembly automatically.
 
 ### Generic value families
 
@@ -267,7 +294,7 @@ outside the slot table resolves the way that package spells it. Install only the
 name:
 
 ```xml
-<PackageReference Include="DB.Blazor.ShadcnUI.Icons.Lucide" Version="0.5.1" />
+<PackageReference Include="DB.Blazor.ShadcnUI.Icons.Lucide" Version="0.6.0" />
 ```
 
 ```razor
@@ -386,7 +413,7 @@ shuffle, preset CSS and the Blazor install prompt); `/create` is the design-syst
 base color, theme, chart color, fonts, icon library, radius, menu color/accent, live preview,
 undo/redo, random/reset, preset codes and a real Blazor preset/CSS/Razor output); and
 `/docs` plus the guide pages cover Getting Started (Server/WASM/MAUI), Introduction, Theming, Typeset,
-Dark Mode, RTL, scroll-fade and shimmer. `/` is the
+Dark Mode, RTL, Parameter Parity (the 0.6.0 contracts in one live page), scroll-fade and shimmer. `/` is the
 ui.shadcn.com landing page - the hero and the five-column card collage (dashboard cards, charts,
 forms, menus) rebuilt from the ported components, with no docs sidebar.
 `samples/DB.Blazor.ShadcnUI.Demo/wwwroot/docs.css` is a demo-only Tailwind bundle
@@ -421,8 +448,8 @@ dotnet run --project samples/DB.Blazor.ShadcnUI.Demo   # http://localhost:5199
 
 ```powershell
 dotnet build DB.Blazor.ShadcnUI.slnx        # library for net10.0 + net11.0, demo, tests
-dotnet test tests/DB.Blazor.ShadcnUI.Tests  # 2317 tests (bUnit + xUnit v3)
-npx playwright test                       # 487 browser tests (needs a Chromium/Edge channel)
+dotnet test tests/DB.Blazor.ShadcnUI.Tests  # 2433 tests (bUnit + xUnit v3)
+npx playwright test                       # 490 browser tests (needs a Chromium/Edge channel)
 dotnet run --project samples/DB.Blazor.ShadcnUI.Demo   # http://localhost:5199
 
 # Only after changing a component's class list, styles/dp-shadcn.css, styles/style-nova.css or a demo page:
@@ -445,7 +472,7 @@ npm run build:highlight                  # -> samples/.../wwwroot/dp-shiki-highl
 The generated `wwwroot/dp-shadcn.css` and `wwwroot/dp-*.js` are committed: `dotnet build`,
 `dotnet pack` and every NuGet consumer work without Node. The JavaScript sources live in `js/`
 (readable, commented) and are shipped minified with `--keep-names`, so stack traces stay usable:
-8 modules, 188 KB of source -> 81 KB shipped (50.5 KB -> 26.8 KB gzip).
+38 modules, 526 KB of source -> 237 KB shipped (−55%).
 
 `CodeBlockContent` renders plain text on its own. Highlighting is an optional bridge: register
 `window.DPShadcnCodeBlockHighlighter(code, language)` (or load the library's

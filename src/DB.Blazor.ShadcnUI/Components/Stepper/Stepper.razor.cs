@@ -57,6 +57,17 @@ public partial class Stepper : ShadcnComponent
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>
+    /// Accessible name of the step list. When <c>null</c> (the default) the localized "Steps"
+    /// string is used.
+    /// </summary>
+    [Parameter]
+    public string? AriaLabel { get; set; }
+
+    /// <summary>ARIA role of the step list, <c>tablist</c> by default.</summary>
+    [Parameter]
+    public string Role { get; set; } = "tablist";
+
     /// <summary>Expression for validation messages when the stepper is used inside an <c>EditForm</c>.</summary>
     [Parameter]
     public Expression<Func<int>>? ValueExpression { get; set; }
@@ -78,6 +89,8 @@ public partial class Stepper : ShadcnComponent
         CurrentEditContext.GetValidationMessages(FieldIdentifier.Create(ValueExpression)).Any();
 
     private bool Invalid => IsInvalid;
+
+    private string EffectiveAriaLabel => AriaLabel ?? ShadcnLocalizer.Get("Steps");
 
     private string? Classes => MergeClass(
         "cn-stepper flex w-full data-[orientation=horizontal]:flex-row data-[orientation=horizontal]:items-center data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch");

@@ -89,6 +89,10 @@ function onModalKeyDown(event) {
     return;
   }
 
+  if (modal.trapFocus === false) {
+    return;
+  }
+
   const items = focusables(modal.el);
   if (items.length === 0) {
     event.preventDefault();
@@ -136,20 +140,25 @@ function removeModalEntry(entry) {
 }
 
 /** Opens a modal panel: focus trap, Escape, scroll lock, focus restore on close. */
-export function openModal(el, dotnet) {
+export function openModal(el, dotnet, options = {}) {
   if (!el) {
     return;
   }
+
+  const trapFocus = options.trapFocus !== false;
+  const restoreFocus = options.restoreFocus !== false;
 
   const existing = modalStack.find((entry) => entry.el === el);
   if (existing) {
     // Blazor reuses a DOM node for a new component instance (InteractiveAuto switch, tab switch):
     // rebind the reference instead of stacking the same element twice and locking the page again.
     existing.dotnet = dotnet;
+    existing.trapFocus = trapFocus;
+    existing.restoreFocus = restoreFocus;
     return;
   }
 
-  modalStack.push({ el, dotnet, previous: document.activeElement });
+  modalStack.push({ el, dotnet, previous: document.activeElement, trapFocus, restoreFocus });
   lockScroll();
   document.addEventListener("keydown", onModalKeyDown, true);
   requestAnimationFrame(() => focusFirst(el));
@@ -178,7 +187,9 @@ export function closeModal(id) {
   }
 
   removeModalEntry(entry);
-  entry.previous?.focus?.({ preventScroll: true });
+  if (entry.restoreFocus !== false) {
+    entry.previous?.focus?.({ preventScroll: true });
+  }
 }
 
 function triggerElement(triggerId) {
@@ -692,6 +703,7 @@ export function bindHoverTrigger(el, dotnet, options = {}) {
     // only the reference and the measured control change, the listeners stay attached.
     existing.dotnet = dotnet;
     existing.target = target;
+    existing.interactive = options.interactive !== false;
     return;
   }
 
@@ -700,6 +712,7 @@ export function bindHoverTrigger(el, dotnet, options = {}) {
     target,
     dotnet,
     contentId: options.contentId,
+    interactive: options.interactive !== false,
     content: null,
     onContentEnter: null,
     onContentLeave: null,
@@ -788,6 +801,12 @@ export function bindHoverTrigger(el, dotnet, options = {}) {
   target.addEventListener("pointerleave", (binding.onPointerLeave = (event) => {
     binding.moveOpened = false;
     if (event.pointerType === "touch") {
+      return;
+    }
+    // A non-interactive tooltip closes as soon as the pointer leaves the trigger: the content is
+    // not part of the hover bridge.
+    if (binding.interactive === false) {
+      notifyDotNet(binding, "RequestClose");
       return;
     }
     if (binding.content) {
@@ -982,6 +1001,10 @@ function onDismissablePointerDown(event) {
       continue;
     }
 
+    if (entry.closeOnOverlayClick === false) {
+      continue;
+    }
+
     entry.dismissedByPointer = true;
     notifyDotNet(entry, "DismissAsync");
   }
@@ -1081,6 +1104,9 @@ function onDismissableKeyDown(event) {
   const panel = entry.el;
 
   if (event.key === "Escape") {
+    if (entry.closeOnEscape === false) {
+      return;
+    }
     event.preventDefault();
     notifyDotNet(entry, "DismissAsync");
     return;
@@ -1115,7 +1141,7 @@ function onDismissableKeyDown(event) {
       next = index + 1;
       break;
     case "ArrowUp":
-      next = index <= 0 ? items.length - 1 : index - 1;
+      next = index <= 0 ? (entry.loop === false ? 0 : items.length - 1) : index - 1;
       break;
     case "Home":
       next = 0;
@@ -1161,7 +1187,8 @@ function onDismissableKeyDown(event) {
   }
 
   event.preventDefault();
-  items[(next + items.length) % items.length]?.focus();
+  const target = entry.loop === false ? Math.max(0, Math.min(items.length - 1, next)) : next;
+  items[(target + items.length) % items.length]?.focus();
 }
 
 /**
@@ -1186,6 +1213,11 @@ export function openDismissable(el, dotnet, options = {}) {
     dotnet,
     triggerId: options.triggerId,
     focus: options.focus,
+    loop: options.loop !== false,
+    modal: options.modal === true,
+    closeOnEscape: options.closeOnEscape !== false,
+    closeOnOverlayClick: options.closeOnOverlayClick !== false,
+    autoFocus: options.autoFocus !== false,
     reposition: () =>
       fixedPosition
         ? clampFixedPanel(el)
@@ -1226,6 +1258,9 @@ export function openDismissable(el, dotnet, options = {}) {
 
   dismissables.add(entry);
   el.style.visibility = "hidden";
+  if (entry.modal) {
+    lockScroll();
+  }
   document.addEventListener("pointerdown", onDismissablePointerDown, true);
   document.addEventListener("keydown", onDismissableKeyDown, true);
   window.addEventListener("resize", entry.reposition);
@@ -1263,7 +1298,7 @@ export function openDismissable(el, dotnet, options = {}) {
   requestAnimationFrame(() => {
     entry.reposition();
     entry.positioned = true;
-    if (options.focus === false) {
+    if (options.focus === false || entry.autoFocus === false) {
       return;
     }
 
@@ -1305,6 +1340,9 @@ export function openDismissable(el, dotnet, options = {}) {
 /** Releases one panel: listeners, observers, timers and (optionally) the focus return. */
 function teardownDismissable(entry, restoreFocus) {
   dismissables.delete(entry);
+  if (entry.modal) {
+    unlockScroll();
+  }
   window.removeEventListener("resize", entry.reposition);
   window.removeEventListener("scroll", entry.onWindowScroll, true);
   entry.resizeObserver?.disconnect();

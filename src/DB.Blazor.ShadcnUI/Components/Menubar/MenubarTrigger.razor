@@ -4,6 +4,8 @@
 <button type="button" id="@Root?.TriggerId" role="menuitem" data-slot="menubar-trigger"
         data-state="@(Root?.IsOpen == true ? "open" : "closed")" aria-haspopup="menu"
         aria-expanded="@(Root?.IsOpen == true ? "true" : "false")" aria-controls="@Root?.ContentId"
+        aria-disabled="@(Bar?.Disabled == true ? "true" : null)"
+        data-disabled="@(Bar?.Disabled == true ? "true" : null)"
         class="@Classes" style="@Style" @onclick="ToggleAsync" @onpointerenter="OpenOnHoverAsync"
         @attributes="AdditionalAttributes">@ChildContent</button>
 
@@ -16,7 +18,7 @@
 
     private async Task ToggleAsync()
     {
-        if (Root is null)
+        if (Root is null || Bar?.Disabled == true)
         {
             return;
         }
@@ -31,7 +33,7 @@
 
     private async Task OpenOnHoverAsync()
     {
-        if (Root is null || Root.IsOpen || Bar?.HasOpenMenu != true)
+        if (Root is null || Bar?.Disabled == true || Root.IsOpen || Bar?.HasOpenMenu != true)
         {
             return;
         }

@@ -3,6 +3,7 @@
 @inherits ShadcnComponent
 
 <input data-slot="@DataSlot" type="@Type" value="@DisplayValue" placeholder="@EffectivePlaceholder" disabled="@Disabled"
-       readonly="@ReadOnly" name="@Name" class="@Classes" style="@Style" inputmode="@EffectiveInputMode"
-       pattern="@EffectivePattern" maxlength="@EffectiveMaxLength" @ref="_input" @oninput="HandleInputAsync"
-       @attributes="AdditionalAttributes" />
+       readonly="@ReadOnly" name="@Name" id="@Id" required="@Required" class="@Classes" style="@Styles"
+       inputmode="@EffectiveInputMode" pattern="@EffectivePattern" maxlength="@EffectiveMaxLength"
+       minlength="@MinLengthText" autocomplete="@AutoComplete" spellcheck="@SpellCheckText" autofocus="@AutoFocus"
+       aria-label="@AriaLabel" @ref="_input" @oninput="HandleInputAsync" @attributes="Attributes" />

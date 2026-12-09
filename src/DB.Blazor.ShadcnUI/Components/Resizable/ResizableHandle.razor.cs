@@ -38,6 +38,16 @@ public partial class ResizableHandle : ShadcnComponent
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>
+    /// Accessible name of the resize separator. When <c>null</c> (the default) the localized
+    /// "Resize {n}" string is used, with <c>n</c> the one-based handle position in the group. The
+    /// label is announced with the separator role and its <c>aria-valuenow/min/max</c>; keyboard
+    /// resizing is always available (Arrow ±1%, Shift+Arrow ±10%, Home/End to the bounds,
+    /// Enter/Space to collapse or restore a collapsible neighbour).
+    /// </summary>
+    [Parameter]
+    public string? AriaLabel { get; set; }
+
     /// <summary>The divider this handle represents, as registered by the group.</summary>
     private int Index => Group?.HandleIndex(this) ?? -1;
 
@@ -55,6 +65,9 @@ public partial class ResizableHandle : ShadcnComponent
     private string ValueMin => Format(Target?.MinSize ?? 0d);
 
     private string ValueMax => Format(Target?.MaxSize ?? 100d);
+
+    private string EffectiveAriaLabel =>
+        AriaLabel ?? ShadcnLocalizer.Format("Resize {0}", Math.Max(1, Index + 1));
 
     /// <inheritdoc />
     protected override void OnInitialized() => Group?.Register(this);

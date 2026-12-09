@@ -122,6 +122,22 @@ public partial class EmojiPicker : ShadcnComponent, IAsyncDisposable
     [Parameter]
     public bool Disabled { get; set; }
 
+    /// <summary>Keeps the grid browsable but rejects every value change.</summary>
+    [Parameter]
+    public bool ReadOnly { get; set; }
+
+    /// <summary>Native form field name; a hidden input submits the selected value.</summary>
+    [Parameter]
+    public string? Name { get; set; }
+
+    /// <summary>Explicit id of the trigger button; needed by a <c>FieldLabel For</c>.</summary>
+    [Parameter]
+    public string? Id { get; set; }
+
+    /// <summary>Marks the trigger <c>aria-required</c> and the hidden form value required.</summary>
+    [Parameter]
+    public bool Required { get; set; }
+
     /// <summary>Accessible name of the trigger and the popup; localizes to "Pick an emoji" by default.</summary>
     [Parameter]
     public string? AriaLabel { get; set; }
@@ -153,9 +169,12 @@ public partial class EmojiPicker : ShadcnComponent, IAsyncDisposable
     /// <inheritdoc />
     protected override string SlotName => "emoji-picker";
 
-    private string TriggerId => $"{ElementId}-trigger";
+    private string TriggerId => Id ?? $"{ElementId}-trigger";
 
     private string ContentId => $"{ElementId}-content";
+
+    /// <summary>Splatted root attributes with the explicit <c>Class</c>/<c>Style</c> winning.</summary>
+    private IReadOnlyDictionary<string, object>? RootAttributes => FormAttributeSplat.Root(AdditionalAttributes);
 
     private bool IsOpen => OpenChanged.HasDelegate ? Open : _internalOpen;
 
@@ -337,7 +356,7 @@ public partial class EmojiPicker : ShadcnComponent, IAsyncDisposable
 
     private async Task SetToneAsync(EmojiSkinTone tone)
     {
-        if (Disabled)
+        if (Disabled || ReadOnly)
         {
             return;
         }
@@ -350,7 +369,7 @@ public partial class EmojiPicker : ShadcnComponent, IAsyncDisposable
 
     private async Task SelectAsync(Emoji emoji)
     {
-        if (_disposed || Disabled)
+        if (_disposed || Disabled || ReadOnly)
         {
             return;
         }

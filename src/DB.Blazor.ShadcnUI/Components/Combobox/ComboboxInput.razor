@@ -11,7 +11,7 @@
                      aria-controls="@Root?.ContentId" aria-autocomplete="list" role="combobox"
                      aria-invalid="@(Root?.IsInvalid == true ? "true" : null)"
                      data-invalid="@(Root?.IsInvalid == true ? "true" : null)"
-                     @attributes="AdditionalAttributes" />
+                     @attributes="InputAttributes" />
     <InputGroupAddon Align="InputGroupAlign.InlineEnd">
         @if (ShowTrigger)
         {
@@ -68,11 +68,91 @@
     /// <summary>Placeholder of the search input.</summary>
     [Parameter] public string? Placeholder { get; set; }
 
+    /// <summary>Native <c>name</c> of the search input.</summary>
+    [Parameter] public string? Name { get; set; }
+
+    /// <summary>Explicit id of the search input; needed by a <c>FieldLabel For</c>.</summary>
+    [Parameter] public string? Id { get; set; }
+
+    /// <summary>Marks the input and the native form value required.</summary>
+    [Parameter] public bool Required { get; set; }
+
+    /// <summary>Accessible name of the search input.</summary>
+    [Parameter] public string? AriaLabel { get; set; }
+
     /// <summary>Disables the input independently of the root.</summary>
     [Parameter] public bool Disabled { get; set; }
 
     /// <summary>Extra addons rendered inside the group (source's `children`).</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>
+    /// The splatted input attributes with the explicit <see cref="Id"/>,
+    /// <see cref="Name"/>, <see cref="Required"/> and <see cref="AriaLabel"/> merged over them.
+    /// </summary>
+    private IReadOnlyDictionary<string, object>? InputAttributes
+    {
+        get
+        {
+            var hasOwned = Id is not null || Name is not null || Required || AriaLabel is not null;
+            if (!hasOwned)
+            {
+                return AdditionalAttributes;
+            }
+
+            List<string>? owned = null;
+            AddOwned("id", Id is not null);
+            AddOwned("name", Name is not null);
+            AddOwned("required", Required);
+            AddOwned("aria-required", Required);
+            AddOwned("aria-label", AriaLabel is not null);
+
+            var filtered = AdditionalAttributes is { Count: > 0 } attributes && owned is not null
+                ? FormAttributeSplat.Without(attributes, owned.ToArray())
+                : AdditionalAttributes;
+
+            var merged = new Dictionary<string, object>(StringComparer.Ordinal);
+            if (filtered is not null)
+            {
+                foreach (var pair in filtered)
+                {
+                    merged[pair.Key] = pair.Value;
+                }
+            }
+
+            if (Id is not null)
+            {
+                merged["id"] = Id;
+            }
+
+            if (Name is not null)
+            {
+                merged["name"] = Name;
+            }
+
+            if (Required)
+            {
+                merged["required"] = "required";
+                merged["aria-required"] = "true";
+            }
+
+            if (AriaLabel is not null)
+            {
+                merged["aria-label"] = AriaLabel;
+            }
+
+            return merged;
+
+            void AddOwned(string key, bool conditioned)
+            {
+                if (conditioned)
+                {
+                    owned ??= new List<string>();
+                    owned.Add(key);
+                }
+            }
+        }
+    }
 
     private Task HandleInputAsync(string? value) => Root?.SetInputValueAsync(value) ?? Task.CompletedTask;
 

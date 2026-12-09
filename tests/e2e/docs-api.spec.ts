@@ -12,6 +12,7 @@ const pages = [
   "card",
   "select",
   "combobox",
+  "cascader",
   "rating",
   "sidebar",
   "data-table",

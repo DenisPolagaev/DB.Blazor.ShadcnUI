@@ -4,11 +4,12 @@
 @implements IAsyncDisposable
 
 <div data-slot="color-picker" data-disabled="@(Disabled ? "true" : null)" data-invalid="@(Invalid ? "true" : null)"
-     aria-invalid="@(Invalid ? "true" : null)" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+     aria-invalid="@(Invalid ? "true" : null)" class="@Classes" style="@Style" @attributes="RootAttributes">
     <Popover @ref="_popover" @bind-Open="_open">
         <button id="@TriggerId" type="button" data-slot="color-picker-trigger"
                 data-invalid="@(Invalid ? "true" : null)" aria-invalid="@(Invalid ? "true" : null)"
                 aria-label="@EffectiveAriaLabel" aria-haspopup="dialog" aria-expanded="@(_open ? "true" : "false")"
+                aria-required="@(Required ? "true" : null)"
                 class="@TriggerClasses" disabled="@Disabled" @onclick="ToggleAsync">
             <span data-slot="color-picker-swatch" class="@SwatchClasses" style="@SwatchStyle" aria-hidden="true"></span>
             <span data-slot="color-picker-value" class="truncate">
@@ -117,4 +118,10 @@
             </div>
         </PopoverContent>
     </Popover>
+
+    @if (!string.IsNullOrEmpty(Name))
+    {
+        <input type="hidden" name="@Name" value="@(CurrentText ?? string.Empty)"
+               required="@(Required ? "required" : null)" />
+    }
 </div>

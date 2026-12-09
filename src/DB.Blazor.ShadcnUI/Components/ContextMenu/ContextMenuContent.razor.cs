@@ -25,7 +25,9 @@ public partial class ContextMenuContent : ShadcnDismissableBase
                 originVar: "--radix-context-menu-content-transform-origin",
                 focus: "first",
                 contentId: Root.ContentId,
-                fixedPosition: true);
+                fixedPosition: true,
+                loop: Root.Loop,
+                modal: Root.Modal);
         }
     }
 

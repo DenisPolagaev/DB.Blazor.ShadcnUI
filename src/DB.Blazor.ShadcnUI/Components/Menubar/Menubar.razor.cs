@@ -17,6 +17,32 @@ public partial class Menubar : ShadcnComponent, IAsyncDisposable
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>
+    /// Treats the open panel as modal: the page scroll is locked while a menu is open. Off by
+    /// default, matching Radix's menubar.
+    /// </summary>
+    [Parameter]
+    public bool Modal { get; set; }
+
+    /// <summary>
+    /// Wraps arrow-key navigation from the last item to the first and back; <see langword="true"/>
+    /// by default, matching Radix and the previous behaviour.
+    /// </summary>
+    [Parameter]
+    public bool Loop { get; set; } = true;
+
+    /// <summary>Text direction of the bar and its panels: <c>ltr</c>, <c>rtl</c> or <see langword="null"/>.</summary>
+    [Parameter]
+    public string? Dir { get; set; }
+
+    /// <summary>Prevents the triggers from opening their menus.</summary>
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    /// <summary>Accessible name of the menu panels, rendered as <c>aria-label</c>.</summary>
+    [Parameter]
+    public string? AriaLabel { get; set; }
+
     /// <summary>True when one of the menus is open (the bar then switches menus on hover).</summary>
     internal bool HasOpenMenu => _menus.Any(menu => menu.IsOpen);
 

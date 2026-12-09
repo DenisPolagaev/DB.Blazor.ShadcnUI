@@ -28,13 +28,38 @@ public partial class DrawerContent : ShadcnOverlayBase
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>
+    /// Returns focus to the element that opened the drawer when it closes; <see langword="true"/>
+    /// by default.
+    /// </summary>
+    [Parameter]
+    public bool RestoreFocus { get; set; } = true;
+
+    /// <summary>
+    /// Keeps Tab inside the panel while it is open; <see langword="true"/> by default. When
+    /// <see langword="false"/> Tab moves through the page normally.
+    /// </summary>
+    [Parameter]
+    public bool TrapFocus { get; set; } = true;
+
+    /// <summary>
+    /// Accessible name of the panel. When set it takes precedence over the generated
+    /// <c>aria-labelledby</c>.
+    /// </summary>
+    [Parameter]
+    public string? AriaLabel { get; set; }
+
+    /// <summary>Text direction of the panel: <c>ltr</c>, <c>rtl</c> or <see langword="null"/>.</summary>
+    [Parameter]
+    public string? Dir { get; set; }
+
     /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         var open = Root?.IsOpen == true;
         // `IsVisible` also covers the two-phase close: the modal stack stays attached while the
         // exit animation plays, but the swipe gesture must not start on a closing panel.
-        await SyncAsync(_panel, Root?.ContentId, Root?.IsVisible == true);
+        await SyncAsync(_panel, Root?.ContentId, Root?.IsVisible == true, TrapFocus, RestoreFocus);
 
         if (open)
         {

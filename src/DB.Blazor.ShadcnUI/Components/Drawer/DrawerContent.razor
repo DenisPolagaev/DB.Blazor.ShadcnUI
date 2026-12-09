@@ -12,7 +12,8 @@
              data-state="@(Root.IsOpen ? "open" : "closed")" data-vaul-drawer-direction="@Root.DirectionValue"
              data-swipe-direction="@Root.SwipeDirectionValue" data-swipe-axis="@Root.SwipeAxisValue"
              data-snap-points="@(Root.HasSnapPoints ? "" : null)"
-             id="@Root.ContentId" aria-labelledby="@Root.TitleId" aria-describedby="@Root.DescriptionId"
+             id="@Root.ContentId" aria-labelledby="@(string.IsNullOrWhiteSpace(AriaLabel) ? Root.TitleId : null)" aria-describedby="@Root.DescriptionId"
+             aria-label="@AriaLabel" dir="@Dir"
              class="@Classes" style="@Style" @attributes="AdditionalAttributes">
             @if (Root.ShowSwipeHandle)
             {

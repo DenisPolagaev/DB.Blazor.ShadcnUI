@@ -3,10 +3,12 @@
 
 @inherits ShadcnComponent
 
-<button type="button" role="checkbox" data-slot="checkbox"
+<button type="button" role="checkbox" data-slot="checkbox" id="@Id"
         data-state="@(Indeterminate ? "indeterminate" : Checked ? "checked" : "unchecked")"
-        aria-checked="@(Indeterminate ? "mixed" : Checked ? "true" : "false")" disabled="@Disabled" class="@Classes" style="@Style"
-        @onclick="ToggleAsync" @attributes="AdditionalAttributes">
+        aria-checked="@(Indeterminate ? "mixed" : Checked ? "true" : "false")"
+        aria-label="@AriaLabel" aria-required="@(Required ? "true" : null)"
+        disabled="@Disabled" class="@Classes" style="@Styles"
+        @onclick="ToggleAsync" @attributes="Attributes">
     @if (Indeterminate || Checked)
     {
         <span data-slot="checkbox-indicator" class="cn-checkbox-indicator grid place-content-center text-current transition-none">
@@ -53,6 +55,18 @@
     /// <summary>Value posted by the hidden input while checked; <c>on</c> by default.</summary>
     [Parameter] public string? Value { get; set; }
 
+    /// <summary>Exposes the checkbox as required through <c>aria-required="true"</c>.</summary>
+    [Parameter] public bool Required { get; set; }
+
+    /// <summary>Accessible name forwarded to the checkbox button as <c>aria-label</c>.</summary>
+    [Parameter] public string? AriaLabel { get; set; }
+
+    /// <summary>
+    /// Typed DOM <c>id</c> of the checkbox button, for <c>Label.For</c> and ARIA wiring. A splatted
+    /// <c>id</c> keeps working when this is left <c>null</c>.
+    /// </summary>
+    [Parameter] public string? Id { get; set; }
+
     private async Task ToggleAsync()
     {
         if (Disabled)
@@ -79,7 +93,19 @@
         }
     }
 
-    private string? Classes => MergeClass("cn-checkbox peer relative shrink-0 outline-none after:absolute after:-inset-x-3 after:-inset-y-2 disabled:cursor-not-allowed disabled:opacity-50");
+    private string? Classes => ShadcnSplat.MergeClass(
+        AdditionalAttributes,
+        MergeClass("cn-checkbox peer relative shrink-0 outline-none after:absolute after:-inset-x-3 after:-inset-y-2 disabled:cursor-not-allowed disabled:opacity-50"));
+
+    private string? Styles => ShadcnSplat.MergeStyle(AdditionalAttributes, Style);
+
+    private IReadOnlyDictionary<string, object>? Attributes => ShadcnSplat.Resolve(
+        AdditionalAttributes,
+        ("id", Id),
+        ("aria-label", AriaLabel),
+        ("aria-required", Required ? "true" : null),
+        ("class", Classes),
+        ("style", Styles));
 }
 
 

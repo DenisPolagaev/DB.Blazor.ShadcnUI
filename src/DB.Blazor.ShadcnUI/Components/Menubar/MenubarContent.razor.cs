@@ -35,7 +35,9 @@ public partial class MenubarContent : ShadcnDismissableBase
                 SideOffset,
                 originVar: "--radix-menubar-content-transform-origin",
                 focus: "first",
-                contentId: Root.ContentId);
+                contentId: Root.ContentId,
+                loop: Root.Bar?.Loop ?? true,
+                modal: Root.Bar?.Modal ?? false);
         }
     }
 

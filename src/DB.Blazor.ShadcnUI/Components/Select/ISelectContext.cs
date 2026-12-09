@@ -28,6 +28,12 @@ public interface ISelectContext
     /// <summary>Marks the trigger as required.</summary>
     bool Required { get; }
 
+    /// <summary>Accessible name of the trigger; <c>null</c> uses the consumer's own label wiring.</summary>
+    string? AriaLabel => null;
+
+    /// <summary>Shows a clear control on the trigger when something is selected.</summary>
+    bool Clearable => false;
+
     /// <summary>True when the bound field has validation messages (drives <c>aria-invalid</c>).</summary>
     bool IsInvalid { get; }
 
@@ -48,4 +54,7 @@ public interface ISelectContext
 
     /// <summary>Closes the panel.</summary>
     Task CloseAsync();
+
+    /// <summary>Clears the selection (used by the optional trigger clear control).</summary>
+    Task ClearAsync() => Task.CompletedTask;
 }

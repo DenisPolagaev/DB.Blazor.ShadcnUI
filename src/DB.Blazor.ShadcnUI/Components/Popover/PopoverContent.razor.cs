@@ -39,7 +39,11 @@ public partial class PopoverContent : ShadcnDismissableBase
                 SideOffset,
                 originVar: "--radix-popover-content-transform-origin",
                 focus: "panel",
-                contentId: Root.ContentId);
+                contentId: Root.ContentId,
+                modal: Root.Modal,
+                closeOnEscape: Root.CloseOnEscape,
+                closeOnOverlayClick: Root.CloseOnOverlayClick,
+                autoFocus: Root.AutoFocus);
         }
     }
 

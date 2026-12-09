@@ -3,8 +3,8 @@
 @inherits ShadcnComponent
 
 <div @ref="_element" data-slot="resizable-panel-group" data-panel-group=""
-     aria-orientation="@Orientation.ToDataValue()" class="@Classes" style="@Style"
-     @attributes="AdditionalAttributes">
+     role="@Role" aria-label="@AriaLabel" aria-orientation="@Orientation.ToDataValue()"
+     class="@Classes" style="@Style" @attributes="AdditionalAttributes">
     <CascadingValue Value="this" IsFixed="true">
         @ChildContent
     </CascadingValue>

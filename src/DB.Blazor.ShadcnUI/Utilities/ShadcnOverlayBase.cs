@@ -19,6 +19,8 @@ public abstract class ShadcnOverlayBase : ShadcnComponent, IAsyncDisposable
     private string? _panelId;
     private bool _attached;
     private bool _disposed;
+    private bool _trapFocus = true;
+    private bool _restoreFocus = true;
 
     /// <summary>Injected JS runtime.</summary>
     [Inject]
@@ -46,25 +48,51 @@ public abstract class ShadcnOverlayBase : ShadcnComponent, IAsyncDisposable
     /// <param name="panel">The rendered panel.</param>
     /// <param name="panelId">The panel's DOM id, used to detach it after the DOM node is gone.</param>
     /// <param name="open">Whether the root is open.</param>
-    protected Task SyncAsync(ElementReference panel, string? panelId, bool open) =>
-        open ? ShowModalAsync(panel, panelId) : HideModalAsync();
+    /// <param name="trapFocus">Whether Tab is kept inside the panel (<c>true</c> by default).</param>
+    /// <param name="restoreFocus">Whether focus returns to the opener on close (<c>true</c> by default).</param>
+    protected Task SyncAsync(
+        ElementReference panel,
+        string? panelId,
+        bool open,
+        bool trapFocus = true,
+        bool restoreFocus = true) =>
+        open ? ShowModalAsync(panel, panelId, trapFocus, restoreFocus) : HideModalAsync();
 
     /// <summary>Registers the panel with the modal stack: focus trap, scroll lock, Escape.</summary>
-    protected async Task ShowModalAsync(ElementReference panel, string? panelId = null)
+    /// <param name="panel">The rendered panel.</param>
+    /// <param name="panelId">The panel's DOM id.</param>
+    /// <param name="trapFocus">Whether Tab is kept inside the panel.</param>
+    /// <param name="restoreFocus">Whether focus returns to the opener on close.</param>
+    protected async Task ShowModalAsync(
+        ElementReference panel,
+        string? panelId = null,
+        bool trapFocus = true,
+        bool restoreFocus = true)
     {
-        if (_attached || _disposed)
+        if (_disposed)
+        {
+            return;
+        }
+
+        if (_attached && _trapFocus == trapFocus && _restoreFocus == restoreFocus)
         {
             return;
         }
 
         _panel = panel;
         _panelId = panelId;
+        _trapFocus = trapFocus;
+        _restoreFocus = restoreFocus;
 
         try
         {
             _module ??= await ShadcnJs.ImportAsync(Js);
             _self ??= DotNetObjectReference.Create(this);
-            await ShadcnJs.InvokeVoidAsync(_module, "openModal", panel, _self);
+            await ShadcnJs.InvokeVoidAsync(_module, "openModal", panel, _self, new
+            {
+                trapFocus,
+                restoreFocus,
+            });
             // Only a completed open may short-circuit the next render: a failed interop (the module
             // is still loading, the circuit is not ready) must be retried, exactly like
             // ShadcnDismissableBase, otherwise the panel stays open with no focus trap.

@@ -47,6 +47,7 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
     /// <summary>Keys whose <c>IsExpanded</c>/<c>IsChecked</c>/<c>IsSelected</c> seed was applied.</summary>
     private readonly HashSet<string> _seededKeys = new(StringComparer.Ordinal);
     private readonly Dictionary<string, IReadOnlyList<TreeItem<TValue>>> _lazyChildren = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, Exception> _lazyErrors = new(StringComparer.Ordinal);
     private readonly HashSet<string> _loadedLazy = new(StringComparer.Ordinal);
     private readonly HashSet<string> _loading = new(StringComparer.Ordinal);
 
@@ -120,10 +121,45 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
     /// <summary>
     /// Loads the children of a node on first expansion. The node must have
     /// <see cref="TreeItem{TValue}.HasChildren"/> set; the returned list is cached and the callback
-    /// is not invoked again for that node.
+    /// is not invoked again for that node. A failed load stays retryable and raises
+    /// <see cref="LoadError"/>.
     /// </summary>
     [Parameter]
     public Func<TreeItem<TValue>, Task<IReadOnlyList<TreeItem<TValue>>>>? ExpandAsync { get; set; }
+
+    /// <summary>
+    /// Raised when <see cref="ExpandAsync"/> throws. The node is not marked as loaded, so expanding
+    /// it again (or clicking its inline retry button) calls the callback once more.
+    /// </summary>
+    [Parameter]
+    public EventCallback<Exception> LoadError { get; set; }
+
+    /// <summary>
+    /// Text of the inline error row shown when <see cref="ExpandAsync"/> throws. Defaults to the
+    /// localized "Could not load child rows.".
+    /// </summary>
+    [Parameter]
+    public string? ChildLoadErrorText { get; set; }
+
+    /// <summary>
+    /// Renders an "Expand all rows"/"Collapse all rows" button above the tree. Defaults to
+    /// <c>false</c>; expanding a lazy branch through it loads the branch.
+    /// </summary>
+    [Parameter]
+    public bool ShowExpandAll { get; set; }
+
+    /// <summary>
+    /// Raised with the item after a click on an enabled node. Disabled nodes never raise it.
+    /// </summary>
+    [Parameter]
+    public EventCallback<TreeItem<TValue>> ItemClick { get; set; }
+
+    /// <summary>
+    /// Raised with the item when an enabled node is right-clicked. The browser context menu is
+    /// suppressed while a handler is attached. Disabled nodes never raise it.
+    /// </summary>
+    [Parameter]
+    public EventCallback<TreeItem<TValue>> ItemContextMenu { get; set; }
 
     /// <summary>Controlled set of expanded node ids. Use <c>@bind-ExpandedIds</c>.</summary>
     [Parameter]
@@ -206,6 +242,32 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
 
     private string EffectiveAriaLabel => AriaLabel ?? ShadcnLocalizer.Get("Tree");
 
+    private string EffectiveChildLoadErrorText =>
+        ChildLoadErrorText ?? ShadcnLocalizer.Get("Could not load child rows.");
+
+    /// <summary>Whether every expandable, enabled node is expanded, for the expand-all toggle.</summary>
+    private bool AreAllExpanded
+    {
+        get
+        {
+            var expandable = FlattenAll(Rows).Where(row => row.HasChildren && !row.Item.Disabled).ToList();
+            if (expandable.Count == 0)
+            {
+                return false;
+            }
+
+            foreach (var row in expandable)
+            {
+                if (!_expanded.Contains(row.Key))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+    }
+
     private string? Classes => MergeClass("cn-tree flex w-full flex-col gap-0.5 text-sm outline-none");
 
     private RenderFragment RowsFragment(IReadOnlyList<TreeRow> rows) => builder =>
@@ -224,6 +286,7 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
         if (!ReferenceEquals(_itemsReference, Items))
         {
             _itemsReference = Items;
+            _lazyErrors.Clear();
             SeedFromItems(Items);
         }
 
@@ -305,7 +368,8 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
                 && row.HasChildren
                 && ExpandAsync is not null
                 && !_loadedLazy.Contains(row.Key)
-                && !_loading.Contains(row.Key));
+                && !_loading.Contains(row.Key)
+                && !_lazyErrors.ContainsKey(row.Key));
             if (pendingLoad is not null)
             {
                 await EnsureExpandedAsync(pendingLoad);
@@ -425,6 +489,7 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
         if (row.HasChildren && ExpandAsync is not null && !_loadedLazy.Contains(row.Key))
         {
             _loading.Add(row.Key);
+            _lazyErrors.Remove(row.Key);
             InvalidateRows();
             await InvokeAsync(StateHasChanged);
             try
@@ -433,21 +498,76 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
                 _lazyChildren[row.Key] = children ?? [];
                 _loadedLazy.Add(row.Key);
             }
-            catch (Exception)
+            catch (Exception exception)
             {
-                // A failed load leaves the node collapsed; the consumer's callback owns reporting.
-                _lazyChildren[row.Key] = [];
-                _loadedLazy.Add(row.Key);
+                // Keep the node retryable: it is not added to _loadedLazy and the inline error row
+                // offers a retry. The callback owns reporting; the tree only notifies LoadError.
+                _lazyErrors[row.Key] = exception;
+                if (LoadError.HasDelegate)
+                {
+                    await LoadError.InvokeAsync(exception);
+                }
             }
             finally
             {
                 _loading.Remove(row.Key);
                 InvalidateRows();
             }
+
+            if (!_lazyErrors.ContainsKey(row.Key))
+            {
+                _expanded.Add(row.Key);
+                InvalidateRows();
+            }
+
+            return;
         }
 
         _expanded.Add(row.Key);
         InvalidateRows();
+    }
+
+    /// <summary>Retries the failed lazy load of a node and expands it on success.</summary>
+    private async Task RetryChildLoadAsync(TreeRow row)
+    {
+        _lazyErrors.Remove(row.Key);
+        InvalidateRows();
+        await EnsureExpandedAsync(row);
+        await PublishExpandedAsync();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task ToggleExpandAllAsync()
+    {
+        if (Disabled)
+        {
+            return;
+        }
+
+        var expand = !AreAllExpanded;
+        foreach (var row in FlattenAll(Rows))
+        {
+            if (row.Item.Disabled)
+            {
+                continue;
+            }
+
+            if (expand)
+            {
+                if (row.HasChildren)
+                {
+                    await EnsureExpandedAsync(row);
+                }
+            }
+            else
+            {
+                _expanded.Remove(row.Key);
+            }
+        }
+
+        InvalidateRows();
+        await PublishExpandedAsync();
+        await InvokeAsync(StateHasChanged);
     }
 
     private void CollapseBranch(TreeRow row)
@@ -597,7 +717,25 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
         _focusedKey = row.Key;
         _pendingFocus = row.Key;
         await SelectAsync(row);
+        if (ItemClick.HasDelegate)
+        {
+            await ItemClick.InvokeAsync(row.Item);
+        }
+
         await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task HandleContextMenuAsync(TreeRow row)
+    {
+        if (Disabled || row.Item.Disabled)
+        {
+            return;
+        }
+
+        if (ItemContextMenu.HasDelegate)
+        {
+            await ItemContextMenu.InvokeAsync(row.Item);
+        }
     }
 
     private async Task HandleToggleClickAsync(TreeRow row)
@@ -1006,6 +1144,14 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
             EventCallback.Factory.Create<MouseEventArgs>(this, () => HandleRowClickAsync(row)));
         builder.AddAttribute(
             sequence++,
+            "oncontextmenu",
+            EventCallback.Factory.Create<MouseEventArgs>(this, () => HandleContextMenuAsync(row)));
+        if (ItemContextMenu.HasDelegate)
+        {
+            builder.AddEventPreventDefaultAttribute(sequence++, "oncontextmenu", true);
+        }
+        builder.AddAttribute(
+            sequence++,
             "onfocus",
             EventCallback.Factory.Create<FocusEventArgs>(this, () => HandleFocusAsync(row)));
         builder.AddAttribute(
@@ -1144,6 +1290,41 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
 
         builder.CloseElement();
         builder.CloseElement();
+
+        if (_lazyErrors.ContainsKey(row.Key))
+        {
+            builder.OpenElement(sequence++, "div");
+            builder.AddAttribute(sequence++, "role", "none");
+            builder.AddAttribute(sequence++, "data-slot", "tree-load-error-row");
+            builder.AddAttribute(sequence++, "data-tree-key", row.Key);
+            builder.AddAttribute(
+                sequence++,
+                "class",
+                "cn-tree-load-error flex items-center gap-2 px-2 py-1 text-xs text-destructive");
+            builder.AddAttribute(
+                sequence++,
+                "style",
+                $"padding-inline-start: {((row.Level + 1) * IndentPerLevel).ToString(CultureInfo.InvariantCulture)}px");
+            builder.OpenElement(sequence++, "span");
+            builder.AddAttribute(sequence++, "data-slot", "tree-load-error");
+            builder.AddContent(sequence++, EffectiveChildLoadErrorText);
+            builder.CloseElement();
+            builder.OpenElement(sequence++, "button");
+            builder.AddAttribute(sequence++, "type", "button");
+            builder.AddAttribute(sequence++, "data-slot", "tree-load-retry");
+            builder.AddAttribute(
+                sequence++,
+                "class",
+                "cn-tree-retry rounded-sm border border-border px-1.5 py-0.5 text-foreground hover:bg-accent");
+            builder.AddAttribute(
+                sequence++,
+                "onclick",
+                EventCallback.Factory.Create<MouseEventArgs>(this, () => RetryChildLoadAsync(row)));
+            builder.AddEventStopPropagationAttribute(sequence++, "onclick", true);
+            builder.AddContent(sequence++, ShadcnLocalizer.Get("Retry"));
+            builder.CloseElement();
+            builder.CloseElement();
+        }
 
         if (row.IsExpanded && row.Children.Count > 0)
         {

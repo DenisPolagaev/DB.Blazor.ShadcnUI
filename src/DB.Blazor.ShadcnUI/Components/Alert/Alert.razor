@@ -8,7 +8,7 @@
 @if (!_dismissed)
 {
     <div data-slot="alert" data-variant="@Variant.ToDataValue()" data-dismissible="@DismissibleValue"
-         role="alert" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+         role="@Role" aria-label="@AriaLabel" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
         @Icon
         @ChildContent
         @if (Dismissible)
@@ -40,6 +40,19 @@
 
     /// <summary>Invoked once when the close button is pressed; the alert then hides itself.</summary>
     [Parameter] public EventCallback OnDismiss { get; set; }
+
+    /// <summary>
+    /// Optional accessible name of the alert. When <c>null</c> (the default) no <c>aria-label</c>
+    /// is rendered and the alert is named by its own content.
+    /// </summary>
+    [Parameter] public string? AriaLabel { get; set; }
+
+    /// <summary>
+    /// ARIA role of the alert, <c>alert</c> by default. Informational alerts that should not
+    /// interrupt the screen reader can pass <c>status</c>; destructive and error-like alerts keep
+    /// the assertive <c>alert</c> role.
+    /// </summary>
+    [Parameter] public string Role { get; set; } = "alert";
 
     private bool _dismissed;
     private bool _dismissing;

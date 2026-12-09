@@ -13,12 +13,50 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// </remarks>
 public partial class Tooltip : ShadcnFloatingRoot
 {
+    /// <summary>
+    /// Prevents the trigger from opening the tooltip; a tooltip opened programmatically is closed
+    /// on the next parameter update.
+    /// </summary>
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    /// <summary>Renders the little arrow on the panel; <see langword="true"/> by default.</summary>
+    [Parameter]
+    public bool Arrow { get; set; } = true;
+
+    /// <summary>
+    /// Keeps the tooltip open while the pointer travels to the content. When
+    /// <see langword="false"/>, leaving the trigger closes it at once.
+    /// </summary>
+    [Parameter]
+    public bool Interactive { get; set; } = true;
+
+    /// <summary>
+    /// Accessible name of the panel. The trigger references the content through
+    /// <c>aria-describedby</c> when it is set.
+    /// </summary>
+    [Parameter]
+    public string? AriaLabel { get; set; }
+
     /// <summary>True while the pointer is over the tooltip content.</summary>
     public bool ContentHovered { get; private set; }
 
     /// <summary>Records the pointer entering/leaving the content (called from the hover bridge).</summary>
     public void SetContentHovered(bool hovered) => ContentHovered = hovered;
 
-    /// <summary>The pointer left the trigger: stay open while the content is hovered.</summary>
-    public Task HandleTriggerLeaveAsync() => ContentHovered ? Task.CompletedTask : CloseAsync();
+    /// <summary>The pointer left the trigger: stay open only while the content is hoverable and hovered.</summary>
+    public Task HandleTriggerLeaveAsync() =>
+        (Interactive && ContentHovered) ? Task.CompletedTask : CloseAsync();
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+
+        // Disabling a tooltip that is already visible closes it instead of leaving a stale panel.
+        if (Disabled && IsOpen)
+        {
+            _ = CloseAsync();
+        }
+    }
 }

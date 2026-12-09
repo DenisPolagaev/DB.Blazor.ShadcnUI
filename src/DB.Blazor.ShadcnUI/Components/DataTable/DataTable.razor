@@ -9,7 +9,8 @@
     `data-table-pagination` are documented as port-specific on the wrapper elements. The table
     itself goes through the Table components and keeps their `data-slot` contract intact.
 *@
-<div data-slot="data-table" data-density="@DensityName" class="@Classes" style="@Style" @ref="_rootElement" @attributes="AdditionalAttributes">
+<div data-slot="data-table" data-density="@DensityName" class="@Classes" style="@Style" @ref="_rootElement" @attributes="AdditionalAttributes"
+     aria-busy="@(IsLoading ? "true" : null)">
     @if (ShowToolbar)
     {
         <div data-slot="data-table-toolbar" class="flex items-center justify-between gap-2 py-4">
@@ -96,7 +97,7 @@
                     {
                         <col class="w-8" />
                     }
-                    @if (CanSelect)
+                    @if (CanSelectCheckBox)
                     {
                         <col class="w-8" />
                     }
@@ -110,6 +111,8 @@
                     }
                 </colgroup>
             }
+            @if (ShowHeader)
+            {
             <TableHeader>
                 <TableRow>
                     @if (CanExpand)
@@ -118,7 +121,7 @@
                             <span class="sr-only">@ShadcnLocalizer.Get("Expand")</span>
                         </TableHead>
                     }
-                    @if (CanSelect)
+                    @if (CanSelectCheckBox)
                     {
                         <TableHead scope="col" Class="w-8">
                             <Checkbox Checked="@View.AllPageSelected" Indeterminate="@(View.SomePageSelected && !View.AllPageSelected)"
@@ -167,8 +170,17 @@
                     }
                 </TableRow>
             </TableHeader>
+            }
             <TableBody>
-                @if (View.DisplayRows.Count == 0)
+                @if (IsLoading)
+                {
+                    <TableRow data-slot="data-table-loading">
+                        <TableCell Class="h-24 text-center text-muted-foreground" colspan="@ColumnCount">
+                            @ShadcnLocalizer.Get("Loading")
+                        </TableCell>
+                    </TableRow>
+                }
+                else if (View.DisplayRows.Count == 0)
                 {
                     <TableRow>
                         <TableCell Class="h-24 text-center" colspan="@ColumnCount">@EffectiveEmptyText</TableCell>
@@ -217,7 +229,7 @@
                             {
                                 <TableCell data-slot="data-table-footer-cell" />
                             }
-                            @if (CanSelect)
+                            @if (CanSelectCheckBox)
                             {
                                 <TableCell data-slot="data-table-footer-cell" />
                             }
@@ -365,7 +377,7 @@
                     }
                 </TableCell>
             }
-            @if (CanSelect)
+            @if (CanSelectCheckBox)
             {
                 <TableCell />
             }
@@ -459,7 +471,7 @@
                 {
                     <TableCell data-slot="data-table-footer-cell" />
                 }
-                @if (CanSelect)
+                @if (CanSelectCheckBox)
                 {
                     <TableCell data-slot="data-table-footer-cell" />
                 }
@@ -485,7 +497,7 @@
         {
             var leaf = itemRow.Leaf;
             var item = leaf.Item;
-            var isSelected = leaf.RowId is not null && _selected.Contains(leaf.RowId);
+            var isSelected = CanSelect && leaf.RowId is not null && _selected.Contains(leaf.RowId);
             var expanded = IsRowExpanded(leaf);
             var expandable = CanExpandRow(item);
             if (IsEditingRow(leaf))
@@ -501,7 +513,12 @@
                           data-row-id="@(CanReorderRows ? leaf.RowId : null)"
                           data-table-row="@(CanReorderRows ? "true" : null)"
                           data-dragging="@(IsRowDragging(leaf) ? "true" : null)"
+                          Class="@(IsRowClickable ? "cursor-pointer" : null)"
+                          tabindex="@(IsRowClickable ? "0" : null)"
                           draggable="@(IsRowDraggable(item) ? "true" : null)"
+                          @onclick="@(_ => OnRowClickAsync(item))"
+                          @ondblclick="@(_ => OnRowDoubleClickAsync(item))"
+                          @onkeydown="@(args => OnRowKeyDownAsync(args, item))"
                           @ondragstart="@(_ => OnRowDragStart(leaf))"
                           @ondragover:preventDefault="@CanReorderRows"
                           @ondrop="@(_ => MoveRowAsync(leaf))"
@@ -520,7 +537,7 @@
                             }
                         </TableCell>
                     }
-                    @if (CanSelect)
+                    @if (CanSelectCheckBox)
                     {
                         <TableCell>
                             <Checkbox Checked="@isSelected"
@@ -528,34 +545,46 @@
                                       aria-label="@ShadcnLocalizer.Get("Select row")" />
                         </TableCell>
                     }
-                    @foreach (var column in VisibleColumns)
+                    @if (RowRender is not null)
                     {
-                        var editable = CanEditColumn(column);
-                        var editing = IsEditingCell(leaf, column);
-                        <TableCell @key="column.Id" Class="@CellClasses(column)"
-                                   style="@CellStyle(column)"
-                                   data-column-id="@(ShowColumnGroup ? column.Id : null)"
-                                   data-pinned="@PinnedPosition(column)"
-                                   data-editing="@(editing ? "true" : null)"
-                                   tabindex="@(editable ? "0" : null)"
-                                   @ondblclick="@(_ => OnCellDoubleClick(leaf, column))"
-                                   @onkeydown="@(args => OnCellKeyDownAsync(args, leaf, column))">
-                            @if (editing)
-                            {
-                                <div data-editing="true" class="min-w-0"
-                                     @onkeydown="@(args => OnCellKeyDownAsync(args, leaf, column))"
-                                     @onkeydown:stopPropagation
-                                     @onfocusout="@(_ => CommitCellEditAsync(leaf, column))"
-                                     @oninput="OnCellEditorInput"
-                                     @onchange="OnCellEditorInput">
-                                    @(column.CellEditor!(leaf.Item))
-                                </div>
-                            }
-                            else
-                            {
-                                @CellContent(column, item)
-                            }
+                        <TableCell colspan="@VisibleColumns.Count" Class="min-w-0">
+                            @RowRender(item)
                         </TableCell>
+                    }
+                    else
+                    {
+                        @foreach (var column in VisibleColumns)
+                        {
+                            var editable = CanEditColumn(column);
+                            var editing = IsEditingCell(leaf, column);
+                            <TableCell @key="column.Id" Class="@CellClasses(column)"
+                                       style="@CellStyle(column)"
+                                       data-column-id="@(ShowColumnGroup ? column.Id : null)"
+                                       data-pinned="@PinnedPosition(column)"
+                                       data-editing="@(editing ? "true" : null)"
+                                       tabindex="@(editable ? "0" : null)"
+                                       @onclick="@(args => OnCellClickAsync(leaf, column, args))"
+                                       @oncontextmenu="@(args => OnCellContextMenuAsync(leaf, column, args))"
+                                       PreventContextMenu="@CellContextMenu.HasDelegate"
+                                       @ondblclick="@(_ => OnCellDoubleClick(leaf, column))"
+                                       @onkeydown="@(args => OnCellKeyDownAsync(args, leaf, column))">
+                                @if (editing)
+                                {
+                                    <div data-editing="true" class="min-w-0"
+                                         @onkeydown="@(args => OnCellKeyDownAsync(args, leaf, column))"
+                                         @onkeydown:stopPropagation
+                                         @onfocusout="@(_ => CommitCellEditAsync(leaf, column))"
+                                         @oninput="OnCellEditorInput"
+                                         @onchange="OnCellEditorInput">
+                                        @(column.CellEditor!(leaf.Item))
+                                    </div>
+                                }
+                                else
+                                {
+                                    @CellContent(column, item)
+                                }
+                            </TableCell>
+                        }
                     }
                     @if (CanRowEdit)
                     {

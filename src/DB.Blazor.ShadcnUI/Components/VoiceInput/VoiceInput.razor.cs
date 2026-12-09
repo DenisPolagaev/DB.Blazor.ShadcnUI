@@ -81,10 +81,30 @@ public partial class VoiceInput : ShadcnComponent, IAsyncDisposable
     [Parameter]
     public string? AriaLabel { get; set; }
 
+    /// <summary>Disables the microphone button and the device selector.</summary>
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    /// <summary>Keeps the transcript visible but prevents starting recognition.</summary>
+    [Parameter]
+    public bool ReadOnly { get; set; }
+
+    /// <summary>Native form field name; a hidden input submits the committed transcript.</summary>
+    [Parameter]
+    public string? Name { get; set; }
+
+    /// <summary>Explicit id of the root element; needed by a <c>FieldLabel For</c>.</summary>
+    [Parameter]
+    public string? Id { get; set; }
+
+    /// <summary>Marks the microphone button <c>aria-required</c> and the hidden form value required.</summary>
+    [Parameter]
+    public bool Required { get; set; }
+
     /// <summary>Starts speech recognition.</summary>
     public async Task StartAsync()
     {
-        if (_disposed)
+        if (_disposed || IsLocked)
         {
             return;
         }
@@ -174,6 +194,18 @@ public partial class VoiceInput : ShadcnComponent, IAsyncDisposable
 
     private string? Classes => MergeClass(
         "cn-voice-input flex w-full flex-col gap-1 rounded-md border border-input bg-background p-2");
+
+    /// <summary>Splatted root attributes with the explicit <c>Class</c>/<c>Style</c> and <c>Id</c> winning.</summary>
+    private IReadOnlyDictionary<string, object>? RootAttributes
+    {
+        get
+        {
+            var attributes = FormAttributeSplat.Root(AdditionalAttributes);
+            return Id is null ? attributes : FormAttributeSplat.Without(attributes, "id");
+        }
+    }
+
+    private bool IsLocked => Disabled || ReadOnly;
 
     /// <inheritdoc />
     protected override void OnInitialized()

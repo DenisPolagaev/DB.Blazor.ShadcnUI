@@ -4,14 +4,23 @@
 
 <button @ref="_trigger" type="button" id="@(Id ?? Root?.TriggerId)" role="combobox" aria-controls="@Root?.ContentId"
         aria-expanded="@(Root?.IsOpen == true ? "true" : "false")"
+        aria-label="@Root?.AriaLabel"
         aria-required="@(Root?.Required == true ? "true" : null)" aria-autocomplete="none"
         aria-invalid="@(Root?.IsInvalid == true ? "true" : null)" data-invalid="@(Root?.IsInvalid == true ? "true" : null)"
         data-slot="select-trigger" data-size="@Size.ToDataValue()"
         data-state="@(Root?.IsOpen == true ? "open" : "closed")"
         data-disabled="@(IsDisabled ? "" : null)" data-placeholder="@(Root?.HasValue == true ? null : "")"
         disabled="@IsDisabled" class="@Classes" style="@Style" @onclick="ToggleAsync"
-        @attributes="AdditionalAttributes">
+        @attributes="TriggerAttributes">
     @ChildContent
+    @if (Root?.Clearable == true && Root.HasValue && !IsDisabled)
+    {
+        <span role="button" tabindex="-1" data-slot="select-clear" aria-label="@ShadcnLocalizer.Get("Clear")"
+              class="text-muted-foreground flex size-4 shrink-0 items-center justify-center rounded-sm opacity-70 outline-none hover:opacity-100 focus-visible:ring-2 focus-visible:ring-ring/50"
+              @onclick:stopPropagation="true" @onclick="ClearAsync">
+            <XIcon Class="size-3.5" />
+        </span>
+    }
     <ChevronDownIcon Class="cn-select-trigger-icon pointer-events-none" />
 </button>
 
@@ -54,6 +63,28 @@
     private bool IsDisabled => Disabled || (Root?.Disabled ?? false);
 
     private Task ToggleAsync() => IsDisabled ? Task.CompletedTask : Root?.ToggleAsync() ?? Task.CompletedTask;
+
+    private Task ClearAsync() => Root?.ClearAsync() ?? Task.CompletedTask;
+
+    /// <summary>
+    /// The splatted attributes with the component-owned keys removed: the explicit <c>Id</c>,
+    /// <c>Class</c>, <c>Style</c> and <c>aria-label</c> parameters win over a duplicate.
+    /// </summary>
+    private IReadOnlyDictionary<string, object>? TriggerAttributes
+    {
+        get
+        {
+            var attributes = FormAttributeSplat.Without(AdditionalAttributes, "class", "style");
+            if (Id is not null || Root?.TriggerId is not null)
+            {
+                attributes = FormAttributeSplat.Without(attributes, "id");
+            }
+
+            return Root?.AriaLabel is null
+                ? attributes
+                : FormAttributeSplat.Without(attributes, "aria-label");
+        }
+    }
 
     /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool firstRender)

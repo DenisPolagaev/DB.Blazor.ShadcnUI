@@ -140,11 +140,42 @@ public partial class DatePicker : ShadcnComponent, IDisposable
     [Parameter]
     public Expression<Func<DateTime?>>? ValueExpression { get; set; }
 
+    /// <summary>Marks the text field as required for form validation.</summary>
+    [Parameter]
+    public bool Required { get; set; }
+
+    /// <summary>
+    /// Typed DOM <c>id</c> of the text field, for <c>Label.For</c> and ARIA wiring. A splatted
+    /// <c>id</c> keeps working when this is left <c>null</c>.
+    /// </summary>
+    [Parameter]
+    public string? Id { get; set; }
+
+    /// <summary>Second grid of the time row, forwarded to <see cref="TimePicker.SecondStep"/>; below one is treated as one.</summary>
+    [Parameter]
+    public int SecondsStep { get; set; } = 1;
+
+    /// <summary>Optional content rendered below the calendar/time panel as the popover footer.</summary>
+    [Parameter]
+    public RenderFragment? FooterTemplate { get; set; }
+
     /// <summary>The culture used for formatting and parsing.</summary>
     private CultureInfo EffectiveCulture => Culture ?? ShadcnLocalizer.CurrentCulture;
 
     /// <summary>The minute step actually applied; a non-positive value falls back to <c>1</c>.</summary>
     private int EffectiveMinuteStep => Math.Clamp(MinuteStep, 1, 60);
+
+    /// <summary>The second step actually applied; a non-positive value falls back to <c>1</c>.</summary>
+    private int EffectiveSecondsStep => Math.Clamp(SecondsStep, 1, 60);
+
+    /// <summary>
+    /// The earliest bound actually applied. An inverted <see cref="Min"/>/<see cref="Max"/> pair is
+    /// swapped so the calendar never receives an empty range.
+    /// </summary>
+    private DateTime? EffectiveMin => Min.HasValue && Max.HasValue && Min.Value > Max.Value ? Max : Min;
+
+    /// <summary>The latest bound actually applied; see <see cref="EffectiveMin"/>.</summary>
+    private DateTime? EffectiveMax => Min.HasValue && Max.HasValue && Min.Value > Max.Value ? Min : Max;
 
     /// <summary>The date shown by the calendar (the time is edited separately).</summary>
     private DateOnly? CalendarDate => _date;
@@ -153,10 +184,10 @@ public partial class DatePicker : ShadcnComponent, IDisposable
     private TimeOnly? SelectedTime => _time;
 
     /// <summary>The first day the calendar allows.</summary>
-    private DateOnly? FromDate => Min is { } min ? DateOnly.FromDateTime(min) : null;
+    private DateOnly? FromDate => EffectiveMin is { } min ? DateOnly.FromDateTime(min) : null;
 
     /// <summary>The last day the calendar allows.</summary>
-    private DateOnly? ToDate => Max is { } max ? DateOnly.FromDateTime(max) : null;
+    private DateOnly? ToDate => EffectiveMax is { } max ? DateOnly.FromDateTime(max) : null;
 
     /// <summary>All days are non-selectable while the field is read-only (the calendar stays visible).</summary>
     private Func<DateOnly, bool>? DisabledDays => Disabled || ReadOnly ? AlwaysDisabled : null;
@@ -304,12 +335,12 @@ public partial class DatePicker : ShadcnComponent, IDisposable
         if (!ShowTime)
         {
             var date = DateOnly.FromDateTime(value);
-            if (Min is { } min && date < DateOnly.FromDateTime(min))
+            if (EffectiveMin is { } min && date < DateOnly.FromDateTime(min))
             {
                 return AtMidnight(min);
             }
 
-            if (Max is { } max && date > DateOnly.FromDateTime(max))
+            if (EffectiveMax is { } max && date > DateOnly.FromDateTime(max))
             {
                 return AtMidnight(max);
             }
@@ -317,12 +348,12 @@ public partial class DatePicker : ShadcnComponent, IDisposable
             return AtMidnight(value);
         }
 
-        if (Min is { } minValue && value < minValue)
+        if (EffectiveMin is { } minValue && value < minValue)
         {
             return minValue;
         }
 
-        if (Max is { } maxValue && value > maxValue)
+        if (EffectiveMax is { } maxValue && value > maxValue)
         {
             return maxValue;
         }
@@ -553,7 +584,17 @@ public partial class DatePicker : ShadcnComponent, IDisposable
         await InvokeAsync(StateHasChanged);
     }
 
-    private string? Classes => MergeClass("cn-date-picker relative flex w-full min-w-0 items-center");
+    private string? Classes => ShadcnSplat.MergeClass(
+        AdditionalAttributes,
+        MergeClass("cn-date-picker relative flex w-full min-w-0 items-center"));
+
+    private string? Styles => ShadcnSplat.MergeStyle(AdditionalAttributes, Style);
+
+    private IReadOnlyDictionary<string, object>? Attributes => ShadcnSplat.Resolve(
+        AdditionalAttributes,
+        ("id", Id),
+        ("class", Classes),
+        ("style", Styles));
 
     private string? InputClasses =>
         Cn.Join(

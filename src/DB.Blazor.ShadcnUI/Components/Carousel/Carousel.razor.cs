@@ -57,6 +57,14 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// interaction, stop on pointer hover and the hidden-tab pause the plugin implements.
 /// </description></item>
 /// </list>
+/// <para>
+/// RTL and reduced motion: the module reads the document direction and measures real offsets, so
+/// the scroll direction and the <c>cn-rtl-flip</c> icons follow the page <c>dir</c>; reduced motion
+/// is honoured by the module, which jumps instead of animating. The arrow buttons themselves stay
+/// positioned with physical left/right utilities (the upstream class list), so a host that needs
+/// mirrored arrow placement should override their position with CSS; a JS-free component cannot
+/// re-measure and mirror that geometry at render time.
+/// </para>
 /// </remarks>
 public partial class Carousel : ShadcnComponent, IAsyncDisposable
 {
@@ -173,6 +181,13 @@ public partial class Carousel : ShadcnComponent, IAsyncDisposable
     /// <summary><see cref="CarouselContent"/> and the arrow buttons.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>
+    /// Accessible name of the carousel region. When <c>null</c> (the default) no <c>aria-label</c>
+    /// is rendered and the region is described by its <c>aria-roledescription</c>.
+    /// </summary>
+    [Parameter]
+    public string? AriaLabel { get; set; }
 
     /// <summary>Index of the slide currently aligned with the viewport, 0 based.</summary>
     public int SelectedIndex => _selectedIndex;

@@ -190,6 +190,7 @@ public static class DocCatalog
         new("typeset", "Typeset", "A styling system for HTML and rendered markdown, from blog posts to streaming chat. One CSS file you own."),
         new("dark-mode", "Dark Mode", "Adding dark mode to your site."),
         new("rtl", "RTL", "Right-to-left support for shadcn/ui components."),
+        new("parameter-parity", "Parameter Parity", "The 0.6.0 form, overlay, data and accessibility parameters in one working page."),
         new("utils/scroll-fade", "scroll-fade", "Utilities for adding a fade effect to the edges of a scroll container."),
         new("utils/shimmer", "shimmer", "Utilities for adding a shimmer effect to text elements."),
     ];

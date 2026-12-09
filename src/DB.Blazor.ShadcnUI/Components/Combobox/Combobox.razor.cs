@@ -3,6 +3,7 @@ using System.Linq.Expressions;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Rendering;
+using Microsoft.AspNetCore.Components.Web;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
@@ -34,6 +35,7 @@ public partial class Combobox<TItem> : ShadcnFloatingRoot, IComboboxContext, IDi
     private DateTime _focusOpenIgnoredUntil;
     private TItem? _highlightedValue;
     private string? _lastSearch;
+    private Exception? _loadError;
 
     /// <summary>Creates the root and its validation-state watcher.</summary>
     public Combobox()
@@ -122,6 +124,32 @@ public partial class Combobox<TItem> : ShadcnFloatingRoot, IComboboxContext, IDi
     /// <summary>Highlights the first matching item while filtering.</summary>
     [Parameter]
     public bool AutoHighlight { get; set; }
+
+    /// <summary>Native <c>name</c> of the search input, so plain forms post the typed value.</summary>
+    [Parameter]
+    public string? Name { get; set; }
+
+    /// <summary>Explicit id of the search input; needed by a <c>FieldLabel For</c>.</summary>
+    [Parameter]
+    public string? Id { get; set; }
+
+    /// <summary>Marks the input <c>aria-required</c> and the native form value required.</summary>
+    [Parameter]
+    public bool Required { get; set; }
+
+    /// <summary>Accessible name of the search input.</summary>
+    [Parameter]
+    public string? AriaLabel { get; set; }
+
+    /// <summary>Raised when <see cref="ItemsProvider"/> fails; the panel then renders the error row.</summary>
+    [Parameter]
+    public EventCallback<Exception> LoadError { get; set; }
+
+    /// <summary>
+    /// Text of the provider error row; the localized “Could not load options.” when omitted.
+    /// </summary>
+    [Parameter]
+    public string? ErrorText { get; set; }
 
     /// <summary>Disables the input and every item.</summary>
     [Parameter]
@@ -261,6 +289,9 @@ public partial class Combobox<TItem> : ShadcnFloatingRoot, IComboboxContext, IDi
     /// <summary>True when a server-side request is in flight.</summary>
     public bool IsLoading => _isLoading;
 
+    /// <summary>The error row text: <see cref="ErrorText"/> or the localized fallback.</summary>
+    private string LoadErrorText => ErrorText ?? ShadcnLocalizer.Get("Could not load options.");
+
     /// <summary>True when the component filters through <see cref="ItemsProvider"/>.</summary>
     private bool IsServerMode => FilterMode == ComboboxFilterMode.Server || ItemsProvider is not null;
 
@@ -331,7 +362,11 @@ public partial class Combobox<TItem> : ShadcnFloatingRoot, IComboboxContext, IDi
             sequence += 10;
         }
 
-        if (IsLoading)
+        if (_loadError is not null)
+        {
+            BuildLoadErrorContent(builder, sequence);
+        }
+        else if (IsLoading)
         {
             builder.OpenComponent<ComboboxLoading>(sequence);
             if (LoadingTemplate is not null)
@@ -355,6 +390,47 @@ public partial class Combobox<TItem> : ShadcnFloatingRoot, IComboboxContext, IDi
                 EmptyTemplate ?? (content => content.AddContent(0, EmptyText ?? ShadcnLocalizer.Get("NoResults"))));
             builder.CloseComponent();
         }
+    }
+
+    private void BuildLoadErrorContent(RenderTreeBuilder builder, int sequence)
+    {
+        builder.OpenElement(sequence, "div");
+        builder.AddAttribute(sequence + 1, "data-slot", "combobox-error");
+        builder.AddAttribute(sequence + 2, "role", "alert");
+        builder.AddAttribute(
+            sequence + 3,
+            "class",
+            "cn-combobox-error text-destructive flex items-center justify-between gap-2 px-2 py-1.5 text-sm");
+        builder.OpenElement(sequence + 4, "span");
+        builder.AddContent(sequence + 5, LoadErrorText);
+        builder.CloseElement();
+        builder.OpenElement(sequence + 6, "button");
+        builder.AddAttribute(sequence + 7, "type", "button");
+        builder.AddAttribute(sequence + 8, "data-slot", "combobox-retry");
+        builder.AddAttribute(
+            sequence + 9,
+            "class",
+            "text-foreground hover:bg-accent focus-visible:ring-ring/50 rounded-md px-1 font-medium outline-none transition-colors focus-visible:ring-2");
+        builder.AddAttribute(
+            sequence + 10,
+            "onclick",
+            EventCallback.Factory.Create<MouseEventArgs>(this, _ => RetryLoadAsync()));
+        builder.AddContent(sequence + 11, ShadcnLocalizer.Get("Retry"));
+        builder.CloseElement();
+        builder.CloseElement();
+    }
+
+    private async Task RetryLoadAsync()
+    {
+        if (ItemsProvider is null)
+        {
+            return;
+        }
+
+        _loadError = null;
+        _providedItems.Clear();
+        QueueProviderRequest(SearchValue);
+        await InvokeAsync(StateHasChanged);
     }
 
     private RenderFragment RenderItemContent(TItem item) =>
@@ -453,6 +529,7 @@ public partial class Combobox<TItem> : ShadcnFloatingRoot, IComboboxContext, IDi
                 CancelProviderRequest();
                 _providedItems.Clear();
                 _isLoading = false;
+                _loadError = null;
                 _highlightedValue = default;
             }
             else
@@ -502,6 +579,7 @@ public partial class Combobox<TItem> : ShadcnFloatingRoot, IComboboxContext, IDi
         _filterCts = cancellation;
         var version = _filterVersion;
         _isLoading = true;
+        _loadError = null;
         _highlightedValue = default;
         Changed?.Invoke();
         _ = LoadProviderItemsAsync(search, version, cancellation.Token);
@@ -528,6 +606,7 @@ public partial class Combobox<TItem> : ShadcnFloatingRoot, IComboboxContext, IDi
             _providedItems.Clear();
             _providedItems.AddRange(result.Items);
             _isLoading = false;
+            _loadError = null;
             if (AutoHighlight)
             {
                 _highlightedValue = VisibleEnabledItems().Select(item => item.Value).FirstOrDefault();
@@ -539,16 +618,21 @@ public partial class Combobox<TItem> : ShadcnFloatingRoot, IComboboxContext, IDi
         }
         catch (OperationCanceledException)
         {
-            // A newer search or disposal replaced this request.
+            // A newer search or disposal replaced this request: never report a cancellation as
+            // a load failure.
         }
-        catch
+        catch (Exception exception)
         {
-            if (version == _filterVersion)
+            if (version != _filterVersion)
             {
-                _isLoading = false;
-                Changed?.Invoke();
-                await InvokeAsync(StateHasChanged);
+                return;
             }
+
+            _isLoading = false;
+            _loadError = exception;
+            await LoadError.InvokeAsync(exception);
+            Changed?.Invoke();
+            await InvokeAsync(StateHasChanged);
         }
     }
 

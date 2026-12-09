@@ -9,9 +9,10 @@
      data-slot="native-select-wrapper" data-size="@Size.ToDataValue()">
     <CascadingValue Value="this" IsFixed="true">
         <select data-slot="native-select" data-size="@Size.ToDataValue()" disabled="@Disabled"
+                id="@Id" required="@Required" multiple="@Multiple" aria-label="@AriaLabel"
                 aria-invalid="@(IsInvalid ? "true" : null)" data-invalid="@(IsInvalid ? "true" : null)"
-                class="cn-native-select outline-none disabled:pointer-events-none disabled:cursor-not-allowed"
-                style="@Style" @onchange="HandleChangeAsync" @attributes="AdditionalAttributes">
+                class="@SelectClasses"
+                style="@Styles" @onchange="HandleChangeAsync" @attributes="Attributes">
             @ChildContent
         </select>
     </CascadingValue>
@@ -54,6 +55,21 @@
     /// <summary><see cref="NativeSelectOption"/> and <see cref="NativeSelectOptGroup"/> children.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>
+    /// Typed DOM <c>id</c> of the native <c>&lt;select&gt;</c>, for <c>Label.For</c> and ARIA wiring.
+    /// A splatted <c>id</c> keeps working when this is left <c>null</c>.
+    /// </summary>
+    [Parameter] public string? Id { get; set; }
+
+    /// <summary>Marks the native select as required for form validation.</summary>
+    [Parameter] public bool Required { get; set; }
+
+    /// <summary>Accessible name forwarded to the native select as <c>aria-label</c>.</summary>
+    [Parameter] public string? AriaLabel { get; set; }
+
+    /// <summary>Allows the native select to submit multiple selected options.</summary>
+    [Parameter] public bool Multiple { get; set; }
+
     /// <summary>True when the bound field currently has validation messages.</summary>
     internal bool IsInvalid => EditContextBridge.IsInvalid(CurrentEditContext, ValueExpression);
 
@@ -85,6 +101,21 @@
     }
 
     private string? Classes => MergeClass("cn-native-select-wrapper group/native-select relative w-fit has-[select:disabled]:opacity-50");
+
+    private string? SelectClasses => ShadcnSplat.MergeClass(
+        AdditionalAttributes,
+        "cn-native-select outline-none disabled:pointer-events-none disabled:cursor-not-allowed");
+
+    private string? Styles => ShadcnSplat.MergeStyle(AdditionalAttributes, Style);
+
+    private IReadOnlyDictionary<string, object>? Attributes => ShadcnSplat.Resolve(
+        AdditionalAttributes,
+        ("id", Id),
+        ("required", Required),
+        ("multiple", Multiple),
+        ("aria-label", AriaLabel),
+        ("class", SelectClasses),
+        ("style", Styles));
 
     /// <inheritdoc />
     public void Dispose()

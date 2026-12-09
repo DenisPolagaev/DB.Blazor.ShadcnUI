@@ -11,13 +11,14 @@
     virtualization) is deliberately out of scope.
 *@
 
-<div data-slot="cascader" data-disabled="@(Disabled ? "true" : null)"
+<div data-slot="cascader" id="@Id" data-disabled="@(Disabled ? "true" : null)"
      data-invalid="@(IsInvalid ? "true" : null)" class="@Classes" style="@Style"
-     @attributes="AdditionalAttributes">
+     @attributes="RootAttributes">
     <Popover @ref="_popover" @bind-Open="_open" @bind-Open:after="OnPopoverOpenChangedAsync">
         <div id="@TriggerId" data-slot="cascader-trigger" role="combobox" tabindex="@(Disabled ? "-1" : "0")"
              aria-haspopup="listbox" aria-expanded="@(_open ? "true" : "false")"
              aria-controls="@_popover?.ContentId" aria-label="@EffectiveAriaLabel"
+             aria-required="@(Required ? "true" : null)"
              aria-readonly="@(ReadOnly ? "true" : null)"
              aria-invalid="@(IsInvalid ? "true" : null)" data-invalid="@(IsInvalid ? "true" : null)"
              data-placeholder="@(HasValue ? null : "")" class="@TriggerClasses"
@@ -349,6 +350,6 @@
 
     @if (!string.IsNullOrEmpty(Name))
     {
-        <input type="hidden" name="@Name" value="@FormValue" />
+        <input type="hidden" name="@Name" value="@FormValue" required="@(Required ? "required" : null)" />
     }
 </div>

@@ -24,7 +24,14 @@
                 <ChevronRightIcon Class="cn-rtl-flip size-4" />
             </Button>
             <div data-slot="event-calendar-title" class="px-2 text-sm font-medium" aria-live="polite">
-                @CalendarTitle
+                @if (HeaderTemplate is not null)
+                {
+                    @(HeaderTemplate(new EventCalendarHeaderContext(_date, CalendarTitle ?? string.Empty, _view)))
+                }
+                else
+                {
+                    @CalendarTitle
+                }
             </div>
         </div>
 
@@ -84,7 +91,14 @@
                                             style="@AppointmentStyle(appointment)"
                                             @onclick="() => ClickAppointmentAsync(appointment)"
                                             @onclick:stopPropagation="true">
-                                        @ChipText(appointment)
+                                        @if (AppointmentTemplate is not null)
+                                        {
+                                            @AppointmentTemplate(appointment)
+                                        }
+                                        else
+                                        {
+                                            @ChipText(appointment)
+                                        }
                                     </button>
                                 }
                             </div>
@@ -105,8 +119,18 @@
                     <button type="button" data-slot="event-calendar-day-header" data-date="@DateIso(day)"
                             class="border-s border-border px-2 py-1 text-center text-xs"
                             @onclick="() => SelectDateAsync(day)">
-                        <span class="block text-muted-foreground">@WeekdayName(day)</span>
-                        <span class="block font-medium">@DayNumber(day) @ShortMonthName(day)</span>
+                        @if (HeaderTemplate is not null)
+                        {
+                            @(HeaderTemplate(new EventCalendarHeaderContext(
+                                day,
+                                $"{WeekdayName(day)} {DayNumber(day)} {ShortMonthName(day)}",
+                                _view)))
+                        }
+                        else
+                        {
+                            <span class="block text-muted-foreground">@WeekdayName(day)</span>
+                            <span class="block font-medium">@DayNumber(day) @ShortMonthName(day)</span>
+                        }
                     </button>
                 }
             </div>
@@ -134,7 +158,14 @@
                                             style="@AppointmentStyle(appointment)"
                                             @onclick="() => ClickAppointmentAsync(appointment)"
                                             @onclick:stopPropagation="true">
-                                        @ChipText(appointment)
+                                        @if (AppointmentTemplate is not null)
+                                        {
+                                            @AppointmentTemplate(appointment)
+                                        }
+                                        else
+                                        {
+                                            @ChipText(appointment)
+                                        }
                                         @if (IsAppointmentResizable(appointment))
                                         {
                                             <span data-slot="event-calendar-resize" data-edge="start"
@@ -191,7 +222,14 @@
                                         style="@AppointmentStyle(appointment, placement)"
                                         @onclick="() => ClickAppointmentAsync(appointment)"
                                         @onclick:stopPropagation="true">
-                                    @ChipText(appointment)
+                                    @if (AppointmentTemplate is not null)
+                                    {
+                                        @AppointmentTemplate(appointment)
+                                    }
+                                    else
+                                    {
+                                        @ChipText(appointment)
+                                    }
                                     @if (IsAppointmentResizable(appointment))
                                     {
                                         <span data-slot="event-calendar-resize" data-edge="start"
@@ -223,7 +261,17 @@
                     <section data-slot="event-calendar-agenda-day" data-date="@DateIso(day.Date)"
                              class="border-b border-border p-2 last:border-b-0">
                         <h3 class="mb-1 text-xs font-medium text-muted-foreground">
-                            @day.Date.ToString("dddd, d MMMM yyyy", EffectiveCulture)
+                            @if (HeaderTemplate is not null)
+                            {
+                                @(HeaderTemplate(new EventCalendarHeaderContext(
+                                    day.Date,
+                                    day.Date.ToString("dddd, d MMMM yyyy", EffectiveCulture),
+                                    _view)))
+                            }
+                            else
+                            {
+                                @day.Date.ToString("dddd, d MMMM yyyy", EffectiveCulture)
+                            }
                         </h3>
                         <div class="flex flex-col gap-1">
                             @foreach (var appointment in day.Appointments)
@@ -238,19 +286,26 @@
                                         class="@AppointmentClasses(appointment, false)"
                                         style="@AppointmentStyle(appointment)"
                                         @onclick="() => ClickAppointmentAsync(appointment)">
-                                    <span class="flex flex-wrap items-baseline gap-2">
-                                        <span class="text-xs text-muted-foreground tabular-nums">
-                                            @(appointment.AllDay ? "All day" : TimeLabel(appointment.Start))
-                                        </span>
-                                        <span class="font-medium">@appointment.Title</span>
-                                        @if (!string.IsNullOrWhiteSpace(appointment.Category))
-                                        {
-                                            <span class="text-xs text-muted-foreground">@appointment.Category</span>
-                                        }
-                                    </span>
-                                    @if (!string.IsNullOrWhiteSpace(appointment.Description))
+                                    @if (AppointmentTemplate is not null)
                                     {
-                                        <span class="block text-xs text-muted-foreground">@appointment.Description</span>
+                                        @AppointmentTemplate(appointment)
+                                    }
+                                    else
+                                    {
+                                        <span class="flex flex-wrap items-baseline gap-2">
+                                            <span class="text-xs text-muted-foreground tabular-nums">
+                                                @(appointment.AllDay ? "All day" : TimeLabel(appointment.Start))
+                                            </span>
+                                            <span class="font-medium">@appointment.Title</span>
+                                            @if (!string.IsNullOrWhiteSpace(appointment.Category))
+                                            {
+                                                <span class="text-xs text-muted-foreground">@appointment.Category</span>
+                                            }
+                                        </span>
+                                        @if (!string.IsNullOrWhiteSpace(appointment.Description))
+                                        {
+                                            <span class="block text-xs text-muted-foreground">@appointment.Description</span>
+                                        }
                                     }
                                 </button>
                             }
@@ -268,7 +323,16 @@
                 {
                     <div data-slot="event-calendar-year-month" data-month="@month.First.ToString("yyyy-MM", CultureInfo.InvariantCulture)"
                          class="rounded-md border border-border p-2">
-                        <div class="mb-1 text-sm font-medium">@MonthName(month.First)</div>
+                        <div class="mb-1 text-sm font-medium">
+                            @if (HeaderTemplate is not null)
+                            {
+                                @(HeaderTemplate(new EventCalendarHeaderContext(month.First, MonthName(month.First), _view)))
+                            }
+                            else
+                            {
+                                @MonthName(month.First)
+                            }
+                        </div>
                         <div class="grid grid-cols-7 text-center text-xs text-muted-foreground">
                             @foreach (var weekday in WeekdayLabels)
                             {
@@ -309,7 +373,16 @@
             @foreach (var month in YearDayGrids)
             {
                 <div class="flex items-center gap-2 border-b border-border p-1 last:border-b-0">
-                    <div class="w-24 shrink-0 text-xs font-medium">@MonthName(month.First)</div>
+                    <div class="w-24 shrink-0 text-xs font-medium">
+                        @if (HeaderTemplate is not null)
+                        {
+                            @(HeaderTemplate(new EventCalendarHeaderContext(month.First, MonthName(month.First), _view)))
+                        }
+                        else
+                        {
+                            @MonthName(month.First)
+                        }
+                    </div>
                     <div class="flex min-w-0 flex-1 items-center gap-1">
                         @for (var day = 1; day <= month.Days; day++)
                         {
@@ -340,7 +413,16 @@
             @foreach (var month in YearDayGrids)
             {
                 <div class="flex items-center gap-2 border-b border-border p-1 last:border-b-0">
-                    <div class="w-24 shrink-0 text-xs font-medium">@ShortMonthName(month.First)</div>
+                    <div class="w-24 shrink-0 text-xs font-medium">
+                        @if (HeaderTemplate is not null)
+                        {
+                            @(HeaderTemplate(new EventCalendarHeaderContext(month.First, ShortMonthName(month.First), _view)))
+                        }
+                        else
+                        {
+                            @ShortMonthName(month.First)
+                        }
+                    </div>
                     <div class="relative min-w-0 flex-1" style="height: 1.5rem">
                         @foreach (var appointment in YearAppointments(month.First))
                         {
@@ -356,7 +438,14 @@
                                     style="@YearBarStyle(appointment, month.First); top: 0.125rem; bottom: 0.125rem"
                                     @onclick="() => ClickAppointmentAsync(appointment)"
                                     @onclick:stopPropagation="true">
-                                @appointment.Title
+                                @if (AppointmentTemplate is not null)
+                                {
+                                    @AppointmentTemplate(appointment)
+                                }
+                                else
+                                {
+                                    @appointment.Title
+                                }
                             </button>
                         }
                     </div>

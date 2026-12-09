@@ -3,8 +3,10 @@
 
 <span id="@Root?.TriggerId" data-slot="context-menu-trigger" class="cn-context-menu-trigger contents select-none"
       aria-haspopup="menu" aria-expanded="@(Root?.IsOpen == true ? "true" : "false")"
+      aria-disabled="@(Root?.Disabled == true ? "true" : null)"
+      data-disabled="@(Root?.Disabled == true ? "true" : null)"
       aria-controls="@Root?.ContentId"
-      @oncontextmenu="HandleContextMenuAsync" @oncontextmenu:preventDefault="true"
+      @oncontextmenu="HandleContextMenuAsync" @oncontextmenu:preventDefault="@(Root?.Disabled != true)"
       @attributes="AdditionalAttributes">@ChildContent</span>
 
 @code {
@@ -13,6 +15,8 @@
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private Task HandleContextMenuAsync(Microsoft.AspNetCore.Components.Web.MouseEventArgs args) =>
-        Root?.OpenAtAsync(args.ClientX, args.ClientY) ?? Task.CompletedTask;
+        Root is null || Root.Disabled
+            ? Task.CompletedTask
+            : Root.OpenAtAsync(args.ClientX, args.ClientY);
 }
 

@@ -11,15 +11,18 @@
     var lastRow = LastVisibleRow(rows.Count, scroll);
 }
 <div data-slot="emoji-picker" data-disabled="@(Disabled ? "true" : null)"
+     data-readonly="@(ReadOnly ? "true" : null)"
      data-invalid="@(IsInvalid ? "true" : null)" aria-invalid="@(IsInvalid ? "true" : null)"
-     class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+     class="@Classes" style="@Style" @attributes="RootAttributes">
     <Popover Open="IsOpen" OpenChanged="SetOpenAsync">
         <PopoverTrigger>
             <button id="@TriggerId" type="button" data-slot="emoji-picker-trigger"
                     data-empty="@(IsEmpty ? "true" : null)" data-selected="@CurrentValue"
                     aria-label="@EffectiveAriaLabel" aria-haspopup="dialog"
                     aria-expanded="@(IsOpen ? "true" : "false")" aria-controls="@ContentId"
-                    aria-invalid="@(IsInvalid ? "true" : null)" disabled="@Disabled"
+                    aria-invalid="@(IsInvalid ? "true" : null)"
+                    aria-required="@(Required ? "true" : null)"
+                    aria-readonly="@(ReadOnly ? "true" : null)" disabled="@Disabled"
                     class="@TriggerClasses">
                 <span data-slot="emoji-picker-trigger-value" class="text-base leading-none" aria-hidden="true">
                     @if (SelectedEmoji is { } selected)
@@ -150,6 +153,12 @@
             </div>
         </PopoverContent>
     </Popover>
+
+    @if (!string.IsNullOrEmpty(Name))
+    {
+        <input type="hidden" name="@Name" value="@(CurrentValue ?? string.Empty)"
+               required="@(Required ? "required" : null)" />
+    }
 </div>
 
 @code {

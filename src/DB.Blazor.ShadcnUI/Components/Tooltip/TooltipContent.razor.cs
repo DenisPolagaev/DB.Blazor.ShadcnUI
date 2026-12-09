@@ -35,7 +35,8 @@ public partial class TooltipContent : ShadcnDismissableBase
                 SideOffset,
                 originVar: "--radix-tooltip-content-transform-origin",
                 focus: "none",
-                contentId: Root.ContentId);
+                contentId: Root.ContentId,
+                interactive: Root.Interactive);
         }
     }
 

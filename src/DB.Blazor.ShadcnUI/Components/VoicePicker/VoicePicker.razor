@@ -5,13 +5,16 @@
 @* A listbox rather than a modal menu: voices are a flat, searchable list and the preview button is
    the only nested interaction. `dp-voice.js` supplies the browser list and the spoken sample. *@
 <div @ref="_root" data-slot="voice-picker" data-open="@(_open ? "true" : null)"
+     data-disabled="@(Disabled ? "true" : null)" data-readonly="@(ReadOnly ? "true" : null)"
      data-empty="@(EffectiveVoices.Count == 0 ? "true" : null)"
      data-previewing="@(_previewing ? "true" : null)"
-     class="@Classes" style="@Style" @attributes="AdditionalAttributes"
+     class="@Classes" style="@Style" @attributes="RootAttributes"
      @onkeydown="HandleTriggerKeyDownAsync">
-    <button type="button" data-slot="voice-picker-trigger" role="combobox"
+    <button id="@Id" type="button" data-slot="voice-picker-trigger" role="combobox"
             aria-expanded="@(_open ? "true" : "false")" aria-haspopup="listbox" aria-controls="@_listId"
-            aria-label="@EffectiveAriaLabel" class="@TriggerClasses" @onclick="ToggleOpenAsync">
+            aria-label="@EffectiveAriaLabel" aria-required="@(Required ? "true" : null)"
+            aria-disabled="@(Disabled ? "true" : null)" aria-readonly="@(ReadOnly ? "true" : null)"
+            disabled="@Disabled" class="@TriggerClasses" @onclick="ToggleOpenAsync">
         <span class="truncate">@TriggerLabel</span>
         <span aria-hidden="true" class="text-xs text-muted-foreground">⌄</span>
     </button>
@@ -69,5 +72,11 @@
     {
         <div data-slot="voice-picker-status" role="status"
              class="cn-voice-picker-status text-xs text-muted-foreground">@_previewStatus</div>
+    }
+
+    @if (!string.IsNullOrEmpty(Name))
+    {
+        <input type="hidden" name="@Name" value="@(Value ?? string.Empty)"
+               required="@(Required ? "required" : null)" />
     }
 </div>

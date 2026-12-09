@@ -149,6 +149,21 @@ public partial class Cascader<TItem> : ShadcnComponent
     [Parameter]
     public string? Name { get; set; }
 
+    /// <summary>
+    /// Explicit id of the root element, so an external label or test can target the field. The
+    /// focusable trigger uses <c>&lt;id&gt;-trigger</c>; when omitted both ids are generated.
+    /// </summary>
+    [Parameter]
+    public string? Id { get; set; }
+
+    /// <summary>Marks the trigger <c>aria-required</c> and the hidden form value required.</summary>
+    [Parameter]
+    public bool Required { get; set; }
+
+    /// <summary>Raised when an asynchronous level loader throws; the level keeps its retry row.</summary>
+    [Parameter]
+    public EventCallback<Exception> LoadError { get; set; }
+
     /// <summary>Text shown in an empty column; defaults to <c>No options</c>.</summary>
     [Parameter]
     public string? EmptyText { get; set; }
@@ -171,7 +186,10 @@ public partial class Cascader<TItem> : ShadcnComponent
     private Func<CascaderOption<TItem>, Task<IReadOnlyList<CascaderOption<TItem>>>>? Loader =>
         AsyncLoader ?? LoadData;
 
-    private string TriggerId => $"{ElementId}-trigger";
+    private string TriggerId => Id is null ? $"{ElementId}-trigger" : $"{Id}-trigger";
+
+    /// <summary>Splatted root attributes with the explicit <c>Class</c>/<c>Style</c> winning.</summary>
+    private IReadOnlyDictionary<string, object>? RootAttributes => FormAttributeSplat.Root(AdditionalAttributes);
 
     private string EffectiveAriaLabel => AriaLabel ?? ShadcnLocalizer.Get("Select option");
 
@@ -801,9 +819,10 @@ public partial class Cascader<TItem> : ShadcnComponent
             _loadedChildren[option.Key] = children;
             _indexVersion++;
         }
-        catch (Exception)
+        catch (Exception exception)
         {
             _failed.Add(option.Key);
+            await LoadError.InvokeAsync(exception);
         }
         finally
         {

@@ -4,7 +4,8 @@
 
 @if (Collapsible == SidebarCollapsible.None)
 {
-    <div data-slot="sidebar" class="@Cn.Merge("flex h-full w-(--sidebar-width) flex-col bg-sidebar text-sidebar-foreground", Class)"
+    <div data-slot="sidebar" role="@Role" aria-label="@EffectiveAriaLabel"
+         class="@Cn.Merge("flex h-full w-(--sidebar-width) flex-col bg-sidebar text-sidebar-foreground", Class)"
          style="@Style" @attributes="AdditionalAttributes">
         @ChildContent
     </div>
@@ -21,7 +22,7 @@ else if (Root?.IsMobile == true)
                 <SheetTitle>@ShadcnLocalizer.Get("Sidebar")</SheetTitle>
                 <SheetDescription>@ShadcnLocalizer.Get("SidebarDescription")</SheetDescription>
             </SheetHeader>
-            <div class="flex h-full w-full flex-col">@ChildContent</div>
+            <div class="flex h-full w-full flex-col" role="@Role" aria-label="@EffectiveAriaLabel">@ChildContent</div>
         </SheetContent>
     </Sheet>
 }
@@ -33,7 +34,8 @@ else
         <div data-slot="sidebar-gap" class="@GapClasses"></div>
         <div data-slot="sidebar-container" data-side="@SideValue" class="@ContainerClasses"
              style="@Style" @attributes="AdditionalAttributes">
-            <div data-sidebar="sidebar" data-slot="sidebar-inner" class="cn-sidebar-inner flex size-full flex-col">
+            <div data-sidebar="sidebar" data-slot="sidebar-inner" role="@Role" aria-label="@EffectiveAriaLabel"
+                 class="cn-sidebar-inner flex size-full flex-col">
                 @ChildContent
             </div>
         </div>
@@ -53,6 +55,17 @@ else
     [Parameter] public SidebarCollapsible Collapsible { get; set; } = SidebarCollapsible.Offcanvas;
 
     [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>
+    /// Accessible name of the sidebar landmark. When <c>null</c> (the default) the localized
+    /// "Sidebar" string is used.
+    /// </summary>
+    [Parameter] public string? AriaLabel { get; set; }
+
+    /// <summary>ARIA role of the sidebar root, <c>navigation</c> by default.</summary>
+    [Parameter] public string Role { get; set; } = "navigation";
+
+    private string EffectiveAriaLabel => AriaLabel ?? ShadcnLocalizer.Get("Sidebar");
 
     private string SideValue => Side == SidebarSide.Right ? "right" : "left";
 

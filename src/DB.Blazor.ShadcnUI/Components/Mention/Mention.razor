@@ -8,14 +8,16 @@
 <div data-slot="mention" data-disabled="@(Disabled ? "" : null)" data-provider="@(Provider is null ? null : "true")"
      data-open="@(_open ? "true" : "false")" data-loading="@(_loading ? "true" : null)"
      data-item-count="@VisibleItems.Count" class="@Classes" style="@Style"
-     @attributes="AdditionalAttributes">
-    <textarea @ref="_input" data-slot="mention-input" role="combobox" aria-label="@EffectiveAriaLabel"
+     @attributes="RootAttributes">
+    <textarea @ref="_input" id="@Id" data-slot="mention-input" role="combobox" aria-label="@EffectiveAriaLabel"
               aria-autocomplete="list" aria-expanded="@(_open ? "true" : "false")"
               aria-controls="@(_open ? _listId : null)"
               aria-activedescendant="@ActiveDescendant"
               aria-disabled="@(Disabled ? "true" : null)" aria-readonly="@(ReadOnly ? "true" : null)"
+              aria-required="@(Required ? "true" : null)"
               aria-invalid="@(IsInvalid ? "true" : null)" data-invalid="@(IsInvalid ? "true" : null)"
-              name="@Name" placeholder="@Placeholder" disabled="@Disabled" readonly="@ReadOnly"
+              name="@Name" autocomplete="@AutoComplete" required="@(Required ? "required" : null)"
+              placeholder="@Placeholder" disabled="@Disabled" readonly="@ReadOnly"
               spellcheck="true" class="@InputClasses" value="@_text"
               @oninput="HandleInputAsync" @onkeydown="HandleKeyDownAsync" @onblur="HandleBlurAsync"></textarea>
 

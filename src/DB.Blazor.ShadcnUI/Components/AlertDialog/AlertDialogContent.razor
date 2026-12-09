@@ -8,8 +8,10 @@
         <div data-slot="alert-dialog-overlay" data-state="@(Root.IsOpen ? "open" : "closed")"
              class="cn-alert-dialog-overlay fixed inset-0 z-50"></div>
         <div @ref="_panel" role="alertdialog" aria-modal="true" tabindex="-1" data-slot="alert-dialog-content"
-             data-state="@(Root.IsOpen ? "open" : "closed")" data-size="@SizeValue" id="@Root.ContentId" aria-labelledby="@Root.TitleId"
-             aria-describedby="@Root.DescriptionId" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+             data-state="@(Root.IsOpen ? "open" : "closed")" data-size="@SizeValue" id="@Root.ContentId"
+             aria-labelledby="@(string.IsNullOrWhiteSpace(AriaLabel) ? Root.TitleId : null)"
+             aria-describedby="@Root.DescriptionId" aria-label="@AriaLabel" dir="@Dir"
+             class="@Classes" style="@Style" @attributes="AdditionalAttributes">
             @ChildContent
         </div>
     </div>

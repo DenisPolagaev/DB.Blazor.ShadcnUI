@@ -6,6 +6,7 @@
 <div data-slot="stepper-item" data-state="@StateValue" data-orientation="@OrientationValue"
      data-disabled="@(IsDisabled ? "true" : null)" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
     <button type="button" data-slot="stepper-trigger" data-state="@StateValue" role="tab"
+            aria-label="@AriaLabel"
             aria-selected="@(IsCurrent ? "true" : "false")" aria-current="@(IsCurrent ? "step" : null)"
             aria-posinset="@(EffectiveIndex + 1)" aria-setsize="@SetSizeText"
             aria-disabled="@(IsDisabled ? "true" : null)"

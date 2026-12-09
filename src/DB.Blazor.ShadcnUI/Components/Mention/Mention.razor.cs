@@ -108,6 +108,18 @@ public partial class Mention : ShadcnComponent
     [Parameter]
     public string? AriaLabel { get; set; }
 
+    /// <summary>Explicit id of the textarea; needed by a <c>FieldLabel For</c>.</summary>
+    [Parameter]
+    public string? Id { get; set; }
+
+    /// <summary>Marks the textarea <c>required</c> and <c>aria-required</c>.</summary>
+    [Parameter]
+    public bool Required { get; set; }
+
+    /// <summary>The textarea's <c>autocomplete</c>; omitted by default.</summary>
+    [Parameter]
+    public string? AutoComplete { get; set; }
+
     /// <summary>Expression for validation messages and <c>aria-invalid</c> inside an <c>EditForm</c>.</summary>
     [Parameter]
     public Expression<Func<string?>>? Expression { get; set; }
@@ -148,6 +160,9 @@ public partial class Mention : ShadcnComponent
             : null;
 
     private string? Classes => MergeClass("cn-mention relative flex w-full flex-col");
+
+    /// <summary>Splatted root attributes with the explicit <c>Class</c>/<c>Style</c> winning.</summary>
+    private IReadOnlyDictionary<string, object>? RootAttributes => FormAttributeSplat.Root(AdditionalAttributes);
 
     private string InputClasses =>
         "cn-mention-input flex min-h-16 w-full resize rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50";

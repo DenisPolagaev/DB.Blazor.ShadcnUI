@@ -2,12 +2,22 @@
 
 @inherits ShadcnComponent
 
-<nav aria-label="@ShadcnLocalizer.Get("BreadcrumbNav")" data-slot="breadcrumb" class="@Cn.Merge("cn-breadcrumb", Class)" style="@Style" @attributes="AdditionalAttributes">
+<nav role="@Role" aria-label="@EffectiveAriaLabel" data-slot="breadcrumb" class="@Cn.Merge("cn-breadcrumb", Class)" style="@Style" @attributes="AdditionalAttributes">
     @ChildContent
 </nav>
 
 @code {
+    /// <summary>Breadcrumb trail items.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>
+    /// Accessible name of the navigation landmark. When <c>null</c> (the default) the localized
+    /// "Breadcrumb" string is used.
+    /// </summary>
+    [Parameter] public string? AriaLabel { get; set; }
+
+    /// <summary>ARIA role of the landmark, <c>navigation</c> by default.</summary>
+    [Parameter] public string Role { get; set; } = "navigation";
+
+    private string EffectiveAriaLabel => AriaLabel ?? ShadcnLocalizer.Get("BreadcrumbNav");
 }
-
-

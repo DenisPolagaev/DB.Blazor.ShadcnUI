@@ -5,10 +5,14 @@
 @if (Root is { IsVisible: true })
 {
     <div @ref="_panel" data-slot="tooltip-content" data-state="@(Root.IsOpen ? "open" : "closed")" role="tooltip" id="@Root.ContentId"
+         aria-label="@Root.AriaLabel"
          class="@Classes" style="@StyleWith("position: fixed", "left: 0", "top: 0", "visibility: hidden")" @attributes="AdditionalAttributes">
         @ChildContent
-        <span data-slot="tooltip-arrow" aria-hidden="true"
-              class="cn-tooltip-arrow z-50 bg-foreground fill-foreground"></span>
+        @if (Root.Arrow)
+        {
+            <span data-slot="tooltip-arrow" aria-hidden="true"
+                  class="cn-tooltip-arrow z-50 bg-foreground fill-foreground"></span>
+        }
     </div>
 }
 

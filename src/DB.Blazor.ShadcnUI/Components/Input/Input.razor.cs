@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Linq.Expressions;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
@@ -104,6 +105,51 @@ public partial class Input : ShadcnComponent, IAsyncDisposable
     [Parameter]
     public string? InputMode { get; set; }
 
+    /// <summary>Marks the native input as required for form validation.</summary>
+    [Parameter]
+    public bool Required { get; set; }
+
+    /// <summary>Accessible name forwarded to the native input as <c>aria-label</c>.</summary>
+    [Parameter]
+    public string? AriaLabel { get; set; }
+
+    /// <summary>Native <c>autocomplete</c> hint (for example <c>email</c>, <c>one-time-code</c> or <c>off</c>).</summary>
+    [Parameter]
+    public string? AutoComplete { get; set; }
+
+    /// <summary>Maximum number of characters accepted by the native input; wins over a mask-derived limit.</summary>
+    [Parameter]
+    public int? MaxLength { get; set; }
+
+    /// <summary>Minimum number of characters required by native form validation.</summary>
+    [Parameter]
+    public int? MinLength { get; set; }
+
+    /// <summary>
+    /// Native validation <c>pattern</c> (a regular expression). When set it wins over the pattern a
+    /// <see cref="Mask"/> would derive.
+    /// </summary>
+    [Parameter]
+    public string? Pattern { get; set; }
+
+    /// <summary>
+    /// Native <c>spellcheck</c> hint. <c>null</c> (the default) leaves the browser decision intact;
+    /// <c>false</c> renders <c>spellcheck="false"</c>.
+    /// </summary>
+    [Parameter]
+    public bool? SpellCheck { get; set; }
+
+    /// <summary>Focuses the native input when it is first rendered.</summary>
+    [Parameter]
+    public bool AutoFocus { get; set; }
+
+    /// <summary>
+    /// Typed DOM <c>id</c> of the native input, for <c>Label.For</c> and ARIA wiring. A splatted
+    /// <c>id</c> keeps working when this is left <c>null</c>.
+    /// </summary>
+    [Parameter]
+    public string? Id { get; set; }
+
     /// <summary>
     /// The mask that actually applies. Native types with their own value grammar (<c>number</c>,
     /// <c>date</c>, <c>time</c>, …) reject literal characters, so a mask on them is ignored.
@@ -119,11 +165,40 @@ public partial class Input : ShadcnComponent, IAsyncDisposable
 
     private string? EffectiveInputMode => MaskFormatter.InputMode(EffectiveMask, InputMode);
 
-    private string? EffectivePattern => MaskFormatter.Pattern(EffectiveMask);
+    /// <summary>The explicit pattern wins over the one the mask derives.</summary>
+    private string? EffectivePattern => Pattern ?? MaskFormatter.Pattern(EffectiveMask);
 
-    private string? EffectiveMaxLength => MaskFormatter.MaxLengthAttribute(EffectiveMask);
+    /// <summary>The explicit <see cref="MaxLength"/> wins over the mask-derived one.</summary>
+    private string? EffectiveMaxLength => MaxLength is { } maxLength
+        ? maxLength.ToString(CultureInfo.InvariantCulture)
+        : MaskFormatter.MaxLengthAttribute(EffectiveMask);
 
-    private string? Classes => MergeClass("cn-input w-full min-w-0 outline-none file:inline-flex file:border-0 file:bg-transparent file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50");
+    private string? MinLengthText => MinLength?.ToString(CultureInfo.InvariantCulture);
+
+    private string? SpellCheckText => SpellCheck is { } spellCheck
+        ? (spellCheck ? "true" : "false")
+        : null;
+
+    private string? Classes => ShadcnSplat.MergeClass(
+        AdditionalAttributes,
+        MergeClass("cn-input w-full min-w-0 outline-none file:inline-flex file:border-0 file:bg-transparent file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50"));
+
+    private string? Styles => ShadcnSplat.MergeStyle(AdditionalAttributes, Style);
+
+    private IReadOnlyDictionary<string, object>? Attributes => ShadcnSplat.Resolve(
+        AdditionalAttributes,
+        ("id", Id),
+        ("required", Required),
+        ("aria-label", AriaLabel),
+        ("autocomplete", AutoComplete),
+        ("maxlength", EffectiveMaxLength),
+        ("minlength", MinLengthText),
+        ("pattern", EffectivePattern),
+        ("spellcheck", SpellCheckText),
+        ("autofocus", AutoFocus),
+        ("inputmode", EffectiveInputMode),
+        ("class", Classes),
+        ("style", Styles));
 
     /// <inheritdoc />
     protected override void OnParametersSet()

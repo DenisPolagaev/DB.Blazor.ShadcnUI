@@ -11,11 +11,11 @@
     selected option after opening.
 *@
 
-<div data-slot="time-picker" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+<div data-slot="time-picker" class="@Classes" style="@Styles" @attributes="Attributes">
     <Popover @ref="_popover" Open="Open" OpenChanged="HandleOpenChangedAsync">
         <div class="relative flex w-full min-w-0 items-center">
             <input data-slot="time-picker-input" type="text" value="@_text" placeholder="@EffectivePlaceholder"
-                   name="@Name" class="@InputClasses" inputmode="numeric" autocomplete="off"
+                   id="@Id" required="@Required" name="@Name" class="@InputClasses" inputmode="numeric" autocomplete="off"
                    disabled="@Disabled" readonly="@ReadOnly" @ref="_input"
                    aria-label="@(AriaLabel ?? ShadcnLocalizer.Get("Select time"))"
                    aria-keyshortcuts="Alt+ArrowDown"
@@ -128,11 +128,14 @@
 
                 <div data-slot="time-picker-footer"
                      class="flex items-center justify-between gap-2 border-t p-1.5">
-                    <Button Type="button" Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
-                            DataSlot="time-picker-clear" Disabled="@(Disabled || ReadOnly)"
-                            Class="text-muted-foreground" OnClick="ClearAsync">
-                        @ShadcnLocalizer.Get("Clear")
-                    </Button>
+                    @if (Clearable)
+                    {
+                        <Button Type="button" Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
+                                DataSlot="time-picker-clear" Disabled="@(Disabled || ReadOnly)"
+                                Class="text-muted-foreground" OnClick="ClearAsync">
+                            @ShadcnLocalizer.Get("Clear")
+                        </Button>
+                    }
                     <Button Type="button" Variant="ButtonVariant.Secondary" Size="ButtonSize.Sm"
                             DataSlot="time-picker-done" Disabled="Disabled" OnClick="ClosePickerAsync">
                         @ShadcnLocalizer.Get("Done")

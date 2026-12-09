@@ -25,6 +25,7 @@ public partial class Select<TItem> : ShadcnFloatingRoot, ISelectContext, IDispos
     private readonly Dictionary<SelectItem<TItem>, TItem?> _itemKeys = [];
     private readonly EditContextValidationWatcher _validationWatcher;
     private TItem? _uncontrolledValue;
+    private bool _hasUncontrolledValue;
     private TItem? _notifiedValue;
 
     /// <summary>Creates the root and its validation-state watcher.</summary>
@@ -103,6 +104,14 @@ public partial class Select<TItem> : ShadcnFloatingRoot, ISelectContext, IDispos
     [Parameter]
     public bool Required { get; set; }
 
+    /// <summary>Accessible name of the trigger, applied as <c>aria-label</c>.</summary>
+    [Parameter]
+    public string? AriaLabel { get; set; }
+
+    /// <summary>Shows a clear control on the trigger while something is selected; <c>false</c> by default.</summary>
+    [Parameter]
+    public bool Clearable { get; set; }
+
     /// <summary>Renders a hidden native <c>&lt;select&gt;</c> with this name so plain forms post the value.</summary>
     [Parameter]
     public string? Name { get; set; }
@@ -137,7 +146,9 @@ public partial class Select<TItem> : ShadcnFloatingRoot, ISelectContext, IDispos
 
     /// <summary>The currently selected value.</summary>
     public TItem? SelectedValue =>
-        ValueChanged.HasDelegate ? Value : _uncontrolledValue ?? DefaultValue;
+        ValueChanged.HasDelegate
+            ? Value
+            : _hasUncontrolledValue ? _uncontrolledValue : DefaultValue;
 
     /// <summary>True when something is selected (drives <c>data-placeholder</c>).</summary>
     public bool HasValue => SelectedValue is not null;
@@ -238,12 +249,40 @@ public partial class Select<TItem> : ShadcnFloatingRoot, ISelectContext, IDispos
         else
         {
             _uncontrolledValue = value;
+            _hasUncontrolledValue = true;
         }
 
         _notifiedValue = value;
         Changed?.Invoke();
 
         await ValueChanged.InvokeAsync(value);
+        EditContextBridge.NotifyFieldChanged(CurrentEditContext, ValueExpression);
+        await CloseAsync();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    /// <summary>Clears the selection and notifies the bound value (the clear control does this).</summary>
+    public async Task ClearAsync()
+    {
+        if (Disabled)
+        {
+            return;
+        }
+
+        if (ValueChanged.HasDelegate)
+        {
+            Value = default;
+        }
+        else
+        {
+            _uncontrolledValue = default;
+            _hasUncontrolledValue = true;
+        }
+
+        _notifiedValue = default;
+        Changed?.Invoke();
+
+        await ValueChanged.InvokeAsync(default);
         EditContextBridge.NotifyFieldChanged(CurrentEditContext, ValueExpression);
         await CloseAsync();
         await InvokeAsync(StateHasChanged);

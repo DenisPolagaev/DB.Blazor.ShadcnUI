@@ -109,9 +109,33 @@ public partial class TimePicker : ShadcnComponent
     [Parameter]
     public Expression<Func<TimeOnly?>>? ValueExpression { get; set; }
 
+    /// <summary>Marks the text field as required for form validation.</summary>
+    [Parameter]
+    public bool Required { get; set; }
+
+    /// <summary>
+    /// Typed DOM <c>id</c> of the text field, for <c>Label.For</c> and ARIA wiring. A splatted
+    /// <c>id</c> keeps working when this is left <c>null</c>.
+    /// </summary>
+    [Parameter]
+    public string? Id { get; set; }
+
+    /// <summary>Shows the footer Clear button; <c>true</c> by default.</summary>
+    [Parameter]
+    public bool Clearable { get; set; } = true;
+
     private int EffectiveMinuteStep => Math.Clamp(MinuteStep, 1, 60);
 
     private int EffectiveSecondStep => Math.Clamp(SecondStep, 1, 60);
+
+    /// <summary>
+    /// The earliest bound actually applied. An inverted <see cref="Min"/>/<see cref="Max"/> pair is
+    /// swapped so the picker never receives an empty range.
+    /// </summary>
+    private TimeOnly? EffectiveMin => Min.HasValue && Max.HasValue && Min.Value > Max.Value ? Max : Min;
+
+    /// <summary>The latest bound actually applied; see <see cref="EffectiveMin"/>.</summary>
+    private TimeOnly? EffectiveMax => Min.HasValue && Max.HasValue && Min.Value > Max.Value ? Min : Max;
 
     private List<TimeOption> HourOptions { get; } = [];
 
@@ -153,7 +177,17 @@ public partial class TimePicker : ShadcnComponent
         }
     }
 
-    private string? Classes => MergeClass("cn-time-picker relative flex w-full min-w-0 items-center");
+    private string? Classes => ShadcnSplat.MergeClass(
+        AdditionalAttributes,
+        MergeClass("cn-time-picker relative flex w-full min-w-0 items-center"));
+
+    private string? Styles => ShadcnSplat.MergeStyle(AdditionalAttributes, Style);
+
+    private IReadOnlyDictionary<string, object>? Attributes => ShadcnSplat.Resolve(
+        AdditionalAttributes,
+        ("id", Id),
+        ("class", Classes),
+        ("style", Styles));
 
     private string? InputClasses =>
         Cn.Join(
@@ -424,14 +458,14 @@ public partial class TimePicker : ShadcnComponent
             case "Home":
                 if (!ReadOnly)
                 {
-                    await SetValueAsync(Min ?? new TimeOnly(0, 0, 0));
+                    await SetValueAsync(EffectiveMin ?? new TimeOnly(0, 0, 0));
                 }
 
                 break;
             case "End":
                 if (!ReadOnly)
                 {
-                    await SetValueAsync(Max ?? new TimeOnly(23, 59, ShowSeconds ? 59 : 0));
+                    await SetValueAsync(EffectiveMax ?? new TimeOnly(23, 59, ShowSeconds ? 59 : 0));
                 }
 
                 break;
@@ -469,12 +503,12 @@ public partial class TimePicker : ShadcnComponent
         var second = ShowSeconds ? value.Second / EffectiveSecondStep * EffectiveSecondStep : 0;
         var result = new TimeOnly(value.Hour, minute, second);
 
-        if (Min is { } min && result < min)
+        if (EffectiveMin is { } min && result < min)
         {
             result = min;
         }
 
-        if (Max is { } max && result > max)
+        if (EffectiveMax is { } max && result > max)
         {
             result = max;
         }

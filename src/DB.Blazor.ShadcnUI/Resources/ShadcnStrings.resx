@@ -1231,4 +1231,22 @@
   <data name="Wed" xml:space="preserve">
     <value>Wed</value>
   </data>
+  <data name="Progress" xml:space="preserve">
+    <value>Progress</value>
+  </data>
+  <data name="Scroll area" xml:space="preserve">
+    <value>Scroll area</value>
+  </data>
+  <data name="Steps" xml:space="preserve">
+    <value>Steps</value>
+  </data>
+  <data name="Add card" xml:space="preserve">
+    <value>Add card</value>
+  </data>
+  <data name="Add card to {0}" xml:space="preserve">
+    <value>Add card to {0}</value>
+  </data>
+  <data name="Kanban board" xml:space="preserve">
+    <value>Kanban board</value>
+  </data>
 </root>

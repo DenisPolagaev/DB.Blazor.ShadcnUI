@@ -13,9 +13,24 @@
      data-invalid="@(IsInvalid ? "true" : null)"
      data-selection-mode="@SelectionMode.ToString().ToLowerInvariant()"
      data-show-lines="@(ShowLines ? "true" : null)"
+     data-show-expand-all="@(ShowExpandAll ? "true" : null)"
      class="@Classes" style="@Style" @attributes="AdditionalAttributes">
     @{
         var rows = Rows;
+    }
+    @if (ShowExpandAll)
+    {
+        <div data-slot="tree-toolbar" class="cn-tree-toolbar flex items-center justify-end">
+            <button type="button" data-slot="tree-expand-all"
+                    aria-pressed="@(AreAllExpanded ? "true" : "false")"
+                    disabled="@Disabled"
+                    class="cn-tree-expand-all rounded-md border border-border px-2 py-1 text-xs transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-50"
+                    @onclick="() => ToggleExpandAllAsync()">
+                @(AreAllExpanded
+                    ? ShadcnLocalizer.Get("Collapse all rows")
+                    : ShadcnLocalizer.Get("Expand all rows"))
+            </button>
+        </div>
     }
     @if (rows.Count == 0)
     {

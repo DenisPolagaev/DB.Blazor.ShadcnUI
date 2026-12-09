@@ -130,6 +130,22 @@ public partial class EventCalendar : ShadcnComponent, IAsyncDisposable
     [Parameter]
     public EventCallback<CalendarAppointment> AppointmentClicked { get; set; }
 
+    /// <summary>
+    /// Replaces the text of every appointment chip with custom content. The surrounding button,
+    /// its data attributes and the resize handles stay in place, so clicking, dragging and resizing
+    /// keep working; the default chip text renders when this is <c>null</c>.
+    /// </summary>
+    [Parameter]
+    public RenderFragment<CalendarAppointment>? AppointmentTemplate { get; set; }
+
+    /// <summary>
+    /// Replaces the built-in header text of the visible date headers (the toolbar title, week/day
+    /// day headers, agenda day headings and the year month labels). The default markup renders
+    /// when this is <c>null</c>.
+    /// </summary>
+    [Parameter]
+    public RenderFragment<EventCalendarHeaderContext>? HeaderTemplate { get; set; }
+
     /// <summary>Raised after a drag or keyboard move and before the consumer persists it.</summary>
     [Parameter]
     public EventCallback<CalendarAppointmentMove> AppointmentMoved { get; set; }

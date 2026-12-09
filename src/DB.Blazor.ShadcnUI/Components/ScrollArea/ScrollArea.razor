@@ -6,7 +6,7 @@
    rendered for parity and hidden by the component CSS. *@
 
 <div data-slot="scroll-area" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
-    <div data-slot="scroll-area-viewport"
+    <div data-slot="scroll-area-viewport" role="@Role" aria-label="@EffectiveAriaLabel"
          class="cn-scroll-area-viewport size-full rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1">
         @ChildContent
     </div>
@@ -26,7 +26,16 @@
     /// <summary>Scrollbar orientation.</summary>
     [Parameter] public ShadcnOrientation Orientation { get; set; } = ShadcnOrientation.Vertical;
 
+    /// <summary>
+    /// Accessible name of the scroll viewport. When <c>null</c> (the default) the localized
+    /// "Scroll area" string is used.
+    /// </summary>
+    [Parameter] public string? AriaLabel { get; set; }
+
+    /// <summary>ARIA role of the scroll viewport, <c>region</c> by default.</summary>
+    [Parameter] public string Role { get; set; } = "region";
+
     private string? Classes => MergeClass("cn-scroll-area relative");
+
+    private string EffectiveAriaLabel => AriaLabel ?? ShadcnLocalizer.Get("Scroll area");
 }
-
-

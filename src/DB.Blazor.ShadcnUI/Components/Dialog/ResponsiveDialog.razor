@@ -18,7 +18,8 @@
                            Draggable="Draggable" Resizable="Resizable"
                            AutoFocusFirstElement="AutoFocusFirstElement" Modal="Modal" ZIndex="ZIndex"
                            CloseOnOverlayClick="CloseOnOverlayClick" CloseOnEscape="CloseOnEscape"
-                           ShowCloseButton="ShowCloseButton">
+                           ShowCloseButton="ShowCloseButton"
+                           RestoreFocus="RestoreFocus" TrapFocus="TrapFocus" AriaLabel="@AriaLabel" Dir="@Dir">
                 @if (HasHeader)
                 {
                     <DialogHeader>
@@ -39,7 +40,8 @@
     else
     {
         <Drawer Open="IsOpen" OpenChanged="OnInnerOpenChanged" Direction="@DrawerDirection">
-            <DrawerContent Class="@Class" Style="@Style">
+            <DrawerContent Class="@Class" Style="@Style"
+                           RestoreFocus="RestoreFocus" TrapFocus="TrapFocus" AriaLabel="@AriaLabel" Dir="@Dir">
                 @if (HasHeader)
                 {
                     <DrawerHeader>

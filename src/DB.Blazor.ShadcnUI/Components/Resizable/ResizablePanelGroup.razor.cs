@@ -50,6 +50,14 @@ public partial class ResizablePanelGroup : ShadcnComponent, IAsyncDisposable
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>Optional accessible name of the panel group. When <c>null</c> (the default) no <c>aria-label</c> is rendered.</summary>
+    [Parameter]
+    public string? AriaLabel { get; set; }
+
+    /// <summary>ARIA role of the panel group, <c>group</c> by default.</summary>
+    [Parameter]
+    public string Role { get; set; } = "group";
+
     /// <summary>The effective percentages, one per panel, in visual order.</summary>
     public IReadOnlyList<double> Sizes => _sizes;
 

@@ -99,6 +99,18 @@ public partial class SignaturePad : ShadcnComponent, IAsyncDisposable
     [Parameter]
     public string? AriaLabel { get; set; }
 
+    /// <summary>Native form field name; a hidden input submits the exported data URL.</summary>
+    [Parameter]
+    public string? Name { get; set; }
+
+    /// <summary>Explicit id of the drawing canvas; needed by a <c>FieldLabel For</c>.</summary>
+    [Parameter]
+    public string? Id { get; set; }
+
+    /// <summary>Marks the canvas <c>aria-required</c> and the hidden form value required.</summary>
+    [Parameter]
+    public bool Required { get; set; }
+
     /// <summary>The pad height in CSS pixels; <c>160</c> by default.</summary>
     [Parameter]
     public int Height { get; set; } = 160;
@@ -124,6 +136,9 @@ public partial class SignaturePad : ShadcnComponent, IAsyncDisposable
 
     private string? Classes => MergeClass(
         "cn-signature-pad relative w-full overflow-hidden rounded-md border border-input bg-background data-disabled:opacity-60 data-readonly:cursor-default");
+
+    /// <summary>Splatted root attributes with the explicit <c>Class</c>/<c>Style</c> winning.</summary>
+    private IReadOnlyDictionary<string, object>? RootAttributes => FormAttributeSplat.Root(AdditionalAttributes);
 
     private string? RootStyle => StyleWith($"height: {Height.ToString(CultureInfo.InvariantCulture)}px");
 

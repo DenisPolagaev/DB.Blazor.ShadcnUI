@@ -3,9 +3,10 @@
 
 @inherits ShadcnComponent
 
-<button type="button" role="switch" data-slot="switch" data-size="@Size.ToDataValue()"
+<button type="button" role="switch" data-slot="switch" data-size="@Size.ToDataValue()" id="@Id"
         data-state="@(Checked ? "checked" : "unchecked")" aria-checked="@(Checked ? "true" : "false")"
-        disabled="@Disabled" class="@Classes" style="@Style" @onclick="ToggleAsync" @attributes="AdditionalAttributes">
+        aria-label="@AriaLabel" aria-required="@(Required ? "true" : null)"
+        disabled="@Disabled" class="@Classes" style="@Styles" @onclick="ToggleAsync" @attributes="Attributes">
     <span data-slot="switch-thumb" data-state="@(Checked ? "checked" : "unchecked")" class="@ThumbClasses"></span>
 </button>
 
@@ -41,6 +42,18 @@
     /// <summary>Value posted by the hidden input while checked; <c>on</c> by default.</summary>
     [Parameter] public string? Value { get; set; }
 
+    /// <summary>Exposes the switch as required through <c>aria-required="true"</c>.</summary>
+    [Parameter] public bool Required { get; set; }
+
+    /// <summary>Accessible name forwarded to the switch button as <c>aria-label</c>.</summary>
+    [Parameter] public string? AriaLabel { get; set; }
+
+    /// <summary>
+    /// Typed DOM <c>id</c> of the switch button, for <c>Label.For</c> and ARIA wiring. A splatted
+    /// <c>id</c> keeps working when this is left <c>null</c>.
+    /// </summary>
+    [Parameter] public string? Id { get; set; }
+
     private async Task ToggleAsync()
     {
         if (Disabled)
@@ -61,7 +74,19 @@
         }
     }
 
-    private string? Classes => MergeClass("cn-switch peer group/switch relative inline-flex items-center transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 data-disabled:cursor-not-allowed data-disabled:opacity-50");
+    private string? Classes => ShadcnSplat.MergeClass(
+        AdditionalAttributes,
+        MergeClass("cn-switch peer group/switch relative inline-flex items-center transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 data-disabled:cursor-not-allowed data-disabled:opacity-50"));
+
+    private string? Styles => ShadcnSplat.MergeStyle(AdditionalAttributes, Style);
+
+    private IReadOnlyDictionary<string, object>? Attributes => ShadcnSplat.Resolve(
+        AdditionalAttributes,
+        ("id", Id),
+        ("aria-label", AriaLabel),
+        ("aria-required", Required ? "true" : null),
+        ("class", Classes),
+        ("style", Styles));
 
     private static string ThumbClasses =>
         "cn-switch-thumb pointer-events-none block ring-0 transition-transform";

@@ -8,10 +8,11 @@
 <div @ref="_root" data-slot="signature-pad" data-disabled="@(Disabled ? "true" : null)"
      data-readonly="@(ReadOnly ? "true" : null)" data-empty="@(IsEmpty ? "true" : null)"
      aria-invalid="@(IsInvalid ? "true" : null)" data-invalid="@(IsInvalid ? "true" : null)"
-     class="@Classes" style="@RootStyle" @attributes="AdditionalAttributes">
-    <canvas data-slot="signature-canvas" role="application"
+     class="@Classes" style="@RootStyle" @attributes="RootAttributes">
+    <canvas id="@Id" data-slot="signature-canvas" role="application"
             aria-roledescription="@ShadcnLocalizer.Get("signature pad")"
             aria-label="@EffectiveAriaLabel" aria-disabled="@(Disabled ? "true" : null)"
+            aria-required="@(Required ? "true" : null)"
             aria-describedby="@DescriptionId" tabindex="@(Disabled ? "-1" : "0")"
             class="cn-signature-canvas absolute inset-0 block h-full w-full touch-none select-none outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
             style="@CanvasStyle" @onkeydown="HandleKeyDownAsync"></canvas>
@@ -20,6 +21,12 @@
     {
         <img data-slot="signature-preview" src="@Value" alt="@EffectiveAriaLabel"
              class="cn-signature-preview pointer-events-none absolute inset-0 h-full w-full object-contain" />
+    }
+
+    @if (!string.IsNullOrEmpty(Name))
+    {
+        <input type="hidden" name="@Name" value="@(Value ?? string.Empty)"
+               required="@(Required ? "required" : null)" />
     }
 
     <span id="@DescriptionId" class="sr-only">@StatusText</span>

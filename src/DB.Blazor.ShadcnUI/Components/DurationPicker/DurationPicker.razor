@@ -8,7 +8,8 @@
 <div data-slot="duration-picker" data-inline="@(Inline ? "true" : null)"
      data-disabled="@(Disabled ? "true" : null)" data-readonly="@(ReadOnly ? "true" : null)"
      data-invalid="@(IsInvalid ? "true" : null)" aria-invalid="@(IsInvalid ? "true" : null)"
-     class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+     aria-required="@(Required ? "true" : null)"
+     class="@Classes" style="@Styles" @attributes="Attributes">
 
     @if (Inline)
     {
@@ -19,7 +20,7 @@
         <Popover @ref="_popover">
             <div class="relative flex w-full min-w-0 items-center">
                 <input data-slot="duration-picker-input" type="text" value="@_text" style="padding-inline-end: 4rem"
-                       placeholder="@EffectivePlaceholder" name="@Name" class="@InputClasses"
+                       id="@Id" required="@Required" placeholder="@EffectivePlaceholder" name="@Name" class="@InputClasses"
                        inputmode="numeric" autocomplete="off" spellcheck="false"
                        disabled="@Disabled" readonly="@ReadOnly"
                        aria-label="@EffectiveAriaLabel" aria-keyshortcuts="Alt+ArrowDown"

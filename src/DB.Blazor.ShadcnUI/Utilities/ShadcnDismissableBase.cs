@@ -35,6 +35,12 @@ public abstract class ShadcnDismissableBase : ShadcnComponent, IAsyncDisposable
     private bool _listbox;
     private bool _itemAligned;
     private bool _fixedPosition;
+    private bool _loop = true;
+    private bool _modal;
+    private bool _closeOnEscape = true;
+    private bool _closeOnOverlayClick = true;
+    private bool _autoFocus = true;
+    private bool _interactive = true;
 
     /// <summary>Injected JS runtime.</summary>
     [Inject]
@@ -62,7 +68,13 @@ public abstract class ShadcnDismissableBase : ShadcnComponent, IAsyncDisposable
         string? contentId = null,
         bool listbox = false,
         bool itemAligned = false,
-        bool fixedPosition = false)
+        bool fixedPosition = false,
+        bool loop = true,
+        bool modal = false,
+        bool closeOnEscape = true,
+        bool closeOnOverlayClick = true,
+        bool autoFocus = true,
+        bool interactive = true)
     {
         _triggerId = triggerId;
         _side = side;
@@ -78,6 +90,12 @@ public abstract class ShadcnDismissableBase : ShadcnComponent, IAsyncDisposable
         _listbox = listbox;
         _itemAligned = itemAligned;
         _fixedPosition = fixedPosition;
+        _loop = loop;
+        _modal = modal;
+        _closeOnEscape = closeOnEscape;
+        _closeOnOverlayClick = closeOnOverlayClick;
+        _autoFocus = autoFocus;
+        _interactive = interactive;
     }
 
     /// <summary>Attaches the panel while <paramref name="open"/> is true, detaches it otherwise.</summary>
@@ -111,6 +129,12 @@ public abstract class ShadcnDismissableBase : ShadcnComponent, IAsyncDisposable
                 listbox = _listbox,
                 itemAligned = _itemAligned,
                 fixedPosition = _fixedPosition,
+                loop = _loop,
+                modal = _modal,
+                closeOnEscape = _closeOnEscape,
+                closeOnOverlayClick = _closeOnOverlayClick,
+                autoFocus = _autoFocus,
+                interactive = _interactive,
             });
             // Only a completed open may short-circuit the next render: a failed interop (the
             // circuit is not ready yet, the module is still loading) must be retried, otherwise

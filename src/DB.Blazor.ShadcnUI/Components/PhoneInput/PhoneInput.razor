@@ -10,7 +10,7 @@
     rules, as-you-type country search inside the selector, and the library's "International" row.
 *@
 
-<div data-slot="phone-input" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+<div data-slot="phone-input" class="@Classes" style="@Style" @attributes="RootAttributes">
     @if (ShowCountrySelect)
     {
         <Select TItem="PhoneCountry" Value="_selected" ValueChanged="OnCountrySelectedAsync"
@@ -37,9 +37,10 @@
         </Select>
     }
 
-    <input @key="_inputVersion" data-slot="phone-input-control" type="tel" value="@DisplayValue"
+    <input @key="_inputVersion" id="@Id" data-slot="phone-input-control" type="tel" value="@DisplayValue"
            placeholder="@EffectivePlaceholder" name="@Name" class="@InputClasses"
-           inputmode="tel" autocomplete="tel" disabled="@Disabled" readonly="@ReadOnly"
+           inputmode="tel" autocomplete="@(AutoComplete ?? "tel")" disabled="@Disabled" readonly="@ReadOnly"
+           required="@(Required ? "required" : null)" aria-required="@(Required ? "true" : null)"
            aria-label="@(AriaLabel ?? ShadcnLocalizer.Get("Phone number"))"
            aria-invalid="@(IsInvalid ? "true" : null)" data-invalid="@(IsInvalid ? "true" : null)"
            @oninput="HandleInputAsync" @onblur="HandleBlur" />

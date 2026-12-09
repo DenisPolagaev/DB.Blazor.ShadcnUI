@@ -128,6 +128,22 @@ public partial class ResponsiveDialog : ShadcnComponent, IAsyncDisposable
     [Parameter]
     public bool Modal { get; set; } = true;
 
+    /// <summary>Returns focus to the opener on close; <see langword="true"/> by default.</summary>
+    [Parameter]
+    public bool RestoreFocus { get; set; } = true;
+
+    /// <summary>Keeps Tab inside the panel while it is open; <see langword="true"/> by default.</summary>
+    [Parameter]
+    public bool TrapFocus { get; set; } = true;
+
+    /// <summary>Accessible name of the panel, rendered as <c>aria-label</c> instead of a generated title reference.</summary>
+    [Parameter]
+    public string? AriaLabel { get; set; }
+
+    /// <summary>Text direction of the panel: <c>ltr</c>, <c>rtl</c> or <see langword="null"/>.</summary>
+    [Parameter]
+    public string? Dir { get; set; }
+
     /// <summary>Inline <c>z-index</c> of the desktop overlay and panel; 50 by default.</summary>
     [Parameter]
     public int ZIndex { get; set; } = 50;

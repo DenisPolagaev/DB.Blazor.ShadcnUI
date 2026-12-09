@@ -115,6 +115,25 @@ public partial class NumberField : ShadcnComponent
     [Parameter]
     public string? AriaLabel { get; set; }
 
+    /// <summary>Marks the input as required for form validation.</summary>
+    [Parameter]
+    public bool Required { get; set; }
+
+    /// <summary>
+    /// Typed DOM <c>id</c> of the numeric input, for <c>Label.For</c> and ARIA wiring. A splatted
+    /// <c>id</c> keeps working when this is left <c>null</c>.
+    /// </summary>
+    [Parameter]
+    public string? Id { get; set; }
+
+    /// <summary>Native <c>autocomplete</c> hint; <c>null</c> keeps the neutral <c>off</c>.</summary>
+    [Parameter]
+    public string? AutoComplete { get; set; }
+
+    /// <summary>Native <c>inputmode</c>; <c>null</c> keeps the numeric <c>decimal</c> keyboard.</summary>
+    [Parameter]
+    public string? InputMode { get; set; }
+
     /// <summary>Expression for validation messages when the field is used inside an <c>EditForm</c>.</summary>
     [Parameter]
     public Expression<Func<decimal?>>? ValueExpression { get; set; }
@@ -124,6 +143,15 @@ public partial class NumberField : ShadcnComponent
 
     /// <summary>The step actually applied; a non-positive <see cref="Step"/> falls back to <c>1</c>.</summary>
     private decimal EffectiveStep => Step > 0m ? Step : 1m;
+
+    /// <summary>
+    /// The lower bound actually applied. An inverted <see cref="Min"/>/<see cref="Max"/> pair is
+    /// swapped instead of throwing or leaving an empty range.
+    /// </summary>
+    private decimal? EffectiveMin => Min.HasValue && Max.HasValue && Min.Value > Max.Value ? Max : Min;
+
+    /// <summary>The upper bound actually applied; see <see cref="EffectiveMin"/>.</summary>
+    private decimal? EffectiveMax => Min.HasValue && Max.HasValue && Min.Value > Max.Value ? Min : Max;
 
     /// <summary>Fraction digits of the default display format.</summary>
     private int StepDecimals => Math.Clamp((decimal.GetBits(EffectiveStep)[3] >> 16) & 0x7F, 0, 10);
@@ -141,11 +169,11 @@ public partial class NumberField : ShadcnComponent
 
     /// <summary>True when the value cannot be decremented any further.</summary>
     private bool DecrementDisabled => Disabled || ReadOnly ||
-                                      (Min.HasValue && Value.HasValue && Value.Value <= Min.Value);
+                                      (EffectiveMin.HasValue && Value.HasValue && Value.Value <= EffectiveMin.Value);
 
     /// <summary>True when the value cannot be incremented any further.</summary>
     private bool IncrementDisabled => Disabled || ReadOnly ||
-                                      (Max.HasValue && Value.HasValue && Value.Value >= Max.Value);
+                                      (EffectiveMax.HasValue && Value.HasValue && Value.Value >= EffectiveMax.Value);
 
     /// <summary>The rendered text: the raw draft while editing, the formatted value otherwise.</summary>
     private string? RenderedText => _text ?? FormatValue(Value);
@@ -209,14 +237,14 @@ public partial class NumberField : ShadcnComponent
     /// <summary>Clamps to the configured bounds.</summary>
     private decimal Clamp(decimal value)
     {
-        if (Max.HasValue && value > Max.Value)
+        if (EffectiveMax is { } max && value > max)
         {
-            value = Max.Value;
+            value = max;
         }
 
-        if (Min.HasValue && value < Min.Value)
+        if (EffectiveMin is { } min && value < min)
         {
-            value = Min.Value;
+            value = min;
         }
 
         return value;
@@ -328,14 +356,14 @@ public partial class NumberField : ShadcnComponent
                 break;
 
             case "Home":
-                await SetValueAsync(Clamp(Min ?? 0m));
+                await SetValueAsync(Clamp(EffectiveMin ?? 0m));
                 _text = FormatValue(Value);
                 break;
 
             case "End":
-                if (Max.HasValue)
+                if (EffectiveMax is { } max)
                 {
-                    await SetValueAsync(Clamp(Max.Value));
+                    await SetValueAsync(Clamp(max));
                     _text = FormatValue(Value);
                 }
 
@@ -380,11 +408,11 @@ public partial class NumberField : ShadcnComponent
         }
         else if (direction > 0)
         {
-            origin = Min ?? 0m;
+            origin = EffectiveMin ?? 0m;
         }
         else
         {
-            origin = Max ?? 0m;
+            origin = EffectiveMax ?? 0m;
         }
 
         var next = Clamp(Round(origin + (EffectiveStep * multiplier * direction)));
@@ -587,7 +615,17 @@ public partial class NumberField : ShadcnComponent
         return true;
     }
 
-    private string? Classes => MergeClass("cn-number-field flex w-full flex-col items-start gap-2");
+    private string? Classes => ShadcnSplat.MergeClass(
+        AdditionalAttributes,
+        MergeClass("cn-number-field flex w-full flex-col items-start gap-2"));
+
+    private string? Styles => ShadcnSplat.MergeStyle(AdditionalAttributes, Style);
+
+    private IReadOnlyDictionary<string, object>? Attributes => ShadcnSplat.Resolve(
+        AdditionalAttributes,
+        ("id", Id),
+        ("class", Classes),
+        ("style", Styles));
 
     private static string GroupClasses =>
         "cn-number-field-group h-9 gap-0 p-0 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 " +

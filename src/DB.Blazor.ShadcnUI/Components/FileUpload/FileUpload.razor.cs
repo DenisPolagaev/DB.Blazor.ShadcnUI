@@ -88,6 +88,14 @@ public partial class FileUpload : ShadcnComponent, IDisposable
     [Parameter]
     public string? AriaLabel { get; set; }
 
+    /// <summary>Explicit id of the native file input; a generated id is used when omitted.</summary>
+    [Parameter]
+    public string? Id { get; set; }
+
+    /// <summary>Marks the native file input and the dropzone as required.</summary>
+    [Parameter]
+    public bool Required { get; set; }
+
     /// <summary>
     /// Per-file upload callback. Receives the item and a token cancelled by removal or disposal;
     /// the row is marked <see cref="FileUploadStatus.Uploading"/> before the call and
@@ -135,6 +143,11 @@ public partial class FileUpload : ShadcnComponent, IDisposable
 
     private string? Classes => MergeClass("cn-file-upload flex w-full flex-col gap-3");
 
+    private string EffectiveInputId => Id ?? _inputId;
+
+    /// <summary>Splatted root attributes with the explicit <c>Class</c>/<c>Style</c> winning.</summary>
+    private IReadOnlyDictionary<string, object>? RootAttributes => FormAttributeSplat.Root(AdditionalAttributes);
+
     private string? DropzoneClasses => MergeClass(Cx(
         "cn-file-upload-dropzone relative flex min-h-32 cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-lg border border-dashed border-input bg-background p-6 text-center transition-colors hover:bg-muted/50",
         _isDragging ? "border-primary bg-primary/5" : null,
@@ -170,9 +183,10 @@ public partial class FileUpload : ShadcnComponent, IDisposable
         {
             // InputFile exposes only its ElementReference; Blazor has no click API for it, so the
             // browser's native click is issued by id. This is the only interop call in the component.
+            var elementId = System.Text.Json.JsonSerializer.Serialize(EffectiveInputId);
             await Js.InvokeVoidAsync(
                 "eval",
-                $"document.getElementById('{_inputId}')?.click()");
+                $"document.getElementById({elementId})?.click()");
         }
         catch (Exception exception) when (exception is JSException or JSDisconnectedException or InvalidOperationException or ObjectDisposedException)
         {

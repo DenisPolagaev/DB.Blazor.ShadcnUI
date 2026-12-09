@@ -73,6 +73,21 @@ public partial class Rating : ShadcnComponent
     [Parameter]
     public string? AriaLabel { get; set; }
 
+    /// <summary>Native form field name; when set, a hidden input posts the committed value.</summary>
+    [Parameter]
+    public string? Name { get; set; }
+
+    /// <summary>Exposes the group as required through <c>aria-required="true"</c>.</summary>
+    [Parameter]
+    public bool Required { get; set; }
+
+    /// <summary>
+    /// Typed DOM <c>id</c> of the <c>radiogroup</c>, for <c>Label.For</c> and ARIA wiring. A
+    /// splatted <c>id</c> keeps working when this is left <c>null</c>.
+    /// </summary>
+    [Parameter]
+    public string? Id { get; set; }
+
     /// <summary>Shows the numeric value next to the stars.</summary>
     [Parameter]
     public bool ShowValue { get; set; }
@@ -252,7 +267,18 @@ public partial class Rating : ShadcnComponent
     /// <summary>Rounds to the half or whole grid.</summary>
     private double Snap(double value) => Math.Round(value / EffectivePrecision, MidpointRounding.AwayFromZero) * EffectivePrecision;
 
-    private string? Classes => MergeClass("cn-rating flex items-center gap-2");
+    private string? Classes => ShadcnSplat.MergeClass(
+        AdditionalAttributes,
+        MergeClass("cn-rating flex items-center gap-2"));
+
+    private string? Styles => ShadcnSplat.MergeStyle(AdditionalAttributes, Style);
+
+    private IReadOnlyDictionary<string, object>? Attributes => ShadcnSplat.Resolve(
+        AdditionalAttributes,
+        ("id", Id),
+        ("aria-required", Required ? "true" : null),
+        ("class", Classes),
+        ("style", Styles));
 
     private static string ItemsClasses => "cn-rating-items flex items-center gap-1";
 
