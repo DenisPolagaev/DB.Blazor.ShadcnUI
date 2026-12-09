@@ -2,12 +2,9 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class PopoverAnchor : ShadcnComponent
+public partial class PopoverAnchor : ShadcnPart
 {
     [CascadingParameter] private Popover? Root { get; set; }
-
-    /// <summary>The element the popover is positioned against.</summary>
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     /// <inheritdoc />
     protected override void OnInitialized()

@@ -1,10 +1,9 @@
-using System.Linq.Expressions;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class NativeSelect : ShadcnComponent
+public partial class NativeSelect : ShadcnValueBase<string>
 {
     private readonly EditContextValidationWatcher _validationWatcher;
     private string? _lastValue;
@@ -24,35 +23,11 @@ public partial class NativeSelect : ShadcnComponent
     /// <summary>Native select size.</summary>
     [Parameter] public NativeSelectSize Size { get; set; } = NativeSelectSize.Default;
 
-    /// <summary>Two-way bound value (<c>@bind-Value</c>).</summary>
-    [Parameter] public string? Value { get; set; }
-
-    /// <summary>Value change callback.</summary>
-    [Parameter] public EventCallback<string?> ValueChanged { get; set; }
-
-    /// <summary>Expression for the bound value when the select is used inside an <c>EditForm</c>.</summary>
-    [Parameter] public Expression<Func<string?>>? ValueExpression { get; set; }
-
-    /// <summary>Disables the select.</summary>
-    [Parameter] public bool Disabled { get; set; }
+    /// <summary>Allows the native select to submit multiple selected options.</summary>
+    [Parameter] public bool Multiple { get; set; }
 
     /// <summary><see cref="NativeSelectOption"/> and <see cref="NativeSelectOptGroup"/> children.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
-
-    /// <summary>
-    /// Typed DOM <c>id</c> of the native <c>&lt;select&gt;</c>, for <c>Label.For</c> and ARIA wiring.
-    /// A splatted <c>id</c> keeps working when this is left <c>null</c>.
-    /// </summary>
-    [Parameter] public string? Id { get; set; }
-
-    /// <summary>Marks the native select as required for form validation.</summary>
-    [Parameter] public bool Required { get; set; }
-
-    /// <summary>Accessible name forwarded to the native select as <c>aria-label</c>.</summary>
-    [Parameter] public string? AriaLabel { get; set; }
-
-    /// <summary>Allows the native select to submit multiple selected options.</summary>
-    [Parameter] public bool Multiple { get; set; }
 
     /// <summary>True when the bound field currently has validation messages.</summary>
     internal bool IsInvalid => EditContextBridge.IsInvalid(CurrentEditContext, ValueExpression);

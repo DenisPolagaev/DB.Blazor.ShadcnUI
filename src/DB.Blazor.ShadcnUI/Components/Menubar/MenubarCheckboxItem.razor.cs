@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Components.Web;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class MenubarCheckboxItem : ShadcnComponent
+public partial class MenubarCheckboxItem : ShadcnPart
 {
     [CascadingParameter] private MenubarMenu? Root { get; set; }
 
@@ -15,8 +15,6 @@ public partial class MenubarCheckboxItem : ShadcnComponent
 
     /// <summary>Disables the item.</summary>
     [Parameter] public bool Disabled { get; set; }
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private async Task HandleClickAsync()
     {

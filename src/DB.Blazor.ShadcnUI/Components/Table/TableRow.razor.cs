@@ -2,9 +2,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class TableRow : ShadcnComponent
+public partial class TableRow : ShadcnPart
 {
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
     private string? Classes => MergeClass("cn-table-row has-aria-expanded:bg-muted/50");
 }

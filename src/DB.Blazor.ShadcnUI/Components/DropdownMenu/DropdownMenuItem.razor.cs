@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Components.Web;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class DropdownMenuItem : ShadcnComponent
+public partial class DropdownMenuItem : ShadcnPart
 {
     [CascadingParameter] private DropdownMenu? Root { get; set; }
 
@@ -18,8 +18,6 @@ public partial class DropdownMenuItem : ShadcnComponent
 
     /// <summary>Runs when the item is chosen; the menu then closes.</summary>
     [Parameter] public EventCallback OnClick { get; set; }
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private async Task HandleClickAsync()
     {

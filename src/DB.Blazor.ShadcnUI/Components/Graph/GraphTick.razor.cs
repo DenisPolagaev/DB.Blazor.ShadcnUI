@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class GraphTick : ShadcnComponent
+public partial class GraphTick : GraphComponentBase
 {
     /// <summary>The glyph.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }

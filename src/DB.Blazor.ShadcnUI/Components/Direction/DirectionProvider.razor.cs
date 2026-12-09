@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class DirectionProvider : ShadcnComponent
+public partial class DirectionProvider : ShadcnPart
 {
     /// <summary>The direction of this subtree; a nested provider inherits the parent value when omitted.</summary>
     [Parameter]
@@ -11,10 +11,6 @@ public partial class DirectionProvider : ShadcnComponent
     /// <summary>Raw <c>dir</c> attribute (Radix's <c>dir</c> prop); overrides <see cref="Direction"/> when set.</summary>
     [Parameter]
     public string? Dir { get; set; }
-
-    /// <summary>The subtree that reads the direction.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     [CascadingParameter]
     private ShadcnDirection? ParentDirection { get; set; }

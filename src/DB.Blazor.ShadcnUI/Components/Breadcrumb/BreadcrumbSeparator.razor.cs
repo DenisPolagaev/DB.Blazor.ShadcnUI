@@ -2,9 +2,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class BreadcrumbSeparator : ShadcnComponent
+public partial class BreadcrumbSeparator : ShadcnPart
 {
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
     private string? Classes => MergeClass("cn-breadcrumb-separator");
 }

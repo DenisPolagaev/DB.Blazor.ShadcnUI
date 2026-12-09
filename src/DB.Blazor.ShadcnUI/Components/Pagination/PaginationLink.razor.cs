@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Components.Web;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class PaginationLink : ShadcnComponent
+public partial class PaginationLink : ShadcnPart
 {
     /// <summary>Marks the current page (<c>aria-current="page"</c> + the outline variant).</summary>
     [Parameter] public bool IsActive { get; set; }
@@ -16,8 +16,6 @@ public partial class PaginationLink : ShadcnComponent
 
     /// <summary>Click handler.</summary>
     [Parameter] public EventCallback<Microsoft.AspNetCore.Components.Web.MouseEventArgs> OnClick { get; set; }
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private string? Classes => Cn.Merge(
         ButtonVariants.Get(IsActive ? ButtonVariant.Outline : ButtonVariant.Ghost, Size),

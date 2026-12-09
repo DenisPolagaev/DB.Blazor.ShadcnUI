@@ -11,7 +11,7 @@ namespace DB.Blazor.ShadcnUI;
 /// The component is disposed when the panel closes (<c>@if (root.IsOpen)</c>), so disposal is what
 /// unlocks scrolling and restores focus — the same lifecycle Radix gets from unmounting the portal.
 /// </remarks>
-public abstract class ShadcnOverlayBase : ShadcnComponent, IAsyncDisposable
+public abstract class ShadcnOverlayBase : ShadcnPart, IAsyncDisposable
 {
     private IJSObjectReference? _module;
     private DotNetObjectReference<ShadcnOverlayBase>? _self;

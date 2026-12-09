@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Components.Web;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class ComboboxInput : ShadcnComponent
+public partial class ComboboxInput : ShadcnPart
 {
     private IComboboxContext? _root;
 
@@ -53,9 +53,6 @@ public partial class ComboboxInput : ShadcnComponent
 
     /// <summary>Disables the input independently of the root.</summary>
     [Parameter] public bool Disabled { get; set; }
-
-    /// <summary>Extra addons rendered inside the group (source's `children`).</summary>
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private Task HandleInputAsync(string? value) => Root?.SetInputValueAsync(value) ?? Task.CompletedTask;
 

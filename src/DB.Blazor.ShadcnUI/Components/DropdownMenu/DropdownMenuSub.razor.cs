@@ -7,17 +7,13 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// pointer leaves both the sub-trigger and the sub-content, and the two-phase close that lets the
 /// exit animation run.
 /// </summary>
-public partial class DropdownMenuSub : ShadcnComponent
+public partial class DropdownMenuSub : ShadcnPart
 {
     private bool _open;
     private bool _closing;
     private bool _disposed;
     private int _closeVersion;
     private CancellationTokenSource? _close;
-
-    /// <summary><see cref="DropdownMenuSubTrigger"/> and <see cref="DropdownMenuSubContent"/>.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     /// <summary>True when the submenu is open.</summary>
     public bool IsOpen => _open;

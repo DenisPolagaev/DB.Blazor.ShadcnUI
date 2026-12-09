@@ -2,11 +2,9 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class DialogFooter : ShadcnComponent
+public partial class DialogFooter : ShadcnPart
 {
     [CascadingParameter] private Dialog? Root { get; set; }
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     /// <summary>Renders a shadcn "Close" outline button (shadcn's <c>showCloseButton</c>).</summary>
     [Parameter] public bool ShowCloseButton { get; set; }

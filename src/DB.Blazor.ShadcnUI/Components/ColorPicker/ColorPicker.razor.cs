@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq.Expressions;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Web;
@@ -25,8 +24,14 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// form submission work without the module.
 /// </para>
 /// </remarks>
-public partial class ColorPicker : ShadcnEditableFieldBase, IAsyncDisposable
+public partial class ColorPicker : ShadcnEditableValueBase<string>, IAsyncDisposable
 {
+    /// <summary>Initializes <c>Value</c> to the <c>#000000</c> default it was declared with.</summary>
+    public ColorPicker()
+    {
+        Value = "#000000";
+    }
+
     /// <summary>The library-relative path of the pointer/eye-dropper module.</summary>
     internal const string ColorPickerModulePath = "./_content/DB.Blazor.ShadcnUI/dp-color-picker.js";
 
@@ -61,18 +66,7 @@ public partial class ColorPicker : ShadcnEditableFieldBase, IAsyncDisposable
     [CascadingParameter]
     private EditContext? CurrentEditContext { get; set; }
 
-    /// <summary>
-    /// The value as a string in <see cref="Format"/>; <c>#000000</c> by default, <c>null</c> for no
-    /// color (the trigger then shows <see cref="Placeholder"/>).
-    /// </summary>
-    [Parameter]
-    public string? Value { get; set; } = "#000000";
-
-    /// <summary>Value change callback with the formatted string.</summary>
-    [Parameter]
-    public EventCallback<string?> ValueChanged { get; set; }
-
-    /// <summary>The format written to <see cref="Value"/>: <c>hex</c> (default), <c>rgb</c>, <c>hsl</c> or <c>oklch</c>.</summary>
+    /// <summary>The format written to <c>Value</c>: <c>hex</c> (default), <c>rgb</c>, <c>hsl</c> or <c>oklch</c>.</summary>
     [Parameter]
     public string Format { get; set; } = "hex";
 
@@ -92,13 +86,9 @@ public partial class ColorPicker : ShadcnEditableFieldBase, IAsyncDisposable
     [Parameter]
     public bool ShowEyeDropper { get; set; } = true;
 
-    /// <summary>Trigger text while <see cref="Value"/> is <c>null</c> or empty.</summary>
+    /// <summary>Trigger text while <c>Value</c> is <c>null</c> or empty.</summary>
     [Parameter]
     public string? Placeholder { get; set; }
-
-    /// <summary>Expression for validation messages when the picker is used inside an <c>EditForm</c>.</summary>
-    [Parameter]
-    public Expression<Func<string?>>? ValueExpression { get; set; }
 
     /// <summary>The preset swatches; a small Tailwind palette when not set.</summary>
     [Parameter]

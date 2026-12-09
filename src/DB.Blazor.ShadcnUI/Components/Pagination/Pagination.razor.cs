@@ -2,11 +2,8 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class Pagination : ShadcnComponent
+public partial class Pagination : ShadcnPart
 {
-    /// <summary>Pagination links and items.</summary>
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
     /// <summary>
     /// Accessible name of the pagination landmark. When <c>null</c> (the default) the localized
     /// "pagination" string is used.

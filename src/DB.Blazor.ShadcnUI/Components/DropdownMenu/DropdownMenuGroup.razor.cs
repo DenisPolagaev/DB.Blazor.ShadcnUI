@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class DropdownMenuGroup : ShadcnComponent
+public partial class DropdownMenuGroup : ShadcnPart
 {
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 }

@@ -11,10 +11,6 @@ public partial class SheetContent : ShadcnOverlayBase
     [CascadingParameter]
     public Sheet? Root { get; set; }
 
-    /// <summary>Sheet body.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
-
     /// <summary>
     /// Returns focus to the element that opened the sheet when it closes; <see langword="true"/>
     /// by default.

@@ -2,15 +2,13 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class Item : ShadcnComponent
+public partial class Item : ShadcnPart
 {
     /// <summary><c>default</c>, <c>outline</c> or <c>muted</c>.</summary>
     [Parameter] public ItemVariant Variant { get; set; } = ItemVariant.Default;
 
     /// <summary><c>default</c> or <c>sm</c>.</summary>
     [Parameter] public ItemSize Size { get; set; } = ItemSize.Default;
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private string VariantName => Variant switch
     {

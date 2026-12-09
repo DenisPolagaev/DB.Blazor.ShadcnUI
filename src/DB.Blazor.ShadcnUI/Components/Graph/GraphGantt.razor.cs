@@ -2,11 +2,8 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class GraphGantt : ShadcnComponent
+public partial class GraphGantt : GraphGlyphComponentBase
 {
-    /// <summary>The title drawn as <c>[ TITLE ]</c> on the top edge.</summary>
-    [Parameter] public string? Title { get; set; }
-
     private (string Empty, string Mid, string Fill) _marks = ("-", "░", "█");
     private int? _playhead;
 
@@ -24,18 +21,6 @@ public partial class GraphGantt : ShadcnComponent
 
     /// <summary>The playhead as a fraction, <c>0..1</c>.</summary>
     [Parameter] public double? Progress { get; set; }
-
-    [Parameter] public GraphGlyphSet? Glyphs { get; set; }
-
-    [Parameter] public IReadOnlyList<string>? CustomGlyphs { get; set; }
-
-    [Parameter] public GraphFrameStyle Frame { get; set; } = GraphFrameStyle.Box;
-
-    [Parameter] public GraphPalette Palette { get; set; } = GraphPalette.Mono;
-
-    [Parameter] public string Corner { get; set; } = "+";
-
-    [Parameter] public string? BodyClass { get; set; }
 
     private static string AriaLabel(GraphGanttItem item)
     {

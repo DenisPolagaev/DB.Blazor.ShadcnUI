@@ -49,6 +49,7 @@ public partial class PivotTable<TItem> : ShadcnComponent
     private IReadOnlyList<PivotField<TItem>>? _viewColumns;
     private IReadOnlyList<PivotMeasure<TItem>>? _viewMeasures;
     private RenderFragment<PivotCellContext<TItem>>? _viewCellTemplate;
+    private RenderFragment<PivotVisibleRow>? _pivotRowTemplate;
     private DataTableDensity _viewDensity;
     private PivotAggregate _viewAggregate;
 

@@ -2,12 +2,10 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class FieldLabel : ShadcnComponent
+public partial class FieldLabel : ShadcnPart
 {
     /// <summary>Id of the labelled control (<c>for</c>).</summary>
     [Parameter] public string? For { get; set; }
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private string? Classes => Cn.Merge(
         "cn-field-label group/field-label peer/field-label flex w-fit",

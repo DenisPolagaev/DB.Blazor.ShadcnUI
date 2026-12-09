@@ -2,12 +2,12 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class CodeBlockLine : ShadcnComponent
+public partial class CodeBlockLine : ShadcnPart
 {
     /// <summary>Diff/highlight variant of the line.</summary>
     [Parameter] public CodeBlockLineVariant Variant { get; set; } = CodeBlockLineVariant.Default;
 
-    /// <summary>Plain line text; ignored when <see cref="ChildContent"/> is set.</summary>
+    /// <summary>Plain line text; ignored when <c>ChildContent</c> is set.</summary>
     [Parameter] public string? Text { get; set; }
 
     /// <summary>
@@ -34,8 +34,6 @@ public partial class CodeBlockLine : ShadcnComponent
 
         return base.SetParametersAsync(parameters);
     }
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     [CascadingParameter] private CodeBlockContext? Parent { get; set; }
 

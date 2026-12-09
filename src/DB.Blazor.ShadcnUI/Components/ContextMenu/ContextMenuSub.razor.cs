@@ -6,15 +6,11 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// A submenu inside a context menu: owns its open state, the hover grace period and the two-phase
 /// close, exactly like <see cref="DropdownMenuSub"/>.
 /// </summary>
-public partial class ContextMenuSub : ShadcnComponent
+public partial class ContextMenuSub : ShadcnPart
 {
     private bool _open;
     private bool _closing;
     private CancellationTokenSource? _close;
-
-    /// <summary><see cref="ContextMenuSubTrigger"/> and <see cref="ContextMenuSubContent"/>.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     /// <summary>True when the submenu is open.</summary>
     public bool IsOpen => _open;

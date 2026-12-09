@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class PdfSection : ShadcnComponent
+public partial class PdfSection : ShadcnPart
 {
     /// <summary>The section heading; optional.</summary>
     [Parameter]
@@ -15,10 +15,6 @@ public partial class PdfSection : ShadcnComponent
     /// <summary>Number of content columns, clamped to 1–4; <c>1</c> by default.</summary>
     [Parameter]
     public int Columns { get; set; } = 1;
-
-    /// <summary>The section content.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     private int EffectiveColumns => Columns switch
     {

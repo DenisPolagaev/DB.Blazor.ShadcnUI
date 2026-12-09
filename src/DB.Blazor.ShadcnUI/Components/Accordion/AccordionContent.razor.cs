@@ -3,13 +3,11 @@ using Microsoft.JSInterop;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class AccordionContent : ShadcnComponent
+public partial class AccordionContent : ShadcnPart
 {
     [CascadingParameter] private IAccordionItemContext? Item { get; set; }
 
     [Inject] private IJSRuntime Js { get; set; } = default!;
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private ElementReference _panel;
     private IJSObjectReference? _module;

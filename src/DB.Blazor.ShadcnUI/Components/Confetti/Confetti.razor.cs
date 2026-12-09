@@ -20,7 +20,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// with <c>fixed inset-0</c> for a page-wide effect, or place it inside a <c>relative</c> card.
 /// </para>
 /// </remarks>
-public partial class Confetti : ShadcnComponent, IAsyncDisposable
+public partial class Confetti : ShadcnPart, IAsyncDisposable
 {
     /// <summary>Razor-class-library asset path of the particle module; resolved against the host's base href.</summary>
     private const string ModulePath = "./_content/DB.Blazor.ShadcnUI/dp-confetti.js";
@@ -107,10 +107,6 @@ public partial class Confetti : ShadcnComponent, IAsyncDisposable
     /// <summary>Raised on the renderer when the burst has finished or was skipped for reduced motion.</summary>
     [Parameter]
     public EventCallback OnCompleted { get; set; }
-
-    /// <summary>Optional content rendered above the canvas (a trigger button, a caption, ...).</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     /// <summary>The clamped particle count.</summary>
     public int EffectiveParticleCount => Math.Clamp(ParticleCount, 1, 1000);

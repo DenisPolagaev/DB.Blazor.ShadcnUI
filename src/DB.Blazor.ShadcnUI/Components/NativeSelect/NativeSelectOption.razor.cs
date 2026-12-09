@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class NativeSelectOption : ShadcnComponent
+public partial class NativeSelectOption : ShadcnPart
 {
     private NativeSelect? _root;
 
@@ -11,13 +11,11 @@ public partial class NativeSelectOption : ShadcnComponent
     /// <summary>The option value.</summary>
     [Parameter] public string? Value { get; set; }
 
-    /// <summary>Explicitly selects the option (normally the parent <see cref="NativeSelect.Value"/> decides).</summary>
+    /// <summary>Explicitly selects the option (normally the parent <c>NativeSelect.Value</c> decides).</summary>
     [Parameter] public bool Selected { get; set; }
 
     /// <summary>Disables the option.</summary>
     [Parameter] public bool Disabled { get; set; }
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     protected override void OnInitialized()
     {

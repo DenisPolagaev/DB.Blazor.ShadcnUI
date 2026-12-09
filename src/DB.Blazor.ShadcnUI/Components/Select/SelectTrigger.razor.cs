@@ -3,7 +3,7 @@ using Microsoft.JSInterop;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class SelectTrigger : ShadcnComponent
+public partial class SelectTrigger : ShadcnPart
 {
     [CascadingParameter] private ISelectContext? Root { get; set; }
 
@@ -36,9 +36,6 @@ public partial class SelectTrigger : ShadcnComponent
     /// <c>FieldLabel For</c> needs this, because the generated id is not known to the consumer.
     /// </summary>
     [Parameter] public string? Id { get; set; }
-
-    /// <summary>The <c>SelectValue</c> children.</summary>
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private bool IsDisabled => Disabled || (Root?.Disabled ?? false);
 

@@ -2,12 +2,10 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class Badge : ShadcnComponent
+public partial class Badge : ShadcnPart
 {
     /// <summary>The visual variant, <see cref="BadgeVariant.Default"/> by default.</summary>
     [Parameter] public BadgeVariant Variant { get; set; } = BadgeVariant.Default;
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     /// <summary>Presence of the subject; <c>null</c> renders the plain badge.</summary>
     [Parameter] public BadgeStatus? Status { get; set; }

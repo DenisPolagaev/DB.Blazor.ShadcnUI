@@ -53,10 +53,6 @@ public partial class SelectContent : ShadcnDismissableBase
     [Parameter]
     public double SideOffset { get; set; } = 4;
 
-    /// <summary>The <see cref="SelectGroup"/>, <see cref="SelectLabel"/>, <c>SelectItem</c> and <see cref="SelectSeparator"/> children.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
-
     /// <inheritdoc />
     protected override void OnParametersSet()
     {

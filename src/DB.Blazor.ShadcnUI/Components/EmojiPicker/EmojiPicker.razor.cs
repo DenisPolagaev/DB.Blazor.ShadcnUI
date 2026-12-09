@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq.Expressions;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Web;
@@ -23,13 +22,13 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// without a new browser dependency.
 /// </para>
 /// <para>
-/// <see cref="Value"/> is the selected native glyph (with the chosen tone), or a custom value such
+/// <c>Value</c> is the selected native glyph (with the chosen tone), or a custom value such
 /// as <c>:partyparrot:</c>; <see cref="Placeholder"/> is shown on the trigger while it is empty.
-/// Selecting commits the value, notifies <c>EditForm</c> through <see cref="ValueExpression"/> and
+/// Selecting commits the value, notifies <c>EditForm</c> through <c>ValueExpression</c> and
 /// closes the popover when <see cref="CloseOnSelect"/> is true.
 /// </para>
 /// </remarks>
-public partial class EmojiPicker : ShadcnEditableFieldBase, IAsyncDisposable
+public partial class EmojiPicker : ShadcnEditableValueBase<string>, IAsyncDisposable
 {
     private readonly EditContextValidationWatcher _validationWatcher;
     private string? _internalValue;
@@ -62,18 +61,6 @@ public partial class EmojiPicker : ShadcnEditableFieldBase, IAsyncDisposable
     [CascadingParameter]
     private EditContext? CurrentEditContext { get; set; }
 
-    /// <summary>The selected value: a native glyph (with the tone), a shortcode wrapper or a custom string.</summary>
-    [Parameter]
-    public string? Value { get; set; }
-
-    /// <summary>Raised with the selected value (<c>@bind-Value</c>), and with <c>null</c> if a host clears it.</summary>
-    [Parameter]
-    public EventCallback<string?> ValueChanged { get; set; }
-
-    /// <summary>Expression for validation messages when the picker is used inside an <c>EditForm</c>.</summary>
-    [Parameter]
-    public Expression<Func<string?>>? ValueExpression { get; set; }
-
     /// <summary>Controlled open state; pair it with <see cref="OpenChanged"/> to control the popover.</summary>
     [Parameter]
     public bool Open { get; set; }
@@ -82,7 +69,7 @@ public partial class EmojiPicker : ShadcnEditableFieldBase, IAsyncDisposable
     [Parameter]
     public EventCallback<bool> OpenChanged { get; set; }
 
-    /// <summary>Trigger text while <see cref="Value"/> is empty.</summary>
+    /// <summary>Trigger text while <c>Value</c> is empty.</summary>
     [Parameter]
     public string? Placeholder { get; set; }
 

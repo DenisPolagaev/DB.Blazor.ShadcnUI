@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq.Expressions;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Web;
@@ -22,11 +21,11 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// left half of a star commits <c>n - 0.5</c> and the right half <c>n</c>, using the pointer offset
 /// inside the 20px star box (the same measurement DiceUI takes from
 /// <c>getBoundingClientRect</c>); a click without a usable offset is treated as the right half.
-/// <see cref="Value"/> is clamped to <c>0..Max</c> for display but is not silently rewritten when
+/// <c>Value</c> is clamped to <c>0..Max</c> for display but is not silently rewritten when
 /// the parent passes an out-of-range value; the next interaction snaps it.
 /// </para>
 /// </remarks>
-public partial class Rating : ShadcnEditableFieldBase
+public partial class Rating : ShadcnEditableValueBase<double>
 {
     /// <summary>The width of one star in CSS pixels; half-precision hit testing splits it in two.</summary>
     private const double StarSizePixels = 20d;
@@ -36,14 +35,6 @@ public partial class Rating : ShadcnEditableFieldBase
     /// <summary>The ambient form context, used only to notify <c>EditForm</c> and read validity.</summary>
     [CascadingParameter]
     private EditContext? CurrentEditContext { get; set; }
-
-    /// <summary>The committed rating, <c>0</c>..<see cref="Max"/>.</summary>
-    [Parameter]
-    public double Value { get; set; }
-
-    /// <summary>Value change callback, raised on click and on every keyboard change.</summary>
-    [Parameter]
-    public EventCallback<double> ValueChanged { get; set; }
 
     /// <summary>The maximum rating (the number of stars), <c>5</c> by default.</summary>
     [Parameter]
@@ -73,10 +64,6 @@ public partial class Rating : ShadcnEditableFieldBase
     [Parameter]
     public RenderFragment? EmptyIcon { get; set; }
 
-    /// <summary>Expression for validation messages when the field is used inside an <c>EditForm</c>.</summary>
-    [Parameter]
-    public Expression<Func<double>>? ValueExpression { get; set; }
-
     /// <summary>The step actually applied: <c>1</c> or <c>0.5</c>.</summary>
     private double EffectivePrecision => Precision >= 1d ? 1d : 0.5d;
 
@@ -89,7 +76,7 @@ public partial class Rating : ShadcnEditableFieldBase
     /// <summary>The value painted while hovering, otherwise the committed value.</summary>
     private double PreviewValue => Math.Clamp(_hovered ?? Value, 0d, EffectiveMax);
 
-    /// <summary>True when the field has validation messages for <see cref="ValueExpression"/>.</summary>
+    /// <summary>True when the field has validation messages for <c>ValueExpression</c>.</summary>
     private bool IsInvalid => CurrentEditContext is not null &&
                               ValueExpression is not null &&
                               CurrentEditContext.GetValidationMessages(FieldIdentifier.Create(ValueExpression)).Any();

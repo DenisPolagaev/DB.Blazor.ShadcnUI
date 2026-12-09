@@ -370,22 +370,6 @@
         }
     </text>;
 
-    /// <summary>
-    /// The value a default editor renders. A date is converted to the <c>yyyy-MM-dd</c> form a native
-    /// <c>input type="date"</c> requires; every other type keeps the collected text.
-    /// </summary>
-    private string? RowEditInputValue(DataTableColumn<TItem> column)
-    {
-        var value = CurrentRowEdit?.GetValue(column.Id);
-        if (column.Type == DataTableColumnType.Date && value is not null &&
-            DateTime.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var date))
-        {
-            return date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-        }
-
-        return value;
-    }
-
     /// <summary>The responsive card body: <see cref="CardTemplate"/>, then <see cref="RowRender"/>, then a label/value list.</summary>
     private RenderFragment CardContent(TItem item) => @<text>
         @if (CardTemplate is not null)
@@ -464,12 +448,6 @@
                     OnClick="@(_ => CancelRowEditAsync())">@ShadcnLocalizer.Get("Cancel")</Button>
         </div>
     </div>;
-
-    /// <summary>The padding that indents a child row at <paramref name="depth"/>.</summary>
-    private static string ChildIndentStyle(int depth) =>
-        "padding-inline-start: " + (depth * 16).ToString(CultureInfo.InvariantCulture) + "px";
-
-    private RenderFragment<DataTableChildRow>? _childRowView;
 
     /// <summary>
     /// One loaded child row plus its own descendants. The children render after the row so the
@@ -552,8 +530,6 @@
             }
         }
     </text>;
-
-    private RenderFragment<DataTableRowView>? _rowTemplate;
 
     /// <summary>One body row: a group row, or an item row plus its expanded detail row.</summary>
     /// <remarks>

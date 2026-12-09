@@ -3,29 +3,13 @@ using Microsoft.AspNetCore.Components;
 namespace DB.Blazor.ShadcnUI.Components;
 
 /// <summary>shadcn/ui <c>HoverCardContent</c>: a dismissable card shown next to its trigger.</summary>
-public partial class HoverCardContent : ShadcnDismissableBase
+public partial class HoverCardContent : ShadcnFloatingContentBase
 {
     private ElementReference _panel;
 
     /// <summary>The hover card root this content belongs to.</summary>
     [CascadingParameter]
     public HoverCard? Root { get; set; }
-
-    /// <summary>Preferred side of the trigger: <c>bottom</c> by default.</summary>
-    [Parameter]
-    public string Side { get; set; } = "bottom";
-
-    /// <summary>Alignment against the trigger (<c>center</c> by default, like shadcn).</summary>
-    [Parameter]
-    public string Align { get; set; } = "center";
-
-    /// <summary>Gap between trigger and card (4 by default).</summary>
-    [Parameter]
-    public double SideOffset { get; set; } = 4;
-
-    /// <summary>Card body.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     /// <inheritdoc />
     protected override void OnParametersSet()

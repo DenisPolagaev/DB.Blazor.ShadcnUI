@@ -20,16 +20,12 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// <c>prefers-reduced-motion: reduce</c> stops the animation and leaves the first track static.
 /// </para>
 /// </remarks>
-public partial class Marquee : ShadcnComponent
+public partial class Marquee : ShadcnPart
 {
     private const int MaximumRepeat = 50;
 
-    /// <summary>The content of one track, repeated <see cref="Repeat"/> times.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
-
     /// <summary>
-    /// One fragment per item. When set it takes precedence over <see cref="ChildContent"/>; each
+    /// One fragment per item. When set it takes precedence over <c>ChildContent</c>; each
     /// fragment is rendered inside every track, in order, so items can be keyed by the caller.
     /// </summary>
     [Parameter]

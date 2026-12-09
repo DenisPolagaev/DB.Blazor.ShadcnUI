@@ -3,11 +3,8 @@ using Microsoft.JSInterop;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class GraphActivity : ShadcnComponent
+public partial class GraphActivity : GraphGlyphComponentBase
 {
-    /// <summary>The title drawn as <c>[ TITLE ]</c> on the top edge.</summary>
-    [Parameter] public string? Title { get; set; }
-
     private sealed record Cell(DateOnly Date, double Count, bool InRange);
 
     private sealed record Week(List<Cell> Days);
@@ -40,18 +37,6 @@ public partial class GraphActivity : ShadcnComponent
     [Parameter] public bool ShowCaption { get; set; } = true;
 
     [Parameter] public string? Caption { get; set; }
-
-    [Parameter] public GraphGlyphSet? Glyphs { get; set; }
-
-    [Parameter] public IReadOnlyList<string>? CustomGlyphs { get; set; }
-
-    [Parameter] public GraphFrameStyle Frame { get; set; } = GraphFrameStyle.Box;
-
-    [Parameter] public GraphPalette Palette { get; set; } = GraphPalette.Mono;
-
-    [Parameter] public string Corner { get; set; } = "+";
-
-    [Parameter] public string? BodyClass { get; set; }
 
     protected override void OnParametersSet()
     {

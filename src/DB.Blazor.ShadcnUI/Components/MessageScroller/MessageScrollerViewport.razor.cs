@@ -2,15 +2,12 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class MessageScrollerViewport : ShadcnComponent
+public partial class MessageScrollerViewport : ShadcnPart
 {
     private ElementReference _viewport;
 
     /// <summary>The frame that owns the scroll state.</summary>
     [CascadingParameter] private MessageScroller? Root { get; set; }
-
-    /// <summary>The rows.</summary>
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     /// <summary>Native <c>role</c>; <c>region</c> by default like the primitive.</summary>
     [Parameter] public string Role { get; set; } = "region";

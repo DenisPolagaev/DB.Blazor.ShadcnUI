@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class MenubarRadioGroup<TItem> : ShadcnComponent
+public partial class MenubarRadioGroup<TItem> : ShadcnPart
 {
     /// <summary>Selected value (<c>@bind-Value</c>).</summary>
     [Parameter] public TItem? Value { get; set; }
@@ -12,8 +12,6 @@ public partial class MenubarRadioGroup<TItem> : ShadcnComponent
 
     /// <summary>Equality comparer for values; defaults to <see cref="EqualityComparer{T}.Default"/>.</summary>
     [Parameter] public IEqualityComparer<TItem>? Comparer { get; set; }
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     /// <summary>
     /// Declarative items: when set, the group is generated from this collection instead of the

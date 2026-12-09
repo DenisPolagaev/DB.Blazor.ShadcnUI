@@ -2,13 +2,10 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class TraceLine : ShadcnComponent
+public partial class TraceLine : ShadcnPart
 {
     /// <summary><c>running</c>, <c>error</c> or <c>pending</c>; when unset no <c>data-status</c> is rendered.</summary>
     [Parameter] public TraceStatus? Status { get; set; }
-
-    /// <summary>The icon, title and description of the line.</summary>
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private string? StatusName => Status?.ToDataValue();
 

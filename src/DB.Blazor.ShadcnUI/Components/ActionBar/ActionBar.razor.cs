@@ -26,7 +26,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// <see cref="SelectionCount"/> itself.
 /// </para>
 /// </remarks>
-public partial class ActionBar : ShadcnComponent, IAsyncDisposable
+public partial class ActionBar : ShadcnPart, IAsyncDisposable
 {
     /// <summary>Razor-class-library asset path of the selection module; resolved against the host's base href.</summary>
     private const string ModulePath = "./_content/DB.Blazor.ShadcnUI/dp-text-selection.js";
@@ -84,13 +84,9 @@ public partial class ActionBar : ShadcnComponent, IAsyncDisposable
     [Parameter]
     public bool Modal { get; set; }
 
-    /// <summary>The toolbar content, typically <see cref="Button"/>s and separators.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
-
     /// <summary>
     /// The selection-aware part of the toolbar (a summary, a count, a close button). Receives the
-    /// current <see cref="ActionBarSelection"/>; rendered before <see cref="ChildContent"/>.
+    /// current <see cref="ActionBarSelection"/>; rendered before <c>ChildContent</c>.
     /// </summary>
     [Parameter]
     public RenderFragment<ActionBarSelection>? ContentTemplate { get; set; }

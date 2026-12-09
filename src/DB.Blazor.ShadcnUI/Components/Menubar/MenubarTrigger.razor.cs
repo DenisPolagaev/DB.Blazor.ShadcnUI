@@ -2,13 +2,11 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class MenubarTrigger : ShadcnComponent
+public partial class MenubarTrigger : ShadcnPart
 {
     [CascadingParameter] private MenubarMenu? Root { get; set; }
 
     [CascadingParameter] private Menubar? Bar { get; set; }
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private async Task ToggleAsync()
     {

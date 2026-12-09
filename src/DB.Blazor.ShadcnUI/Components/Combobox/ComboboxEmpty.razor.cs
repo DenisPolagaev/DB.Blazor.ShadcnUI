@@ -3,11 +3,9 @@ using Microsoft.AspNetCore.Components.Web;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class ComboboxEmpty : ShadcnComponent
+public partial class ComboboxEmpty : ShadcnPart
 {
     [CascadingParameter] private IComboboxContext? Root { get; set; }
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private string? CreateClasses => MergeClass(
         "cn-combobox-item cn-combobox-create relative flex w-full cursor-default items-center outline-hidden select-none");

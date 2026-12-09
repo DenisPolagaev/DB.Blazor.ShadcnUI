@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Components.Forms;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class FieldError : ShadcnComponent
+public partial class FieldError : ShadcnPart
 {
     private readonly EditContextValidationWatcher _validationWatcher;
 
@@ -13,9 +13,6 @@ public partial class FieldError : ShadcnComponent
     {
         _validationWatcher = new EditContextValidationWatcher(() => InvokeAsync(StateHasChanged));
     }
-
-    /// <summary>Explicit content; when set it wins over <see cref="Errors"/> and <see cref="For"/> (shadcn's <c>children</c>).</summary>
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     /// <summary>Error messages, de-duplicated like the React <c>errors</c> prop.</summary>
     [Parameter] public IReadOnlyList<string?>? Errors { get; set; }

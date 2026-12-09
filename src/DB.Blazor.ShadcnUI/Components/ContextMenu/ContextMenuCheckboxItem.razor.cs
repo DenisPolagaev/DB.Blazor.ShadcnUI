@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Components.Web;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class ContextMenuCheckboxItem : ShadcnComponent
+public partial class ContextMenuCheckboxItem : ShadcnPart
 {
     private ContextMenu? _root;
 
@@ -17,8 +17,6 @@ public partial class ContextMenuCheckboxItem : ShadcnComponent
 
     /// <summary>Disables the item.</summary>
     [Parameter] public bool Disabled { get; set; }
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     /// <inheritdoc />
     protected override void OnInitialized() => _root = Root;

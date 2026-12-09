@@ -2,11 +2,8 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class MessageScrollerContent : ShadcnComponent
+public partial class MessageScrollerContent : ShadcnPart
 {
-    /// <summary>The rows, every direct child wrapped in a <see cref="MessageScrollerItem"/>.</summary>
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
     /// <summary>Native <c>role</c>; <c>log</c> by default so new rows can be announced.</summary>
     [Parameter] public string Role { get; set; } = "log";
 

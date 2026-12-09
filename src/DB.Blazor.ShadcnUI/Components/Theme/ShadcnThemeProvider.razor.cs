@@ -4,7 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class ShadcnThemeProvider : ShadcnComponent
+public partial class ShadcnThemeProvider : ShadcnPart
 {
     [Inject]
     private IServiceProvider Services { get; set; } = default!;
@@ -21,10 +21,6 @@ public partial class ShadcnThemeProvider : ShadcnComponent
     /// </summary>
     [Parameter]
     public ShadcnTheme? Theme { get; set; }
-
-    /// <summary>The subtree that receives the cascaded theme.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     private IShadcnThemeService? _service;
     private ShadcnTheme _state = ShadcnTheme.Default;

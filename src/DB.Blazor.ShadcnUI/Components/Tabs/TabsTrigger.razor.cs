@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Components.Web;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class TabsTrigger<TItem> : ShadcnComponent
+public partial class TabsTrigger<TItem> : ShadcnPart
 {
     [CascadingParameter] private Tabs<TItem>? Owner { get; set; }
 
@@ -12,8 +12,6 @@ public partial class TabsTrigger<TItem> : ShadcnComponent
 
     /// <summary>Disables the trigger.</summary>
     [Parameter] public bool Disabled { get; set; }
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private ElementReference _element;
 

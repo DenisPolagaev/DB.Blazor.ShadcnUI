@@ -15,7 +15,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// requested from the item that becomes active (<c>ElementReference.FocusAsync</c>) and is best-effort:
 /// a prerendered or disconnected circuit simply keeps the activation.
 /// </remarks>
-public partial class Stepper : ShadcnComponent
+public partial class Stepper : ShadcnPart
 {
     private readonly Dictionary<int, ItemRegistration> _items = [];
     private readonly HashSet<int> _completed = [];
@@ -52,10 +52,6 @@ public partial class Stepper : ShadcnComponent
     /// <summary>Renders a separator after every item except the last (when <see cref="StepCount"/> is set).</summary>
     [Parameter]
     public bool ShowSeparator { get; set; } = true;
-
-    /// <summary>The <see cref="StepperItem"/> children.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     /// <summary>
     /// Accessible name of the step list. When <c>null</c> (the default) the localized "Steps"

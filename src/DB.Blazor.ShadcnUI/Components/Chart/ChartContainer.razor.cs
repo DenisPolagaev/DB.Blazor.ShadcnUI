@@ -4,7 +4,7 @@ using Microsoft.JSInterop;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class ChartContainer : ShadcnComponent
+public partial class ChartContainer : ShadcnPart
 {
     /// <summary>
     /// The full class list of <c>ChartContainer</c> from the shadcn/ui <c>chart.tsx</c>, verbatim.
@@ -64,10 +64,6 @@ public partial class ChartContainer : ShadcnComponent
     /// </summary>
     [Parameter]
     public string? Id { get; set; }
-
-    /// <summary>The chart or pie rendered inside the container.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     /// <summary>
     /// Recharts' <c>ResponsiveContainer</c>: when <see langword="true"/> (the default) the

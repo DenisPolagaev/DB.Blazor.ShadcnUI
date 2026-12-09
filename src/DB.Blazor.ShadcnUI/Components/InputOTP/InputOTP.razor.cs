@@ -1,4 +1,3 @@
-using System.Linq.Expressions;
 using System.Text;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
@@ -25,7 +24,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// <c>Pattern="^[0-9]$"</c>) behave exactly as before.
 /// </para>
 /// </remarks>
-public partial class InputOTP : ShadcnEditableFieldBase, IAsyncDisposable
+public partial class InputOTP : ShadcnEditableValueBase<string>, IAsyncDisposable
 {
     private static readonly char[] MarkerChars = ['#', 'A', '*'];
     private static readonly char[] RegexSyntaxChars = ['[', ']', '(', ')', '{', '}', '^', '$', '\\', '|', '+', '?'];
@@ -48,21 +47,6 @@ public partial class InputOTP : ShadcnEditableFieldBase, IAsyncDisposable
 
     /// <summary>Raised when the value or focus changes; the slots re-render from it.</summary>
     internal event Action? Changed;
-
-    /// <summary>Two-way bound value (<c>@bind-Value</c>).</summary>
-    [Parameter]
-    public string? Value { get; set; }
-
-    /// <summary>Value change callback.</summary>
-    [Parameter]
-    public EventCallback<string?> ValueChanged { get; set; }
-
-    /// <summary>
-    /// Expression for the bound value when the control is used inside an <c>EditForm</c>. Every
-    /// typed change notifies the field so validators see the new value.
-    /// </summary>
-    [Parameter]
-    public Expression<Func<string?>>? ValueExpression { get; set; }
 
     /// <summary>The ambient form context; <c>null</c> outside an <c>EditForm</c>.</summary>
     [CascadingParameter]

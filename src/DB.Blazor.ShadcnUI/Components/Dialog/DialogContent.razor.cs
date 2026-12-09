@@ -151,10 +151,6 @@ public partial class DialogContent : ShadcnOverlayBase
     [Parameter]
     public EventCallback<DialogBounds> BoundsChanged { get; set; }
 
-    /// <summary>Dialog body.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
-
     /// <summary>The last rectangle reported by the browser, if any.</summary>
     public DialogBounds? LastBounds { get; private set; }
 

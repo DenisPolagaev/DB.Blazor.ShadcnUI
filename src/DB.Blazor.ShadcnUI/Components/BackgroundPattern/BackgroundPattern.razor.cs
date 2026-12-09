@@ -22,7 +22,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// the index instead of <c>Math.random</c>, so server prerendering and WebAssembly hydration agree.
 /// </para>
 /// </remarks>
-public partial class BackgroundPattern : ShadcnComponent, IAsyncDisposable
+public partial class BackgroundPattern : ShadcnPart, IAsyncDisposable
 {
     /// <summary>Razor-class-library asset path of the pointer module; resolved against the host's base href.</summary>
     private const string ModulePath = "./_content/DB.Blazor.ShadcnUI/dp-background-pattern.js";
@@ -64,10 +64,6 @@ public partial class BackgroundPattern : ShadcnComponent, IAsyncDisposable
     /// <summary>Content rendered above the pattern.</summary>
     [Parameter]
     public RenderFragment? Children { get; set; }
-
-    /// <summary>The implicit child content (Razor binds nested markup here); <see cref="Children"/> wins when set.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     /// <summary>The number of meteor streaks; 20 by default (Magic UI <c>Meteors.number</c>).</summary>
     [Parameter]

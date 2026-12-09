@@ -20,7 +20,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// vertical separator and vice versa — the inverted value the shadcn class list keys on.
 /// </para>
 /// </remarks>
-public partial class ResizableHandle : ShadcnComponent
+public partial class ResizableHandle : ShadcnPart
 {
     /// <summary>The owning group, injected by <see cref="ResizablePanelGroup"/>.</summary>
     [CascadingParameter]
@@ -33,10 +33,6 @@ public partial class ResizableHandle : ShadcnComponent
     /// <summary>Freezes the handle: no drag, no keyboard, not focusable.</summary>
     [Parameter]
     public bool Disabled { get; set; }
-
-    /// <summary>Extra content after the grip (the React component spreads <c>children</c> too).</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     /// <summary>
     /// Accessible name of the resize separator. When <c>null</c> (the default) the localized

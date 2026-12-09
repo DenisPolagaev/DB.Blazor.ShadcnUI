@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Components.Web;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class NavigationMenuLink : ShadcnComponent
+public partial class NavigationMenuLink : ShadcnPart
 {
     [CascadingParameter] private INavigationMenuContext? Root { get; set; }
 
@@ -14,10 +14,6 @@ public partial class NavigationMenuLink : ShadcnComponent
     /// <summary>Marks the current page (Radix <c>active</c>): <c>data-active=""</c> + <c>aria-current="page"</c>.</summary>
     [Parameter]
     public bool Active { get; set; }
-
-    /// <summary>The link label.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     // Radix's NavigationMenuLink dispatches `navigationMenu.rootContentDismiss`, which closes the
     // open item unless the click was prevented or used a modifier key.

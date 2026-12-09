@@ -2,11 +2,8 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class GraphTimer : ShadcnComponent
+public partial class GraphTimer : GraphComponentBase
 {
-    /// <summary>The title drawn as <c>[ TITLE ]</c> on the top edge.</summary>
-    [Parameter] public string? Title { get; set; }
-
     private Timer? _timer;
 
     /// <summary>Elapsed time, relative time or the local clock.</summary>
@@ -16,14 +13,6 @@ public partial class GraphTimer : ShadcnComponent
     [Parameter] public DateTimeOffset? At { get; set; }
 
     [Parameter] public string? Caption { get; set; }
-
-    [Parameter] public GraphFrameStyle Frame { get; set; } = GraphFrameStyle.Box;
-
-    [Parameter] public GraphPalette Palette { get; set; } = GraphPalette.Mono;
-
-    [Parameter] public string Corner { get; set; } = "+";
-
-    [Parameter] public string? BodyClass { get; set; }
 
     private string ValueText => Kind switch
     {

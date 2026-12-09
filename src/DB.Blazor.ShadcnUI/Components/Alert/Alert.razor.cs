@@ -2,13 +2,10 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class Alert : ShadcnComponent
+public partial class Alert : ShadcnPart
 {
     /// <summary>Visual variant; <see cref="AlertVariant.Banner"/> is the edge-to-edge strip.</summary>
     [Parameter] public AlertVariant Variant { get; set; } = AlertVariant.Default;
-
-    /// <summary>The alert body: <see cref="AlertTitle"/>, <see cref="AlertDescription"/> and friends.</summary>
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     /// <summary>
     /// Leading icon. It is rendered as the alert's first child rather than wrapped, because the

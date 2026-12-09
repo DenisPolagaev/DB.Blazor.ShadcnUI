@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class PdfHeader : ShadcnComponent
+public partial class PdfHeader : ShadcnPart
 {
     /// <summary>The organisation or document name; omitted when only a logo is used.</summary>
     [Parameter]
@@ -27,10 +27,6 @@ public partial class PdfHeader : ShadcnComponent
     /// <summary>Label/value pairs rendered right-aligned, e.g. invoice number, date and due date.</summary>
     [Parameter]
     public IReadOnlyList<PdfMetaItem>? Meta { get; set; }
-
-    /// <summary>Extra content under the title/subtitle.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     private string? Classes => MergeClass(
         "cn-pdf-header flex items-start justify-between gap-6 border-b border-border pb-4 print:break-inside-avoid");

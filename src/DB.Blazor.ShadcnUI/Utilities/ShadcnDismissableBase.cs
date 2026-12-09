@@ -13,7 +13,7 @@ namespace DB.Blazor.ShadcnUI;
 /// the JS state is attached from <see cref="SyncAsync"/> on every render rather than from
 /// <c>OnAfterRenderAsync(firstRender)</c> — at first render a popover is closed and has no element.
 /// </remarks>
-public abstract class ShadcnDismissableBase : ShadcnComponent, IAsyncDisposable
+public abstract class ShadcnDismissableBase : ShadcnPart, IAsyncDisposable
 {
     private IJSObjectReference? _module;
     private DotNetObjectReference<ShadcnDismissableBase>? _self;

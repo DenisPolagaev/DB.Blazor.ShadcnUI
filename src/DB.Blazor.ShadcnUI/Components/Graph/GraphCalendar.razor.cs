@@ -2,11 +2,8 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class GraphCalendar : ShadcnComponent
+public partial class GraphCalendar : GraphComponentBase
 {
-    /// <summary>The title drawn as <c>[ TITLE ]</c> on the top edge.</summary>
-    [Parameter] public string? Title { get; set; }
-
     private readonly Dictionary<int, bool> _marks = [];
     private readonly List<GraphCalendarMark> _notes = [];
     private readonly List<IReadOnlyList<int?>> _weeks = [];
@@ -30,14 +27,6 @@ public partial class GraphCalendar : ShadcnComponent
 
     /// <summary>Overrides the default <c>Month Year</c> caption.</summary>
     [Parameter] public string? Caption { get; set; }
-
-    [Parameter] public GraphFrameStyle Frame { get; set; } = GraphFrameStyle.Box;
-
-    [Parameter] public GraphPalette Palette { get; set; } = GraphPalette.Mono;
-
-    [Parameter] public string Corner { get; set; } = "+";
-
-    [Parameter] public string? BodyClass { get; set; }
 
     protected override void OnParametersSet()
     {

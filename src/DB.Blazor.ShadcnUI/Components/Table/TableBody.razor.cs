@@ -2,9 +2,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class TableBody : ShadcnComponent
+public partial class TableBody : ShadcnPart
 {
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
     private string? Classes => MergeClass("cn-table-body");
 }

@@ -15,7 +15,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// The type of the selected value(s). For a value type use a nullable type (<c>int?</c>, <c>Guid?</c>)
 /// so the "nothing selected" state can be represented.
 /// </typeparam>
-public partial class Combobox<TItem> : ShadcnFloatingRoot, IComboboxContext, IDisposable
+public partial class Combobox<TItem> : ShadcnFloatingFieldRoot, IComboboxContext, IDisposable
 {
     private readonly List<ComboboxItem<TItem>> _items = [];
     private readonly List<TItem> _providedItems = [];
@@ -135,22 +135,6 @@ public partial class Combobox<TItem> : ShadcnFloatingRoot, IComboboxContext, IDi
     [Parameter]
     public bool AutoHighlight { get; set; }
 
-    /// <summary>Native <c>name</c> of the search input, so plain forms post the typed value.</summary>
-    [Parameter]
-    public string? Name { get; set; }
-
-    /// <summary>Explicit id of the search input; needed by a <c>FieldLabel For</c>.</summary>
-    [Parameter]
-    public string? Id { get; set; }
-
-    /// <summary>Marks the input <c>aria-required</c> and the native form value required.</summary>
-    [Parameter]
-    public bool Required { get; set; }
-
-    /// <summary>Accessible name of the search input.</summary>
-    [Parameter]
-    public string? AriaLabel { get; set; }
-
     /// <summary>Raised when <see cref="ItemsProvider"/> fails; the panel then renders the error row.</summary>
     [Parameter]
     public EventCallback<Exception> LoadError { get; set; }
@@ -160,10 +144,6 @@ public partial class Combobox<TItem> : ShadcnFloatingRoot, IComboboxContext, IDi
     /// </summary>
     [Parameter]
     public string? ErrorText { get; set; }
-
-    /// <summary>Disables the input and every item.</summary>
-    [Parameter]
-    public bool Disabled { get; set; }
 
     /// <summary>
     /// Allows creating values from the typed text. Only meaningful together with

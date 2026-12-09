@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Components.Web;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class ComboboxItem<TItem> : ShadcnComponent
+public partial class ComboboxItem<TItem> : ShadcnPart
 {
     private Combobox<TItem>? _root;
     private ComboboxGroup? _group;
@@ -20,8 +20,6 @@ public partial class ComboboxItem<TItem> : ShadcnComponent
 
     /// <summary>Disables the option.</summary>
     [Parameter] public bool Disabled { get; set; }
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     internal string? Label => Text ?? Root?.ToStringFunc?.Invoke(Value) ?? Value?.ToString();
 

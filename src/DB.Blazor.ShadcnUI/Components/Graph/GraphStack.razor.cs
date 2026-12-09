@@ -2,11 +2,8 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class GraphStack : ShadcnComponent
+public partial class GraphStack : GraphGlyphComponentBase
 {
-    /// <summary>The title drawn as <c>[ TITLE ]</c> on the top edge.</summary>
-    [Parameter] public string? Title { get; set; }
-
     private sealed record PaintCell(string Glyph, string Class, bool Dim);
 
     private sealed record LegendItem(string Glyph, string Label, string Class, bool Highlighted, bool Dim);
@@ -22,18 +19,6 @@ public partial class GraphStack : ShadcnComponent
 
     /// <summary>The number of cells in a track.</summary>
     [Parameter] public int Ticks { get; set; } = 24;
-
-    [Parameter] public GraphGlyphSet? Glyphs { get; set; }
-
-    [Parameter] public IReadOnlyList<string>? CustomGlyphs { get; set; }
-
-    [Parameter] public GraphFrameStyle Frame { get; set; } = GraphFrameStyle.Box;
-
-    [Parameter] public GraphPalette Palette { get; set; } = GraphPalette.Mono;
-
-    [Parameter] public string Corner { get; set; } = "+";
-
-    [Parameter] public string? BodyClass { get; set; }
 
     protected override void OnParametersSet()
     {

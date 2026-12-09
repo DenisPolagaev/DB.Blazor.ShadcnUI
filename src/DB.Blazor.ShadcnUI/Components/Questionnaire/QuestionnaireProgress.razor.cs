@@ -2,12 +2,9 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class QuestionnaireProgress : ShadcnComponent
+public partial class QuestionnaireProgress : ShadcnPart
 {
     [CascadingParameter] private Questionnaire? Root { get; set; }
-
-    /// <summary>Optional custom progress content; defaults to the primitive's "Question N of M" text.</summary>
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private int Total => Root?.Total ?? 0;
 

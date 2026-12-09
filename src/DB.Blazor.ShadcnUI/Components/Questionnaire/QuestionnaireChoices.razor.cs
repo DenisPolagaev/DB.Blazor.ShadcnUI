@@ -2,12 +2,9 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class QuestionnaireChoices : ShadcnComponent
+public partial class QuestionnaireChoices : ShadcnPart
 {
     [CascadingParameter] private Questionnaire? Root { get; set; }
-
-    /// <summary>The choices (and optional freeform input) of the current item.</summary>
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private string? Shortcuts => Root?.ShortcutMode is { } mode ? mode.ToDataValue() : null;
 

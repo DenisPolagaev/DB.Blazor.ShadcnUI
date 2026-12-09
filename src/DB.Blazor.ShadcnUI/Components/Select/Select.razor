@@ -1,11 +1,11 @@
 @namespace DB.Blazor.ShadcnUI.Components
-@inherits ShadcnFloatingRoot
+@inherits ShadcnFloatingFieldRoot
 @typeparam TItem
 
 <CascadingValue Value="this" IsFixed="true">
     @if (ChildContent is null && (Items is not null || ItemsProvider is not null))
     {
-        <SelectTrigger>
+        <SelectTrigger Id="@Id">
             <SelectValue Placeholder="@Placeholder" />
         </SelectTrigger>
         <SelectContent />

@@ -3,7 +3,7 @@ using Microsoft.JSInterop;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class TooltipTrigger : ShadcnComponent
+public partial class TooltipTrigger : ShadcnPart
 {
     [CascadingParameter] private Tooltip? Root { get; set; }
 
@@ -15,9 +15,6 @@ public partial class TooltipTrigger : ShadcnComponent
     private DotNetObjectReference<TooltipTrigger>? _self;
     private IJSObjectReference? _module;
     private bool? _lastVisible;
-
-    /// <summary>The control the tooltip describes.</summary>
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private CancellationTokenSource? _pending;
 

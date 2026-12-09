@@ -4,7 +4,7 @@ using Microsoft.JSInterop;
 namespace DB.Blazor.ShadcnUI.Components;
 
 /// <summary>Radix's <c>Menubar</c>: a horizontal bar of menus that share an open state.</summary>
-public partial class Menubar : ShadcnComponent, IAsyncDisposable
+public partial class Menubar : ShadcnPart, IAsyncDisposable
 {
     private readonly List<MenubarMenu> _menus = [];
     private ElementReference _root;
@@ -12,10 +12,6 @@ public partial class Menubar : ShadcnComponent, IAsyncDisposable
 
     [Inject]
     private IJSRuntime Js { get; set; } = default!;
-
-    /// <summary>The bar content: <see cref="MenubarMenu"/> children.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     /// <summary>
     /// Treats the open panel as modal: the page scroll is locked while a menu is open. Off by

@@ -3,14 +3,12 @@ using Microsoft.AspNetCore.Components.Web;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class MenubarSubTrigger : ShadcnComponent
+public partial class MenubarSubTrigger : ShadcnPart
 {
     [CascadingParameter] private MenubarSub? Owner { get; set; }
 
     /// <summary>Indents the item to line up with items that have an indicator.</summary>
     [Parameter] public bool Inset { get; set; }
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private Task ToggleAsync() => Owner?.ToggleAsync() ?? Task.CompletedTask;
 

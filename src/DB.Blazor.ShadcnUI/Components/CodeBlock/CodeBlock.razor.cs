@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class CodeBlock : ShadcnComponent
+public partial class CodeBlock : ShadcnPart
 {
     /// <summary>The prompt glyph a terminal block prefixes to every line.</summary>
     private const string DefaultPrompt = "$";
@@ -26,8 +26,6 @@ public partial class CodeBlock : ShadcnComponent
 
     /// <summary>Fades the terminal lines in one after another (CSS only, no JS).</summary>
     [Parameter] public bool Typing { get; set; }
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     /// <summary>The configuration the nested parts inherit; rebuilt whenever the parameters change.</summary>
     private CodeBlockContext Context => _context ??= new CodeBlockContext

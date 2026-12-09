@@ -16,7 +16,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// The component is data-driven: supply <see cref="Items"/> for a local list or
 /// <see cref="Provider"/> for a server search. Typing <see cref="Trigger"/> at a word boundary opens
 /// the menu; the text between the trigger and the end of the value is the search term. Picking a
-/// suggestion inserts <c>@label </c>, raises <see cref="ValueChanged"/> and keeps focus in the
+/// suggestion inserts <c>@label </c>, raises <c>ValueChanged</c> and keeps focus in the
 /// textarea.
 /// </para>
 /// <para>
@@ -26,7 +26,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// exact; editing in the middle of a long value is detected from the last trigger token.
 /// </para>
 /// </remarks>
-public partial class Mention : ShadcnTextInputBase
+public partial class Mention : ShadcnTextInputBase<string>
 {
     private readonly HashSet<string> _mentionedIds = new(StringComparer.Ordinal);
     private readonly string _listId = ShadcnId.New("mention-list");
@@ -45,14 +45,6 @@ public partial class Mention : ShadcnTextInputBase
     private bool _suppressNextInput;
     private IReadOnlyList<MentionItem> _items = [];
     private IReadOnlyList<MentionItem>? _itemsReference;
-
-    /// <summary>The controlled text of the textarea. Use <c>@bind-Value</c>.</summary>
-    [Parameter]
-    public string? Value { get; set; }
-
-    /// <summary>Raised with the new text after typing or after a mention is inserted.</summary>
-    [Parameter]
-    public EventCallback<string?> ValueChanged { get; set; }
 
     /// <summary>The local suggestion list; ignored when <see cref="Provider"/> is set.</summary>
     [Parameter]
@@ -91,10 +83,6 @@ public partial class Mention : ShadcnTextInputBase
     /// <summary>Expression for validation messages and <c>aria-invalid</c> inside an <c>EditForm</c>.</summary>
     [Parameter]
     public Expression<Func<string?>>? Expression { get; set; }
-
-    /// <summary>Alias of <see cref="Expression"/>, matching the other form-bound components.</summary>
-    [Parameter]
-    public Expression<Func<string?>>? ValueExpression { get; set; }
 
     /// <summary>Replaces the default avatar/icon + label + description content of a suggestion.</summary>
     [Parameter]

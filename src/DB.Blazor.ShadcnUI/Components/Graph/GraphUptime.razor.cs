@@ -2,11 +2,8 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class GraphUptime : ShadcnComponent
+public partial class GraphUptime : GraphGlyphComponentBase
 {
-    /// <summary>The title drawn as <c>[ TITLE ]</c> on the top edge.</summary>
-    [Parameter] public string? Title { get; set; }
-
     private readonly List<IReadOnlyList<GraphUptimeStatus>> _rows = [];
     private readonly Dictionary<GraphUptimeStatus, string> _mark = [];
     private IReadOnlyList<GraphUptimeStatus> _days = [];
@@ -28,18 +25,6 @@ public partial class GraphUptime : ShadcnComponent
 
     /// <summary>The number of days per row.</summary>
     [Parameter] public int Columns { get; set; } = 30;
-
-    [Parameter] public GraphGlyphSet? Glyphs { get; set; }
-
-    [Parameter] public IReadOnlyList<string>? CustomGlyphs { get; set; }
-
-    [Parameter] public GraphFrameStyle Frame { get; set; } = GraphFrameStyle.Box;
-
-    [Parameter] public GraphPalette Palette { get; set; } = GraphPalette.Mono;
-
-    [Parameter] public string Corner { get; set; } = "+";
-
-    [Parameter] public string? BodyClass { get; set; }
 
     protected override void OnParametersSet()
     {

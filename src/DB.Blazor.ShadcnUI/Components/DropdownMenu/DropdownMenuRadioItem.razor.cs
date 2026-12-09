@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Components.Web;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class DropdownMenuRadioItem<TItem> : ShadcnComponent
+public partial class DropdownMenuRadioItem<TItem> : ShadcnPart
 {
     [CascadingParameter] private DropdownMenuRadioGroup<TItem>? Group { get; set; }
 
@@ -14,8 +14,6 @@ public partial class DropdownMenuRadioItem<TItem> : ShadcnComponent
 
     /// <summary>Disables the item.</summary>
     [Parameter] public bool Disabled { get; set; }
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private bool Selected => Group?.IsSelected(Value) ?? false;
 

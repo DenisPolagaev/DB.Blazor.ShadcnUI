@@ -4,7 +4,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 
 /// <summary>Radio group inside a dropdown menu; owns the selected value for its items.</summary>
 /// <typeparam name="TItem">The type of the selected value.</typeparam>
-public partial class DropdownMenuRadioGroup<TItem> : ShadcnComponent
+public partial class DropdownMenuRadioGroup<TItem> : ShadcnPart
 {
     /// <summary>Selected value (<c>@bind-Value</c>).</summary>
     [Parameter]
@@ -17,10 +17,6 @@ public partial class DropdownMenuRadioGroup<TItem> : ShadcnComponent
     /// <summary>Equality comparer for values; defaults to <see cref="EqualityComparer{T}.Default"/>.</summary>
     [Parameter]
     public IEqualityComparer<TItem>? Comparer { get; set; }
-
-    /// <summary><see cref="DropdownMenuRadioItem{TItem}"/> children.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     /// <summary>
     /// Declarative items: when set, the group is generated from this collection instead of the

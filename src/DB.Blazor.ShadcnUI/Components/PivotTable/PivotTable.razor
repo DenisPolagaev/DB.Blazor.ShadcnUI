@@ -229,8 +229,6 @@
 </div>
 
 @code {
-    private RenderFragment<PivotVisibleRow>? _pivotRowTemplate;
-
     /// <summary>One body row; cached so the non-virtualized and virtualized branches share it.</summary>
     private RenderFragment<PivotVisibleRow> PivotRowTemplate => _pivotRowTemplate ??= row => @<text>
         @{

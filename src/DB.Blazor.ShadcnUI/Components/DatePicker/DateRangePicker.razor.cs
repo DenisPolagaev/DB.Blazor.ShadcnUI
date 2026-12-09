@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq.Expressions;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Web;
@@ -25,7 +24,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// includes the time in the text format.
 /// </para>
 /// </remarks>
-public partial class DateRangePicker : ShadcnTextInputBase, IDisposable
+public partial class DateRangePicker : ShadcnTextInputBase<DateRange?>, IDisposable
 {
     private static readonly string[] RangeSeparators = [" - ", " – ", " — ", "–", "—"];
 
@@ -49,14 +48,6 @@ public partial class DateRangePicker : ShadcnTextInputBase, IDisposable
     /// <summary>The ambient form context, used only to notify <c>EditForm</c> and read validity.</summary>
     [CascadingParameter]
     private EditContext? CurrentEditContext { get; set; }
-
-    /// <summary>The selected range, or <c>null</c> for an empty field.</summary>
-    [Parameter]
-    public DateRange? Value { get; set; }
-
-    /// <summary>Value change callback; receives <c>null</c> when the field is cleared.</summary>
-    [Parameter]
-    public EventCallback<DateRange?> ValueChanged { get; set; }
 
     /// <summary>Adds the time part to both ends, the text format and the popover.</summary>
     [Parameter]
@@ -112,10 +103,6 @@ public partial class DateRangePicker : ShadcnTextInputBase, IDisposable
     /// <summary>Allows typing a value; when <c>false</c> the input is read-only and only the calendar is used.</summary>
     [Parameter]
     public bool AllowManualInput { get; set; } = true;
-
-    /// <summary>Expression for validation messages when the field is used inside an <c>EditForm</c>.</summary>
-    [Parameter]
-    public Expression<Func<DateRange?>>? ValueExpression { get; set; }
 
     /// <summary>How many month grids the calendar shows side by side; <c>2</c> by default.</summary>
     [Parameter]

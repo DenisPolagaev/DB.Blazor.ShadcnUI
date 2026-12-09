@@ -2,12 +2,9 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class CarouselContent : ShadcnComponent
+public partial class CarouselContent : ShadcnPart
 {
     [CascadingParameter] private Carousel? Owner { get; set; }
-
-    /// <summary>The <see cref="CarouselItem"/> slides.</summary>
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private ElementReference _viewport;
 

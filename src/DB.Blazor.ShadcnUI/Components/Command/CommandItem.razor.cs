@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class CommandItem : ShadcnComponent
+public partial class CommandItem : ShadcnPart
 {
     [CascadingParameter] private CommandStack? Stack { get; set; }
     [CascadingParameter] private CommandPage.CommandPageState? PageState { get; set; }
@@ -27,8 +27,6 @@ public partial class CommandItem : ShadcnComponent
     /// (diceui's <c>CommandStackItem page</c>). Ignored outside a stack.
     /// </summary>
     [Parameter] public string? ToPage { get; set; }
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private async Task HandleClickAsync()
     {

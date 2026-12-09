@@ -2,11 +2,8 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class Breadcrumb : ShadcnComponent
+public partial class Breadcrumb : ShadcnPart
 {
-    /// <summary>Breadcrumb trail items.</summary>
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
     /// <summary>
     /// Accessible name of the navigation landmark. When <c>null</c> (the default) the localized
     /// "Breadcrumb" string is used.

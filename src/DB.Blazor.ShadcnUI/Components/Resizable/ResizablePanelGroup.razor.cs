@@ -22,7 +22,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// the collapse toggle stay in .NET because they are low-frequency.
 /// </para>
 /// </remarks>
-public partial class ResizablePanelGroup : ShadcnComponent, IAsyncDisposable
+public partial class ResizablePanelGroup : ShadcnPart, IAsyncDisposable
 {
     private const string ModulePath = "./_content/DB.Blazor.ShadcnUI/dp-resizable.js";
 
@@ -45,10 +45,6 @@ public partial class ResizablePanelGroup : ShadcnComponent, IAsyncDisposable
     /// <summary>Resize axis; <c>horizontal</c> (the default) puts the panels side by side.</summary>
     [Parameter]
     public ShadcnOrientation Orientation { get; set; } = ShadcnOrientation.Horizontal;
-
-    /// <summary>The <see cref="ResizablePanel"/> and <see cref="ResizableHandle"/> children, in visual order.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     /// <summary>Optional accessible name of the panel group. When <c>null</c> (the default) no <c>aria-label</c> is rendered.</summary>
     [Parameter]

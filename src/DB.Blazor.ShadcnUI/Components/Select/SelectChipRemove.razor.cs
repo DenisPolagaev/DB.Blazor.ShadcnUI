@@ -14,9 +14,6 @@ public partial class SelectChipRemove
     /// <summary>Invoked when the remove control is clicked.</summary>
     [Parameter] public EventCallback<Microsoft.AspNetCore.Components.Web.MouseEventArgs> OnRemove { get; set; }
 
-    /// <summary>The glyph or text inside the remove control.</summary>
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
     private Task HandleClickAsync(Microsoft.AspNetCore.Components.Web.MouseEventArgs args) =>
         OnRemove.InvokeAsync(args);
 

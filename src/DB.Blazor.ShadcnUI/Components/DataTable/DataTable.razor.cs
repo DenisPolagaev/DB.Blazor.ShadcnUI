@@ -49,6 +49,8 @@ public partial class DataTable<TItem> : ShadcnComponent
     private IReadOnlyList<DataTableColumn<TItem>>? _hideableColumns;
     private IReadOnlyList<DataTableColumn<TItem>>? _orderedHideableColumns;
     private int? _visibleHideableColumnCount;
+    private RenderFragment<DataTableChildRow>? _childRowView;
+    private RenderFragment<DataTableRowView>? _rowTemplate;
 
     /// <summary>The rows to display.</summary>
     /// <remarks>
@@ -1798,6 +1800,26 @@ public partial class DataTable<TItem> : ShadcnComponent
         IReadOnlyList<string> FilteredRowIds,
         IReadOnlyList<TItem> FilteredItems,
         IReadOnlyList<TItem> PageItems);
+
+    /// <summary>
+    /// The value a default editor renders. A date is converted to the <c>yyyy-MM-dd</c> form a native
+    /// <c>input type="date"</c> requires; every other type keeps the collected text.
+    /// </summary>
+    private string? RowEditInputValue(DataTableColumn<TItem> column)
+    {
+        var value = CurrentRowEdit?.GetValue(column.Id);
+        if (column.Type == DataTableColumnType.Date && value is not null &&
+            DateTime.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var date))
+        {
+            return date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        }
+
+        return value;
+    }
+
+    /// <summary>The padding that indents a child row at <paramref name="depth"/>.</summary>
+    private static string ChildIndentStyle(int depth) =>
+        "padding-inline-start: " + (depth * 16).ToString(CultureInfo.InvariantCulture) + "px";
 }
 
 /// <summary>

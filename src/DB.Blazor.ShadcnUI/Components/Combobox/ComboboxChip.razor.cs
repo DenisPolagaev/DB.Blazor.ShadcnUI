@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Components.Web;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class ComboboxChip<TItem> : ShadcnComponent
+public partial class ComboboxChip<TItem> : ShadcnPart
 {
     [CascadingParameter] private Combobox<TItem>? Root { get; set; }
 
@@ -12,8 +12,6 @@ public partial class ComboboxChip<TItem> : ShadcnComponent
 
     /// <summary>Shows the remove button.</summary>
     [Parameter] public bool ShowRemove { get; set; } = true;
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private async Task RemoveAsync(Microsoft.AspNetCore.Components.Web.MouseEventArgs _)
     {

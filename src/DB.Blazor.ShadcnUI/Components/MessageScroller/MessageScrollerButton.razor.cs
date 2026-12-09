@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Components.Web;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class MessageScrollerButton : ShadcnComponent
+public partial class MessageScrollerButton : ShadcnPart
 {
     /// <summary>The class list from the shadcn/ui <c>message-scroller.tsx</c>, verbatim.</summary>
     internal const string BaseClasses =
@@ -39,9 +39,6 @@ public partial class MessageScrollerButton : ShadcnComponent
 
     /// <summary>Runs before the scroll; the scroll still runs, like the primitive without <c>preventDefault</c>.</summary>
     [Parameter] public EventCallback<Microsoft.AspNetCore.Components.Web.MouseEventArgs> OnClick { get; set; }
-
-    /// <summary>Overrides the default arrow glyph and screen-reader label.</summary>
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private bool IsActive => Root?.IsDirectionActive(Direction) ?? false;
 

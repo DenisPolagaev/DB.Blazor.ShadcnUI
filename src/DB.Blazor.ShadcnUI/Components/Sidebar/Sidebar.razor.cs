@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class Sidebar : ShadcnComponent
+public partial class Sidebar : ShadcnPart
 {
     [CascadingParameter] private SidebarProvider? Root { get; set; }
 
@@ -14,8 +14,6 @@ public partial class Sidebar : ShadcnComponent
 
     /// <summary><c>offcanvas</c>, <c>icon</c> or <c>none</c>.</summary>
     [Parameter] public SidebarCollapsible Collapsible { get; set; } = SidebarCollapsible.Offcanvas;
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     /// <summary>
     /// Accessible name of the sidebar landmark. When <c>null</c> (the default) the localized

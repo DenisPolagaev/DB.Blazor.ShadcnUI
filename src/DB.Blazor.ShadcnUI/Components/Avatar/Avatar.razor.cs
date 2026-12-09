@@ -7,15 +7,11 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// behaves like Radix's: the fallback is visible until the image has loaded, and stays visible
 /// when the image fails.
 /// </summary>
-public partial class Avatar : ShadcnComponent
+public partial class Avatar : ShadcnPart
 {
     /// <summary>Avatar size; <c>default</c> renders <c>size-8</c>.</summary>
     [Parameter]
     public AvatarSize Size { get; set; } = AvatarSize.Default;
-
-    /// <summary>Avatar content: an <see cref="AvatarImage"/>, an <see cref="AvatarFallback"/> and optionally a badge.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     /// <summary>True once the image has loaded; the fallback is then hidden.</summary>
     public bool ImageLoaded { get; private set; }

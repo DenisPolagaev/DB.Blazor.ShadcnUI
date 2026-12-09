@@ -2,11 +2,8 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class GraphSpark : ShadcnComponent
+public partial class GraphSpark : GraphGlyphComponentBase
 {
-    /// <summary>The title drawn as <c>[ TITLE ]</c> on the top edge.</summary>
-    [Parameter] public string? Title { get; set; }
-
     private IReadOnlyList<string> _points = [];
 
     /// <summary>The values, scaled to their maximum.</summary>
@@ -17,20 +14,6 @@ public partial class GraphSpark : ShadcnComponent
 
     /// <summary>A caption under the strip.</summary>
     [Parameter] public string? Caption { get; set; }
-
-    /// <summary>The glyph ramp. <see langword="null"/> uses the eight-level spark ramp.</summary>
-    [Parameter] public GraphGlyphSet? Glyphs { get; set; }
-
-    /// <summary>A custom ramp; wins over <see cref="Glyphs"/>.</summary>
-    [Parameter] public IReadOnlyList<string>? CustomGlyphs { get; set; }
-
-    [Parameter] public GraphFrameStyle Frame { get; set; } = GraphFrameStyle.Box;
-
-    [Parameter] public GraphPalette Palette { get; set; } = GraphPalette.Mono;
-
-    [Parameter] public string Corner { get; set; } = "+";
-
-    [Parameter] public string? BodyClass { get; set; }
 
     private IReadOnlyList<double> Data => Values ?? GraphData.Parse(ValuesText);
 

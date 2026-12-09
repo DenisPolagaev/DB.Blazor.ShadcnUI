@@ -1,7 +1,7 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @using Microsoft.AspNetCore.Components.Forms
 
-@inherits ShadcnComponent
+@inherits ShadcnTextInputBase<string>
 
 <textarea data-slot="textarea" id="@Id" rows="@Rows" placeholder="@Placeholder" disabled="@Disabled" readonly="@ReadOnly"
           required="@Required" aria-label="@AriaLabel" autocomplete="@AutoComplete" inputmode="@InputMode"

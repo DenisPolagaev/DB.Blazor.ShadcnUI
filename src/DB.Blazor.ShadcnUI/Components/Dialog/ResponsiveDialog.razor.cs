@@ -19,11 +19,11 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// <para>
 /// The panel is the existing <see cref="DialogContent"/> or <see cref="DrawerContent"/>, so the
 /// focus trap, Escape and scroll lock are not duplicated. <see cref="Title"/> and
-/// <see cref="Description"/> render the matching header of the active tree; <see cref="ChildContent"/>
+/// <see cref="Description"/> render the matching header of the active tree; <c>ChildContent</c>
 /// is the shared body.
 /// </para>
 /// </remarks>
-public partial class ResponsiveDialog : ShadcnComponent, IAsyncDisposable
+public partial class ResponsiveDialog : ShadcnPart, IAsyncDisposable
 {
     /// <summary>Razor-class-library asset path of the breakpoint bridge; resolved against the host's base href.</summary>
     private const string ModulePath = "./_content/DB.Blazor.ShadcnUI/dp-responsive-dialog.js";
@@ -162,10 +162,6 @@ public partial class ResponsiveDialog : ShadcnComponent, IAsyncDisposable
     /// </summary>
     [Parameter]
     public string? Container { get; set; }
-
-    /// <summary>The dialog/drawer body, shared by both trees.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     /// <summary>True when the panel is open.</summary>
     public bool IsOpen => OpenChanged.HasDelegate ? Open : _internalOpen;

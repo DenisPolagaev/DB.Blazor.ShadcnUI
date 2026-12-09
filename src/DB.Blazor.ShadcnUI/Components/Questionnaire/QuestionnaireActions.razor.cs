@@ -2,13 +2,10 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class QuestionnaireActions : ShadcnComponent
+public partial class QuestionnaireActions : ShadcnPart
 {
     private readonly List<QuestionnaireNavigationButton> _buttons = [];
     private QuestionnaireNavigationButton? _rovingTarget;
-
-    /// <summary>The previous / skip / next / submit buttons.</summary>
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private string? Classes => MergeClass(
         "cn-questionnaire-actions grid min-h-11 w-full grid-cols-[minmax(0,1fr)_auto_auto] items-center");

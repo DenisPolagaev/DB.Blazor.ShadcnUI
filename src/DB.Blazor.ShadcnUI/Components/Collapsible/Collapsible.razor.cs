@@ -12,7 +12,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// <see cref="CloseAnimationMilliseconds"/> so the exit animation can run, then it is removed —
 /// exactly like Radix without <c>forceMount</c>.
 /// </remarks>
-public partial class Collapsible : ShadcnComponent
+public partial class Collapsible : ShadcnPart
 {
     private bool _internalOpen;
     private bool _closing;
@@ -33,10 +33,6 @@ public partial class Collapsible : ShadcnComponent
     /// <summary>Disables the trigger.</summary>
     [Parameter]
     public bool Disabled { get; set; }
-
-    /// <summary>Trigger + content.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     /// <summary>The id of the content panel, used by <c>aria-controls</c>.</summary>
     public string ContentId { get; private set; } = string.Empty;

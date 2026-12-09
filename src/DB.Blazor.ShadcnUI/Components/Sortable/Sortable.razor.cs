@@ -27,7 +27,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// stable list.
 /// </para>
 /// </remarks>
-public partial class Sortable : ShadcnComponent, IAsyncDisposable
+public partial class Sortable : ShadcnPart, IAsyncDisposable
 {
     private const string ModulePath = "./_content/DB.Blazor.ShadcnUI/dp-sortable.js";
 
@@ -77,10 +77,6 @@ public partial class Sortable : ShadcnComponent, IAsyncDisposable
     /// <summary>Replaces the default item content. The handle stays in place.</summary>
     [Parameter]
     public RenderFragment<SortableItemContext>? ItemTemplate { get; set; }
-
-    /// <summary>Content rendered after the sortable items (for example a footer).</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     /// <summary>Accessible name of the list; localizes to "Sortable list" by default.</summary>
     [Parameter]

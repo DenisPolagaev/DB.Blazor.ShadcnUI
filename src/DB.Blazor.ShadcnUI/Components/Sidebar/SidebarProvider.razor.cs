@@ -7,7 +7,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// shadcn/ui <c>SidebarProvider</c>: owns the desktop open state, the mobile sheet state, the
 /// Ctrl/Cmd+B shortcut and the <c>sidebar_state</c> cookie.
 /// </summary>
-public partial class SidebarProvider : ShadcnComponent, IAsyncDisposable
+public partial class SidebarProvider : ShadcnPart, IAsyncDisposable
 {
     private bool _open;
     private bool _openMobile;
@@ -32,10 +32,6 @@ public partial class SidebarProvider : ShadcnComponent, IAsyncDisposable
     /// <summary>Open change callback; when absent the provider is uncontrolled.</summary>
     [Parameter]
     public EventCallback<bool> OpenChanged { get; set; }
-
-    /// <summary>Provider content (sidebar + inset).</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     /// <summary>The keyboard shortcut key (Ctrl/Cmd + key), <c>b</c> like shadcn.</summary>
     [Parameter]

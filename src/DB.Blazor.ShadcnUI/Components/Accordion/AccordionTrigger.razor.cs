@@ -2,11 +2,9 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class AccordionTrigger : ShadcnComponent
+public partial class AccordionTrigger : ShadcnPart
 {
     [CascadingParameter] private IAccordionItemContext? Item { get; set; }
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private Task HandleClickAsync() => Item?.ToggleAsync() ?? Task.CompletedTask;
 

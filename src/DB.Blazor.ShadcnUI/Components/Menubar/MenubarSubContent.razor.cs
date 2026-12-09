@@ -11,10 +11,6 @@ public partial class MenubarSubContent : ShadcnDismissableBase
     [CascadingParameter]
     public MenubarSub? Owner { get; set; }
 
-    /// <summary>Submenu content.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
-
     /// <inheritdoc />
     protected override void OnParametersSet()
     {

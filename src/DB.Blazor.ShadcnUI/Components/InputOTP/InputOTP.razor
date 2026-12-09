@@ -1,5 +1,5 @@
 @namespace DB.Blazor.ShadcnUI.Components
-@inherits ShadcnEditableFieldBase
+@inherits ShadcnEditableValueBase<string>
 
 <div data-slot="input-otp" class="@ContainerClasses" style="@Style">
     <input @ref="_input" type="@Type" id="@Id" inputmode="@EffectiveInputMode" pattern="@HtmlPattern"

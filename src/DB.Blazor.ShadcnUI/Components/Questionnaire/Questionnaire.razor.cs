@@ -16,7 +16,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// <see cref="Items"/> the rendered children are the collection, in document order, exactly like
 /// the unstyled primitive without <c>items</c>.
 /// </remarks>
-public partial class Questionnaire : ShadcnComponent
+public partial class Questionnaire : ShadcnPart
 {
     private readonly List<QuestionnaireItem> _items = [];
     private readonly Dictionary<string, HashSet<string>> _selections = new(StringComparer.Ordinal);
@@ -75,10 +75,6 @@ public partial class Questionnaire : ShadcnComponent
     /// <summary>Raised with the complete answers once the questionnaire validates and submits.</summary>
     [Parameter]
     public EventCallback<QuestionnaireAnswers> Submitted { get; set; }
-
-    /// <summary>The progress, items and actions of the questionnaire.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     /// <summary>The shortcut style, exposed to <see cref="QuestionnaireChoices"/> and the choices.</summary>
     internal QuestionnaireShortcutMode? ShortcutMode => Shortcuts;

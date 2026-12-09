@@ -3,7 +3,7 @@ using Microsoft.JSInterop;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class Command : ShadcnComponent
+public partial class Command : ShadcnPart
 {
     private ElementReference _root;
     private IJSObjectReference? _module;
@@ -18,9 +18,6 @@ public partial class Command : ShadcnComponent
 
     /// <summary>Wraps the selection at the ends (cmdk's <c>loop</c>).</summary>
     [Parameter] public bool Loop { get; set; }
-
-    /// <summary>The input, list, groups and items.</summary>
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     /// <summary>The id of the list, used by the input's <c>aria-controls</c>.</summary>
     public string ListId => $"{ElementId}-list";

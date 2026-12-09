@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Components.Web;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class SidebarMenuButton : ShadcnComponent
+public partial class SidebarMenuButton : ShadcnPart
 {
     [CascadingParameter] private SidebarProvider? Root { get; set; }
 
@@ -24,8 +24,6 @@ public partial class SidebarMenuButton : ShadcnComponent
 
     /// <summary>Click handler.</summary>
     [Parameter] public EventCallback<Microsoft.AspNetCore.Components.Web.MouseEventArgs> OnClick { get; set; }
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private string? Classes => MergeClass(SidebarVariants.MenuButton(Variant, Size));
 }

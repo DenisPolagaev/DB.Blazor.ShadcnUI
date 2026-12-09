@@ -2,11 +2,8 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class GraphInvoice : ShadcnComponent
+public partial class GraphInvoice : GraphComponentBase
 {
-    /// <summary>The title drawn as <c>[ TITLE ]</c> on the top edge.</summary>
-    [Parameter] public string? Title { get; set; }
-
     private bool _showQty;
     private bool _showRate;
     private int _columns = 2;
@@ -28,14 +25,6 @@ public partial class GraphInvoice : ShadcnComponent
 
     /// <summary>A note under the totals.</summary>
     [Parameter] public string? Note { get; set; }
-
-    [Parameter] public GraphFrameStyle Frame { get; set; } = GraphFrameStyle.Box;
-
-    [Parameter] public GraphPalette Palette { get; set; } = GraphPalette.Mono;
-
-    [Parameter] public string Corner { get; set; } = "+";
-
-    [Parameter] public string? BodyClass { get; set; }
 
     protected override void OnParametersSet()
     {

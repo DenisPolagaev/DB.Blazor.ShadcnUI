@@ -66,7 +66,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// re-measure and mirror that geometry at render time.
 /// </para>
 /// </remarks>
-public partial class Carousel : ShadcnComponent, IAsyncDisposable
+public partial class Carousel : ShadcnPart, IAsyncDisposable
 {
     /// <summary>The carousel module; the library has no single JS entry point for it.</summary>
     private const string ModulePath = "./_content/DB.Blazor.ShadcnUI/dp-carousel.js";
@@ -177,10 +177,6 @@ public partial class Carousel : ShadcnComponent, IAsyncDisposable
     /// <summary>Raised when the selected slide changes (the embla <c>select</c> event).</summary>
     [Parameter]
     public EventCallback<int> SelectedIndexChanged { get; set; }
-
-    /// <summary><see cref="CarouselContent"/> and the arrow buttons.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     /// <summary>
     /// Accessible name of the carousel region. When <c>null</c> (the default) no <c>aria-label</c>

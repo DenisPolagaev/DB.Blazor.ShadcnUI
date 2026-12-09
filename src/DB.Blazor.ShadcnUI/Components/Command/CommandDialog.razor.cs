@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class CommandDialog : ShadcnComponent
+public partial class CommandDialog : ShadcnPart
 {
     
     /// <summary>Controlled open state (<c>@bind-Open</c>), forwarded to the dialog.</summary>
@@ -22,9 +22,6 @@ public partial class CommandDialog : ShadcnComponent
 
     /// <summary>Renders the dialog's close button.</summary>
     [Parameter] public bool ShowCloseButton { get; set; } = false;
-
-    /// <summary>The palette's input, list and item groups.</summary>
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private string? ContentClasses => Cn.Merge("cn-command-dialog top-1/3 translate-y-0 overflow-hidden p-0", Class);
 }

@@ -2,9 +2,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class BreadcrumbItem : ShadcnComponent
+public partial class BreadcrumbItem : ShadcnPart
 {
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
     private string? Classes => MergeClass("cn-breadcrumb-item inline-flex items-center");
 }

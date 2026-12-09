@@ -21,7 +21,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// becomes a plain scrollable toolbar. Reduced-motion users also get the flat row.
 /// </para>
 /// </remarks>
-public partial class Dock : ShadcnComponent, IAsyncDisposable
+public partial class Dock : ShadcnPart, IAsyncDisposable
 {
     /// <summary>Razor-class-library asset path of the pointer engine.</summary>
     private const string ModulePath = "./_content/DB.Blazor.ShadcnUI/dp-dock.js";
@@ -36,13 +36,9 @@ public partial class Dock : ShadcnComponent, IAsyncDisposable
     [Inject]
     private IJSRuntime Js { get; set; } = default!;
 
-    /// <summary>The data-driven items. When empty, <see cref="ChildContent"/> is rendered instead.</summary>
+    /// <summary>The data-driven items. When empty, <c>ChildContent</c> is rendered instead.</summary>
     [Parameter]
     public IReadOnlyList<DockItem>? Items { get; set; }
-
-    /// <summary>Free-form dock content, typically <see cref="DockIcon"/> children.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     /// <summary>The edge the bar is aligned to and the axis the icons magnify along.</summary>
     [Parameter]

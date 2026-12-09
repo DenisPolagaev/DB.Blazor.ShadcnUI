@@ -3,9 +3,16 @@ using Microsoft.AspNetCore.Components;
 namespace DB.Blazor.ShadcnUI.Components;
 
 /// <summary>shadcn/ui <c>ComboboxContent</c>: the positioned popup of the filtered list.</summary>
-public partial class ComboboxContent : ShadcnDismissableBase
+public partial class ComboboxContent : ShadcnFloatingContentBase
 {
     private ElementReference _panel;
+
+    /// <summary>Creates the content with the combobox placement: below the input, start-aligned, 6 px gap.</summary>
+    public ComboboxContent()
+    {
+        Align = "start";
+        SideOffset = 6;
+    }
 
     /// <summary>The combobox root this content belongs to.</summary>
     [CascadingParameter]
@@ -33,25 +40,9 @@ public partial class ComboboxContent : ShadcnDismissableBase
         GC.SuppressFinalize(this);
     }
 
-    /// <summary>Preferred side, <c>bottom</c> by default.</summary>
-    [Parameter]
-    public string Side { get; set; } = "bottom";
-
-    /// <summary>Gap between the anchor and the panel (6 by default).</summary>
-    [Parameter]
-    public double SideOffset { get; set; } = 6;
-
-    /// <summary>Alignment, <c>start</c> by default.</summary>
-    [Parameter]
-    public string Align { get; set; } = "start";
-
     /// <summary>Alignment offset, 0 by default.</summary>
     [Parameter]
     public double AlignOffset { get; set; }
-
-    /// <summary>Popup content (list, empty state).</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     /// <inheritdoc />
     protected override void OnParametersSet()

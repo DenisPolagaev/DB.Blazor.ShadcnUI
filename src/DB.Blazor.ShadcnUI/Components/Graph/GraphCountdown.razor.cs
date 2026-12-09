@@ -2,11 +2,8 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class GraphCountdown : ShadcnComponent
+public partial class GraphCountdown : GraphComponentBase
 {
-    /// <summary>The title drawn as <c>[ TITLE ]</c> on the top edge.</summary>
-    [Parameter] public string? Title { get; set; }
-
     private Timer? _timer;
     private bool _finished;
 
@@ -17,14 +14,6 @@ public partial class GraphCountdown : ShadcnComponent
     [Parameter] public string Done { get; set; } = ShadcnLocalizer.Get("GraphDone");
 
     [Parameter] public string? Caption { get; set; }
-
-    [Parameter] public GraphFrameStyle Frame { get; set; } = GraphFrameStyle.Box;
-
-    [Parameter] public GraphPalette Palette { get; set; } = GraphPalette.Mono;
-
-    [Parameter] public string Corner { get; set; } = "+";
-
-    [Parameter] public string? BodyClass { get; set; }
 
     private string ValueText
     {

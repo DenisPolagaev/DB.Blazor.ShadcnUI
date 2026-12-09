@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Components.Web;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class NavigationMenu<TItem> : ShadcnComponent
+public partial class NavigationMenu<TItem> : ShadcnPart
 {
     private const int CloseDelayMilliseconds = 150;
     private const int ExitAnimationMilliseconds = 100;
@@ -72,10 +72,6 @@ public partial class NavigationMenu<TItem> : ShadcnComponent
     /// <summary>Equality comparer for item values; defaults to <see cref="EqualityComparer{T}.Default"/>.</summary>
     [Parameter]
     public IEqualityComparer<TItem>? Comparer { get; set; }
-
-    /// <summary>The list, items, contents and indicator.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     /// <summary>
     /// Declarative items: when set, the menu items (trigger + content) are generated from this

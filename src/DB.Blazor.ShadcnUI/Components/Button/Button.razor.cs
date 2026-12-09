@@ -6,7 +6,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// shadcn/ui <c>Button</c>. Renders <c>&lt;button data-slot="button"&gt;</c> with the shadcn
 /// variant/size class list.
 /// </summary>
-public partial class Button : ShadcnComponent
+public partial class Button : ShadcnPart
 {
     /// <summary>Visual variant, <c>default</c> out of the box.</summary>
     [Parameter]
@@ -27,10 +27,6 @@ public partial class Button : ShadcnComponent
     /// <summary>Disables the native button (<c>disabled</c> + the shadcn disabled classes).</summary>
     [Parameter]
     public bool Disabled { get; set; }
-
-    /// <summary>Button content (label and/or an icon).</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     /// <summary>Click handler.</summary>
     [Parameter]

@@ -1,6 +1,6 @@
 @namespace DB.Blazor.ShadcnUI.Components
 
-@inherits ShadcnComponent
+@inherits ShadcnPart
 @implements IDisposable
 
 <option data-slot="native-select-option" value="@Value" selected="@(Selected || (Root?.IsSelected(Value) ?? false))"

@@ -25,7 +25,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// carries <c>sr-only</c>.
 /// </para>
 /// </remarks>
-public partial class LiveRegion : ShadcnComponent, IDisposable
+public partial class LiveRegion : ShadcnPart, IDisposable
 {
     private Timer? _clearTimer;
     private int _clearVersion;
@@ -90,13 +90,6 @@ public partial class LiveRegion : ShadcnComponent, IDisposable
     /// <summary>An optional accessible name for the region (<c>aria-label</c>).</summary>
     [Parameter]
     public string? AriaLabel { get; set; }
-
-    /// <summary>
-    /// Optional static content rendered before the announced text (for example an icon that is
-    /// hidden from assistive technology).
-    /// </summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     /// <summary>The text currently in the region: the last parameter or <c>Announce</c> value.</summary>
     public string? CurrentMessage => _currentMessage;

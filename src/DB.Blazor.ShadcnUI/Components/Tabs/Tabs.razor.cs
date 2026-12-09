@@ -29,7 +29,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// <see cref="MaxVisibleTabs"/> instead.
 /// </para>
 /// </remarks>
-public partial class Tabs<TItem> : ShadcnComponent, ITabsContext, IAsyncDisposable
+public partial class Tabs<TItem> : ShadcnPart, ITabsContext, IAsyncDisposable
 {
     private const string JsModulePath = "./_content/DB.Blazor.ShadcnUI/dp-tabs.js";
 
@@ -76,10 +76,6 @@ public partial class Tabs<TItem> : ShadcnComponent, ITabsContext, IAsyncDisposab
     /// <summary>Tab orientation, <c>horizontal</c> by default.</summary>
     [Parameter]
     public ShadcnOrientation Orientation { get; set; } = ShadcnOrientation.Horizontal;
-
-    /// <summary><c>TabsList</c> and <c>TabsContent</c> children.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     /// <summary>
     /// Declarative tabs: when set, the triggers and panels are generated from this collection

@@ -3,7 +3,7 @@ using Microsoft.JSInterop;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class NavigationMenuItem<TItem> : ShadcnComponent
+public partial class NavigationMenuItem<TItem> : ShadcnPart
 {
     private string? _generatedValue;
 
@@ -16,10 +16,6 @@ public partial class NavigationMenuItem<TItem> : ShadcnComponent
     /// </summary>
     [Parameter]
     public TItem? Value { get; set; }
-
-    /// <summary>The trigger and content of this item.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     /// <summary>The value used for the open state, the ARIA ids and the motion computation.</summary>
     internal TItem? ItemValue => Value is not null ? Value : GeneratedValue();

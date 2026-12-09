@@ -7,7 +7,7 @@ using System.Linq.Expressions;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class Slider : ShadcnComponent
+public partial class Slider : ShadcnValueBase<double>
 {
     [Inject] private IJSRuntime Js { get; set; } = default!;
 
@@ -40,22 +40,13 @@ public partial class Slider : ShadcnComponent
         ShadcnOrientation Orientation,
         bool Disabled);
 
-    /// <summary>Current value of the single-value slider.</summary>
-    [Parameter] public double Value { get; set; }
-
-    /// <summary>Value change callback of the single-value slider.</summary>
-    [Parameter] public EventCallback<double> ValueChanged { get; set; }
-
-    /// <summary>Expression for the single bound value when the slider is used inside an <c>EditForm</c>.</summary>
-    [Parameter] public Expression<Func<double>>? ValueExpression { get; set; }
-
     /// <summary>The values of the multi-thumb slider (Radix's array form), one thumb per value.</summary>
     [Parameter] public IReadOnlyList<double>? Values { get; set; }
 
     /// <summary>Multi-thumb value change callback.</summary>
     [Parameter] public EventCallback<IReadOnlyList<double>> ValuesChanged { get; set; }
 
-    /// <summary>Expression for the multiple bound values; see <see cref="ValueExpression"/>.</summary>
+    /// <summary>Expression for the multiple bound values; see <c>ValueExpression</c>.</summary>
     [Parameter] public Expression<Func<IReadOnlyList<double>>>? ValuesExpression { get; set; }
 
     /// <summary>Lower bound, 0 by default.</summary>
@@ -69,25 +60,6 @@ public partial class Slider : ShadcnComponent
 
     /// <summary>Layout direction.</summary>
     [Parameter] public ShadcnOrientation Orientation { get; set; } = ShadcnOrientation.Horizontal;
-
-    /// <summary>Disables the slider.</summary>
-    [Parameter] public bool Disabled { get; set; }
-
-    /// <summary>Accessible label for the range input (single value) or for every thumb (multiple values).</summary>
-    [Parameter] public string? AriaLabel { get; set; }
-
-    /// <summary>Native form field name posted by the single-value range (and by the hidden multiple input).</summary>
-    [Parameter] public string? Name { get; set; }
-
-    /// <summary>Marks the single-value range (or the multiple group) as required.</summary>
-    [Parameter] public bool Required { get; set; }
-
-    /// <summary>
-    /// Typed DOM <c>id</c> of the range input (single value) or of the root group (multiple values),
-    /// for <c>Label.For</c> and ARIA wiring. A splatted <c>id</c> keeps working when this is left
-    /// <c>null</c>.
-    /// </summary>
-    [Parameter] public string? Id { get; set; }
 
     [CascadingParameter] private ShadcnDirection? Direction { get; set; }
 

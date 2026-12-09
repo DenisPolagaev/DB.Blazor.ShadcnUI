@@ -2,23 +2,8 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class Graph : ShadcnComponent
+public partial class Graph : GraphComponentBase
 {
-    /// <summary>The title, drawn as <c>[ TITLE ]</c> on the top edge. Empty drops it.</summary>
-    [Parameter] public string? Title { get; set; }
-
-    /// <summary>The character drawn in the four corners.</summary>
-    [Parameter] public string Corner { get; set; } = "+";
-
-    /// <summary>The frame style.</summary>
-    [Parameter] public GraphFrameStyle Frame { get; set; } = GraphFrameStyle.Box;
-
-    /// <summary>The palette the child graph resolves its tones with.</summary>
-    [Parameter] public GraphPalette Palette { get; set; } = GraphPalette.Mono;
-
-    /// <summary>Extra classes for the padded body, merged after the frame-aware padding.</summary>
-    [Parameter] public string? BodyClass { get; set; }
-
     /// <summary>The graph itself.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 

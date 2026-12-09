@@ -3,7 +3,7 @@ using Microsoft.JSInterop;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class HoverCardTrigger : ShadcnComponent
+public partial class HoverCardTrigger : ShadcnPart
 {
     [CascadingParameter] private HoverCard? Root { get; set; }
 
@@ -12,8 +12,6 @@ public partial class HoverCardTrigger : ShadcnComponent
     private ElementReference _trigger;
     private DotNetObjectReference<HoverCardTrigger>? _self;
     private IJSObjectReference? _module;
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private CancellationTokenSource? _open;
     private CancellationTokenSource? _close;

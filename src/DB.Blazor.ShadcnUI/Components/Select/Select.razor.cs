@@ -19,7 +19,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// native options must stay available); here the list is rendered with <c>hidden</c> when closed,
 /// which gives the same effect without a document fragment.
 /// </remarks>
-public partial class Select<TItem> : ShadcnFloatingRoot, ISelectContext, IDisposable
+public partial class Select<TItem> : ShadcnFloatingFieldRoot, ISelectContext, IDisposable
 {
     private readonly List<SelectItem<TItem>> _items = [];
     private readonly Dictionary<SelectItem<TItem>, TItem?> _itemKeys = [];
@@ -189,25 +189,9 @@ public partial class Select<TItem> : ShadcnFloatingRoot, ISelectContext, IDispos
     [Parameter]
     public Func<string?, TItem?>? ValueFactory { get; set; }
 
-    /// <summary>Disables the trigger and every item.</summary>
-    [Parameter]
-    public bool Disabled { get; set; }
-
-    /// <summary>Marks the trigger <c>aria-required</c> and the native form value required.</summary>
-    [Parameter]
-    public bool Required { get; set; }
-
-    /// <summary>Accessible name of the trigger, applied as <c>aria-label</c>.</summary>
-    [Parameter]
-    public string? AriaLabel { get; set; }
-
     /// <summary>Shows a clear control on the trigger while something is selected; <c>false</c> by default.</summary>
     [Parameter]
     public bool Clearable { get; set; }
-
-    /// <summary>Renders a hidden native <c>&lt;select&gt;</c> with this name so plain forms post the value.</summary>
-    [Parameter]
-    public string? Name { get; set; }
 
     /// <summary>The native select's <c>autocomplete</c>.</summary>
     [Parameter]

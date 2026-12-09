@@ -18,9 +18,6 @@ public partial class DockIcon
     /// <summary>The accessible name and the tooltip text.</summary>
     [Parameter] public string? Label { get; set; }
 
-    /// <summary>The icon or arbitrary trigger content.</summary>
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
     /// <summary>When set, the trigger renders an <c>&lt;a&gt;</c> instead of a <c>&lt;button&gt;</c>.</summary>
     [Parameter] public string? Href { get; set; }
 

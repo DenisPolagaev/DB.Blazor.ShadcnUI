@@ -2,9 +2,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class ItemHeader : ShadcnComponent
+public partial class ItemHeader : ShadcnPart
 {
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
     private string? Classes => MergeClass("cn-item-header flex basis-full items-center justify-between");
 }

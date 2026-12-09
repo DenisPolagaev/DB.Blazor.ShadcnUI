@@ -7,7 +7,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// <c>&lt;label data-slot="questionnaire-choice"&gt;</c>. The choice renders the hidden input, the
 /// indicator, the label and the shortcut exactly like the styled tsx component.
 /// </summary>
-public partial class QuestionnaireChoice : ShadcnComponent, IDisposable
+public partial class QuestionnaireChoice : ShadcnPart, IDisposable
 {
     private bool? _lastChecked;
     private bool _lastDisabled;
@@ -36,10 +36,6 @@ public partial class QuestionnaireChoice : ShadcnComponent, IDisposable
     /// <summary>Raised with the next checked state before the questionnaire store is updated.</summary>
     [Parameter]
     public EventCallback<bool> OnChange { get; set; }
-
-    /// <summary>The choice label (usually a span with the label and a description).</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     /// <summary>The value of this choice.</summary>
     internal string ChoiceValue => Value;

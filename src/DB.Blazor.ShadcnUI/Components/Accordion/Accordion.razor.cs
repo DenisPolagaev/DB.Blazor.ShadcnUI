@@ -19,7 +19,7 @@ public enum AccordionType
 /// The type of the item value. For a value type use a nullable type (<c>int?</c>, <c>Guid?</c>)
 /// so the "all closed" state can be represented.
 /// </typeparam>
-public partial class Accordion<TItem> : ShadcnComponent
+public partial class Accordion<TItem> : ShadcnPart
 {
     private readonly List<TItem> _uncontrolledValues = [];
     private TItem? _uncontrolledValue;
@@ -63,10 +63,6 @@ public partial class Accordion<TItem> : ShadcnComponent
     /// </summary>
     [Parameter]
     public IEqualityComparer<TItem>? Comparer { get; set; }
-
-    /// <summary><c>AccordionItem</c> children.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     /// <summary>
     /// Declarative items: when set, the accordion is generated from this collection instead of the

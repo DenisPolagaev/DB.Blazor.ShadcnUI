@@ -2,10 +2,8 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class SelectGroup : ShadcnComponent
+public partial class SelectGroup : ShadcnPart
 {
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
     /// <summary>The id shared by the group's <c>aria-labelledby</c> and its <see cref="SelectLabel"/>.</summary>
     internal string LabelId => $"{ElementId}-label";
 

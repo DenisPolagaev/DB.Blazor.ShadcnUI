@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class ToggleGroupItem<TItem> : ShadcnComponent
+public partial class ToggleGroupItem<TItem> : ShadcnPart
 {
     [CascadingParameter] private ToggleGroup<TItem>? Group { get; set; }
 
@@ -11,8 +11,6 @@ public partial class ToggleGroupItem<TItem> : ShadcnComponent
 
     /// <summary>Disables this item.</summary>
     [Parameter] public bool Disabled { get; set; }
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private bool Pressed => Group?.IsPressed(Value) ?? false;
 

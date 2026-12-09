@@ -31,7 +31,7 @@ public sealed record MessageScrollerSettings(
 /// transcript rows. <see cref="IsScrollable"/>, <see cref="IsAtStart"/> and <see cref="IsAtEnd"/>
 /// are safe before the module binds: nothing has overflowed yet, so the buttons start inactive.
 /// </remarks>
-public partial class MessageScroller : ShadcnComponent, IAsyncDisposable
+public partial class MessageScroller : ShadcnPart, IAsyncDisposable
 {
     /// <summary>Razor-class-library asset path of the scroll module; resolved against the host's base href.</summary>
     private const string ModulePath = "./_content/DB.Blazor.ShadcnUI/dp-message-scroller.js";
@@ -80,10 +80,6 @@ public partial class MessageScroller : ShadcnComponent, IAsyncDisposable
     /// <summary>Overrides the provider's <c>scrollMargin</c> for this frame.</summary>
     [Parameter]
     public double? ScrollMargin { get; set; }
-
-    /// <summary>The viewport, content and buttons.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     /// <summary>
     /// Raised with the primitive's visibility snapshot (<c>useMessageScrollerVisibility</c>): the

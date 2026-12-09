@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq.Expressions;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Web;
@@ -16,7 +15,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// <c>dp-signature.js</c> owns the canvas: device-pixel-ratio sizing, pointer capture, smoothed
 /// strokes, the undo stack and the <c>toDataURL</c> export. The module reports one value per
 /// finished stroke (and on clear/undo) through <see cref="OnChanged"/>; it never reports the
-/// intermediate pointer samples. <see cref="Value"/> is therefore an ordinary form value that can
+/// intermediate pointer samples. <c>Value</c> is therefore an ordinary form value that can
 /// be posted with the rest of the model.
 /// </para>
 /// <para>
@@ -25,7 +24,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// paints the value through the module but rejects every gesture.
 /// </para>
 /// </remarks>
-public partial class SignaturePad : ShadcnEditableFieldBase, IAsyncDisposable
+public partial class SignaturePad : ShadcnEditableValueBase<string>, IAsyncDisposable
 {
     private const string ModulePath = "./_content/DB.Blazor.ShadcnUI/dp-signature.js";
 
@@ -54,18 +53,6 @@ public partial class SignaturePad : ShadcnEditableFieldBase, IAsyncDisposable
     /// <summary>The ambient form context, used only to report edits to <c>EditForm</c>.</summary>
     [CascadingParameter]
     private EditContext? CurrentEditContext { get; set; }
-
-    /// <summary>The signature as a data URL; <c>null</c> (or empty) means "not signed".</summary>
-    [Parameter]
-    public string? Value { get; set; }
-
-    /// <summary>Value change callback with the exported data URL, or <c>null</c> after a clear.</summary>
-    [Parameter]
-    public EventCallback<string?> ValueChanged { get; set; }
-
-    /// <summary>Expression for validation messages when the pad is used inside an <c>EditForm</c>.</summary>
-    [Parameter]
-    public Expression<Func<string?>>? ValueExpression { get; set; }
 
     /// <summary>Any CSS color for the ink; <c>#000</c> by default.</summary>
     [Parameter]

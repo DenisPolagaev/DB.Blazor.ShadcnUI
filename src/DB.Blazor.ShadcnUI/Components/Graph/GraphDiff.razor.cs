@@ -2,11 +2,8 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class GraphDiff : ShadcnComponent
+public partial class GraphDiff : GraphComponentBase
 {
-    /// <summary>The title drawn as <c>[ TITLE ]</c> on the top edge.</summary>
-    [Parameter] public string? Title { get; set; }
-
     private static readonly Dictionary<GraphDiffSign, string> SignGlyph = new()
     {
         [GraphDiffSign.Add] = "+",
@@ -19,14 +16,6 @@ public partial class GraphDiff : ShadcnComponent
 
     /// <summary>A total row drawn under a rule.</summary>
     [Parameter] public GraphDiffRow? Footer { get; set; }
-
-    [Parameter] public GraphFrameStyle Frame { get; set; } = GraphFrameStyle.Box;
-
-    [Parameter] public GraphPalette Palette { get; set; } = GraphPalette.Mono;
-
-    [Parameter] public string Corner { get; set; } = "+";
-
-    [Parameter] public string? BodyClass { get; set; }
 
     private RenderFragment RenderLine(GraphDiffRow row) => builder =>
     {

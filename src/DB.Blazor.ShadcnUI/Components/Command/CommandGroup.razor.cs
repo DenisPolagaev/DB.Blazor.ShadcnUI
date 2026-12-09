@@ -2,12 +2,10 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class CommandGroup : ShadcnComponent
+public partial class CommandGroup : ShadcnPart
 {
     /// <summary>The group heading (cmdk's <c>heading</c>).</summary>
     [Parameter] public string? Heading { get; set; }
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private string HeadingId => $"{ElementId}-heading";
 

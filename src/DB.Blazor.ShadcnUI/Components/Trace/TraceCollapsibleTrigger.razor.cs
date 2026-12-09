@@ -2,12 +2,9 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class TraceCollapsibleTrigger : ShadcnComponent
+public partial class TraceCollapsibleTrigger : ShadcnPart
 {
     [CascadingParameter] private Collapsible? Owner { get; set; }
-
-    /// <summary>The trigger label, usually a <see cref="TraceLine"/>.</summary>
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private string? Classes => MergeClass(
         "cn-trace-collapsible-trigger group/trace-collapsible-trigger flex w-fit max-w-full min-w-0 " +

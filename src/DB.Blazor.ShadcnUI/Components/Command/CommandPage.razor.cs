@@ -11,7 +11,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// primitives that keep every page in the render tree and hide the rest. The title and the back
 /// button are rendered into the page header; the button appears only when the stack is nested.
 /// </remarks>
-public partial class CommandPage : ShadcnComponent
+public partial class CommandPage : ShadcnPart
 {
     private CommandPageState _state = new(false);
 
@@ -30,10 +30,6 @@ public partial class CommandPage : ShadcnComponent
     /// <summary>The accessible name of the back button.</summary>
     [Parameter]
     public string BackLabel { get; set; } = ShadcnLocalizer.Get("Back");
-
-    /// <summary>The page's groups and items.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     private bool Active => Stack?.IsActive(Value) ?? false;
 

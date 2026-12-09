@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class AlertDialogCancel : ShadcnComponent
+public partial class AlertDialogCancel : ShadcnPart
 {
     [CascadingParameter] private AlertDialog? Root { get; set; }
 
@@ -14,8 +14,6 @@ public partial class AlertDialogCancel : ShadcnComponent
 
     /// <summary>Runs after the dialog closed.</summary>
     [Parameter] public EventCallback OnClick { get; set; }
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private async Task InvokeAsync()
     {

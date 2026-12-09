@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq.Expressions;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Web;
@@ -29,7 +28,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// <see cref="Inline"/> to render the columns in place instead of in the popover.
 /// </para>
 /// </remarks>
-public partial class TimePicker : ShadcnTextInputBase
+public partial class TimePicker : ShadcnTextInputBase<TimeOnly?>
 {
     private readonly Dictionary<int, ElementReference> _hourRefs = [];
     private readonly Dictionary<int, ElementReference> _minuteRefs = [];
@@ -48,14 +47,6 @@ public partial class TimePicker : ShadcnTextInputBase
     /// <summary>The ambient form context, used to notify <c>EditForm</c> after a change.</summary>
     [CascadingParameter]
     private EditContext? CurrentEditContext { get; set; }
-
-    /// <summary>The selected time, or <c>null</c> for an empty field.</summary>
-    [Parameter]
-    public TimeOnly? Value { get; set; }
-
-    /// <summary>Value change callback; receives <c>null</c> when the field is cleared.</summary>
-    [Parameter]
-    public EventCallback<TimeOnly?> ValueChanged { get; set; }
 
     /// <summary>Shows the seconds column and the <c>HH:mm:ss</c> text format.</summary>
     [Parameter]
@@ -89,10 +80,6 @@ public partial class TimePicker : ShadcnTextInputBase
     [Parameter]
     public EventCallback<bool> OpenChanged { get; set; }
 
-    /// <summary>Expression for validation messages when the field is used inside an <c>EditForm</c>.</summary>
-    [Parameter]
-    public Expression<Func<TimeOnly?>>? ValueExpression { get; set; }
-
     /// <summary>Shows the footer Clear button; <c>true</c> by default.</summary>
     [Parameter]
     public bool Clearable { get; set; } = true;
@@ -116,7 +103,7 @@ public partial class TimePicker : ShadcnTextInputBase
 
     /// <summary>
     /// The time the columns render: the pending draft while <see cref="ShowTimeOkButton"/> is
-    /// active, the committed <see cref="Value"/> otherwise.
+    /// active, the committed <c>Value</c> otherwise.
     /// </summary>
     private TimeOnly? DisplayValue => _draftActive ? _draft : Value;
 

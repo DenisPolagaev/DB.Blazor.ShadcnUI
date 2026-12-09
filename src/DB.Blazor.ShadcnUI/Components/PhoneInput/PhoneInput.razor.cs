@@ -1,4 +1,3 @@
-using System.Linq.Expressions;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Web;
@@ -17,7 +16,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// not bundle <c>libphonenumber-js</c>; see <see cref="PhoneCountry"/> for the documented subset.
 /// </para>
 /// <para>
-/// <see cref="Value"/> is always the canonical E.164 string (<c>+14155552671</c>) or <c>null</c>.
+/// <c>Value</c> is always the canonical E.164 string (<c>+14155552671</c>) or <c>null</c>.
 /// Typing or pasting a value that starts with <c>+</c> (or <c>00</c>) detects the dial code and
 /// switches the country. Changing the country keeps the national digits when they fit the new
 /// country's maximum length and clears them otherwise; the country's mask always re-applies.
@@ -27,7 +26,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// should be enforced with a DataAnnotations <c>[Required]</c> on the bound model.
 /// </para>
 /// </remarks>
-public partial class PhoneInput : ShadcnTextInputBase
+public partial class PhoneInput : ShadcnTextInputBase<string>
 {
     private PhoneCountry _selected = PhoneCountries.UnitedStates;
     private string _digits = string.Empty;
@@ -39,14 +38,6 @@ public partial class PhoneInput : ShadcnTextInputBase
     /// <summary>The ambient form context, used to notify <c>EditForm</c> after a change.</summary>
     [CascadingParameter]
     private EditContext? CurrentEditContext { get; set; }
-
-    /// <summary>Canonical E.164 value (<c>+14155552671</c>), or <c>null</c> when empty.</summary>
-    [Parameter]
-    public string? Value { get; set; }
-
-    /// <summary>Value change callback; emits E.164, or <c>null</c> when the field is cleared.</summary>
-    [Parameter]
-    public EventCallback<string?> ValueChanged { get; set; }
 
     /// <summary>ISO-3166 alpha-2 code of the selected country (<c>US</c> by default).</summary>
     [Parameter]
@@ -66,10 +57,6 @@ public partial class PhoneInput : ShadcnTextInputBase
     /// <summary>Renders the country selector; <c>true</c> by default.</summary>
     [Parameter]
     public bool ShowCountrySelect { get; set; } = true;
-
-    /// <summary>Expression for validation messages when the field is used inside an <c>EditForm</c>.</summary>
-    [Parameter]
-    public Expression<Func<string?>>? ValueExpression { get; set; }
 
     /// <summary>The catalog actually in use.</summary>
     private IReadOnlyList<PhoneCountry> Catalog =>

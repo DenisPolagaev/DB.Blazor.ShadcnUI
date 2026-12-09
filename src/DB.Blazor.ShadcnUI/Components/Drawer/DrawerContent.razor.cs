@@ -24,10 +24,6 @@ public partial class DrawerContent : ShadcnOverlayBase
     [CascadingParameter]
     public Drawer? Root { get; set; }
 
-    /// <summary>Drawer body.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
-
     /// <summary>
     /// Returns focus to the element that opened the drawer when it closes; <see langword="true"/>
     /// by default.

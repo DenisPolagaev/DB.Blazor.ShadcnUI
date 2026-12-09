@@ -1,4 +1,3 @@
-using System.Linq.Expressions;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 
@@ -12,7 +11,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// The type of the selected value. For a value type use a nullable type (<c>int?</c>, <c>Guid?</c>)
 /// so the "nothing selected" state can be represented.
 /// </typeparam>
-public partial class RadioGroup<TItem> : ShadcnComponent, IDisposable
+public partial class RadioGroup<TItem> : ShadcnValueBase<TItem>, IDisposable
 {
     private readonly List<RadioGroupItem<TItem>> _items = [];
     private readonly EditContextValidationWatcher _validationWatcher;
@@ -32,21 +31,6 @@ public partial class RadioGroup<TItem> : ShadcnComponent, IDisposable
     /// value from this root; without the event the previously checked item stayed checked.
     /// </summary>
     internal event Action? Changed;
-
-    /// <summary>Controlled value (<c>@bind-Value</c>); may be <c>null</c> (nothing selected).</summary>
-    [Parameter]
-    public TItem? Value { get; set; }
-
-    /// <summary>Selection change callback; when absent the group is uncontrolled.</summary>
-    [Parameter]
-    public EventCallback<TItem?> ValueChanged { get; set; }
-
-    /// <summary>
-    /// Expression for the bound value when the group is used inside an <c>EditForm</c>. A selection
-    /// notifies the field so validators run against the new value.
-    /// </summary>
-    [Parameter]
-    public Expression<Func<TItem?>>? ValueExpression { get; set; }
 
     /// <summary>The ambient form context; <c>null</c> outside an <c>EditForm</c>.</summary>
     [CascadingParameter]
@@ -70,17 +54,9 @@ public partial class RadioGroup<TItem> : ShadcnComponent, IDisposable
     [Parameter]
     public Func<TItem?, string?>? ToStringFunc { get; set; }
 
-    /// <summary>Disables every item in the group.</summary>
-    [Parameter]
-    public bool Disabled { get; set; }
-
     /// <summary>Layout direction of the group (Tailwind classes decide the visual order).</summary>
     [Parameter]
     public ShadcnOrientation Orientation { get; set; } = ShadcnOrientation.Horizontal;
-
-    /// <summary>The <c>RadioGroupItem</c> children.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     /// <summary>
     /// Declarative items: when set, the group is generated from this collection instead of the
@@ -96,6 +72,10 @@ public partial class RadioGroup<TItem> : ShadcnComponent, IDisposable
     /// <summary>Disables an item generated from <see cref="Items"/>.</summary>
     [Parameter]
     public Func<TItem, bool>? ItemDisabled { get; set; }
+
+    /// <summary>The <c>RadioGroupItem</c> children.</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
 
     internal string? TextOf(TItem item) =>
         ToStringFunc?.Invoke(item) ?? (item is null ? null : item.ToString());
@@ -221,22 +201,6 @@ public partial class RadioGroup<TItem> : ShadcnComponent, IDisposable
         _validationWatcher.Dispose();
         GC.SuppressFinalize(this);
     }
-
-
-    /// <summary>Native form field name; the selected value posts with the form while one is selected.</summary>
-    [Parameter] public string? Name { get; set; }
-
-    /// <summary>Exposes the group as required through <c>aria-required="true"</c>.</summary>
-    [Parameter] public bool Required { get; set; }
-
-    /// <summary>Accessible name of the <c>radiogroup</c>.</summary>
-    [Parameter] public string? AriaLabel { get; set; }
-
-    /// <summary>
-    /// Typed DOM <c>id</c> of the group, for <c>Label.For</c> and ARIA wiring. A splatted
-    /// <c>id</c> keeps working when this is left <c>null</c>.
-    /// </summary>
-    [Parameter] public string? Id { get; set; }
 
     private string? Classes => ShadcnSplat.MergeClass(
         AdditionalAttributes,

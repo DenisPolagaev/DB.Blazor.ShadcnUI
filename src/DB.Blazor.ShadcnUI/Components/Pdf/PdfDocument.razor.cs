@@ -21,7 +21,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// <c>@page</c> rule; the component deliberately does not write to <c>styles/**</c>.
 /// </para>
 /// </remarks>
-public partial class PdfDocument : ShadcnComponent
+public partial class PdfDocument : ShadcnPart
 {
     private PdfDocumentContext _context = PdfDocumentContext.Default;
 
@@ -48,10 +48,6 @@ public partial class PdfDocument : ShadcnComponent
     /// <summary>Left-hand document footer text, e.g. a thank-you note or the payment terms.</summary>
     [Parameter]
     public string? Footer { get; set; }
-
-    /// <summary>The document body, normally one or more <see cref="PdfPage"/> components.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     /// <summary>Explicit accessible name; when omitted, <see cref="Title"/> labels the document.</summary>
     [Parameter]

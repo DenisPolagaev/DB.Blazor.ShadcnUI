@@ -20,7 +20,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// opts in), which keeps the rendered markup predictable in tests.
 /// </para>
 /// </remarks>
-public partial class PdfInvoice : ShadcnComponent
+public partial class PdfInvoice : ShadcnPart
 {
     /// <summary>The document heading; defaults to the localized word <c>Invoice</c>.</summary>
     [Parameter]
@@ -81,10 +81,6 @@ public partial class PdfInvoice : ShadcnComponent
     /// <summary>A custom header logo fragment.</summary>
     [Parameter]
     public RenderFragment? Logo { get; set; }
-
-    /// <summary>Extra content after the totals.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     private CultureInfo EffectiveCulture => Culture ?? ShadcnLocalizer.CurrentCulture;
 

@@ -11,7 +11,7 @@ public sealed record TooltipSettings(int DelayDuration = 0, int SkipDelayDuratio
 /// shadcn/ui <c>TooltipProvider</c>. Radix uses it to keep a shared open/close timer; the Blazor
 /// port cascades the timings instead and lets each tooltip own its timer.
 /// </summary>
-public partial class TooltipProvider : ShadcnComponent
+public partial class TooltipProvider : ShadcnPart
 {
     /// <summary>Delay before a tooltip opens, 0 by default like shadcn.</summary>
     [Parameter]
@@ -20,10 +20,6 @@ public partial class TooltipProvider : ShadcnComponent
     /// <summary>Grace period when moving between tooltips.</summary>
     [Parameter]
     public int SkipDelayDuration { get; set; } = 300;
-
-    /// <summary>Provider content.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     private TooltipSettings? _settings;
 

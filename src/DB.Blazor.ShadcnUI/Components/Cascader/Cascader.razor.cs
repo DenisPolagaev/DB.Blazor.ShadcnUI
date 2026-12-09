@@ -20,14 +20,14 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// <see cref="AsyncLoader"/> (or <see cref="LoadData"/>).
 /// </para>
 /// <para>
-/// Single selection uses <see cref="Value"/> and <see cref="ValueChanged"/>; set
+/// Single selection uses <c>Value</c> and <c>ValueChanged</c>; set
 /// <see cref="Multiple"/> and bind <see cref="Values"/> / <see cref="ValuesChanged"/> for tags.
 /// A branch is committed only when <see cref="ChangeOnSelect"/> is set or the branch is a leaf;
 /// otherwise clicking it opens the next column. <see cref="Open"/> is two-way when
 /// <see cref="OpenChanged"/> is bound.
 /// </para>
 /// </remarks>
-public partial class Cascader<TItem> : ShadcnEditableFieldBase
+public partial class Cascader<TItem> : ShadcnEditableValueBase<TItem>
 {
     private bool _open;
     private bool _lastOpenParameter;
@@ -68,14 +68,6 @@ public partial class Cascader<TItem> : ShadcnEditableFieldBase
     /// <summary>Enables tags and multi-selection.</summary>
     [Parameter]
     public bool Multiple { get; set; }
-
-    /// <summary>The single selected value, or <c>null</c> when empty.</summary>
-    [Parameter]
-    public TItem? Value { get; set; }
-
-    /// <summary>Fires with the new single selection.</summary>
-    [Parameter]
-    public EventCallback<TItem?> ValueChanged { get; set; }
 
     /// <summary>The selected values when <see cref="Multiple"/> is set.</summary>
     [Parameter]
@@ -128,11 +120,7 @@ public partial class Cascader<TItem> : ShadcnEditableFieldBase
     [Parameter]
     public Func<CascaderOption<TItem>, Task<IReadOnlyList<CascaderOption<TItem>>>>? LoadData { get; set; }
 
-    /// <summary>Expression for validation messages when the picker is used inside an <c>EditForm</c>.</summary>
-    [Parameter]
-    public Expression<Func<TItem?>>? ValueExpression { get; set; }
-
-    /// <summary>Alias of <see cref="ValueExpression"/>; either one participates in <c>EditForm</c> validation.</summary>
+    /// <summary>Alias of <c>ValueExpression</c>; either one participates in <c>EditForm</c> validation.</summary>
     [Parameter]
     public Expression<Func<TItem?>>? Expression { get; set; }
 

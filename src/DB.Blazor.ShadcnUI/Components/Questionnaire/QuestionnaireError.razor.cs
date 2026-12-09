@@ -2,12 +2,9 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class QuestionnaireError : ShadcnComponent
+public partial class QuestionnaireError : ShadcnPart
 {
     [CascadingParameter] private QuestionnaireItem? Item { get; set; }
-
-    /// <summary>Custom error text; when omitted the primitive's default message is used.</summary>
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private string DefaultMessage => ShadcnLocalizer.Get(Item?.Required == true
         ? "QuestionnaireErrorRequired"

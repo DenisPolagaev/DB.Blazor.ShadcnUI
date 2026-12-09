@@ -4,7 +4,7 @@ using Microsoft.JSInterop;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class NavigationMenuTrigger : ShadcnComponent
+public partial class NavigationMenuTrigger : ShadcnPart
 {
     private ElementReference _element;
     private IJSObjectReference? _module;
@@ -22,10 +22,6 @@ public partial class NavigationMenuTrigger : ShadcnComponent
     /// <summary>Disables the trigger (Radix's <c>disabled</c>).</summary>
     [Parameter]
     public bool Disabled { get; set; }
-
-    /// <summary>The trigger label. The chevron is appended after it, like the tsx.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     /// <summary>The button element, used to position the indicator.</summary>
     internal ElementReference? Element => _element.Id is null ? null : _element;

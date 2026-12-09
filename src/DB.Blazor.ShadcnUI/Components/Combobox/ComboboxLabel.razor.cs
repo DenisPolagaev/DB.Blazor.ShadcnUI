@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class ComboboxLabel : ShadcnComponent
+public partial class ComboboxLabel : ShadcnPart
 {
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 }

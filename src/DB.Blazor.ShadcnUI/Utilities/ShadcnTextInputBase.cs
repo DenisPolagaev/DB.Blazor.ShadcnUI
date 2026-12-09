@@ -3,11 +3,12 @@ using Microsoft.AspNetCore.Components;
 namespace DB.Blazor.ShadcnUI;
 
 /// <summary>
-/// Base of the text-entry controls: an editable field with the placeholder and the native
+/// Base of the text-entry controls: a bound value with the placeholder and the native
 /// <c>autocomplete</c>/<c>inputmode</c> hints. Pickers that own a typable field (date, time,
 /// duration, range) derive from it too, so manual entry behaves the same everywhere.
 /// </summary>
-public abstract class ShadcnTextInputBase : ShadcnEditableFieldBase
+/// <typeparam name="TValue">The bound value type (for example <c>string</c> or <c>DateTime?</c>).</typeparam>
+public abstract class ShadcnTextInputBase<TValue> : ShadcnEditableValueBase<TValue>
 {
     /// <summary>Placeholder shown while the field is empty.</summary>
     [Parameter]

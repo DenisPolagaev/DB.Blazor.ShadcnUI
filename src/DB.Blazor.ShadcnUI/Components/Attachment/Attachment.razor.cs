@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class Attachment : ShadcnComponent
+public partial class Attachment : ShadcnPart
 {
     /// <summary><c>idle</c>, <c>uploading</c>, <c>processing</c>, <c>error</c> or <c>done</c>.</summary>
     [Parameter] public AttachmentState State { get; set; } = AttachmentState.Done;
@@ -12,8 +12,6 @@ public partial class Attachment : ShadcnComponent
 
     /// <summary><c>horizontal</c> or <c>vertical</c>.</summary>
     [Parameter] public ShadcnOrientation Orientation { get; set; } = ShadcnOrientation.Horizontal;
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private string StateName => State switch
     {

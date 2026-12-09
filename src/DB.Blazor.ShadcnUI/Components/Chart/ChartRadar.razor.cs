@@ -13,7 +13,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// <see cref="ChartPie"/>. Every series reads its data key from every datum; a missing or
 /// non-finite value is treated as zero so the polygon always closes.
 /// </remarks>
-public partial class ChartRadar : ShadcnComponent, IChartSlotOwner
+public partial class ChartRadar : ShadcnPart, IChartSlotOwner
 {
     private const double CenterX = 100;
     private const double CenterY = 100;
@@ -120,13 +120,6 @@ public partial class ChartRadar : ShadcnComponent, IChartSlotOwner
     /// <summary>The <c>aria-label</c> of the radar's <c>svg</c> (it always has <c>role="img"</c>).</summary>
     [Parameter]
     public string? AriaLabel { get; set; }
-
-    /// <summary>
-    /// The slots rendered inside the radar: a <see cref="ChartTooltip"/> configures the tooltip and
-    /// a <see cref="ChartLegend"/> renders the chart's own legend rows.
-    /// </summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     /// <summary>The config-plus-id context of the surrounding <see cref="ChartContainer"/>.</summary>
     [CascadingParameter]

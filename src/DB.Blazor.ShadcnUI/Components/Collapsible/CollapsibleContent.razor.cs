@@ -3,7 +3,7 @@ using Microsoft.JSInterop;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class CollapsibleContent : ShadcnComponent
+public partial class CollapsibleContent : ShadcnPart
 {
     [CascadingParameter] private Collapsible? Owner { get; set; }
 
@@ -11,8 +11,6 @@ public partial class CollapsibleContent : ShadcnComponent
 
     /// <summary>The <c>data-slot</c> of the panel; <c>collapsible-content</c> unless a family renames it.</summary>
     [Parameter] public string? DataSlot { get; set; } = "collapsible-content";
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private ElementReference _panel;
     private IJSObjectReference? _module;

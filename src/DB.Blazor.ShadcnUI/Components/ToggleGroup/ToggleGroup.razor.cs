@@ -11,7 +11,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// The type of the item values. For a value type use a nullable type (<c>int?</c>, <c>Guid?</c>)
 /// so the "nothing pressed" state can be represented.
 /// </typeparam>
-public partial class ToggleGroup<TItem> : ShadcnComponent, IDisposable
+public partial class ToggleGroup<TItem> : ShadcnPartValueBase<TItem>, IDisposable
 {
     private readonly List<TItem> _uncontrolledValues = [];
     private readonly EditContextValidationWatcher _validationWatcher;
@@ -27,17 +27,9 @@ public partial class ToggleGroup<TItem> : ShadcnComponent, IDisposable
     [Parameter]
     public ToggleGroupType Type { get; set; } = ToggleGroupType.Single;
 
-    /// <summary>Controlled value for a single group.</summary>
-    [Parameter]
-    public TItem? Value { get; set; }
-
     /// <summary>Initial value of an uncontrolled single group.</summary>
     [Parameter]
     public TItem? DefaultValue { get; set; }
-
-    /// <summary>Single value change callback.</summary>
-    [Parameter]
-    public EventCallback<TItem?> ValueChanged { get; set; }
 
     /// <summary>Controlled values for a multiple group.</summary>
     [Parameter]
@@ -51,11 +43,7 @@ public partial class ToggleGroup<TItem> : ShadcnComponent, IDisposable
     [Parameter]
     public EventCallback<IReadOnlyList<TItem>> ValuesChanged { get; set; }
 
-    /// <summary>Expression for the single bound value when the group is used inside an <c>EditForm</c>.</summary>
-    [Parameter]
-    public Expression<Func<TItem?>>? ValueExpression { get; set; }
-
-    /// <summary>Expression for the multiple bound values; see <see cref="ValueExpression"/>.</summary>
+    /// <summary>Expression for the multiple bound values; see <c>ValueExpression</c>.</summary>
     [Parameter]
     public Expression<Func<IReadOnlyList<TItem>>>? ValuesExpression { get; set; }
 
@@ -89,10 +77,6 @@ public partial class ToggleGroup<TItem> : ShadcnComponent, IDisposable
     /// <summary>Disables every item.</summary>
     [Parameter]
     public bool Disabled { get; set; }
-
-    /// <summary><c>ToggleGroupItem</c> children.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     /// <summary>
     /// Declarative items: when set, the group is generated from this collection instead of the

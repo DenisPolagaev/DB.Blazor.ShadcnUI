@@ -3,15 +3,11 @@ using Microsoft.AspNetCore.Components;
 namespace DB.Blazor.ShadcnUI.Components;
 
 /// <summary>A submenu inside a menubar, with the same hover grace period and exit animation.</summary>
-public partial class MenubarSub : ShadcnComponent
+public partial class MenubarSub : ShadcnPart
 {
     private bool _open;
     private bool _closing;
     private CancellationTokenSource? _close;
-
-    /// <summary><see cref="MenubarSubTrigger"/> and <see cref="MenubarSubContent"/>.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     /// <summary>True when the submenu is open.</summary>
     public bool IsOpen => _open;

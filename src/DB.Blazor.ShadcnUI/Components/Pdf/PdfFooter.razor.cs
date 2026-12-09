@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class PdfFooter : ShadcnComponent
+public partial class PdfFooter : ShadcnPart
 {
     /// <summary>Left-hand footer text, e.g. payment terms or a thank-you note.</summary>
     [Parameter]
@@ -15,10 +15,6 @@ public partial class PdfFooter : ShadcnComponent
     /// <summary>The total number of pages.</summary>
     [Parameter]
     public int? PageCount { get; set; }
-
-    /// <summary>Extra footer content, rendered after <see cref="Text"/>.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     private string? PageText => Page is > 0 && PageCount is > 0
         ? ShadcnLocalizer.Format("PageOf", Page.Value, PageCount.Value)

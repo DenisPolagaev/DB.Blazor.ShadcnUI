@@ -13,7 +13,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// when it is resized. <see cref="Size"/> makes the value controlled: it then overrides the
 /// group's distribution, and every change is reported through <see cref="SizeChanged"/>.
 /// </remarks>
-public partial class ResizablePanel : ShadcnComponent
+public partial class ResizablePanel : ShadcnPart
 {
     private readonly string _generatedId = ShadcnId.New("resizable-panel");
 
@@ -55,10 +55,6 @@ public partial class ResizablePanel : ShadcnComponent
     /// <summary>Raised with the new percentage when the group recomputes the size.</summary>
     [Parameter]
     public EventCallback<double> SizeChanged { get; set; }
-
-    /// <summary>The panel content.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     internal string PanelId => Id ?? _generatedId;
 

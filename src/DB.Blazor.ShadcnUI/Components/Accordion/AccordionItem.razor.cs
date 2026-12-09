@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class AccordionItem<TItem> : ShadcnComponent
+public partial class AccordionItem<TItem> : ShadcnPart
 {
     [CascadingParameter] private Accordion<TItem>? Owner { get; set; }
 
@@ -11,8 +11,6 @@ public partial class AccordionItem<TItem> : ShadcnComponent
 
     /// <summary>Disables the trigger and content interaction for this item.</summary>
     [Parameter] public bool Disabled { get; set; }
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     /// <summary>True when this item is expanded.</summary>
     public bool Open => Owner?.IsOpen(Value) ?? false;

@@ -13,7 +13,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// concentric rings of the upstream radial examples, and <see cref="Series"/> stacks several
 /// values inside one ring (Recharts' <c>stackId</c>).
 /// </remarks>
-public partial class ChartRadial : ShadcnComponent, IChartSlotOwner
+public partial class ChartRadial : ShadcnPart, IChartSlotOwner
 {
     private const double CenterX = 100;
     private const double CenterY = 100;
@@ -138,10 +138,6 @@ public partial class ChartRadial : ShadcnComponent, IChartSlotOwner
     /// <summary>The <c>aria-label</c> of the ring's <c>svg</c> (it always has <c>role="img"</c>).</summary>
     [Parameter]
     public string? AriaLabel { get; set; }
-
-    /// <summary>The tooltip slot supplied as a child, if any.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     /// <summary>The config-plus-id context of the surrounding <see cref="ChartContainer"/>.</summary>
     [CascadingParameter]

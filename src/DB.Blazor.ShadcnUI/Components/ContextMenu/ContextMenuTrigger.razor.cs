@@ -3,11 +3,9 @@ using Microsoft.AspNetCore.Components.Web;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class ContextMenuTrigger : ShadcnComponent
+public partial class ContextMenuTrigger : ShadcnPart
 {
     [CascadingParameter] private ContextMenu? Root { get; set; }
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private Task HandleContextMenuAsync(Microsoft.AspNetCore.Components.Web.MouseEventArgs args) =>
         Root is null || Root.Disabled

@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class Marker : ShadcnComponent
+public partial class Marker : ShadcnPart
 {
     /// <summary><c>default</c>, <c>separator</c> or <c>border</c>.</summary>
     [Parameter] public MarkerVariant Variant { get; set; } = MarkerVariant.Default;
@@ -12,9 +12,6 @@ public partial class Marker : ShadcnComponent
 
     /// <summary>When set the marker renders as a <c>&lt;button type="button"&gt;</c> (shadcn's <c>asChild</c>).</summary>
     [Parameter] public bool Button { get; set; }
-
-    /// <summary>The marker icon and content.</summary>
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private string? Classes => MergeClass(MarkerVariants.Get(Variant));
 }

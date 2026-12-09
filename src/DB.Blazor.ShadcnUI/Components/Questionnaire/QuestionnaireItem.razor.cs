@@ -7,7 +7,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// <c>&lt;fieldset data-slot="questionnaire-item"&gt;</c> and cascades itself so the title,
 /// description, choices, input and error can read its state.
 /// </summary>
-public partial class QuestionnaireItem : ShadcnComponent, IDisposable
+public partial class QuestionnaireItem : ShadcnPart, IDisposable
 {
     private readonly List<QuestionnaireChoice> _choices = [];
     private readonly List<string> _descriptionIds = [];
@@ -46,10 +46,6 @@ public partial class QuestionnaireItem : ShadcnComponent, IDisposable
     /// <summary>Raised whenever the derived <see cref="Status"/> changes.</summary>
     [Parameter]
     public EventCallback<QuestionnaireItemStatus> StatusChanged { get; set; }
-
-    /// <summary>The title, description, choices, input and error of the item.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     /// <summary>The questionnaire that owns this item.</summary>
     internal Questionnaire? Owner => Root;

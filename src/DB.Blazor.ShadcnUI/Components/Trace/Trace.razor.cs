@@ -2,11 +2,8 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class Trace : ShadcnComponent
+public partial class Trace : ShadcnPart
 {
-    /// <summary>The trace lines and collapsibles.</summary>
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
     private string? Classes => MergeClass(
         "cn-trace flex w-full min-w-0 flex-col " +
         "*:has-[>[data-slot=trace-line]]:flex *:has-[>[data-slot=trace-line]]:w-fit " +

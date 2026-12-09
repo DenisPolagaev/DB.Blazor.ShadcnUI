@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class SelectItem<TItem> : ShadcnComponent
+public partial class SelectItem<TItem> : ShadcnPart
 {
     private Select<TItem>? _root;
 
@@ -16,9 +16,6 @@ public partial class SelectItem<TItem> : ShadcnComponent
 
     /// <summary>Disables the option.</summary>
     [Parameter] public bool Disabled { get; set; }
-
-    /// <summary>The option label.</summary>
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private bool Selected => Root?.IsSelected(Value) ?? false;
 

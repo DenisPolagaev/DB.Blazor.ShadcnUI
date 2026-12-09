@@ -2,11 +2,8 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class GraphTree : ShadcnComponent
+public partial class GraphTree : GraphComponentBase
 {
-    /// <summary>The title drawn as <c>[ TITLE ]</c> on the top edge.</summary>
-    [Parameter] public string? Title { get; set; }
-
     private sealed record Row(string Branch, string Label, string? Meta, bool Accent);
 
     private readonly List<Row> _rows = [];
@@ -14,14 +11,6 @@ public partial class GraphTree : ShadcnComponent
 
     /// <summary>The root nodes.</summary>
     [Parameter] public IReadOnlyList<GraphTreeNode> Nodes { get; set; } = [];
-
-    [Parameter] public GraphFrameStyle Frame { get; set; } = GraphFrameStyle.Box;
-
-    [Parameter] public GraphPalette Palette { get; set; } = GraphPalette.Mono;
-
-    [Parameter] public string Corner { get; set; } = "+";
-
-    [Parameter] public string? BodyClass { get; set; }
 
     protected override void OnParametersSet()
     {

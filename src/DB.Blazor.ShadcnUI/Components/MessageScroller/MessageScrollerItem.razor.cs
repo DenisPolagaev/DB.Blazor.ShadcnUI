@@ -2,11 +2,8 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class MessageScrollerItem : ShadcnComponent
+public partial class MessageScrollerItem : ShadcnPart
 {
-    /// <summary>The row.</summary>
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
     /// <summary>Stable row id, rendered as <c>data-message-id</c> for anchoring and jumps.</summary>
     [Parameter] public string? MessageId { get; set; }
 

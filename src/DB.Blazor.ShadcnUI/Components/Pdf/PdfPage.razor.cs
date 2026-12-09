@@ -2,15 +2,11 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class PdfPage : ShadcnComponent
+public partial class PdfPage : ShadcnPart
 {
     /// <summary>The document settings, when this page is inside a <see cref="PdfDocument"/>.</summary>
     [CascadingParameter]
     private PdfDocumentContext? Document { get; set; }
-
-    /// <summary>The page content.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     /// <summary>Inner padding in millimetres; <c>14</c> by default.</summary>
     [Parameter]

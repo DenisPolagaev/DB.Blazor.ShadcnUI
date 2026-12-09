@@ -3,25 +3,19 @@ using Microsoft.AspNetCore.Components;
 namespace DB.Blazor.ShadcnUI.Components;
 
 /// <summary>shadcn/ui <c>MenubarContent</c>: the panel of one menubar menu.</summary>
-public partial class MenubarContent : ShadcnDismissableBase
+public partial class MenubarContent : ShadcnFloatingContentBase
 {
     private ElementReference _panel;
+
+    /// <summary>Creates the content with the menubar alignment: below the trigger, aligned to its start.</summary>
+    public MenubarContent()
+    {
+        Align = "start";
+    }
 
     /// <summary>The menubar menu this content belongs to.</summary>
     [CascadingParameter]
     public MenubarMenu? Root { get; set; }
-
-    /// <summary>Alignment against the trigger.</summary>
-    [Parameter]
-    public string Align { get; set; } = "start";
-
-    /// <summary>Gap between trigger and panel (4 by default, like shadcn).</summary>
-    [Parameter]
-    public double SideOffset { get; set; } = 4;
-
-    /// <summary>Menu content.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     /// <inheritdoc />
     protected override void OnParametersSet()
@@ -30,7 +24,7 @@ public partial class MenubarContent : ShadcnDismissableBase
         {
             ConfigurePosition(
                 Root.TriggerId,
-                "bottom",
+                Side,
                 Align,
                 SideOffset,
                 originVar: "--radix-menubar-content-transform-origin",

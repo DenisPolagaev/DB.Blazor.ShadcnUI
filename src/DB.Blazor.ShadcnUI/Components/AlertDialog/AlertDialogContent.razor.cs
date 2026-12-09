@@ -23,10 +23,6 @@ public partial class AlertDialogContent : ShadcnOverlayBase
     [CascadingParameter]
     public AlertDialog? Root { get; set; }
 
-    /// <summary>Panel body.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
-
     /// <summary>
     /// Returns focus to the element that opened the alert dialog when it closes;
     /// <see langword="true"/> by default.

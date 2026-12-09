@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq.Expressions;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Web;
@@ -22,11 +21,11 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// Page Up/Page Down by five steps, Home/End jump to <see cref="Min"/>/<see cref="Max"/>. Committed
 /// values are rounded to the step grid and clamped to the bounds. <see cref="Days"/>,
 /// <see cref="Hours"/>, <see cref="Minutes"/> and <see cref="Seconds"/> seed the first edit when
-/// <see cref="Value"/> is <see langword="null"/>. The value participates in an <c>EditForm</c> when
-/// <see cref="ValueExpression"/> is supplied.
+/// <c>Value</c> is <see langword="null"/>. The value participates in an <c>EditForm</c> when
+/// <c>ValueExpression</c> is supplied.
 /// </para>
 /// </remarks>
-public partial class DurationPicker : ShadcnTextInputBase
+public partial class DurationPicker : ShadcnTextInputBase<TimeSpan?>
 {
     private const int MaxDays = 999;
     private string _text = string.Empty;
@@ -40,31 +39,19 @@ public partial class DurationPicker : ShadcnTextInputBase
     [CascadingParameter]
     private EditContext? CurrentEditContext { get; set; }
 
-    /// <summary>The selected duration, or <c>null</c> for an empty field.</summary>
-    [Parameter]
-    public TimeSpan? Value { get; set; }
-
-    /// <summary>Value change callback; receives <c>null</c> when the field is cleared.</summary>
-    [Parameter]
-    public EventCallback<TimeSpan?> ValueChanged { get; set; }
-
-    /// <summary>Expression for validation messages when the field is used inside an <c>EditForm</c>.</summary>
-    [Parameter]
-    public Expression<Func<TimeSpan?>>? ValueExpression { get; set; }
-
-    /// <summary>Seed for the days component when <see cref="Value"/> is <see langword="null"/>.</summary>
+    /// <summary>Seed for the days component when <c>Value</c> is <see langword="null"/>.</summary>
     [Parameter]
     public int? Days { get; set; }
 
-    /// <summary>Seed for the hours component when <see cref="Value"/> is <see langword="null"/>.</summary>
+    /// <summary>Seed for the hours component when <c>Value</c> is <see langword="null"/>.</summary>
     [Parameter]
     public int? Hours { get; set; }
 
-    /// <summary>Seed for the minutes component when <see cref="Value"/> is <see langword="null"/>.</summary>
+    /// <summary>Seed for the minutes component when <c>Value</c> is <see langword="null"/>.</summary>
     [Parameter]
     public int? Minutes { get; set; }
 
-    /// <summary>Seed for the seconds component when <see cref="Value"/> is <see langword="null"/>.</summary>
+    /// <summary>Seed for the seconds component when <c>Value</c> is <see langword="null"/>.</summary>
     [Parameter]
     public int? Seconds { get; set; }
 

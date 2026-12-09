@@ -3,26 +3,21 @@ using Microsoft.AspNetCore.Components;
 namespace DB.Blazor.ShadcnUI.Components;
 
 /// <summary>shadcn/ui <c>TooltipContent</c>: a non-interactive label placed above the trigger.</summary>
-public partial class TooltipContent : ShadcnDismissableBase
+public partial class TooltipContent : ShadcnFloatingContentBase
 {
     private ElementReference _panel;
     private ElementReference _portalHost;
 
+    /// <summary>Creates the content with the tooltip placement: above the trigger, no gap.</summary>
+    public TooltipContent()
+    {
+        Side = "top";
+        SideOffset = 0;
+    }
+
     /// <summary>The tooltip root this content belongs to.</summary>
     [CascadingParameter]
     public Tooltip? Root { get; set; }
-
-    /// <summary>Preferred side, <c>top</c> like Radix.</summary>
-    [Parameter]
-    public string Side { get; set; } = "top";
-
-    /// <summary>Gap between trigger and panel (Radix <c>sideOffset</c>, 0 by default in shadcn).</summary>
-    [Parameter]
-    public double SideOffset { get; set; }
-
-    /// <summary>Tooltip text.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     /// <inheritdoc />
     protected override void OnParametersSet()
@@ -34,7 +29,7 @@ public partial class TooltipContent : ShadcnDismissableBase
                 // its own (absent) trigger.
                 Root.AnchorId ?? Root.TriggerId,
                 Side,
-                "center",
+                Align,
                 SideOffset,
                 originVar: "--radix-tooltip-content-transform-origin",
                 focus: "none",

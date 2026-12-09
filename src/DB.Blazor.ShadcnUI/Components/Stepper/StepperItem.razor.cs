@@ -14,7 +14,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// while moving focus, and it reads its status from the root instead of keeping a second copy. Its
 /// own <see cref="Error"/> and <see cref="Completed"/> parameters win over the derived state.
 /// </remarks>
-public partial class StepperItem : ShadcnComponent, IDisposable
+public partial class StepperItem : ShadcnPart, IDisposable
 {
     private ElementReference _button;
     private int? _registeredIndex;
@@ -64,10 +64,6 @@ public partial class StepperItem : ShadcnComponent, IDisposable
     /// <summary>Disables the trigger and excludes the step from keyboard navigation.</summary>
     [Parameter]
     public bool Disabled { get; set; }
-
-    /// <summary>Custom content rendered inside the trigger, after the title/description.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     /// <summary>
     /// Optional accessible name of the step trigger. When <c>null</c> (the default) the trigger is

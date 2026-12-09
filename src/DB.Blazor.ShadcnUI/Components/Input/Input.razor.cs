@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq.Expressions;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Web;
@@ -12,8 +11,8 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The port stays a thin, fully controlled component: <see cref="Value"/> is the rendered value and
-/// <see cref="ValueChanged"/> fires on <c>input</c>, exactly like the uncontrolled React input.
+/// The port stays a thin, fully controlled component: <c>Value</c> is the rendered value and
+/// <c>ValueChanged</c> fires on <c>input</c>, exactly like the uncontrolled React input.
 /// </para>
 /// <para>
 /// The optional <see cref="Mask"/> adds diceui's <c>MaskInput</c> behaviour without changing the
@@ -27,10 +26,10 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// Unlike diceui's component, the port does not bundle named presets (phone, currency, …),
 /// <c>Intl.NumberFormat</c> currency formatting or the validator callbacks. A consumer composes
 /// those from a mask now, and validation still runs through <c>EditForm</c>: a mask change notifies
-/// the field described by <see cref="ValueExpression"/>.
+/// the field described by <c>ValueExpression</c>.
 /// </para>
 /// </remarks>
-public partial class Input : ShadcnTextInputBase, IAsyncDisposable
+public partial class Input : ShadcnTextInputBase<string>, IAsyncDisposable
 {
     private ElementReference _input;
     private InputMaskBridge? _bridge;
@@ -51,18 +50,6 @@ public partial class Input : ShadcnTextInputBase, IAsyncDisposable
     [Parameter]
     public string DataSlot { get; set; } = "input";
 
-    /// <summary>Two-way bound value (<c>@bind-Value</c>). With a mask this is the formatted value.</summary>
-    [Parameter]
-    public string? Value { get; set; }
-
-    /// <summary>Value change callback (fires on <c>input</c>, like the browser's live editing).</summary>
-    [Parameter]
-    public EventCallback<string?> ValueChanged { get; set; }
-
-    /// <summary>Expression for validation messages when the input is used inside an <c>EditForm</c>.</summary>
-    [Parameter]
-    public Expression<Func<string?>>? ValueExpression { get; set; }
-
     /// <summary>
     /// Optional mask: <c>0</c> is a digit, <c>A</c> a letter, <c>*</c> a letter or digit, and any
     /// other character is a literal. <c>null</c>/empty keeps the plain input unchanged. Masks
@@ -77,7 +64,7 @@ public partial class Input : ShadcnTextInputBase, IAsyncDisposable
     [Parameter]
     public char MaskPlaceholder { get; set; } = '_';
 
-    /// <summary>The token characters of <see cref="Value"/>, without literals or rejected characters.</summary>
+    /// <summary>The token characters of <c>Value</c>, without literals or rejected characters.</summary>
     [Parameter]
     public string? UnmaskedValue { get; set; }
 

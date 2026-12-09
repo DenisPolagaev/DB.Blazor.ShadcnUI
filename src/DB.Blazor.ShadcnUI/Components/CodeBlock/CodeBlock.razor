@@ -1,5 +1,5 @@
 @namespace DB.Blazor.ShadcnUI.Components
-@inherits ShadcnComponent
+@inherits ShadcnPart
 
 <div data-slot="code-block" data-variant="@Variant.ToDataValue()" data-size="@Size.ToDataValue()"
      class="@Classes" style="@Style" @attributes="AdditionalAttributes"><CascadingValue Value="Context">@ChildContent</CascadingValue></div>

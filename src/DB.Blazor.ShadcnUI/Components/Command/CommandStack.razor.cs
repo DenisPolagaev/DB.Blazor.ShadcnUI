@@ -22,7 +22,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// <c>display:none</c> and would otherwise match items of a hidden page.
 /// </para>
 /// </remarks>
-public partial class CommandStack : ShadcnComponent, IAsyncDisposable
+public partial class CommandStack : ShadcnPart, IAsyncDisposable
 {
     /// <summary>Razor-class-library asset path of the stack module; resolved against the host's base href.</summary>
     private const string ModulePath = "./_content/DB.Blazor.ShadcnUI/dp-command-stack.js";
@@ -58,10 +58,6 @@ public partial class CommandStack : ShadcnComponent, IAsyncDisposable
     /// <summary>The accessible name forwarded to the command listbox.</summary>
     [Parameter]
     public string? Label { get; set; }
-
-    /// <summary>The input, list and <see cref="CommandPage"/> children.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     /// <summary>The page currently shown.</summary>
     public string ActivePage => _activePage;

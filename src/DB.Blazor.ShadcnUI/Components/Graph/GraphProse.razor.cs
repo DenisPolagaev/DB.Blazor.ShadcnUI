@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class GraphProse : ShadcnComponent
+public partial class GraphProse : GraphComponentBase
 {
     /// <summary>The prose.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }

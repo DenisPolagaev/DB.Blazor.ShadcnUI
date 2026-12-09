@@ -1,6 +1,6 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @using Microsoft.AspNetCore.Components.Web
-@inherits ShadcnTextInputBase
+@inherits ShadcnTextInputBase<string>
 
 <input data-slot="input-group-control" type="@Type" id="@Id" value="@DisplayValue" placeholder="@EffectivePlaceholder" disabled="@Disabled"
        readonly="@ReadOnly" name="@Name" required="@Required" aria-required="@(Required ? "true" : null)"

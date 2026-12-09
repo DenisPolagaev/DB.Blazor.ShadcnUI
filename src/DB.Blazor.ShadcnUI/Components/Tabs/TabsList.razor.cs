@@ -3,14 +3,12 @@ using Microsoft.AspNetCore.Components.Web;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class TabsList : ShadcnComponent
+public partial class TabsList : ShadcnPart
 {
     [CascadingParameter] private ITabsContext? Owner { get; set; }
 
     /// <summary>List style, <c>default</c> or <c>line</c>.</summary>
     [Parameter] public TabsListVariant Variant { get; set; } = TabsListVariant.Default;
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private DropdownMenu? _moreMenu;
 

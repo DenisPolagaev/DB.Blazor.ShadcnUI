@@ -10,7 +10,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// the addon/control sibling relationship), so it carries the same optional mask surface as
 /// <see cref="Input"/> and shares <see cref="MaskFormatter"/> and <see cref="InputMaskBridge"/>.
 /// </summary>
-public partial class InputGroupInput : ShadcnTextInputBase, IAsyncDisposable
+public partial class InputGroupInput : ShadcnTextInputBase<string>, IAsyncDisposable
 {
     private ElementReference _input;
     private InputMaskBridge? _bridge;
@@ -26,18 +26,6 @@ public partial class InputGroupInput : ShadcnTextInputBase, IAsyncDisposable
     /// <summary>Native input type, <c>text</c> by default.</summary>
     [Parameter]
     public string Type { get; set; } = "text";
-
-    /// <summary>Two-way bound value (<c>@bind-Value</c>). With a mask this is the formatted value.</summary>
-    [Parameter]
-    public string? Value { get; set; }
-
-    /// <summary>Value change callback.</summary>
-    [Parameter]
-    public EventCallback<string?> ValueChanged { get; set; }
-
-    /// <summary>Expression for validation messages when the input is used inside an <c>EditForm</c>.</summary>
-    [Parameter]
-    public System.Linq.Expressions.Expression<Func<string?>>? ValueExpression { get; set; }
 
     /// <summary>Focus handler (used by compositions such as Combobox).</summary>
     [Parameter]
@@ -63,7 +51,7 @@ public partial class InputGroupInput : ShadcnTextInputBase, IAsyncDisposable
     [Parameter]
     public char MaskPlaceholder { get; set; } = '_';
 
-    /// <summary>The token characters of <see cref="Value"/>, without literals or rejected characters.</summary>
+    /// <summary>The token characters of <c>Value</c>, without literals or rejected characters.</summary>
     [Parameter]
     public string? UnmaskedValue { get; set; }
 

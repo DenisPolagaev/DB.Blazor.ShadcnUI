@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Components.Web;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class ComboboxTrigger : ShadcnComponent
+public partial class ComboboxTrigger : ShadcnPart
 {
     private IComboboxContext? _root;
 
@@ -25,8 +25,6 @@ public partial class ComboboxTrigger : ShadcnComponent
 
     /// <summary>Button size of the trigger.</summary>
     [Parameter] public ButtonSize Size { get; set; } = ButtonSize.Default;
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private async Task ToggleAsync(Microsoft.AspNetCore.Components.Web.MouseEventArgs _)
     {

@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class GraphArrow : ShadcnComponent
+public partial class GraphArrow : GraphComponentBase
 {
     /// <summary>Paint the arrow with the graph accent instead of the frame color.</summary>
     [Parameter] public bool Accent { get; set; }

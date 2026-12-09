@@ -3,7 +3,7 @@ using Microsoft.JSInterop;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class InputGroupAddon : ShadcnComponent
+public partial class InputGroupAddon : ShadcnPart
 {
     [Inject] private IJSRuntime Js { get; set; } = default!;
 
@@ -12,8 +12,6 @@ public partial class InputGroupAddon : ShadcnComponent
 
     /// <summary>Where the addon sits inside the group (Radix <c>align</c>).</summary>
     [Parameter] public InputGroupAlign Align { get; set; } = InputGroupAlign.InlineStart;
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private string? Classes => MergeClass(Cx(InputGroupVariants.AddonBase, InputGroupVariants.AddonAlign(Align)));
 

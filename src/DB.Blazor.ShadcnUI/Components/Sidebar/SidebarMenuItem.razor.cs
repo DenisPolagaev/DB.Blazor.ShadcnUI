@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class SidebarMenuItem : ShadcnComponent
+public partial class SidebarMenuItem : ShadcnPart
 {
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 }

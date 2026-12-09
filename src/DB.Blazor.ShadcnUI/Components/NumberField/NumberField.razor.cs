@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq.Expressions;
 using System.Text;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
@@ -30,7 +29,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// commit path.
 /// </para>
 /// </remarks>
-public partial class NumberField : ShadcnTextInputBase
+public partial class NumberField : ShadcnTextInputBase<decimal?>
 {
     private string? _text;
     private bool _editing;
@@ -38,14 +37,6 @@ public partial class NumberField : ShadcnTextInputBase
     /// <summary>The ambient form context, used only to notify <c>EditForm</c> and read validity.</summary>
     [CascadingParameter]
     private EditContext? CurrentEditContext { get; set; }
-
-    /// <summary>Two-way bound numeric value (<c>@bind-Value</c>); <c>null</c> means "empty".</summary>
-    [Parameter]
-    public decimal? Value { get; set; }
-
-    /// <summary>Value change callback, raised after a parse, a step, or a committed blur.</summary>
-    [Parameter]
-    public EventCallback<decimal?> ValueChanged { get; set; }
 
     /// <summary>Lower bound; <c>null</c> means unbounded.</summary>
     [Parameter]
@@ -95,10 +86,6 @@ public partial class NumberField : ShadcnTextInputBase
     [Parameter]
     public bool ClampOnBlur { get; set; } = true;
 
-    /// <summary>Expression for validation messages when the field is used inside an <c>EditForm</c>.</summary>
-    [Parameter]
-    public Expression<Func<decimal?>>? ValueExpression { get; set; }
-
     /// <summary>The culture used for formatting and parsing.</summary>
     private CultureInfo EffectiveCulture => Culture ?? ShadcnLocalizer.CurrentCulture;
 
@@ -123,7 +110,7 @@ public partial class NumberField : ShadcnTextInputBase
     /// <summary>Localized accessible label of the increment button.</summary>
     private string IncreaseLabel => ShadcnLocalizer.Get("Increase");
 
-    /// <summary>True when the field has validation messages for <see cref="ValueExpression"/>.</summary>
+    /// <summary>True when the field has validation messages for <c>ValueExpression</c>.</summary>
     private bool IsInvalid => CurrentEditContext is not null &&
                               ValueExpression is not null &&
                               CurrentEditContext.GetValidationMessages(FieldIdentifier.Create(ValueExpression)).Any();

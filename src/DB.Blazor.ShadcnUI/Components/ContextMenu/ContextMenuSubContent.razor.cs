@@ -11,10 +11,6 @@ public partial class ContextMenuSubContent : ShadcnDismissableBase
     [CascadingParameter]
     public ContextMenuSub? Owner { get; set; }
 
-    /// <summary>Submenu content.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
-
     /// <inheritdoc />
     protected override void OnParametersSet()
     {

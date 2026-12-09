@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq.Expressions;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Web;
@@ -14,7 +13,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// <para>
 /// The component is the composition the shadcn/ui date-picker examples build by hand
 /// (<c>Popover</c> + <c>Calendar</c> + a trigger button), promoted to one field with a value
-/// contract: <see cref="Value"/> is a <see cref="DateTime"/> (or <c>null</c>), <see cref="Min"/>/
+/// contract: <c>Value</c> is a <see cref="DateTime"/> (or <c>null</c>), <see cref="Min"/>/
 /// <see cref="Max"/> clamp both typed and picked values, and <see cref="ShowTime"/> adds the time
 /// part. It follows Radzen's <c>RadzenDatePicker</c> contract for manual input, bounds and the
 /// optional time UI, but uses only DateOnly arithmetic and the library primitives.
@@ -31,7 +30,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// calendar and the time part from the time row, so choosing a new day keeps the current time.
 /// </para>
 /// </remarks>
-public partial class DatePicker : ShadcnTextInputBase, IDisposable
+public partial class DatePicker : ShadcnTextInputBase<DateTime?>, IDisposable
 {
     private readonly EditContextValidationWatcher _validationWatcher;
     private Popover? _popover;
@@ -56,14 +55,6 @@ public partial class DatePicker : ShadcnTextInputBase, IDisposable
     /// <summary>The ambient form context, used only to notify <c>EditForm</c> and read validity.</summary>
     [CascadingParameter]
     private EditContext? CurrentEditContext { get; set; }
-
-    /// <summary>The selected date (and time when <see cref="ShowTime"/> is on), or <c>null</c> for an empty field.</summary>
-    [Parameter]
-    public DateTime? Value { get; set; }
-
-    /// <summary>Value change callback; receives <c>null</c> when the field is cleared.</summary>
-    [Parameter]
-    public EventCallback<DateTime?> ValueChanged { get; set; }
 
     /// <summary>Adds the time part to the value, the text format and the popover.</summary>
     [Parameter]
@@ -120,10 +111,6 @@ public partial class DatePicker : ShadcnTextInputBase, IDisposable
     [Parameter]
     public bool AllowManualInput { get; set; } = true;
 
-    /// <summary>Expression for validation messages when the field is used inside an <c>EditForm</c>.</summary>
-    [Parameter]
-    public Expression<Func<DateTime?>>? ValueExpression { get; set; }
-
     /// <summary>Second grid of the time row, forwarded to <see cref="TimePicker.SecondStep"/>; below one is treated as one.</summary>
     [Parameter]
     public int SecondsStep { get; set; } = 1;
@@ -161,8 +148,8 @@ public partial class DatePicker : ShadcnTextInputBase, IDisposable
     /// <summary>
     /// Switches the picker to multiple selection: the calendar becomes
     /// <see cref="CalendarMode.Multiple"/> and reports through <see cref="Values"/> /
-    /// <see cref="ValuesChanged"/> instead of <see cref="Value"/>. The text field is read-only in
-    /// this mode (it shows the formatted list). <see cref="Value"/> still drives the default
+    /// <see cref="ValuesChanged"/> instead of <c>Value</c>. The text field is read-only in
+    /// this mode (it shows the formatted list). <c>Value</c> still drives the default
     /// single mode.
     /// </summary>
     [Parameter]

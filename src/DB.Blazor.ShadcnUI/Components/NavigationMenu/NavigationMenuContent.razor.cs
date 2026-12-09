@@ -3,17 +3,13 @@ using Microsoft.AspNetCore.Components.Web;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class NavigationMenuContent : ShadcnComponent
+public partial class NavigationMenuContent : ShadcnPart
 {
     private string? _previousMotion;
 
     [CascadingParameter] private INavigationMenuItemContext? Item { get; set; }
 
     [CascadingParameter] private INavigationMenuContext? Root { get; set; }
-
-    /// <summary>The panel content.</summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
 
     private bool ViewportMode => Root?.Viewport == true;
 

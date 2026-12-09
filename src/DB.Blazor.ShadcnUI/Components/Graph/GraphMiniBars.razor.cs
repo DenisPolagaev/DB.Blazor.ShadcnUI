@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class GraphMiniBars : ShadcnComponent
+public partial class GraphMiniBars : GraphComponentBase
 {
     private double _max = 1d;
 
@@ -20,8 +20,6 @@ public partial class GraphMiniBars : ShadcnComponent
 
     /// <summary>A base animation delay, in milliseconds.</summary>
     [Parameter] public int Delay { get; set; }
-
-    [Parameter] public GraphPalette Palette { get; set; } = GraphPalette.Mono;
 
     protected override void OnParametersSet() =>
         _max = Math.Max(Values.DefaultIfEmpty(1d).Max(), 1d);

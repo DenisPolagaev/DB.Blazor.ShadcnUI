@@ -2,11 +2,8 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class ScrollArea : ShadcnComponent
+public partial class ScrollArea : ShadcnPart
 {
-    /// <summary>Scrollable content.</summary>
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
     /// <summary>Renders the (native-backed) scrollbar element, like shadcn does.</summary>
     [Parameter] public bool ShowScrollBar { get; set; } = true;
 

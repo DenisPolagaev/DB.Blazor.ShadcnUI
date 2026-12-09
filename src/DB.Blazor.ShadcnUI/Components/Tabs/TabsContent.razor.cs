@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class TabsContent<TItem> : ShadcnComponent
+public partial class TabsContent<TItem> : ShadcnPart
 {
     [CascadingParameter] private Tabs<TItem>? Owner { get; set; }
 
@@ -23,8 +23,6 @@ public partial class TabsContent<TItem> : ShadcnComponent
     /// is recreated the next time it becomes active.
     /// </summary>
     [Parameter] public bool KeepMounted { get; set; }
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private bool Active => Owner?.IsActive(Value) ?? false;
 

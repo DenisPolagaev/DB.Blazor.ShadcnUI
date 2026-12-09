@@ -2,10 +2,8 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class TableCell : ShadcnComponent
+public partial class TableCell : ShadcnPart
 {
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
     /// <summary>
     /// Suppresses the browser's context menu on the cell. Used by <c>DataTable</c> when a
     /// <c>CellContextMenu</c> handler is attached; <c>false</c> by default, so an ordinary table
