@@ -35,16 +35,3 @@
         }
     }
 </nav>
-
-@code {
-    private string? Classes => MergeClass(
-        Orientation == ShadcnOrientation.Vertical
-            ? "cn-scroll-spy flex flex-col gap-1"
-            : "cn-scroll-spy flex flex-row items-center gap-1");
-
-    private string? ItemClasses(bool isActive, bool isDisabled) => Cx(
-        "cn-scroll-spy-item relative inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors",
-        "hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        isActive ? "bg-muted font-medium text-foreground" : null,
-        isDisabled ? "pointer-events-none opacity-50" : null);
-}

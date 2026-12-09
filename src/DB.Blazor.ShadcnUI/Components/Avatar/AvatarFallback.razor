@@ -6,12 +6,3 @@
 {
     <span data-slot="avatar-fallback" class="@Classes" style="@Style" @attributes="AdditionalAttributes">@ChildContent</span>
 }
-
-@code {
-    [CascadingParameter] private Avatar? Owner { get; set; }
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
-    private string? Classes => MergeClass("cn-avatar-fallback flex size-full items-center justify-center text-sm group-data-[size=sm]/avatar:text-xs");
-}
-

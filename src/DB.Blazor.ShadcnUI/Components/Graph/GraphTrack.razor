@@ -6,10 +6,3 @@
 <span aria-hidden="true" dir="ltr" class="@Classes" @attributes="AdditionalAttributes">
     @ChildContent
 </span>
-
-@code {
-    /// <summary>The cells, usually <see cref="GraphTick"/> elements.</summary>
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
-    private string? Classes => MergeClass("flex w-full min-w-0 select-none");
-}

@@ -52,4 +52,8 @@ public partial class TooltipContent : ShadcnDismissableBase
 
     /// <inheritdoc />
     protected override Task RequestDismissAsync() => Root?.CloseAsync() ?? Task.CompletedTask;
+
+
+    private string? Classes => MergeClass("cn-tooltip-content z-50 w-fit max-w-xs origin-(--radix-tooltip-content-transform-origin) bg-foreground text-background");
+
 }

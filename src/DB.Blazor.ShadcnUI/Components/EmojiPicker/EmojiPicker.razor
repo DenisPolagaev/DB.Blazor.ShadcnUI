@@ -1,6 +1,6 @@
 @namespace DB.Blazor.ShadcnUI.Components
 
-@inherits ShadcnComponent
+@inherits ShadcnEditableFieldBase
 @implements IAsyncDisposable
 
 @{
@@ -160,15 +160,3 @@
                required="@(Required ? "required" : null)" />
     }
 </div>
-
-@code {
-    private static readonly EmojiSkinTone[] ToneValues =
-    [
-        EmojiSkinTone.None,
-        EmojiSkinTone.Light,
-        EmojiSkinTone.MediumLight,
-        EmojiSkinTone.Medium,
-        EmojiSkinTone.MediumDark,
-        EmojiSkinTone.Dark,
-    ];
-}

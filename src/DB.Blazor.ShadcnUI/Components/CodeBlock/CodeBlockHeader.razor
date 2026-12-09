@@ -3,9 +3,3 @@
 
 <div data-slot="code-block-header"
      class="@Classes" style="@Style" @attributes="AdditionalAttributes">@ChildContent</div>
-
-@code {
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
-    private string? Classes => MergeClass("cn-code-block-header flex min-w-0 shrink-0 items-center *:has-[>[data-slot=code-block-title]]:min-w-0");
-}

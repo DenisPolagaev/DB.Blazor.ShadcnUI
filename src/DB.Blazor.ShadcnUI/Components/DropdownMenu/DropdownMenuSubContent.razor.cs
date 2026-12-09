@@ -40,4 +40,8 @@ public partial class DropdownMenuSubContent : ShadcnDismissableBase
     private void CancelClose() => Owner?.CancelClose();
 
     private void ScheduleClose() => Owner?.ScheduleClose();
+
+
+    private string? Classes => MergeClass("cn-dropdown-menu-sub-content cn-menu-target cn-menu-translucent z-50 origin-(--radix-dropdown-menu-content-transform-origin) overflow-hidden");
+
 }

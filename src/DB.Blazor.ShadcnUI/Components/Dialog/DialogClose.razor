@@ -4,12 +4,3 @@
 
 <span data-slot="dialog-close" class="contents" @onclick="CloseAsync"
       @attributes="AdditionalAttributes">@ChildContent</span>
-
-@code {
-    [CascadingParameter] private Dialog? Root { get; set; }
-
-    /// <summary>Content of the close control (usually a <see cref="Button"/>).</summary>
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
-    private Task CloseAsync() => Root?.CloseAsync() ?? Task.CompletedTask;
-}

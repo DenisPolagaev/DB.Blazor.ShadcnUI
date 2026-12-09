@@ -1,8 +1,9 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @using Microsoft.AspNetCore.Components.Web
-@inherits ShadcnComponent
+@inherits ShadcnTextInputBase
 
-<input data-slot="input-group-control" type="@Type" value="@DisplayValue" placeholder="@EffectivePlaceholder" disabled="@Disabled"
-       readonly="@ReadOnly" name="@Name" class="@Classes" style="@Style" inputmode="@EffectiveInputMode" pattern="@EffectivePattern"
+<input data-slot="input-group-control" type="@Type" id="@Id" value="@DisplayValue" placeholder="@EffectivePlaceholder" disabled="@Disabled"
+       readonly="@ReadOnly" name="@Name" required="@Required" aria-required="@(Required ? "true" : null)"
+       aria-label="@AriaLabel" autocomplete="@AutoComplete" class="@Classes" style="@Style" inputmode="@EffectiveInputMode" pattern="@EffectivePattern"
        maxlength="@EffectiveMaxLength" @ref="_input" @oninput="HandleInputAsync" @onfocus="OnFocus"
        @onclick="OnClick" @onkeydown="OnKeyDown" @attributes="AdditionalAttributes" />

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using System.Globalization;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
@@ -108,4 +109,25 @@ public partial class Marquee : ShadcnComponent
             return $"-webkit-mask-image: {mask}; mask-image: {mask}";
         }
     }
+
+
+    private string OrientationValue => Vertical ? "vertical" : "horizontal";
+
+    private string ReverseValue => Reverse ? "true" : "false";
+
+    private string PauseOnHoverValue => PauseOnHover ? "true" : "false";
+
+    private string? DirValue => IsRightToLeft ? "rtl" : null;
+
+    private string? TrackClasses =>
+        Cx("cn-marquee-track flex shrink-0 justify-around", Vertical ? "flex-col" : "flex-row");
+
+    private string? Classes =>
+        MergeClass(Cx("cn-marquee group flex overflow-hidden p-2", Vertical ? "flex-col" : "flex-row"));
+
+    private string? RootStyle => StyleWith(
+        $"--dp-marquee-gap: {Gap}",
+        $"--dp-marquee-duration: {EffectiveDuration.TotalSeconds.ToString("0.###", CultureInfo.InvariantCulture)}s",
+        FadeMask);
+
 }

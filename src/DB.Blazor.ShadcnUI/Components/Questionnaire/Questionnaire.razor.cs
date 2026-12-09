@@ -735,4 +735,10 @@ public partial class Questionnaire : ShadcnComponent
 
         public required IReadOnlyDictionary<string, QuestionnaireItemDefinition> ByName { get; init; }
     }
+
+
+    private string? ShortcutsValue => Shortcuts is { } mode ? mode.ToDataValue() : null;
+
+    private string? Classes => MergeClass("cn-questionnaire flex w-full min-w-0 flex-col");
+
 }

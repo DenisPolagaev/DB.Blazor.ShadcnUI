@@ -3,10 +3,3 @@
 @inherits ShadcnComponent
 
 <div data-slot="avatar-group-count" class="@Classes" style="@Style" @attributes="AdditionalAttributes">@ChildContent</div>
-
-@code {
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
-    private string? Classes => MergeClass("cn-avatar-group-count relative flex shrink-0 items-center justify-center ring-2 ring-background");
-}
-

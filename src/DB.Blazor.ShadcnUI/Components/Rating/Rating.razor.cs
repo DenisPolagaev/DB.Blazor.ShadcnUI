@@ -26,7 +26,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// the parent passes an out-of-range value; the next interaction snaps it.
 /// </para>
 /// </remarks>
-public partial class Rating : ShadcnComponent
+public partial class Rating : ShadcnEditableFieldBase
 {
     /// <summary>The width of one star in CSS pixels; half-precision hit testing splits it in two.</summary>
     private const double StarSizePixels = 20d;
@@ -57,36 +57,9 @@ public partial class Rating : ShadcnComponent
     [Parameter]
     public double Precision { get; set; } = 1d;
 
-    /// <summary>Makes the rating read-only: it stays focusable but no interaction commits a value.</summary>
-    [Parameter]
-    public bool ReadOnly { get; set; }
-
-    /// <summary>Disables the rating and its buttons.</summary>
-    [Parameter]
-    public bool Disabled { get; set; }
-
     /// <summary>Clicking the current value clears it back to <c>0</c>, <c>true</c> by default.</summary>
     [Parameter]
     public bool AllowClear { get; set; } = true;
-
-    /// <summary>Accessible label of the <c>radiogroup</c>.</summary>
-    [Parameter]
-    public string? AriaLabel { get; set; }
-
-    /// <summary>Native form field name; when set, a hidden input posts the committed value.</summary>
-    [Parameter]
-    public string? Name { get; set; }
-
-    /// <summary>Exposes the group as required through <c>aria-required="true"</c>.</summary>
-    [Parameter]
-    public bool Required { get; set; }
-
-    /// <summary>
-    /// Typed DOM <c>id</c> of the <c>radiogroup</c>, for <c>Label.For</c> and ARIA wiring. A
-    /// splatted <c>id</c> keeps working when this is left <c>null</c>.
-    /// </summary>
-    [Parameter]
-    public string? Id { get; set; }
 
     /// <summary>Shows the numeric value next to the stars.</summary>
     [Parameter]

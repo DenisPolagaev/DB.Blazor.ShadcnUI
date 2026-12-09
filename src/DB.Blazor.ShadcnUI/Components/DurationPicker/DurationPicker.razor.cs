@@ -26,7 +26,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// <see cref="ValueExpression"/> is supplied.
 /// </para>
 /// </remarks>
-public partial class DurationPicker : ShadcnComponent
+public partial class DurationPicker : ShadcnTextInputBase
 {
     private const int MaxDays = 999;
     private string _text = string.Empty;
@@ -96,40 +96,9 @@ public partial class DurationPicker : ShadcnComponent
     [Parameter]
     public bool AllowClear { get; set; } = true;
 
-    /// <summary>Disables typing, the picker trigger and every panel control.</summary>
-    [Parameter]
-    public bool Disabled { get; set; }
-
-    /// <summary>Makes the text field and every panel control read-only.</summary>
-    [Parameter]
-    public bool ReadOnly { get; set; }
-
     /// <summary>Renders the unit panel in place of the text field and popup.</summary>
     [Parameter]
     public bool Inline { get; set; }
-
-    /// <summary>Placeholder for the text field; defaults to the enabled-unit skeleton.</summary>
-    [Parameter]
-    public string? Placeholder { get; set; }
-
-    /// <summary>Native <c>name</c>, so plain forms post the formatted value.</summary>
-    [Parameter]
-    public string? Name { get; set; }
-
-    /// <summary>Accessible name of the field; localizes to "Duration" by default.</summary>
-    [Parameter]
-    public string? AriaLabel { get; set; }
-
-    /// <summary>Marks the text field as required for form validation.</summary>
-    [Parameter]
-    public bool Required { get; set; }
-
-    /// <summary>
-    /// Typed DOM <c>id</c> of the text field, for <c>Label.For</c> and ARIA wiring. A splatted
-    /// <c>id</c> keeps working when this is left <c>null</c>.
-    /// </summary>
-    [Parameter]
-    public string? Id { get; set; }
 
     private Popover? _popover;
 

@@ -540,4 +540,8 @@ public partial class ChartRadial : ShadcnComponent, IChartSlotOwner
         double Sweep,
         string Color,
         string Path);
+
+
+    private static string N(double value) => ChartGeometry.Number(value);
+
 }

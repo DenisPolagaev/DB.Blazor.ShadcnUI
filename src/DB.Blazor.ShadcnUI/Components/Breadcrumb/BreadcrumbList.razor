@@ -3,10 +3,3 @@
 @inherits ShadcnComponent
 
 <ol data-slot="breadcrumb-list" class="@Classes" style="@Style" @attributes="AdditionalAttributes">@ChildContent</ol>
-
-@code {
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
-    private string? Classes => MergeClass("cn-breadcrumb-list flex flex-wrap items-center wrap-break-word");
-}
-

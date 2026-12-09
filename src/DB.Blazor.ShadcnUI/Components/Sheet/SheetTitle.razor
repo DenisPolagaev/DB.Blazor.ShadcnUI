@@ -4,12 +4,3 @@
 
 <h2 data-slot="sheet-title" id="@Root?.TitleId" class="@Classes" style="@Style"
     @attributes="AdditionalAttributes">@ChildContent</h2>
-
-@code {
-    [CascadingParameter] private Sheet? Root { get; set; }
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
-    private string? Classes => MergeClass("cn-sheet-title cn-font-heading");
-}
-

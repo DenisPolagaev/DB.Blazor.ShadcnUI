@@ -3,10 +3,3 @@
 @inherits ShadcnComponent
 
 <kbd data-slot="kbd" class="@Classes" style="@Style" @attributes="AdditionalAttributes">@ChildContent</kbd>
-
-@code {
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
-    private string? Classes => MergeClass("cn-kbd pointer-events-none inline-flex items-center justify-center select-none");
-}
-

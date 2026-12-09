@@ -3,14 +3,3 @@
 
 <div data-slot="attachment-media" data-variant="@VariantName" class="@Classes" style="@Style"
      @attributes="AdditionalAttributes">@ChildContent</div>
-
-@code {
-    /// <summary><c>icon</c> or <c>image</c>.</summary>
-    [Parameter] public AttachmentMediaVariant Variant { get; set; } = AttachmentMediaVariant.Icon;
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
-    private string VariantName => Variant == AttachmentMediaVariant.Image ? "image" : "icon";
-
-    private string? Classes => MergeClass(AttachmentMediaVariants.Get(Variant));
-}

@@ -1,6 +1,6 @@
 @namespace DB.Blazor.ShadcnUI.Components
 
-@inherits ShadcnComponent
+@inherits ShadcnTextInputBase
 
 @* Radzen's TimeSpanPicker shape: a typable field with a popup panel, or the panel inline. The
    panel is a row of spinbutton fields (one per visible unit) rather than separate RadzenNumeric
@@ -21,7 +21,7 @@
             <div class="relative flex w-full min-w-0 items-center">
                 <input data-slot="duration-picker-input" type="text" value="@_text" style="padding-inline-end: 4rem"
                        id="@Id" required="@Required" placeholder="@EffectivePlaceholder" name="@Name" class="@InputClasses"
-                       inputmode="numeric" autocomplete="off" spellcheck="false"
+                       inputmode="@(InputMode ?? "numeric")" autocomplete="@(AutoComplete ?? "off")" spellcheck="false"
                        disabled="@Disabled" readonly="@ReadOnly"
                        aria-label="@EffectiveAriaLabel" aria-keyshortcuts="Alt+ArrowDown"
                        aria-invalid="@(IsInvalid ? "true" : null)" data-invalid="@(IsInvalid ? "true" : null)"

@@ -4,12 +4,3 @@
 
 <h2 data-slot="alert-dialog-title" id="@Root?.TitleId" class="@Classes" style="@Style"
     @attributes="AdditionalAttributes">@ChildContent</h2>
-
-@code {
-    [CascadingParameter] private AlertDialog? Root { get; set; }
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
-    private string? Classes => MergeClass("cn-alert-dialog-title cn-font-heading");
-}
-

@@ -20,7 +20,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// <see cref="PreviewStatus"/> instead of throwing.
 /// </para>
 /// </remarks>
-public partial class VoicePicker : ShadcnComponent, IAsyncDisposable
+public partial class VoicePicker : ShadcnEditableFieldBase, IAsyncDisposable
 {
     private const string ModulePath = "./_content/DB.Blazor.ShadcnUI/dp-voice.js";
 
@@ -63,30 +63,6 @@ public partial class VoicePicker : ShadcnComponent, IAsyncDisposable
     /// <summary>The text spoken by <see cref="PreviewAsync"/>; a short built-in sample when omitted.</summary>
     [Parameter]
     public string? PreviewText { get; set; }
-
-    /// <summary>Accessible name of the picker; localizes to "Voice picker" by default.</summary>
-    [Parameter]
-    public string? AriaLabel { get; set; }
-
-    /// <summary>Disables the trigger, selection and preview.</summary>
-    [Parameter]
-    public bool Disabled { get; set; }
-
-    /// <summary>Keeps the list browsable but rejects a new selection.</summary>
-    [Parameter]
-    public bool ReadOnly { get; set; }
-
-    /// <summary>Native form field name; a hidden input submits the selected voice id.</summary>
-    [Parameter]
-    public string? Name { get; set; }
-
-    /// <summary>Explicit id of the trigger button; needed by a <c>FieldLabel For</c>.</summary>
-    [Parameter]
-    public string? Id { get; set; }
-
-    /// <summary>Marks the trigger <c>aria-required</c> and the hidden form value required.</summary>
-    [Parameter]
-    public bool Required { get; set; }
 
     /// <summary>The voices currently offered: <see cref="Voices"/> or the browser list.</summary>
     public IReadOnlyList<VoiceOption> EffectiveVoices => Voices ?? _loadedVoices;

@@ -5,29 +5,3 @@
    compose the row in markup instead of building a <see cref="DockItem"/> list. *@
 
 <DockItemView Item="@Item" Index="@Index" Class="@Class" Style="@Style" @attributes="AdditionalAttributes" />
-
-@code {
-    /// <summary>A stable identifier rendered as <c>data-id</c>; generated when omitted.</summary>
-    [Parameter] public string? Id { get; set; }
-
-    /// <summary>The accessible name and the tooltip text.</summary>
-    [Parameter] public string? Label { get; set; }
-
-    /// <summary>The icon or arbitrary trigger content.</summary>
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
-    /// <summary>When set, the trigger renders an <c>&lt;a&gt;</c> instead of a <c>&lt;button&gt;</c>.</summary>
-    [Parameter] public string? Href { get; set; }
-
-    /// <summary>Raised when the trigger is clicked.</summary>
-    [Parameter] public EventCallback OnClick { get; set; }
-
-    /// <summary>Marks the current destination and renders the active dot.</summary>
-    [Parameter] public bool Active { get; set; }
-
-    /// <summary>A short badge rendered on the icon corner.</summary>
-    [Parameter] public string? Badge { get; set; }
-
-    /// <summary>The zero-based position in the dock, rendered as <c>data-index</c>.</summary>
-    [Parameter] public int Index { get; set; }
-}

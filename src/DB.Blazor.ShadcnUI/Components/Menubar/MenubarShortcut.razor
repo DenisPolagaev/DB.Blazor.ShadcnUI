@@ -4,10 +4,3 @@
 <span data-slot="menubar-shortcut" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
     @ChildContent
 </span>
-
-@code {
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
-    private string? Classes => MergeClass("cn-menubar-shortcut ml-auto");
-}
-

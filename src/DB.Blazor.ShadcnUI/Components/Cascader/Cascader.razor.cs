@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.JSInterop;
+using Microsoft.AspNetCore.Components.Web.Virtualization;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
@@ -26,7 +27,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// <see cref="OpenChanged"/> is bound.
 /// </para>
 /// </remarks>
-public partial class Cascader<TItem> : ShadcnComponent
+public partial class Cascader<TItem> : ShadcnEditableFieldBase
 {
     private bool _open;
     private bool _lastOpenParameter;
@@ -127,10 +128,6 @@ public partial class Cascader<TItem> : ShadcnComponent
     [Parameter]
     public Func<CascaderOption<TItem>, Task<IReadOnlyList<CascaderOption<TItem>>>>? LoadData { get; set; }
 
-    /// <summary>Accessible name of the trigger.</summary>
-    [Parameter]
-    public string? AriaLabel { get; set; }
-
     /// <summary>Expression for validation messages when the picker is used inside an <c>EditForm</c>.</summary>
     [Parameter]
     public Expression<Func<TItem?>>? ValueExpression { get; set; }
@@ -138,29 +135,6 @@ public partial class Cascader<TItem> : ShadcnComponent
     /// <summary>Alias of <see cref="ValueExpression"/>; either one participates in <c>EditForm</c> validation.</summary>
     [Parameter]
     public Expression<Func<TItem?>>? Expression { get; set; }
-
-    /// <summary>Disables the trigger and the panel.</summary>
-    [Parameter]
-    public bool Disabled { get; set; }
-
-    /// <summary>Allows browsing but not changing the selection.</summary>
-    [Parameter]
-    public bool ReadOnly { get; set; }
-
-    /// <summary>Native form field name; a hidden input submits the selected value(s).</summary>
-    [Parameter]
-    public string? Name { get; set; }
-
-    /// <summary>
-    /// Explicit id of the root element, so an external label or test can target the field. The
-    /// focusable trigger uses <c>&lt;id&gt;-trigger</c>; when omitted both ids are generated.
-    /// </summary>
-    [Parameter]
-    public string? Id { get; set; }
-
-    /// <summary>Marks the trigger <c>aria-required</c> and the hidden form value required.</summary>
-    [Parameter]
-    public bool Required { get; set; }
 
     /// <summary>Raised when an asynchronous level loader throws; the level keeps its retry row.</summary>
     [Parameter]

@@ -16,13 +16,3 @@
         </div>
     </div>
 }
-
-@code {
-    /// <summary>Panel width preset, <c>default</c> or <c>sm</c>.</summary>
-    [Parameter] public AlertDialogContentSize Size { get; set; } = AlertDialogContentSize.Default;
-
-    private string SizeValue => Size == AlertDialogContentSize.Small ? "sm" : "default";
-
-    private string? Classes => MergeClass("cn-alert-dialog-content group/alert-dialog-content fixed top-1/2 left-1/2 z-50 grid w-full -translate-x-1/2 -translate-y-1/2 outline-none");
-}
-

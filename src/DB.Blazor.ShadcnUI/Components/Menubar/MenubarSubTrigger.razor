@@ -10,26 +10,3 @@
     @ChildContent
     <ChevronRightIcon Class="cn-rtl-flip ml-auto size-4" />
 </div>
-
-@code {
-    [CascadingParameter] private MenubarSub? Owner { get; set; }
-
-    /// <summary>Indents the item to line up with items that have an indicator.</summary>
-    [Parameter] public bool Inset { get; set; }
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
-    private Task ToggleAsync() => Owner?.ToggleAsync() ?? Task.CompletedTask;
-
-    private Task OpenAsync() => Owner?.ShowAsync() ?? Task.CompletedTask;
-
-    private Task HandleKeyDownAsync(KeyboardEventArgs args) =>
-        args.Key is "Enter" or " " ? ToggleAsync() : Task.CompletedTask;
-
-    private void ScheduleClose() => Owner?.ScheduleClose();
-
-    private string? Classes => MergeClass("cn-menubar-sub-trigger flex cursor-default items-center outline-none select-none");
-}
-
-
-

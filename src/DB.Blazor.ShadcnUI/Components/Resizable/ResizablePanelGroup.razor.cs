@@ -518,4 +518,8 @@ public partial class ResizablePanelGroup : ShadcnComponent, IAsyncDisposable
 
         return builder.Append("|h").Append(_handles.Count).ToString();
     }
+
+
+    private string? Classes => MergeClass("cn-resizable-panel-group flex h-full w-full aria-[orientation=vertical]:flex-col");
+
 }

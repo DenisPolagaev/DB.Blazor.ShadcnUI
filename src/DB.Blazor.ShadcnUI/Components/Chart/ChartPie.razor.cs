@@ -607,4 +607,8 @@ public partial class ChartPie : IChartSlotOwner
         double LabelX,
         double LabelY,
         string TextAnchor);
+
+
+    private static string N(double value) => ChartGeometry.Number(value);
+
 }

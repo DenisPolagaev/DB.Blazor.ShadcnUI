@@ -1,6 +1,6 @@
 @namespace DB.Blazor.ShadcnUI.Components
 
-@inherits ShadcnComponent
+@inherits ShadcnTextInputBase
 
 @*
     Port of ReUI's `phone-input`. Upstream wraps `react-phone-number-input` + `libphonenumber-js`
@@ -39,7 +39,7 @@
 
     <input @key="_inputVersion" id="@Id" data-slot="phone-input-control" type="tel" value="@DisplayValue"
            placeholder="@EffectivePlaceholder" name="@Name" class="@InputClasses"
-           inputmode="tel" autocomplete="@(AutoComplete ?? "tel")" disabled="@Disabled" readonly="@ReadOnly"
+           inputmode="@(InputMode ?? "tel")" autocomplete="@(AutoComplete ?? "tel")" disabled="@Disabled" readonly="@ReadOnly"
            required="@(Required ? "required" : null)" aria-required="@(Required ? "true" : null)"
            aria-label="@(AriaLabel ?? ShadcnLocalizer.Get("Phone number"))"
            aria-invalid="@(IsInvalid ? "true" : null)" data-invalid="@(IsInvalid ? "true" : null)"

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openDocs } from "./helpers";
+import { openDocs, waitForBlazor, waitForInteractive } from "./helpers";
 
 /**
  * Component improvements: the newly documented behaviours of the demo components.
@@ -113,7 +113,8 @@ test.describe("component improvements", () => {
     await expect(chips.first()).toHaveAttribute("data-value", "design");
 
     await chipInput.click();
-    await chipInput.pressSequentially("NewTag");
+    await chipInput.pressSequentially("NewTag", { delay: 30 });
+    await expect(chipInput).toHaveValue("NewTag");
     await page.keyboard.press("Enter");
 
     // OnCreate lower-cases the value, so the chip carries the normalised one.
@@ -121,12 +122,46 @@ test.describe("component improvements", () => {
     await expect(card.locator("[data-slot='combobox-chip'][data-value='newtag']")).toHaveText(
       "newtag",
     );
+    // The commit clears the field in the same round-trip; typing again before that render lands
+    // would let the controlled input overwrite the characters typed in between.
+    await expect(chipInput).toHaveValue("");
 
     // A duplicate (case-insensitive) is rejected instead of creating a second chip.
-    await chipInput.pressSequentially("NEWTAG");
+    // Type at a human pace and wait for the controlled input to echo the text: a Blazor Server
+    // round-trip per keystroke means an instant `pressSequentially` can race the re-render.
+    await chipInput.pressSequentially("NEWTAG", { delay: 30 });
+    await expect(chipInput).toHaveValue("NEWTAG");
     await page.keyboard.press("Enter");
     await expect(chips).toHaveCount(2);
     await expect(chipInput).toHaveValue("NEWTAG");
+  });
+
+  test("release 0.7 multi select opens the list generated from Items and selects all", async ({ page }) => {
+    await page.goto("/docs/release-07", { waitUntil: "domcontentloaded" });
+    const trigger = page.locator("[data-slot='select-trigger']").first();
+    await expect(trigger).toBeVisible({ timeout: 20_000 });
+    await waitForBlazor(page);
+    await waitForInteractive(page);
+
+    const content = page.locator("[data-slot='select-content']").first();
+    await expect(content).toHaveAttribute("data-state", "closed");
+
+    // The release page has no Code/Preview tabs, so `waitForInteractive` cannot prove the circuit
+    // is live; retry the click until the handler actually opens the panel.
+    await expect
+      .poll(async () => {
+        await trigger.click();
+        return content.getAttribute("data-state");
+      }, { timeout: 15_000 })
+      .toBe("open");
+    await expect(content).toBeVisible();
+    await expect(content.locator("[role='option']")).toHaveCount(7);
+
+    await content.locator("[data-slot='select-all']").click();
+    await expect(page.locator("[data-slot='select-chip']")).toHaveCount(2);
+
+    await page.keyboard.press("Escape");
+    await expect(content).toHaveAttribute("data-state", "closed");
   });
 
   test("banner alert dismisses itself and can be shown again", async ({ page }) => {

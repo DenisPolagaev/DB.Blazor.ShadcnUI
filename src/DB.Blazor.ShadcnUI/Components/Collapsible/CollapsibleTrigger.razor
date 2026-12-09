@@ -7,11 +7,3 @@
       aria-disabled="@(Owner?.Disabled == true ? "true" : null)"
       aria-controls="@Owner?.ContentId" class="contents" @onclick="ToggleAsync"
       @attributes="AdditionalAttributes">@ChildContent</span>
-
-@code {
-    [CascadingParameter] private Collapsible? Owner { get; set; }
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
-    private Task ToggleAsync() => Owner?.ToggleAsync() ?? Task.CompletedTask;
-}

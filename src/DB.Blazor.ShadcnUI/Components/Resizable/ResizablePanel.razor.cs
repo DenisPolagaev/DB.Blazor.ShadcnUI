@@ -79,4 +79,8 @@ public partial class ResizablePanel : ShadcnComponent
 
     /// <inheritdoc />
     public void Dispose() => Owner?.Unregister(this);
+
+
+    private string? Classes => MergeClass("min-h-0 min-w-0 overflow-hidden");
+
 }

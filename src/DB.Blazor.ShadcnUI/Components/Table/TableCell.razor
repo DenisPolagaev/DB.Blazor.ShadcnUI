@@ -3,16 +3,3 @@
 @inherits ShadcnComponent
 
 <td data-slot="table-cell" class="@Classes" style="@Style" @oncontextmenu:preventDefault="@PreventContextMenu" @attributes="AdditionalAttributes">@ChildContent</td>
-
-@code {
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
-    /// <summary>
-    /// Suppresses the browser's context menu on the cell. Used by <c>DataTable</c> when a
-    /// <c>CellContextMenu</c> handler is attached; <c>false</c> by default, so an ordinary table
-    /// cell keeps the native menu.
-    /// </summary>
-    [Parameter] public bool PreventContextMenu { get; set; }
-
-    private string? Classes => MergeClass("cn-table-cell");
-}

@@ -4,13 +4,3 @@
 <div data-slot="command-empty" cmdk-empty class="@Classes" style="@Styles" @attributes="AdditionalAttributes">
     @ChildContent
 </div>
-
-@code {
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
-    private string? Classes => MergeClass("cn-command-empty");
-
-    // Shown by dp-shadcn.js only while no item matches the filter.
-    private string? Styles => StyleWith("display: none");
-}
-

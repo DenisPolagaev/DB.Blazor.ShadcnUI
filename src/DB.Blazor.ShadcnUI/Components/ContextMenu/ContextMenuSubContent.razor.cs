@@ -40,4 +40,8 @@ public partial class ContextMenuSubContent : ShadcnDismissableBase
     private void CancelClose() => Owner?.CancelClose();
 
     private void ScheduleClose() => Owner?.ScheduleClose();
+
+
+    private string? Classes => MergeClass("cn-context-menu-sub-content cn-menu-target cn-menu-translucent z-50 origin-(--radix-context-menu-content-transform-origin) overflow-hidden");
+
 }

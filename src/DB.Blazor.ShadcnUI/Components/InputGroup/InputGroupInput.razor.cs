@@ -10,7 +10,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// the addon/control sibling relationship), so it carries the same optional mask surface as
 /// <see cref="Input"/> and shares <see cref="MaskFormatter"/> and <see cref="InputMaskBridge"/>.
 /// </summary>
-public partial class InputGroupInput : ShadcnComponent, IAsyncDisposable
+public partial class InputGroupInput : ShadcnTextInputBase, IAsyncDisposable
 {
     private ElementReference _input;
     private InputMaskBridge? _bridge;
@@ -38,22 +38,6 @@ public partial class InputGroupInput : ShadcnComponent, IAsyncDisposable
     /// <summary>Expression for validation messages when the input is used inside an <c>EditForm</c>.</summary>
     [Parameter]
     public System.Linq.Expressions.Expression<Func<string?>>? ValueExpression { get; set; }
-
-    /// <summary>Placeholder text.</summary>
-    [Parameter]
-    public string? Placeholder { get; set; }
-
-    /// <summary>Native <c>name</c>.</summary>
-    [Parameter]
-    public string? Name { get; set; }
-
-    /// <summary>Disables the input.</summary>
-    [Parameter]
-    public bool Disabled { get; set; }
-
-    /// <summary>Makes the input read-only.</summary>
-    [Parameter]
-    public bool ReadOnly { get; set; }
 
     /// <summary>Focus handler (used by compositions such as Combobox).</summary>
     [Parameter]
@@ -86,10 +70,6 @@ public partial class InputGroupInput : ShadcnComponent, IAsyncDisposable
     /// <summary>Fires once per accepted mask edit with the new token characters.</summary>
     [Parameter]
     public EventCallback<string?> UnmaskedValueChanged { get; set; }
-
-    /// <summary>Overrides the <c>inputmode</c> the mask would derive (numeric for a numeric mask).</summary>
-    [Parameter]
-    public string? InputMode { get; set; }
 
     /// <summary>
     /// The mask that actually applies. Native types with their own value grammar (<c>number</c>,

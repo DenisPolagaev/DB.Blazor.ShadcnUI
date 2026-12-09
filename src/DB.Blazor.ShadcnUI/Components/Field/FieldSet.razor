@@ -4,10 +4,3 @@
 <fieldset data-slot="field-set" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
     @ChildContent
 </fieldset>
-
-@code {
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
-    private string? Classes => MergeClass("cn-field-set flex flex-col");
-}
-

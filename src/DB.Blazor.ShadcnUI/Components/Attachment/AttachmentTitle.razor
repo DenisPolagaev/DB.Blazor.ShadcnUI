@@ -2,11 +2,3 @@
 @inherits ShadcnComponent
 
 <span data-slot="attachment-title" class="@Classes" style="@Style" @attributes="AdditionalAttributes">@ChildContent</span>
-
-@code {
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
-    private string? Classes => MergeClass(
-        "cn-attachment-title block max-w-full min-w-0 truncate group-data-[state=processing]/attachment:shimmer " +
-        "group-data-[state=uploading]/attachment:shimmer");
-}

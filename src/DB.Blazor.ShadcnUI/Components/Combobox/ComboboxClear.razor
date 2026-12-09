@@ -6,15 +6,3 @@
                   aria-label="Clear" Class="@Cn.Merge("cn-combobox-clear", Class)" OnClick="ClearAsync" @attributes="AdditionalAttributes">
     <XIcon Class="cn-combobox-clear-icon pointer-events-none" />
 </InputGroupButton>
-
-@code {
-    [CascadingParameter] private IComboboxContext? Root { get; set; }
-
-    private async Task ClearAsync(Microsoft.AspNetCore.Components.Web.MouseEventArgs _)
-    {
-        if (Root is not null)
-        {
-            await Root.ClearAsync();
-        }
-    }
-}

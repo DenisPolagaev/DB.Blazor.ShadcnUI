@@ -149,4 +149,8 @@ public partial class PdfInvoice : ShadcnComponent
 
     private string Money(decimal value) =>
         string.Concat(CurrencySymbol ?? string.Empty, value.ToString("N2", EffectiveCulture));
+
+
+    private string? Classes => MergeClass("cn-pdf-invoice flex flex-col gap-6");
+
 }

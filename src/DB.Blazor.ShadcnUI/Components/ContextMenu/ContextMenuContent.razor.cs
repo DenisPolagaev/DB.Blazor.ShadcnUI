@@ -41,4 +41,8 @@ public partial class ContextMenuContent : ShadcnDismissableBase
 
     /// <inheritdoc />
     protected override Task RequestDismissAsync() => Root?.CloseAsync() ?? Task.CompletedTask;
+
+
+    private string? Classes => MergeClass("cn-context-menu-content cn-menu-target cn-menu-translucent z-50 max-h-(--radix-context-menu-content-available-height) origin-(--radix-context-menu-content-transform-origin) overflow-x-hidden overflow-y-auto");
+
 }

@@ -1,6 +1,6 @@
 @namespace DB.Blazor.ShadcnUI.Components
 
-@inherits ShadcnComponent
+@inherits ShadcnTextInputBase
 
 @*
     The shadcn/ui date-picker composition (Popover + Calendar + trigger button) as one field.
@@ -21,7 +21,7 @@
     }
     else
     {
-        <Popover @ref="_popover" Open="Open" OpenChanged="HandleOpenChangedAsync">
+        <Popover @ref="_popover" Open="Open" OpenChanged="HandleOpenChangedAsync" Disabled="Disabled">
             @InputRow
 
             <PopoverContent Class="w-auto p-0" Side="bottom" Align="start">
@@ -35,7 +35,7 @@
     private RenderFragment InputRow => @<div class="relative flex w-full min-w-0 items-center">
         <input data-slot="date-picker-input" type="text" value="@RenderedText"
                id="@Id" required="@Required" placeholder="@EffectivePlaceholder" name="@Name"
-               class="@InputClasses" autocomplete="off" spellcheck="false"
+               class="@InputClasses" autocomplete="@(AutoComplete ?? "off")" inputmode="@InputMode" spellcheck="false"
                disabled="@Disabled" readonly="@InputReadOnly"
                aria-label="@(AriaLabel ?? ShadcnLocalizer.Get("Date"))"
                aria-haspopup="@(Inline ? null : "dialog")"

@@ -35,7 +35,7 @@ public partial class Popover : ShadcnFloatingRoot
 
     /// <summary>
     /// Prevents the trigger from opening the panel. The panel itself may still be opened
-    /// programmatically through <see cref="ShadcnFloatingRoot.ShowAsync"/>.
+    /// programmatically through <see cref="ShadcnOpenRoot.ShowAsync"/>.
     /// </summary>
     [Parameter]
     public bool Disabled { get; set; }

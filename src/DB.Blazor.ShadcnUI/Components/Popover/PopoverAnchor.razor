@@ -5,30 +5,3 @@
 
 @* Radix's Popover.Anchor is a real element: the popup measures it instead of the trigger. *@
 <div data-slot="popover-anchor" id="@ElementId" class="@Class" style="@Style" @attributes="AdditionalAttributes">@ChildContent</div>
-
-@code {
-    [CascadingParameter] private Popover? Root { get; set; }
-
-    /// <summary>The element the popover is positioned against.</summary>
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
-    /// <inheritdoc />
-    protected override void OnInitialized()
-    {
-        if (Root is not null)
-        {
-            Root.SetAnchorId(ElementId);
-        }
-    }
-
-    /// <inheritdoc />
-    public void Dispose()
-    {
-        if (Root is not null && string.Equals(Root.AnchorId, ElementId, StringComparison.Ordinal))
-        {
-            Root.SetAnchorId(null);
-        }
-
-        GC.SuppressFinalize(this);
-    }
-}

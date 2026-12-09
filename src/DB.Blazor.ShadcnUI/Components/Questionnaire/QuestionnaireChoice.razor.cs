@@ -192,4 +192,10 @@ public partial class QuestionnaireChoice : ShadcnComponent, IDisposable
 
         GC.SuppressFinalize(this);
     }
+
+
+    private string? Classes => MergeClass(
+        "cn-questionnaire-choice group/questionnaire-choice relative flex min-h-11 cursor-pointer items-start text-start transition-colors outline-none select-none " +
+        "data-disabled:pointer-events-none data-disabled:cursor-not-allowed data-disabled:opacity-50");
+
 }

@@ -25,7 +25,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// includes the time in the text format.
 /// </para>
 /// </remarks>
-public partial class DateRangePicker : ShadcnComponent, IDisposable
+public partial class DateRangePicker : ShadcnTextInputBase, IDisposable
 {
     private static readonly string[] RangeSeparators = [" - ", " – ", " — ", "–", "—"];
 
@@ -82,10 +82,6 @@ public partial class DateRangePicker : ShadcnComponent, IDisposable
     [Parameter]
     public DateTime? Max { get; set; }
 
-    /// <summary>Placeholder for the text field; a localized "Pick a date range" by default.</summary>
-    [Parameter]
-    public string? Placeholder { get; set; }
-
     /// <summary>
     /// Standard or custom .NET date format used for display and, when possible, for parsing. When
     /// <c>null</c> the culture's short date pattern is used (plus the time segment in
@@ -100,14 +96,6 @@ public partial class DateRangePicker : ShadcnComponent, IDisposable
     /// </summary>
     [Parameter]
     public CultureInfo? Culture { get; set; }
-
-    /// <summary>Disables typing, clearing and the popover trigger.</summary>
-    [Parameter]
-    public bool Disabled { get; set; }
-
-    /// <summary>Makes the text field read-only and blocks day/time picks and clearing.</summary>
-    [Parameter]
-    public bool ReadOnly { get; set; }
 
     /// <summary>Controlled open state of the popover (<c>@bind-Open</c>).</summary>
     [Parameter]
@@ -124,14 +112,6 @@ public partial class DateRangePicker : ShadcnComponent, IDisposable
     /// <summary>Allows typing a value; when <c>false</c> the input is read-only and only the calendar is used.</summary>
     [Parameter]
     public bool AllowManualInput { get; set; } = true;
-
-    /// <summary>Native <c>name</c> of the text field, so plain forms post the formatted value.</summary>
-    [Parameter]
-    public string? Name { get; set; }
-
-    /// <summary>Accessible name of the text field.</summary>
-    [Parameter]
-    public string? AriaLabel { get; set; }
 
     /// <summary>Expression for validation messages when the field is used inside an <c>EditForm</c>.</summary>
     [Parameter]

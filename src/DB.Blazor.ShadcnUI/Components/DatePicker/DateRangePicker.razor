@@ -1,6 +1,6 @@
 @namespace DB.Blazor.ShadcnUI.Components
 
-@inherits ShadcnComponent
+@inherits ShadcnTextInputBase
 
 @*
     The range flavour of the date-picker composition: the same typable field and popover, with the
@@ -10,16 +10,17 @@
 <div data-slot="date-picker-range" data-disabled="@(Disabled ? "true" : null)"
      aria-invalid="@RootAriaInvalid" data-invalid="@RootDataInvalid"
      class="@Classes" style="@Style" @attributes="AdditionalAttributes">
-    <Popover @ref="_popover" Open="Open" OpenChanged="HandleOpenChangedAsync">
+    <Popover @ref="_popover" Open="Open" OpenChanged="HandleOpenChangedAsync" Disabled="Disabled">
         <div class="relative flex w-full min-w-0 items-center">
             <input data-slot="date-picker-input" type="text" value="@RenderedText"
-                   placeholder="@EffectivePlaceholder" name="@Name" class="@InputClasses"
-                   autocomplete="off" spellcheck="false"
+                   id="@Id" required="@Required" placeholder="@EffectivePlaceholder" name="@Name" class="@InputClasses"
+                   autocomplete="@(AutoComplete ?? "off")" inputmode="@InputMode" spellcheck="false"
                    disabled="@Disabled" readonly="@InputReadOnly"
                    aria-label="@(AriaLabel ?? ShadcnLocalizer.Get("Date range"))"
                    aria-haspopup="dialog" aria-expanded="@(Open ? "true" : "false")"
                    aria-controls="@(_popover?.ContentId)"
                    aria-keyshortcuts="Alt+ArrowDown"
+                   aria-required="@(Required ? "true" : null)"
                    aria-invalid="@(IsInvalid ? "true" : null)" data-invalid="@(IsInvalid ? "true" : null)"
                    @oninput="HandleInputAsync" @onblur="HandleBlurAsync" @onkeydown="HandleKeyDownAsync" />
 

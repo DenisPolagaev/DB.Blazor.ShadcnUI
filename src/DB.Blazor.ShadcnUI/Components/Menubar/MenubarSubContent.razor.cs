@@ -40,4 +40,8 @@ public partial class MenubarSubContent : ShadcnDismissableBase
     private void CancelClose() => Owner?.CancelClose();
 
     private void ScheduleClose() => Owner?.ScheduleClose();
+
+
+    private string? Classes => MergeClass("cn-menubar-sub-content cn-menu-target cn-menu-translucent z-50 origin-(--radix-menubar-content-transform-origin) overflow-hidden");
+
 }

@@ -4,10 +4,3 @@
 <span data-slot="marker-content" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
     @ChildContent
 </span>
-
-@code {
-    /// <summary>The marker text.</summary>
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
-    private string? Classes => MergeClass("cn-marker-content min-w-0 wrap-break-word");
-}

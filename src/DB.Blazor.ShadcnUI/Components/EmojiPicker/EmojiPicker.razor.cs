@@ -29,7 +29,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// closes the popover when <see cref="CloseOnSelect"/> is true.
 /// </para>
 /// </remarks>
-public partial class EmojiPicker : ShadcnComponent, IAsyncDisposable
+public partial class EmojiPicker : ShadcnEditableFieldBase, IAsyncDisposable
 {
     private readonly EditContextValidationWatcher _validationWatcher;
     private string? _internalValue;
@@ -117,30 +117,6 @@ public partial class EmojiPicker : ShadcnComponent, IAsyncDisposable
     /// <summary>Closes the popover after a pick (default <c>true</c>).</summary>
     [Parameter]
     public bool CloseOnSelect { get; set; } = true;
-
-    /// <summary>Disables the trigger, the search, the grid and the tone buttons.</summary>
-    [Parameter]
-    public bool Disabled { get; set; }
-
-    /// <summary>Keeps the grid browsable but rejects every value change.</summary>
-    [Parameter]
-    public bool ReadOnly { get; set; }
-
-    /// <summary>Native form field name; a hidden input submits the selected value.</summary>
-    [Parameter]
-    public string? Name { get; set; }
-
-    /// <summary>Explicit id of the trigger button; needed by a <c>FieldLabel For</c>.</summary>
-    [Parameter]
-    public string? Id { get; set; }
-
-    /// <summary>Marks the trigger <c>aria-required</c> and the hidden form value required.</summary>
-    [Parameter]
-    public bool Required { get; set; }
-
-    /// <summary>Accessible name of the trigger and the popup; localizes to "Pick an emoji" by default.</summary>
-    [Parameter]
-    public string? AriaLabel { get; set; }
 
     /// <summary>Cells per row; clamped to <c>1..16</c> (8 by default).</summary>
     [Parameter]
@@ -748,4 +724,16 @@ public partial class EmojiPicker : ShadcnComponent, IAsyncDisposable
         await Task.CompletedTask;
         GC.SuppressFinalize(this);
     }
+
+
+    private static readonly EmojiSkinTone[] ToneValues =
+    [
+        EmojiSkinTone.None,
+        EmojiSkinTone.Light,
+        EmojiSkinTone.MediumLight,
+        EmojiSkinTone.Medium,
+        EmojiSkinTone.MediumDark,
+        EmojiSkinTone.Dark,
+    ];
+
 }

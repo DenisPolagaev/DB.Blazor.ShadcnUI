@@ -25,7 +25,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// form submission work without the module.
 /// </para>
 /// </remarks>
-public partial class ColorPicker : ShadcnComponent, IAsyncDisposable
+public partial class ColorPicker : ShadcnEditableFieldBase, IAsyncDisposable
 {
     /// <summary>The library-relative path of the pointer/eye-dropper module.</summary>
     internal const string ColorPickerModulePath = "./_content/DB.Blazor.ShadcnUI/dp-color-picker.js";
@@ -76,14 +76,6 @@ public partial class ColorPicker : ShadcnComponent, IAsyncDisposable
     [Parameter]
     public string Format { get; set; } = "hex";
 
-    /// <summary>Disables the trigger and every control.</summary>
-    [Parameter]
-    public bool Disabled { get; set; }
-
-    /// <summary>Keeps the picker open, but every control is read-only.</summary>
-    [Parameter]
-    public bool ReadOnly { get; set; }
-
     /// <summary>Writes and edits alpha; when false the color is always opaque.</summary>
     [Parameter]
     public bool ShowAlpha { get; set; }
@@ -103,22 +95,6 @@ public partial class ColorPicker : ShadcnComponent, IAsyncDisposable
     /// <summary>Trigger text while <see cref="Value"/> is <c>null</c> or empty.</summary>
     [Parameter]
     public string? Placeholder { get; set; }
-
-    /// <summary>Accessible label of the trigger button.</summary>
-    [Parameter]
-    public string? AriaLabel { get; set; }
-
-    /// <summary>Native form field name; a hidden input submits the formatted value.</summary>
-    [Parameter]
-    public string? Name { get; set; }
-
-    /// <summary>Explicit id of the trigger button; needed by a <c>FieldLabel For</c>.</summary>
-    [Parameter]
-    public string? Id { get; set; }
-
-    /// <summary>Marks the trigger <c>aria-required</c> and the hidden form value required.</summary>
-    [Parameter]
-    public bool Required { get; set; }
 
     /// <summary>Expression for validation messages when the picker is used inside an <c>EditForm</c>.</summary>
     [Parameter]

@@ -501,4 +501,8 @@ public partial class Carousel : ShadcnComponent, IAsyncDisposable
                 break;
         }
     }
+
+
+    private string? Classes => MergeClass(CarouselVariants.Root);
+
 }

@@ -4,12 +4,3 @@
 
 <p data-slot="dialog-description" id="@Root?.DescriptionId" class="@Classes" style="@Style"
    @attributes="AdditionalAttributes">@ChildContent</p>
-
-@code {
-    [CascadingParameter] private Dialog? Root { get; set; }
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
-    private string? Classes => MergeClass("cn-dialog-description");
-}
-

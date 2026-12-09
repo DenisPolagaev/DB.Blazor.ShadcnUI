@@ -25,7 +25,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// <c>Pattern="^[0-9]$"</c>) behave exactly as before.
 /// </para>
 /// </remarks>
-public partial class InputOTP : ShadcnComponent, IAsyncDisposable
+public partial class InputOTP : ShadcnEditableFieldBase, IAsyncDisposable
 {
     private static readonly char[] MarkerChars = ['#', 'A', '*'];
     private static readonly char[] RegexSyntaxChars = ['[', ']', '(', ')', '{', '}', '^', '$', '\\', '|', '+', '?'];
@@ -71,26 +71,6 @@ public partial class InputOTP : ShadcnComponent, IAsyncDisposable
     /// <summary>Number of slots; ignored when <see cref="Pattern"/> is a segment mask.</summary>
     [Parameter]
     public int Length { get; set; } = 6;
-
-    /// <summary>Disables the control.</summary>
-    [Parameter]
-    public bool Disabled { get; set; }
-
-    /// <summary>Makes the input read-only while keeping the value visible.</summary>
-    [Parameter]
-    public bool ReadOnly { get; set; }
-
-    /// <summary>Native <c>name</c> of the real input, so plain forms post the value.</summary>
-    [Parameter]
-    public string? Name { get; set; }
-
-    /// <summary>Marks the real input <c>required</c> and <c>aria-required</c>.</summary>
-    [Parameter]
-    public bool Required { get; set; }
-
-    /// <summary>Accessible name of the real input.</summary>
-    [Parameter]
-    public string? AriaLabel { get; set; }
 
     /// <summary>
     /// The real input's <c>autocomplete</c>. When omitted a numeric OTP reports
@@ -548,4 +528,26 @@ public partial class InputOTP : ShadcnComponent, IAsyncDisposable
             return $"[{classes}]";
         }
     }
+
+
+    /// <summary>Input type (<c>text</c>; the mobile keyboard hint follows it).</summary>
+    [Parameter] public string Type { get; set; } = "text";
+
+    /// <summary>
+    /// Either a slot pattern or, when it contains no <c>#</c>/<c>A</c>/<c>*</c> marker, the legacy
+    /// regular expression: <c>#</c> a digit, <c>A</c> a letter, <c>*</c> a letter or digit, every
+    /// other character a literal separator. A pattern defines the slot count and the groups, so
+    /// <see cref="Length"/> is ignored while one is set.
+    /// </summary>
+    [Parameter] public string? Pattern { get; set; }
+
+    /// <summary>Container content: slots, groups, separators.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private string EffectiveInputMode => InputMode ?? (_mask is { } mask
+        ? (mask.AllDigits ? "numeric" : "text")
+        : string.Equals(Type, "text", StringComparison.OrdinalIgnoreCase) ? "text" : "numeric");
+
+    private string? ContainerClasses => MergeClass("cn-input-otp relative flex items-center has-disabled:opacity-50");
+
 }

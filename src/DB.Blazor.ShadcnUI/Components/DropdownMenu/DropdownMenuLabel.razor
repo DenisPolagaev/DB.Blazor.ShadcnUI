@@ -4,13 +4,3 @@
 
 <div role="presentation" data-slot="dropdown-menu-label" data-inset="@(Inset ? "true" : null)" class="@Classes"
      style="@Style" @attributes="AdditionalAttributes">@ChildContent</div>
-
-@code {
-    /// <summary>Indents the label to line up with items that have an indicator.</summary>
-    [Parameter] public bool Inset { get; set; }
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
-    private string? Classes => MergeClass("cn-dropdown-menu-label");
-}
-

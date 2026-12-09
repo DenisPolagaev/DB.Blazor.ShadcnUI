@@ -2,10 +2,3 @@
 @inherits ShadcnComponent
 
 <tr data-slot="table-row" class="@Classes" style="@Style" @attributes="AdditionalAttributes">@ChildContent</tr>
-
-@code {
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
-    private string? Classes => MergeClass("cn-table-row has-aria-expanded:bg-muted/50");
-}
-

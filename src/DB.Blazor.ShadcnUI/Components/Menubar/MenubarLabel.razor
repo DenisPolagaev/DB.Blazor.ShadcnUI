@@ -3,13 +3,3 @@
 
 <div role="presentation" data-slot="menubar-label" data-inset="@(Inset ? "true" : null)" class="@Classes"
      style="@Style" @attributes="AdditionalAttributes">@ChildContent</div>
-
-@code {
-    /// <summary>Indents the label like an item with an indicator.</summary>
-    [Parameter] public bool Inset { get; set; }
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
-    private string? Classes => MergeClass("cn-menubar-label");
-}
-

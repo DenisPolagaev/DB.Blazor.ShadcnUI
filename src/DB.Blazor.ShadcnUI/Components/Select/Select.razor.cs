@@ -60,6 +60,13 @@ public partial class Select<TItem> : ShadcnFloatingRoot, ISelectContext, IDispos
     /// </summary>
     internal event Action? Changed;
 
+    /// <inheritdoc />
+    protected override void OnStateChanged()
+    {
+        base.OnStateChanged();
+        Changed?.Invoke();
+    }
+
     /// <summary>Controlled value (<c>@bind-Value</c>); may be <c>null</c> (nothing selected).</summary>
     [Parameter]
     public TItem? Value { get; set; }

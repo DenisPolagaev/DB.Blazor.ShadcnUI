@@ -22,7 +22,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// still refreshes (with generic labels) through <c>enumerateDevices</c>.
 /// </para>
 /// </remarks>
-public partial class VoiceInput : ShadcnComponent, IAsyncDisposable
+public partial class VoiceInput : ShadcnEditableFieldBase, IAsyncDisposable
 {
     private const string ModulePath = "./_content/DB.Blazor.ShadcnUI/dp-voice.js";
 
@@ -76,30 +76,6 @@ public partial class VoiceInput : ShadcnComponent, IAsyncDisposable
     /// <summary>Shows the microphone device selector, <c>true</c> by default.</summary>
     [Parameter]
     public bool ShowMicSelector { get; set; } = true;
-
-    /// <summary>Accessible name of the control; localizes to "Voice input" by default.</summary>
-    [Parameter]
-    public string? AriaLabel { get; set; }
-
-    /// <summary>Disables the microphone button and the device selector.</summary>
-    [Parameter]
-    public bool Disabled { get; set; }
-
-    /// <summary>Keeps the transcript visible but prevents starting recognition.</summary>
-    [Parameter]
-    public bool ReadOnly { get; set; }
-
-    /// <summary>Native form field name; a hidden input submits the committed transcript.</summary>
-    [Parameter]
-    public string? Name { get; set; }
-
-    /// <summary>Explicit id of the root element; needed by a <c>FieldLabel For</c>.</summary>
-    [Parameter]
-    public string? Id { get; set; }
-
-    /// <summary>Marks the microphone button <c>aria-required</c> and the hidden form value required.</summary>
-    [Parameter]
-    public bool Required { get; set; }
 
     /// <summary>Starts speech recognition.</summary>
     public async Task StartAsync()

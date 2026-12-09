@@ -1,6 +1,6 @@
 @namespace DB.Blazor.ShadcnUI.Components
 
-@inherits ShadcnComponent
+@inherits ShadcnTextInputBase
 
 @* A textarea with an inline "@" mention menu: the trigger is detected at a word boundary, the
    suggestions are filtered by the text between the trigger and the caret, and picking one inserts
@@ -16,7 +16,7 @@
               aria-disabled="@(Disabled ? "true" : null)" aria-readonly="@(ReadOnly ? "true" : null)"
               aria-required="@(Required ? "true" : null)"
               aria-invalid="@(IsInvalid ? "true" : null)" data-invalid="@(IsInvalid ? "true" : null)"
-              name="@Name" autocomplete="@AutoComplete" required="@(Required ? "required" : null)"
+              name="@Name" autocomplete="@AutoComplete" inputmode="@InputMode" required="@(Required ? "required" : null)"
               placeholder="@Placeholder" disabled="@Disabled" readonly="@ReadOnly"
               spellcheck="true" class="@InputClasses" value="@_text"
               @oninput="HandleInputAsync" @onkeydown="HandleKeyDownAsync" @onblur="HandleBlurAsync"></textarea>

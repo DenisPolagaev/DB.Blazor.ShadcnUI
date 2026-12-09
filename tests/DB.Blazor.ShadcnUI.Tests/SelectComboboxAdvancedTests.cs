@@ -53,6 +53,63 @@ public class SelectComboboxAdvancedTests : BunitContext
     }
 
     [Fact]
+    public void Select_Items_TriggerOpensAndClosesTheRenderedContent()
+    {
+        var cut = Render<Select<string>>(parameters => parameters
+            .Add(component => component.Multiple, true)
+            .Add(component => component.Items, ["A", "B", "C"]));
+
+        Assert.True(cut.Find("[data-slot='select-content']").HasAttribute("hidden"));
+
+        cut.Find("[data-slot='select-trigger']").Click();
+
+        Assert.False(cut.Find("[data-slot='select-content']").HasAttribute("hidden"));
+        Assert.Equal("open", cut.Find("[data-slot='select-content']").GetAttribute("data-state"));
+
+        cut.Find("[data-slot='select-trigger']").Click();
+
+        cut.WaitForAssertion(() =>
+        {
+            var content = cut.Find("[data-slot='select-content']");
+            Assert.True(content.HasAttribute("hidden"));
+            Assert.Equal("closed", content.GetAttribute("data-state"));
+        });
+    }
+
+    [Fact]
+    public void Select_Items_ProgrammaticOpenReachesTheRenderedContent()
+    {
+        var cut = Render<Select<string>>(parameters => parameters
+            .Add(component => component.Items, ["A", "B", "C"]));
+
+        cut.InvokeAsync(() => cut.Instance.ShowAsync());
+
+        Assert.Equal("open", cut.Find("[data-slot='select-content']").GetAttribute("data-state"));
+
+        cut.InvokeAsync(() => cut.Instance.CloseAsync());
+
+        cut.WaitForAssertion(() =>
+            Assert.Equal("closed", cut.Find("[data-slot='select-content']").GetAttribute("data-state")));
+    }
+
+    [Fact]
+    public void Combobox_Items_ProgrammaticOpenReachesTheRenderedContent()
+    {
+        var cut = Render<Combobox<string>>(parameters => parameters
+            .Add(component => component.Items, ["A", "B", "C"]));
+
+        Assert.Empty(cut.FindAll("[data-slot='combobox-content']"));
+
+        cut.InvokeAsync(() => cut.Instance.ShowAsync());
+
+        Assert.Equal("open", cut.Find("[data-slot='combobox-content']").GetAttribute("data-state"));
+
+        cut.InvokeAsync(() => cut.Instance.CloseAsync());
+
+        cut.WaitForAssertion(() => Assert.Empty(cut.FindAll("[data-slot='combobox-content']")));
+    }
+
+    [Fact]
     public void Select_Multiple_MaxSelectedLabelsCollapsesTheOverflow()
     {
         var cut = Render<Select<string>>(parameters => parameters

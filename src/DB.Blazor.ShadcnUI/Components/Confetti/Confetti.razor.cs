@@ -286,4 +286,10 @@ public partial class Confetti : ShadcnComponent, IAsyncDisposable
             or JSDisconnectedException
             or ObjectDisposedException
             or NotSupportedException;
+
+
+    private string AutoStartValue => AutoStart ? "true" : "false";
+
+    private string? Classes => MergeClass("cn-confetti pointer-events-none absolute inset-0 overflow-hidden");
+
 }

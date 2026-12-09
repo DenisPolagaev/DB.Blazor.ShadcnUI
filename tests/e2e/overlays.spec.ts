@@ -186,6 +186,23 @@ test.describe("overlays", () => {
     await expect(page.locator("[data-slot='popover-content']")).toHaveCount(0);
   });
 
+  test("select drops its options on the trigger and closes on Escape", async ({ page }) => {
+    await openDocs(page, "select", "select-trigger");
+    const card = example(page, "Basic");
+    const content = card.locator("[data-slot='select-content']");
+
+    await expect(content).toHaveAttribute("data-state", "closed");
+    await card.locator("[data-slot='select-trigger']").click();
+
+    await expect(content).toBeVisible();
+    await expect(content).toHaveAttribute("data-state", "open");
+    await expect(content.locator("[role='option']").first()).toBeVisible();
+
+    await page.keyboard.press("Escape");
+    await expect(content).toHaveAttribute("data-state", "closed");
+    await expect(content).toBeHidden();
+  });
+
   test("tooltip opens on hover and closes when the pointer leaves", async ({ page }) => {
     await openDocs(page, "tooltip", "tooltip-trigger");
     const trigger = firstPreviewBody(page).locator("[data-slot='tooltip-trigger'] button").first();

@@ -20,12 +20,12 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// be posted with the rest of the model.
 /// </para>
 /// <para>
-/// <see cref="Disabled"/> skips the module entirely (no import on a locked field); an existing
-/// value is rendered as an image instead. <see cref="ReadOnly"/> still paints the value through the
-/// module but rejects every gesture.
+/// <see cref="ShadcnFieldBase.Disabled"/> skips the module entirely (no import on a locked field);
+/// an existing value is rendered as an image instead. <see cref="ShadcnEditableFieldBase.ReadOnly"/> still
+/// paints the value through the module but rejects every gesture.
 /// </para>
 /// </remarks>
-public partial class SignaturePad : ShadcnComponent, IAsyncDisposable
+public partial class SignaturePad : ShadcnEditableFieldBase, IAsyncDisposable
 {
     private const string ModulePath = "./_content/DB.Blazor.ShadcnUI/dp-signature.js";
 
@@ -79,14 +79,6 @@ public partial class SignaturePad : ShadcnComponent, IAsyncDisposable
     [Parameter]
     public string BackgroundColor { get; set; } = "transparent";
 
-    /// <summary>Disables drawing and both buttons, and skips the JS module.</summary>
-    [Parameter]
-    public bool Disabled { get; set; }
-
-    /// <summary>Paints the existing signature but blocks drawing and the commands.</summary>
-    [Parameter]
-    public bool ReadOnly { get; set; }
-
     /// <summary>Shows the clear button (a data-slot <c>signature-clear</c> button).</summary>
     [Parameter]
     public bool ShowClear { get; set; } = true;
@@ -94,22 +86,6 @@ public partial class SignaturePad : ShadcnComponent, IAsyncDisposable
     /// <summary>Shows the undo button (a data-slot <c>signature-undo</c> button).</summary>
     [Parameter]
     public bool ShowUndo { get; set; } = true;
-
-    /// <summary>Accessible name of the drawing surface; localizes to "Signature pad" by default.</summary>
-    [Parameter]
-    public string? AriaLabel { get; set; }
-
-    /// <summary>Native form field name; a hidden input submits the exported data URL.</summary>
-    [Parameter]
-    public string? Name { get; set; }
-
-    /// <summary>Explicit id of the drawing canvas; needed by a <c>FieldLabel For</c>.</summary>
-    [Parameter]
-    public string? Id { get; set; }
-
-    /// <summary>Marks the canvas <c>aria-required</c> and the hidden form value required.</summary>
-    [Parameter]
-    public bool Required { get; set; }
 
     /// <summary>The pad height in CSS pixels; <c>160</c> by default.</summary>
     [Parameter]

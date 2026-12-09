@@ -203,4 +203,8 @@ public partial class ToggleGroup<TItem> : ShadcnComponent, IDisposable
         _validationWatcher.Dispose();
         GC.SuppressFinalize(this);
     }
+
+
+    private string? Classes => MergeClass("cn-toggle-group group/toggle-group flex w-fit flex-row items-center gap-[--spacing(var(--gap))] data-vertical:flex-col data-vertical:items-stretch");
+
 }

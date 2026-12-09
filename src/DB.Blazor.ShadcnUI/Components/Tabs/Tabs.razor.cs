@@ -814,4 +814,8 @@ public partial class Tabs<TItem> : ShadcnComponent, ITabsContext, IAsyncDisposab
 
         public int GetHashCode(object obj) => comparer.GetHashCode((TItem)obj);
     }
+
+
+    private string? Classes => MergeClass("cn-tabs group/tabs flex data-horizontal:flex-col");
+
 }

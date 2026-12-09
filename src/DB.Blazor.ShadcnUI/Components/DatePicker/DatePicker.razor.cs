@@ -23,7 +23,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// Typed text is parsed with the culture's own patterns and with the common <c>dd.MM.yyyy</c> /
 /// <c>yyyy-MM-dd</c> conventions (an optional <c>HH:mm[:ss]</c> or <c>h:mm AM/PM</c> time is
 /// accepted). Enter commits, Escape reverts, and blur commits a valid draft. A clear button empties
-/// the value; <see cref="ReadOnly"/> and <see cref="Disabled"/> block changes.
+/// the value; <see cref="ShadcnEditableFieldBase.ReadOnly"/> and <see cref="ShadcnFieldBase.Disabled"/> block changes.
 /// </para>
 /// <para>
 /// Selecting a day publishes immediately and closes the popover; in <see cref="ShowTime"/> mode the
@@ -31,7 +31,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// calendar and the time part from the time row, so choosing a new day keeps the current time.
 /// </para>
 /// </remarks>
-public partial class DatePicker : ShadcnComponent, IDisposable
+public partial class DatePicker : ShadcnTextInputBase, IDisposable
 {
     private readonly EditContextValidationWatcher _validationWatcher;
     private Popover? _popover;
@@ -89,10 +89,6 @@ public partial class DatePicker : ShadcnComponent, IDisposable
     [Parameter]
     public DateTime? Max { get; set; }
 
-    /// <summary>Placeholder for the text field; a localized "Pick a date" by default.</summary>
-    [Parameter]
-    public string? Placeholder { get; set; }
-
     /// <summary>
     /// Standard or custom .NET date format used for display and, when possible, for parsing. When
     /// <c>null</c> the culture's short date pattern is used (plus the time segment in
@@ -107,14 +103,6 @@ public partial class DatePicker : ShadcnComponent, IDisposable
     /// </summary>
     [Parameter]
     public CultureInfo? Culture { get; set; }
-
-    /// <summary>Disables typing, clearing and the popover trigger.</summary>
-    [Parameter]
-    public bool Disabled { get; set; }
-
-    /// <summary>Makes the text field read-only and blocks day/time picks and clearing.</summary>
-    [Parameter]
-    public bool ReadOnly { get; set; }
 
     /// <summary>Controlled open state of the popover (<c>@bind-Open</c>).</summary>
     [Parameter]
@@ -132,28 +120,9 @@ public partial class DatePicker : ShadcnComponent, IDisposable
     [Parameter]
     public bool AllowManualInput { get; set; } = true;
 
-    /// <summary>Native <c>name</c> of the text field, so plain forms post the formatted value.</summary>
-    [Parameter]
-    public string? Name { get; set; }
-
-    /// <summary>Accessible name of the text field.</summary>
-    [Parameter]
-    public string? AriaLabel { get; set; }
-
     /// <summary>Expression for validation messages when the field is used inside an <c>EditForm</c>.</summary>
     [Parameter]
     public Expression<Func<DateTime?>>? ValueExpression { get; set; }
-
-    /// <summary>Marks the text field as required for form validation.</summary>
-    [Parameter]
-    public bool Required { get; set; }
-
-    /// <summary>
-    /// Typed DOM <c>id</c> of the text field, for <c>Label.For</c> and ARIA wiring. A splatted
-    /// <c>id</c> keeps working when this is left <c>null</c>.
-    /// </summary>
-    [Parameter]
-    public string? Id { get; set; }
 
     /// <summary>Second grid of the time row, forwarded to <see cref="TimePicker.SecondStep"/>; below one is treated as one.</summary>
     [Parameter]
@@ -165,7 +134,7 @@ public partial class DatePicker : ShadcnComponent, IDisposable
 
     /// <summary>
     /// Extra day matcher forwarded to <see cref="Calendar.DisabledDays"/>: a day for which this
-    /// returns <c>true</c> cannot be picked. <see cref="Disabled"/> and <see cref="ReadOnly"/>
+    /// returns <c>true</c> cannot be picked. <see cref="ShadcnFieldBase.Disabled"/> and <see cref="ShadcnEditableFieldBase.ReadOnly"/>
     /// still disable every day regardless of this predicate.
     /// </summary>
     [Parameter]

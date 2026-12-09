@@ -2,10 +2,3 @@
 @inherits ShadcnComponent
 
 <span data-slot="command-shortcut" class="@Classes" style="@Style" @attributes="AdditionalAttributes">@ChildContent</span>
-
-@code {
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
-    private string? Classes => MergeClass("cn-command-shortcut");
-}
-

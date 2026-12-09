@@ -27,7 +27,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// should be enforced with a DataAnnotations <c>[Required]</c> on the bound model.
 /// </para>
 /// </remarks>
-public partial class PhoneInput : ShadcnComponent
+public partial class PhoneInput : ShadcnTextInputBase
 {
     private PhoneCountry _selected = PhoneCountries.UnitedStates;
     private string _digits = string.Empty;
@@ -66,38 +66,6 @@ public partial class PhoneInput : ShadcnComponent
     /// <summary>Renders the country selector; <c>true</c> by default.</summary>
     [Parameter]
     public bool ShowCountrySelect { get; set; } = true;
-
-    /// <summary>Disables the selector and the number field.</summary>
-    [Parameter]
-    public bool Disabled { get; set; }
-
-    /// <summary>Makes the number read-only (the selector stays disabled as well).</summary>
-    [Parameter]
-    public bool ReadOnly { get; set; }
-
-    /// <summary>Placeholder; by default the selected country's national mask skeleton.</summary>
-    [Parameter]
-    public string? Placeholder { get; set; }
-
-    /// <summary>Native <c>name</c> for the number field, so plain forms post the E.164 value.</summary>
-    [Parameter]
-    public string? Name { get; set; }
-
-    /// <summary>Accessible name of the number field.</summary>
-    [Parameter]
-    public string? AriaLabel { get; set; }
-
-    /// <summary>Explicit id of the number field; needed by a <c>FieldLabel For</c>.</summary>
-    [Parameter]
-    public string? Id { get; set; }
-
-    /// <summary>Marks the number field <c>required</c> and <c>aria-required</c>.</summary>
-    [Parameter]
-    public bool Required { get; set; }
-
-    /// <summary>The number field's <c>autocomplete</c>; <c>tel</c> by default.</summary>
-    [Parameter]
-    public string? AutoComplete { get; set; }
 
     /// <summary>Expression for validation messages when the field is used inside an <c>EditForm</c>.</summary>
     [Parameter]

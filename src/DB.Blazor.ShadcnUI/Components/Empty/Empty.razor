@@ -2,10 +2,3 @@
 @inherits ShadcnComponent
 
 <div data-slot="empty" class="@Classes" style="@Style" @attributes="AdditionalAttributes">@ChildContent</div>
-
-@code {
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
-    private string? Classes => MergeClass("cn-empty flex w-full min-w-0 flex-1 flex-col items-center justify-center text-center text-balance");
-}
-

@@ -29,7 +29,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// <see cref="Inline"/> to render the columns in place instead of in the popover.
 /// </para>
 /// </remarks>
-public partial class TimePicker : ShadcnComponent
+public partial class TimePicker : ShadcnTextInputBase
 {
     private readonly Dictionary<int, ElementReference> _hourRefs = [];
     private readonly Dictionary<int, ElementReference> _minuteRefs = [];
@@ -81,14 +81,6 @@ public partial class TimePicker : ShadcnComponent
     [Parameter]
     public TimeOnly? Max { get; set; }
 
-    /// <summary>Disables typing and the picker trigger.</summary>
-    [Parameter]
-    public bool Disabled { get; set; }
-
-    /// <summary>Makes the text field read-only and blocks column picks.</summary>
-    [Parameter]
-    public bool ReadOnly { get; set; }
-
     /// <summary>Controlled open state of the popover (<c>@bind-Open</c>).</summary>
     [Parameter]
     public bool Open { get; set; }
@@ -97,32 +89,9 @@ public partial class TimePicker : ShadcnComponent
     [Parameter]
     public EventCallback<bool> OpenChanged { get; set; }
 
-    /// <summary>Placeholder for the text field; defaults to a <c>--:--</c> skeleton.</summary>
-    [Parameter]
-    public string? Placeholder { get; set; }
-
-    /// <summary>Native <c>name</c>, so plain forms post <c>HH:mm</c> (or <c>HH:mm:ss</c>).</summary>
-    [Parameter]
-    public string? Name { get; set; }
-
-    /// <summary>Accessible name of the text field.</summary>
-    [Parameter]
-    public string? AriaLabel { get; set; }
-
     /// <summary>Expression for validation messages when the field is used inside an <c>EditForm</c>.</summary>
     [Parameter]
     public Expression<Func<TimeOnly?>>? ValueExpression { get; set; }
-
-    /// <summary>Marks the text field as required for form validation.</summary>
-    [Parameter]
-    public bool Required { get; set; }
-
-    /// <summary>
-    /// Typed DOM <c>id</c> of the text field, for <c>Label.For</c> and ARIA wiring. A splatted
-    /// <c>id</c> keeps working when this is left <c>null</c>.
-    /// </summary>
-    [Parameter]
-    public string? Id { get; set; }
 
     /// <summary>Shows the footer Clear button; <c>true</c> by default.</summary>
     [Parameter]

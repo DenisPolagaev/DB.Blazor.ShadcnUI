@@ -2,9 +2,3 @@
 @inherits ShadcnComponent
 
 <div data-slot="attachment-actions" class="@Classes" style="@Style" @attributes="AdditionalAttributes">@ChildContent</div>
-
-@code {
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
-    private string? Classes => MergeClass("cn-attachment-actions flex shrink-0 items-center");
-}

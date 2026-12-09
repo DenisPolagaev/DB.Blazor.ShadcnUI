@@ -3,14 +3,3 @@
 @inherits ShadcnComponent
 
 <label for="@For" data-slot="label" class="@Classes" style="@Style" @attributes="AdditionalAttributes">@ChildContent</label>
-
-@code {
-    /// <summary>Id of the labelled control (<c>for</c>).</summary>
-    [Parameter] public string? For { get; set; }
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
-    private string? Classes => MergeClass("cn-label flex items-center select-none group-data-[disabled=true]:pointer-events-none peer-disabled:cursor-not-allowed");
-}
-
-

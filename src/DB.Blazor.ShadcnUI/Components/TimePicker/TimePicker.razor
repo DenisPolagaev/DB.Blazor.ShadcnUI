@@ -1,6 +1,6 @@
 @namespace DB.Blazor.ShadcnUI.Components
 
-@inherits ShadcnComponent
+@inherits ShadcnTextInputBase
 
 @*
     Port of ReUI's `time-picker`. Upstream depends on a full date library for parsing, localized
@@ -24,7 +24,7 @@
     }
     else
     {
-        <Popover @ref="_popover" Open="Open" OpenChanged="HandleOpenChangedAsync">
+        <Popover @ref="_popover" Open="Open" OpenChanged="HandleOpenChangedAsync" Disabled="Disabled">
             @InputRow
 
             <PopoverContent Class="w-auto p-0" Side="bottom" Align="start">
@@ -37,7 +37,7 @@
 @code {
     private RenderFragment InputRow => @<div class="relative flex w-full min-w-0 items-center">
         <input data-slot="time-picker-input" type="text" value="@_text" placeholder="@EffectivePlaceholder"
-               id="@Id" required="@Required" name="@Name" class="@InputClasses" inputmode="numeric" autocomplete="off"
+               id="@Id" required="@Required" name="@Name" class="@InputClasses" inputmode="@(InputMode ?? "numeric")" autocomplete="@(AutoComplete ?? "off")"
                disabled="@Disabled" readonly="@ReadOnly" @ref="_input"
                aria-label="@(AriaLabel ?? ShadcnLocalizer.Get("Select time"))"
                aria-keyshortcuts="@(Inline ? null : "Alt+ArrowDown")"

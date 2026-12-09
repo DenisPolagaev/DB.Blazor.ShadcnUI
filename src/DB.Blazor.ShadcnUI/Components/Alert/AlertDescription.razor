@@ -3,10 +3,3 @@
 @inherits ShadcnComponent
 
 <div data-slot="alert-description" class="@Classes" style="@Style" @attributes="AdditionalAttributes">@ChildContent</div>
-
-@code {
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
-    private string? Classes => MergeClass("cn-alert-description [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground");
-}
-

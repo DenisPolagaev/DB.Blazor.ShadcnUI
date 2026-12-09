@@ -4,10 +4,3 @@
 <div data-slot="message-header" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
     @ChildContent
 </div>
-
-@code {
-    /// <summary>The header of the message.</summary>
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
-    private string? Classes => MergeClass("cn-message-header flex max-w-full min-w-0 items-center");
-}

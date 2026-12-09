@@ -27,9 +27,3 @@
         <div data-slot="confetti-content" class="pointer-events-auto relative z-10">@ChildContent</div>
     }
 </div>
-
-@code {
-    private string AutoStartValue => AutoStart ? "true" : "false";
-
-    private string? Classes => MergeClass("cn-confetti pointer-events-none absolute inset-0 overflow-hidden");
-}

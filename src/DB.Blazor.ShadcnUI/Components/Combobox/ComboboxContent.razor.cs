@@ -78,4 +78,13 @@ public partial class ComboboxContent : ShadcnDismissableBase
 
     /// <inheritdoc />
     protected override Task RequestDismissAsync() => Root?.CloseAsync() ?? Task.CompletedTask;
+
+
+    private string? Classes => MergeClass(
+        "cn-combobox-content cn-combobox-content-logical cn-menu-target cn-menu-translucent group/combobox-content relative isolate z-50 " +
+        "max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) " +
+        "min-w-[calc(var(--anchor-width)+--spacing(7))] origin-(--transform-origin) data-[chips=true]:min-w-(--anchor-width)");
+
+    private Task ToggleSelectAllAsync() => Root?.ToggleSelectAllAsync() ?? Task.CompletedTask;
+
 }

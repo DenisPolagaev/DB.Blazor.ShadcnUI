@@ -3,10 +3,3 @@
 @inherits ShadcnComponent
 
 <div data-slot="popover-header" class="@Classes" style="@Style" @attributes="AdditionalAttributes">@ChildContent</div>
-
-@code {
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
-    private string? Classes => MergeClass("cn-popover-header");
-}
-

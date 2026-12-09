@@ -180,4 +180,13 @@ public partial class SidebarProvider : ShadcnComponent, IAsyncDisposable
 
         GC.SuppressFinalize(this);
     }
+
+
+    private string WrapperStyle =>
+        string.IsNullOrWhiteSpace(Style)
+            ? "--sidebar-width: 16rem; --sidebar-width-icon: 3rem"
+            : $"--sidebar-width: 16rem; --sidebar-width-icon: 3rem; {Style}";
+
+    private string? Classes => MergeClass("group/sidebar-wrapper flex min-h-svh w-full has-data-[variant=inset]:bg-sidebar");
+
 }

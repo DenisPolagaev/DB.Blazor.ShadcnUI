@@ -28,7 +28,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// them later through <see cref="UploadAsync"/> or <see cref="RetryAsync"/>.
 /// </para>
 /// </remarks>
-public partial class FileUpload : ShadcnComponent, IDisposable
+public partial class FileUpload : ShadcnFieldBase, IDisposable
 {
     private readonly List<FileUploadItem> _items = [];
     private readonly string _inputId = ShadcnId.New("file-upload-input");
@@ -68,10 +68,6 @@ public partial class FileUpload : ShadcnComponent, IDisposable
     [Parameter]
     public IReadOnlyList<string>? AllowedExtensions { get; set; }
 
-    /// <summary>Disables the dropzone, the input and the item actions.</summary>
-    [Parameter]
-    public bool Disabled { get; set; }
-
     /// <summary>Renders the dropzone; <c>true</c> by default.</summary>
     [Parameter]
     public bool ShowDropzone { get; set; } = true;
@@ -83,18 +79,6 @@ public partial class FileUpload : ShadcnComponent, IDisposable
     /// <summary>The secondary dropzone label; <c>Choose file</c> by default.</summary>
     [Parameter]
     public string? ChooseText { get; set; }
-
-    /// <summary>The accessible label of the dropzone.</summary>
-    [Parameter]
-    public string? AriaLabel { get; set; }
-
-    /// <summary>Explicit id of the native file input; a generated id is used when omitted.</summary>
-    [Parameter]
-    public string? Id { get; set; }
-
-    /// <summary>Marks the native file input and the dropzone as required.</summary>
-    [Parameter]
-    public bool Required { get; set; }
 
     /// <summary>
     /// Per-file upload callback. Receives the item and a token cancelled by removal or disposal;
@@ -652,4 +636,24 @@ public partial class FileUpload : ShadcnComponent, IDisposable
     }
 
     private IReadOnlyList<FileUploadItem> Snapshot() => _items.ToArray();
+
+
+    private static string StatusName(FileUploadStatus status) => status switch
+    {
+        FileUploadStatus.Uploading => "uploading",
+        FileUploadStatus.Complete => "complete",
+        FileUploadStatus.Error => "error",
+        FileUploadStatus.Rejected => "rejected",
+        _ => "pending",
+    };
+
+    private static string StatusLabel(FileUploadItem item) => item.Status switch
+    {
+        FileUploadStatus.Uploading => ShadcnLocalizer.Format("Uploading: {0}% complete", item.ProgressLabel),
+        FileUploadStatus.Complete => ShadcnLocalizer.Get("Upload complete"),
+        FileUploadStatus.Error => ShadcnLocalizer.Format("Upload failed: {0}", item.Error),
+        FileUploadStatus.Rejected => ShadcnLocalizer.Get("Rejected"),
+        _ => ShadcnLocalizer.Get("Ready to upload"),
+    };
+
 }

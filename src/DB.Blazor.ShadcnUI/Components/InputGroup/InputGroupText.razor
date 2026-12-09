@@ -2,10 +2,3 @@
 @inherits ShadcnComponent
 
 <span data-slot="input-group-text" class="@Classes" style="@Style" @attributes="AdditionalAttributes">@ChildContent</span>
-
-@code {
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
-    private string? Classes => MergeClass("cn-input-group-text flex items-center [&_svg]:pointer-events-none");
-}
-

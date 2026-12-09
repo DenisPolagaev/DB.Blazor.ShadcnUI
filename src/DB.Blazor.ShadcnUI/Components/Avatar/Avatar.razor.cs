@@ -52,4 +52,8 @@ public partial class Avatar : ShadcnComponent
         ImageLoaded = false;
         StateHasChanged();
     }
+
+
+    private string? Classes => MergeClass("cn-avatar group/avatar relative flex shrink-0 select-none after:absolute after:inset-0 after:border after:border-border after:mix-blend-darken dark:after:mix-blend-lighten");
+
 }

@@ -59,6 +59,13 @@ public partial class Combobox<TItem> : ShadcnFloatingRoot, IComboboxContext, IDi
     /// <summary>Notifies the shell parts after an open/close that bypassed their own path.</summary>
     public void NotifyChanged() => Changed?.Invoke();
 
+    /// <inheritdoc />
+    protected override void OnStateChanged()
+    {
+        base.OnStateChanged();
+        Changed?.Invoke();
+    }
+
     /// <summary>Allows selecting several values (chips).</summary>
     [Parameter]
     public bool Multiple { get; set; }

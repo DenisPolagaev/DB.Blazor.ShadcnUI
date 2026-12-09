@@ -48,4 +48,8 @@ public partial class HoverCardContent : ShadcnDismissableBase
 
     /// <inheritdoc />
     protected override Task RequestDismissAsync() => Root?.CloseAsync() ?? Task.CompletedTask;
+
+
+    private string? Classes => MergeClass("cn-hover-card-content z-50 origin-(--radix-hover-card-content-transform-origin) outline-hidden");
+
 }

@@ -28,34 +28,3 @@
         <input data-slot="radio-group-input" type="hidden" name="@Name" value="@ValueText" />
     }
 </div>
-
-@code {
-    /// <summary>Native form field name; the selected value posts with the form while one is selected.</summary>
-    [Parameter] public string? Name { get; set; }
-
-    /// <summary>Exposes the group as required through <c>aria-required="true"</c>.</summary>
-    [Parameter] public bool Required { get; set; }
-
-    /// <summary>Accessible name of the <c>radiogroup</c>.</summary>
-    [Parameter] public string? AriaLabel { get; set; }
-
-    /// <summary>
-    /// Typed DOM <c>id</c> of the group, for <c>Label.For</c> and ARIA wiring. A splatted
-    /// <c>id</c> keeps working when this is left <c>null</c>.
-    /// </summary>
-    [Parameter] public string? Id { get; set; }
-
-    private string? Classes => ShadcnSplat.MergeClass(
-        AdditionalAttributes,
-        MergeClass("cn-radio-group w-full"));
-
-    private string? Styles => ShadcnSplat.MergeStyle(AdditionalAttributes, Style);
-
-    private IReadOnlyDictionary<string, object>? Attributes => ShadcnSplat.Resolve(
-        AdditionalAttributes,
-        ("id", Id),
-        ("aria-label", AriaLabel),
-        ("aria-required", Required ? "true" : null),
-        ("class", Classes),
-        ("style", Styles));
-}

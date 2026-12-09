@@ -2,10 +2,3 @@
 @inherits ShadcnComponent
 
 <span data-slot="trace-title" class="@Classes" style="@Style" @attributes="AdditionalAttributes">@ChildContent</span>
-
-@code {
-    /// <summary>The title of the line.</summary>
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
-    private string? Classes => MergeClass("cn-trace-title min-w-0 truncate motion-reduce:shimmer-none");
-}

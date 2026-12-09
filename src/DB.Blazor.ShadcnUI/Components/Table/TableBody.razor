@@ -3,10 +3,3 @@
 @inherits ShadcnComponent
 
 <tbody data-slot="table-body" class="@Classes" style="@Style" @attributes="AdditionalAttributes">@ChildContent</tbody>
-
-@code {
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
-    private string? Classes => MergeClass("cn-table-body");
-}
-

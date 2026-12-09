@@ -4,10 +4,3 @@
 <span data-slot="context-menu-shortcut" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
     @ChildContent
 </span>
-
-@code {
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
-    private string? Classes => MergeClass("cn-context-menu-shortcut");
-}
-

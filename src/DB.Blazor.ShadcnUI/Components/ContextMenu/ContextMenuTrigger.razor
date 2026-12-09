@@ -8,15 +8,3 @@
       aria-controls="@Root?.ContentId"
       @oncontextmenu="HandleContextMenuAsync" @oncontextmenu:preventDefault="@(Root?.Disabled != true)"
       @attributes="AdditionalAttributes">@ChildContent</span>
-
-@code {
-    [CascadingParameter] private ContextMenu? Root { get; set; }
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
-    private Task HandleContextMenuAsync(Microsoft.AspNetCore.Components.Web.MouseEventArgs args) =>
-        Root is null || Root.Disabled
-            ? Task.CompletedTask
-            : Root.OpenAtAsync(args.ClientX, args.ClientY);
-}
-

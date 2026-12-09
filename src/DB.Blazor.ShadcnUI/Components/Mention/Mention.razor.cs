@@ -26,7 +26,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// exact; editing in the middle of a long value is detected from the last trigger token.
 /// </para>
 /// </remarks>
-public partial class Mention : ShadcnComponent
+public partial class Mention : ShadcnTextInputBase
 {
     private readonly HashSet<string> _mentionedIds = new(StringComparer.Ordinal);
     private readonly string _listId = ShadcnId.New("mention-list");
@@ -87,38 +87,6 @@ public partial class Mention : ShadcnComponent
     /// <summary>Debounce applied to <see cref="Provider"/>, in milliseconds.</summary>
     [Parameter]
     public int DebounceMilliseconds { get; set; } = 250;
-
-    /// <summary>Placeholder of the textarea.</summary>
-    [Parameter]
-    public string? Placeholder { get; set; }
-
-    /// <summary>Native <c>name</c>, for plain form posts.</summary>
-    [Parameter]
-    public string? Name { get; set; }
-
-    /// <summary>Disables the textarea and the menu.</summary>
-    [Parameter]
-    public bool Disabled { get; set; }
-
-    /// <summary>Makes the textarea read-only and keeps the menu closed.</summary>
-    [Parameter]
-    public bool ReadOnly { get; set; }
-
-    /// <summary>Accessible name of the textarea; localizes to "Mention" by default.</summary>
-    [Parameter]
-    public string? AriaLabel { get; set; }
-
-    /// <summary>Explicit id of the textarea; needed by a <c>FieldLabel For</c>.</summary>
-    [Parameter]
-    public string? Id { get; set; }
-
-    /// <summary>Marks the textarea <c>required</c> and <c>aria-required</c>.</summary>
-    [Parameter]
-    public bool Required { get; set; }
-
-    /// <summary>The textarea's <c>autocomplete</c>; omitted by default.</summary>
-    [Parameter]
-    public string? AutoComplete { get; set; }
 
     /// <summary>Expression for validation messages and <c>aria-invalid</c> inside an <c>EditForm</c>.</summary>
     [Parameter]

@@ -52,4 +52,8 @@ public partial class PopoverContent : ShadcnDismissableBase
 
     /// <inheritdoc />
     protected override Task RequestDismissAsync() => Root?.CloseAsync() ?? Task.CompletedTask;
+
+
+    private string? Classes => MergeClass("cn-popover-content z-50 w-72 origin-(--radix-popover-content-transform-origin) outline-hidden");
+
 }

@@ -30,7 +30,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// commit path.
 /// </para>
 /// </remarks>
-public partial class NumberField : ShadcnComponent
+public partial class NumberField : ShadcnTextInputBase
 {
     private string? _text;
     private bool _editing;
@@ -94,45 +94,6 @@ public partial class NumberField : ShadcnComponent
     /// </summary>
     [Parameter]
     public bool ClampOnBlur { get; set; } = true;
-
-    /// <summary>Disables the input and the steppers.</summary>
-    [Parameter]
-    public bool Disabled { get; set; }
-
-    /// <summary>Makes the input read-only; the steppers are disabled.</summary>
-    [Parameter]
-    public bool ReadOnly { get; set; }
-
-    /// <summary>Placeholder shown while the value is empty.</summary>
-    [Parameter]
-    public string? Placeholder { get; set; }
-
-    /// <summary>Native <c>name</c> of the input, for form posts.</summary>
-    [Parameter]
-    public string? Name { get; set; }
-
-    /// <summary>Accessible label forwarded to the input as <c>aria-label</c>.</summary>
-    [Parameter]
-    public string? AriaLabel { get; set; }
-
-    /// <summary>Marks the input as required for form validation.</summary>
-    [Parameter]
-    public bool Required { get; set; }
-
-    /// <summary>
-    /// Typed DOM <c>id</c> of the numeric input, for <c>Label.For</c> and ARIA wiring. A splatted
-    /// <c>id</c> keeps working when this is left <c>null</c>.
-    /// </summary>
-    [Parameter]
-    public string? Id { get; set; }
-
-    /// <summary>Native <c>autocomplete</c> hint; <c>null</c> keeps the neutral <c>off</c>.</summary>
-    [Parameter]
-    public string? AutoComplete { get; set; }
-
-    /// <summary>Native <c>inputmode</c>; <c>null</c> keeps the numeric <c>decimal</c> keyboard.</summary>
-    [Parameter]
-    public string? InputMode { get; set; }
 
     /// <summary>Expression for validation messages when the field is used inside an <c>EditForm</c>.</summary>
     [Parameter]

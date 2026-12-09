@@ -3,12 +3,3 @@
 
 <div data-slot="select-label" id="@Group?.LabelId" class="@Classes" style="@Style"
      @attributes="AdditionalAttributes">@ChildContent</div>
-
-@code {
-    [CascadingParameter] private SelectGroup? Group { get; set; }
-
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-
-    private string? Classes => MergeClass("cn-select-label");
-}
-

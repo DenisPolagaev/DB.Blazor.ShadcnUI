@@ -2,7 +2,7 @@
 
 @using Microsoft.AspNetCore.Components.Forms
 
-@inherits ShadcnComponent
+@inherits ShadcnFieldBase
 
 @* The native InputFile is stretched over the dropzone: a mouse click, Enter/Space and a browser
    file drop all reach it without custom JavaScript. The queue below is regular Blazor markup. *@
@@ -36,7 +36,7 @@
                     @ShadcnLocalizer.Format("Up to {0}", FileUploadItem.FormatSize(maxSize))
                 </span>
             }
-            <InputFile id="@EffectiveInputId" data-slot="file-upload-input"
+            <InputFile id="@EffectiveInputId" name="@Name" data-slot="file-upload-input"
                        class="absolute inset-0 z-10 size-full cursor-pointer opacity-0"
                        multiple="@(Multiple ? "multiple" : null)" accept="@Accept"
                        required="@(Required ? "required" : null)"
@@ -47,7 +47,7 @@
     }
     else
     {
-        <InputFile id="@EffectiveInputId" data-slot="file-upload-input" class="sr-only"
+        <InputFile id="@EffectiveInputId" name="@Name" data-slot="file-upload-input" class="sr-only"
                    multiple="@(Multiple ? "multiple" : null)" accept="@Accept"
                    required="@(Required ? "required" : null)"
                    disabled="@(Disabled ? "disabled" : null)" tabindex="-1"
@@ -120,23 +120,3 @@
         </div>
     }
 </div>
-
-@code {
-    private static string StatusName(FileUploadStatus status) => status switch
-    {
-        FileUploadStatus.Uploading => "uploading",
-        FileUploadStatus.Complete => "complete",
-        FileUploadStatus.Error => "error",
-        FileUploadStatus.Rejected => "rejected",
-        _ => "pending",
-    };
-
-    private static string StatusLabel(FileUploadItem item) => item.Status switch
-    {
-        FileUploadStatus.Uploading => ShadcnLocalizer.Format("Uploading: {0}% complete", item.ProgressLabel),
-        FileUploadStatus.Complete => ShadcnLocalizer.Get("Upload complete"),
-        FileUploadStatus.Error => ShadcnLocalizer.Format("Upload failed: {0}", item.Error),
-        FileUploadStatus.Rejected => ShadcnLocalizer.Get("Rejected"),
-        _ => ShadcnLocalizer.Get("Ready to upload"),
-    };
-}

@@ -16,8 +16,8 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// <c>data-side</c> attribute is always rendered for styling hooks.
 /// </para>
 /// <para>
-/// With <see cref="ShadcnModalRoot.Portal"/> on, the stable host wrapper is moved into
-/// <see cref="ShadcnModalRoot.Container"/> (or <c>document.body</c>) by <c>dp-shadcn.js</c>
+/// With <see cref="ShadcnOpenRoot.Portal"/> on, the stable host wrapper is moved into
+/// <see cref="ShadcnOpenRoot.Container"/> (or <c>document.body</c>) by <c>dp-shadcn.js</c>
 /// (<c>portalToBody</c>) and returned on dispose (<c>restorePortal</c>). The flag is opt-in and
 /// defaults to <see langword="false"/>, so the default markup and stacking are unchanged.
 /// </para>
@@ -355,4 +355,8 @@ public partial class DialogContent : ShadcnOverlayBase
             // The panel went away with the renderer: nothing left to release.
         }
     }
+
+
+    private string? Classes => MergeClass(BaseClasses);
+
 }
