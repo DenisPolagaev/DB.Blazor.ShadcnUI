@@ -8,13 +8,13 @@ using Xunit;
 namespace DB.Blazor.ShadcnUI.Tests;
 
 /// <summary>
-/// Plan 1 overlay/menu/toast parity: the new root options, their defaults, disabled triggers and
+/// Overlay/menu/toast parity: the new root options, their defaults, disabled triggers and
 /// the ARIA/direction markup. The JS-side behaviour (focus trap, menu loop, scroll lock) is pinned
 /// through the options handed to the shared module.
 /// </summary>
-public class Plan1OverlayTests : BunitContext
+public class OverlayParityTests : BunitContext
 {
-    public Plan1OverlayTests()
+    public OverlayParityTests()
     {
         JSInterop.Mode = JSRuntimeMode.Loose;
         JSInterop.SetupModule(ShadcnJs.ModulePath);

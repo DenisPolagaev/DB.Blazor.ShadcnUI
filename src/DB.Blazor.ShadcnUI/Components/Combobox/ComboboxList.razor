@@ -2,9 +2,12 @@
 
 @inherits ShadcnComponent
 
-<div data-slot="combobox-list" role="listbox" class="@Cn.Merge("cn-combobox-list overflow-y-auto overscroll-contain", Class)"
+<div data-slot="combobox-list" role="listbox" aria-multiselectable="@(Root?.Multiple == true ? "true" : null)"
+     class="@Cn.Merge("cn-combobox-list overflow-y-auto overscroll-contain", Class)"
      style="@Style" @attributes="AdditionalAttributes">@ChildContent</div>
 
 @code {
+    [CascadingParameter] private IComboboxContext? Root { get; set; }
+
     [Parameter] public RenderFragment? ChildContent { get; set; }
 }

@@ -23,15 +23,21 @@ namespace DB.Blazor.ShadcnUI.Components;
 public readonly record struct BarcodeRect(double X, double Y, double Width, double Height);
 
 /// <summary>The bars and view-box metrics of an encoded barcode.</summary>
-/// <param name="Bars">The rectangles to paint with the foreground colour.</param>
+/// <param name="Bars">The rectangles to paint with the foreground colour (1D only).</param>
 /// <param name="Width">The view-box width, including quiet zones.</param>
-/// <param name="Height">The view-box height occupied by the bars.</param>
+/// <param name="Height">The view-box height occupied by the bars or the matrix.</param>
 /// <param name="Checksum">The checksum text when the symbology exposes one.</param>
+/// <param name="Matrix">The module matrix when the symbology is 2D; otherwise <c>null</c>.</param>
 internal readonly record struct BarcodeGeometry(
     IReadOnlyList<BarcodeRect> Bars,
     double Width,
     double Height,
-    string? Checksum);
+    string? Checksum,
+    BarcodeMatrix? Matrix = null)
+{
+    /// <summary>Whether this geometry describes a 2D module matrix instead of 1D bars.</summary>
+    public bool IsMatrix => Matrix is not null;
+}
 
 /// <summary>
 /// A dependency-free 1D barcode encoder. This is a faithful port of Radzen's MIT-licensed
@@ -1087,15 +1093,25 @@ public static class BarcodeEncoder
     /// <summary>Encodes a barcode value into the bar geometry and checksum used by the component.</summary>
     /// <param name="type">The symbology.</param>
     /// <param name="value">The value to encode.</param>
-    /// <param name="barHeight">The bar height in SVG units.</param>
+    /// <param name="barHeight">The bar height in SVG units (ignored for 2D symbologies).</param>
     /// <param name="quietZoneModules">The quiet zone in modules.</param>
-    /// <returns>The bars, view-box width/height and checksum text.</returns>
+    /// <param name="errorCorrection">The QR error correction level; ignored by 1D symbologies.</param>
+    /// <param name="qrVersion">The QR version (1–40) or 0 for automatic selection; ignored by 1D symbologies.</param>
+    /// <returns>The bars or matrix, view-box width/height and checksum text.</returns>
     internal static BarcodeGeometry Encode(
         BarcodeType type,
         string value,
         double barHeight,
-        int quietZoneModules)
+        int quietZoneModules,
+        QrErrorCorrection errorCorrection = QrErrorCorrection.Q,
+        int qrVersion = 0)
     {
+        if (type == BarcodeType.QrCode)
+        {
+            var matrix = QrEncoder.Encode(value, errorCorrection, qrVersion, quietZoneModules);
+            return new BarcodeGeometry(Array.Empty<BarcodeRect>(), matrix.Size, matrix.Size, null, matrix);
+        }
+
         switch (type)
         {
             case BarcodeType.Code128:

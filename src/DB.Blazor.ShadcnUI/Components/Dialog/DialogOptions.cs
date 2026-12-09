@@ -122,6 +122,20 @@ public sealed record DialogOptions
 
     /// <summary>Text direction of the panel: <c>ltr</c>, <c>rtl</c> or <see langword="null"/>.</summary>
     public string? Dir { get; init; }
+
+    /// <summary>
+    /// Moves the panel (with its overlay) into the container resolved from <see cref="Container"/>
+    /// after it renders, instead of leaving it in the component tree; <see langword="false"/> by
+    /// default, which keeps the in-place markup. Opt-in: see the portal remarks on
+    /// <see cref="DialogContent"/>.
+    /// </summary>
+    public bool Portal { get; init; }
+
+    /// <summary>
+    /// CSS selector of the portal target; <see langword="null"/> (the default) uses
+    /// <c>document.body</c>. Ignored unless <see cref="Portal"/> is <see langword="true"/>.
+    /// </summary>
+    public string? Container { get; init; }
 }
 
 /// <summary>The panel rectangle reported by the drag/resize module.</summary>

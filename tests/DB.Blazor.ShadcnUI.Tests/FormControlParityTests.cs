@@ -7,13 +7,13 @@ using Xunit;
 namespace DB.Blazor.ShadcnUI.Tests;
 
 /// <summary>
-/// Plan 1 core-form parity: the additive <c>Required</c>/<c>Id</c>/<c>AriaLabel</c>/native-attribute
+/// Core-form parity: the additive <c>Required</c>/<c>Id</c>/<c>AriaLabel</c>/native-attribute
 /// parameters, the <c>Id</c> and <c>aria-*</c> pass-through contract, explicit-parameter precedence
 /// over splatted attributes, and the guarded Min/Max/Step behaviour of the assigned controls.
 /// </summary>
-public class Plan1CoreFormsTests : BunitContext
+public class FormControlParityTests : BunitContext
 {
-    public Plan1CoreFormsTests()
+    public FormControlParityTests()
     {
         JSInterop.Mode = JSRuntimeMode.Loose;
         ShadcnLocalizer.UseEnglish();

@@ -130,14 +130,14 @@ public partial class DataTableFilterBar<TItem> : ShadcnComponent
     }
 
     private static bool HasColumnTextFilter(DataTableColumn<TItem> column) =>
-        column.FilterKind == DataTableColumnFilterKind.Text &&
+        column.EffectiveFilterKind == DataTableColumnFilterKind.Text &&
         (column.FilterText is not null || column.SearchText is not null);
 
     private static bool HasColumnFacetedFilter(DataTableColumn<TItem> column) =>
-        column.FilterKind == DataTableColumnFilterKind.Faceted && column.FacetKey is not null;
+        column.EffectiveFilterKind == DataTableColumnFilterKind.Faceted && column.FacetKey is not null;
 
     private static bool HasAdvancedFilterControl(DataTableColumn<TItem> column) =>
-        column.FilterKind != DataTableColumnFilterKind.None ||
+        column.EffectiveFilterKind != DataTableColumnFilterKind.None ||
         column.FilterOperators is { Count: > 0 } ||
         column.FilterLookup is { Count: > 0 };
 
@@ -271,7 +271,7 @@ public partial class DataTableFilterBar<TItem> : ShadcnComponent
 
     private static DataTableFilterOperator DefaultOperatorFor(DataTableColumn<TItem> column)
     {
-        var fallback = column.FilterKind == DataTableColumnFilterKind.Faceted
+        var fallback = column.EffectiveFilterKind == DataTableColumnFilterKind.Faceted
             ? DataTableFilterOperator.In
             : DataTableFilterOperator.Contains;
         if (column.FilterOperators is { Count: > 0 } allowed && !allowed.Contains(fallback))
@@ -290,7 +290,7 @@ public partial class DataTableFilterBar<TItem> : ShadcnComponent
         }
 
         var defaults = new List<DataTableFilterOperator>(
-            column.FilterKind == DataTableColumnFilterKind.Faceted ? FacetedOperators : TextOperators);
+            column.EffectiveFilterKind == DataTableColumnFilterKind.Faceted ? FacetedOperators : TextOperators);
         if (column.SortExpression is not null)
         {
             defaults.AddRange(ComparisonOperators);

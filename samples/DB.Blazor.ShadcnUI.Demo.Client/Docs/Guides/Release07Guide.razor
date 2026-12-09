@@ -1,0 +1,167 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+@using DB.Blazor.ShadcnUI.Components
+@inject IShadcnDialogService Dialogs
+
+@* Release 0.7 showcase: the behaviours that are hard to see in a table of parameters -
+   QR, multi Select, inline pickers, Tree search and the programmatic dialog service. *@
+
+<article class="docs-article">
+    <nav class="docs-crumbs" aria-label="Breadcrumb">
+        <a href="/docs">Docs</a>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="m9 18 6-6-6-6" />
+        </svg>
+        <span>Release 0.7</span>
+    </nav>
+
+    <h1 class="docs-title">Release 0.7</h1>
+    <p class="docs-description">
+        QR, deeper DataTable/Select, inline date/time pickers, searchable Tree and programmatic
+        overlay services.
+    </p>
+
+    <h2 class="docs-h2" id="qr">QR barcode</h2>
+    <p class="docs-section-text">
+        <code>BarcodeType.QrCode</code> uses the same <code>Barcode</code> component. The encoder
+        covers versions 1–40 and L/M/Q/H error correction; the SVG matrix is one
+        <code>&lt;path&gt;</code> with a minimum four-module quiet zone.
+    </p>
+    <div class="docs-preview">
+        <div class="docs-preview-body flex flex-wrap items-start gap-6">
+            <div class="grid gap-2 text-center">
+                <Barcode Type="BarcodeType.QrCode" Value="https://ui.shadcn.com" Width="180px"
+                         ErrorCorrection="QrErrorCorrection.Q" />
+                <span class="text-xs text-muted-foreground">URL · ECC Q · auto version</span>
+            </div>
+            <div class="grid gap-2 text-center">
+                <Barcode Type="BarcodeType.QrCode" Value="HELLO WORLD" Width="140px"
+                         ErrorCorrection="QrErrorCorrection.H" QrVersion="2" />
+                <span class="text-xs text-muted-foreground">Alphanumeric · ECC H · version 2</span>
+            </div>
+            <div class="grid gap-2 text-center">
+                <Barcode Type="BarcodeType.Code128" Value="1234567890" Width="220px" />
+                <span class="text-xs text-muted-foreground">1D Code 128 is unchanged</span>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="docs-h2" id="select">Multi Select</h2>
+    <p class="docs-section-text">
+        <code>Multiple</code> renders removable chips, <code>MaxSelectedLabels</code> collapses the
+        overflow into <code>+N</code>, <code>SelectAll</code> adds the select-all row and
+        <code>AllowFiltering</code> narrows the list. Selected values are reported through
+        <code>Values</code>/<code>ValuesChanged</code>.
+    </p>
+    <div class="docs-preview">
+        <div class="docs-preview-body w-full max-w-md">
+            <Select TItem="string" Items="_frameworks" Multiple="true" SelectAll="true"
+                    AllowFiltering="true" MaxSelectedLabels="2" Clearable="true"
+                    Placeholder="Pick frameworks" @bind-Values="_selectedFrameworks" />
+            <p class="mt-2 text-sm text-muted-foreground">
+                Selected: @(_selectedFrameworks.Count == 0 ? "none" : string.Join(", ", _selectedFrameworks))
+            </p>
+        </div>
+    </div>
+
+    <h2 class="docs-h2" id="pickers">Inline date and time</h2>
+    <p class="docs-section-text">
+        <code>DatePicker.Inline</code> and <code>TimePicker.Inline</code> render the calendar/columns
+        in place. <code>YearRange</code> bounds the year dropdown; <code>ShowTimeOkButton</code>
+        defers the time commit to an explicit OK.
+    </p>
+    <div class="docs-preview">
+        <div class="docs-preview-body flex flex-wrap items-start gap-6">
+            <div class="grid gap-2">
+                <DatePicker Inline="true" @bind-Value="_date" YearRange="_years"
+                            AriaLabel="Appointment date" />
+                <span class="text-xs text-muted-foreground">
+                    Meeting: @(_date?.ToString("d MMM yyyy") ?? "not set")
+                </span>
+            </div>
+            <div class="grid gap-2">
+                <TimePicker Inline="true" ShowTimeOkButton="true" @bind-Value="_time"
+                            AriaLabel="Appointment time" />
+                <span class="text-xs text-muted-foreground">
+                    At: @(_time?.ToString("HH:mm") ?? "not set")
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="docs-h2" id="tree">Searchable Tree</h2>
+    <p class="docs-section-text">
+        <code>Searchable</code> filters the visible tree, keeps matching branches and auto-expands
+        them; <code>SearchText</code> can be controlled by the parent.
+    </p>
+    <div class="docs-preview">
+        <div class="docs-preview-body w-full max-w-sm">
+            <Tree TValue="string" Items="_files" Searchable="true" ShowExpandAll="true"
+                  AriaLabel="Project files" ItemClick="@(item => _selectedFile = item.Label)" />
+            <p class="mt-2 text-sm text-muted-foreground">Selected: @_selectedFile</p>
+        </div>
+    </div>
+
+    <h2 class="docs-h2" id="services">Dialog service</h2>
+    <p class="docs-section-text">
+        <code>IShadcnDialogService</code> adds <code>AlertAsync</code>, <code>PromptAsync</code>,
+        <code>OpenSideAsync</code> and <code>Refresh</code>. The demo registers it and renders one
+        <code>DialogHost</code> in the layout.
+    </p>
+    <div class="docs-preview">
+        <div class="docs-preview-body flex flex-wrap items-center gap-3">
+            <Button Variant="ButtonVariant.Outline" OnClick="ShowAlertAsync">AlertAsync</Button>
+            <Button Variant="ButtonVariant.Outline" OnClick="ShowPromptAsync">PromptAsync</Button>
+            <span class="text-sm text-muted-foreground">Prompt result: @_promptResult</span>
+        </div>
+    </div>
+
+    <h2 class="docs-h2" id="notes">Scope</h2>
+    <ul class="docs-section-text list-disc ps-5">
+        <li>Additive: every existing call keeps its previous behaviour; new modes are opt-in.</li>
+        <li>DataTable select-all now covers the whole filtered result, including other pages.</li>
+        <li>Portal is opt-in; the default keeps the in-place panel and the existing focus/scroll contract.</li>
+        <li>Peer-dependent 2.6 portal wiring currently covers Dialog, Tooltip and ContextMenu.</li>
+        <li>Tree drag-and-drop, typed DataAnnotations row editing and full column windowing remain for a later release.</li>
+    </ul>
+</article>
+
+@code {
+    private IReadOnlyList<string> _selectedFrameworks = ["React"];
+    private readonly string[] _frameworks = ["React", "Vue", "Svelte", "Angular", "Solid", "Qwik"];
+
+    private DateTime? _date = new(2026, 12, 14);
+    private TimeOnly? _time = new(9, 30);
+    private static readonly CalendarYearRange _years = new(2024, 2032);
+
+    private string _selectedFile = "none";
+
+    private static readonly IReadOnlyList<TreeItem<string>> _files =
+    [
+        new TreeItem<string>
+        {
+            Id = "src", Label = "src", Value = "src",
+            Children =
+            [
+                new TreeItem<string> { Id = "components", Label = "components", Value = "components" },
+                new TreeItem<string> { Id = "styles", Label = "styles", Value = "styles" },
+            ],
+        },
+        new TreeItem<string>
+        {
+            Id = "public", Label = "public", Value = "public",
+            Children = [new TreeItem<string> { Id = "logo", Label = "logo.svg", Value = "logo" }],
+        },
+        new TreeItem<string> { Id = "package", Label = "package.json", Value = "package" },
+    ];
+
+    private string _promptResult = "none";
+
+    private Task ShowAlertAsync() =>
+        Dialogs.AlertAsync("Deployment complete", "The new version is live on production.");
+
+    private async Task ShowPromptAsync()
+    {
+        var result = await Dialogs.PromptAsync("Rename project", "Project name", "my-project");
+        _promptResult = result ?? "cancelled";
+    }
+}

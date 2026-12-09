@@ -56,6 +56,9 @@ public partial class Combobox<TItem> : ShadcnFloatingRoot, IComboboxContext, IDi
     /// <summary>Raised when the value or the visible item set changes; items re-render from it.</summary>
     internal event Action? Changed;
 
+    /// <summary>Notifies the shell parts after an open/close that bypassed their own path.</summary>
+    public void NotifyChanged() => Changed?.Invoke();
+
     /// <summary>Allows selecting several values (chips).</summary>
     [Parameter]
     public bool Multiple { get; set; }
@@ -177,6 +180,24 @@ public partial class Combobox<TItem> : ShadcnFloatingRoot, IComboboxContext, IDi
     /// <summary>Maximum number of selected values; <c>null</c> means no limit.</summary>
     [Parameter]
     public int? MaxItems { get; set; }
+
+    /// <summary>
+    /// Renders a select-all row above the options of a multiple combobox. It toggles the currently
+    /// loaded/filtered items and respects <see cref="MaxItems"/> and disabled options.
+    /// </summary>
+    [Parameter]
+    public bool SelectAll { get; set; }
+
+    /// <summary>
+    /// Renders only the items inside the scroll viewport for large in-memory <see cref="Items"/>
+    /// collections (<see langword="false"/> by default). Provider results are not virtualized.
+    /// </summary>
+    [Parameter]
+    public bool Virtualize { get; set; }
+
+    /// <summary>Estimated item height in pixels used by <see cref="Virtualize"/> before measuring (40 by default).</summary>
+    [Parameter]
+    public float VirtualizeItemSize { get; set; } = 40f;
 
     /// <summary>Separators that split pasted text into several values; <c>[","]</c> by default.</summary>
     [Parameter]
@@ -348,18 +369,139 @@ public partial class Combobox<TItem> : ShadcnFloatingRoot, IComboboxContext, IDi
     public RenderFragment? ItemsContent =>
         Items is null && ItemsProvider is null ? null : BuildItemsContent;
 
+    /// <summary>The values a select-all toggle applies to: the currently loaded/filtered, enabled items.</summary>
+    private IReadOnlyList<TItem> SelectAllCandidates
+    {
+        get
+        {
+            if (IsServerMode)
+            {
+                return _providedItems.Where(item => !(ItemDisabled?.Invoke(item) ?? false)).ToArray();
+            }
+
+            if (Items is not null)
+            {
+                return ClientFilteredItems.Where(item => !(ItemDisabled?.Invoke(item) ?? false)).ToArray();
+            }
+
+            return _items
+                .Where(item => !item.Disabled && Matches(item))
+                .Select(item => item.Value!)
+                .ToArray();
+        }
+    }
+
+    /// <summary>True when the select-all row is meaningful and at least one option is selectable.</summary>
+    public bool ShowSelectAll => Multiple && SelectAll && SelectAllCandidates.Count > 0;
+
+    /// <summary>True when every currently loaded/filtered option is selected.</summary>
+    public bool IsAllSelected =>
+        SelectAllCandidates.Count > 0 && SelectAllCandidates.All(value => IsSelected(value));
+
+    /// <summary>
+    /// Toggles every currently loaded/filtered, enabled option of a multiple combobox. When all are
+    /// selected the row clears them; otherwise it adds the missing values up to <see cref="MaxItems"/>.
+    /// </summary>
+    public async Task ToggleSelectAllAsync()
+    {
+        if (!Multiple || Disabled)
+        {
+            return;
+        }
+
+        var candidates = SelectAllCandidates;
+        if (candidates.Count == 0)
+        {
+            return;
+        }
+
+        var next = SelectedValues.ToList();
+        if (candidates.All(value => next.Any(candidate => ItemComparer.Equals(candidate!, value))))
+        {
+            next.RemoveAll(value => candidates.Any(candidate => ItemComparer.Equals(candidate!, value)));
+        }
+        else
+        {
+            foreach (var candidate in candidates)
+            {
+                if (IsAtMaxItemsFor(next))
+                {
+                    break;
+                }
+
+                if (!next.Any(value => ItemComparer.Equals(value!, candidate)))
+                {
+                    next.Add(candidate);
+                }
+            }
+        }
+
+        if (ValuesChanged.HasDelegate)
+        {
+            Values = next;
+        }
+        else
+        {
+            _uncontrolledValues.Clear();
+            _uncontrolledValues.AddRange(next);
+        }
+
+        Changed?.Invoke();
+        await ValuesChanged.InvokeAsync(next);
+        EditContextBridge.NotifyFieldChanged(CurrentEditContext, BoundExpression);
+        await InvokeAsync(StateHasChanged);
+    }
+
+    /// <summary>The in-memory <see cref="Items"/> narrowed by the client-side query (all items in manual mode).</summary>
+    private IReadOnlyList<TItem> ClientFilteredItems
+    {
+        get
+        {
+            var items = Items;
+            if (items is null || IsServerMode || IsManualMode)
+            {
+                return items as IReadOnlyList<TItem> ?? items?.ToArray() ?? Array.Empty<TItem>();
+            }
+
+            var query = _filter;
+            if (string.IsNullOrWhiteSpace(query))
+            {
+                return items as IReadOnlyList<TItem> ?? items.ToArray();
+            }
+
+            return items.Where(MatchesValue).ToArray();
+        }
+    }
+
+    private bool MatchesValue(TItem item) =>
+        CustomFilter is not null
+            ? CustomFilter(item, _filter!.Trim())
+            : (TextOf(item) ?? string.Empty).Contains(_filter!.Trim(), StringComparison.OrdinalIgnoreCase);
+
     private void BuildItemsContent(RenderTreeBuilder builder)
     {
+        var items = Virtualize && !IsServerMode && Items is not null
+            ? ClientFilteredItems
+            : EffectiveItems;
         var sequence = 0;
-        foreach (var item in EffectiveItems)
+
+        if (Virtualize && !IsServerMode && Items is not null && items.Count > 0)
         {
-            builder.OpenComponent<ComboboxItem<TItem>>(sequence);
-            builder.AddAttribute(sequence + 1, "Value", item);
-            builder.AddAttribute(sequence + 2, "Text", TextOf(item));
-            builder.AddAttribute(sequence + 3, "Disabled", ItemDisabled?.Invoke(item) ?? false);
-            builder.AddAttribute(sequence + 4, "ChildContent", RenderItemContent(item));
+            builder.OpenComponent<Microsoft.AspNetCore.Components.Web.Virtualization.Virtualize<TItem>>(0);
+            builder.AddAttribute(1, "Items", items as ICollection<TItem> ?? items.ToList());
+            builder.AddAttribute(2, "ItemSize", VirtualizeItemSize);
+            builder.AddAttribute(3, "OverscanCount", 3);
+            builder.AddAttribute(4, "ChildContent", (RenderFragment<TItem>)(item =>
+                content => AddItem(content, 0, item)));
             builder.CloseComponent();
-            sequence += 10;
+        }
+        else
+        {
+            foreach (var item in items)
+            {
+                AddItem(builder, sequence, item);
+                sequence += 10;
+            }
         }
 
         if (_loadError is not null)
@@ -431,6 +573,16 @@ public partial class Combobox<TItem> : ShadcnFloatingRoot, IComboboxContext, IDi
         _providedItems.Clear();
         QueueProviderRequest(SearchValue);
         await InvokeAsync(StateHasChanged);
+    }
+
+    private void AddItem(RenderTreeBuilder builder, int sequence, TItem item)
+    {
+        builder.OpenComponent<ComboboxItem<TItem>>(sequence);
+        builder.AddAttribute(sequence + 1, "Value", item);
+        builder.AddAttribute(sequence + 2, "Text", TextOf(item));
+        builder.AddAttribute(sequence + 3, "Disabled", ItemDisabled?.Invoke(item) ?? false);
+        builder.AddAttribute(sequence + 4, "ChildContent", RenderItemContent(item));
+        builder.CloseComponent();
     }
 
     private RenderFragment RenderItemContent(TItem item) =>

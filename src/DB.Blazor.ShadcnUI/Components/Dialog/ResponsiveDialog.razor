@@ -12,7 +12,7 @@
      data-side="@SideValue" class="@WrapperClass" style="display: contents" @attributes="AdditionalAttributes">
     @if (IsDesktop)
     {
-        <Dialog Open="IsOpen" OpenChanged="OnInnerOpenChanged">
+        <Dialog Open="IsOpen" OpenChanged="OnInnerOpenChanged" Portal="Portal" Container="@Container">
             <DialogContent Class="@Class" Style="@Style" WrapperClass="@WrapperClass" Side="Side"
                            Width="@Width" Height="@Height" MinWidth="@MinWidth" MinHeight="@MinHeight"
                            Draggable="Draggable" Resizable="Resizable"

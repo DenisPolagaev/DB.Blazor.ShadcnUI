@@ -4,42 +4,100 @@
 @typeparam TValue
 
 @* A data-driven tree: Items is the ReUI/headless-tree model, and the rows are rendered recursively
-   below. The root is the only element that carries the consumer's class/style/attributes. *@
-<div @ref="_root" data-slot="tree" role="tree"
-     aria-label="@EffectiveAriaLabel"
-     aria-multiselectable="@(SelectionMode == TreeSelectionMode.Multiple ? "true" : null)"
-     aria-disabled="@(Disabled ? "true" : null)"
-     aria-invalid="@(IsInvalid ? "true" : null)"
-     data-invalid="@(IsInvalid ? "true" : null)"
-     data-selection-mode="@SelectionMode.ToString().ToLowerInvariant()"
-     data-show-lines="@(ShowLines ? "true" : null)"
-     data-show-expand-all="@(ShowExpandAll ? "true" : null)"
-     class="@Classes" style="@Style" @attributes="AdditionalAttributes">
-    @{
-        var rows = Rows;
-    }
-    @if (ShowExpandAll)
-    {
-        <div data-slot="tree-toolbar" class="cn-tree-toolbar flex items-center justify-end">
-            <button type="button" data-slot="tree-expand-all"
-                    aria-pressed="@(AreAllExpanded ? "true" : "false")"
-                    disabled="@Disabled"
-                    class="cn-tree-expand-all rounded-md border border-border px-2 py-1 text-xs transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-50"
-                    @onclick="() => ToggleExpandAllAsync()">
-                @(AreAllExpanded
-                    ? ShadcnLocalizer.Get("Collapse all rows")
-                    : ShadcnLocalizer.Get("Expand all rows"))
-            </button>
+   below. The root is the only element that carries the consumer's class/style/attributes. When
+   Searchable is on, a wrapper hosts the search field and the aria tree root moves to the inner
+   element, so the default (Searchable=false) markup stays byte-for-byte the same. *@
+@{
+    var rows = VisibleRows;
+}
+
+@if (Searchable)
+{
+    <div data-slot="tree-root" data-searchable="true"
+         class="@MergeClass("cn-tree-root flex w-full flex-col gap-1")" style="@Style" @attributes="AdditionalAttributes">
+        <div data-slot="tree-search" role="search" class="cn-tree-search flex items-center gap-1">
+            <SearchIcon Class="text-muted-foreground size-4 shrink-0" />
+            <input data-slot="tree-search-input" type="text" value="@_searchText"
+                   placeholder="@EffectiveSearchPlaceholder" aria-label="@EffectiveSearchPlaceholder"
+                   disabled="@Disabled"
+                   class="placeholder:text-muted-foreground h-8 w-full min-w-0 flex-1 rounded-md border border-input bg-transparent px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
+                   @oninput="HandleSearchInputAsync" />
+            @if (_searchText.Length > 0)
+            {
+                <button type="button" data-slot="tree-search-clear"
+                        aria-label="@ShadcnLocalizer.Get("Clear search")"
+                        disabled="@Disabled"
+                        class="cn-tree-search-clear text-muted-foreground flex size-6 shrink-0 items-center justify-center rounded-md outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50"
+                        @onclick="ClearSearchAsync">
+                    <XIcon Class="size-3.5" />
+                </button>
+            }
         </div>
-    }
-    @if (rows.Count == 0)
-    {
-        <div data-slot="tree-empty" class="cn-tree-empty px-2 py-1.5 text-sm text-muted-foreground">
-            @ShadcnLocalizer.Get("NoResults")
+        <div @ref="_root" data-slot="tree" role="tree"
+             aria-label="@EffectiveAriaLabel"
+             aria-multiselectable="@(SelectionMode == TreeSelectionMode.Multiple ? "true" : null)"
+             aria-disabled="@(Disabled ? "true" : null)"
+             aria-invalid="@(IsInvalid ? "true" : null)"
+             data-invalid="@(IsInvalid ? "true" : null)"
+             data-selection-mode="@SelectionMode.ToString().ToLowerInvariant()"
+             data-show-lines="@(ShowLines ? "true" : null)"
+             data-show-expand-all="@(ShowExpandAll ? "true" : null)"
+             class="cn-tree flex w-full flex-col gap-0.5 text-sm outline-none">
+            @TreeBody(rows)
         </div>
-    }
-    else
-    {
-        @RowsFragment(rows)
-    }
-</div>
+    </div>
+}
+else
+{
+    <div @ref="_root" data-slot="tree" role="tree"
+         aria-label="@EffectiveAriaLabel"
+         aria-multiselectable="@(SelectionMode == TreeSelectionMode.Multiple ? "true" : null)"
+         aria-disabled="@(Disabled ? "true" : null)"
+         aria-invalid="@(IsInvalid ? "true" : null)"
+         data-invalid="@(IsInvalid ? "true" : null)"
+         data-selection-mode="@SelectionMode.ToString().ToLowerInvariant()"
+         data-show-lines="@(ShowLines ? "true" : null)"
+         data-show-expand-all="@(ShowExpandAll ? "true" : null)"
+         class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+        @TreeBody(rows)
+    </div>
+}
+
+@code {
+    /// <summary>The toolbar, the rows and the empty/no-results state shared by both roots.</summary>
+    private RenderFragment TreeBody(IReadOnlyList<TreeRow> rows) => @<text>
+        @if (ShowExpandAll)
+        {
+            <div data-slot="tree-toolbar" class="cn-tree-toolbar flex items-center justify-end">
+                <button type="button" data-slot="tree-expand-all"
+                        aria-pressed="@(AreAllExpanded ? "true" : "false")"
+                        disabled="@Disabled"
+                        class="cn-tree-expand-all rounded-md border border-border px-2 py-1 text-xs transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-50"
+                        @onclick="() => ToggleExpandAllAsync()">
+                    @(AreAllExpanded
+                        ? ShadcnLocalizer.Get("Collapse all rows")
+                        : ShadcnLocalizer.Get("Expand all rows"))
+                </button>
+            </div>
+        }
+        @if (rows.Count == 0)
+        {
+            @if (IsSearchActive)
+            {
+                <div data-slot="tree-no-results" class="cn-tree-no-results px-2 py-1.5 text-sm text-muted-foreground">
+                    @EffectiveNoResultsText
+                </div>
+            }
+            else
+            {
+                <div data-slot="tree-empty" class="cn-tree-empty px-2 py-1.5 text-sm text-muted-foreground">
+                    @ShadcnLocalizer.Get("NoResults")
+                </div>
+            }
+        }
+        else
+        {
+            @RowsFragment(rows)
+        }
+    </text>;
+}

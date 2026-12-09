@@ -23,10 +23,19 @@ public partial class Select<TItem> : ShadcnFloatingRoot, ISelectContext, IDispos
 {
     private readonly List<SelectItem<TItem>> _items = [];
     private readonly Dictionary<SelectItem<TItem>, TItem?> _itemKeys = [];
+    private readonly List<TItem> _uncontrolledValues = [];
+    private readonly List<TItem> _lastValues = [];
+    private readonly List<TItem> _providedItems = [];
     private readonly EditContextValidationWatcher _validationWatcher;
     private TItem? _uncontrolledValue;
     private bool _hasUncontrolledValue;
     private TItem? _notifiedValue;
+    private CancellationTokenSource? _filterCts;
+    private int _filterVersion;
+    private bool _isLoading;
+    private bool _wasOpen;
+    private string? _filter;
+    private Exception? _loadError;
 
     /// <summary>Creates the root and its validation-state watcher.</summary>
     public Select()
@@ -58,6 +67,83 @@ public partial class Select<TItem> : ShadcnFloatingRoot, ISelectContext, IDispos
     /// <summary>Value change callback; when absent the select is uncontrolled.</summary>
     [Parameter]
     public EventCallback<TItem?> ValueChanged { get; set; }
+
+    /// <summary>
+    /// Allows selecting several values (chips in the trigger). A multiple select uses
+    /// <see cref="Values"/>/<see cref="ValuesChanged"/> instead of <see cref="Value"/>.
+    /// </summary>
+    [Parameter]
+    public bool Multiple { get; set; }
+
+    /// <summary>Controlled multiple values; used only when <see cref="Multiple"/> is <c>true</c>.</summary>
+    [Parameter]
+    public IReadOnlyList<TItem>? Values { get; set; }
+
+    /// <summary>Multiple value change callback; when absent the multiple select is uncontrolled.</summary>
+    [Parameter]
+    public EventCallback<IReadOnlyList<TItem>> ValuesChanged { get; set; }
+
+    /// <summary>Initial values of an uncontrolled multiple select.</summary>
+    [Parameter]
+    public IReadOnlyList<TItem>? DefaultValues { get; set; }
+
+    /// <summary>
+    /// Expression for the multiple bound values when the select is used inside an <c>EditForm</c>;
+    /// a toggle notifies the field so validators run against the new list.
+    /// </summary>
+    [Parameter]
+    public Expression<Func<IReadOnlyList<TItem>>>? ValuesExpression { get; set; }
+
+    /// <summary>
+    /// Maximum number of value chips shown in a multiple trigger; the remaining values collapse
+    /// into a <c>+N</c> badge. <c>null</c> shows every chip.
+    /// </summary>
+    [Parameter]
+    public int? MaxSelectedLabels { get; set; }
+
+    /// <summary>
+    /// Renders a select-all row above the options of a multiple select. It toggles the currently
+    /// loaded/filtered items, excluding disabled options.
+    /// </summary>
+    [Parameter]
+    public bool SelectAll { get; set; }
+
+    /// <summary>
+    /// Shows a search field in the content when <see cref="Items"/> or <see cref="ItemsProvider"/>
+    /// is used. Filtering is local for <see cref="Items"/> and delegated to the provider otherwise.
+    /// </summary>
+    [Parameter]
+    public bool AllowFiltering { get; set; }
+
+    /// <summary>
+    /// Renders only the items inside the scroll viewport for large in-memory <see cref="Items"/>
+    /// collections (<see langword="false"/> by default).
+    /// </summary>
+    [Parameter]
+    public bool Virtualize { get; set; }
+
+    /// <summary>Estimated item height in pixels used by <see cref="Virtualize"/> before measuring (32 by default).</summary>
+    [Parameter]
+    public float VirtualizeItemSize { get; set; } = 32f;
+
+    /// <summary>
+    /// Server-side options loader used with <see cref="AllowFiltering"/>. When set, the content
+    /// shows its results instead of <see cref="Items"/>.
+    /// </summary>
+    [Parameter]
+    public SelectItemsProvider<TItem>? ItemsProvider { get; set; }
+
+    /// <summary>Maximum options requested from <see cref="ItemsProvider"/> per call (50 by default).</summary>
+    [Parameter]
+    public int ItemsProviderTake { get; set; } = 50;
+
+    /// <summary>Text of the loading row shown while <see cref="ItemsProvider"/> is running; localized “Loading” when omitted.</summary>
+    [Parameter]
+    public string? LoadingText { get; set; }
+
+    /// <summary>Text of the empty row shown when a provider or the filter returns nothing; localized “No results.” when omitted.</summary>
+    [Parameter]
+    public string? EmptyText { get; set; }
 
     /// <summary>
     /// Expression for the bound value when the select is used inside an <c>EditForm</c>. A selection
@@ -144,45 +230,253 @@ public partial class Select<TItem> : ShadcnFloatingRoot, ISelectContext, IDispos
 
     private IEqualityComparer<TItem> ItemComparer => Comparer ?? EqualityComparer<TItem>.Default;
 
-    /// <summary>The currently selected value.</summary>
+    /// <summary>The currently selected value of a single select; use <see cref="SelectedValues"/> in multiple mode.</summary>
     public TItem? SelectedValue =>
         ValueChanged.HasDelegate
             ? Value
             : _hasUncontrolledValue ? _uncontrolledValue : DefaultValue;
 
+    /// <summary>The currently selected values of a multiple select.</summary>
+    public IReadOnlyList<TItem> SelectedValues => ValuesChanged.HasDelegate
+        ? Values ?? []
+        : _uncontrolledValues;
+
     /// <summary>True when something is selected (drives <c>data-placeholder</c>).</summary>
-    public bool HasValue => SelectedValue is not null;
+    public bool HasValue => Multiple ? SelectedValues.Count > 0 : SelectedValue is not null;
 
     /// <summary>True when the bound field currently has validation messages.</summary>
-    public bool IsInvalid => EditContextBridge.IsInvalid(CurrentEditContext, ValueExpression);
+    public bool IsInvalid => EditContextBridge.IsInvalid(CurrentEditContext, BoundExpression);
 
-    /// <summary>True when <paramref name="value"/> is the selected value.</summary>
-    public bool IsSelected(TItem? value) => ItemComparer.Equals(SelectedValue!, value!);
+    /// <summary>The expression the value notification uses, matching the single/multiple mode.</summary>
+    private Expression? BoundExpression =>
+        Multiple
+            ? (Expression?)ValuesExpression ?? ValueExpression
+            : (Expression?)ValueExpression ?? ValuesExpression;
 
-    /// <summary>The selected item's children, or <c>null</c> when nothing (or an unknown value) is selected.</summary>
-    public RenderFragment? SelectedContent =>
-        SelectedValue is not null && FindItem(SelectedValue) is { } item ? item.ChildContent : null;
+    /// <summary>True when <paramref name="value"/> is selected (one of the values in multiple mode).</summary>
+    public bool IsSelected(TItem? value) => Multiple
+        ? SelectedValues.Any(candidate => ItemComparer.Equals(candidate!, value!))
+        : ItemComparer.Equals(SelectedValue!, value!);
 
-    /// <summary>The generated list for <see cref="Items"/>; <c>null</c> for manual children.</summary>
-    public RenderFragment? ItemsContent => Items is null ? null : BuildItemsContent;
+    /// <summary>The selected item's content, or the chips of a multiple select; <c>null</c> when nothing is selected.</summary>
+    public RenderFragment? SelectedContent
+    {
+        get
+        {
+            if (Multiple)
+            {
+                return SelectedValues.Count == 0 ? null : BuildSelectedChips;
+            }
+
+            if (SelectedValue is null)
+            {
+                return null;
+            }
+
+            if (FindItem(SelectedValue) is { } item)
+            {
+                return item.ChildContent;
+            }
+
+            // A filtered, virtualized or provider-backed list can have its selected item outside
+            // the rendered window; the label still comes from the same TextOf conversion. An
+            // ordinary generated list keeps the old placeholder fallback for an unknown value.
+            return Virtualize || CanFilter || ItemsProvider is not null
+                ? content => content.AddContent(0, TextOf(SelectedValue))
+                : null;
+        }
+    }
+
+    /// <summary>The generated list for <see cref="Items"/> or <see cref="ItemsProvider"/>; <c>null</c> for manual children.</summary>
+    public RenderFragment? ItemsContent =>
+        Items is null && ItemsProvider is null ? null : BuildItemsContent;
 
     /// <summary>The text of an item generated from <see cref="Items"/>.</summary>
     internal string? TextOf(TItem item) =>
         ToStringFunc?.Invoke(item) ?? (item is null ? null : item.ToString());
 
+    /// <summary>True when a search field is rendered and there is an item source to filter.</summary>
+    public bool CanFilter => AllowFiltering && (Items is not null || ItemsProvider is not null);
+
+    /// <summary>The current search text of an <see cref="AllowFiltering"/> select.</summary>
+    public string? FilterText => _filter;
+
+    /// <summary>The items the content renders: provider results, or the filtered in-memory list.</summary>
+    private IReadOnlyList<TItem> EffectiveItems
+    {
+        get
+        {
+            if (ItemsProvider is not null)
+            {
+                return _providedItems;
+            }
+
+            var items = Items;
+            if (items is null)
+            {
+                return Array.Empty<TItem>();
+            }
+
+            if (string.IsNullOrWhiteSpace(_filter))
+            {
+                return items as IReadOnlyList<TItem> ?? items.ToArray();
+            }
+
+            var query = _filter.Trim();
+            return items.Where(item =>
+                (TextOf(item) ?? string.Empty).Contains(query, StringComparison.OrdinalIgnoreCase)).ToArray();
+        }
+    }
+
+    /// <summary>The values a select-all toggle applies to: the currently loaded/filtered, enabled items.</summary>
+    private IReadOnlyList<TItem> SelectableValues
+    {
+        get
+        {
+            if (ItemsProvider is not null)
+            {
+                return _providedItems.Where(item => !(ItemDisabled?.Invoke(item) ?? false)).ToArray();
+            }
+
+            if (Items is not null)
+            {
+                return EffectiveItems.Where(item => !(ItemDisabled?.Invoke(item) ?? false)).ToArray();
+            }
+
+            return _items
+                .Where(item => !item.Disabled && item.Value is not null)
+                .Select(item => item.Value!)
+                .ToArray();
+        }
+    }
+
+    /// <summary>True when the select-all row is meaningful and at least one option is selectable.</summary>
+    public bool ShowSelectAll => Multiple && SelectAll && SelectableValues.Count > 0;
+
+    /// <summary>True when every currently loaded/filtered option is selected.</summary>
+    public bool IsAllSelected =>
+        SelectableValues.Count > 0 && SelectableValues.All(value => IsSelected(value));
+
+    private string? ChipText(TItem value) =>
+        FindItem(value)?.TextValue ?? TextOf(value);
+
+    private void BuildSelectedChips(RenderTreeBuilder builder)
+    {
+        var values = SelectedValues;
+        var limit = MaxSelectedLabels is { } max ? Math.Max(0, max) : values.Count;
+        var shown = Math.Min(limit, values.Count);
+        var sequence = 0;
+        for (var index = 0; index < shown; index++)
+        {
+            var value = values[index];
+            builder.OpenElement(sequence, "span");
+            builder.AddAttribute(sequence + 1, "data-slot", "select-chip");
+            builder.AddAttribute(sequence + 2, "data-value", ValueText(value));
+            builder.AddAttribute(sequence + 3, "class", "cn-select-chip");
+            builder.OpenElement(sequence + 4, "span");
+            builder.AddContent(sequence + 5, ChipText(value));
+            builder.CloseElement();
+
+            if (!Disabled)
+            {
+                builder.OpenComponent<SelectChipRemove>(sequence + 6);
+                builder.AddComponentParameter(
+                    sequence + 7,
+                    nameof(SelectChipRemove.OnRemove),
+                    EventCallback.Factory.Create<Microsoft.AspNetCore.Components.Web.MouseEventArgs>(
+                        this,
+                        _ => RemoveValueAsync(value)));
+                builder.AddComponentParameter(
+                    sequence + 8,
+                    nameof(SelectChipRemove.ChildContent),
+                    (RenderFragment)(child => child.AddContent(0, "×")));
+                builder.CloseComponent();
+            }
+
+            builder.CloseElement();
+            sequence += 20;
+        }
+
+        if (values.Count > shown)
+        {
+            builder.OpenElement(sequence, "span");
+            builder.AddAttribute(sequence + 1, "data-slot", "select-chip-overflow");
+            builder.AddAttribute(sequence + 2, "class", "cn-select-chip-overflow");
+            builder.AddContent(sequence + 3, $"+{values.Count - shown}");
+            builder.CloseElement();
+        }
+    }
+
     private void BuildItemsContent(RenderTreeBuilder builder)
     {
-        var sequence = 0;
-        foreach (var item in Items!)
+        if (ItemsProvider is not null)
         {
-            builder.OpenComponent<SelectItem<TItem>>(sequence);
-            builder.AddAttribute(sequence + 1, "Value", item);
-            builder.AddAttribute(sequence + 2, "TextValue", TextOf(item));
-            builder.AddAttribute(sequence + 3, "Disabled", ItemDisabled?.Invoke(item) ?? false);
-            builder.AddAttribute(sequence + 4, "ChildContent", RenderItemContent(item));
-            builder.CloseComponent();
-            sequence += 10;
+            if (_loadError is not null)
+            {
+                BuildStateRow(builder, 0, "select-error", ShadcnLocalizer.Get("Could not load options."));
+                return;
+            }
+
+            if (_isLoading && _providedItems.Count == 0)
+            {
+                BuildStateRow(builder, 0, "select-loading", LoadingText ?? ShadcnLocalizer.Get("Loading"));
+                return;
+            }
         }
+
+        var items = EffectiveItems;
+        if (Virtualize && ItemsProvider is null && items.Count > 0)
+        {
+            BuildVirtualizedItems(builder, items);
+        }
+        else
+        {
+            var sequence = 0;
+            foreach (var item in items)
+            {
+                AddItem(builder, sequence, item);
+                sequence += 10;
+            }
+        }
+
+        var showEmpty = _loadError is null
+            && !_isLoading
+            && items.Count == 0
+            && (ItemsProvider is not null || !string.IsNullOrWhiteSpace(_filter));
+        if (showEmpty)
+        {
+            BuildStateRow(builder, 100000, "select-empty", EmptyText ?? ShadcnLocalizer.Get("NoResults"));
+        }
+    }
+
+    private void BuildVirtualizedItems(RenderTreeBuilder builder, IReadOnlyList<TItem> items)
+    {
+        builder.OpenComponent<Microsoft.AspNetCore.Components.Web.Virtualization.Virtualize<TItem>>(0);
+        builder.AddAttribute(1, "Items", items as ICollection<TItem> ?? items.ToList());
+        builder.AddAttribute(2, "ItemSize", VirtualizeItemSize);
+        builder.AddAttribute(3, "OverscanCount", 3);
+        builder.AddAttribute(4, "ChildContent", (RenderFragment<TItem>)(item =>
+            content => AddItem(content, 0, item)));
+        builder.CloseComponent();
+    }
+
+    private void AddItem(RenderTreeBuilder builder, int sequence, TItem item)
+    {
+        builder.OpenComponent<SelectItem<TItem>>(sequence);
+        builder.AddAttribute(sequence + 1, "Value", item);
+        builder.AddAttribute(sequence + 2, "TextValue", TextOf(item));
+        builder.AddAttribute(sequence + 3, "Disabled", ItemDisabled?.Invoke(item) ?? false);
+        builder.AddAttribute(sequence + 4, "ChildContent", RenderItemContent(item));
+        builder.CloseComponent();
+    }
+
+    private static void BuildStateRow(RenderTreeBuilder builder, int sequence, string slot, string text)
+    {
+        builder.OpenElement(sequence, "div");
+        builder.AddAttribute(sequence + 1, "data-slot", slot);
+        builder.AddAttribute(sequence + 2, "class", $"cn-{slot} text-muted-foreground px-2 py-1.5 text-sm");
+        builder.AddContent(sequence + 3, text);
+        builder.CloseElement();
     }
 
     private RenderFragment RenderItemContent(TItem item) =>
@@ -191,15 +485,56 @@ public partial class Select<TItem> : ShadcnFloatingRoot, ISelectContext, IDispos
             : content => content.AddContent(0, TextOf(item));
 
     /// <inheritdoc />
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        if (DefaultValues is not null)
+        {
+            _uncontrolledValues.AddRange(DefaultValues);
+        }
+    }
+
+    /// <inheritdoc />
     protected override void OnParametersSet()
     {
         _validationWatcher.Attach(CurrentEditContext);
+
+        if (Multiple)
+        {
+            var current = SelectedValues;
+            if (!ValuesEqual(_lastValues, current))
+            {
+                _lastValues.Clear();
+                _lastValues.AddRange(current);
+                Changed?.Invoke();
+            }
+
+            return;
+        }
 
         if (!ItemComparer.Equals(_notifiedValue!, SelectedValue!))
         {
             _notifiedValue = SelectedValue;
             Changed?.Invoke();
         }
+    }
+
+    private bool ValuesEqual(IReadOnlyList<TItem> left, IReadOnlyList<TItem> right)
+    {
+        if (left.Count != right.Count)
+        {
+            return false;
+        }
+
+        for (var index = 0; index < left.Count; index++)
+        {
+            if (!ItemComparer.Equals(left[index]!, right[index]!))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     internal void Register(SelectItem<TItem> item)
@@ -236,6 +571,28 @@ public partial class Select<TItem> : ShadcnFloatingRoot, ISelectContext, IDispos
 
     internal async Task SelectAsync(TItem? value)
     {
+        if (Multiple)
+        {
+            if (value is null)
+            {
+                return;
+            }
+
+            var next = SelectedValues.ToList();
+            var index = next.FindIndex(candidate => ItemComparer.Equals(candidate!, value));
+            if (index >= 0)
+            {
+                next.RemoveAt(index);
+            }
+            else
+            {
+                next.Add(value);
+            }
+
+            await SetValuesAsync(next);
+            return;
+        }
+
         if (value is null || IsSelected(value))
         {
             await CloseAsync();
@@ -261,11 +618,105 @@ public partial class Select<TItem> : ShadcnFloatingRoot, ISelectContext, IDispos
         await InvokeAsync(StateHasChanged);
     }
 
+    /// <summary>Removes one value from a multiple select (the chip remove button does this).</summary>
+    /// <param name="value">The value to remove.</param>
+    public async Task RemoveValueAsync(TItem? value)
+    {
+        if (!Multiple || value is null)
+        {
+            return;
+        }
+
+        await SetValuesAsync(SelectedValues
+            .Where(candidate => !ItemComparer.Equals(candidate!, value))
+            .ToArray());
+    }
+
+    /// <summary>
+    /// Toggles every currently loaded/filtered, enabled option of a multiple select. When all are
+    /// selected the row clears them; otherwise it adds the missing values.
+    /// </summary>
+    public async Task ToggleSelectAllAsync()
+    {
+        if (!Multiple || Disabled)
+        {
+            return;
+        }
+
+        var candidates = SelectableValues;
+        if (candidates.Count == 0)
+        {
+            return;
+        }
+
+        var next = SelectedValues.ToList();
+        if (candidates.All(value => next.Any(candidate => ItemComparer.Equals(candidate!, value))))
+        {
+            next.RemoveAll(value => candidates.Any(candidate => ItemComparer.Equals(candidate!, value)));
+        }
+        else
+        {
+            foreach (var candidate in candidates)
+            {
+                if (!next.Any(value => ItemComparer.Equals(value!, candidate)))
+                {
+                    next.Add(candidate);
+                }
+            }
+        }
+
+        await SetValuesAsync(next);
+    }
+
+    /// <summary>Updates the search text and filters the local list or the provider results.</summary>
+    /// <param name="value">The search text, or <c>null</c> to clear it.</param>
+    public async Task SetFilterTextAsync(string? value)
+    {
+        _filter = value;
+        if (ItemsProvider is not null)
+        {
+            QueueProviderRequest(value);
+        }
+        else
+        {
+            Changed?.Invoke();
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private async Task SetValuesAsync(IReadOnlyList<TItem> next)
+    {
+        if (ValuesChanged.HasDelegate)
+        {
+            Values = next;
+        }
+        else
+        {
+            _uncontrolledValues.Clear();
+            _uncontrolledValues.AddRange(next);
+        }
+
+        _lastValues.Clear();
+        _lastValues.AddRange(next);
+        Changed?.Invoke();
+
+        await ValuesChanged.InvokeAsync(next);
+        EditContextBridge.NotifyFieldChanged(CurrentEditContext, BoundExpression);
+        await InvokeAsync(StateHasChanged);
+    }
+
     /// <summary>Clears the selection and notifies the bound value (the clear control does this).</summary>
     public async Task ClearAsync()
     {
         if (Disabled)
         {
+            return;
+        }
+
+        if (Multiple)
+        {
+            await SetValuesAsync([]);
+            await CloseAsync();
             return;
         }
 
@@ -288,6 +739,69 @@ public partial class Select<TItem> : ShadcnFloatingRoot, ISelectContext, IDispos
         await InvokeAsync(StateHasChanged);
     }
 
+    private void QueueProviderRequest(string? search)
+    {
+        if (ItemsProvider is null)
+        {
+            return;
+        }
+
+        CancelProviderRequest();
+        var cancellation = new CancellationTokenSource();
+        _filterCts = cancellation;
+        var version = _filterVersion;
+        _isLoading = true;
+        _loadError = null;
+        Changed?.Invoke();
+        _ = LoadProviderItemsAsync(search, version, cancellation.Token);
+    }
+
+    private async Task LoadProviderItemsAsync(string? search, int version, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var result = await ItemsProvider!.Invoke(
+                new ComboboxItemsQuery(search ?? string.Empty, 0, Math.Max(1, ItemsProviderTake)),
+                cancellationToken);
+
+            if (cancellationToken.IsCancellationRequested || version != _filterVersion)
+            {
+                return;
+            }
+
+            _providedItems.Clear();
+            _providedItems.AddRange(result.Items);
+            _isLoading = false;
+            _loadError = null;
+            Changed?.Invoke();
+            await InvokeAsync(StateHasChanged);
+        }
+        catch (OperationCanceledException)
+        {
+            // A newer request or disposal replaced this one.
+        }
+        catch (Exception exception)
+        {
+            if (version != _filterVersion)
+            {
+                return;
+            }
+
+            _isLoading = false;
+            _loadError = exception;
+            Changed?.Invoke();
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private void CancelProviderRequest()
+    {
+        _filterVersion++;
+        _filterCts?.Cancel();
+        _filterCts?.Dispose();
+        _filterCts = null;
+    }
+
     /// <summary>The text of a value for the hidden native select and other string-only attributes.</summary>
     internal string ValueText(TItem? value) => ToStringFunc?.Invoke(value) ?? value?.ToString() ?? string.Empty;
 
@@ -296,6 +810,30 @@ public partial class Select<TItem> : ShadcnFloatingRoot, ISelectContext, IDispos
 
     private Task HandleNativeChangeAsync(ChangeEventArgs args)
     {
+        if (Multiple)
+        {
+            var texts = args.Value switch
+            {
+                string[] array => array,
+                null => Array.Empty<string>(),
+                var single => new[] { single.ToString() ?? string.Empty },
+            };
+
+            var values = new List<TItem>();
+            foreach (var textValue in texts)
+            {
+                var itemValue = ValueFactory is not null
+                    ? ValueFactory(textValue)
+                    : textValue is TItem typed ? typed : default;
+                if (itemValue is not null)
+                {
+                    values.Add(itemValue);
+                }
+            }
+
+            return SetValuesAsync(values);
+        }
+
         var text = args.Value?.ToString();
         if (ValueFactory is not null)
         {
@@ -306,8 +844,22 @@ public partial class Select<TItem> : ShadcnFloatingRoot, ISelectContext, IDispos
     }
 
     /// <inheritdoc />
+    protected override Task OnAfterRenderAsync(bool firstRender)
+    {
+        var open = IsOpen;
+        if (open && !_wasOpen && ItemsProvider is not null && !_isLoading)
+        {
+            QueueProviderRequest(_filter);
+        }
+
+        _wasOpen = open;
+        return Task.CompletedTask;
+    }
+
+    /// <inheritdoc />
     public override void Dispose()
     {
+        CancelProviderRequest();
         _validationWatcher.Dispose();
         base.Dispose();
         GC.SuppressFinalize(this);

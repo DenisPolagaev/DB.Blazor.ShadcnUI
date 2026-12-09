@@ -6,14 +6,14 @@ using Xunit;
 namespace DB.Blazor.ShadcnUI.Tests;
 
 /// <summary>
-/// Plan 1 form-contract additions for the picker/input family: the new <c>Name</c>,
+/// Form-contract additions for the picker/input family: the new <c>Name</c>,
 /// <c>Id</c>, <c>Required</c>, <c>ReadOnly</c>, <c>AriaLabel</c>, <c>AutoComplete</c> and
 /// <c>InputMode</c> parameters, the Combobox/Cascader loader error callbacks and the
 /// <c>AdditionalAttributes</c> precedence rule.
 /// </summary>
-public class Plan1PickerFormsTests : BunitContext
+public class PickerFormParityTests : BunitContext
 {
-    public Plan1PickerFormsTests()
+    public PickerFormParityTests()
     {
         JSInterop.Mode = JSRuntimeMode.Loose;
         JSInterop.SetupModule(ShadcnJs.ModulePath);

@@ -83,6 +83,72 @@ public sealed class ShadcnDialogService : IShadcnDialogService
         return ShowAsync<ConfirmDialog, bool>(parameters, resolved);
     }
 
+    /// <inheritdoc />
+    public async Task AlertAsync(
+        string title,
+        string? description = null,
+        string? okText = null,
+        DialogOptions? options = null)
+    {
+        var parameters = new Dictionary<string, object?>(StringComparer.Ordinal)
+        {
+            ["ShowCancel"] = false,
+            ["ConfirmText"] = okText ?? ShadcnLocalizer.Get("OK"),
+        };
+
+        var resolved = (options ?? new DialogOptions()) with
+        {
+            Title = title,
+            Description = description,
+        };
+
+        // The boolean result is irrelevant to an acknowledgement: dismissal and the OK button both
+        // complete the caller.
+        await ShowAsync<ConfirmDialog, bool>(parameters, resolved).ConfigureAwait(false);
+    }
+
+    /// <inheritdoc />
+    public Task<string?> PromptAsync(
+        string title,
+        string? label = null,
+        string? defaultValue = null,
+        Func<string, string?>? validate = null,
+        DialogOptions? options = null)
+    {
+        var parameters = new Dictionary<string, object?>(StringComparer.Ordinal)
+        {
+            ["Label"] = label,
+            ["DefaultValue"] = defaultValue,
+            ["Validate"] = validate,
+            ["ConfirmText"] = ShadcnLocalizer.Get("OK"),
+            ["CancelText"] = ShadcnLocalizer.Get("Cancel"),
+        };
+
+        var resolved = (options ?? new DialogOptions()) with { Title = title };
+        return ShowAsync<PromptDialog, string>(parameters, resolved);
+    }
+
+    /// <inheritdoc />
+    public Task<TResult?> OpenSideAsync<TDialog, TResult>(
+        DialogSide side,
+        IDictionary<string, object?>? parameters = null,
+        DialogOptions? options = null)
+        where TDialog : IComponent
+    {
+        var resolved = (options ?? new DialogOptions()) with { Side = side };
+        return ShowAsync<TDialog, TResult>(parameters, resolved);
+    }
+
+    /// <inheritdoc />
+    public void Refresh() => Notify();
+
+    /// <inheritdoc />
+    public Task RefreshAsync()
+    {
+        Notify();
+        return Task.CompletedTask;
+    }
+
     /// <summary>Queues a request and notifies the host.</summary>
     /// <param name="request">The request to render.</param>
     internal void Add(DialogRequest request)

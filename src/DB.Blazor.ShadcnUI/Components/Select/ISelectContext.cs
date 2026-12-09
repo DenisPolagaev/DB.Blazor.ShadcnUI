@@ -25,6 +25,24 @@ public interface ISelectContext
     /// <summary>True when something is selected.</summary>
     bool HasValue { get; }
 
+    /// <summary>True when the select allows several values.</summary>
+    bool Multiple => false;
+
+    /// <summary>True when the select-all row is rendered for a multiple select.</summary>
+    bool ShowSelectAll => false;
+
+    /// <summary>True when every currently loaded/filtered option is selected.</summary>
+    bool IsAllSelected => false;
+
+    /// <summary>True when a search field is rendered in the content.</summary>
+    bool AllowFiltering => false;
+
+    /// <summary>True when an item source (<c>Items</c>/<c>ItemsProvider</c>) can be filtered.</summary>
+    bool CanFilter => false;
+
+    /// <summary>The current search text.</summary>
+    string? FilterText => null;
+
     /// <summary>Marks the trigger as required.</summary>
     bool Required { get; }
 
@@ -57,4 +75,10 @@ public interface ISelectContext
 
     /// <summary>Clears the selection (used by the optional trigger clear control).</summary>
     Task ClearAsync() => Task.CompletedTask;
+
+    /// <summary>Updates the search text and filters the options.</summary>
+    Task SetFilterTextAsync(string? value) => Task.CompletedTask;
+
+    /// <summary>Toggles every currently loaded/filtered option.</summary>
+    Task ToggleSelectAllAsync() => Task.CompletedTask;
 }

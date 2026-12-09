@@ -24,6 +24,12 @@ public interface IComboboxContext
     /// <summary>Allows selecting several values (chips).</summary>
     bool Multiple { get; }
 
+    /// <summary>True when the select-all row is rendered for a multiple combobox.</summary>
+    bool ShowSelectAll => false;
+
+    /// <summary>True when every currently loaded/filtered option is selected.</summary>
+    bool IsAllSelected => false;
+
     /// <summary>True when no registered item matches the current query.</summary>
     bool IsEmpty { get; }
 
@@ -72,6 +78,11 @@ public interface IComboboxContext
     /// <summary>Opens or closes the panel.</summary>
     Task ToggleAsync();
 
+    /// <summary>Notifies the shell parts after an open/close that bypassed their own path.</summary>
+    void NotifyChanged()
+    {
+    }
+
     /// <summary>Moves the keyboard highlight.</summary>
     Task MoveHighlightAsync(int delta);
 
@@ -92,6 +103,9 @@ public interface IComboboxContext
 
     /// <summary>Clears the selection and the search text.</summary>
     Task ClearAsync();
+
+    /// <summary>Toggles every currently loaded/filtered option.</summary>
+    Task ToggleSelectAllAsync() => Task.CompletedTask;
 
     /// <summary>Adds pasted text split by the delimiters.</summary>
     Task<bool> AddPastedTextAsync(string? text);

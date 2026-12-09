@@ -417,9 +417,6 @@ public partial class DrawerTitle { }
 /// <summary>The element that opens the Drawer.</summary>
 public partial class DrawerTrigger { }
 
-/// <summary>A menu of actions or options anchored to a trigger button.</summary>
-public partial class DropdownMenu { }
-
 /// <summary>A DropdownMenuItem with a check box that toggles an option.</summary>
 public partial class DropdownMenuCheckboxItem { }
 
@@ -863,9 +860,6 @@ public partial class PdfTotals { }
 
 /// <summary>The <c>plus</c> glyph, rendered by the active icon library.</summary>
 public partial class PlusIcon { }
-
-/// <summary>Rich content in a panel anchored to a trigger.</summary>
-public partial class Popover { }
 
 /// <summary>The element the Popover is positioned against when it is not the trigger.</summary>
 public partial class PopoverAnchor { }

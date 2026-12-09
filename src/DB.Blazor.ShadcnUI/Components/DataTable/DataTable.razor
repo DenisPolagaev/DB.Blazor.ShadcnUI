@@ -10,6 +10,9 @@
     itself goes through the Table components and keeps their `data-slot` contract intact.
 *@
 <div data-slot="data-table" data-density="@DensityName" class="@Classes" style="@Style" @ref="_rootElement" @attributes="AdditionalAttributes"
+     data-responsive="@(Responsive ? "true" : null)"
+     data-responsive-breakpoint="@(Responsive ? EffectiveResponsiveBreakpoint.ToString(CultureInfo.InvariantCulture) : null)"
+     data-column-virtualization="@(AllowColumnVirtualization ? "limited" : null)"
      aria-busy="@(IsLoading ? "true" : null)">
     @if (ShowToolbar)
     {
@@ -84,7 +87,7 @@
         </div>
     }
 
-    <div class="overflow-hidden rounded-md border">
+    <div data-slot="@(Responsive ? "data-table-table-wrapper" : null)" class="overflow-hidden rounded-md border">
         <Table>
             @if (!string.IsNullOrWhiteSpace(Caption))
             {
@@ -124,7 +127,7 @@
                     @if (CanSelectCheckBox)
                     {
                         <TableHead scope="col" Class="w-8">
-                            <Checkbox Checked="@View.AllPageSelected" Indeterminate="@(View.SomePageSelected && !View.AllPageSelected)"
+                            <Checkbox Checked="@View.AllFilteredSelected" Indeterminate="@(View.SomeFilteredSelected && !View.AllFilteredSelected)"
                                       CheckedChanged="@(_ => TogglePageSelectionAsync())"
                                       aria-label="@ShadcnLocalizer.Get("SelectAll")" />
                         </TableHead>
@@ -256,6 +259,38 @@
         </Table>
     </div>
 
+    @if (Responsive)
+    {
+        <style>@((MarkupString)ResponsiveCss)</style>
+        <div data-slot="data-table-cards" class="space-y-2 py-2">
+            @if (IsLoading)
+            {
+                <div data-slot="data-table-card-loading" class="rounded-md border p-3 text-sm text-muted-foreground">
+                    @ShadcnLocalizer.Get("Loading")
+                </div>
+            }
+            else if (View.DisplayRows.Count == 0)
+            {
+                <div data-slot="data-table-card-empty" class="rounded-md border p-3 text-sm text-muted-foreground">
+                    @EffectiveEmptyText
+                </div>
+            }
+            else
+            {
+                @foreach (var row in View.DisplayRows)
+                {
+                    if (row is DataTableItemRow itemRow)
+                    {
+                        <div @key="@("card:" + itemRow.Leaf.Key)" data-slot="data-table-card"
+                             data-row-id="@itemRow.Leaf.RowId">
+                            @CardContent(itemRow.Leaf.Item)
+                        </div>
+                    }
+                }
+            }
+        </div>
+    }
+
     @if (ShowPagination)
     {
         <div data-slot="data-table-pagination" class="flex items-center justify-end space-x-2 py-4">
@@ -301,6 +336,90 @@
 </div>
 
 @code {
+    /// <summary>
+    /// The default row-form editor of a column. A <see cref="DataTableColumn{TItem}.Type"/> selects a
+    /// number/date input, a checkbox or a lookup select; a column without one keeps the text input.
+    /// </summary>
+    private RenderFragment DefaultRowEditor(DataTableColumn<TItem> column) => @<text>
+        @if (column.Type == DataTableColumnType.Boolean)
+        {
+            <Checkbox Checked="@IsTrue(CurrentRowEdit?.GetValue(column.Id) ?? string.Empty)"
+                      CheckedChanged="@(value => OnRowEditValueChangedAsync(column.Id, value ? "true" : "false"))"
+                      data-row-edit-column="@column.Id"
+                      aria-label="@ShadcnLocalizer.Format("Edit {0}", column.Header)" />
+        }
+        else if (column.Type == DataTableColumnType.Select && column.FilterLookup is { Count: > 0 } lookup)
+        {
+            <NativeSelect Value="@(CurrentRowEdit?.GetValue(column.Id) ?? string.Empty)"
+                          ValueChanged="@(value => OnRowEditValueChangedAsync(column.Id, value))"
+                          data-row-edit-column="@column.Id"
+                          aria-label="@ShadcnLocalizer.Format("Edit {0}", column.Header)">
+                @foreach (var option in lookup)
+                {
+                    <NativeSelectOption Value="@option.Value">@option.DisplayLabel</NativeSelectOption>
+                }
+            </NativeSelect>
+        }
+        else
+        {
+            <Input Type="@(column.Type == DataTableColumnType.Number ? "number" : column.Type == DataTableColumnType.Date ? "date" : "text")"
+                   Value="@RowEditInputValue(column)"
+                   ValueChanged="@(value => OnRowEditValueChangedAsync(column.Id, value))"
+                   data-row-edit-column="@column.Id"
+                   aria-label="@ShadcnLocalizer.Format("Edit {0}", column.Header)" />
+        }
+    </text>;
+
+    /// <summary>
+    /// The value a default editor renders. A date is converted to the <c>yyyy-MM-dd</c> form a native
+    /// <c>input type="date"</c> requires; every other type keeps the collected text.
+    /// </summary>
+    private string? RowEditInputValue(DataTableColumn<TItem> column)
+    {
+        var value = CurrentRowEdit?.GetValue(column.Id);
+        if (column.Type == DataTableColumnType.Date && value is not null &&
+            DateTime.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var date))
+        {
+            return date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        }
+
+        return value;
+    }
+
+    /// <summary>The responsive card body: <see cref="CardTemplate"/>, then <see cref="RowRender"/>, then a label/value list.</summary>
+    private RenderFragment CardContent(TItem item) => @<text>
+        @if (CardTemplate is not null)
+        {
+            @CardTemplate(item)
+        }
+        else if (RowRender is not null)
+        {
+            @RowRender(item)
+        }
+        else
+        {
+            <div class="space-y-1 rounded-md border p-3">
+                @if (CanSelectCheckBox)
+                {
+                    <div class="flex items-center gap-2 pb-1">
+                        <Checkbox Checked="@IsCardSelected(item)"
+                                  CheckedChanged="@(next => SetRowSelectedAsync(item, next))"
+                                  aria-label="@ShadcnLocalizer.Get("Select row")" />
+                        <span class="text-sm font-medium">@ShadcnLocalizer.Get("Select row")</span>
+                    </div>
+                }
+                @foreach (var column in VisibleColumns)
+                {
+                    <div @key="@("card-cell:" + column.Id)"
+                         class="flex items-start justify-between gap-4 border-t pt-1 text-sm first:border-t-0 first:pt-0">
+                        <span class="text-muted-foreground">@column.Header</span>
+                        <span class="text-right">@CellContent(column, item)</span>
+                    </div>
+                }
+            </div>
+        }
+    </text>;
+
     private RenderFragment HeaderCellContent(DataTableColumn<TItem> column) => @<text>
         @if (IsSortable(column))
         {
@@ -333,10 +452,7 @@
                 {
                     <label class="flex flex-col gap-1 text-sm">
                         <span class="text-muted-foreground">@column.Header</span>
-                        <Input Value="@(CurrentRowEdit?.GetValue(column.Id))"
-                               ValueChanged="@(value => OnRowEditValueChangedAsync(column.Id, value))"
-                               data-row-edit-column="@column.Id"
-                               aria-label="@ShadcnLocalizer.Format("Edit {0}", column.Header)" />
+                        @DefaultRowEditor(column)
                     </label>
                 }
             </div>
@@ -516,7 +632,7 @@
                           Class="@(IsRowClickable ? "cursor-pointer" : null)"
                           tabindex="@(IsRowClickable ? "0" : null)"
                           draggable="@(IsRowDraggable(item) ? "true" : null)"
-                          @onclick="@(_ => OnRowClickAsync(item))"
+                          @onclick="@(args => OnRowClickAsync(item, args))"
                           @ondblclick="@(_ => OnRowDoubleClickAsync(item))"
                           @onkeydown="@(args => OnRowKeyDownAsync(args, item))"
                           @ondragstart="@(_ => OnRowDragStart(leaf))"
@@ -539,7 +655,7 @@
                     }
                     @if (CanSelectCheckBox)
                     {
-                        <TableCell>
+                        <TableCell @onclick="@(args => OnSelectionCellClickAsync(args, leaf))">
                             <Checkbox Checked="@isSelected"
                                       CheckedChanged="@(next => SetRowSelectedAsync(item, next))"
                                       aria-label="@ShadcnLocalizer.Get("Select row")" />

@@ -1,9 +1,10 @@
 namespace DB.Blazor.ShadcnUI.Components;
 
-/// <summary>The 1D symbologies the <see cref="Barcode"/> component can encode.</summary>
+/// <summary>The symbologies the <see cref="Barcode"/> component can encode.</summary>
 /// <remarks>
-/// The set mirrors Radzen's <c>RadzenBarcodeType</c> one for one; the encoder itself is a port of
-/// Radzen's MIT-licensed implementation (see <see cref="BarcodeEncoder"/>).
+/// The 1D set mirrors Radzen's <c>RadzenBarcodeType</c> one for one; the encoder itself is a port of
+/// Radzen's MIT-licensed implementation (see <see cref="BarcodeEncoder"/>). <see cref="QrCode"/> is
+/// the additive 2D mode implemented by the built-in QR encoder.
 /// </remarks>
 public enum BarcodeType
 {
@@ -48,4 +49,10 @@ public enum BarcodeType
 
     /// <summary>Telepen.</summary>
     Telepen,
+
+    /// <summary>
+    /// QR Code (2D). The version is selected automatically unless <see cref="Barcode.QrVersion"/> is
+    /// set; <see cref="Barcode.ErrorCorrection"/> controls the Reed–Solomon level.
+    /// </summary>
+    QrCode,
 }

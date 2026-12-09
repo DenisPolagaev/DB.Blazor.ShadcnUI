@@ -6,38 +6,62 @@
     The shadcn/ui date-picker composition (Popover + Calendar + trigger button) as one field.
     The text input is the manual-entry path: it parses the culture's date patterns in C# and keeps
     the calendar's selection in sync. No JS date library or react-day-picker is involved.
+    Inline mode drops the Popover and renders the same calendar panel in place; Multiple mode swaps
+    the single Calendar selection for CalendarMode.Multiple and reports Values/ValuesChanged.
 *@
 <div data-slot="date-picker" data-disabled="@(Disabled ? "true" : null)"
      aria-invalid="@RootAriaInvalid" data-invalid="@RootDataInvalid"
      class="@Classes" style="@Styles" @attributes="Attributes">
-    <Popover @ref="_popover" Open="Open" OpenChanged="HandleOpenChangedAsync">
-        <div class="relative flex w-full min-w-0 items-center">
-            <input data-slot="date-picker-input" type="text" value="@RenderedText"
-                   id="@Id" required="@Required" placeholder="@EffectivePlaceholder" name="@Name"
-                   class="@InputClasses" autocomplete="off" spellcheck="false"
-                   disabled="@Disabled" readonly="@InputReadOnly"
-                   aria-label="@(AriaLabel ?? ShadcnLocalizer.Get("Date"))"
-                   aria-haspopup="dialog" aria-expanded="@(Open ? "true" : "false")"
-                   aria-controls="@(_popover?.ContentId)"
-                   aria-keyshortcuts="Alt+ArrowDown"
-                   aria-invalid="@(IsInvalid ? "true" : null)" data-invalid="@(IsInvalid ? "true" : null)"
-                   @oninput="HandleInputAsync" @onblur="HandleBlurAsync" @onkeydown="HandleKeyDownAsync" />
+    @if (Inline)
+    {
+        <div data-slot="date-picker-inline" class="cn-date-picker-inline flex w-fit flex-col gap-2">
+            @InputRow
+            @Panel
+        </div>
+    }
+    else
+    {
+        <Popover @ref="_popover" Open="Open" OpenChanged="HandleOpenChangedAsync">
+            @InputRow
 
-            <span class="absolute end-1 top-1/2 flex -translate-y-1/2 items-center gap-0.5">
-                @if (CanClear)
-                {
-                    <Button Type="button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs"
-                            DataSlot="date-picker-clear" Class="text-muted-foreground"
-                            aria-label="@ShadcnLocalizer.Get("Clear")" OnClick="HandleClearAsync">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-                             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                             stroke-linejoin="round" aria-hidden="true" focusable="false" class="size-4">
-                            <path d="M18 6 6 18"></path>
-                            <path d="m6 6 12 12"></path>
-                        </svg>
-                    </Button>
-                }
+            <PopoverContent Class="w-auto p-0" Side="bottom" Align="start">
+                @Panel
+            </PopoverContent>
+        </Popover>
+    }
+</div>
 
+@code {
+    private RenderFragment InputRow => @<div class="relative flex w-full min-w-0 items-center">
+        <input data-slot="date-picker-input" type="text" value="@RenderedText"
+               id="@Id" required="@Required" placeholder="@EffectivePlaceholder" name="@Name"
+               class="@InputClasses" autocomplete="off" spellcheck="false"
+               disabled="@Disabled" readonly="@InputReadOnly"
+               aria-label="@(AriaLabel ?? ShadcnLocalizer.Get("Date"))"
+               aria-haspopup="@(Inline ? null : "dialog")"
+               aria-expanded="@(Inline ? null : Open ? "true" : "false")"
+               aria-controls="@(Inline ? null : _popover?.ContentId)"
+               aria-keyshortcuts="@(Inline ? null : "Alt+ArrowDown")"
+               aria-invalid="@(IsInvalid ? "true" : null)" data-invalid="@(IsInvalid ? "true" : null)"
+               @oninput="HandleInputAsync" @onblur="HandleBlurAsync" @onkeydown="HandleKeyDownAsync" />
+
+        <span class="absolute end-1 top-1/2 flex -translate-y-1/2 items-center gap-0.5">
+            @if (CanClear)
+            {
+                <Button Type="button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs"
+                        DataSlot="date-picker-clear" Class="text-muted-foreground"
+                        aria-label="@ShadcnLocalizer.Get("Clear")" OnClick="HandleClearAsync">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                         stroke-linejoin="round" aria-hidden="true" focusable="false" class="size-4">
+                        <path d="M18 6 6 18"></path>
+                        <path d="m6 6 12 12"></path>
+                    </svg>
+                </Button>
+            }
+
+            @if (!Inline)
+            {
                 <PopoverTrigger>
                     <Button Type="button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs"
                             DataSlot="date-picker-trigger" Disabled="Disabled"
@@ -52,34 +76,38 @@
                         </svg>
                     </Button>
                 </PopoverTrigger>
-            </span>
-        </div>
+            }
+        </span>
+    </div>;
 
-        <PopoverContent Class="w-auto p-0" Side="bottom" Align="start">
-            <div data-slot="date-picker-content" class="cn-date-picker-content flex w-fit flex-col">
-                <Calendar Mode="CalendarMode.Single" Selected="CalendarDate" SelectedChanged="HandleDaySelectedAsync"
-                          FromDate="@FromDate" ToDate="@ToDate" Culture="@EffectiveCulture"
-                          DisabledDays="@DisabledDays"
-                          aria-label="@ShadcnLocalizer.Get("Calendar")" />
+    private RenderFragment Panel => @<text>
+        <div data-slot="date-picker-content" class="cn-date-picker-content flex w-fit flex-col">
+            <Calendar Mode="@CalendarSelectionMode"
+                      Selected="CalendarDate" SelectedChanged="HandleDaySelectedAsync"
+                      SelectedDates="CalendarDates" SelectedDatesChanged="HandleDatesChangedAsync"
+                      FromDate="@FromDate" ToDate="@ToDate" Culture="@EffectiveCulture"
+                      DisabledDays="@EffectiveDisabledDays" Month="@InitialViewDate"
+                      YearRange="@YearRange" CaptionLayout="@CalendarCaption"
+                      DayContent="@CalendarDayContent"
+                      aria-label="@ShadcnLocalizer.Get("Calendar")" />
 
-                @if (ShowTime)
-                {
-                    <div data-slot="date-picker-time" class="flex items-center justify-end border-t p-2">
-                        <TimePicker Value="SelectedTime" ValueChanged="HandleTimeChangedAsync"
-                                    ShowSeconds="ShowSeconds" Use24Hour="Use24Hour"
-                                    MinuteStep="@EffectiveMinuteStep" SecondStep="@EffectiveSecondsStep"
-                                    Disabled="Disabled" ReadOnly="ReadOnly"
-                                    Class="w-40" AriaLabel="@ShadcnLocalizer.Get("Time")" />
-                    </div>
-                }
-            </div>
-
-            @if (FooterTemplate is not null)
+            @if (ShowTime)
             {
-                <div data-slot="date-picker-footer" class="border-t p-2">
-                    @FooterTemplate
+                <div data-slot="date-picker-time" class="flex items-center justify-end border-t p-2">
+                    <TimePicker Value="SelectedTime" ValueChanged="HandleTimeChangedAsync"
+                                ShowSeconds="ShowSeconds" Use24Hour="Use24Hour"
+                                MinuteStep="@EffectiveMinuteStep" SecondStep="@EffectiveSecondsStep"
+                                Disabled="Disabled" ReadOnly="ReadOnly"
+                                Class="w-40" AriaLabel="@ShadcnLocalizer.Get("Time")" />
                 </div>
             }
-        </PopoverContent>
-    </Popover>
-</div>
+        </div>
+
+        @if (FooterTemplate is not null)
+        {
+            <div data-slot="date-picker-footer" class="border-t p-2">
+                @FooterTemplate
+            </div>
+        }
+    </text>;
+}

@@ -2,6 +2,8 @@
 
 @inherits ShadcnDismissableBase
 
+@* A stable host can be moved to the portal target without racing the conditional panel markup. *@
+<div @ref="_portalHost" data-slot="tooltip-portal-host" style="display: contents">
 @if (Root is { IsVisible: true })
 {
     <div @ref="_panel" data-slot="tooltip-content" data-state="@(Root.IsOpen ? "open" : "closed")" role="tooltip" id="@Root.ContentId"
@@ -15,6 +17,7 @@
         }
     </div>
 }
+</div>
 
 @code {
     private string? Classes => MergeClass("cn-tooltip-content z-50 w-fit max-w-xs origin-(--radix-tooltip-content-transform-origin) bg-foreground text-background");

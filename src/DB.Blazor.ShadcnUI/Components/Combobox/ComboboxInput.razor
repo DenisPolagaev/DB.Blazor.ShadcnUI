@@ -170,6 +170,7 @@
         }
 
         await Root.ToggleAsync();
+        Root.NotifyChanged();
     }
 
     private async Task HandleKeyDownAsync(KeyboardEventArgs args)

@@ -1,6 +1,10 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @inherits ShadcnOverlayBase
 
+@* A stable host wraps the conditional portal: when `Portal` is on, the host itself is moved into
+   `document.body` (or `Container`), so the move never races Blazor adding/removing the panel. The
+   host is `display: contents`, so it does not change the in-place layout. *@
+<div @ref="_portalHost" data-slot="dialog-portal-host" style="display: contents">
 @if (Root is { IsVisible: true })
 {
     <div data-slot="dialog-portal" class="contents @WrapperClass">
@@ -45,6 +49,7 @@
         </div>
     </div>
 }
+</div>
 
 @code {
     private string? Classes => MergeClass(BaseClasses);

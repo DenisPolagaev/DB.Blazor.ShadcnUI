@@ -33,6 +33,8 @@ public partial class Cascader<TItem> : ShadcnComponent
     private bool _lastNotifiedOpen;
     private bool _wasOpen;
     private string _query = string.Empty;
+    private string _searchText = string.Empty;
+    private CancellationTokenSource? _searchDebounce;
     private List<string> _path = [];
     private readonly List<string> _selectedKeys = [];
     private string? _highlightedKey;
@@ -172,6 +174,46 @@ public partial class Cascader<TItem> : ShadcnComponent
     [Parameter]
     public string? SearchPlaceholder { get; set; }
 
+    /// <summary>
+    /// Minimum number of characters a query needs before the search results replace the columns.
+    /// Defaults to <c>1</c>; <c>0</c> behaves like <c>1</c> because an empty query never searches.
+    /// </summary>
+    [Parameter]
+    public int SearchMinLength { get; set; } = 1;
+
+    /// <summary>
+    /// Delay in milliseconds between the last keystroke and the search results. Defaults to
+    /// <c>0</c>, which applies each keystroke immediately (the existing behaviour).
+    /// </summary>
+    [Parameter]
+    public int SearchDebounce { get; set; }
+
+    /// <summary>
+    /// Maximum number of search rows rendered. <c>0</c> (the default) means unlimited; a positive
+    /// value caps the result list after the label/id match.
+    /// </summary>
+    [Parameter]
+    public int MaxSearchResults { get; set; }
+
+    /// <summary>
+    /// Text shown when the search matches nothing. Defaults to <see cref="EmptyText"/> (the
+    /// localized <c>No options</c>).
+    /// </summary>
+    [Parameter]
+    public string? SearchEmptyText { get; set; }
+
+    /// <summary>
+    /// Renders the column and search-result lists through Blazor's <c>Virtualize</c>. Defaults to
+    /// <c>false</c>. Asynchronous levels keep loading through <see cref="AsyncLoader"/> as before;
+    /// their loaded children are then rendered in the same virtualized column.
+    /// </summary>
+    [Parameter]
+    public bool Virtualize { get; set; }
+
+    /// <summary>Estimated row height in pixels used by <see cref="Virtualize"/> before measuring.</summary>
+    [Parameter]
+    public float VirtualizeItemSize { get; set; } = 32f;
+
     /// <inheritdoc />
     protected override string SlotName => "cascader";
 
@@ -199,6 +241,8 @@ public partial class Cascader<TItem> : ShadcnComponent
 
     private string EffectiveSearchPlaceholder => SearchPlaceholder ?? ShadcnLocalizer.Get("Search");
 
+    private string EffectiveSearchEmptyText => SearchEmptyText ?? EffectiveEmptyText;
+
     private string RootLevelLabel => ShadcnLocalizer.Get("Options");
 
     private string ClearLabel => ShadcnLocalizer.Get("Clear");
@@ -207,7 +251,10 @@ public partial class Cascader<TItem> : ShadcnComponent
 
     private string RetryText => ShadcnLocalizer.Get("Retry");
 
-    private bool IsSearching => Searchable && !string.IsNullOrWhiteSpace(_query);
+    private bool IsSearching =>
+        Searchable
+        && !string.IsNullOrWhiteSpace(_query)
+        && _query.Trim().Length >= Math.Max(0, SearchMinLength);
 
     private bool IsInvalid
     {
@@ -345,7 +392,7 @@ public partial class Cascader<TItem> : ShadcnComponent
             return;
         }
 
-        _popover.AnchorId = TriggerId;
+        _popover.SetAnchorId(TriggerId);
         if (value)
         {
             await _popover.ShowAsync();
@@ -381,7 +428,9 @@ public partial class Cascader<TItem> : ShadcnComponent
 
     private void PrepareOpen()
     {
+        CancelSearchDebounce();
         _query = string.Empty;
+        _searchText = string.Empty;
 
         if (Multiple || _selectedKeys.Count == 0)
         {
@@ -581,6 +630,7 @@ public partial class Cascader<TItem> : ShadcnComponent
         path.Add(option.Key);
         _path = path;
         _query = string.Empty;
+        _searchText = string.Empty;
         _highlightedKey = null;
         StartLoad(option);
         await InvokeAsync(StateHasChanged);
@@ -595,6 +645,7 @@ public partial class Cascader<TItem> : ShadcnComponent
 
         _path = [.. AncestorKeys(option), option.Key];
         _query = string.Empty;
+        _searchText = string.Empty;
         _highlightedKey = null;
         StartLoad(option);
         await InvokeAsync(StateHasChanged);
@@ -609,6 +660,7 @@ public partial class Cascader<TItem> : ShadcnComponent
 
         _path.RemoveAt(_path.Count - 1);
         _query = string.Empty;
+        _searchText = string.Empty;
         _highlightedKey = null;
         await InvokeAsync(StateHasChanged);
     }
@@ -622,6 +674,7 @@ public partial class Cascader<TItem> : ShadcnComponent
 
         _path = _path.Take(depth + 1).ToList();
         _query = string.Empty;
+        _searchText = string.Empty;
         _highlightedKey = null;
         await InvokeAsync(StateHasChanged);
     }
@@ -719,6 +772,8 @@ public partial class Cascader<TItem> : ShadcnComponent
 
     private async Task ClearSearchAsync()
     {
+        CancelSearchDebounce();
+        _searchText = string.Empty;
         _query = string.Empty;
         _highlightedKey = null;
         await InvokeAsync(StateHasChanged);
@@ -726,8 +781,59 @@ public partial class Cascader<TItem> : ShadcnComponent
 
     private void HandleSearchInput(ChangeEventArgs args)
     {
-        _query = args.Value?.ToString() ?? string.Empty;
+        var value = args.Value?.ToString() ?? string.Empty;
+        _searchText = value;
         _highlightedKey = null;
+
+        if (SearchDebounce > 0)
+        {
+            CancelSearchDebounce();
+            var cts = new CancellationTokenSource();
+            _searchDebounce = cts;
+            _ = DebounceSearchAsync(value, cts);
+            return;
+        }
+
+        _query = value;
+    }
+
+    /// <summary>
+    /// Waits for <see cref="SearchDebounce"/> and then applies the latest query. Superseded delays
+    /// are cancelled, so typing never renders an intermediate result.
+    /// </summary>
+    private async Task DebounceSearchAsync(string value, CancellationTokenSource cts)
+    {
+        try
+        {
+            await Task.Delay(SearchDebounce, cts.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        await InvokeAsync(() =>
+        {
+            if (cts.IsCancellationRequested)
+            {
+                return;
+            }
+
+            _query = value;
+            StateHasChanged();
+        });
+    }
+
+    private void CancelSearchDebounce()
+    {
+        if (_searchDebounce is not { } cts)
+        {
+            return;
+        }
+
+        _searchDebounce = null;
+        cts.Cancel();
+        cts.Dispose();
     }
 
     private void SetHighlight(CascaderOption<TItem> option) => _highlightedKey = option.Key;
@@ -970,7 +1076,7 @@ public partial class Cascader<TItem> : ShadcnComponent
                     option.Label.Contains(_query, StringComparison.CurrentCultureIgnoreCase) ||
                     (!string.IsNullOrEmpty(option.Id) &&
                      option.Id.Contains(_query, StringComparison.CurrentCultureIgnoreCase)))
-                .Take(100)
+                .Take(MaxSearchResults > 0 ? MaxSearchResults : int.MaxValue)
                 .ToList();
         }
     }

@@ -211,6 +211,7 @@ public sealed record DataTableFilterLookupData
     /// <summary>Creates an option.</summary>
     /// <param name="value">The value the filter compares against.</param>
     /// <param name="label">The visible label; falls back to <paramref name="value"/>.</param>
+    [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
     public DataTableFilterLookupData(string value, string? label = null)
     {
         Value = value;
@@ -312,6 +313,37 @@ public enum DataTableColumnFilterKind
 
     /// <summary>A multi-select filter over the column's distinct facet values.</summary>
     Faceted,
+}
+
+/// <summary>
+/// Optional metadata about the kind of value a <c>DataTableColumn&lt;TItem&gt;</c> holds. When set
+/// (and no explicit <c>Cell</c> or <c>CellEditor</c> is supplied) it selects a default cell
+/// format, a default row-edit editor and a default column-filter control.
+/// </summary>
+/// <remarks>
+/// The value is opt-in: a column with <c>Type</c> unset renders exactly as before. The default
+/// formatting uses the column's <c>Format</c> with
+/// <see cref="ShadcnLocalizer.CurrentCulture"/> when it is supplied.
+/// </remarks>
+public enum DataTableColumnType
+{
+    /// <summary>Plain text; the value is rendered with <c>ToString()</c>.</summary>
+    Text,
+
+    /// <summary>A number; a supplied <c>Format</c> is applied.</summary>
+    Number,
+
+    /// <summary>A date/time; a supplied <c>Format</c> is applied.</summary>
+    Date,
+
+    /// <summary>A boolean; rendered as <c>true</c>/<c>false</c> and edited with a checkbox.</summary>
+    Boolean,
+
+    /// <summary>
+    /// A lookup value; the display label comes from the column's <c>FilterLookup</c> and the editor
+    /// is a select.
+    /// </summary>
+    Select,
 }
 
 /// <summary>
@@ -483,8 +515,34 @@ public sealed class DataTableColumn<TItem>
     /// </summary>
     public IReadOnlyList<DataTableFacetOption>? Facets { get; init; }
 
+    /// <summary>
+    /// Optional value metadata. When set it supplies a default cell format, row-edit editor and
+    /// column filter wherever the column does not specify its own
+    /// <see cref="Cell"/>, <see cref="CellEditor"/> or <see cref="FilterKind"/>. The default filter
+    /// is a text filter unless <see cref="FacetKey"/> is set on a
+    /// <see cref="DataTableColumnType.Boolean"/> or <see cref="DataTableColumnType.Select"/> column,
+    /// in which case it is a faceted filter. Left <c>null</c> the column behaves exactly as before.
+    /// </summary>
+    public DataTableColumnType? Type { get; init; }
+
     /// <summary>What kind of column filter the toolbar renders for this column.</summary>
     public DataTableColumnFilterKind FilterKind { get; init; } = DataTableColumnFilterKind.None;
+
+    /// <summary>
+    /// The filter kind the toolbar and the table actually use: the explicit
+    /// <see cref="FilterKind"/> when it is not <see cref="DataTableColumnFilterKind.None"/>,
+    /// otherwise the default implied by <see cref="Type"/>.
+    /// </summary>
+    internal DataTableColumnFilterKind EffectiveFilterKind =>
+        FilterKind != DataTableColumnFilterKind.None
+            ? FilterKind
+            : Type switch
+            {
+                null => DataTableColumnFilterKind.None,
+                DataTableColumnType.Boolean or DataTableColumnType.Select when FacetKey is not null =>
+                    DataTableColumnFilterKind.Faceted,
+                _ => DataTableColumnFilterKind.Text,
+            };
 
     /// <summary>
     /// The operators the advanced filter popover offers for this column. When omitted the column

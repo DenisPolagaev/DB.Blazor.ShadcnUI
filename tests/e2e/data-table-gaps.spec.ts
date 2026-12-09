@@ -50,18 +50,19 @@ test.describe("data table gaps", () => {
     await expect(amountHead).toHaveAttribute("aria-sort", "descending");
   });
 
-  test("page selection reports the filtered total and follows the page", async ({ page }) => {
+  test("select-all reports the filtered total and stays checked across pages", async ({ page }) => {
     const table = firstPreviewBody(page).locator("[data-slot='data-table']").first();
     const pagination = table.locator("[data-slot='data-table-pagination']");
 
     await expect(pagination).toContainText("0 of 10 row(s) selected.");
     await table.locator("button[aria-label='Select all']").click();
-    await expect(pagination).toContainText("5 of 10 row(s) selected.");
+    // The header checkbox selects the whole filtered result, not only the page.
+    await expect(pagination).toContainText("10 of 10 row(s) selected.");
 
     await table.locator("button[aria-label='Go to next page']").click();
-    await expect(table.locator("button[aria-label='Select all']")).toHaveAttribute("aria-checked", "false");
+    await expect(table.locator("button[aria-label='Select all']")).toHaveAttribute("aria-checked", "true");
     await expect(pagination).toContainText("Page 2 of 2");
-    await expect(pagination).toContainText("5 of 10 row(s) selected.");
+    await expect(pagination).toContainText("10 of 10 row(s) selected.");
   });
 
   test("view options toggle the hideable columns", async ({ page }) => {

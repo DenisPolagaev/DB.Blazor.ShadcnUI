@@ -24,7 +24,9 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// by <see cref="MinuteStep"/>, Page Up/Page Down by five steps, and Home/End jump to
 /// <see cref="Min"/>/<see cref="Max"/> (or the day bounds). Committed values are floored to the
 /// step grid and clamped to the bounds. Picking a column commits immediately, like the upstream
-/// uncontrolled picker; the footer's Clear empties the value and Done closes the panel.
+/// uncontrolled picker; the footer's Clear empties the value and Done closes the panel. Set
+/// <see cref="ShowTimeOkButton"/> to defer the commit to an explicit OK button, and
+/// <see cref="Inline"/> to render the columns in place instead of in the popover.
 /// </para>
 /// </remarks>
 public partial class TimePicker : ShadcnComponent
@@ -40,6 +42,8 @@ public partial class TimePicker : ShadcnComponent
     private bool _lastOpen;
     private TimeOnly? _lastValue;
     private string? _lastFormat;
+    private TimeOnly? _draft;
+    private bool _draftActive;
 
     /// <summary>The ambient form context, used to notify <c>EditForm</c> after a change.</summary>
     [CascadingParameter]
@@ -124,6 +128,29 @@ public partial class TimePicker : ShadcnComponent
     [Parameter]
     public bool Clearable { get; set; } = true;
 
+    /// <summary>
+    /// Renders the hour/minute/second/period columns in place instead of inside a popover. No
+    /// trigger is rendered and no floating panel is created; the field stays typable above the
+    /// inline columns.
+    /// </summary>
+    [Parameter]
+    public bool Inline { get; set; }
+
+    /// <summary>
+    /// Shows an explicit OK button in the footer. When <c>true</c>, picking a column only changes a
+    /// draft; the value is published (and the popover closes) when OK is pressed. The default
+    /// <c>false</c> keeps the upstream auto-commit behaviour where a column pick publishes
+    /// immediately.
+    /// </summary>
+    [Parameter]
+    public bool ShowTimeOkButton { get; set; }
+
+    /// <summary>
+    /// The time the columns render: the pending draft while <see cref="ShowTimeOkButton"/> is
+    /// active, the committed <see cref="Value"/> otherwise.
+    /// </summary>
+    private TimeOnly? DisplayValue => _draftActive ? _draft : Value;
+
     private int EffectiveMinuteStep => Math.Clamp(MinuteStep, 1, 60);
 
     private int EffectiveSecondStep => Math.Clamp(SecondStep, 1, 60);
@@ -145,15 +172,15 @@ public partial class TimePicker : ShadcnComponent
 
     private List<TimeOption> PeriodOptions { get; } = [];
 
-    private int? SelectedHour => Value is { } value
+    private int? SelectedHour => DisplayValue is { } value
         ? Use24Hour ? value.Hour : (value.Hour % 12 == 0 ? 12 : value.Hour % 12)
         : null;
 
-    private int? SelectedMinute => Value?.Minute;
+    private int? SelectedMinute => DisplayValue?.Minute;
 
-    private int? SelectedSecond => Value?.Second;
+    private int? SelectedSecond => DisplayValue?.Second;
 
-    private int? SelectedPeriod => Value is { } value ? (value.Hour >= 12 ? 1 : 0) : null;
+    private int? SelectedPeriod => DisplayValue is { } value ? (value.Hour >= 12 ? 1 : 0) : null;
 
     private string? EffectivePlaceholder =>
         Placeholder ??
@@ -308,6 +335,13 @@ public partial class TimePicker : ShadcnComponent
     }
 
     /// <inheritdoc />
+    protected override void OnInitialized()
+    {
+        _draft = Value;
+        _draftActive = ShowTimeOkButton && Inline;
+    }
+
+    /// <inheritdoc />
     protected override void OnParametersSet()
     {
         BuildOptions();
@@ -325,6 +359,16 @@ public partial class TimePicker : ShadcnComponent
             _lastValue = Value;
             _editing = false;
             _text = Format(Value, Use24Hour, ShowSeconds);
+            _draft = Value;
+            if (!ShowTimeOkButton)
+            {
+                _draftActive = false;
+            }
+        }
+
+        if (ShowTimeOkButton && Inline)
+        {
+            _draftActive = true;
         }
 
         if (Open != _lastOpen)
@@ -410,7 +454,11 @@ public partial class TimePicker : ShadcnComponent
 
         if (args.AltKey && args.Key == "ArrowDown")
         {
-            await OpenPickerAsync();
+            if (!Inline)
+            {
+                await OpenPickerAsync();
+            }
+
             return;
         }
 
@@ -599,17 +647,18 @@ public partial class TimePicker : ShadcnComponent
     }
 
     private async Task SelectHourAsync(int hour)
-    {        if (Disabled || ReadOnly)
+    {
+        if (Disabled || ReadOnly)
         {
             return;
         }
 
-        var current = Value ?? new TimeOnly(0, 0, 0);
+        var current = DisplayValue ?? new TimeOnly(0, 0, 0);
         var actual = Use24Hour
             ? hour
             : (hour % 12) + (current.Hour >= 12 ? 12 : 0);
 
-        await SetValueAsync(Normalize(new TimeOnly(
+        await ApplySelectionAsync(Normalize(new TimeOnly(
             actual,
             current.Minute,
             ShowSeconds ? current.Second : 0)));
@@ -622,8 +671,8 @@ public partial class TimePicker : ShadcnComponent
             return;
         }
 
-        var current = Value ?? new TimeOnly(0, 0, 0);
-        await SetValueAsync(Normalize(new TimeOnly(
+        var current = DisplayValue ?? new TimeOnly(0, 0, 0);
+        await ApplySelectionAsync(Normalize(new TimeOnly(
             current.Hour,
             minute,
             ShowSeconds ? current.Second : 0)));
@@ -636,8 +685,8 @@ public partial class TimePicker : ShadcnComponent
             return;
         }
 
-        var current = Value ?? new TimeOnly(0, 0, 0);
-        await SetValueAsync(Normalize(new TimeOnly(current.Hour, current.Minute, second)));
+        var current = DisplayValue ?? new TimeOnly(0, 0, 0);
+        await ApplySelectionAsync(Normalize(new TimeOnly(current.Hour, current.Minute, second)));
     }
 
     private async Task SelectPeriodAsync(int period)
@@ -647,12 +696,47 @@ public partial class TimePicker : ShadcnComponent
             return;
         }
 
-        var current = Value ?? new TimeOnly(0, 0, 0);
+        var current = DisplayValue ?? new TimeOnly(0, 0, 0);
         var hour = (current.Hour % 12) + (period == 1 ? 12 : 0);
-        await SetValueAsync(Normalize(new TimeOnly(
+        await ApplySelectionAsync(Normalize(new TimeOnly(
             hour,
             current.Minute,
             ShowSeconds ? current.Second : 0)));
+    }
+
+    /// <summary>
+    /// A column pick either becomes the pending draft (<see cref="ShowTimeOkButton"/>) or is
+    /// published immediately (the upstream auto-commit behaviour).
+    /// </summary>
+    private async Task ApplySelectionAsync(TimeOnly value)
+    {
+        if (ShowTimeOkButton)
+        {
+            _draft = value;
+            _draftActive = true;
+            await InvokeAsync(StateHasChanged);
+            return;
+        }
+
+        await SetValueAsync(value);
+    }
+
+    /// <summary>Publishes the pending draft when the OK button is pressed.</summary>
+    private async Task ConfirmAsync()
+    {
+        if (Disabled)
+        {
+            return;
+        }
+
+        var value = _draftActive ? _draft : Value;
+        await SetValueAsync(value);
+
+        if (!Inline)
+        {
+            _draftActive = false;
+            await ClosePickerAsync();
+        }
     }
 
     private async Task ClearAsync()
@@ -662,6 +746,7 @@ public partial class TimePicker : ShadcnComponent
             return;
         }
 
+        _draft = null;
         await SetValueAsync(null);
     }
 
@@ -677,6 +762,7 @@ public partial class TimePicker : ShadcnComponent
 
         Value = value;
         _lastValue = value;
+        _draft = value;
         await ValueChanged.InvokeAsync(value);
         NotifyFieldChanged();
     }
@@ -704,7 +790,13 @@ public partial class TimePicker : ShadcnComponent
 
         if (open)
         {
+            _draft = Value;
+            _draftActive = ShowTimeOkButton;
             _scrollPending = true;
+        }
+        else
+        {
+            _draftActive = false;
         }
 
         await OpenChanged.InvokeAsync(open);

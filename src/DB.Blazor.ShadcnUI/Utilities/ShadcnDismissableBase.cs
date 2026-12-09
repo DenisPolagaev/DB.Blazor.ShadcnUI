@@ -41,6 +41,28 @@ public abstract class ShadcnDismissableBase : ShadcnComponent, IAsyncDisposable
     private bool _closeOnOverlayClick = true;
     private bool _autoFocus = true;
     private bool _interactive = true;
+    private bool _portalApplied;
+    private ElementReference _portalHost;
+
+    /// <summary>
+    /// Moves the panel's host element into <see cref="Container"/> (or <c>document.body</c>) after
+    /// it renders; <see langword="false"/> by default, which keeps the in-place markup.
+    /// </summary>
+    /// <remarks>
+    /// Opt-in. The content components that support it call the shared
+    /// <c>portalToBody</c>/<c>restorePortal</c> module; floating placement and dismissal continue
+    /// to work because they resolve the panel by element, not by its place in the tree.
+    /// </remarks>
+    [Parameter]
+    public bool Portal { get; set; }
+
+    /// <summary>
+    /// CSS selector of the portal target; <see langword="null"/> (the default) uses
+    /// <c>document.body</c>. Ignored unless <see cref="Portal"/> is <see langword="true"/>; an
+    /// unknown selector falls back to <c>document.body</c>.
+    /// </summary>
+    [Parameter]
+    public string? Container { get; set; }
 
     /// <summary>Injected JS runtime.</summary>
     [Inject]
@@ -167,6 +189,64 @@ public abstract class ShadcnDismissableBase : ShadcnComponent, IAsyncDisposable
         }
     }
 
+    /// <summary>
+    /// Moves the panel's stable host element into the portal target when <paramref name="portal"/>
+    /// is true, or returns it to its original parent otherwise. Idempotent across renders; a
+    /// prerender/disconnected circuit is ignored.
+    /// </summary>
+    /// <param name="host">The always-rendered host wrapper of the panel.</param>
+    /// <param name="portal">Whether the panel should be portalled.</param>
+    /// <param name="container">CSS selector of the target; <see langword="null"/> uses <c>document.body</c>.</param>
+    protected async Task SyncPortalAsync(ElementReference host, bool portal, string? container)
+    {
+        if (!portal)
+        {
+            await RestorePortalAsync(host);
+            return;
+        }
+
+        if (_disposed)
+        {
+            return;
+        }
+
+        try
+        {
+            _module ??= await ShadcnJs.ImportAsync(Js);
+            _portalHost = host;
+            await ShadcnJs.InvokeVoidAsync(_module, "portalToBody", host, container);
+            _portalApplied = true;
+        }
+        catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException or OperationCanceledException)
+        {
+            // Prerender or a disconnected circuit: retry on the next render.
+            _portalApplied = false;
+        }
+    }
+
+    /// <summary>Returns a portalled host to its original parent; a no-op when it was never moved.</summary>
+    /// <param name="host">The host wrapper passed to <see cref="SyncPortalAsync"/>.</param>
+    protected async Task RestorePortalAsync(ElementReference host)
+    {
+        if (!_portalApplied)
+        {
+            return;
+        }
+
+        _portalApplied = false;
+        try
+        {
+            if (_module is not null)
+            {
+                await ShadcnJs.InvokeVoidAsync(_module, "restorePortal", host);
+            }
+        }
+        catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException)
+        {
+            // The node went away with the renderer: nothing left to restore.
+        }
+    }
+
     /// <inheritdoc />
     public async ValueTask DisposeAsync()
     {
@@ -176,6 +256,7 @@ public abstract class ShadcnDismissableBase : ShadcnComponent, IAsyncDisposable
         }
 
         _disposed = true;
+        await RestorePortalAsync(_portalHost);
         await HideAsync();
         _self?.Dispose();
 

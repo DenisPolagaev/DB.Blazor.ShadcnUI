@@ -50,4 +50,59 @@ public interface IShadcnDialogService
         string? cancelText = null,
         ButtonVariant? confirmVariant = null,
         DialogOptions? options = null);
+
+    /// <summary>
+    /// Shows a one-button acknowledgement dialog and completes when the button is pressed or the
+    /// panel is dismissed (Escape, overlay click, close button).
+    /// </summary>
+    /// <param name="title">The dialog title.</param>
+    /// <param name="description">Optional supporting text under the title.</param>
+    /// <param name="okText">Label of the acknowledgement button, <c>OK</c> by default.</param>
+    /// <param name="options">Optional breakpoint, size, side and close flags; the title and description are taken from the arguments.</param>
+    Task AlertAsync(
+        string title,
+        string? description = null,
+        string? okText = null,
+        DialogOptions? options = null);
+
+    /// <summary>
+    /// Shows a single-field prompt and returns the entered text, or <see langword="null"/> when the
+    /// prompt is cancelled or dismissed. An empty string is a valid result and is not a cancellation.
+    /// </summary>
+    /// <param name="title">The dialog title.</param>
+    /// <param name="label">Optional label above the input.</param>
+    /// <param name="defaultValue">Initial input value.</param>
+    /// <param name="validate">
+    /// Optional validator: receives the current text and returns an error message, or
+    /// <see langword="null"/> when the value is accepted. A rejected value keeps the prompt open.
+    /// </param>
+    /// <param name="options">Optional breakpoint, size, side and close flags; the title is taken from the argument.</param>
+    Task<string?> PromptAsync(
+        string title,
+        string? label = null,
+        string? defaultValue = null,
+        Func<string, string?>? validate = null,
+        DialogOptions? options = null);
+
+    /// <summary>
+    /// Same as <see cref="ShowAsync{TDialog,TResult}"/> but docks the panel to <paramref name="side"/>
+    /// (a sheet-like layout) instead of leaving <see cref="DialogOptions.Side"/> at its value.
+    /// </summary>
+    /// <typeparam name="TDialog">The dialog component; it must accept a <c>Dialog</c> parameter.</typeparam>
+    /// <typeparam name="TResult">The result type.</typeparam>
+    /// <param name="side">The edge the panel is docked to; <see cref="DialogSide.Center"/> keeps the centered dialog.</param>
+    /// <param name="parameters">Component parameters by name; the typed <c>Dialog</c> handle is added automatically.</param>
+    /// <param name="options">Header, size/style, breakpoint, focus and close flags; <see cref="DialogOptions.Side"/> is replaced by <paramref name="side"/>.</param>
+    Task<TResult?> OpenSideAsync<TDialog, TResult>(
+        DialogSide side,
+        IDictionary<string, object?>? parameters = null,
+        DialogOptions? options = null)
+        where TDialog : IComponent;
+
+    /// <summary>Re-renders every <see cref="DialogHost"/> in the current scope.</summary>
+    /// <remarks>Useful after a consumer mutated a dialog's state outside the service (for example a custom result object) and wants the host to refresh.</remarks>
+    void Refresh();
+
+    /// <summary>Asynchronous form of <see cref="Refresh"/>.</summary>
+    Task RefreshAsync();
 }

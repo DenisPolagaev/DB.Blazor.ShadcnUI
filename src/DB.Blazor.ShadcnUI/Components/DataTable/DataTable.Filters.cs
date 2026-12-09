@@ -306,7 +306,7 @@ public partial class DataTable<TItem>
     }
 
     private static DataTableFilterOperator DefaultFilterOperator(DataTableColumn<TItem> column) =>
-        column.FilterKind == DataTableColumnFilterKind.Faceted
+        column.EffectiveFilterKind == DataTableColumnFilterKind.Faceted
             ? DataTableFilterOperator.In
             : DataTableFilterOperator.Contains;
 
@@ -498,7 +498,7 @@ public partial class DataTable<TItem>
                 continue;
             }
 
-            if (filter.Operator is not null || column.FilterKind == DataTableColumnFilterKind.None)
+            if (filter.Operator is not null || column.EffectiveFilterKind == DataTableColumnFilterKind.None)
             {
                 var op = filter.Operator ?? DataTableFilterOperator.Equals;
                 var condition = op is DataTableFilterOperator.In or DataTableFilterOperator.NotIn
@@ -522,7 +522,7 @@ public partial class DataTable<TItem>
                 continue;
             }
 
-            switch (column.FilterKind)
+            switch (column.EffectiveFilterKind)
             {
                 case DataTableColumnFilterKind.Text:
                     _columnFilterText[column.Id] = filter.Values.Count > 0 ? filter.Values[0] : string.Empty;

@@ -3,12 +3,37 @@
 @implements IDisposable
 
 <div @ref="_panel" role="listbox" tabindex="-1" id="@Root?.ContentId"
+     aria-multiselectable="@(Root?.Multiple == true ? "true" : null)"
      data-slot="select-content" data-position="@(Position == SelectPosition.Popper ? "popper" : "item-aligned")" data-align-trigger="@(Position == SelectPosition.ItemAligned ? "true" : null)" data-state="@(Root?.IsOpen == true ? "open" : "closed")"
      aria-labelledby="@Root?.TriggerId" hidden="@(Root?.IsVisible != true)" class="@Classes"
      style="@Styles" @oncontextmenu:preventDefault="true" @attributes="AdditionalAttributes">
     <SelectScrollUpButton />
+    @if (Root is { } filterRoot && filterRoot.CanFilter)
+    {
+        <div data-slot="select-filter" class="cn-select-filter px-2 py-1">
+            <input type="search" data-slot="select-filter-input" value="@filterRoot.FilterText"
+                   placeholder="@ShadcnLocalizer.Get("Search")" aria-label="@ShadcnLocalizer.Get("Search")"
+                   class="cn-select-filter-input w-full bg-transparent text-sm outline-none"
+                   @oninput="HandleFilterInputAsync" />
+        </div>
+    }
     <div data-position="@(Position == SelectPosition.Popper ? "popper" : "item-aligned")" class="@ViewportClasses"
          style="position: relative; flex: 1; min-height: 0; overflow: hidden auto;">
+        @if (Root is { } allRoot && allRoot.ShowSelectAll)
+        {
+            <div role="option" data-slot="select-all" tabindex="-1"
+                 aria-selected="@(allRoot.IsAllSelected ? "true" : "false")"
+                 class="cn-select-item relative flex w-full cursor-default items-center outline-hidden select-none"
+                 @onclick="ToggleSelectAllAsync">
+                <span data-slot="select-all-indicator" class="cn-select-item-indicator">
+                    @if (allRoot.IsAllSelected)
+                    {
+                        <CheckIcon Class="cn-select-item-indicator-icon pointer-events-none" />
+                    }
+                </span>
+                <span>@ShadcnLocalizer.Get("SelectAll")</span>
+            </div>
+        }
         @(Root?.ItemsContent ?? ChildContent)
     </div>
     <SelectScrollDownButton />
@@ -34,6 +59,11 @@
     private string? ViewportClasses => Cx(
         "cn-select-viewport data-[position=popper]:h-(--radix-select-trigger-height) " +
         "data-[position=popper]:w-full data-[position=popper]:min-w-(--radix-select-trigger-width)");
+
+    private Task HandleFilterInputAsync(ChangeEventArgs args) =>
+        Root?.SetFilterTextAsync(args.Value?.ToString()) ?? Task.CompletedTask;
+
+    private Task ToggleSelectAllAsync() => Root?.ToggleSelectAllAsync() ?? Task.CompletedTask;
 }
 
 

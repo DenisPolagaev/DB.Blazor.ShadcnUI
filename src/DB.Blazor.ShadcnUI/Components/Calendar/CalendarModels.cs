@@ -67,6 +67,50 @@ public sealed class CalendarModifier
         (Predicate?.Invoke(date) ?? false) || (Dates?.Contains(date) ?? false);
 }
 
+/// <summary>
+/// Inclusive bounds of the year dropdown of a <see cref="Calendar"/> with
+/// <see cref="CalendarCaptionLayout.Dropdown"/> (DayPicker's <c>startMonth</c>/<c>endMonth</c>
+/// effect on the year <c>&lt;select&gt;</c>).
+/// </summary>
+/// <remarks>
+/// The bounds are normalized, so <c>new CalendarYearRange(2030, 2020)</c> is the same range as
+/// <c>new CalendarYearRange(2020, 2030)</c>. A year range replaces the calendar's default
+/// (<see cref="Calendar.FromDate"/>/<see cref="Calendar.ToDate"/> or the displayed year ±100),
+/// but the displayed month's own year is always kept in the list so the current caption stays
+/// selectable.
+/// </remarks>
+public readonly record struct CalendarYearRange
+{
+    /// <summary>Creates a year range, swapping <paramref name="start"/> and <paramref name="end"/> when inverted.</summary>
+    /// <param name="start">The first year offered by the dropdown.</param>
+    /// <param name="end">The last year offered by the dropdown.</param>
+    public CalendarYearRange(int start, int end)
+    {
+        Start = Math.Min(start, end);
+        End = Math.Max(start, end);
+    }
+
+    /// <summary>The first year offered by the dropdown.</summary>
+    public int Start { get; }
+
+    /// <summary>The last year offered by the dropdown.</summary>
+    public int End { get; }
+
+    /// <summary>Deconstructs the range into its bounds.</summary>
+    /// <param name="start">The first year.</param>
+    /// <param name="end">The last year.</param>
+    public void Deconstruct(out int start, out int end)
+    {
+        start = Start;
+        end = End;
+    }
+
+    /// <summary>Converts a <c>(Start, End)</c> tuple into a year range, keeping its normalization.</summary>
+    /// <param name="range">The tuple to convert.</param>
+    public static implicit operator CalendarYearRange((int Start, int End) range) =>
+        new(range.Start, range.End);
+}
+
 /// <summary>Which chevron a <see cref="Calendar"/> chevron template should draw.</summary>
 public enum CalendarChevronOrientation
 {

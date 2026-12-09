@@ -254,7 +254,7 @@ public static class DataTableQuery
     }
 
     private static DataTableFilterOperator DefaultOperator<T>(DataTableColumn<T> column) =>
-        column.FilterKind == DataTableColumnFilterKind.Faceted
+        column.EffectiveFilterKind == DataTableColumnFilterKind.Faceted
             ? DataTableFilterOperator.In
             : DataTableFilterOperator.Contains;
 

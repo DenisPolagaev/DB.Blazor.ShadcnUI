@@ -48,10 +48,11 @@ public partial class ContextMenu : ShadcnFloatingRoot
     public double Top => _y + Offset;
 
     /// <summary>Opens the menu at the pointer position.</summary>
+    /// <remarks>When the menu is already open the coordinates are updated and the panel re-renders.</remarks>
     public Task OpenAtAsync(double x, double y)
     {
         _x = x;
         _y = y;
-        return ShowAsync();
+        return IsOpen ? InvokeAsync(StateHasChanged) : ShowAsync();
     }
 }

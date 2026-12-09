@@ -6,9 +6,10 @@ using Microsoft.AspNetCore.Components;
 namespace DB.Blazor.ShadcnUI.Components;
 
 /// <summary>
-/// A 1D barcode rendered as SVG with the shadcn/ui markup contract. The component is a Razor port
-/// of Radzen's <c>RadzenBarcode</c> with the same parameters and symbologies, but its output is a
-/// single, deterministic SVG string exposed through <see cref="ToSvg"/>.
+/// A barcode rendered as SVG with the shadcn/ui markup contract. The 1D symbologies are a Razor
+/// port of Radzen's <c>RadzenBarcode</c> with the same parameters and output; <see cref="BarcodeType.QrCode"/>
+/// adds a built-in 2D QR encoder. The output is a single, deterministic SVG string exposed through
+/// <see cref="ToSvg"/>.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -16,8 +17,8 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// invalid value never throws from the component: the SVG renders an inline error message instead.
 /// </para>
 /// <para>
-/// The encoder is ported from Radzen.Blazor (MIT); see <see cref="BarcodeEncoder"/> for the
-/// attribution header.
+/// The 1D encoder is ported from Radzen.Blazor (MIT); see <see cref="BarcodeEncoder"/> for the
+/// attribution header. The QR encoder is an internal implementation of ISO/IEC 18004.
 /// </para>
 /// </remarks>
 public partial class Barcode : ShadcnComponent
@@ -36,9 +37,12 @@ public partial class Barcode : ShadcnComponent
     [Parameter]
     public string Width { get; set; } = "100%";
 
-    /// <summary>The rendered SVG height; accepts CSS units (<c>80px</c> by default).</summary>
+    /// <summary>
+    /// The rendered SVG height; accepts CSS units. When <c>null</c> (the default), 1D symbologies
+    /// fall back to <c>80px</c> and 2D symbologies use the <see cref="Width"/> value as a square.
+    /// </summary>
     [Parameter]
-    public string Height { get; set; } = "80px";
+    public string? Height { get; set; }
 
     /// <summary>The bar colour, <c>#000</c> by default.</summary>
     [Parameter]
@@ -48,19 +52,42 @@ public partial class Barcode : ShadcnComponent
     [Parameter]
     public string Background { get; set; } = "#FFF";
 
-    /// <summary>The quiet zone in modules on both sides, 10 by default.</summary>
+    /// <summary>
+    /// The quiet zone in modules on both sides, 10 by default. For <see cref="BarcodeType.QrCode"/>
+    /// the value is clamped to a minimum of 4 modules, as required by the QR specification.
+    /// </summary>
     [Parameter]
     public int QuietZoneModules { get; set; } = 10;
 
-    /// <summary>The bar height in view-box units, 50 by default.</summary>
+    /// <summary>
+    /// The bar height in view-box units, 50 by default. Ignored by <see cref="BarcodeType.QrCode"/>,
+    /// whose modules are square.
+    /// </summary>
     [Parameter]
     public double BarHeight { get; set; } = 50;
 
-    /// <summary>Renders the encoded value under the bars.</summary>
+    /// <summary>
+    /// The QR Reed–Solomon error correction level, <see cref="QrErrorCorrection.Q"/> by default.
+    /// Ignored by 1D symbologies.
+    /// </summary>
+    [Parameter]
+    public QrErrorCorrection ErrorCorrection { get; set; } = QrErrorCorrection.Q;
+
+    /// <summary>
+    /// The QR version (1–40), or 0 (the default) to select the smallest version that fits the value.
+    /// Ignored by 1D symbologies.
+    /// </summary>
+    [Parameter]
+    public int QrVersion { get; set; }
+
+    /// <summary>Renders the encoded value under the bars; ignored by <see cref="BarcodeType.QrCode"/>.</summary>
     [Parameter]
     public bool ShowValue { get; set; } = true;
 
-    /// <summary>Renders the symbology checksum next to the value when <see cref="HasChecksum"/> is true.</summary>
+    /// <summary>
+    /// Renders the symbology checksum next to the value when <see cref="HasChecksum"/> is true;
+    /// ignored by <see cref="BarcodeType.QrCode"/>.
+    /// </summary>
     [Parameter]
     public bool ShowChecksum { get; set; } = true;
 
@@ -89,14 +116,21 @@ public partial class Barcode : ShadcnComponent
     /// <returns>The complete <c>&lt;svg&gt;…&lt;/svg&gt;</c> string.</returns>
     public string ToSvg()
     {
-        var (bars, viewBoxWidth, viewBoxHeight, checksum, error) = Encode();
+        var (geometry, error) = Encode();
 
-        var valueVisible = ShowValue && !string.IsNullOrEmpty(Value);
-        var checksumVisible = ShowValue && ShowChecksum && HasChecksum(Type) && !string.IsNullOrEmpty(checksum);
+        var bars = geometry.Bars;
+        var matrix = geometry.Matrix;
+        var checksum = geometry.Checksum;
+        var isMatrix = geometry.IsMatrix;
+
+        // A 2D symbol is a square module grid without a text line; ShowValue/ShowChecksum only
+        // apply to the 1D renderer.
+        var valueVisible = !isMatrix && ShowValue && !string.IsNullOrEmpty(Value);
+        var checksumVisible = !isMatrix && ShowValue && ShowChecksum && HasChecksum(Type) && !string.IsNullOrEmpty(checksum);
 
         var textHeight = valueVisible || checksumVisible ? Math.Max(0, FontSize) : 0;
         var textMargin = valueVisible || checksumVisible ? Math.Max(0, TextMarginTop) : 0;
-        var barsHeight = error is null ? viewBoxHeight : 0;
+        var barsHeight = error is null ? geometry.Height : 0;
         var svgHeight = error is not null
             ? Math.Max(80, textHeight + (2 * Math.Max(0, TextMarginTop)))
             : barsHeight + (valueVisible || checksumVisible ? textMargin + textHeight : 0);
@@ -106,9 +140,11 @@ public partial class Barcode : ShadcnComponent
             svgHeight = 1;
         }
 
-        var svgWidth = error is not null ? ErrorViewBoxWidth : Format(viewBoxWidth);
+        var svgWidth = error is not null ? ErrorViewBoxWidth : Format(geometry.Width);
         var width = string.IsNullOrWhiteSpace(Width) ? "100%" : Width;
-        var height = string.IsNullOrWhiteSpace(Height) ? "80px" : Height;
+        var height = !string.IsNullOrWhiteSpace(Height)
+            ? Height
+            : isMatrix ? width : "80px";
         var foreground = string.IsNullOrWhiteSpace(Foreground) ? "#000" : Foreground;
         var background = string.IsNullOrWhiteSpace(Background) ? "#FFF" : Background;
 
@@ -119,7 +155,7 @@ public partial class Barcode : ShadcnComponent
           .Append(" aria-label=\"").Append(Escape(EffectiveAriaLabel)).Append('"')
           .Append(" viewBox=\"0 0 ").Append(svgWidth).Append(' ').Append(Format(svgHeight)).Append('"')
           .Append(" width=\"").Append(Escape(width)).Append('"')
-          .Append(" height=\"").Append(Escape(height)).Append('"')
+          .Append(" height=\"").Append(Escape(height!)).Append('"')
           .Append(" shape-rendering=\"crispEdges\"");
 
         if (!string.IsNullOrWhiteSpace(Classes))
@@ -147,6 +183,10 @@ public partial class Barcode : ShadcnComponent
             AppendFontSize(sb, textHeight > 0 ? textHeight : 12);
             AppendValueStyle(sb);
             sb.Append('>').Append(Escape(error)).Append("</text>");
+        }
+        else if (matrix is not null)
+        {
+            AppendMatrixPath(sb, matrix, foreground);
         }
         else if (bars.Count > 0)
         {
@@ -178,29 +218,66 @@ public partial class Barcode : ShadcnComponent
         return sb.ToString();
     }
 
+    private static void AppendMatrixPath(StringBuilder sb, BarcodeMatrix matrix, string foreground)
+    {
+        // Horizontal run-length encoding: every run becomes one closed one-module-high subpath.
+        sb.Append("<path d=\"");
+        for (var y = 0; y < matrix.Size; y++)
+        {
+            for (var x = 0; x < matrix.Size;)
+            {
+                if (!matrix.Modules[y, x])
+                {
+                    x++;
+                    continue;
+                }
+
+                var start = x;
+                while (x < matrix.Size && matrix.Modules[y, x])
+                {
+                    x++;
+                }
+
+                sb.Append('M').Append(start.ToString(CultureInfo.InvariantCulture))
+                  .Append(' ').Append(y.ToString(CultureInfo.InvariantCulture))
+                  .Append('h').Append((x - start).ToString(CultureInfo.InvariantCulture))
+                  .Append("v1h-").Append((x - start).ToString(CultureInfo.InvariantCulture))
+                  .Append('z');
+            }
+        }
+
+        sb.Append("\" fill=\"").Append(Escape(foreground))
+          .Append("\" shape-rendering=\"crispEdges\"></path>");
+    }
+
     private string EffectiveAriaLabel => string.IsNullOrWhiteSpace(AriaLabel)
         ? ShadcnLocalizer.Format("Barcode {0}", Value)
         : AriaLabel;
 
     private string? Classes => MergeClass("cn-barcode block h-auto max-w-full");
 
-    private (IReadOnlyList<BarcodeRect> Bars, double Width, double Height, string? Checksum, string? Error) Encode()
+    private (BarcodeGeometry Geometry, string? Error) Encode()
     {
         if (string.IsNullOrEmpty(Value))
         {
-            return (Array.Empty<BarcodeRect>(), 1, Math.Max(0, BarHeight), null, null);
+            return (new BarcodeGeometry(Array.Empty<BarcodeRect>(), 1, Math.Max(0, BarHeight), null), null);
         }
 
         try
         {
-            var geometry = BarcodeEncoder.Encode(Type, Value, Math.Max(0, BarHeight), QuietZoneModules);
-            return (geometry.Bars, geometry.Width, geometry.Height, geometry.Checksum, null);
+            return (BarcodeEncoder.Encode(
+                Type,
+                Value,
+                Math.Max(0, BarHeight),
+                QuietZoneModules,
+                ErrorCorrection,
+                QrVersion), null);
         }
         catch (Exception exception) when (exception is ArgumentException or InvalidOperationException or FormatException)
         {
             // Radzen swallows encoder failures the same way: the page keeps rendering and the error
             // is visible inside the SVG instead of surfacing as an unhandled render exception.
-            return (Array.Empty<BarcodeRect>(), 1, Math.Max(0, BarHeight), null, exception.Message);
+            return (new BarcodeGeometry(Array.Empty<BarcodeRect>(), 1, Math.Max(0, BarHeight), null), exception.Message);
         }
     }
 

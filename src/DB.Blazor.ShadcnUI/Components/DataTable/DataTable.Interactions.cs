@@ -223,6 +223,7 @@ public partial class DataTable<TItem> : IAsyncDisposable
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         await base.OnAfterRenderAsync(firstRender);
+        await AfterRenderSettingsAsync(firstRender);
         await AfterRenderLoadDataAsync();
         AfterRenderChildren();
 

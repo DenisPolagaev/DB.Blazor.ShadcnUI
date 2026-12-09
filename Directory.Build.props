@@ -4,13 +4,19 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
-    <Version>0.6.0</Version>
+    <Version>0.7.0</Version>
     <Authors>Denis Polagaev</Authors>
     <Company>DP</Company>
     <Product>DB.Blazor.ShadcnUI</Product>
     <RepositoryUrl>https://github.com/DenisPolagaev/DB.Blazor.ShadcnUI</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://github.com/DenisPolagaev/DB.Blazor.ShadcnUI</PackageProjectUrl>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageIcon>icon.png</PackageIcon>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
     <Deterministic>true</Deterministic>
     <!-- Warnings fail the build: the component contract (data-slot markup, class merge) is pinned by tests. -->
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
@@ -25,5 +31,10 @@
     <IsPackable>false</IsPackable>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- One package icon for every packable project; the file lives at the repository root. -->
+    <None Include="$(MSBuildThisFileDirectory)assets/icon.png" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
 
 </Project>

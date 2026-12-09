@@ -21,6 +21,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 public partial class DataTable<TItem> : ShadcnComponent
 {
     private readonly HashSet<string> _selected = new(StringComparer.Ordinal);
+    private string? _selectionAnchorId;
     private readonly HashSet<string> _hiddenColumns = new(StringComparer.Ordinal);
     private readonly List<DataTableSortDescriptor> _sorting = new();
     private readonly Dictionary<string, string> _columnFilterText = new(StringComparer.Ordinal);
@@ -95,6 +96,13 @@ public partial class DataTable<TItem> : ShadcnComponent
     /// <see cref="DataTableSelectionMode.None"/> disables selection. Selection still requires
     /// <see cref="RowId"/> and <see cref="Selectable"/>.
     /// </summary>
+    /// <remarks>
+    /// In <see cref="DataTableSelectionMode.Multiple"/> and
+    /// <see cref="DataTableSelectionMode.CheckBox"/> a shift-click selects the range between the
+    /// last clicked row and the clicked row (in the current filtered/sorted order). The checkbox
+    /// header selects or clears every row matching the current filters, not only the current page;
+    /// selected ids stay selected while paging and filtering.
+    /// </remarks>
     [Parameter]
     public DataTableSelectionMode SelectionMode { get; set; } = DataTableSelectionMode.CheckBox;
 
@@ -704,12 +712,12 @@ public partial class DataTable<TItem> : ShadcnComponent
             _sorting.RemoveAll(descriptor => !ids.Contains(descriptor.ColumnId));
             foreach (var column in Columns)
             {
-                if (column.FilterKind != DataTableColumnFilterKind.Text)
+                if (column.EffectiveFilterKind != DataTableColumnFilterKind.Text)
                 {
                     _columnFilterText.Remove(column.Id);
                 }
 
-                if (column.FilterKind != DataTableColumnFilterKind.Faceted)
+                if (column.EffectiveFilterKind != DataTableColumnFilterKind.Faceted)
                 {
                     _facetFilters.Remove(column.Id);
                 }
@@ -914,13 +922,19 @@ public partial class DataTable<TItem> : ShadcnComponent
         await RequestLoadDataAsync();
     }
 
-    /// <summary>Raises <see cref="StateChanged"/> with <see cref="GetState"/> when a handler is attached.</summary>
+    /// <summary>
+    /// Raises <see cref="StateChanged"/> with <see cref="GetState"/> when a handler is attached and
+    /// then runs <see cref="SaveSettings"/>.
+    /// </summary>
     private async Task RaiseStateChangedAsync()
     {
+        var state = GetState();
         if (StateChanged.HasDelegate)
         {
-            await StateChanged.InvokeAsync(GetState());
+            await StateChanged.InvokeAsync(state);
         }
+
+        await SaveSettingsAsync(state);
     }
 
     private void NormalizeColumnOrder()
@@ -1035,10 +1049,17 @@ public partial class DataTable<TItem> : ShadcnComponent
             }
         }
 
+        var filteredRowIds = new List<string>(leaves.Count);
         var selectedTotal = 0;
         foreach (var leaf in leaves)
         {
-            if (leaf.RowId is not null && _selected.Contains(leaf.RowId))
+            if (leaf.RowId is null)
+            {
+                continue;
+            }
+
+            filteredRowIds.Add(leaf.RowId);
+            if (_selected.Contains(leaf.RowId))
             {
                 selectedTotal++;
             }
@@ -1057,6 +1078,9 @@ public partial class DataTable<TItem> : ShadcnComponent
             selectedTotal,
             pageRowIds.Count > 0 && selectedOnPage == pageRowIds.Count,
             selectedOnPage > 0 && selectedOnPage < pageRowIds.Count,
+            filteredRowIds.Count > 0 && selectedTotal == filteredRowIds.Count,
+            selectedTotal > 0 && selectedTotal < filteredRowIds.Count,
+            filteredRowIds,
             ordered,
             CollectPageItems(pageRoots));
     }
@@ -1278,7 +1302,10 @@ public partial class DataTable<TItem> : ShadcnComponent
         builder => builder.AddContent(0, column.Header);
 
     private static RenderFragment CellContent(DataTableColumn<TItem> column, TItem item) =>
-        column.Cell?.Invoke(item) ?? NoContent;
+        column.Cell?.Invoke(item)
+        ?? (column.Type is null
+            ? NoContent
+            : (RenderFragment)(builder => builder.AddContent(0, DefaultCellText(column, item))));
 
     private string? GetRowId(TItem item)
     {
@@ -1565,17 +1592,20 @@ public partial class DataTable<TItem> : ShadcnComponent
     }
 
     /// <summary>Applies the click selection for the current mode, then raises <see cref="RowClick"/>.</summary>
-    private async Task OnRowClickAsync(TItem item)
+    private async Task OnRowClickAsync(TItem item, MouseEventArgs? args = null)
     {
-        await SelectRowFromClickAsync(item);
+        await SelectRowFromClickAsync(item, args);
         if (RowClick.HasDelegate)
         {
             await RowClick.InvokeAsync(item);
         }
     }
 
-    /// <summary>Single replaces the selection, multiple toggles the row; checkbox mode ignores clicks.</summary>
-    private async Task SelectRowFromClickAsync(TItem item)
+    /// <summary>
+    /// Single replaces the selection, multiple toggles the row; checkbox mode ignores row clicks.
+    /// A shift-click in multiple mode selects the range between the last clicked row and this one.
+    /// </summary>
+    private async Task SelectRowFromClickAsync(TItem item, MouseEventArgs? args)
     {
         if (!CanSelect)
         {
@@ -1599,10 +1629,21 @@ public partial class DataTable<TItem> : ShadcnComponent
 
                 _selected.Clear();
                 _selected.Add(id);
+                _selectionAnchorId = id;
                 changed = true;
                 break;
             case DataTableSelectionMode.Multiple:
-                changed = _selected.Remove(id) || _selected.Add(id);
+                if (args?.ShiftKey == true && _selectionAnchorId is { } anchor &&
+                    !string.Equals(anchor, id, StringComparison.Ordinal))
+                {
+                    changed = SelectRange(anchor, id, select: true);
+                }
+                else
+                {
+                    changed = _selected.Remove(id) || _selected.Add(id);
+                    _selectionAnchorId = id;
+                }
+
                 break;
             default:
                 return;
@@ -1658,16 +1699,21 @@ public partial class DataTable<TItem> : ShadcnComponent
         }
     }
 
+    /// <summary>
+    /// The header checkbox: selects or deselects every row matching the current filters (not only
+    /// the rows of the current page). In <see cref="LoadData"/> mode the known rows are the current
+    /// server page, so that is the scope the header can select.
+    /// </summary>
     private async Task TogglePageSelectionAsync()
     {
         var view = View;
-        if (view.PageRowIds.Count == 0)
+        if (view.FilteredRowIds.Count == 0)
         {
             return;
         }
 
-        var selectAll = !view.AllPageSelected;
-        foreach (var id in view.PageRowIds)
+        var selectAll = !view.AllFilteredSelected;
+        foreach (var id in view.FilteredRowIds)
         {
             if (selectAll)
             {
@@ -1747,6 +1793,9 @@ public partial class DataTable<TItem> : ShadcnComponent
         int FilteredSelectedCount,
         bool AllPageSelected,
         bool SomePageSelected,
+        bool AllFilteredSelected,
+        bool SomeFilteredSelected,
+        IReadOnlyList<string> FilteredRowIds,
         IReadOnlyList<TItem> FilteredItems,
         IReadOnlyList<TItem> PageItems);
 }

@@ -4,16 +4,22 @@ using Microsoft.JSInterop;
 namespace DB.Blazor.ShadcnUI.Components;
 
 /// <summary>
-/// shadcn/ui <c>DialogContent</c>: overlay + panel. There is no DOM portal in Blazor, so the
-/// component renders a <c>data-slot="dialog-portal"</c> wrapper in place and positions the panel
-/// with <c>position: fixed</c>; the modal behaviour (focus trap, Escape, scroll lock) is attached
-/// after the content renders.
+/// shadcn/ui <c>DialogContent</c>: overlay + panel. The component renders a
+/// <c>data-slot="dialog-portal"</c> wrapper in place and positions the panel with
+/// <c>position: fixed</c>; the modal behaviour (focus trap, Escape, scroll lock) is attached after
+/// the content renders.
 /// </summary>
 /// <remarks>
 /// <para>
 /// The size/style parameters are applied inline, so a consumer can override the preset width
 /// without a Tailwind build. <see cref="Side"/> docks the panel to an edge like a sheet; the
 /// <c>data-side</c> attribute is always rendered for styling hooks.
+/// </para>
+/// <para>
+/// With <see cref="ShadcnModalRoot.Portal"/> on, the stable host wrapper is moved into
+/// <see cref="ShadcnModalRoot.Container"/> (or <c>document.body</c>) by <c>dp-shadcn.js</c>
+/// (<c>portalToBody</c>) and returned on dispose (<c>restorePortal</c>). The flag is opt-in and
+/// defaults to <see langword="false"/>, so the default markup and stacking are unchanged.
 /// </para>
 /// <para>
 /// <see cref="Draggable"/> and <see cref="Resizable"/> render the drag handle and resize handles
@@ -27,6 +33,7 @@ public partial class DialogContent : ShadcnOverlayBase
     private const string DialogModulePath = "./_content/DB.Blazor.ShadcnUI/dp-dialog.js";
 
     private ElementReference _panel;
+    private ElementReference _portalHost;
     private IJSObjectReference? _dialogModule;
     private DotNetObjectReference<DialogContent>? _dialogSelf;
     private bool _dialogBound;
@@ -37,6 +44,18 @@ public partial class DialogContent : ShadcnOverlayBase
     /// <summary>The dialog root this content belongs to.</summary>
     [CascadingParameter]
     public Dialog? Root { get; set; }
+
+    /// <summary>Subscribes to the root state so a nested/consumer-rendered panel updates on close.</summary>
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        if (Root is not null)
+        {
+            Root.Changed += HandleRootChanged;
+        }
+    }
+
+    private void HandleRootChanged() => _ = InvokeAsync(StateHasChanged);
 
     /// <summary>Renders the built-in close button (shadcn's <c>showCloseButton</c>).</summary>
     [Parameter]
@@ -198,6 +217,7 @@ public partial class DialogContent : ShadcnOverlayBase
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         var open = Root?.IsVisible == true;
+        await SyncPortalAsync(_portalHost, Root?.Portal == true, Root?.Container);
 
         if (Modal)
         {
@@ -232,6 +252,11 @@ public partial class DialogContent : ShadcnOverlayBase
     /// <inheritdoc />
     protected override async ValueTask DisposeOverlayAsync()
     {
+        if (Root is not null)
+        {
+            Root.Changed -= HandleRootChanged;
+        }
+
         _dialogDisposed = true;
         await UnbindDialogAsync();
         _dialogSelf?.Dispose();

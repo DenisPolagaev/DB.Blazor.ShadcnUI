@@ -42,6 +42,10 @@ public partial class DatePicker : ShadcnComponent, IDisposable
     private DateTime? _lastValue;
     private string? _lastFormatKey;
     private bool _lastOpen;
+    private readonly List<DateOnly> _dates = [];
+    private IReadOnlyList<DateOnly>? _datesView;
+    private IReadOnlyList<DateOnly>? _lastValuesParameter;
+    private bool _datesInitialized;
 
     /// <summary>Creates the picker and its validation-state watcher.</summary>
     public DatePicker()
@@ -159,6 +163,84 @@ public partial class DatePicker : ShadcnComponent, IDisposable
     [Parameter]
     public RenderFragment? FooterTemplate { get; set; }
 
+    /// <summary>
+    /// Extra day matcher forwarded to <see cref="Calendar.DisabledDays"/>: a day for which this
+    /// returns <c>true</c> cannot be picked. <see cref="Disabled"/> and <see cref="ReadOnly"/>
+    /// still disable every day regardless of this predicate.
+    /// </summary>
+    [Parameter]
+    public Func<DateOnly, bool>? DisabledDays { get; set; }
+
+    /// <summary>
+    /// Customises a day cell: the fragment is appended to the day button content (the calendar's
+    /// <see cref="Calendar.DayContent"/> hook) and receives the cell's date. The day number and
+    /// the selection/keyboard wiring are kept, so this is for extra content (a price, a dot)
+    /// rather than a replacement button. Use <see cref="Calendar.DayButton"/> directly for a
+    /// full replacement.
+    /// </summary>
+    [Parameter]
+    public RenderFragment<DateOnly>? DateRender { get; set; }
+
+    /// <summary>
+    /// Renders the calendar (and the optional time row/footer) in place instead of inside a
+    /// popover. No trigger is rendered and no floating panel is created; the field still works
+    /// as a typable input above the inline panel.
+    /// </summary>
+    [Parameter]
+    public bool Inline { get; set; }
+
+    /// <summary>
+    /// Switches the picker to multiple selection: the calendar becomes
+    /// <see cref="CalendarMode.Multiple"/> and reports through <see cref="Values"/> /
+    /// <see cref="ValuesChanged"/> instead of <see cref="Value"/>. The text field is read-only in
+    /// this mode (it shows the formatted list). <see cref="Value"/> still drives the default
+    /// single mode.
+    /// </summary>
+    [Parameter]
+    public bool Multiple { get; set; }
+
+    /// <summary>
+    /// The selected dates in <see cref="Multiple"/> mode (calendar's
+    /// <see cref="Calendar.SelectedDates"/>). Ignored in single mode.
+    /// </summary>
+    [Parameter]
+    public IReadOnlyList<DateOnly>? Values { get; set; }
+
+    /// <summary>Raised with the new date set whenever a day is toggled in <see cref="Multiple"/> mode.</summary>
+    [Parameter]
+    public EventCallback<IReadOnlyList<DateOnly>> ValuesChanged { get; set; }
+
+    /// <summary>
+    /// Initial selection of an uncontrolled <see cref="Multiple"/> picker; read once, so a later
+    /// parent change must go through <see cref="Values"/>.
+    /// </summary>
+    [Parameter]
+    public IReadOnlyList<DateOnly>? DefaultValues { get; set; }
+
+    /// <summary>
+    /// The month the calendar opens on (and the month the year dropdown starts from), independent
+    /// of the selected value. When <c>null</c> the calendar anchors on the selection or today.
+    /// </summary>
+    [Parameter]
+    public DateOnly? InitialViewDate { get; set; }
+
+    /// <summary>
+    /// Explicit bounds of the calendar's year dropdown. When set, the calendar caption switches to
+    /// the month/year dropdown so the range is visible and selectable; when <c>null</c> the
+    /// caption stays the default label and the dropdown (if any) uses the date bounds.
+    /// </summary>
+    [Parameter]
+    public CalendarYearRange? YearRange { get; set; }
+
+    /// <summary>
+    /// Overrides how typed text is parsed. Return the parsed value or <c>null</c> to reject the
+    /// draft (which reverts to the committed value). When <c>null</c> the built-in
+    /// culture/common/ISO parser is used. The returned value is still clamped to
+    /// <see cref="Min"/>/<see cref="Max"/>.
+    /// </summary>
+    [Parameter]
+    public Func<string, DateTime?>? ParseInput { get; set; }
+
     /// <summary>The culture used for formatting and parsing.</summary>
     private CultureInfo EffectiveCulture => Culture ?? ShadcnLocalizer.CurrentCulture;
 
@@ -189,17 +271,32 @@ public partial class DatePicker : ShadcnComponent, IDisposable
     /// <summary>The last day the calendar allows.</summary>
     private DateOnly? ToDate => EffectiveMax is { } max ? DateOnly.FromDateTime(max) : null;
 
-    /// <summary>All days are non-selectable while the field is read-only (the calendar stays visible).</summary>
-    private Func<DateOnly, bool>? DisabledDays => Disabled || ReadOnly ? AlwaysDisabled : null;
+    /// <summary>
+    /// The effective day matcher: every day is disabled while the field is read-only/disabled,
+    /// otherwise the consumer's <see cref="DisabledDays"/> applies.
+    /// </summary>
+    private Func<DateOnly, bool>? EffectiveDisabledDays =>
+        Disabled || ReadOnly ? AlwaysDisabled : DisabledDays;
 
     /// <summary>The rendered text: the raw draft while editing, the formatted value otherwise.</summary>
-    private string? RenderedText => _text ?? FormatValue(Value);
+    private string? RenderedText => Multiple ? FormatValues() : _text ?? FormatValue(Value);
 
     /// <summary>True when the clear button can be shown.</summary>
-    private bool CanClear => Clearable && !Disabled && !ReadOnly && Value is not null;
+    private bool CanClear =>
+        Clearable && !Disabled && !ReadOnly && (Multiple ? _dates.Count > 0 : Value is not null);
 
-    /// <summary>True when typing is blocked (read-only or manual input disabled).</summary>
-    private bool InputReadOnly => ReadOnly || !AllowManualInput;
+    /// <summary>True when typing is blocked (read-only, manual input disabled or multiple mode).</summary>
+    private bool InputReadOnly => ReadOnly || !AllowManualInput || Multiple;
+
+    /// <summary>The calendar selection model driven by the picker mode.</summary>
+    private CalendarMode CalendarSelectionMode => Multiple ? CalendarMode.Multiple : CalendarMode.Single;
+
+    /// <summary>True when the year dropdown should be shown because <see cref="YearRange"/> is set.</summary>
+    private CalendarCaptionLayout CalendarCaption =>
+        YearRange is null ? CalendarCaptionLayout.Label : CalendarCaptionLayout.Dropdown;
+
+    /// <summary>The selected dates passed to the calendar, refreshed only when the set changes.</summary>
+    private IReadOnlyList<DateOnly>? CalendarDates => _datesView;
 
     /// <summary>Placeholder shown while the value is empty.</summary>
     private string? EffectivePlaceholder => Placeholder ?? ShadcnLocalizer.Get("Pick a date");
@@ -261,6 +358,28 @@ public partial class DatePicker : ShadcnComponent, IDisposable
             _editing = false;
             _text = FormatValue(Value);
         }
+
+        if (!_datesInitialized)
+        {
+            _datesInitialized = true;
+            _lastValuesParameter = Values;
+            var initial = Values ?? DefaultValues;
+            if (initial is not null)
+            {
+                _dates.AddRange(initial);
+                _datesView = initial;
+            }
+        }
+        else if (!ReferenceEquals(Values, _lastValuesParameter))
+        {
+            _lastValuesParameter = Values;
+            if (Values is not null)
+            {
+                _dates.Clear();
+                _dates.AddRange(Values);
+                _datesView = Values;
+            }
+        }
     }
 
     /// <summary>Formats <paramref name="value"/> with the configured culture and pattern.</summary>
@@ -306,6 +425,38 @@ public partial class DatePicker : ShadcnComponent, IDisposable
     /// <summary>Formats a value with the instance options.</summary>
     private string FormatValue(DateTime? value) =>
         FormatDate(value, EffectiveCulture, Format, ShowTime, ShowSeconds, Use24Hour);
+
+    /// <summary>Formats the multiple selection as a comma-separated, date-sorted list.</summary>
+    private string FormatValues()
+    {
+        if (_dates.Count == 0)
+        {
+            return string.Empty;
+        }
+
+        var sorted = new List<DateOnly>(_dates);
+        sorted.Sort();
+        var formatted = new string[sorted.Count];
+        for (var index = 0; index < sorted.Count; index++)
+        {
+            formatted[index] = DateInputFormat.Format(
+                sorted[index].ToDateTime(TimeOnly.MinValue),
+                EffectiveCulture,
+                Format,
+                showTime: false,
+                showSeconds: false,
+                use24Hour: true);
+        }
+
+        return string.Join(", ", formatted);
+    }
+
+    /// <summary>Invokes <see cref="DateRender"/> for the calendar's day-content hook.</summary>
+    private RenderFragment RenderDayContent(CalendarDay day) => DateRender!.Invoke(day.Date);
+
+    /// <summary>The calendar day-content fragment, or <c>null</c> to keep the built-in content.</summary>
+    private RenderFragment<CalendarDay>? CalendarDayContent =>
+        DateRender is null ? null : RenderDayContent;
 
     /// <summary>Adopts an external value into the calendar/time state.</summary>
     private void AdoptValue(DateTime? value)
@@ -361,9 +512,50 @@ public partial class DatePicker : ShadcnComponent, IDisposable
         return value;
     }
 
-    /// <summary>Parses the draft with the instance culture and format.</summary>
-    private bool TryParseDraft(string text, out DateTime value, out bool hasTime) =>
-        DateInputFormat.TryParse(text, EffectiveCulture, Format, out value, out hasTime);
+    /// <summary>Parses the draft with the instance culture/format, or the consumer's <see cref="ParseInput"/>.</summary>
+    private bool TryParseDraft(string text, out DateTime value, out bool hasTime)
+    {
+        if (ParseInput is { } parse)
+        {
+            if (parse(text) is { } parsed)
+            {
+                value = parsed;
+                hasTime = parsed.TimeOfDay != TimeSpan.Zero;
+                return true;
+            }
+
+            value = default;
+            hasTime = false;
+            return false;
+        }
+
+        return DateInputFormat.TryParse(text, EffectiveCulture, Format, out value, out hasTime);
+    }
+
+    /// <summary>Replaces the multiple selection and publishes it.</summary>
+    private async Task SetValuesAsync(IReadOnlyList<DateOnly> values)
+    {
+        _dates.Clear();
+        _dates.AddRange(values);
+        _datesView = values;
+        Values = values;
+        await ValuesChanged.InvokeAsync(values);
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task HandleDatesChangedAsync(IReadOnlyList<DateOnly> dates)
+    {
+        if (Disabled || ReadOnly)
+        {
+            return;
+        }
+
+        _dates.Clear();
+        _dates.AddRange(dates);
+        _datesView = dates;
+        Values = dates;
+        await ValuesChanged.InvokeAsync(dates);
+    }
 
     /// <summary>True when the extra attributes already carry <paramref name="name"/>.</summary>
     private bool HasAdditionalAttribute(string name)
@@ -415,7 +607,11 @@ public partial class DatePicker : ShadcnComponent, IDisposable
 
         if (args.AltKey && args.Key == "ArrowDown")
         {
-            await OpenPickerAsync();
+            if (!Inline)
+            {
+                await OpenPickerAsync();
+            }
+
             return;
         }
 
@@ -514,6 +710,16 @@ public partial class DatePicker : ShadcnComponent, IDisposable
     {
         if (Disabled || ReadOnly)
         {
+            return;
+        }
+
+        if (Multiple)
+        {
+            if (_dates.Count > 0)
+            {
+                await SetValuesAsync(Array.Empty<DateOnly>());
+            }
+
             return;
         }
 

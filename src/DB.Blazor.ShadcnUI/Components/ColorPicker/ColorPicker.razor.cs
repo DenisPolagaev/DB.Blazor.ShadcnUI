@@ -326,7 +326,7 @@ public partial class ColorPicker : ShadcnComponent, IAsyncDisposable
             return;
         }
 
-        _popover.AnchorId = TriggerId;
+        _popover.SetAnchorId(TriggerId);
         if (_open)
         {
             await _popover.CloseAsync();

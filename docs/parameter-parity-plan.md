@@ -1,8 +1,8 @@
 # План: паритет параметров и багфиксы (без новых контролов)
 
-**Статус:** План 1 — реализован (0.6.0); План 2 — draft  
+**Статус:** План 1 — реализован (0.6.0); План 2 — релиз 0.7 (приоритетные разделы), 0.8–0.9 — draft
 **Дата:** 2026-12-08  
-**Версия библиотеки:** 0.5.1 → 0.6.0 (План 1) → 0.7+ (План 2)  
+**Версия библиотеки:** 0.5.1 → 0.6.0 (План 1) → 0.7.0 (План 2, приоритет) → 0.8+
 **Область:** только существующие компоненты и их публичный API.
 
 ## 0. Принципы
@@ -24,7 +24,7 @@
 ### Базовая линия
 
 - `dotnet build` — 0 warnings, 0 errors.
-- `dotnet test` — 2433/2433 passed (~36 s).
+- `dotnet test` — 2521/2521 passed (~36 s).
 - 118 папок компонентов, 504 `.razor`.
 - Локализация: `en`, `ru`.
 
@@ -187,6 +187,18 @@
 
 **Цель:** параметры и режимы, которые включают новую механику: JS, алгоритмы, виртуализацию, portal, typed editors. Новых семейств по-прежнему нет.  
 **Оценка:** ~6–10 недель; можно резать на релизы `0.7`–`0.9`.
+
+> **Статус релиза 0.7.0:** реализованы `2.1 QR/Barcode` (полный QR-энкодер),
+> `2.2 DataTable` (shift-range, select-all по фильтру, `Column.Type`, settings, responsive,
+> limited column virtualization), `2.3 Select/Combobox/DatePicker/TimePicker` (multi/filter/
+> virtualization, DateRender/Inline/Multiple/YearRange/ParseInput), большая часть `2.4`
+> (поиск Tree, debounce/лимит/виртуализация Cascader без drag-and-drop), `2.6` (Alert/Prompt/
+> OpenSide/Refresh, Tooltip/ContextMenu services, opt-in portal для Dialog/Tooltip/ContextMenu)
+> и пакетная часть `2.8` (иконка, `snupkg`, `PackageProjectUrl`).
+> Сборка — 0 warnings, unit — 2521/2521, e2e — 490/490 (известные flake проходят на retry).
+> Живая витрина: `/docs/release-07`.
+> `2.5` (EventCalendar/Gantt/Pivot depth), `2.7` (editors/charts/media depth), Tree drag-and-drop,
+> typed DataAnnotations row editing и полноценная JS-виртуализация колонок остаются на 0.8–0.9.
 
 ## 2.1. Barcode: 2D / QR как тип существующего контрола
 

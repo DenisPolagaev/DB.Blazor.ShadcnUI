@@ -30,6 +30,17 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// <c>dp-tree.js</c> owns only the two things the renderer cannot do cheaply: moving DOM focus to a
 /// node after a keyboard command, and preventing the page from scrolling under the tree.
 /// </para>
+/// <para>
+/// Search/filtering (<see cref="Searchable"/>) is an opt-in, render-time projection: it never
+/// mutates <see cref="Items"/>, never changes the expanded/checked/selected sets and never calls
+/// <see cref="ExpandAsync"/>. Consequently a search can only reveal matches inside children that
+/// are already loaded; expanding a lazy branch is still a user action.
+/// </para>
+/// <para>
+/// Drag-and-drop reordering is <b>not</b> implemented. It would need a dedicated JS module
+/// (pointer capture, drop indicators and drag/drop callbacks), so it is deliberately outside this
+/// pass; consumers that need it can compose their own wrapper around the tree.
+/// </para>
 /// </remarks>
 /// <typeparam name="TValue">
 /// The value reported by selection. For a value type use a nullable type (<c>int?</c>) when
@@ -51,6 +62,13 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
     private readonly HashSet<string> _loadedLazy = new(StringComparer.Ordinal);
     private readonly HashSet<string> _loading = new(StringComparer.Ordinal);
 
+    /// <summary>Branches the user collapsed while a search was active; cleared on every query change.</summary>
+    private readonly HashSet<string> _searchCollapsed = new(StringComparer.Ordinal);
+
+    private IReadOnlyList<TreeRow>? _visibleRows;
+    private string _searchText = string.Empty;
+    private string? _searchTextReference;
+    private bool _hasSearchTextReference;
     private IReadOnlyList<TreeItem<TValue>>? _itemsReference;
     private IReadOnlySet<string>? _expandedReference;
     private IReadOnlySet<string>? _checkedReference;
@@ -149,6 +167,61 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
     public bool ShowExpandAll { get; set; }
 
     /// <summary>
+    /// Shows a search box above the tree that filters the nodes by label. Defaults to
+    /// <c>false</c>; when disabled the tree renders exactly as before.
+    /// </summary>
+    [Parameter]
+    public bool Searchable { get; set; }
+
+    /// <summary>Placeholder of the search box; defaults to the localized "Search".</summary>
+    [Parameter]
+    public string? SearchPlaceholder { get; set; }
+
+    /// <summary>
+    /// Controlled search text. When supplied the field mirrors this value and typing raises
+    /// <see cref="SearchTextChanged"/>; when omitted the tree keeps the text internally.
+    /// </summary>
+    [Parameter]
+    public string? SearchText { get; set; }
+
+    /// <summary>
+    /// Raised with the new search text on every keystroke and when the clear button is used.
+    /// </summary>
+    [Parameter]
+    public EventCallback<string> SearchTextChanged { get; set; }
+
+    /// <summary>
+    /// Minimum number of characters a query needs before the tree filters. Defaults to <c>1</c>;
+    /// <c>0</c> behaves like <c>1</c> because an empty query never filters.
+    /// </summary>
+    [Parameter]
+    public int SearchMinLength { get; set; } = 1;
+
+    /// <summary>
+    /// Custom matcher: receives the node and the trimmed query and returns <c>true</c> to keep it.
+    /// Defaults to a case-insensitive label "contains". Branches are kept when a descendant
+    /// matches, so an override usually targets the leaf content only.
+    /// </summary>
+    [Parameter]
+    public Func<TreeItem<TValue>, string, bool>? Filter { get; set; }
+
+    /// <summary>
+    /// Text of the row shown when the search matches nothing; defaults to the localized
+    /// "No results.".
+    /// </summary>
+    [Parameter]
+    public string? NoResultsText { get; set; }
+
+    /// <summary>
+    /// Expands every branch that contains a match while a search is active. Defaults to
+    /// <c>true</c>. The search never changes the underlying expanded set and never calls
+    /// <see cref="ExpandAsync"/>, so matches inside children that are not loaded yet only appear
+    /// after the branch is expanded manually.
+    /// </summary>
+    [Parameter]
+    public bool AutoExpandMatches { get; set; } = true;
+
+    /// <summary>
     /// Raised with the item after a click on an enabled node. Disabled nodes never raise it.
     /// </summary>
     [Parameter]
@@ -230,8 +303,19 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
     /// </summary>
     private IReadOnlyList<TreeRow> Rows => _rows ??= BuildRows(Items ?? [], 1, null);
 
+    /// <summary>
+    /// The rows rendered for the current query. When no search is active this is the full row
+    /// list, so the default markup and behaviour are unchanged.
+    /// </summary>
+    private IReadOnlyList<TreeRow> VisibleRows =>
+        _visibleRows ??= IsSearchActive ? FilterRows(Rows, EffectiveQuery) : Rows;
+
     /// <summary>Drops the cached rows; every state mutation calls it.</summary>
-    private void InvalidateRows() => _rows = null;
+    private void InvalidateRows()
+    {
+        _rows = null;
+        _visibleRows = null;
+    }
 
     /// <summary>Drops the cached rows after mutating <see cref="Items"/> in place.</summary>
     public void Refresh()
@@ -244,6 +328,29 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
 
     private string EffectiveChildLoadErrorText =>
         ChildLoadErrorText ?? ShadcnLocalizer.Get("Could not load child rows.");
+
+    private string EffectiveSearchPlaceholder =>
+        SearchPlaceholder ?? ShadcnLocalizer.Get("Search");
+
+    private string EffectiveNoResultsText => NoResultsText ?? ShadcnLocalizer.Get("NoResults");
+
+    /// <summary>The trimmed query actually used for filtering.</summary>
+    private string EffectiveQuery => _searchText.Trim();
+
+    /// <summary>
+    /// True when the tree is filtering. An empty query never filters even when
+    /// <see cref="SearchMinLength"/> is <c>0</c>.
+    /// </summary>
+    private bool IsSearchActive =>
+        Searchable
+        && EffectiveQuery.Length > 0
+        && EffectiveQuery.Length >= Math.Max(0, SearchMinLength);
+
+    /// <summary>The label match used by <see cref="FilterRows"/> unless <see cref="Filter"/> overrides it.</summary>
+    private bool MatchesFilter(TreeItem<TValue> item, string query) =>
+        Filter is not null
+            ? Filter(item, query)
+            : LabelOf(item).Contains(query, StringComparison.CurrentCultureIgnoreCase);
 
     /// <summary>Whether every expandable, enabled node is expanded, for the expand-all toggle.</summary>
     private bool AreAllExpanded
@@ -328,6 +435,15 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
                 _selected.Clear();
                 _selected.Add(key);
             }
+        }
+
+        if (SearchText is not null
+            && (!_hasSearchTextReference || !string.Equals(_searchTextReference, SearchText, StringComparison.Ordinal)))
+        {
+            _hasSearchTextReference = true;
+            _searchTextReference = SearchText;
+            _searchText = SearchText;
+            _searchCollapsed.Clear();
         }
 
         InvalidateRows();
@@ -432,6 +548,7 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
             return;
         }
 
+        _searchCollapsed.Remove(row.Key);
         await EnsureExpandedAsync(row);
         await PublishExpandedAsync();
         await InvokeAsync(StateHasChanged);
@@ -446,7 +563,7 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
             return Task.CompletedTask;
         }
 
-        CollapseBranch(row);
+        CollapseRow(row);
         return PublishExpandedAsync();
     }
 
@@ -462,12 +579,13 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
 
         if (row.IsExpanded)
         {
-            CollapseBranch(row);
+            CollapseRow(row);
             await PublishExpandedAsync();
             await InvokeAsync(StateHasChanged);
             return;
         }
 
+        _searchCollapsed.Remove(row.Key);
         await EnsureExpandedAsync(row);
         if (SingleExpand)
         {
@@ -570,6 +688,16 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
         await InvokeAsync(StateHasChanged);
     }
 
+    private void CollapseRow(TreeRow row)
+    {
+        if (IsSearchActive)
+        {
+            _searchCollapsed.Add(row.Key);
+        }
+
+        CollapseBranch(row);
+    }
+
     private void CollapseBranch(TreeRow row)
     {
         _expanded.Remove(row.Key);
@@ -590,11 +718,14 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
         _focusedKey = row.Key;
         _pendingFocus = row.Key;
 
+        // A search renders a filtered projection; checking must still propagate through the full
+        // tree so parents and hidden siblings stay consistent.
         var target = !row.IsChecked;
-        SetBranchChecked(row, target);
+        var source = FindRow(Rows, row.Key) ?? row;
+        SetBranchChecked(source, target);
         if (AllowCheckParents)
         {
-            UpdateAncestors(row.Parent);
+            UpdateAncestors(source.Parent);
         }
 
         InvalidateRows();
@@ -748,6 +879,35 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
         await ToggleCheckAsync(row);
     }
 
+    /// <summary>Applies a typed query immediately and notifies <see cref="SearchTextChanged"/>.</summary>
+    private async Task HandleSearchInputAsync(ChangeEventArgs args)
+    {
+        var value = args.Value?.ToString() ?? string.Empty;
+        if (string.Equals(_searchText, value, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        _searchText = value;
+        _searchCollapsed.Clear();
+        _visibleRows = null;
+        await SearchTextChanged.InvokeAsync(value);
+    }
+
+    /// <summary>Clears the query (the clear-search control).</summary>
+    private async Task ClearSearchAsync()
+    {
+        if (_searchText.Length == 0)
+        {
+            return;
+        }
+
+        _searchText = string.Empty;
+        _searchCollapsed.Clear();
+        _visibleRows = null;
+        await SearchTextChanged.InvokeAsync(string.Empty);
+    }
+
     private void HandleFocusAsync(TreeRow row)
     {
         if (!Disabled && !row.Item.Disabled)
@@ -763,7 +923,7 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
             return;
         }
 
-        var rows = Flatten(Rows);
+        var rows = Flatten(VisibleRows);
         if (rows.Count == 0)
         {
             return;
@@ -858,7 +1018,7 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
     {
         if (current.IsExpanded)
         {
-            CollapseBranch(current);
+            CollapseRow(current);
             await PublishExpandedAsync();
             Focus(current);
             return;
@@ -1079,6 +1239,38 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
         }
 
         return rows;
+    }
+
+    /// <summary>
+    /// Projects the full row tree onto the rows that survive a query. A row is kept when it
+    /// matches itself or has a kept descendant; a branch with kept children is expanded while the
+    /// search is active (unless <see cref="AutoExpandMatches"/> is off). The projection never
+    /// touches the expand/check/select sets and never calls <see cref="ExpandAsync"/>.
+    /// </summary>
+    private IReadOnlyList<TreeRow> FilterRows(IReadOnlyList<TreeRow> rows, string query)
+    {
+        var result = new List<TreeRow>(rows.Count);
+        foreach (var row in rows)
+        {
+            var children = FilterRows(row.Children, query);
+            var selfMatch = MatchesFilter(row.Item, query);
+            if (!selfMatch && children.Count == 0)
+            {
+                continue;
+            }
+
+            var clone = row.Clone(children);
+            clone.Matched = selfMatch;
+            // In the filtered projection only a branch with visible children keeps its toggle;
+            // the rest render as leaves for the duration of the search.
+            clone.HasChildren = children.Count > 0;
+            clone.IsExpanded = children.Count > 0
+                && !_searchCollapsed.Contains(row.Key)
+                && (AutoExpandMatches || _expanded.Contains(row.Key));
+            result.Add(clone);
+        }
+
+        return result;
     }
 
     private static string KeyOf(TreeItem<TValue> item) =>
@@ -1387,5 +1579,24 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
         public bool IsIndeterminate { get; set; }
 
         public bool IsLoading { get; set; }
+
+        /// <summary>True when the row itself matched the active search query.</summary>
+        public bool Matched { get; set; }
+
+        /// <summary>Copies this row into a render-only row with a filtered child list.</summary>
+        internal TreeRow Clone(IReadOnlyList<TreeRow> children)
+        {
+            var clone = new TreeRow(Item, Key, Level, Parent)
+            {
+                HasChildren = HasChildren,
+                IsExpanded = IsExpanded,
+                IsChecked = IsChecked,
+                IsSelected = IsSelected,
+                IsIndeterminate = IsIndeterminate,
+                IsLoading = IsLoading,
+            };
+            clone.Children = children as List<TreeRow> ?? [.. children];
+            return clone;
+        }
     }
 }

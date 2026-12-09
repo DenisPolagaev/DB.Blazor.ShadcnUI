@@ -148,6 +148,21 @@ public partial class ResponsiveDialog : ShadcnComponent, IAsyncDisposable
     [Parameter]
     public int ZIndex { get; set; } = 50;
 
+    /// <summary>
+    /// Moves the desktop panel into <see cref="Container"/> (or <c>document.body</c>) after render;
+    /// <see langword="false"/> by default, keeping the in-place markup. The mobile drawer is not
+    /// portalled by this flag.
+    /// </summary>
+    [Parameter]
+    public bool Portal { get; set; }
+
+    /// <summary>
+    /// CSS selector of the portal target; <see langword="null"/> uses <c>document.body</c>. Ignored
+    /// unless <see cref="Portal"/> is <see langword="true"/>.
+    /// </summary>
+    [Parameter]
+    public string? Container { get; set; }
+
     /// <summary>The dialog/drawer body, shared by both trees.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }

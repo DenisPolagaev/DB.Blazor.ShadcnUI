@@ -1,0 +1,20 @@
+@namespace DB.Blazor.ShadcnUI.Components
+
+@inherits ShadcnComponent
+
+@* The remove affordance of a multi-select chip. It is a Razor component (not a hand-built span)
+   so `@onclick:stopPropagation` can keep the click from also toggling the Select trigger. *@
+<span role="button" tabindex="-1" data-slot="select-chip-remove"
+      aria-label="@ShadcnLocalizer.Get("Remove")" class="cn-select-chip-remove"
+      @onclick="HandleClickAsync" @onclick:stopPropagation="true">@ChildContent</span>
+
+@code {
+    /// <summary>Invoked when the remove control is clicked.</summary>
+    [Parameter] public EventCallback<Microsoft.AspNetCore.Components.Web.MouseEventArgs> OnRemove { get; set; }
+
+    /// <summary>The glyph or text inside the remove control.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private Task HandleClickAsync(Microsoft.AspNetCore.Components.Web.MouseEventArgs args) =>
+        OnRemove.InvokeAsync(args);
+}

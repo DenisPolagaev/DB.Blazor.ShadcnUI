@@ -30,6 +30,28 @@ public abstract class ShadcnFloatingRoot : ShadcnComponent, IDisposable
     [Parameter]
     public bool DefaultOpen { get; set; }
 
+    /// <summary>
+    /// Moves the rendered panel into <see cref="Container"/> (or <c>document.body</c>) after it
+    /// renders; <see langword="false"/> by default, which keeps the in-place markup.
+    /// </summary>
+    /// <remarks>
+    /// Opt-in and best-effort: the panel's content component calls the shared
+    /// <c>portalToBody</c>/<c>restorePortal</c> module, so the flag only has an effect on panels
+    /// wired for it (currently <c>TooltipContent</c> and <c>ContextMenuContent</c>;
+    /// <c>PopoverContent</c> remains in place). The floating placement, outside-click handling and
+    /// Escape continue to work wherever the panel lives in the DOM.
+    /// </remarks>
+    [Parameter]
+    public bool Portal { get; set; }
+
+    /// <summary>
+    /// CSS selector of the portal target; <see langword="null"/> (the default) uses
+    /// <c>document.body</c>. Ignored unless <see cref="Portal"/> is <see langword="true"/>; an
+    /// unknown selector falls back to <c>document.body</c>.
+    /// </summary>
+    [Parameter]
+    public string? Container { get; set; }
+
     /// <summary>Trigger + content.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
@@ -53,7 +75,20 @@ public abstract class ShadcnFloatingRoot : ShadcnComponent, IDisposable
     /// The id of an explicit anchor element (<see cref="Components.PopoverAnchor"/>). When set the
     /// panel is positioned against it instead of the trigger, like Radix's <c>Popover.Anchor</c>.
     /// </summary>
+    /// <remarks>
+    /// Parameter so a programmatic host (<see cref="Components.TooltipService"/>) can point a
+    /// tooltip at an existing page element without rendering a trigger of its own.
+    /// </remarks>
+    [Parameter]
     public string? AnchorId { get; set; }
+
+    /// <summary>
+    /// Sets the anchor from a part that owns the element (for example <c>PopoverAnchor</c> or a
+    /// composition such as Cascader). Using a method keeps the parameter assignable from markup
+    /// without BL0005 when a nested component updates it at runtime.
+    /// </summary>
+    /// <param name="anchorId">The anchor element id, or <c>null</c> to fall back to the trigger.</param>
+    public void SetAnchorId(string? anchorId) => AnchorId = anchorId;
 
     /// <inheritdoc />
     protected override void OnInitialized()

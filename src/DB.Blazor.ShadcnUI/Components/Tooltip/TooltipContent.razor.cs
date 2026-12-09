@@ -6,6 +6,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 public partial class TooltipContent : ShadcnDismissableBase
 {
     private ElementReference _panel;
+    private ElementReference _portalHost;
 
     /// <summary>The tooltip root this content belongs to.</summary>
     [CascadingParameter]
@@ -29,7 +30,9 @@ public partial class TooltipContent : ShadcnDismissableBase
         if (Root is not null)
         {
             ConfigurePosition(
-                Root.TriggerId,
+                // A programmatic tooltip (TooltipService) anchors to an existing element instead of
+                // its own (absent) trigger.
+                Root.AnchorId ?? Root.TriggerId,
                 Side,
                 "center",
                 SideOffset,
@@ -41,7 +44,11 @@ public partial class TooltipContent : ShadcnDismissableBase
     }
 
     /// <inheritdoc />
-    protected override Task OnAfterRenderAsync(bool firstRender) => SyncAsync(_panel, Root?.IsVisible == true);
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await SyncPortalAsync(_portalHost, Root?.Portal == true, Root?.Container);
+        await SyncAsync(_panel, Root?.IsVisible == true);
+    }
 
     /// <inheritdoc />
     protected override Task RequestDismissAsync() => Root?.CloseAsync() ?? Task.CompletedTask;

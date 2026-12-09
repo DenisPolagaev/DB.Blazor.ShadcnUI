@@ -278,6 +278,15 @@ public partial class Calendar : ShadcnComponent, IDisposable
     [Parameter]
     public DateOnly? ToDate { get; set; }
 
+    /// <summary>
+    /// Explicit bounds of the year dropdown in <see cref="CalendarCaptionLayout.Dropdown"/> mode.
+    /// When <c>null</c> the dropdown spans <see cref="FromDate"/>/<see cref="ToDate"/> (or the
+    /// displayed year ±100). A set range takes precedence over those defaults; the displayed
+    /// month's year is always included.
+    /// </summary>
+    [Parameter]
+    public CalendarYearRange? YearRange { get; set; }
+
     /// <summary>Variant of the previous/next buttons (DayPicker's <c>buttonVariant</c>); <c>ghost</c> by default.</summary>
     [Parameter]
     public ButtonVariant ButtonVariant { get; set; } = ButtonVariant.Ghost;
@@ -941,8 +950,8 @@ public partial class Calendar : ShadcnComponent, IDisposable
 
     private IEnumerable<int> YearOptions(DateOnly month)
     {
-        var first = FromDate?.Year ?? month.Year - 100;
-        var last = ToDate?.Year ?? month.Year + 100;
+        var first = YearRange?.Start ?? FromDate?.Year ?? month.Year - 100;
+        var last = YearRange?.End ?? ToDate?.Year ?? month.Year + 100;
         first = Math.Clamp(Math.Min(first, month.Year), 1, 9999);
         last = Math.Clamp(Math.Max(last, month.Year), 1, 9999);
 

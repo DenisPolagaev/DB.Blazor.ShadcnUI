@@ -22,13 +22,15 @@ public enum DataTableSelectionMode
     Single,
 
     /// <summary>
-    /// A row click toggles the row in the selection. No checkbox column is rendered.
+    /// A row click toggles the row in the selection; a shift-click selects the range from the last
+    /// clicked row to this one. No checkbox column is rendered.
     /// </summary>
     Multiple,
 
     /// <summary>
-    /// The leading checkbox column and its select-all header checkbox (the previous behaviour).
-    /// Row clicks do not change the selection.
+    /// The leading checkbox column and its select-all header checkbox. The header selects or clears
+    /// every row matching the current filters (not only the current page), and a shift-click selects
+    /// a range. Row clicks do not change the selection.
     /// </summary>
     CheckBox,
 }

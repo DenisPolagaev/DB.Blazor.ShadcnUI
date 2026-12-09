@@ -8,15 +8,15 @@ using Xunit;
 namespace DB.Blazor.ShadcnUI.Tests;
 
 /// <summary>
-/// Pins the Plan 1 data-component additions: DataTable selection modes, row/cell events, loading,
+/// Pins the Data-component additions: DataTable selection modes, row/cell events, loading,
 /// custom rows and header visibility; the EventCalendar, Kanban and Gantt templates and callbacks;
 /// and the Tree lazy-load retry, expand-all and item events.
 /// </summary>
-public class Plan1DataTests : BunitContext
+public class DataControlParityTests : BunitContext
 {
     private const string TreeModulePath = "./_content/DB.Blazor.ShadcnUI/dp-tree.js";
 
-    public Plan1DataTests()
+    public DataControlParityTests()
     {
         JSInterop.Mode = JSRuntimeMode.Loose;
         JSInterop.SetupModule(ShadcnJs.ModulePath);

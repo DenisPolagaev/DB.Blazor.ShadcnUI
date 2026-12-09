@@ -3,7 +3,7 @@
 @typeparam TItem
 
 <CascadingValue Value="this" IsFixed="true">
-    @if (ChildContent is null && Items is not null)
+    @if (ChildContent is null && (Items is not null || ItemsProvider is not null))
     {
         <SelectTrigger>
             <SelectValue Placeholder="@Placeholder" />
@@ -19,7 +19,7 @@
 @if (!string.IsNullOrEmpty(Name))
 {
     <select name="@Name" aria-hidden="true" tabindex="-1" required="@Required" autocomplete="@AutoComplete"
-            disabled="@Disabled"
+            multiple="@Multiple" disabled="@Disabled"
             style="position: fixed; opacity: 0; pointer-events: none; width: 0; height: 0; overflow: hidden"
             @onchange="HandleNativeChangeAsync">
         @if (!HasValue)

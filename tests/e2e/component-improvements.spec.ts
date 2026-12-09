@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { openDocs } from "./helpers";
 
 /**
- * Plan 1 improvements: the newly documented behaviours of the demo components.
+ * Component improvements: the newly documented behaviours of the demo components.
  *
  * Every test drives the live example card of its docs page (`<div class="docs-example">` with the
  * upstream title) and asserts the public DOM contract — `data-slot`, `data-*` state and ARIA —
@@ -18,7 +18,7 @@ function section(page: Page, title: string) {
     .locator("xpath=following-sibling::div[contains(@class,'docs-example')][1]");
 }
 
-test.describe("plan 1 improvements", () => {
+test.describe("component improvements", () => {
   test("masked date input formats digits and reports the unmasked value", async ({ page }) => {
     await openDocs(page, "input", "input");
 

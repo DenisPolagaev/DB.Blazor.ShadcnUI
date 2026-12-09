@@ -16,6 +16,8 @@
     <PackageVersion Include="bunit" Version="2.15.2" />
     <PackageVersion Include="xunit.v3" Version="4.0.3" />
     <PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
+    <!-- Test-only QR/barcode decoder: the library itself has no third-party runtime dependency. -->
+    <PackageVersion Include="ZXing.Net" Version="0.16.11" />
   </ItemGroup>
 
   <ItemGroup Label="Demo (the sample hosts both render modes on net10.0)">

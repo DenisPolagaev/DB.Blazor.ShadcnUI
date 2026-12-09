@@ -9,13 +9,13 @@ using Xunit;
 namespace DB.Blazor.ShadcnUI.Tests;
 
 /// <summary>
-/// Pins the Plan 1 accessibility additions: the <c>AriaLabel</c>/<c>Role</c> parameters of the
+/// Pins the Accessibility additions: the <c>AriaLabel</c>/<c>Role</c> parameters of the
 /// display components, the labelled Carousel/Resizable/Calendar regions and the MediaPlayer
 /// <c>Muted</c>/<c>Volume</c>/<c>ShowControls</c>/<c>ShowTime</c> surface.
 /// </summary>
-public class Plan1A11yMediaTests : BunitContext
+public class A11yMediaTests : BunitContext
 {
-    public Plan1A11yMediaTests()
+    public A11yMediaTests()
     {
         // Components import their JS modules in OnAfterRender; loose mode keeps the markup tests
         // deterministic without a browser.

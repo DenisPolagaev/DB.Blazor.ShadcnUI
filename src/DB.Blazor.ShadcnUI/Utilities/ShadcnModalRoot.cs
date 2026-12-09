@@ -31,9 +31,40 @@ public abstract class ShadcnModalRoot : ShadcnComponent, IDisposable
     [Parameter]
     public bool DefaultOpen { get; set; }
 
+    /// <summary>
+    /// Moves the rendered panel into <see cref="Container"/> (or <c>document.body</c>) after it
+    /// renders; <see langword="false"/> by default, which keeps the in-place markup.
+    /// </summary>
+    /// <remarks>
+    /// Opt-in and best-effort: the panel's own content component calls the shared
+    /// <c>portalToBody</c>/<c>restorePortal</c> module, so the flag only has an effect on panels
+    /// wired for it (currently <c>DialogContent</c>; <c>Sheet</c>/<c>AlertDialog</c> remain in
+    /// place). Focus trapping, Escape and the scroll lock continue to operate on the panel wherever
+    /// it lives in the DOM.
+    /// </remarks>
+    [Parameter]
+    public bool Portal { get; set; }
+
+    /// <summary>
+    /// CSS selector of the portal target; <see langword="null"/> (the default) uses
+    /// <c>document.body</c>. Ignored unless <see cref="Portal"/> is <see langword="true"/>; an
+    /// unknown selector falls back to <c>document.body</c>.
+    /// </summary>
+    [Parameter]
+    public string? Container { get; set; }
+
     /// <summary>Content of the root (trigger + content).</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>
+    /// Raised when the open/visible state changes. A panel rendered through a consumer's render
+    /// fragment (nested dialogs, portals) subscribes so it re-renders when the root finishes its
+    /// exit animation, even when the parent does not re-render that fragment.
+    /// </summary>
+    public event Action? Changed;
+
+    private void NotifyChanged() => Changed?.Invoke();
 
     /// <summary>True when the panel is open (not closing).</summary>
     public bool IsOpen => OpenChanged.HasDelegate ? Open : _internalOpen;
@@ -107,6 +138,7 @@ public abstract class ShadcnModalRoot : ShadcnComponent, IDisposable
         }
 
         _closing = false;
+        NotifyChanged();
         try
         {
             await InvokeAsync(StateHasChanged);
@@ -154,6 +186,7 @@ public abstract class ShadcnModalRoot : ShadcnComponent, IDisposable
             }
 
             await OpenChanged.InvokeAsync(true);
+            NotifyChanged();
             await InvokeAsync(StateHasChanged);
             return;
         }
@@ -175,6 +208,7 @@ public abstract class ShadcnModalRoot : ShadcnComponent, IDisposable
         }
 
         await OpenChanged.InvokeAsync(false);
+        NotifyChanged();
         await InvokeAsync(StateHasChanged);
 
         _closeCancellation?.Cancel();

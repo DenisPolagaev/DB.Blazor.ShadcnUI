@@ -244,7 +244,7 @@ public class DataTableTests : BunitContext
     }
 
     [Fact]
-    public void DataTable_SelectionOnlyCoversTheCurrentPage()
+    public void DataTable_SelectAllCoversTheFilteredRowsAcrossPages()
     {
         IReadOnlySet<string>? selection = null;
         var cut = Render<DataTable<Payment>>(parameters => parameters
@@ -254,15 +254,16 @@ public class DataTableTests : BunitContext
             .Add(table => table.PageSize, 2)
             .Add(table => table.SelectedIdsChanged, ids => selection = ids));
 
+        // The header checkbox selects the whole filtered result, not only the page.
         cut.Find("button[aria-label='Select all']").Click();
-        Assert.Equal(2, selection!.Count);
+        Assert.Equal(5, selection!.Count);
 
         cut.Find("button[aria-label='Go to next page']").Click();
-        Assert.Equal("false", cut.Find("button[aria-label='Select all']").GetAttribute("aria-checked"));
-        Assert.Contains("2 of 5 row(s) selected.", cut.Find("[data-slot='data-table-pagination']").TextContent);
+        Assert.Equal("true", cut.Find("button[aria-label='Select all']").GetAttribute("aria-checked"));
+        Assert.Contains("5 of 5 row(s) selected.", cut.Find("[data-slot='data-table-pagination']").TextContent);
 
         cut.Find("button[aria-label='Select all']").Click();
-        Assert.Equal(4, selection!.Count);
+        Assert.Empty(selection!);
     }
 
     [Fact]

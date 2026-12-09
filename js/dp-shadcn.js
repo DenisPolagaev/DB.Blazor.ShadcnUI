@@ -7,7 +7,9 @@
 //   3. floating placement — fixed positioning with flip + viewport clamping, `data-side`
 //      for the slide-in animations, and the `--radix-*-transform-origin` variable the shadcn
 //      class list consumes;
-//   4. scroll locking shared by every open modal.
+//   4. scroll locking shared by every open modal;
+//   5. opt-in portals — moving an overlay host into `document.body` (or a configured container)
+//      and returning it on close.
 //
 // There is no global namespace and no dependency: the file is imported as an ES module.
 
@@ -25,6 +27,7 @@ const FOCUSABLE = [
 
 const modalStack = [];
 const dismissables = new Set();
+const portalStates = new WeakMap();
 let scrollLocks = 0;
 let previousOverflow = "";
 let previousPaddingRight = "";
@@ -190,6 +193,65 @@ export function closeModal(id) {
   if (entry.restoreFocus !== false) {
     entry.previous?.focus?.({ preventScroll: true });
   }
+}
+
+/**
+ * Moves an opt-in overlay host into `document.body` (or the element matched by `container`) and
+ * remembers where it came from. The host passed here must be stable across renders (the component
+ * wraps its conditional panel in one), so moving it does not race Blazor adding/removing the panel.
+ * Calling it again is a no-op unless the target changed. An unknown selector falls back to body.
+ */
+export function portalToBody(element, container) {
+  if (!element || typeof document === "undefined") {
+    return;
+  }
+
+  let state = portalStates.get(element);
+  if (!state) {
+    state = { parent: element.parentNode, next: element.nextSibling, target: null };
+    portalStates.set(element, state);
+  }
+
+  let target = document.body;
+  if (container) {
+    try {
+      target = document.querySelector(container) ?? document.body;
+    } catch {
+      target = document.body;
+    }
+  }
+
+  if (!target || target === element || element.contains(target) || element.parentNode === target) {
+    state.target = target;
+    return;
+  }
+
+  state.target = target;
+  target.appendChild(element);
+}
+
+/**
+ * Returns a portalled host to the parent (and, when still possible, the sibling position) it had
+ * before `portalToBody`. Safe to call when the host was never moved or is already detached.
+ */
+export function restorePortal(element) {
+  if (!element || typeof document === "undefined") {
+    return;
+  }
+
+  const state = portalStates.get(element);
+  if (!state) {
+    return;
+  }
+
+  portalStates.delete(element);
+  const parent = state.parent;
+  if (!parent || !parent.isConnected || !element.isConnected) {
+    return;
+  }
+
+  const before = state.next && state.next.parentNode === parent ? state.next : null;
+  parent.insertBefore(element, before);
 }
 
 function triggerElement(triggerId) {

@@ -1,4 +1,5 @@
 @namespace DB.Blazor.ShadcnUI.Components
+@using Microsoft.AspNetCore.Components.Web.Virtualization
 
 @inherits ShadcnComponent
 @typeparam TItem
@@ -7,8 +8,8 @@
     Port of ReUI's `cascader` in columns mode. The popover, the breadcrumb, the search field and the
     per-level loading state are the parts a plain Combobox cannot express; the rest of the surface
     reuses the library's Popover, Input and Button class lists. Async levels are opt-in through
-    `AsyncLoader`/`LoadData`; every other mode of the upstream component (tree, footer actions,
-    virtualization) is deliberately out of scope.
+    `AsyncLoader`/`LoadData`; search min-length/debounce/max-results and Virtualize are additive and
+    off (or behaviour-preserving) by default. Upstream tree/footer-action modes stay out of scope.
 *@
 
 <div data-slot="cascader" id="@Id" data-disabled="@(Disabled ? "true" : null)"
@@ -116,11 +117,11 @@
                         }
 
                         <SearchIcon Class="text-muted-foreground size-4 shrink-0" />
-                        <input @ref="_searchInput" data-slot="cascader-input" type="text" value="@_query"
+                        <input @ref="_searchInput" data-slot="cascader-input" type="text" value="@_searchText"
                                placeholder="@EffectiveSearchPlaceholder"
                                class="placeholder:text-muted-foreground h-8 w-full min-w-0 flex-1 bg-transparent px-1.5 text-sm outline-none"
                                aria-label="@EffectiveSearchPlaceholder" @oninput="HandleSearchInput" @onkeydown:stopPropagation="true" />
-                        @if (!string.IsNullOrEmpty(_query))
+                        @if (!string.IsNullOrEmpty(_searchText))
                         {
                             <button type="button" data-slot="cascader-search-clear" aria-label="@ShadcnLocalizer.Get("Clear search")"
                                     class="text-muted-foreground hover:bg-accent hover:text-accent-foreground flex size-6 shrink-0 items-center justify-center rounded-md outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/50"
@@ -166,59 +167,22 @@
                             @if (results.Count == 0)
                             {
                                 <div data-slot="cascader-empty" data-state="empty"
-                                     class="text-muted-foreground px-2 py-2 text-sm">@EffectiveEmptyText</div>
+                                     class="text-muted-foreground px-2 py-2 text-sm">@EffectiveSearchEmptyText</div>
+                            }
+                            else if (Virtualize)
+                            {
+                                <div data-slot="cascader-virtual" class="cn-cascader-virtual max-h-72 overflow-y-auto">
+                                    <Virtualize Items="results.ToList()" Context="option"
+                                                ItemSize="VirtualizeItemSize" OverscanCount="3">
+                                        @SearchResultRow(option)
+                                    </Virtualize>
+                                </div>
                             }
                             else
                             {
                                 foreach (var option in results)
                                 {
-                                    var highlighted = string.Equals(_highlightedKey, option.Key, StringComparison.Ordinal);
-                                    var selected = IsSelected(option);
-                                    <button type="button" data-slot="cascader-item" data-search-result="true"
-                                            @onkeydown:stopPropagation="true"
-                                            data-branch="@(IsBranch(option) ? "true" : null)"
-                                            data-selected="@(selected ? "true" : null)"
-                                            data-disabled="@(option.Disabled ? "true" : null)"
-                                            data-highlighted="@(highlighted ? "true" : null)"
-                                            role="option" aria-selected="@(selected ? "true" : "false")"
-                                            disabled="@option.Disabled" class="@RowClasses(option, highlighted, true)"
-                                            @onclick="() => ActivateOptionAsync(option, -1)"
-                                            @onmouseenter="() => SetHighlight(option)">
-                                        @if (Multiple)
-                                        {
-                                            <span data-slot="cascader-item-checkbox" class="@CheckboxClasses(selected)" aria-hidden="true">
-                                                @if (selected)
-                                                {
-                                                    <CheckIcon Class="size-3" />
-                                                }
-                                            </span>
-                                        }
-                                        @if (option.Icon is not null)
-                                        {
-                                            <span data-slot="cascader-item-icon" class="text-muted-foreground flex shrink-0 items-center justify-center">
-                                                @option.Icon
-                                            </span>
-                                        }
-                                        <span class="flex min-w-0 flex-1 flex-col items-start gap-0.5">
-                                            <span class="w-full truncate text-start">@HighlightedLabel(option.Label)</span>
-                                            @if (ShowPath)
-                                            {
-                                                <span data-slot="cascader-item-path" class="text-muted-foreground w-full truncate text-start text-xs">
-                                                    @PathLabel(option)
-                                                </span>
-                                            }
-                                        </span>
-                                        @if (IsBranch(option))
-                                        {
-                                            <ChevronRightIcon Class="text-muted-foreground size-4 shrink-0" />
-                                        }
-                                        @if (!Multiple && selected)
-                                        {
-                                            <span data-slot="cascader-item-indicator" class="pointer-events-none absolute right-2 flex size-4 items-center justify-center">
-                                                <CheckIcon Class="size-4" />
-                                            </span>
-                                        }
-                                    </button>
+                                    @SearchResultRow(option)
                                 }
                             }
                         </div>
@@ -257,80 +221,20 @@
                                         }
                                     </div>
                                 }
+                                else if (Virtualize)
+                                {
+                                    <div data-slot="cascader-virtual" class="cn-cascader-virtual max-h-72 overflow-y-auto">
+                                        <Virtualize Items="column.Items.ToList()" Context="option"
+                                                    ItemSize="VirtualizeItemSize" OverscanCount="3">
+                                            @ColumnRow(option, depth, active)
+                                        </Virtualize>
+                                    </div>
+                                }
                                 else
                                 {
                                     foreach (var option in column.Items)
                                     {
-                                        var highlighted = string.Equals(_highlightedKey, option.Key, StringComparison.Ordinal);
-                                        var selected = IsSelected(option);
-                                        var selectable = !IsBranch(option) || ChangeOnSelect;
-                                        <button type="button" data-slot="cascader-item"
-                                                @onkeydown:stopPropagation="true"
-                                                data-branch="@(IsBranch(option) ? "true" : null)"
-                                                data-selected="@(selected ? "true" : null)"
-                                                data-disabled="@(option.Disabled ? "true" : null)"
-                                                data-highlighted="@(highlighted ? "true" : null)"
-                                                data-depth="@column.Depth"
-                                                role="@(active ? "option" : "button")"
-                                                aria-selected="@(active ? (selected ? "true" : "false") : null)"
-                                                disabled="@option.Disabled" class="@RowClasses(option, highlighted, active)"
-                                                @onclick="() => ActivateOptionAsync(option, depth)"
-                                                @onmouseenter="() => SetHighlight(option)">
-                                            @if (Multiple)
-                                            {
-                                                if (selectable)
-                                                {
-                                                    <span data-slot="cascader-item-checkbox" class="@CheckboxClasses(selected)" aria-hidden="true">
-                                                        @if (selected)
-                                                        {
-                                                            <CheckIcon Class="size-3" />
-                                                        }
-                                                    </span>
-                                                }
-                                                else
-                                                {
-                                                    <span data-slot="cascader-item-checkbox-spacer" class="size-4 shrink-0" aria-hidden="true"></span>
-                                                }
-                                            }
-                                            @if (option.Icon is not null)
-                                            {
-                                                <span data-slot="cascader-item-icon" class="text-muted-foreground flex shrink-0 items-center justify-center">
-                                                    @option.Icon
-                                                </span>
-                                            }
-                                            <span class="flex min-w-0 flex-1 flex-col items-start gap-0.5">
-                                                <span class="w-full truncate text-start">@option.Label</span>
-                                                @if (!string.IsNullOrEmpty(option.Description))
-                                                {
-                                                    <span data-slot="cascader-item-description" class="text-muted-foreground w-full truncate text-start text-xs">
-                                                        @option.Description
-                                                    </span>
-                                                }
-                                            </span>
-                                            @if (IsBranch(option))
-                                            {
-                                                if (ChangeOnSelect)
-                                                {
-                                                    <span role="button" tabindex="-1" data-slot="cascader-item-chevron"
-                                                          aria-label="@ShadcnLocalizer.Get("Open level")"
-                                                          class="text-muted-foreground hover:bg-background hover:text-foreground flex size-5 shrink-0 items-center justify-center rounded-sm transition-colors"
-                                                          @onclick:stopPropagation="true"
-                                                          @onclick="() => DrillAsync(option, depth)">
-                                                        <ChevronRightIcon Class="size-4" />
-                                                    </span>
-                                                }
-                                                else
-                                                {
-                                                    <ChevronRightIcon Class="text-muted-foreground size-4 shrink-0" />
-                                                }
-                                            }
-                                            @if (!Multiple && selected)
-                                            {
-                                                <span data-slot="cascader-item-indicator" class="pointer-events-none absolute right-2 flex size-4 items-center justify-center">
-                                                    <CheckIcon Class="size-4" />
-                                                </span>
-                                            }
-                                        </button>
+                                        @ColumnRow(option, depth, active)
                                     }
                                 }
                             </div>
@@ -353,3 +257,134 @@
         <input type="hidden" name="@Name" value="@FormValue" required="@(Required ? "required" : null)" />
     }
 </div>
+
+@code {
+    /// <summary>One search-result row; shared by the plain and the virtualized list.</summary>
+    private RenderFragment SearchResultRow(CascaderOption<TItem> option) => @<text>
+        @{
+            var highlighted = string.Equals(_highlightedKey, option.Key, StringComparison.Ordinal);
+            var selected = IsSelected(option);
+        }
+        <button type="button" data-slot="cascader-item" data-search-result="true"
+                @onkeydown:stopPropagation="true"
+                data-branch="@(IsBranch(option) ? "true" : null)"
+                data-selected="@(selected ? "true" : null)"
+                data-disabled="@(option.Disabled ? "true" : null)"
+                data-highlighted="@(highlighted ? "true" : null)"
+                role="option" aria-selected="@(selected ? "true" : "false")"
+                disabled="@option.Disabled" class="@RowClasses(option, highlighted, true)"
+                @onclick="() => ActivateOptionAsync(option, -1)"
+                @onmouseenter="() => SetHighlight(option)">
+            @if (Multiple)
+            {
+                <span data-slot="cascader-item-checkbox" class="@CheckboxClasses(selected)" aria-hidden="true">
+                    @if (selected)
+                    {
+                        <CheckIcon Class="size-3" />
+                    }
+                </span>
+            }
+            @if (option.Icon is not null)
+            {
+                <span data-slot="cascader-item-icon" class="text-muted-foreground flex shrink-0 items-center justify-center">
+                    @option.Icon
+                </span>
+            }
+            <span class="flex min-w-0 flex-1 flex-col items-start gap-0.5">
+                <span class="w-full truncate text-start">@HighlightedLabel(option.Label)</span>
+                @if (ShowPath)
+                {
+                    <span data-slot="cascader-item-path" class="text-muted-foreground w-full truncate text-start text-xs">
+                        @PathLabel(option)
+                    </span>
+                }
+            </span>
+            @if (IsBranch(option))
+            {
+                <ChevronRightIcon Class="text-muted-foreground size-4 shrink-0" />
+            }
+            @if (!Multiple && selected)
+            {
+                <span data-slot="cascader-item-indicator" class="pointer-events-none absolute right-2 flex size-4 items-center justify-center">
+                    <CheckIcon Class="size-4" />
+                </span>
+            }
+        </button>
+    </text>;
+
+    /// <summary>One column row; shared by the plain and the virtualized column.</summary>
+    private RenderFragment ColumnRow(CascaderOption<TItem> option, int depth, bool active) => @<text>
+        @{
+            var highlighted = string.Equals(_highlightedKey, option.Key, StringComparison.Ordinal);
+            var selected = IsSelected(option);
+            var selectable = !IsBranch(option) || ChangeOnSelect;
+        }
+        <button type="button" data-slot="cascader-item"
+                @onkeydown:stopPropagation="true"
+                data-branch="@(IsBranch(option) ? "true" : null)"
+                data-selected="@(selected ? "true" : null)"
+                data-disabled="@(option.Disabled ? "true" : null)"
+                data-highlighted="@(highlighted ? "true" : null)"
+                data-depth="@depth"
+                role="@(active ? "option" : "button")"
+                aria-selected="@(active ? (selected ? "true" : "false") : null)"
+                disabled="@option.Disabled" class="@RowClasses(option, highlighted, active)"
+                @onclick="() => ActivateOptionAsync(option, depth)"
+                @onmouseenter="() => SetHighlight(option)">
+            @if (Multiple)
+            {
+                if (selectable)
+                {
+                    <span data-slot="cascader-item-checkbox" class="@CheckboxClasses(selected)" aria-hidden="true">
+                        @if (selected)
+                        {
+                            <CheckIcon Class="size-3" />
+                        }
+                    </span>
+                }
+                else
+                {
+                    <span data-slot="cascader-item-checkbox-spacer" class="size-4 shrink-0" aria-hidden="true"></span>
+                }
+            }
+            @if (option.Icon is not null)
+            {
+                <span data-slot="cascader-item-icon" class="text-muted-foreground flex shrink-0 items-center justify-center">
+                    @option.Icon
+                </span>
+            }
+            <span class="flex min-w-0 flex-1 flex-col items-start gap-0.5">
+                <span class="w-full truncate text-start">@option.Label</span>
+                @if (!string.IsNullOrEmpty(option.Description))
+                {
+                    <span data-slot="cascader-item-description" class="text-muted-foreground w-full truncate text-start text-xs">
+                        @option.Description
+                    </span>
+                }
+            </span>
+            @if (IsBranch(option))
+            {
+                if (ChangeOnSelect)
+                {
+                    <span role="button" tabindex="-1" data-slot="cascader-item-chevron"
+                          aria-label="@ShadcnLocalizer.Get("Open level")"
+                          class="text-muted-foreground hover:bg-background hover:text-foreground flex size-5 shrink-0 items-center justify-center rounded-sm transition-colors"
+                          @onclick:stopPropagation="true"
+                          @onclick="() => DrillAsync(option, depth)">
+                        <ChevronRightIcon Class="size-4" />
+                    </span>
+                }
+                else
+                {
+                    <ChevronRightIcon Class="text-muted-foreground size-4 shrink-0" />
+                }
+            }
+            @if (!Multiple && selected)
+            {
+                <span data-slot="cascader-item-indicator" class="pointer-events-none absolute right-2 flex size-4 items-center justify-center">
+                    <CheckIcon Class="size-4" />
+                </span>
+            }
+        </button>
+    </text>;
+}
