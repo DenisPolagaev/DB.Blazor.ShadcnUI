@@ -1,5 +1,7 @@
 # DB.Blazor.ShadcnUI website
 
+**Live: https://denispolagaev.github.io/DB.Blazor.ShadcnUI/**
+
 A standalone Blazor WebAssembly host for the documentation site. The demo under
 `samples/DB.Blazor.ShadcnUI.Demo` is a Blazor Web App (a server host plus a WebAssembly client);
 this project compiles the same documentation pages into a single static WebAssembly app, so it can

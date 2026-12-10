@@ -232,6 +232,8 @@ dotnet run --project samples/DB.Blazor.ShadcnUI.Demo
 A standalone Blazor WebAssembly host of the same documentation lives in `website/` and is
 published to GitHub Pages by `.github/workflows/website.yml`:
 
+**Live: https://denispolagaev.github.io/DB.Blazor.ShadcnUI/**
+
 ```powershell
 npm run build:website
 npm run serve:website
@@ -264,6 +266,8 @@ Tools: `get_project_registries`, `list_items_in_registries`, `search_items_in_re
 `view_items_in_registries`, `get_item_examples_from_registries`, `get_add_command_for_items`,
 `get_audit_checklist`, `list_presets`, `get_installation`, `get_skill`. The catalogue is generated
 from the library and docs with `npm run build:mcp-catalog`. See [mcp/README.md](mcp/README.md).
+The repository's `opencode.json`, `.mcp.json`, `.cursor/mcp.json` and `.vscode/mcp.json` already
+register the server.
 
 ## AI: agent skill
 
