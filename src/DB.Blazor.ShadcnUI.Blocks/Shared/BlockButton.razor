@@ -1,0 +1,61 @@
+@namespace DB.Blazor.ShadcnUI.Blocks
+@inherits ShadcnComponent
+
+@*
+    A block call to action: the shadcn Button contract (`data-slot`, `data-variant`, `data-size`
+    and the buttonVariants class list) on a <button>, or on an <a> when the content carries a link.
+    That is shadcn's `asChild` without nesting a button inside an anchor, which HTML forbids.
+*@
+
+@if (string.IsNullOrEmpty(Href))
+{
+    <button type="button" data-slot="button" data-variant="@Variant.ToDataValue()"
+            data-size="@Size.ToDataValue()" class="@Classes" style="@Style"
+            @attributes="AdditionalAttributes">
+        @Label
+        @if (!string.IsNullOrEmpty(Icon))
+        {
+            <BlockIcon Name="@Icon" Class="@IconClass" />
+        }
+    </button>
+}
+else
+{
+    <a href="@Href" data-slot="button" data-variant="@Variant.ToDataValue()"
+       data-size="@Size.ToDataValue()" class="@Classes" style="@Style"
+       @attributes="AdditionalAttributes">
+        @Label
+        @if (!string.IsNullOrEmpty(Icon))
+        {
+            <BlockIcon Name="@Icon" Class="@IconClass" />
+        }
+    </a>
+}
+
+@code {
+    /// <summary>The visible label.</summary>
+    [Parameter]
+    public string Label { get; set; } = string.Empty;
+
+    /// <summary>Target of the link; empty renders a plain <c>&lt;button&gt;</c>.</summary>
+    [Parameter]
+    public string? Href { get; set; }
+
+    /// <summary>Optional <see cref="BlockIcon"/> name rendered after the label.</summary>
+    [Parameter]
+    public string? Icon { get; set; }
+
+    /// <summary>Class list of the trailing icon.</summary>
+    [Parameter]
+    public string IconClass { get; set; } = "w-4 h-4";
+
+    /// <summary>The variant, <c>default</c> out of the box.</summary>
+    [Parameter]
+    public ButtonVariant Variant { get; set; } = ButtonVariant.Default;
+
+    /// <summary>The size, <c>default</c> out of the box.</summary>
+    [Parameter]
+    public ButtonSize Size { get; set; } = ButtonSize.Default;
+
+    private string? Classes => MergeClass(ButtonVariants.Get(Variant, Size));
+}

@@ -1,0 +1,28 @@
+@namespace DB.Blazor.ShadcnUI.Builder
+
+@*
+    The canvas: the page root. The drag and drop module belongs to the studio (it also drags from the
+    palette), so this component is only the drop surface.
+
+    The top padding leaves room for the first node's floating chrome bar, and `overflow-visible`
+    keeps the bars and the drop markers of nested nodes from being clipped.
+*@
+
+<div data-slot="builder-canvas"
+     class="relative min-h-full overflow-visible rounded-xl bg-background ring-1 ring-foreground/10"
+     @onclick="() => State.Select(null)">
+    <div class="p-1 pt-8">
+        <BuilderNodeList Nodes="State.Document.Sections" State="State"
+                         EmptyText="Drag a block from the palette, or click one to add it." />
+    </div>
+
+    @* The overlay is where the studio draws every label chip and drag handle, above the page
+       markup and outside any component's overflow clipping. *@
+    <div data-slot="builder-overlay" class="pointer-events-none absolute inset-0 z-30"></div>
+</div>
+
+@code {
+    /// <summary>The editing state.</summary>
+    [Parameter, EditorRequired]
+    public PageBuilderState State { get; set; } = default!;
+}

@@ -41,7 +41,8 @@
         IsFullBleed = path.Length == 0 || IsStandaloneBlock(path)
             || path == "typeset" || path.StartsWith("typeset/", StringComparison.Ordinal)
             || path == "create" || path.StartsWith("create/", StringComparison.Ordinal)
-            || path == "preview" || path.StartsWith("preview/", StringComparison.Ordinal);
+            || path == "preview" || path.StartsWith("preview/", StringComparison.Ordinal)
+            || path == "builder" || path.StartsWith("builder/", StringComparison.Ordinal);
         Slug = ResolveSlug(path);
     }
 

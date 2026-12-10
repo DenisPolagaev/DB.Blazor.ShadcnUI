@@ -1,0 +1,114 @@
+@namespace DB.Blazor.ShadcnUI.Builder
+
+@*
+    Renders one node by handing the catalog entry's component its content.
+
+    The component itself is untouched: DynamicComponent receives the parameter dictionary built from
+    the JSON props, exactly as a hand-written `<Card>...</Card>` would. A container receives its
+    children through ChildContent: the caller can supply `ChildrenTemplate` (the studio does, to put
+    editable chrome around every child), otherwise the children render as plain nested views.
+
+    A slug that is not in the catalog, or props that do not fit, render a visible placeholder instead
+    of taking the page down - a page is user data, not code.
+*@
+
+@if (_descriptor is null)
+{
+    <div data-slot="builder-placeholder" role="status"
+         class="m-3 flex flex-col gap-1 rounded-lg border border-dashed border-destructive/45 bg-destructive/5 p-4 text-xs text-destructive">
+        <strong>Unknown component</strong>
+        <span>There is no catalog entry with the slug &quot;@Section.Block&quot;.</span>
+    </div>
+}
+else if (_error is not null)
+{
+    <div data-slot="builder-placeholder" role="alert"
+         class="m-3 flex flex-col gap-1 rounded-lg border border-dashed border-destructive/45 bg-destructive/5 p-4 text-xs text-destructive">
+        <strong>@_descriptor.Title could not render</strong>
+        <span>@_error</span>
+    </div>
+}
+else
+{
+    <DynamicComponent Type="@_descriptor.ComponentType" Parameters="@_parameters" />
+}
+
+@code {
+    /// <summary>The node to render.</summary>
+    [Parameter, EditorRequired]
+    public PageSection Section { get; set; } = default!;
+
+    /// <summary>The catalog the node's slug is resolved against; the shipped one by default.</summary>
+    [Parameter]
+    public BlockCatalog? Catalog { get; set; }
+
+    /// <summary>
+    /// How the children are rendered. The studio passes its own list so every child keeps its
+    /// editing chrome; a published page leaves it <c>null</c> and the children render nested.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ChildrenTemplate { get; set; }
+
+    private BlockDescriptor? _descriptor;
+    private Dictionary<string, object> _parameters = [];
+    private string? _error;
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        if (Section is null)
+        {
+            _descriptor = null;
+            _parameters = [];
+            _error = null;
+            return;
+        }
+
+        _descriptor = (Catalog ?? BlockCatalog.Default).Find(Section.Block);
+        _parameters = [];
+        _error = null;
+
+        if (_descriptor is null)
+        {
+            return;
+        }
+
+        try
+        {
+            _parameters = BlockParameterFactory.Build(_descriptor, Section, Children(Section));
+        }
+        catch (Exception exception) when (exception is System.Text.Json.JsonException or NotSupportedException)
+        {
+            _error = exception.Message;
+        }
+    }
+
+    private RenderFragment? Children(PageSection section)
+    {
+        if (section.Children.Count == 0)
+        {
+            return null;
+        }
+
+        if (ChildrenTemplate is not null)
+        {
+            return ChildrenTemplate;
+        }
+
+        var catalog = Catalog;
+
+        return builder =>
+        {
+            var sequence = 0;
+
+            foreach (var child in section.Children)
+            {
+                builder.OpenComponent<PageSectionView>(sequence++);
+                builder.SetKey(child.Id);
+                builder.AddAttribute(sequence++, nameof(Section), child);
+                builder.AddAttribute(sequence++, nameof(Catalog), catalog);
+                builder.CloseComponent();
+            }
+        };
+    }
+}

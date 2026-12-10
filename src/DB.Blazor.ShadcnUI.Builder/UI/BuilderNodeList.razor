@@ -1,0 +1,42 @@
+@namespace DB.Blazor.ShadcnUI.Builder
+
+@* One level of the tree: the nodes of a container, plus the empty state that makes a fresh
+   container droppable. The drop target is this element (`data-drop-parent`); the drag module
+   computes the insertion index from the sibling rectangles, so no placeholder elements are
+   injected into the page markup. *@
+
+<div data-slot="builder-nodelist" data-drop-parent="@(ParentId ?? "root")"
+     class="@(Nodes.Count == 0 ? "flex min-h-18 flex-col justify-center" : "contents") data-[drop=target]:rounded-lg data-[drop=target]:outline-2 data-[drop=target]:outline-offset-2 data-[drop=target]:outline-primary">
+    @if (Nodes.Count == 0)
+    {
+        <div data-slot="builder-empty-drop"
+             class="m-2 flex min-h-22 items-center justify-center rounded-lg border border-dashed border-foreground/20 px-3 py-4 text-center text-xs text-muted-foreground @(ParentId is null ? "min-h-88" : null)">
+            <span>@EmptyText</span>
+        </div>
+    }
+    else
+    {
+        @foreach (var node in Nodes)
+        {
+            <BuilderNode @key="node.Id" Node="node" State="State" />
+        }
+    }
+</div>
+
+@code {
+    /// <summary>The container these nodes belong to; <c>null</c> is the page root.</summary>
+    [Parameter]
+    public string? ParentId { get; set; }
+
+    /// <summary>The nodes to render.</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<PageSection> Nodes { get; set; } = [];
+
+    /// <summary>The editing state.</summary>
+    [Parameter, EditorRequired]
+    public PageBuilderState State { get; set; } = default!;
+
+    /// <summary>The hint shown by an empty container.</summary>
+    [Parameter]
+    public string EmptyText { get; set; } = "Drop a block or a component here";
+}

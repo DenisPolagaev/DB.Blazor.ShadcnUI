@@ -1,6 +1,6 @@
 @namespace DB.Blazor.ShadcnUI.Blocks
 
-@* Port of `twblocks/blocks/faq/faq1.tsx` (MIT). *@
+@* Port of `twblocks/blocks/faq/faq1.tsx` (MIT). The copy comes from <see cref="FaqContent"/>. *@
 
 <div data-slot="block" class="w-full py-20 lg:py-40">
     <div class="container mx-auto px-6 box-border">
@@ -8,37 +8,31 @@
             <div class="flex gap-10 flex-col">
                 <div class="flex gap-4 flex-col">
                     <div>
-                        <Badge Variant="BadgeVariant.Outline">FAQ</Badge>
+                        <Badge Variant="BadgeVariant.Outline">@Content.BadgeText</Badge>
                     </div>
                     <div class="flex gap-2 flex-col">
                         <h4 class="text-3xl md:text-5xl tracking-tighter max-w-xl text-left font-normal">
-                            This is the start of something new
+                            @Content.Title
                         </h4>
                         <p class="text-lg max-w-xl lg:max-w-lg leading-relaxed tracking-tight text-muted-foreground text-left">
-                            Managing a small business today is already tough. Avoid further
-                            complications by ditching outdated, tedious trade methods. Our
-                            goal is to streamline SMB trade, making it easier and faster
-                            than ever.
+                            @Content.Description
                         </p>
                     </div>
                     <div>
-                        <Button Class="gap-4" Variant="ButtonVariant.Outline">
-                            Any questions? Reach out <BlockIcon Name="PhoneCall" Class="w-4 h-4" />
-                        </Button>
+                        <BlockButton Label="@Content.ActionLabel" Href="@Content.ActionHref"
+                                     Icon="@Content.ActionIcon" Variant="ButtonVariant.Outline" Class="gap-4" />
                     </div>
                 </div>
             </div>
             <Accordion TItem="string" Type="AccordionType.Single" Collapsible="true" Class="w-full">
-                @for (var index = 0; index < 8; index++)
+                @for (var index = 0; index < Content.Items.Count; index++)
                 {
                     var item = index;
+                    var faq = Content.Items[item];
                     <AccordionItem Value="@($"index-{item}")">
-                        <AccordionTrigger>This is the start of something new</AccordionTrigger>
+                        <AccordionTrigger>@faq.Question</AccordionTrigger>
                         <AccordionContent>
-                            Managing a small business today is already tough. Avoid further
-                            complications by ditching outdated, tedious trade methods. Our
-                            goal is to streamline SMB trade, making it easier and faster
-                            than ever.
+                            @faq.Answer
                         </AccordionContent>
                     </AccordionItem>
                 }
@@ -46,3 +40,9 @@
         </div>
     </div>
 </div>
+
+@code {
+    /// <summary>The FAQ copy and its questions.</summary>
+    [Parameter]
+    public FaqContent Content { get; set; } = FaqContent.Default;
+}

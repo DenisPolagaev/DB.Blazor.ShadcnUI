@@ -1,0 +1,45 @@
+@namespace DB.Blazor.ShadcnUI.Builder
+
+@*
+    One node of the page: the component itself plus the hover/selection outline.
+
+    All visible chrome lives in the canvas overlay (`data-slot="builder-overlay"`), which the drag
+    module draws above the page. That is deliberate: a component such as Card clips its own overflow,
+    so a label chip rendered inside the node's DOM would be cut in half by the card's border.
+*@
+
+@{
+    var descriptor = State.Catalog.Find(Node.Block);
+    var title = descriptor?.Title ?? Node.Block;
+    var selected = string.Equals(State.SelectedId, Node.Id, StringComparison.Ordinal);
+}
+
+<div data-slot="builder-node" data-node-id="@Node.Id" data-node-title="@title"
+     data-node-kind="@KindLabel(descriptor)"
+     data-children="@(descriptor?.AcceptsChildren == true ? "true" : null)"
+     data-selected="@(selected ? "true" : null)"
+     class="@BuilderStyles.Node"
+     @onclick:stopPropagation="true" @onclick="() => State.Select(Node.Id)">
+    <div data-slot="builder-node-body" class="pointer-events-none" inert>
+        <PageSectionView Section="Node" Catalog="State.Catalog" ChildrenTemplate="Children" />
+    </div>
+</div>
+
+@code {
+    /// <summary>The node to render.</summary>
+    [Parameter, EditorRequired]
+    public PageSection Node { get; set; } = default!;
+
+    /// <summary>The editing state.</summary>
+    [Parameter, EditorRequired]
+    public PageBuilderState State { get; set; } = default!;
+
+    private RenderFragment Children => @<BuilderNodeList ParentId="@Node.Id" Nodes="Node.Children" State="State" />;
+
+    private static string KindLabel(BlockDescriptor? descriptor) => descriptor?.Kind switch
+    {
+        BlockKind.Component => "component",
+        BlockKind.Layout => "layout",
+        _ => "block",
+    };
+}

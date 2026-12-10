@@ -1,0 +1,11 @@
+@namespace DB.Blazor.ShadcnUI.Builder
+
+@* The builder's own layout primitive: a vertical stack a page author can drop nodes into. *@
+
+<div data-slot="page-stack" class="flex min-w-0 flex-col gap-4">@ChildContent</div>
+
+@code {
+    /// <summary>The stacked nodes.</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}

@@ -1,0 +1,13 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Pages
+@layout DB.Blazor.ShadcnUI.Demo.Client.Layout.PreviewLayout
+
+@page "/builder/preview"
+
+<PageTitle>Page preview</PageTitle>
+
+@*
+    The frame half of the studio's device preview: the studio posts the document into this page and
+    <PagePreviewHost /> renders it with the real <PageRenderer />, in a real viewport.
+*@
+
+<PagePreviewHost />

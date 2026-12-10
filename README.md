@@ -15,6 +15,8 @@ ordinary Razor components — no React, no npm runtime.
 - **Dark mode and RTL** through the standard `class="dark"` and `dir="rtl"` attributes.
 - **Works in Blazor Server, WebAssembly and MAUI Blazor.**
 - **Optional icon packages:** Lucide, Tabler, Hugeicons, Phosphor and Remixicon.
+- **Page builder:** a JSON page model, an editable block catalog and a three-pane studio
+  (`DB.Blazor.ShadcnUI.Builder`).
 - **MIT licensed.**
 
 ## Install
@@ -115,6 +117,107 @@ matching package and wrap the subtree in a provider:
 
 Available packages: `DB.Blazor.ShadcnUI.Icons.Lucide`, `.Tabler`, `.Hugeicons`, `.Phosphor`,
 `.Remixicon`.
+
+## Page builder
+
+`DB.Blazor.ShadcnUI.Builder` composes a page from three kinds of node: the ready-made blocks, the
+library's own components and two layout containers. A page is a JSON tree - a title and a list of
+nodes, each a slug, its props and its children - so it survives a database, a file or
+`localStorage`, and it renders without any code generation.
+
+```xml
+<PackageReference Include="DB.Blazor.ShadcnUI.Builder" Version="0.7.0" />
+```
+
+The studio is styled with the same Tailwind utilities as the components, so it needs no stylesheet
+of its own: the `dp-shadcn.css` you already load carries every class.
+
+The studio: palette, canvas with drag and drop (from the palette too), inspector with the path to
+the selected node, undo/redo, the device widths right in the toolbar, a full-screen preview, the
+document JSON and `localStorage` persistence.
+
+```razor
+@* The studio fills its container, so give it a height and let it own the scrolling. *@
+<div class="h-[calc(100dvh-57px)] overflow-hidden">
+    <PageBuilder PreviewUrl="/builder/preview" />
+</div>
+```
+
+Shortcuts: `Delete` removes the selected node, `Ctrl/Cmd+Z` / `Ctrl/Cmd+Shift+Z` undo and redo,
+`Esc` clears the selection. Moving, duplicating and deleting also live in the inspector header, so
+the canvas chrome never covers the page.
+
+A public route renders a stored document - the same JSON the studio edits:
+
+```razor
+<PageRenderer Document="_document" />
+```
+
+### Nodes
+
+| Kind | Examples | Children |
+|---|---|---|
+| `Block` | `hero-01`, `pricing-01`, `metrics-01` | no |
+| `Component` | `component:card`, `component:button`, `component:input` | only containers (`Card`, `Alert`, ...) |
+| `Layout` | `layout:stack`, `layout:columns` | yes |
+
+Composite components arrive as **presets**: dropping a `Card` inserts the card with its header,
+title, description, content and footer button already in place; `Dialog`, `Sheet`, `Popover`,
+`Tooltip`, `DropdownMenu`, `Tabs`, `Accordion`, `Select`, `Table`, `Breadcrumb`, `Pagination`,
+`Stepper`, `Field`, `InputGroup`, `ButtonGroup`, `Empty`, `Item`, `Alert`, `Avatar`, `Resizable`
+and `Message` do the same. A `Button` arrives with the label "Button" instead of an empty box, and
+the inspector edits only the real parameters of the component.
+
+The palette carries every visual component of the library (56 entries). Building blocks of a
+component (`CardHeader`, `DialogContent`, `TabsTrigger`, ...) and the data-driven widgets that would
+render empty without data (`DataTable`, `Kanban`, `Gantt`, `Spreadsheet`, charts) are not in the main
+list; they live under the collapsed *Component parts* list at the bottom, for the rare case that one
+has to be added by hand.
+
+Any node that declares `ChildContent` becomes a container: drop a `Button` into a `Card`, a `Card`
+into a `Columns`, a `Columns` into a `Stack`. A block's content is a record
+(`HeroContent`), a component's parameters are reflected from the component itself - the default of
+every editable `[Parameter]` comes from a fresh instance, so the inspector never drifts from the
+component.
+
+```csharp
+// A component descriptor is one line: the builder reads Text, Variant, Size, Disabled, ... itself.
+new BlockDescriptor("component:button", "Button", ComponentGroups.Forms, typeof(Button));
+```
+
+Adding a block is still one entry, and your own components can be exposed the same way:
+
+```csharp
+new BlockDescriptor("my:stat", "Stat card", "Custom", typeof(StatCard))
+{
+    Kind = BlockKind.Component,
+    Properties = [ BlockProperty.Text("Text", "Text", parameterName: "ChildContent") ],
+}
+```
+
+`BlockCatalog.Validate()` (pinned by a test) reports an entry that no longer matches the
+component's `[Parameter]`s. Pass a custom `BlockCatalog` to `PageBuilder` and `PageRenderer` to
+limit the palette; a node whose slug the catalog does not know renders a visible placeholder
+instead of failing the route.
+
+### Device preview
+
+Tailwind breakpoints answer to the viewport, so a narrowed `<div>` would keep the desktop layout.
+The toolbar's `Edit · Desktop · Tablet · Mobile` control therefore swaps the canvas for an iframe:
+`Edit` shows the editable canvas, the three widths show the page at 390px, 820px or full width while
+the palette and the inspector stay usable (every edit is pushed to the frame live). `Preview` opens
+the same frame full-screen with its own width switcher.
+
+The frame is `<PagePreviewHost />` on a route of the host app:
+
+```razor
+@page "/builder/preview"
+@layout PreviewLayout
+
+<PagePreviewHost />
+```
+
+Without `PreviewUrl` the widths render inline (layout stays desktop).
 
 ## Demo
 

@@ -1,0 +1,27 @@
+@namespace DB.Blazor.ShadcnUI.Builder
+
+@*
+    A composed page, rendered from the JSON document alone. This is what a public route renders; the
+    builder's canvas renders the same <PageSectionView /> with editing chrome around it.
+*@
+
+<div data-slot="page">
+    @foreach (var section in Sections)
+    {
+        <div data-slot="page-section" data-block="@section.Block" id="@section.Id">
+            <PageSectionView Section="section" Catalog="Catalog" />
+        </div>
+    }
+</div>
+
+@code {
+    /// <summary>The page to render.</summary>
+    [Parameter]
+    public PageDocument? Document { get; set; }
+
+    /// <summary>The catalog the sections are resolved against; the shipped one by default.</summary>
+    [Parameter]
+    public BlockCatalog? Catalog { get; set; }
+
+    private IReadOnlyList<PageSection> Sections => Document?.Sections ?? [];
+}

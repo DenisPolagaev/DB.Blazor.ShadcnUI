@@ -1,54 +1,51 @@
 @namespace DB.Blazor.ShadcnUI.Blocks
 
-@* Port of `twblocks/blocks/pricing/pricing1.tsx` (MIT). *@
+@* Port of `twblocks/blocks/pricing/pricing1.tsx` (MIT). The copy comes from <see cref="PricingContent"/>. *@
 
 <div data-slot="block" class="w-full py-20 lg:py-40">
     <div class="container mx-auto px-6 box-border">
         <div class="flex text-center justify-center items-center gap-4 flex-col">
-            <Badge>Pricing</Badge>
+            <Badge>@Content.BadgeText</Badge>
             <div class="flex gap-2 flex-col">
                 <h2 class="text-3xl md:text-5xl tracking-tighter max-w-xl text-center font-normal">
-                    Prices that make sense!
+                    @Content.Title
                 </h2>
                 <p class="text-lg leading-relaxed tracking-tight text-muted-foreground max-w-xl text-center">
-                    Managing a small business today is already tough.
+                    @Content.Description
                 </p>
             </div>
             <div class="grid pt-20 text-left grid-cols-1 lg:grid-cols-3 w-full gap-8">
-                @foreach (var plan in Plans)
+                @foreach (var plan in Content.Plans)
                 {
-                    <Card Class="@($"w-full rounded-md {plan.CardClass}")">
+                    <Card Class="@($"w-full rounded-md {CardClass(plan)}")">
                         <CardHeader>
                             <CardTitle>
                                 <span class="flex flex-row gap-4 items-center font-normal">@plan.Name</span>
                             </CardTitle>
                             <CardDescription>
-                                Our goal is to streamline SMB trade, making it easier and faster
-                                than ever for everyone and everywhere.
+                                @plan.Description
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
                             <div class="flex flex-col gap-8 justify-start">
                                 <p class="flex flex-row items-center gap-2 text-xl">
                                     <span class="text-4xl">@plan.Price</span>
-                                    <span class="text-sm text-muted-foreground">/ month</span>
+                                    <span class="text-sm text-muted-foreground">@plan.Period</span>
                                 </p>
                                 <div class="flex flex-col gap-4 justify-start">
-                                    @for (var index = 0; index < 3; index++)
+                                    @foreach (var feature in plan.Features)
                                     {
                                         <div class="flex flex-row gap-4">
                                             <BlockIcon Name="Check" Class="w-4 h-4 mt-2 text-primary" />
                                             <div class="flex flex-col">
-                                                <p>Fast and reliable</p>
-                                                <p class="text-muted-foreground text-sm">We&apos;ve made it fast and reliable.</p>
+                                                <p>@feature.Title</p>
+                                                <p class="text-muted-foreground text-sm">@feature.Description</p>
                                             </div>
                                         </div>
                                     }
                                 </div>
-                                <Button Variant="@plan.ButtonVariant" Class="gap-4">
-                                    @plan.ButtonText
-                                    <BlockIcon Name="@plan.ButtonIcon" Class="w-4 h-4" />
-                                </Button>
+                                <BlockButton Label="@plan.ActionLabel" Href="@plan.ActionHref" Icon="@plan.ActionIcon"
+                                             Variant="@PlanVariant(plan)" Class="gap-4" />
                             </div>
                         </CardContent>
                     </Card>
@@ -59,18 +56,12 @@
 </div>
 
 @code {
-    private static readonly Plan[] Plans =
-    [
-        new("Startup", "$40", "shadow-none", ButtonVariant.Outline, "Sign up today", "MoveRight"),
-        new("Growth", "$40", "shadow-2xl", ButtonVariant.Default, "Sign up today", "MoveRight"),
-        new("Enterprise", "$40", "shadow-none", ButtonVariant.Outline, "Book a meeting", "PhoneCall"),
-    ];
+    /// <summary>The pricing copy and its plans.</summary>
+    [Parameter]
+    public PricingContent Content { get; set; } = PricingContent.Default;
 
-    private sealed record Plan(
-        string Name,
-        string Price,
-        string CardClass,
-        ButtonVariant ButtonVariant,
-        string ButtonText,
-        string ButtonIcon);
+    private static string CardClass(PricingPlan plan) => plan.Highlighted ? "shadow-2xl" : "shadow-none";
+
+    private static ButtonVariant PlanVariant(PricingPlan plan) =>
+        plan.Highlighted ? ButtonVariant.Default : ButtonVariant.Outline;
 }

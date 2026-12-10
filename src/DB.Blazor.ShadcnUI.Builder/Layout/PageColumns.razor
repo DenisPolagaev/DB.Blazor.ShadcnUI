@@ -1,0 +1,32 @@
+@namespace DB.Blazor.ShadcnUI.Builder
+
+@*
+    A responsive column grid: one column on a phone, the chosen count from the matching breakpoint
+    up. The class list is a plain Tailwind utility list in this file, so the classes the builder
+    writes into a saved page are already in the compiled stylesheet.
+*@
+
+<div data-slot="page-columns" data-columns="@Columns" class="@ColumnsClass" style="@Style">
+    @ChildContent
+</div>
+
+@code {
+    /// <summary>The number of columns from the tablet breakpoint up (1, 2 or 3).</summary>
+    [Parameter]
+    public int Columns { get; set; } = 2;
+
+    /// <summary>Inline style.</summary>
+    [Parameter]
+    public string? Style { get; set; }
+
+    /// <summary>The column contents.</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    private string ColumnsClass => Columns switch
+    {
+        1 => "grid min-w-0 grid-cols-1 gap-6",
+        3 => "grid min-w-0 grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3",
+        _ => "grid min-w-0 grid-cols-1 gap-6 md:grid-cols-2",
+    };
+}

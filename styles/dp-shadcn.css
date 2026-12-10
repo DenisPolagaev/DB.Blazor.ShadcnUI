@@ -42,6 +42,11 @@
 @source "../src/DB.Blazor.ShadcnUI/**/*.cs";
 @source "../src/DB.Blazor.ShadcnUI.Blocks/**/*.razor";
 @source "../src/DB.Blazor.ShadcnUI.Blocks/**/*.cs";
+/* The page builder styles itself with utilities, so its markup, class constants and the drag
+   module (the ghost chip) are scanned like the component sources. */
+@source "../src/DB.Blazor.ShadcnUI.Builder/**/*.razor";
+@source "../src/DB.Blazor.ShadcnUI.Builder/**/*.cs";
+@source "../src/DB.Blazor.ShadcnUI.Builder/wwwroot/*.js";
 
 /* shadcn/ui v4 dark mode: `.dark` on <html>, or on any ancestor. */
 @custom-variant dark (&:where(.dark, .dark *));

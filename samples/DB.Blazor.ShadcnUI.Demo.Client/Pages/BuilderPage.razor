@@ -1,0 +1,21 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Pages
+
+@page "/builder"
+
+<PageTitle>Builder - shadcn/ui for Blazor</PageTitle>
+
+@*
+    The studio: page blocks, single components and layout containers, composed into a page whose
+    whole state is the JSON in the JSON panel. The page survives a reload (localStorage), and the
+    JSON renders anywhere with <PageRenderer Document="..." />.
+
+    The studio fills its container, so the page gives it the height left under the site header and
+    stops the document from scrolling - the studio owns its own scroll areas.
+
+    PreviewUrl points at the frame half (<PagePreviewHost />), so the device widths and the preview
+    run in a real viewport and the responsive breakpoints actually answer.
+*@
+
+<div class="h-[calc(100dvh-57px)] overflow-hidden">
+    <PageBuilder PreviewUrl="/builder/preview" />
+</div>

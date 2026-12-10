@@ -1,0 +1,140 @@
+@namespace DB.Blazor.ShadcnUI.Builder
+
+@* The left pane: layout containers, page blocks and components. Composite components arrive as
+   presets (a whole Card, not six parts); their parts live in the collapsed list at the bottom. *@
+
+<div data-slot="builder-palette" class="flex flex-col gap-4 p-3">
+    <div class="sticky top-0 z-1 flex flex-col gap-1 bg-inherit pb-1">
+        <input data-slot="builder-search" class="@BuilderStyles.Input" type="search"
+               placeholder="Search blocks and components" aria-label="Search blocks and components"
+               value="@_query" @oninput="OnQueryChanged" />
+
+        @if (!string.IsNullOrEmpty(AddHint))
+        {
+            <p data-slot="builder-add-hint" class="@BuilderStyles.Hint">@AddHint</p>
+        }
+    </div>
+
+    @foreach (var section in Sections)
+    {
+        <div data-slot="builder-palette-section" data-section="@section.Title" class="flex flex-col gap-2.5">
+            <p class="m-0 border-b border-border pb-1 text-xs font-semibold">@section.Title</p>
+
+            @foreach (var group in section.Groups)
+            {
+                <div data-slot="builder-palette-group" data-category="@group.Title" class="flex flex-col gap-1.5">
+                    @if (ShowGroupTitle(section, group))
+                    {
+                        <p class="m-0 flex items-center justify-between text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                            <span>@group.Title</span>
+                            <span class="@BuilderStyles.Count">@group.Blocks.Count</span>
+                        </p>
+                    }
+
+                    @foreach (var block in group.Blocks)
+                    {
+                        @Item(block)
+                    }
+                </div>
+            }
+        </div>
+    }
+
+    @if (Parts.Count > 0)
+    {
+        <details data-slot="builder-parts" class="rounded-lg border border-border bg-background/60"
+                 open="@(!string.IsNullOrEmpty(_query))">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-2 px-2 py-1.5 text-xs font-semibold [&::-webkit-details-marker]:hidden">
+                <span>Component parts</span>
+                <span class="@BuilderStyles.Count">@Parts.Count</span>
+            </summary>
+
+            <div class="flex flex-col gap-1 p-2 pt-0">
+                @foreach (var part in Parts)
+                {
+                    @Item(part)
+                }
+            </div>
+        </details>
+    }
+
+    @if (Sections.Count == 0 && Parts.Count == 0)
+    {
+        <p class="@BuilderStyles.Hint">Nothing matches &quot;@_query&quot;.</p>
+    }
+</div>
+
+@code {
+    private string? _query;
+
+    /// <summary>The catalog the palette offers.</summary>
+    [Parameter]
+    public BlockCatalog Catalog { get; set; } = BlockCatalog.Default;
+
+    /// <summary>A hint under the search box that says where the next item goes.</summary>
+    [Parameter]
+    public string? AddHint { get; set; }
+
+    /// <summary>Raised with the catalog slug of the clicked item.</summary>
+    [Parameter]
+    public EventCallback<string> OnAdd { get; set; }
+
+    private sealed record PaletteGroup(string Title, IReadOnlyList<BlockDescriptor> Blocks);
+
+    private sealed record PaletteSection(string Title, BlockKind Kind, IReadOnlyList<PaletteGroup> Groups);
+
+    private IReadOnlyList<BlockDescriptor> Matches => Catalog.Search(_query).Where(block => !block.IsPart).ToArray();
+
+    private IReadOnlyList<BlockDescriptor> Parts =>
+        Catalog.Search(_query).Where(block => block.Kind == BlockKind.Component && block.IsPart).ToArray();
+
+    private IReadOnlyList<PaletteSection> Sections
+    {
+        get
+        {
+            var matches = Matches;
+
+            return new[]
+            {
+                Build("Layout", BlockKind.Layout, matches),
+                Build("Blocks", BlockKind.Block, matches),
+                Build("Components", BlockKind.Component, matches),
+            }.Where(section => section.Groups.Count > 0).ToArray();
+        }
+    }
+
+    private static PaletteSection Build(string title, BlockKind kind, IEnumerable<BlockDescriptor> blocks) =>
+        new(
+            title,
+            kind,
+            blocks
+                .Where(block => block.Kind == kind)
+                .GroupBy(block => block.Category, StringComparer.Ordinal)
+                .Select(group => new PaletteGroup(group.Key, group.ToArray()))
+                .ToArray());
+
+    private static bool ShowGroupTitle(PaletteSection section, PaletteGroup group) =>
+        section.Groups.Count > 1 || !string.Equals(section.Title, group.Title, StringComparison.Ordinal);
+
+    private void OnQueryChanged(ChangeEventArgs args) => _query = args.Value?.ToString();
+
+    private Task AddAsync(string slug) => OnAdd.InvokeAsync(slug);
+
+    private RenderFragment Item(BlockDescriptor block) => @<button type="button"
+        data-slot="builder-palette-item"
+        data-part="@(block.IsPart ? "true" : null)"
+        data-palette-slug="@block.Slug" data-block-title="@block.Title"
+        class="@BuilderStyles.PaletteItem group cursor-grab touch-none select-none active:cursor-grabbing"
+        title="@($"Drag {block.Title} onto the page, or click to add it")"
+        @onclick="() => AddAsync(block.Slug)">
+        <span class="flex items-center gap-1.5">
+            <span class="text-xs text-muted-foreground opacity-0 transition-opacity group-hover:opacity-70"
+                  aria-hidden="true">⠿</span>
+            <span class="text-[0.8125rem] font-medium">@block.Title</span>
+        </span>
+        @if (!string.IsNullOrEmpty(block.Description))
+        {
+            <span class="pl-4 text-[0.72rem] leading-snug text-muted-foreground">@block.Description</span>
+        }
+    </button>;
+}

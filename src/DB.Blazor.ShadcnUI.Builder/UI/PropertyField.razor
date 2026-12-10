@@ -1,0 +1,109 @@
+@namespace DB.Blazor.ShadcnUI.Builder
+
+@*
+    One editable field of the inspector, generated from <see cref="BlockProperty"/>.
+
+    The field mutates the JSON node it is given and then asks the state to re-render: `input` events
+    update the canvas live without an undo step, `change` events (blur, Enter, a pick from the list)
+    commit one. Groups and collections recurse into this same component, so a plan with its own list
+    of selling points needs no special editor.
+*@
+
+<div data-slot="builder-field" data-kind="@Property.Kind" data-field="@Property.Name" class="flex flex-col gap-1.5">
+    @switch (Property.Kind)
+    {
+        case BlockPropertyKind.Object:
+            @if (ObjectNode is not null)
+            {
+                <fieldset class="m-0 flex flex-col gap-2.5 rounded-lg border border-border bg-background p-2.5">
+                    <legend class="px-1 text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground">@Property.Label</legend>
+                    @foreach (var child in Property.Properties)
+                    {
+                        <PropertyField Property="child" Container="ObjectNode" State="State" />
+                    }
+                </fieldset>
+            }
+            break;
+
+        case BlockPropertyKind.Collection:
+            <div data-slot="builder-collection" class="flex flex-col gap-2">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="@BuilderStyles.Label">@Property.Label</span>
+                    <button type="button" class="rounded-full border border-border bg-background px-2 py-0.5 text-[0.7rem] transition-colors hover:bg-accent hover:text-accent-foreground"
+                            @onclick="AddItem">Add</button>
+                </div>
+
+                @if (Array is null || Array.Count == 0)
+                {
+                    <p class="@BuilderStyles.Hint">Nothing here yet.</p>
+                }
+                else
+                {
+                    @for (var index = 0; index < Array.Count; index++)
+                    {
+                        var position = index;
+                        <div data-slot="builder-item" class="flex flex-col gap-2 rounded-lg border border-border bg-muted/40 p-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="@BuilderStyles.Count">@(position + 1)</span>
+                                <span class="flex items-center gap-px">
+                                    <button type="button" class="@BuilderStyles.IconButton" aria-label="Move item up"
+                                            disabled="@(position == 0)" @onclick="() => MoveItem(position, position - 1)">↑</button>
+                                    <button type="button" class="@BuilderStyles.IconButton" aria-label="Move item down"
+                                            disabled="@(position == Array.Count - 1)" @onclick="() => MoveItem(position, position + 1)">↓</button>
+                                    <button type="button" class="@BuilderStyles.IconButton @BuilderStyles.IconButtonDanger"
+                                            aria-label="Remove item" @onclick="() => RemoveItem(position)">✕</button>
+                                </span>
+                            </div>
+                            @foreach (var child in Property.Properties)
+                            {
+                                <PropertyField Property="child" Container="Array[position]" State="State" />
+                            }
+                        </div>
+                    }
+                }
+            </div>
+            break;
+
+        case BlockPropertyKind.Boolean:
+            <label class="flex items-center gap-2" for="@FieldId">
+                <input id="@FieldId" type="checkbox" class="size-4 accent-primary" checked="@BoolValue" @onchange="OnBoolChanged" />
+                <span class="@BuilderStyles.Label">@Property.Label</span>
+            </label>
+            break;
+
+        case BlockPropertyKind.TextList:
+            <label class="@BuilderStyles.Label" for="@FieldId">@Property.Label</label>
+            <textarea id="@FieldId" class="@BuilderStyles.Input" rows="4" spellcheck="false"
+                      value="@LinesValue" @oninput="OnLinesInput" @onchange="Commit"></textarea>
+            break;
+
+        case BlockPropertyKind.Multiline:
+            <label class="@BuilderStyles.Label" for="@FieldId">@Property.Label</label>
+            <textarea id="@FieldId" class="@BuilderStyles.Input" rows="4"
+                      placeholder="@Property.Placeholder" value="@TextValue"
+                      @oninput="OnTextInput" @onchange="Commit"></textarea>
+            break;
+
+        case BlockPropertyKind.Enum:
+            <label class="@BuilderStyles.Label" for="@FieldId">@Property.Label</label>
+            <select id="@FieldId" class="@BuilderStyles.Input" value="@TextValue" @onchange="OnTextChanged">
+                @foreach (var option in Property.Options)
+                {
+                    <option value="@option" selected="@(string.Equals(option, TextValue, StringComparison.Ordinal))">@option</option>
+                }
+            </select>
+            break;
+
+        default:
+            <label class="@BuilderStyles.Label" for="@FieldId">@Property.Label</label>
+            <input id="@FieldId" class="@BuilderStyles.Input" type="@InputType"
+                   placeholder="@Property.Placeholder" value="@InputValue"
+                   @oninput="OnTextInput" @onchange="Commit" />
+            break;
+    }
+
+    @if (!string.IsNullOrEmpty(Property.Description))
+    {
+        <p class="@BuilderStyles.Hint">@Property.Description</p>
+    }
+</div>

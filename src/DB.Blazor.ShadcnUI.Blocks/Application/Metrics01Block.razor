@@ -1,13 +1,14 @@
 @namespace DB.Blazor.ShadcnUI.Blocks
 
-@* Port of `blocks.so/content/components/stats/stats-01.tsx` (MIT). *@
+@* Port of `blocks.so/content/components/stats/stats-01.tsx` (MIT). The figures come from
+   <see cref="MetricsContent"/>. *@
 
 <div data-slot="block" class="flex items-center justify-center p-10">
     <div class="mx-auto grid grid-cols-1 gap-px rounded-xl bg-border sm:grid-cols-2 lg:grid-cols-4">
-        @for (var index = 0; index < Data.Length; index++)
+        @for (var index = 0; index < Content.Items.Count; index++)
         {
-            var stat = Data[index];
-            <Card Class="@($"rounded-none border-0 py-0 shadow-none {(index == 0 ? "rounded-l-xl" : index == Data.Length - 1 ? "rounded-r-xl" : string.Empty)}")">
+            var stat = Content.Items[index];
+            <Card Class="@($"rounded-none border-0 py-0 shadow-none {(index == 0 ? "rounded-l-xl" : index == Content.Items.Count - 1 ? "rounded-r-xl" : string.Empty)}")">
                 <CardContent Class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 p-4 sm:p-6">
                     <div class="font-medium text-muted-foreground text-sm">@stat.Name</div>
                     <div class="@($"font-medium text-xs tabular-nums {(stat.Positive ? "text-green-800 dark:text-green-400" : "text-red-800 dark:text-red-400")}")">
@@ -23,13 +24,7 @@
 </div>
 
 @code {
-    private static readonly Stat[] Data =
-    [
-        new("Profit", "$287,654.00", "+8.32%", true),
-        new("Late payments", "$9,435.00", "-12.64%", false),
-        new("Pending orders", "$173,229.00", "+2.87%", true),
-        new("Operating costs", "$52,891.00", "-5.73%", false),
-    ];
-
-    private sealed record Stat(string Name, string Value, string Change, bool Positive);
+    /// <summary>The figures of the strip.</summary>
+    [Parameter]
+    public MetricsContent Content { get; set; } = MetricsContent.Default;
 }

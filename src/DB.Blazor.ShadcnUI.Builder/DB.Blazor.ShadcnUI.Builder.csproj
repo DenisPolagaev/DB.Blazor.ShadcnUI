@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <!-- Same two runtimes as the component library: net10.0 for the current LTS host, net11.0 for
+         the Geoportal. -->
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <RootNamespace>DB.Blazor.ShadcnUI.Builder</RootNamespace>
+    <AssemblyName>DB.Blazor.ShadcnUI.Builder</AssemblyName>
+    <IsPackable>true</IsPackable>
+    <PackageId>DB.Blazor.ShadcnUI.Builder</PackageId>
+    <Description>Block page builder for DB.Blazor.ShadcnUI: a JSON page model, an editable block catalog and a three-pane studio (palette, canvas, inspector) that renders the real blocks. MIT licensed.</Description>
+    <PackageTags>blazor;blazor-server;blazor-wasm;shadcn;page-builder;site-builder;blocks;ui</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <!-- Static web assets are addressed as `_content/DB.Blazor.ShadcnUI.Builder/...` no matter how
+         the project is packed or referenced. -->
+    <StaticWebAssetBasePath>_content/DB.Blazor.ShadcnUI.Builder</StaticWebAssetBasePath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DB.Blazor.ShadcnUI\DB.Blazor.ShadcnUI.csproj" />
+    <ProjectReference Include="..\DB.Blazor.ShadcnUI.Blocks\DB.Blazor.ShadcnUI.Blocks.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" Condition="Exists('..\..\README.md')" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="DB.Blazor.ShadcnUI.Tests" />
+  </ItemGroup>
+
+</Project>
