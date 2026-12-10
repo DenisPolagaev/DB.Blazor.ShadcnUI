@@ -40,8 +40,38 @@
         </div>
     </div>
 
-    <script src="_framework/blazor.webassembly.js"></script>
+    <script src="_framework/blazor.webassembly.js" autostart="false"></script>
     <script src="base-path.js"></script>
+    <script>
+        // GitHub Pages caches _framework files for 10 minutes per response. Append the deployment
+        // build id to every boot resource, so a new deployment is picked up without a hard refresh.
+        (function () {
+            var build = "__BUILD__";
+            if (!build || build.indexOf("__") === 0) {
+                build = "dev";
+            }
+
+            function versioned(uri) {
+                if (!uri) {
+                    return uri;
+                }
+
+                var absolute = new URL(uri, document.baseURI);
+                if (absolute.origin !== window.location.origin) {
+                    return absolute.toString();
+                }
+
+                absolute.searchParams.set("v", build);
+                return absolute.toString();
+            }
+
+            Blazor.start({
+                loadBootResource: function (type, name, defaultUri) {
+                    return versioned(defaultUri);
+                }
+            });
+        })();
+    </script>
     <script src="docs-rail.js"></script>
     <script type="module">
         (() => {

@@ -10,6 +10,7 @@ import path from "node:path";
 
 const directory = process.argv[2];
 const base = process.argv[3] ?? "/";
+const build = process.argv[4] ?? process.env.GITHUB_SHA ?? "dev";
 
 if (!directory) {
   console.error("Usage: node scripts/set-website-base.mjs <publish-dir> [base]");
@@ -27,7 +28,9 @@ if (!fs.existsSync(indexPath)) {
   process.exit(1);
 }
 
-const index = fs.readFileSync(indexPath, "utf8").replace(/<base href="[^"]*"\s*\/?>/i, `<base href="${withSlash}" />`);
+const index = fs.readFileSync(indexPath, "utf8")
+  .replace(/<base href="[^"]*"\s*\/?>/i, `<base href="${withSlash}" />`)
+  .replaceAll("__BUILD__", build);
 fs.writeFileSync(indexPath, index);
 
 if (fs.existsSync(notFoundPath)) {

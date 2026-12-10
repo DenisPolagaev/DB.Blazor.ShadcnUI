@@ -80,7 +80,7 @@ jobs:
           if [ -n "${{ vars.WEBSITE_BASE_HREF }}" ]; then
             base="${{ vars.WEBSITE_BASE_HREF }}"
           fi
-          node scripts/set-website-base.mjs site/wwwroot "$base"
+          node scripts/set-website-base.mjs site/wwwroot "$base" "$GITHUB_SHA"
 
       - name: Configure Pages
         uses: actions/configure-pages@v6

@@ -56,6 +56,11 @@ GitHub Pages has no SPA fallback. A missing route is served `404.html`, which re
 starts. `base-path.js` prefixes root-relative links, iframe sources and fetches with the Pages
 sub-path when the app is not hosted at `/`.
 
+The bootstrap disables Blazor's auto-start and starts it with a custom `loadBootResource` that adds
+the deployment SHA to every framework URL. GitHub Pages caches `_framework` files for ten minutes,
+and without the suffix a browser can keep an old assembly after a deploy; with it, a normal reload
+picks up the new build. The `index.html` placeholder `__BUILD__` is replaced by the deploy workflow.
+
 ## Notes
 
 - The WebAssembly publish is not AOT-compiled (`wasm-tools` is optional and not installed in the
