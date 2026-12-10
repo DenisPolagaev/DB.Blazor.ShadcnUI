@@ -203,10 +203,10 @@ instead of failing the route.
 ### Device preview
 
 Tailwind breakpoints answer to the viewport, so a narrowed `<div>` would keep the desktop layout.
-The toolbar's `Edit · Desktop · Tablet · Mobile` control therefore swaps the canvas for an iframe:
-`Edit` shows the editable canvas, the three widths show the page at 390px, 820px or full width while
-the palette and the inspector stay usable (every edit is pushed to the frame live). `Preview` opens
-the same frame full-screen with its own width switcher.
+The toolbar's icon toggles (`Edit`, `Desktop`, `Tablet`, `Mobile`) therefore swap the canvas for an
+iframe: `Edit` shows the editable canvas, the three widths show the page at 390px, 820px or full
+width while the palette and the inspector stay usable (every edit is pushed to the frame live).
+The full-screen icon opens the same frame with its own width switcher and refresh action.
 
 The frame is `<PagePreviewHost />` on a route of the host app:
 

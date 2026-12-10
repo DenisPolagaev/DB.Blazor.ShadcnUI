@@ -14,7 +14,7 @@
 <div @ref="_studio" data-slot="builder" data-mode="@(_mode == Mode.Edit ? "edit" : "device")"
      class="flex h-full min-h-0 flex-col bg-background text-sm text-foreground">
     <header data-slot="builder-bar"
-            class="flex flex-wrap items-center justify-between gap-x-5 gap-y-3 border-b border-border bg-background px-4 py-3">
+            class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-border bg-background px-4 py-2.5">
         <div class="flex min-w-0 items-center gap-3">
             <span class="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-muted text-foreground"
                   aria-hidden="true">
@@ -28,7 +28,7 @@
             <div class="flex min-w-0 flex-col gap-0.5">
                 <span class="text-xs font-medium text-muted-foreground">Page builder</span>
                 <input data-slot="builder-title"
-                       class="w-[min(24rem,48vw)] min-w-0 border-0 bg-transparent p-0 text-base font-semibold tracking-tight text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-0"
+                       class="w-[min(18rem,40vw)] min-w-0 border-0 bg-transparent p-0 text-base font-semibold tracking-tight text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-0"
                        value="@State.Document.Title" aria-label="Page title" @change="OnTitleChanged" />
             </div>
             <span class="hidden h-5 w-px bg-border sm:block" aria-hidden="true"></span>
