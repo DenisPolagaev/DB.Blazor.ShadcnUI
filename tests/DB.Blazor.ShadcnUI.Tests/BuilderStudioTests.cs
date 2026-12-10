@@ -36,7 +36,7 @@ public class BuilderStudioTests : BunitContext
         Assert.Equal("Edited in the studio", cut.Find("[data-slot=builder-node-body] h1").TextContent);
 
         cut.FindAll("[data-slot=builder-actions] button")
-            .First(button => button.TextContent.Trim() == "Undo")
+            .First(button => button.GetAttribute("aria-label") == "Undo")
             .Click();
 
         Assert.Equal(HeroContent.Default.Title, cut.Find("[data-slot=builder-node-body] h1").TextContent);
@@ -99,8 +99,8 @@ public class BuilderStudioTests : BunitContext
 
         var cut = RenderStudio("/builder/preview");
 
-        cut.FindAll("[data-slot=builder-modes] button")
-            .First(button => button.TextContent.Trim() == "Mobile")
+        cut.FindAll("[data-slot=builder-devices] button")
+            .First(button => button.GetAttribute("data-mode") == "mobile")
             .Click();
 
         var device = cut.Find("[data-slot=builder-device]");
@@ -109,7 +109,7 @@ public class BuilderStudioTests : BunitContext
         Assert.Empty(cut.FindAll("[data-slot=builder-canvas]"));
 
         cut.FindAll("[data-slot=builder-modes] button")
-            .First(button => button.TextContent.Trim() == "Edit")
+            .First(button => button.GetAttribute("data-mode") == "edit")
             .Click();
 
         Assert.Empty(cut.FindAll("[data-slot=builder-device]"));
@@ -124,14 +124,14 @@ public class BuilderStudioTests : BunitContext
         var cut = RenderStudio("/builder/preview");
 
         cut.FindAll("[data-slot=builder-actions] button")
-            .First(button => button.TextContent.Trim() == "Preview")
+            .First(button => button.GetAttribute("title") == "Preview (full screen)")
             .Click();
 
         var overlay = cut.Find("[data-slot=builder-preview]");
         Assert.NotNull(overlay.QuerySelector("iframe[data-slot=builder-frame]"));
 
         cut.FindAll("[data-slot=builder-preview-bar] button")
-            .First(button => button.TextContent.Trim() == "Close")
+            .First(button => button.GetAttribute("title") == "Close preview")
             .Click();
 
         Assert.Empty(cut.FindAll("[data-slot=builder-preview]"));
@@ -156,7 +156,7 @@ public class BuilderStudioTests : BunitContext
         var cut = RenderStudio();
 
         cut.FindAll("[data-slot=builder-actions] button")
-            .First(button => button.TextContent.Trim() == "JSON")
+            .First(button => button.GetAttribute("title") == "Page JSON")
             .Click();
 
         var json = cut.Find("[data-slot=builder-json]").GetAttribute("value");

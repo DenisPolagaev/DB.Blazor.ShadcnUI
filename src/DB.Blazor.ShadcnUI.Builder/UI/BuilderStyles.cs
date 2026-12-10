@@ -35,6 +35,45 @@ internal static class BuilderStyles
         "hover:border-border hover:bg-accent hover:text-accent-foreground " +
         "focus-visible:ring-2 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-35";
 
+    /// <summary>The compact icon-only toolbar controls, matching the documentation example viewer.</summary>
+    public const string ToolbarGroup =
+        "inline-flex items-center gap-0.5 rounded-md border border-input bg-muted/40 p-0.5";
+
+    /// <summary>One toggle inside <see cref="ToolbarGroup"/>; the active one carries <c>data-active</c>.</summary>
+    public const string ToolbarSegment =
+        "inline-flex size-7 shrink-0 items-center justify-center rounded-[4px] text-muted-foreground outline-none " +
+        "transition-colors hover:bg-background hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 " +
+        "data-active:bg-background data-active:text-foreground data-active:shadow-sm " +
+        "disabled:pointer-events-none disabled:opacity-35";
+
+    /// <summary>A compact square icon button next to a <see cref="ToolbarGroup"/>.</summary>
+    public const string ToolbarIcon =
+        "inline-flex size-7 shrink-0 items-center justify-center rounded-md border border-input bg-background " +
+        "text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-accent-foreground " +
+        "focus-visible:ring-2 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-35";
+
+    /// <summary>An active <see cref="ToolbarIcon"/>.</summary>
+    public const string ToolbarIconActive = "border-primary/45 bg-primary/10 text-foreground";
+
+    /// <summary>A borderless compact icon button (undo, redo).</summary>
+    public const string ToolbarGhost =
+        "inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none " +
+        "transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50 " +
+        "disabled:pointer-events-none disabled:opacity-35";
+
+    /// <summary>The compact primary action (Save).</summary>
+    public const string ToolbarPrimary =
+        "inline-flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-md border border-primary bg-primary " +
+        "px-2.5 text-xs font-medium leading-5 text-primary-foreground outline-none transition-colors " +
+        "hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50";
+
+    /// <summary>A compact text action next to the toolbar (copy JSON, reset).</summary>
+    public const string ToolbarButton =
+        "inline-flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-md border border-input bg-background " +
+        "px-2.5 text-xs font-medium leading-5 text-foreground outline-none transition-colors " +
+        "hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50 " +
+        "disabled:pointer-events-none disabled:opacity-50";
+
     /// <summary>The destructive variant of <see cref="IconButton"/>.</summary>
     public const string IconButtonDanger = "hover:text-destructive";
 

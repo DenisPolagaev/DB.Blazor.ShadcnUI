@@ -37,61 +37,91 @@
             </span>
         </div>
 
-        <div data-slot="builder-actions" class="flex flex-wrap items-center justify-end gap-2">
-            <div data-slot="builder-modes" class="@BuilderStyles.Segmented" role="group" aria-label="Canvas mode">
+        <div data-slot="builder-actions" class="flex flex-wrap items-center justify-end gap-1.5">
+            <div data-slot="builder-modes" class="@BuilderStyles.ToolbarGroup" role="group" aria-label="Canvas mode">
                 <button type="button" data-mode="edit" data-active="@IsActive(Mode.Edit)"
-                        class="@BuilderStyles.Segment" aria-pressed="@IsActive(Mode.Edit)"
-                        @onclick="() => SetMode(Mode.Edit)">Edit</button>
-                <span class="mx-0.5 h-4 w-px bg-border" aria-hidden="true"></span>
-                <button type="button" data-mode="desktop" data-active="@IsActive(Mode.Desktop)"
-                        class="@BuilderStyles.Segment" aria-pressed="@IsActive(Mode.Desktop)"
-                        @onclick="() => SetMode(Mode.Desktop)">Desktop</button>
-                <button type="button" data-mode="tablet" data-active="@IsActive(Mode.Tablet)"
-                        class="@BuilderStyles.Segment" aria-pressed="@IsActive(Mode.Tablet)"
-                        @onclick="() => SetMode(Mode.Tablet)">Tablet</button>
-                <button type="button" data-mode="mobile" data-active="@IsActive(Mode.Mobile)"
-                        class="@BuilderStyles.Segment" aria-pressed="@IsActive(Mode.Mobile)"
-                        @onclick="() => SetMode(Mode.Mobile)">Mobile</button>
+                        class="@BuilderStyles.ToolbarSegment" title="Edit" aria-label="Edit"
+                        aria-pressed="@IsActive(Mode.Edit)" @onclick="() => SetMode(Mode.Edit)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-3.5" aria-hidden="true">
+                        <path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                    </svg>
+                </button>
             </div>
 
-            <span class="mx-0.5 hidden h-6 w-px bg-border xl:block" aria-hidden="true"></span>
-            <div class="flex items-center gap-1">
-                <button type="button" class="@BuilderStyles.IconButton" aria-label="Undo"
+            <span class="hidden h-5 w-px bg-border sm:block" aria-hidden="true"></span>
+
+            <div data-slot="builder-devices" class="@BuilderStyles.ToolbarGroup" role="group" aria-label="Preview width">
+                <button type="button" data-mode="desktop" data-active="@IsActive(Mode.Desktop)"
+                        class="@BuilderStyles.ToolbarSegment" title="Desktop" aria-label="Desktop"
+                        aria-pressed="@IsActive(Mode.Desktop)" @onclick="() => SetMode(Mode.Desktop)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-3.5" aria-hidden="true">
+                        <rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8M12 17v4" />
+                    </svg>
+                </button>
+                <button type="button" data-mode="tablet" data-active="@IsActive(Mode.Tablet)"
+                        class="@BuilderStyles.ToolbarSegment" title="Tablet" aria-label="Tablet"
+                        aria-pressed="@IsActive(Mode.Tablet)" @onclick="() => SetMode(Mode.Tablet)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-3.5" aria-hidden="true">
+                        <rect x="4" y="2" width="16" height="20" rx="2" /><path d="M12 18h.01" />
+                    </svg>
+                </button>
+                <button type="button" data-mode="mobile" data-active="@IsActive(Mode.Mobile)"
+                        class="@BuilderStyles.ToolbarSegment" title="Mobile" aria-label="Mobile"
+                        aria-pressed="@IsActive(Mode.Mobile)" @onclick="() => SetMode(Mode.Mobile)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-3.5" aria-hidden="true">
+                        <rect x="5" y="2" width="14" height="20" rx="2" /><path d="M12 18h.01" />
+                    </svg>
+                </button>
+            </div>
+
+            <span class="hidden h-5 w-px bg-border sm:block" aria-hidden="true"></span>
+
+            <div class="flex items-center gap-0.5">
+                <button type="button" class="@BuilderStyles.ToolbarGhost" aria-label="Undo"
                         title="Undo (Ctrl+Z)" disabled="@(!State.CanUndo)" @onclick="Undo">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-4" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-3.5" aria-hidden="true">
                         <path d="M9 14 4 9l5-5" /><path d="M4 9h9a7 7 0 0 1 0 14h-2" />
                     </svg>
                     <span class="sr-only">Undo</span>
                 </button>
-                <button type="button" class="@BuilderStyles.IconButton" aria-label="Redo"
+                <button type="button" class="@BuilderStyles.ToolbarGhost" aria-label="Redo"
                         title="Redo (Ctrl+Shift+Z)" disabled="@(!State.CanRedo)" @onclick="Redo">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-4" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-3.5" aria-hidden="true">
                         <path d="m15 14 5-5-5-5" /><path d="M20 9h-9a7 7 0 0 0 0 14h2" />
                     </svg>
                     <span class="sr-only">Redo</span>
                 </button>
             </div>
-            <button type="button" class="@BuilderStyles.Button" @onclick="OpenPreview">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="size-4" aria-hidden="true">
-                    <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" />
-                    <circle cx="12" cy="12" r="2.5" />
-                </svg>
-                <span class="hidden sm:inline">Preview</span>
-            </button>
-            <button type="button" class="@BuilderStyles.Button @(_showJson ? BuilderStyles.ButtonActive : null)"
-                    aria-pressed="@_showJson" @onclick="() => _showJson = !_showJson">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="size-4" aria-hidden="true">
-                    <path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14" />
-                </svg>
-                <span class="hidden sm:inline">JSON</span>
-            </button>
-            <button type="button" class="@BuilderStyles.Button @BuilderStyles.ButtonPrimary"
+
+            <div class="flex items-center gap-1">
+                <button type="button" class="@BuilderStyles.ToolbarIcon" title="Preview (full screen)"
+                        aria-label="Preview (full screen)" @onclick="OpenPreview">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-3.5" aria-hidden="true">
+                        <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
+                    </svg>
+                </button>
+                <button type="button" class="@BuilderStyles.ToolbarIcon" title="Refresh preview"
+                        aria-label="Refresh preview" disabled="@(!FrameMounted)" @onclick="RefreshPreview">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-3.5" aria-hidden="true">
+                        <path d="M21 12a9 9 0 1 1-3-6.7L21 8" /><path d="M21 3v5h-5" />
+                    </svg>
+                </button>
+                <button type="button" class="@BuilderStyles.ToolbarIcon @(_showJson ? BuilderStyles.ToolbarIconActive : null)"
+                        aria-pressed="@_showJson" title="Page JSON" aria-label="Page JSON"
+                        @onclick="() => _showJson = !_showJson">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-3.5" aria-hidden="true">
+                        <path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14" />
+                    </svg>
+                </button>
+            </div>
+
+            <button type="button" class="@BuilderStyles.ToolbarPrimary" title="Save page" aria-label="Save page"
                     disabled="@_busy" @onclick="SaveAsync">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="size-4" aria-hidden="true">
-                    <path d="M5 3.5h12l3.5 3.5v13.5H3.5v-15A2 2 0 0 1 5.5 3.5Z" />
-                    <path d="M7.5 3.5v6h9v-6M7.5 20.5v-7h9v7" />
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-3.5" aria-hidden="true">
+                    <path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" />
+                    <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7M7 3v4a1 1 0 0 0 1 1h7" />
                 </svg>
-                <span>@(_busy ? "Saving…" : "Save")</span>
+                <span class="hidden sm:inline">@(_busy ? "Saving…" : "Save")</span>
             </button>
         </div>
     </header>
@@ -110,12 +140,18 @@
                     <p class="m-0 text-sm font-medium">Page document</p>
                     <p class="m-0 mt-0.5 text-xs text-muted-foreground">The same JSON is rendered by public routes.</p>
                 </div>
-                <button type="button" class="@BuilderStyles.Button" @onclick="CopyAsync">Copy JSON</button>
+                <button type="button" class="@BuilderStyles.ToolbarButton" @onclick="CopyAsync">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-3.5" aria-hidden="true">
+                        <rect x="9" y="9" width="12" height="12" rx="2" />
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                    </svg>
+                    Copy JSON
+                </button>
             </div>
             <textarea data-slot="builder-json" class="max-h-[30vh] min-h-28 w-full resize-y rounded-lg border border-input bg-background p-3 font-mono text-xs leading-relaxed text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                       readonly spellcheck="false" aria-label="Page JSON" value="@JsonText"></textarea>
             <div class="flex flex-wrap items-center gap-2">
-                <button type="button" class="@BuilderStyles.Button" @onclick="Reset">Reset to template</button>
+                <button type="button" class="@BuilderStyles.ToolbarButton" @onclick="Reset">Reset to template</button>
                 <span class="@BuilderStyles.Hint">Read-only export of the current page structure.</span>
             </div>
         </div>
@@ -130,8 +166,9 @@
 
         <main data-slot="builder-stage"
               class="@(_mode == Mode.Edit || _fullPreview
-                           ? "min-h-0 min-w-0 overflow-auto overscroll-contain bg-muted/50 bg-[radial-gradient(var(--border)_0.7px,transparent_0.7px)] [background-size:18px_18px] p-5 [scrollbar-gutter:stable] max-lg:col-span-2 max-lg:row-start-2 max-sm:col-span-1 max-sm:row-start-2 sm:p-7"
-                           : "flex min-h-0 min-w-0 flex-col overflow-hidden bg-muted/50 px-5 py-4 max-lg:col-span-2 max-lg:row-start-2 max-lg:min-h-0 max-sm:col-span-1 max-sm:row-start-2 sm:px-7")">
+                           ? "min-h-0 min-w-0 overflow-auto overscroll-contain bg-background p-5 [scrollbar-gutter:stable] max-lg:col-span-2 max-lg:row-start-2 max-sm:col-span-1 max-sm:row-start-2 sm:p-7"
+                           : "flex min-h-0 min-w-0 flex-col overflow-auto overscroll-contain bg-background p-5 [scrollbar-gutter:stable] max-lg:col-span-2 max-lg:row-start-2 max-lg:min-h-0 max-sm:col-span-1 max-sm:row-start-2 sm:p-7")"
+              style="background-image: radial-gradient(color-mix(in oklch, var(--foreground) 16%, transparent) 1px, transparent 1px); background-size: 20px 20px;">
             @if (_mode == Mode.Edit && !_fullPreview)
             {
                 <BuilderCanvas State="State" />
@@ -171,21 +208,46 @@
                 <p class="m-0 mt-0.5 text-xs text-muted-foreground">Check the page at different viewport widths.</p>
             </div>
 
-            <div class="flex items-center gap-2">
-                <div data-slot="builder-devices" class="@BuilderStyles.Segmented" role="group" aria-label="Preview width">
-                    <button type="button" class="@BuilderStyles.Segment" data-active="@IsActive(Mode.Desktop)"
-                            @onclick="() => SetMode(Mode.Desktop)">Desktop</button>
-                    <button type="button" class="@BuilderStyles.Segment" data-active="@IsActive(Mode.Tablet)"
-                            @onclick="() => SetMode(Mode.Tablet)">Tablet</button>
-                    <button type="button" class="@BuilderStyles.Segment" data-active="@IsActive(Mode.Mobile)"
-                            @onclick="() => SetMode(Mode.Mobile)">Mobile</button>
+            <div class="flex items-center gap-1.5">
+                <div data-slot="builder-devices" class="@BuilderStyles.ToolbarGroup" role="group" aria-label="Preview width">
+                    <button type="button" class="@BuilderStyles.ToolbarSegment" data-active="@IsActive(Mode.Desktop)"
+                            title="Desktop" aria-label="Desktop" @onclick="() => SetMode(Mode.Desktop)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-3.5" aria-hidden="true">
+                            <rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8M12 17v4" />
+                        </svg>
+                    </button>
+                    <button type="button" class="@BuilderStyles.ToolbarSegment" data-active="@IsActive(Mode.Tablet)"
+                            title="Tablet" aria-label="Tablet" @onclick="() => SetMode(Mode.Tablet)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-3.5" aria-hidden="true">
+                            <rect x="4" y="2" width="16" height="20" rx="2" /><path d="M12 18h.01" />
+                        </svg>
+                    </button>
+                    <button type="button" class="@BuilderStyles.ToolbarSegment" data-active="@IsActive(Mode.Mobile)"
+                            title="Mobile" aria-label="Mobile" @onclick="() => SetMode(Mode.Mobile)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-3.5" aria-hidden="true">
+                            <rect x="5" y="2" width="14" height="20" rx="2" /><path d="M12 18h.01" />
+                        </svg>
+                    </button>
                 </div>
 
-                <button type="button" class="@BuilderStyles.Button" @onclick="ClosePreview">Close</button>
+                <button type="button" class="@BuilderStyles.ToolbarIcon" title="Refresh preview"
+                        aria-label="Refresh preview" @onclick="RefreshPreview">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-3.5" aria-hidden="true">
+                        <path d="M21 12a9 9 0 1 1-3-6.7L21 8" /><path d="M21 3v5h-5" />
+                    </svg>
+                </button>
+
+                <button type="button" class="@BuilderStyles.ToolbarIcon" title="Close preview"
+                        aria-label="Close preview" @onclick="ClosePreview">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-3.5" aria-hidden="true">
+                        <path d="M18 6 6 18M6 6l12 12" />
+                    </svg>
+                </button>
             </div>
         </div>
 
-        <div class="min-h-0 flex-1 overflow-hidden bg-muted/50 bg-[radial-gradient(var(--border)_0.7px,transparent_0.7px)] [background-size:18px_18px] p-4 sm:p-6">
+        <div class="min-h-0 flex-1 overflow-hidden bg-background p-4 sm:p-6"
+             style="background-image: radial-gradient(color-mix(in oklch, var(--foreground) 16%, transparent) 1px, transparent 1px); background-size: 20px 20px;">
             <div data-slot="builder-device" data-device="@DeviceName"
                  class="mx-auto flex h-full min-h-0 min-w-0 flex-col @DeviceWidth">
                 @if (!string.IsNullOrEmpty(PreviewUrl))

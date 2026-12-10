@@ -195,6 +195,12 @@ public partial class PageBuilder : ComponentBase, IAsyncDisposable
         _frameStale = true;
     }
 
+    private void RefreshPreview()
+    {
+        _frameStale = true;
+        StateHasChanged();
+    }
+
     private void ClosePreview()
     {
         _fullPreview = false;
