@@ -21,6 +21,46 @@
     </div>
 </section>
 
+@* The home page is the demo showcase (the same page as samples/DB.Blazor.ShadcnUI.Demo).
+   The documentation itself is a set of separate routes; this block makes those routes visible
+   instead of leaving the hero as the only way in. *@
+<section class="mx-auto w-full max-w-5xl px-6 pt-12">
+    <h2 class="text-lg font-semibold tracking-tight">Documentation</h2>
+    <p class="mt-1 text-sm text-muted-foreground">
+        Every section below is a separate page with its own URL, sidebar and examples.
+    </p>
+    <div class="docs-card-grid">
+        <a class="docs-card" href="/docs">
+            <span class="docs-card-title">Introduction</span>
+            <span class="docs-card-text">What the library is, the principles and what ships in the box.</span>
+        </a>
+        <a class="docs-card" href="/docs/installation">
+            <span class="docs-card-title">Getting Started</span>
+            <span class="docs-card-text">Install the package, import the namespace and link the stylesheet.</span>
+        </a>
+        <a class="docs-card" href="/docs/components">
+            <span class="docs-card-title">Components</span>
+            <span class="docs-card-text">All component families with live previews, examples and API tables.</span>
+        </a>
+        <a class="docs-card" href="/blocks">
+            <span class="docs-card-title">Blocks</span>
+            <span class="docs-card-text">Ready-made sidebars, logins, dashboards and marketing sections.</span>
+        </a>
+        <a class="docs-card" href="/docs/theming">
+            <span class="docs-card-title">Theming</span>
+            <span class="docs-card-text">The eight presets, CSS variables, dark mode, RTL and contrast.</span>
+        </a>
+        <a class="docs-card" href="/docs/mcp">
+            <span class="docs-card-title">MCP Server</span>
+            <span class="docs-card-text">Search the catalogue and read the exact C# API from an AI assistant.</span>
+        </a>
+        <a class="docs-card" href="/docs/skills">
+            <span class="docs-card-title">Skills</span>
+            <span class="docs-card-text">Project-aware rules for coding agents working with the library.</span>
+        </a>
+    </div>
+</section>
+
 <section class="home-demo">
     <div class="home-demo-grid">
         <div class="home-demo-col home-col-1">
