@@ -12,10 +12,10 @@ internal static class BuilderStyles
 {
     /// <summary>A toolbar or dialog button.</summary>
     public const string Button =
-        "inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 py-1 " +
-        "text-[0.8125rem] leading-5 whitespace-nowrap transition-colors " +
+        "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-md border border-input bg-background px-3 py-1.5 " +
+        "text-[0.8125rem] font-medium leading-5 whitespace-nowrap outline-none transition-colors " +
         "hover:bg-accent hover:text-accent-foreground " +
-        "disabled:pointer-events-none disabled:opacity-50";
+        "focus-visible:ring-2 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50";
 
     /// <summary>A button in its active (toggled) state.</summary>
     public const string ButtonActive = "border-primary/45 bg-primary/10";
@@ -30,10 +30,10 @@ internal static class BuilderStyles
 
     /// <summary>A square icon button, used by the node chrome and the repeatable lists.</summary>
     public const string IconButton =
-        "inline-flex size-6 shrink-0 items-center justify-center rounded-md border border-transparent " +
-        "text-xs leading-none text-muted-foreground transition-colors " +
+        "inline-flex size-9 shrink-0 items-center justify-center rounded-md border border-transparent " +
+        "text-sm leading-none text-muted-foreground outline-none transition-colors " +
         "hover:border-border hover:bg-accent hover:text-accent-foreground " +
-        "disabled:pointer-events-none disabled:opacity-35";
+        "focus-visible:ring-2 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-35";
 
     /// <summary>The destructive variant of <see cref="IconButton"/>.</summary>
     public const string IconButtonDanger = "hover:text-destructive";
@@ -46,8 +46,8 @@ internal static class BuilderStyles
 
     /// <summary>A text input or textarea.</summary>
     public const string Input =
-        "w-full rounded-lg border border-input bg-background px-2.5 py-1.5 text-[0.8125rem] " +
-        "outline-none focus-visible:ring-2 focus-visible:ring-ring/50";
+        "min-h-9 w-full rounded-md border border-input bg-background px-3 py-2 text-[0.8125rem] " +
+        "text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/50";
 
     /// <summary>The field label.</summary>
     public const string Label = "text-xs font-medium text-muted-foreground";
@@ -66,8 +66,8 @@ internal static class BuilderStyles
 
     /// <summary>A palette entry.</summary>
     public const string PaletteItem =
-        "flex w-full flex-col gap-0.5 rounded-lg border border-transparent px-2 py-1.5 text-left " +
-        "transition-colors hover:border-border hover:bg-background";
+        "flex min-h-10 w-full flex-col justify-center gap-1 rounded-md border border-transparent px-2.5 py-2 text-left " +
+        "outline-none transition-colors hover:border-border hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/50";
 
     /// <summary>
     /// A node on the canvas: the hover and selection outline. Every visible piece of chrome (the
@@ -89,11 +89,11 @@ internal static class BuilderStyles
 
     /// <summary>The segmented control that switches the canvas between edit and device widths.</summary>
     public const string Segmented =
-        "inline-flex items-center gap-0.5 rounded-lg border border-border bg-background p-0.5";
+        "inline-flex items-center gap-0.5 rounded-md border border-input bg-muted/40 p-0.5";
 
     /// <summary>One segment of <see cref="Segmented"/>; the active one carries <c>data-active</c>.</summary>
     public const string Segment =
-        "rounded-md px-2 py-1 text-[0.8125rem] leading-5 text-muted-foreground transition-colors " +
-        "hover:bg-accent hover:text-accent-foreground " +
-        "data-active:bg-primary/10 data-active:font-medium data-active:text-foreground";
+        "min-h-8 rounded px-2.5 py-1 text-xs font-medium leading-5 text-muted-foreground outline-none transition-colors " +
+        "hover:bg-background hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 " +
+        "data-active:bg-background data-active:text-foreground data-active:shadow-sm";
 }

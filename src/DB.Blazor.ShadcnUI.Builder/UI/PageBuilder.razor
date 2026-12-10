@@ -13,66 +13,125 @@
 
 <div @ref="_studio" data-slot="builder" data-mode="@(_mode == Mode.Edit ? "edit" : "device")"
      class="flex h-full min-h-0 flex-col bg-background text-sm text-foreground">
-    <div data-slot="builder-bar" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border bg-card px-4 py-2">
-        <div class="flex min-w-0 items-center gap-2">
-            <span class="font-semibold tracking-tight">Builder</span>
-            <input data-slot="builder-title" class="@BuilderStyles.Input w-[min(22rem,40vw)] font-medium"
-                   value="@State.Document.Title" aria-label="Page title" @change="OnTitleChanged" />
-            <span class="@BuilderStyles.Count">@State.Document.Sections.Count top level</span>
+    <header data-slot="builder-bar"
+            class="flex flex-wrap items-center justify-between gap-x-5 gap-y-3 border-b border-border bg-background px-4 py-3">
+        <div class="flex min-w-0 items-center gap-3">
+            <span class="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-muted text-foreground"
+                  aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="size-[18px]">
+                    <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
+                    <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" />
+                    <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" />
+                    <path d="M13.5 15h7M13.5 18.5h7" />
+                </svg>
+            </span>
+            <div class="flex min-w-0 flex-col gap-0.5">
+                <span class="text-xs font-medium text-muted-foreground">Page builder</span>
+                <input data-slot="builder-title"
+                       class="w-[min(24rem,48vw)] min-w-0 border-0 bg-transparent p-0 text-base font-semibold tracking-tight text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-0"
+                       value="@State.Document.Title" aria-label="Page title" @change="OnTitleChanged" />
+            </div>
+            <span class="hidden h-5 w-px bg-border sm:block" aria-hidden="true"></span>
+            <span class="@BuilderStyles.Count hidden sm:inline-flex">
+                @State.Document.Sections.Count @(State.Document.Sections.Count == 1 ? "section" : "sections")
+            </span>
         </div>
 
-        <div data-slot="builder-actions" class="flex flex-wrap items-center gap-2">
-            <div data-slot="builder-modes" class="@BuilderStyles.Segmented" role="group" aria-label="Canvas width">
+        <div data-slot="builder-actions" class="flex flex-wrap items-center justify-end gap-2">
+            <div data-slot="builder-modes" class="@BuilderStyles.Segmented" role="group" aria-label="Canvas mode">
                 <button type="button" data-mode="edit" data-active="@IsActive(Mode.Edit)"
-                        class="@BuilderStyles.Segment" @onclick="() => SetMode(Mode.Edit)">Edit</button>
+                        class="@BuilderStyles.Segment" aria-pressed="@IsActive(Mode.Edit)"
+                        @onclick="() => SetMode(Mode.Edit)">Edit</button>
+                <span class="mx-0.5 h-4 w-px bg-border" aria-hidden="true"></span>
                 <button type="button" data-mode="desktop" data-active="@IsActive(Mode.Desktop)"
-                        class="@BuilderStyles.Segment" @onclick="() => SetMode(Mode.Desktop)">Desktop</button>
+                        class="@BuilderStyles.Segment" aria-pressed="@IsActive(Mode.Desktop)"
+                        @onclick="() => SetMode(Mode.Desktop)">Desktop</button>
                 <button type="button" data-mode="tablet" data-active="@IsActive(Mode.Tablet)"
-                        class="@BuilderStyles.Segment" @onclick="() => SetMode(Mode.Tablet)">Tablet</button>
+                        class="@BuilderStyles.Segment" aria-pressed="@IsActive(Mode.Tablet)"
+                        @onclick="() => SetMode(Mode.Tablet)">Tablet</button>
                 <button type="button" data-mode="mobile" data-active="@IsActive(Mode.Mobile)"
-                        class="@BuilderStyles.Segment" @onclick="() => SetMode(Mode.Mobile)">Mobile</button>
+                        class="@BuilderStyles.Segment" aria-pressed="@IsActive(Mode.Mobile)"
+                        @onclick="() => SetMode(Mode.Mobile)">Mobile</button>
             </div>
 
-            <button type="button" class="@BuilderStyles.Button" @onclick="OpenPreview">Preview</button>
-            <button type="button" class="@BuilderStyles.Button" disabled="@(!State.CanUndo)" @onclick="Undo">Undo</button>
-            <button type="button" class="@BuilderStyles.Button" disabled="@(!State.CanRedo)" @onclick="Redo">Redo</button>
+            <span class="mx-0.5 hidden h-6 w-px bg-border xl:block" aria-hidden="true"></span>
+            <div class="flex items-center gap-1">
+                <button type="button" class="@BuilderStyles.IconButton" aria-label="Undo"
+                        title="Undo (Ctrl+Z)" disabled="@(!State.CanUndo)" @onclick="Undo">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-4" aria-hidden="true">
+                        <path d="M9 14 4 9l5-5" /><path d="M4 9h9a7 7 0 0 1 0 14h-2" />
+                    </svg>
+                    <span class="sr-only">Undo</span>
+                </button>
+                <button type="button" class="@BuilderStyles.IconButton" aria-label="Redo"
+                        title="Redo (Ctrl+Shift+Z)" disabled="@(!State.CanRedo)" @onclick="Redo">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-4" aria-hidden="true">
+                        <path d="m15 14 5-5-5-5" /><path d="M20 9h-9a7 7 0 0 0 0 14h2" />
+                    </svg>
+                    <span class="sr-only">Redo</span>
+                </button>
+            </div>
+            <button type="button" class="@BuilderStyles.Button" @onclick="OpenPreview">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="size-4" aria-hidden="true">
+                    <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" />
+                    <circle cx="12" cy="12" r="2.5" />
+                </svg>
+                <span class="hidden sm:inline">Preview</span>
+            </button>
             <button type="button" class="@BuilderStyles.Button @(_showJson ? BuilderStyles.ButtonActive : null)"
-                    @onclick="() => _showJson = !_showJson">JSON</button>
+                    aria-pressed="@_showJson" @onclick="() => _showJson = !_showJson">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="size-4" aria-hidden="true">
+                    <path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14" />
+                </svg>
+                <span class="hidden sm:inline">JSON</span>
+            </button>
             <button type="button" class="@BuilderStyles.Button @BuilderStyles.ButtonPrimary"
-                    disabled="@_busy" @onclick="SaveAsync">Save</button>
+                    disabled="@_busy" @onclick="SaveAsync">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="size-4" aria-hidden="true">
+                    <path d="M5 3.5h12l3.5 3.5v13.5H3.5v-15A2 2 0 0 1 5.5 3.5Z" />
+                    <path d="M7.5 3.5v6h9v-6M7.5 20.5v-7h9v7" />
+                </svg>
+                <span>@(_busy ? "Saving…" : "Save")</span>
+            </button>
         </div>
-    </div>
+    </header>
 
     @if (!string.IsNullOrEmpty(_status))
     {
-        <p data-slot="builder-status" class="m-0 border-b border-border bg-primary/5 px-4 py-1.5 text-xs text-muted-foreground"
+        <p data-slot="builder-status" class="m-0 border-b border-border bg-muted/50 px-4 py-2 text-xs text-muted-foreground"
            role="status">@_status</p>
     }
 
     @if (_showJson)
     {
-        <div data-slot="builder-json-panel" class="flex flex-col gap-2 border-b border-border bg-card px-4 py-2.5">
-            <textarea data-slot="builder-json" class="max-h-[30vh] min-h-32 w-full resize-y rounded-lg border border-border bg-background p-2.5 font-mono text-xs leading-relaxed"
+        <div data-slot="builder-json-panel" class="flex flex-col gap-3 border-b border-border bg-muted/20 px-4 py-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <p class="m-0 text-sm font-medium">Page document</p>
+                    <p class="m-0 mt-0.5 text-xs text-muted-foreground">The same JSON is rendered by public routes.</p>
+                </div>
+                <button type="button" class="@BuilderStyles.Button" @onclick="CopyAsync">Copy JSON</button>
+            </div>
+            <textarea data-slot="builder-json" class="max-h-[30vh] min-h-28 w-full resize-y rounded-lg border border-input bg-background p-3 font-mono text-xs leading-relaxed text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                       readonly spellcheck="false" aria-label="Page JSON" value="@JsonText"></textarea>
             <div class="flex flex-wrap items-center gap-2">
-                <button type="button" class="@BuilderStyles.Button" @onclick="CopyAsync">Copy JSON</button>
                 <button type="button" class="@BuilderStyles.Button" @onclick="Reset">Reset to template</button>
-                <span class="@BuilderStyles.Hint">This is the document a public route renders with &lt;PageRenderer /&gt;.</span>
+                <span class="@BuilderStyles.Hint">Read-only export of the current page structure.</span>
             </div>
         </div>
     }
 
     <div data-slot="builder-panes"
-         class="grid min-h-0 flex-1 grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] lg:grid-cols-[14rem_minmax(0,1fr)_17rem] lg:grid-rows-1 xl:grid-cols-[16rem_minmax(0,1fr)_20rem]">
+         class="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(8rem,24vh)_minmax(0,1fr)_minmax(8rem,24vh)] max-lg:grid-cols-2 max-lg:grid-rows-[minmax(7rem,30vh)_minmax(0,1fr)] max-sm:grid-cols-1 max-sm:grid-rows-[minmax(8rem,24vh)_minmax(0,1fr)_minmax(8rem,24vh)] lg:grid-cols-[14rem_minmax(0,1fr)_17rem] lg:grid-rows-1 xl:grid-cols-[16rem_minmax(0,1fr)_20rem]">
         <aside data-slot="builder-palette-pane"
-               class="min-h-0 overflow-auto overscroll-contain border-b border-border bg-muted/30 [scrollbar-gutter:stable] max-lg:max-h-32 lg:max-h-none lg:border-r lg:border-b-0">
+               class="min-h-0 overflow-auto overscroll-contain border-b border-r border-border bg-background [scrollbar-gutter:stable] max-lg:col-start-1 max-lg:row-start-1 lg:border-b-0">
             <BlockPalette Catalog="State.Catalog" AddHint="@AddHint" OnAdd="AddAsync" />
         </aside>
 
         <main data-slot="builder-stage"
               class="@(_mode == Mode.Edit || _fullPreview
-                           ? "min-h-0 min-w-0 overflow-auto overscroll-contain bg-muted p-6 [scrollbar-gutter:stable]"
-                           : "flex min-h-0 min-w-0 flex-col overflow-hidden bg-muted px-6 py-4 max-lg:min-h-56")">
+                           ? "min-h-0 min-w-0 overflow-auto overscroll-contain bg-muted/50 bg-[radial-gradient(var(--border)_0.7px,transparent_0.7px)] [background-size:18px_18px] p-5 [scrollbar-gutter:stable] max-lg:col-span-2 max-lg:row-start-2 max-sm:col-span-1 max-sm:row-start-2 sm:p-7"
+                           : "flex min-h-0 min-w-0 flex-col overflow-hidden bg-muted/50 px-5 py-4 max-lg:col-span-2 max-lg:row-start-2 max-lg:min-h-0 max-sm:col-span-1 max-sm:row-start-2 sm:px-7")">
             @if (_mode == Mode.Edit && !_fullPreview)
             {
                 <BuilderCanvas State="State" />
@@ -97,7 +156,7 @@
         </main>
 
         <aside data-slot="builder-inspector-pane"
-               class="min-h-0 overflow-auto overscroll-contain border-t border-border bg-muted/30 [scrollbar-gutter:stable] max-lg:max-h-40 lg:max-h-none lg:border-t-0 lg:border-l">
+               class="min-h-0 overflow-auto overscroll-contain border-l border-b border-border bg-background [scrollbar-gutter:stable] max-lg:col-start-2 max-lg:row-start-1 max-sm:col-start-1 max-sm:row-start-3 lg:border-b-0 lg:border-l">
             <PropertyInspector State="State" />
         </aside>
     </div>
@@ -106,8 +165,11 @@
 @if (_fullPreview)
 {
     <div data-slot="builder-preview" class="fixed inset-0 z-50 flex flex-col bg-background">
-        <div data-slot="builder-preview-bar" class="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-card px-4 py-2">
-            <span class="text-sm font-semibold">Preview</span>
+        <div data-slot="builder-preview-bar" class="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-background px-4 py-3">
+            <div>
+                <p class="m-0 text-sm font-semibold">Preview</p>
+                <p class="m-0 mt-0.5 text-xs text-muted-foreground">Check the page at different viewport widths.</p>
+            </div>
 
             <div class="flex items-center gap-2">
                 <div data-slot="builder-devices" class="@BuilderStyles.Segmented" role="group" aria-label="Preview width">
@@ -123,7 +185,7 @@
             </div>
         </div>
 
-        <div class="min-h-0 flex-1 overflow-hidden bg-muted p-4">
+        <div class="min-h-0 flex-1 overflow-hidden bg-muted/50 bg-[radial-gradient(var(--border)_0.7px,transparent_0.7px)] [background-size:18px_18px] p-4 sm:p-6">
             <div data-slot="builder-device" data-device="@DeviceName"
                  class="mx-auto flex h-full min-h-0 min-w-0 flex-col @DeviceWidth">
                 @if (!string.IsNullOrEmpty(PreviewUrl))

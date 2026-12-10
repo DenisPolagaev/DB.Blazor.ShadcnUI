@@ -9,9 +9,9 @@
 *@
 
 <div data-slot="builder-canvas"
-     class="relative min-h-full overflow-visible rounded-xl bg-background ring-1 ring-foreground/10"
+     class="relative min-h-full overflow-visible rounded-xl border border-border bg-background shadow-sm"
      @onclick="() => State.Select(null)">
-    <div class="p-1 pt-8">
+    <div class="p-2 pt-9 sm:p-3 sm:pt-10">
         <BuilderNodeList Nodes="State.Document.Sections" State="State"
                          EmptyText="Drag a block from the palette, or click one to add it." />
     </div>
