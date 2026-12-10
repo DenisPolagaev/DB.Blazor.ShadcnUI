@@ -1,0 +1,2 @@
+GitHub Pages must not run Jekyll over the Blazor publish output: every framework folder starts
+with an underscore (_framework, _content) and Jekyll would drop it.

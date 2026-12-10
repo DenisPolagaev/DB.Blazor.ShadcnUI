@@ -1,0 +1,13 @@
+{
+  "name": "db-shadcn-blazor-mcp",
+  "version": "0.7.0",
+  "private": true,
+  "description": "MCP server for DB.Blazor.ShadcnUI: browse and read the component catalogue, parameters and Razor examples.",
+  "type": "module",
+  "bin": {
+    "db-shadcn-blazor-mcp": "./server.mjs"
+  },
+  "scripts": {
+    "start": "node server.mjs"
+  }
+}

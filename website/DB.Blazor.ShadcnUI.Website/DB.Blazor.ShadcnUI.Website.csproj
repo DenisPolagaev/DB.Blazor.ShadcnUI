@@ -1,0 +1,84 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>DB.Blazor.ShadcnUI.Website</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <NoDefaultLaunchSettingsFile>true</NoDefaultLaunchSettingsFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/DB.Blazor.ShadcnUI/DB.Blazor.ShadcnUI.csproj" />
+    <ProjectReference Include="../../src/DB.Blazor.ShadcnUI.Blocks/DB.Blazor.ShadcnUI.Blocks.csproj" />
+    <ProjectReference Include="../../src/DB.Blazor.ShadcnUI.Builder/DB.Blazor.ShadcnUI.Builder.csproj" />
+    <ProjectReference Include="../../src/DB.Blazor.ShadcnUI.Icons.Hugeicons/DB.Blazor.ShadcnUI.Icons.Hugeicons.csproj" />
+    <ProjectReference Include="../../src/DB.Blazor.ShadcnUI.Icons.Lucide/DB.Blazor.ShadcnUI.Icons.Lucide.csproj" />
+    <ProjectReference Include="../../src/DB.Blazor.ShadcnUI.Icons.Phosphor/DB.Blazor.ShadcnUI.Icons.Phosphor.csproj" />
+    <ProjectReference Include="../../src/DB.Blazor.ShadcnUI.Icons.Remixicon/DB.Blazor.ShadcnUI.Icons.Remixicon.csproj" />
+    <ProjectReference Include="../../src/DB.Blazor.ShadcnUI.Icons.Tabler/DB.Blazor.ShadcnUI.Icons.Tabler.csproj" />
+  </ItemGroup>
+
+  <!--
+    The documentation pages live in the demo client project. The demo is a Blazor Web App
+    (server host + WebAssembly client), which cannot be published to GitHub Pages; this project
+    compiles the same Razor/C# sources into a standalone WebAssembly app instead of referencing the
+    app project (a project reference would duplicate every _framework asset).
+  -->
+  <PropertyGroup>
+    <_DocsSourceRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../../samples/DB.Blazor.ShadcnUI.Demo.Client'))</_DocsSourceRoot>
+    <_DocsSourceExcludes>$(_DocsSourceRoot)/obj/**;$(_DocsSourceRoot)/bin/**;$(_DocsSourceRoot)/Program.cs</_DocsSourceExcludes>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(_DocsSourceRoot)/**/*.cs" Exclude="$(_DocsSourceExcludes)"
+             Link="Shared/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Content Include="$(_DocsSourceRoot)/**/*.razor" Exclude="$(_DocsSourceRoot)/obj/**;$(_DocsSourceRoot)/bin/**"
+             Link="Shared/%(RecursiveDir)%(Filename)%(Extension)" />
+    <None Remove="$(_DocsSourceRoot)/**/*" />
+  </ItemGroup>
+
+  <!-- The docs stylesheet, browser modules and the typeset stylesheet are part of the demo
+       server today. Copy them into this host so the static site is self-contained. -->
+  <ItemGroup>
+    <Content Include="../../samples/DB.Blazor.ShadcnUI.Demo/wwwroot/blocks-lazy.js"
+             Link="wwwroot/blocks-lazy.js" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../samples/DB.Blazor.ShadcnUI.Demo/wwwroot/demo.css"
+             Link="wwwroot/demo.css" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../samples/DB.Blazor.ShadcnUI.Demo/wwwroot/docs-rail.js"
+             Link="wwwroot/docs-rail.js" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../samples/DB.Blazor.ShadcnUI.Demo/wwwroot/docs.css"
+             Link="wwwroot/docs.css" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../samples/DB.Blazor.ShadcnUI.Demo/wwwroot/dp-create.js"
+             Link="wwwroot/dp-create.js" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../samples/DB.Blazor.ShadcnUI.Demo/wwwroot/dp-shiki-highlighter.js"
+             Link="wwwroot/dp-shiki-highlighter.js" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../samples/DB.Blazor.ShadcnUI.Demo/wwwroot/dp-typeset.js"
+             Link="wwwroot/dp-typeset.js" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../samples/DB.Blazor.ShadcnUI.Demo/wwwroot/placeholder.svg"
+             Link="wwwroot/placeholder.svg" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../samples/DB.Blazor.ShadcnUI.Demo/styles/typeset.css"
+             Link="wwwroot/typeset.css" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../assets/icon.png" Link="wwwroot/icon.png" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!--
+    The API Reference tables are built from the library's XML documentation, so the site embeds
+    the library's doc file. The project reference is built before this project's resources are
+    prepared, so the file exists; when it does not (a clean build without dependencies, a partial
+    build), the tables still render from reflection and just lose the prose.
+  -->
+  <Target Name="EmbedShadcnDocumentation" BeforeTargets="AssignTargetPaths" DependsOnTargets="ResolveProjectReferences">
+    <PropertyGroup>
+      <_ShadcnDocumentationFile>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../../src/DB.Blazor.ShadcnUI/bin/$(Configuration)/net10.0/DB.Blazor.ShadcnUI.xml'))</_ShadcnDocumentationFile>
+    </PropertyGroup>
+    <ItemGroup>
+      <EmbeddedResource Include="$(_ShadcnDocumentationFile)" LogicalName="DB.Blazor.ShadcnUI.xml"
+                        Condition="Exists('$(_ShadcnDocumentationFile)')" />
+    </ItemGroup>
+  </Target>
+
+</Project>

@@ -1,0 +1,102 @@
+name: Website
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "website/**"
+      - "src/**"
+      - "samples/**"
+      - "styles/**"
+      - "scripts/**"
+      - "assets/**"
+      - "skills/**"
+      - "mcp/**"
+      - "package.json"
+      - "package-lock.json"
+      - "global.json"
+      - "Directory.Build.props"
+      - "Directory.Packages.props"
+      - "NuGet.config"
+      - ".github/workflows/website.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install JS tooling
+        run: npm ci
+
+      - name: Build library stylesheet
+        run: npm run build
+
+      - name: Build docs stylesheet
+        run: npm run build:demo
+
+      - name: Build syntax highlighter
+        run: npm run build:highlight
+
+      - name: Regenerate llms.txt
+        run: npm run build:llms
+
+      - name: Publish the WebAssembly site
+        run: dotnet publish website/DB.Blazor.ShadcnUI.Website/DB.Blazor.ShadcnUI.Website.csproj -c Release -o site
+
+      - name: Drop precompressed files
+        shell: bash
+        # The Blazor publish emits .br/.gz copies of every asset. index.html is rewritten below,
+        # and a stale compressed copy would serve the wrong base path; Pages compresses on its own.
+        run: find site/wwwroot -type f \( -name '*.br' -o -name '*.gz' \) -delete
+
+      - name: Set the GitHub Pages base path
+        shell: bash
+        run: |
+          base="${GITHUB_REPOSITORY#*/}"
+          base="/${base}/"
+          if [ -n "${{ vars.WEBSITE_BASE_HREF }}" ]; then
+            base="${{ vars.WEBSITE_BASE_HREF }}"
+          fi
+          node scripts/set-website-base.mjs site/wwwroot "$base"
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v6
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site/wwwroot
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

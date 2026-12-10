@@ -13,6 +13,12 @@
     <Project Path="samples/DB.Blazor.ShadcnUI.Demo/DB.Blazor.ShadcnUI.Demo.csproj" />
     <Project Path="samples/DB.Blazor.ShadcnUI.Demo.Client/DB.Blazor.ShadcnUI.Demo.Client.csproj" />
   </Folder>
+  <Folder Name="/website/">
+    <Project Path="website/DB.Blazor.ShadcnUI.Website/DB.Blazor.ShadcnUI.Website.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/DB.Blazor.ShadcnUI.Catalog/DB.Blazor.ShadcnUI.Catalog.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/DB.Blazor.ShadcnUI.Benchmarks/DB.Blazor.ShadcnUI.Benchmarks.csproj" />
     <Project Path="tests/DB.Blazor.ShadcnUI.Tests/DB.Blazor.ShadcnUI.Tests.csproj" />

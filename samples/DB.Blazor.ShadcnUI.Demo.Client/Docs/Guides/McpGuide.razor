@@ -1,0 +1,168 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@* Parity with ui.shadcn.com/docs/registry/mcp: an MCP server that lets an AI assistant browse,
+   search and read the components. This port documents the @db server that ships with the library. *@
+
+<article class="docs-article">
+    <nav class="docs-crumbs" aria-label="Breadcrumb">
+        <a href="/docs">Docs</a>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="m9 18 6-6-6-6" />
+        </svg>
+        <span>MCP Server</span>
+    </nav>
+
+    <h1 class="docs-title">MCP Server</h1>
+    <p class="docs-description">
+        Browse, search and read the component catalogue from an AI assistant.
+    </p>
+
+    <div class="docs-lead">
+        <p>
+            The <strong>@@db</strong> MCP server gives an assistant the real API of the library:
+            component names, C# parameters, defaults, events and complete Razor examples. It is the
+            Blazor counterpart of <code>shadcn mcp</code>, with one difference: components are
+            compiled NuGet packages, so the server is read-only and returns installation snippets
+            instead of copying source files.
+        </p>
+    </div>
+
+    <h2 class="docs-h2" id="quick-start">Quick start</h2>
+    <p class="docs-section-text">
+        The server is a dependency-free Node script in the repository. Point any stdio MCP client at
+        <code>mcp/server.mjs</code>:
+    </p>
+    <AiSnippet Language="json" Title=".mcp.json" Code="@ClaudeConfig" />
+    <p class="docs-section-text">
+        VS Code with GitHub Copilot uses the <code>servers</code> key instead of
+        <code>mcpServers</code>:
+    </p>
+    <AiSnippet Language="json" Title=".vscode/mcp.json" Code="@VsCodeConfig" />
+    <p class="docs-section-text">
+        OpenCode uses <code>opencode.json</code>:
+    </p>
+    <AiSnippet Language="json" Title="opencode.json" Code="@OpenCodeConfig" />
+    <p class="docs-section-text">
+        Restart the client and ask for a component, an example or an audit. The repository already
+        contains <code>.mcp.json</code>, <code>.cursor/mcp.json</code> and
+        <code>.vscode/mcp.json</code>.
+    </p>
+
+    <h2 class="docs-h2" id="tools">Tools</h2>
+    <p class="docs-section-text">
+        The tool names follow the shadcn MCP server so an assistant can reuse the same workflow:
+    </p>
+    <div class="docs-table-wrap">
+        <table class="docs-table">
+            <thead>
+                <tr><th>Tool</th><th>What it returns</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><code>get_project_registries</code></td><td>The @@db registry, item counts and the current project's package/import/stylesheet context.</td></tr>
+                <tr><td><code>list_items_in_registries</code></td><td>Paginated items by type: component, ai-element, block, guide, chart, graph.</td></tr>
+                <tr><td><code>search_items_in_registries</code></td><td>Fuzzy matches over names, slugs, groups and descriptions.</td></tr>
+                <tr><td><code>view_items_in_registries</code></td><td>The full API: types, parameters, defaults, events, XML summaries and docs URL.</td></tr>
+                <tr><td><code>get_item_examples_from_registries</code></td><td>Complete Razor examples matching a title or component.</td></tr>
+                <tr><td><code>get_add_command_for_items</code></td><td>The NuGet package, namespace, stylesheet and host snippets.</td></tr>
+                <tr><td><code>get_audit_checklist</code></td><td>A Blazor-specific checklist for the generated UI.</td></tr>
+                <tr><td><code>list_presets</code></td><td>The eight presets, classes and stylesheets.</td></tr>
+                <tr><td><code>get_installation</code></td><td>The complete installation guide.</td></tr>
+                <tr><td><code>get_skill</code></td><td>The <a href="/docs/skills">skill</a> text.</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h2 class="docs-h2" id="examples">Example prompts</h2>
+    <div class="docs-section-text">
+        <ul>
+            <li>“Show me the components in the @@db registry.”</li>
+            <li>“Find a dialog component and show its parameters.”</li>
+            <li>“Give me the Razor example for a Card with a form.”</li>
+            <li>“What is the install snippet for the sidebar blocks?”</li>
+            <li>“Build a settings page with Tabs, a Card and FieldGroup.”</li>
+        </ul>
+    </div>
+
+    <h2 class="docs-h2" id="catalogue">Catalogue</h2>
+    <p class="docs-section-text">
+        The server reads <code>mcp/catalog.json</code>, which is generated from the same docs
+        catalogue and the same XML documentation the website renders. Regenerate it after a component
+        parameter changes:
+    </p>
+    <AiSnippet Language="bash" Code="@RebuildCommand" />
+    <p class="docs-section-text">
+        The generated file lists 119 components, 21 AI elements, 87 blocks, the guides, 70 chart
+        examples, 34 graphs and 583 Razor examples.
+    </p>
+
+    <h2 class="docs-h2" id="resources">Resources and prompts</h2>
+    <p class="docs-section-text">
+        Besides tools, the server exposes resources (<code>db-shadcn://catalog/summary</code>,
+        <code>db-shadcn://installation</code>, <code>db-shadcn://presets</code>,
+        <code>db-shadcn://skill</code>, <code>db-shadcn://component/{slug}</code>) and prompts
+        (<code>add-component</code>, <code>compose-page</code>, <code>review-ui</code>).
+    </p>
+    <p class="docs-section-text">
+        The site also publishes <a href="/llms.txt">llms.txt</a> (the catalogue with links) and
+        <a href="/llms-full.txt">llms-full.txt</a> (the component parameter reference) for clients
+        that prefer plain text over MCP. Both are generated from the same catalogue.
+    </p>
+
+    <div class="docs-note" role="note">
+        <p class="docs-note-title">Difference from shadcn mcp</p>
+        <p>
+            <code>shadcn mcp</code> installs source files from a registry into the project. This
+            library is installed as NuGet packages, so the server never edits the project: it returns
+            the exact API and examples, and <code>get_add_command_for_items</code> returns the
+            <code>dotnet add package</code> and host setup. The assistant still makes the edits.
+        </p>
+    </div>
+</article>
+
+@code {
+    private const string ClaudeConfig =
+        """
+        {
+          "mcpServers": {
+            "db-shadcn-blazor": {
+              "command": "node",
+              "args": ["mcp/server.mjs"]
+            }
+          }
+        }
+        """;
+
+    private const string VsCodeConfig =
+        """
+        {
+          "servers": {
+            "db-shadcn-blazor": {
+              "command": "node",
+              "args": ["mcp/server.mjs"]
+            }
+          }
+        }
+        """;
+
+    private const string OpenCodeConfig =
+        """
+        {
+          "$schema": "https://opencode.ai/config.json",
+          "mcp": {
+            "db-shadcn-blazor": {
+              "type": "local",
+              "command": ["node", "mcp/server.mjs"],
+              "enabled": true
+            }
+          }
+        }
+        """;
+
+    private const string RebuildCommand =
+        """
+        npm run build:mcp-catalog
+        # or
+        dotnet run --project tools/DB.Blazor.ShadcnUI.Catalog -- mcp/catalog.json
+        """;
+}
+

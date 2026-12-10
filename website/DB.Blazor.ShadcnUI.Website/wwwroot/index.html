@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" class="style-nova">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="DB.Blazor.ShadcnUI — shadcn/ui components for Blazor Server and WebAssembly." />
+    <title>DB.Blazor.ShadcnUI — component docs</title>
+    <base href="/" />
+    <link rel="icon" type="image/png" href="icon.png" />
+    <script>
+        // Apply the saved preset/theme before first paint (the header switcher writes these keys).
+        try {
+            var root = document.documentElement;
+            root.className = localStorage.getItem("dp-style") || "style-nova";
+            if (localStorage.getItem("dp-dark") === "1") root.classList.add("dark");
+        } catch { }
+    </script>
+    <script>
+        // GitHub Pages serves project sites from a sub-path. Deep links are restored from the
+        // static 404.html shim; this keeps client-side routing on the same origin.
+        (function () {
+            try {
+                var redirect = sessionStorage.getItem("dp-redirect");
+                if (redirect) {
+                    sessionStorage.removeItem("dp-redirect");
+                    history.replaceState(null, "", redirect);
+                }
+            } catch { }
+        })();
+    </script>
+    <link rel="stylesheet" href="docs.css" />
+    <link rel="stylesheet" href="demo.css" />
+</head>
+
+<body class="bg-background text-foreground">
+    <div id="app">
+        <div style="display:grid;place-items:center;min-height:100dvh;font-family:system-ui,sans-serif">
+            <p>Loading DB.Blazor.ShadcnUI docs…</p>
+        </div>
+    </div>
+
+    <script src="_framework/blazor.webassembly.js"></script>
+    <script src="base-path.js"></script>
+    <script src="docs-rail.js"></script>
+    <script type="module">
+        (() => {
+            const selector = '[data-slot="code-block-content"]';
+            let loading = false;
+            let observer;
+            const ensure = () => {
+                if (loading || !document.querySelector(selector)) {
+                    return;
+                }
+
+                loading = true;
+                observer?.disconnect();
+                import("./dp-shiki-highlighter.js").catch(() => {
+                    loading = false;
+                });
+            };
+
+            observer = new MutationObserver(ensure);
+            observer.observe(document.documentElement, { childList: true, subtree: true });
+            ensure();
+        })();
+    </script>
+</body>
+
+</html>

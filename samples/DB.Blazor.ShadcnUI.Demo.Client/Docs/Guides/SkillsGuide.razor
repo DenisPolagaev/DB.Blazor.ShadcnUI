@@ -1,0 +1,96 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@* Parity with ui.shadcn.com/docs/skills: a SKILL.md that gives an AI assistant project-aware
+   rules for the library. Installed with the open Agent Skills convention. *@
+
+<article class="docs-article">
+    <nav class="docs-crumbs" aria-label="Breadcrumb">
+        <a href="/docs">Docs</a>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="m9 18 6-6-6-6" />
+        </svg>
+        <span>Skills</span>
+    </nav>
+
+    <h1 class="docs-title">Skills</h1>
+    <p class="docs-description">
+        Give an AI assistant project-aware rules for DB.Blazor.ShadcnUI.
+    </p>
+
+    <div class="docs-lead">
+        <p>
+            A skill is a <code>SKILL.md</code> file plus reference rules. When installed, the
+            assistant knows how to find, install, compose and theme the library with the correct
+            Razor APIs instead of translating React examples by guesswork.
+        </p>
+    </div>
+
+    <h2 class="docs-h2" id="install">Install</h2>
+    <p class="docs-section-text">
+        The skill follows the open Agent Skills layout and lives in
+        <code>skills/db-shadcn-blazor</code>:
+    </p>
+    <AiSnippet Language="bash" Code="@InstallCommand" />
+    <p class="docs-section-text">
+        For a local checkout, copy <code>skills/db-shadcn-blazor</code> into the client's skills
+        directory, or point the client at this repository.
+    </p>
+
+    <h2 class="docs-h2" id="what-is-included">What is included</h2>
+    <div class="docs-table-wrap">
+        <table class="docs-table">
+            <thead>
+                <tr><th>File</th><th>What the assistant learns</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><code>SKILL.md</code></td><td>Project detection, principles, critical rules, component selection and the workflow.</td></tr>
+                <tr><td><code>rules/installation.md</code></td><td>Package, imports, stylesheet, render modes, hosts.</td></tr>
+                <tr><td><code>rules/razor-vs-react.md</code></td><td>React prop → C# parameter map, generics, events, link buttons.</td></tr>
+                <tr><td><code>rules/components.md</code></td><td>Groups, overlays, Card, Tabs, Avatar, Alert, Empty, Skeleton.</td></tr>
+                <tr><td><code>rules/forms.md</code></td><td>EditForm, FieldGroup, validation, input choice.</td></tr>
+                <tr><td><code>rules/styling.md</code></td><td>Semantic tokens, spacing, size, dark mode, conditional classes.</td></tr>
+                <tr><td><code>rules/icons.md</code></td><td>ShadcnIcon, icon packages, sizing.</td></tr>
+                <tr><td><code>rules/theming.md</code></td><td>Presets, dark mode, RTL, contrast, theme service.</td></tr>
+                <tr><td><code>rules/chat.md</code></td><td>MessageScroller, Message, Bubble, Attachment, Marker, Trace.</td></tr>
+                <tr><td><code>rules/blocks-builder.md</code></td><td>Blocks, PageBuilder, PageRenderer, stores.</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h2 class="docs-h2" id="how-it-works">How it works</h2>
+    <div class="docs-section-text">
+        <ol>
+            <li><strong>Project detection.</strong> The skill looks for a project that references <code>DB.Blazor.ShadcnUI</code>, an <code>_Imports.razor</code> with the components namespace, or a request to use shadcn/ui in Blazor.</li>
+            <li><strong>Context.</strong> The MCP server's <code>get_project_registries</code> reports the target framework, packages, imports, stylesheets and theme setup.</li>
+            <li><strong>Discovery.</strong> The assistant searches the <a href="/docs/mcp">MCP catalogue</a> and reads the parameter list and examples before writing code.</li>
+            <li><strong>Pattern enforcement.</strong> The rules require the library's composition, C# enum values, semantic tokens, accessible overlay titles and the audit checklist.</li>
+        </ol>
+    </div>
+
+    <h2 class="docs-h2" id="example">Example requests</h2>
+    <div class="docs-section-text">
+        <ul>
+            <li>“Add a login form with email and password fields.”</li>
+            <li>“Create a settings page with a form for updating profile information.”</li>
+            <li>“Build a dashboard with a sidebar, stats cards and a data table.”</li>
+            <li>“Switch this app to the vega preset.”</li>
+            <li>“Review this page against the library rules.”</li>
+        </ul>
+    </div>
+
+    <div class="docs-note" role="note">
+        <p class="docs-note-title">Skill + MCP</p>
+        <p>
+            The skill carries the rules and the workflow; the MCP server carries the live catalogue.
+            Install both for the best result: the assistant knows what to do and can read the exact
+            API before doing it.
+        </p>
+    </div>
+</article>
+
+@code {
+    private const string InstallCommand =
+        """
+        npx skills add DenisPolagaev/DB.Blazor.ShadcnUI
+        """;
+}

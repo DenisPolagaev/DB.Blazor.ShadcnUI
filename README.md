@@ -227,6 +227,54 @@ The repository ships a full documentation site built with the library:
 dotnet run --project samples/DB.Blazor.ShadcnUI.Demo
 ```
 
+## Website
+
+A standalone Blazor WebAssembly host of the same documentation lives in `website/` and is
+published to GitHub Pages by `.github/workflows/website.yml`:
+
+```powershell
+npm run build:website
+npm run serve:website
+# http://127.0.0.1:5199/
+```
+
+The pages are compiled from `samples/DB.Blazor.ShadcnUI.Demo.Client` (linked, not copied), so the
+server demo and the static site cannot drift. The site is interactive: live components, theme and
+preset switching, search, the page builder and the Create/Typeset tools. See
+[website/README.md](website/README.md) for the Pages setup and the base-path/404 handling.
+
+## AI: MCP server
+
+`mcp/` contains a dependency-free MCP server (Node) that exposes the component catalogue, the
+actual C# parameters, defaults, events and complete Razor examples — the Blazor counterpart of
+`shadcn mcp`:
+
+```json
+{
+  "mcpServers": {
+    "db-shadcn-blazor": {
+      "command": "node",
+      "args": ["mcp/server.mjs"]
+    }
+  }
+}
+```
+
+Tools: `get_project_registries`, `list_items_in_registries`, `search_items_in_registries`,
+`view_items_in_registries`, `get_item_examples_from_registries`, `get_add_command_for_items`,
+`get_audit_checklist`, `list_presets`, `get_installation`, `get_skill`. The catalogue is generated
+from the library and docs with `npm run build:mcp-catalog`. See [mcp/README.md](mcp/README.md).
+
+## AI: agent skill
+
+`skills/db-shadcn-blazor/SKILL.md` teaches an AI assistant the project context, the critical Razor
+rules (C# enums, `Class`, `@bind-Value`, composition, forms, theming, icons, chat, blocks) and the
+workflow for finding and installing components:
+
+```bash
+npx skills add DenisPolagaev/DB.Blazor.ShadcnUI
+```
+
 ## License
 
 MIT — see [LICENSE](LICENSE). Third-party notices are in

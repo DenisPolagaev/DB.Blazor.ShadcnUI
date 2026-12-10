@@ -1,0 +1,8 @@
+{
+  "servers": {
+    "db-shadcn-blazor": {
+      "command": "node",
+      "args": ["mcp/server.mjs"]
+    }
+  }
+}

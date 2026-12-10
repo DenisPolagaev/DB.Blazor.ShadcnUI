@@ -1,0 +1,276 @@
+# DB.Blazor.ShadcnUI
+
+> shadcn/ui components, styles and blocks for Blazor Server, WebAssembly and MAUI Blazor.
+
+Version 0.7.0. Repository: https://github.com/DenisPolagaev/DB.Blazor.ShadcnUI
+
+## Start
+
+- [Getting Started](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/installation): install the NuGet package, import the namespace and link the stylesheet.
+- [Theming](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/theming): CSS variables, the eight presets, dark mode and RTL.
+- [MCP server](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/mcp): read the catalogue and examples from an AI assistant.
+- [Agent skill](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/skills): the DB.Blazor.ShadcnUI skill for coding agents.
+- [Components](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components): every component page.
+- [Blocks](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks): ready-made pages and sections.
+
+## Components
+
+- [Accordion](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/accordion): A vertically stacked set of interactive headings that each reveal a section of content. (Layout)
+- [Action Bar](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/action-bar): A floating toolbar for the current text selection or an explicit selection mode. (Overlays & Dialogs)
+- [Alert](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/alert): Displays a callout for user attention. (Feedback & Status)
+- [Alert Dialog](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/alert-dialog): A modal dialog that interrupts the user with important content and expects a response. (Overlays & Dialogs)
+- [Aspect Ratio](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/aspect-ratio): Displays content within a desired ratio. (Layout)
+- [Attachment](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/attachment): Displays a file or image attachment with media, metadata, upload state, and actions. (Chat & AI)
+- [Avatar](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/avatar): An image element with a fallback for representing the user. (Data Display)
+- [Background Pattern](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/background-pattern): Grid, dots, retro-grid, meteor and gradient backgrounds. (Effects & Motion)
+- [Badge](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/badge): Displays a badge or a component that looks like a badge. (Data Display)
+- [Barcode](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/barcode): Renders 1D barcodes as SVG — Code 128, EAN, UPC, Code 39 and more. (Media)
+- [Breadcrumb](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/breadcrumb): Displays the path to the current resource using a hierarchy of links. (Navigation)
+- [Bubble](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/bubble): Displays conversational content in a message bubble. Supports variants, alignment, grouping, reactions, and collapsible content. (Chat & AI)
+- [Button](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/button): Displays a button or a component that looks like a button. (Inputs & Forms)
+- [Button Group](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/button-group): A container that groups related buttons together with consistent styling. (Inputs & Forms)
+- [Calendar](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/calendar): A calendar component that allows users to select a date or a range of dates. (Date & Time)
+- [Card](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/card): Displays a card with header, content, and footer. (Layout)
+- [Carousel](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/carousel): A carousel with motion and swipe built using CSS scroll snap. (Media)
+- [Cascader](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/cascader): A hierarchical picker with drill-down columns, search and asynchronous levels. (Inputs & Forms)
+- [Chart](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/chart): Beautiful charts built with SVG, without a charting library. (Data Display)
+- [Checkbox](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/checkbox): A control that allows the user to toggle between checked and not checked. (Inputs & Forms)
+- [Code Block](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/code-block): Displays code with optional syntax highlighting, line numbers, diffs and actions. (Data Display)
+- [Collapsible](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/collapsible): An interactive component which expands/collapses a panel. (Layout)
+- [Color Picker](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/color-picker): A popover color picker with hex, RGB, HSL and OKLCH values. (Inputs & Forms)
+- [Combobox](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/combobox): Autocomplete input and command palette with a list of suggestions. (Inputs & Forms)
+- [Command](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/command): Fast, composable, unstyled command menu for building command palettes. (Overlays & Dialogs)
+- [Compare Slider](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/compare-slider): A before/after image comparison slider with keyboard control. (Media)
+- [Confetti](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/confetti): A canvas confetti burst for celebrations. (Effects & Motion)
+- [Context Menu](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/context-menu): Displays a menu to the user — triggered by a right click. (Overlays & Dialogs)
+- [Contribution Graph](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/contribution-graph): A GitHub-style contribution calendar with levels and tooltips. (Data Display)
+- [Credit Card Input](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/credit-card-input): Card number, expiry and CVC with brand detection and Luhn validation. (Inputs & Forms)
+- [Cropper](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/cropper): An image cropper with pan, zoom, rotation, aspect ratio and shaped crop areas. (Media)
+- [Data Table](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/data-table): Powerful table and datagrids built using the Table components. (Data Grids & Boards)
+- [Date Picker](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/date-picker): A date picker component with range and presets. (Date & Time)
+- [Dialog](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/dialog): A window overlaid on either the primary window or another dialog window. (Overlays & Dialogs)
+- [Direction](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/direction): A provider component that sets the text direction for your application. (Utilities)
+- [Dock](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/dock): A macOS-style magnifying dock for navigation and actions. (Navigation)
+- [Drawer](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/drawer): A drawer component for React. (Overlays & Dialogs)
+- [Dropdown Menu](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/dropdown-menu): Displays a menu to the user — such as a set of actions or functions — triggered by a button. (Overlays & Dialogs)
+- [Duration Picker](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/duration-picker): A TimeSpan picker for days, hours, minutes and seconds. (Date & Time)
+- [Emoji Picker](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/emoji-picker): A searchable emoji picker with categories, shortcodes, skin tones and virtualization. (Inputs & Forms)
+- [Empty](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/empty): Use the Empty component to display an empty state. (Feedback & Status)
+- [Event Calendar](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/event-calendar): Month, week, day, agenda and year views with drag, resize and server data. (Date & Time)
+- [Field](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/field): Combine labels, controls, and help text to compose accessible form fields. (Inputs & Forms)
+- [File Upload](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/file-upload): A dropzone and queue for selecting, validating and uploading files. (Inputs & Forms)
+- [Gantt](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/gantt): An interactive Gantt timeline with dependencies, milestones, drag and resize. (Data Grids & Boards)
+- [Hover Card](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/hover-card): For sighted users to preview content available behind a link. (Overlays & Dialogs)
+- [Icons](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/icons): Switch the glyph set of every component for Lucide, Tabler, Hugeicons, Phosphor or Remixicon. (Utilities)
+- [Input](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/input): Displays a form input field or a component that looks like an input field. (Inputs & Forms)
+- [Input Group](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/input-group): A set of composable input components for building rich form controls. (Inputs & Forms)
+- [Input OTP](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/input-otp): Accessible one-time password component with copy paste functionality. (Inputs & Forms)
+- [Item](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/item): A flexible component for displaying an item in a container. (Layout)
+- [Kanban](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/kanban): A drag-and-drop board with columns, cards, WIP limits and keyboard moves. (Data Grids & Boards)
+- [Kbd](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/kbd): Used to display keyboard keys or shortcuts. (Data Display)
+- [Label](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/label): Renders an accessible label associated with controls. (Inputs & Forms)
+- [Live Region](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/live-region): An ARIA live announcer for asynchronous status and validation messages. (Feedback & Status)
+- [Live Waveform](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/live-waveform): A microphone level visualizer for recording and voice activity. (Media)
+- [Markdown](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/markdown): Renders Markdown, GFM tables and task lists, code blocks and streamed content. (Data Display)
+- [Markdown Editor](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/markdown-editor): Markdown editing with toolbar, split preview and source mode. (Editors)
+- [Marker](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/marker): Displays an inline status, system note, bordered row, or labeled separator in a conversation. (Chat & AI)
+- [Marquee](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/marquee): An infinite scrolling marquee for logos, cards or testimonials. (Effects & Motion)
+- [Media Player](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/media-player): An audio/video player with a playlist, progress, volume and fullscreen. (Media)
+- [Mention](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/mention): Textarea mentions with an @ trigger, async suggestions and keyboard navigation. (Inputs & Forms)
+- [Menubar](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/menubar): A visually persistent menu common in desktop applications. (Navigation)
+- [Message](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/message): Displays a message in a conversation, with optional avatar, header, footer, and alignment. (Chat & AI)
+- [Message Scroller](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/message-scroller): A chat scroll container that anchors turns, opens saved transcripts, follows streamed responses, loads history without jumping, and jumps to any message. (Chat & AI)
+- [Native Select](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/native-select): A native select element with a custom chevron and consistent styling. (Inputs & Forms)
+- [Navigation Menu](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/navigation-menu): A collection of links for navigating websites. (Navigation)
+- [Number Field](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/number-field): A number input with formatted values, steppers, clamping and precision. (Inputs & Forms)
+- [Number Ticker](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/number-ticker): An animated number counter with formatting and easing. (Effects & Motion)
+- [Pagination](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/pagination): Pagination with page navigation, next and previous links. (Navigation)
+- [PDF Document](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/pdf-document): Printable A4/Letter documents, invoices, reports and tables. (Data Display)
+- [Phone Input](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/phone-input): A phone number field with country selection, formatting and validation. (Inputs & Forms)
+- [Pivot Table](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/pivot-table): A data-driven pivot table with nested headers, aggregates and totals. (Data Grids & Boards)
+- [Popover](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/popover): Displays rich content in a portal, triggered by a button. (Overlays & Dialogs)
+- [Progress](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/progress): Displays an indicator showing the completion progress of a task. (Feedback & Status)
+- [Prompt Input](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/prompt-input): A message composer with attachments, auto-grow, submit and stop. (Chat & AI)
+- [Query Builder](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/query-builder): Nested AND/OR rules with typed values and SQL preview. (Editors)
+- [Questionnaire](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/questionnaire): A multi-step questionnaire with choices, freeform input and validation. (Inputs & Forms)
+- [Radio Group](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/radio-group): A set of checkable buttons — known as radio buttons — where no more than one can be checked at a time. (Inputs & Forms)
+- [Rating](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/rating): A star rating with hover preview, half precision and keyboard support. (Inputs & Forms)
+- [Relative Time](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/relative-time): A live-updating relative timestamp with an absolute tooltip. (Date & Time)
+- [Resizable](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/resizable): Accessible resizable panel groups and layouts with keyboard support. (Layout)
+- [Response Stream](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/response-stream): Reveals streamed text character by character with a cursor. (Chat & AI)
+- [Rich Text Editor](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/rich-text-editor): A contenteditable editor with formatting, tables, source mode and undo/redo. (Editors)
+- [Scroll Area](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/scroll-area): Augments native scroll functionality for custom, cross-browser styling. (Layout)
+- [Scroll Spy](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/scroll-spy): Highlights the section currently in view and scrolls to anchors. (Navigation)
+- [Select](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/select): Displays a list of options for the user to pick from, triggered by a button. (Inputs & Forms)
+- [Separator](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/separator): Visually or semantically separates content. (Layout)
+- [Sheet](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/sheet): Extends the Dialog component to display content that complements the main content of the screen. (Overlays & Dialogs)
+- [Sidebar](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/sidebar): A composable, themeable and customizable sidebar component. (Layout)
+- [Signature Pad](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/signature-pad): A canvas signature pad with undo, clear and PNG export. (Inputs & Forms)
+- [Skeleton](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/skeleton): Use to show a placeholder while content is loading. (Feedback & Status)
+- [Slider](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/slider): An input where the user selects a value from within a given range. (Inputs & Forms)
+- [Sonner](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/sonner): An opinionated toast component for React. (Feedback & Status)
+- [Sortable](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/sortable): A drag-and-drop list with pointer and keyboard reordering. (Data Grids & Boards)
+- [Spinner](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/spinner): An indicator that can be used to show a loading state. (Feedback & Status)
+- [Spreadsheet](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/spreadsheet): A spreadsheet grid with formulas, CSV and XLSX import/export. (Data Grids & Boards)
+- [Stepper](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/stepper): A sequence of steps that shows progress through a task. (Navigation)
+- [Switch](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/switch): A control that allows the user to toggle between checked and not checked. (Inputs & Forms)
+- [Table](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/table): A responsive table component. (Data Grids & Boards)
+- [Tabs](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/tabs): A set of layered sections of content — known as tab panels — that are displayed one at a time. (Navigation)
+- [Text Animate](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/text-animate): Typing, rotate, morph and per-character text animations. (Effects & Motion)
+- [Textarea](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/textarea): Displays a form textarea or a component that looks like a textarea. (Inputs & Forms)
+- [Theme Service](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/theme-service): Preset, dark-mode and WCAG persistence with cookie and query-string support. (Utilities)
+- [Time Picker](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/time-picker): A time field with an editable input and hour, minute and second columns. (Date & Time)
+- [Timeline](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/timeline): A vertical or horizontal timeline of events with states and rich content. (Data Display)
+- [Toast](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/toast): A succinct message that is displayed temporarily. (Feedback & Status)
+- [Toggle](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/toggle): A two-state button that can be either on or off. (Inputs & Forms)
+- [Toggle Group](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/toggle-group): A set of two-state buttons that can be toggled on or off. (Inputs & Forms)
+- [Tooltip](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/tooltip): A popup that displays information related to an element when the element receives keyboard focus or the mouse hovers over it. (Overlays & Dialogs)
+- [Tour](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/tour): A guided overlay that walks through targets with steps, progress and keyboard control. (Overlays & Dialogs)
+- [Trace](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/trace): The building block for reasoning, tool calls, sources and more. (Chat & AI)
+- [Transcript Viewer](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/transcript-viewer): Transcript segments with timestamps, active playback and seek. (Media)
+- [Tree](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/tree): A hierarchical list with expansion, selection and tri-state checking. (Data Grids & Boards)
+- [Typography](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/typography): Styles for headings, paragraphs, lists, etc. (Utilities)
+- [Validation](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/validation): Renderless required, length, range, regex, compare and custom validators for the ambient EditForm. (Utilities)
+- [Virtual Keyboard](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/virtual-keyboard): An on-screen keyboard for kiosks, terminals and accessibility. (Inputs & Forms)
+- [Voice Input](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/voice-input): Speech-to-text dictation with interim transcripts and microphone selection. (Inputs & Forms)
+- [Voice Picker](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/voice-picker): A voice list with language metadata and speech preview. (Inputs & Forms)
+
+## AI Elements
+
+- [Chain of Thought](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/ai-elements/chain-of-thought): Displays a summary that expands into the steps an agent took.
+- [Chat](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/ai-elements/chat): The thread. Message Scroller keeps your place while the reply streams.
+- [Checkpoint](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/ai-elements/checkpoint): Marks a point in the conversation you can return to.
+- [Confirmation](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/ai-elements/confirmation): Asks for approval before a tool runs.
+- [Context](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/ai-elements/context): How much of the context window the conversation has used.
+- [File Tree](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/ai-elements/file-tree): The files the agent changed, as a folder tree.
+- [Inline Citation](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/ai-elements/inline-citation): A source in the sentence that opens on hover.
+- [Message](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/ai-elements/message): One turn. The person's message, and the agent's reply with its actions.
+- [Model Selector](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/ai-elements/model-selector): Two menus. One picks the model the agent runs, the other picks how hard it thinks.
+- [Plan](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/ai-elements/plan): Displays the steps the agent plans to take, and how far it has got.
+- [Prompt Input](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/ai-elements/prompt-input): A message field with attachments and a send button.
+- [Queue](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/ai-elements/queue): Displays the agent's todo list, split into what is left and what is done.
+- [Reasoning](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/ai-elements/reasoning): Displays the agent's thinking as it streams.
+- [Sources](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/ai-elements/sources): Displays the links the agent used for a reply.
+- [Stack Trace](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/ai-elements/stack-trace): Displays a failed tool call and its stack frames.
+- [Subagent](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/ai-elements/subagent): Displays a subagent run, with its tool calls and result.
+- [Suggestion](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/ai-elements/suggestion): A short prompt you can send to the agent in one click.
+- [Task](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/ai-elements/task): Displays the steps the agent takes, as it takes them.
+- [Terminal](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/ai-elements/terminal): Displays a command the agent runs, with its output as it streams.
+- [Test Results](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/ai-elements/test-results): Displays a test run by the agent, with its suites and failures.
+- [Tool](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/ai-elements/tool): Displays a tool call the agent makes, from input to output.
+
+## Guides
+
+- [Dark Mode](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/dark-mode): Adding dark mode to your site.
+- [Getting Started](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/installation): Install DB.Blazor.ShadcnUI in a Blazor Server, WebAssembly or MAUI Blazor app.
+- [Introduction](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/introduction): shadcn/ui is a set of beautifully-designed, accessible components and a code distribution platform. Works with your favorite frameworks and AI models. Open Source. Open Code.
+- [MCP Server](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/mcp): Browse, search and read the component catalogue from an AI assistant.
+- [Parameter Parity](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/parameter-parity): The 0.6.0 form, overlay, data and accessibility parameters in one working page.
+- [Release 0.7](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/release-07): QR, multi Select, inline pickers, searchable Tree and the dialog service in one working page.
+- [RTL](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/rtl): Right-to-left support for shadcn/ui components.
+- [Skills](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/skills): Give an AI assistant project-aware rules for DB.Blazor.ShadcnUI.
+- [Theming](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/theming): Using CSS variables and theme tokens.
+- [Typeset](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/typeset): A styling system for HTML and rendered markdown, from blog posts to streaming chat. One CSS file you own.
+- [scroll-fade](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/utils/scroll-fade): Utilities for adding a fade effect to the edges of a scroll container.
+- [shimmer](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/utils/shimmer): Utilities for adding a shimmer effect to text elements.
+
+## Blocks
+
+- [Blog 01](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/blog-01): A four-card latest-articles grid. (shell)
+- [Blog 02](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/blog-02): A featured article with two secondary posts. (shell)
+- [Case 01](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/case-01): A logo carousel for social proof. (case)
+- [Case 02](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/case-02): A fading logo carousel beside a title. (case)
+- [Contact 01](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/contact-01): A contact section with a meeting form and date picker. (shell)
+- [CTA 01](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/cta-01): A muted call-to-action band inside the container. (cta)
+- [CTA 02](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/cta-02): A full-width muted call-to-action band. (cta)
+- [Dashboard 01](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/dashboard-01): A dashboard with sidebar, charts and data table. (dashboard)
+- [FAQ 01](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/faq-01): A split FAQ with an accordion and contact action. (faq)
+- [FAQ 02](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/faq-02): A centered FAQ with a full-width accordion. (faq)
+- [Feature 01](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/feature-01): A bordered feature panel with a checklist. (feature)
+- [Feature 02](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/feature-02): A feature section with a six-item checklist grid. (feature)
+- [Feature 03](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/feature-03): A feature row with the media panel first. (feature)
+- [Feature 04](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/feature-04): A feature row with the copy first. (feature)
+- [Feature 05](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/feature-05): A three-column feature card grid. (feature)
+- [Feature 06](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/feature-06): A bento feature grid with two wide cards. (feature)
+- [Feature 07](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/feature-07): A four-column bento feature grid. (feature)
+- [Feature 08](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/feature-08): A feature block with a screenshot carousel. (feature)
+- [Feature 09](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/feature-09): A feature block with a light/dark comparison slider. (feature)
+- [Footer 01](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/footer-01): A dark footer with a link grid and legal links. (shell)
+- [Form Layout 01](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/form-layout-01): A registration form in a six-column grid. (forms)
+- [Form Layout 02](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/form-layout-02): A settings form with sections, selects and radio options. (forms)
+- [Form Layout 03](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/form-layout-03): A settings form with checkbox groups. (forms)
+- [Form Layout 04](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/form-layout-04): An early-access form with workspace package cards. (forms)
+- [Form Layout 05](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/form-layout-05): A workspace form with a plan picker and summary panel. (forms)
+- [Header 01](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/header-01): A sticky header with a navigation menu and mobile drawer. (shell)
+- [Hero 01](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/hero-01): A centered hero with a launch badge and two calls to action. (hero)
+- [Hero 02](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/hero-02): A centered hero with an outline badge. (hero)
+- [Hero 03](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/hero-03): A split hero with a media panel. (hero)
+- [Hero 04](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/hero-04): A split hero with a three-panel media grid. (hero)
+- [Hero 05](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/hero-05): A centered hero with a rotating headline word. (hero)
+- [Login 01](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/login-01): A simple login form. (login)
+- [Login 02](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/login-02): A two column login page with a cover image. (login)
+- [Login 03](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/login-03): A login page with a muted background color. (login)
+- [Login 04](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/login-04): A login page with form and image. (login)
+- [Login 05](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/login-05): A simple email-only login page. (login)
+- [Metrics 01](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/metrics-01): Four KPI cards joined into a single segmented panel. (metrics)
+- [Metrics 02](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/metrics-02): Three KPI cards with trend badges and previous values. (metrics)
+- [Metrics 03](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/metrics-03): Four compact KPI cards with a change figure. (metrics)
+- [Metrics 04](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/metrics-04): Three KPI cards with trend badges. (metrics)
+- [Metrics 05](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/metrics-05): Three KPI cards with a link footer. (metrics)
+- [Metrics 06](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/metrics-06): Regional revenue cards with goal progress bars. (metrics)
+- [Metrics 07](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/metrics-07): Plan usage rings for workspaces, dashboards and storage. (metrics)
+- [Metrics 08](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/metrics-08): Budget usage rings per department. (metrics)
+- [Metrics 09](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/metrics-09): Four quota cards with progress bars. (metrics)
+- [Metrics 10](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/metrics-10): Three stock cards with an area sparkline. (metrics)
+- [Metrics 11](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/metrics-11): Resource usage cards with a budget dialog. (metrics)
+- [Metrics 12](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/metrics-12): A usage list with per-row rings. (metrics)
+- [Metrics 13](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/metrics-13): A segmented storage bar with a legend. (metrics)
+- [Metrics 14](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/metrics-14): A monthly usage card with a resource breakdown. (metrics)
+- [Metrics 15](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/metrics-15): An investment growth projection list. (metrics)
+- [Onboarding 01](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/onboarding-01): An expandable getting-started checklist. (onboarding)
+- [Onboarding 02](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/onboarding-02): A four-step setup checklist with progress. (onboarding)
+- [Onboarding 03](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/onboarding-03): A store setup stepper with progress. (onboarding)
+- [Onboarding 04](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/onboarding-04): A backend quick-start accordion. (onboarding)
+- [Onboarding 05](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/onboarding-05): A project activity timeline. (onboarding)
+- [Onboarding 06](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/onboarding-06): A deployment progress timeline. (onboarding)
+- [Onboarding 07](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/onboarding-07): A data migration run with live progress and logs. (onboarding)
+- [Preview](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/preview): The UI-elements preview block used by the theme gallery. (preview)
+- [Preview 02](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/preview-02): The commerce-dashboard preview block used by the theme gallery. (preview)
+- [Preview 03](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/preview-03): The chat-workspace preview block used by the theme gallery. (preview)
+- [Pricing 01](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/pricing-01): Three pricing cards with a highlighted plan. (pricing)
+- [Pricing 02](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/pricing-02): A pricing comparison matrix. (pricing)
+- [Sidebar 01](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/sidebar-01): A simple sidebar with navigation grouped by section. (sidebar)
+- [Sidebar 02](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/sidebar-02): A sidebar with collapsible sections. (sidebar)
+- [Sidebar 03](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/sidebar-03): A sidebar with submenus. (sidebar)
+- [Sidebar 04](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/sidebar-04): A floating sidebar with submenus. (sidebar)
+- [Sidebar 05](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/sidebar-05): A sidebar with collapsible submenus. (sidebar)
+- [Sidebar 06](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/sidebar-06): A sidebar with submenus as dropdowns. (sidebar)
+- [Sidebar 07](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/sidebar-07): A sidebar that collapses to icons. (sidebar)
+- [Sidebar 08](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/sidebar-08): An inset sidebar with secondary navigation. (sidebar)
+- [Sidebar 09](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/sidebar-09): Collapsible nested sidebars. (sidebar)
+- [Sidebar 10](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/sidebar-10): A sidebar in a popover. (sidebar)
+- [Sidebar 11](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/sidebar-11): A sidebar with a collapsible file tree. (sidebar)
+- [Sidebar 12](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/sidebar-12): A sidebar with a calendar. (sidebar)
+- [Sidebar 13](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/sidebar-13): A sidebar in a dialog. (sidebar)
+- [Sidebar 14](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/sidebar-14): A sidebar on the right. (sidebar)
+- [Sidebar 15](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/sidebar-15): A left and right sidebar. (sidebar)
+- [Sidebar 16](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/sidebar-16): A sidebar with a sticky site header. (sidebar)
+- [Signup 01](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/signup-01): A simple signup form. (signup)
+- [Signup 02](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/signup-02): A two column signup page with a cover image. (signup)
+- [Signup 03](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/signup-03): A signup page with a muted background color. (signup)
+- [Signup 04](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/signup-04): A signup page with form and image. (signup)
+- [Signup 05](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/signup-05): A simple signup form with social providers. (signup)
+- [Stats 01](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/stats-01): Four metric cards in a single row. (stats)
+- [Stats 02](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/stats-02): A split section with four metric cards. (stats)
+- [Testimonials 01](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/blocks/testimonials-01): A testimonial carousel with author avatars. (testimonials)
+
+## Presets
+
+- Nova: `<html class="style-nova">`, `presets/theme-nova.css`
+- Luma: `<html class="style-luma">`, `presets/theme-luma.css`
+- Lyra: `<html class="style-lyra">`, `presets/theme-lyra.css`
+- Maia: `<html class="style-maia">`, `presets/theme-maia.css`
+- Mira: `<html class="style-mira">`, `presets/theme-mira.css`
+- Rhea: `<html class="style-rhea">`, `presets/theme-rhea.css`
+- Sera: `<html class="style-sera">`, `presets/theme-sera.css`
+- Vega: `<html class="style-vega">`, `presets/theme-vega.css`
