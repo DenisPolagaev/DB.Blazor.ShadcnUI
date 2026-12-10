@@ -81,6 +81,19 @@ public class ContributionGraphTests : BunitContext
     }
 
     [Fact]
+    public void ContributionGraph_RefreshesWhenTheSameDaysListIsMutated()
+    {
+        var days = SampleDays().ToList();
+        var cut = RenderGraph(days: days);
+
+        days[^1] = days[^1] with { Count = 16 };
+        cut.Render(parameters => parameters.Add(graph => graph.Days, days));
+
+        Assert.Equal("16", Block(cut, "2026-01-05").GetAttribute("data-count"));
+        Assert.Equal(23, cut.Instance.TotalCount);
+    }
+
+    [Fact]
     public void ContributionGraph_PrefersAnExplicitLevelAndClampsIt()
     {
         var cut = RenderGraph(days:

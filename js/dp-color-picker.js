@@ -33,9 +33,12 @@ function report(binding, event) {
   const brightness = Math.round(clamp((1 - y) * 100));
 
   if (typeof binding.dotnet?.invokeMethodAsync === "function") {
-    binding.dotnet
-      .invokeMethodAsync("OnColorAreaChanged", saturation, brightness)
-      .catch(() => undefined);
+    try {
+      const result = binding.dotnet.invokeMethodAsync("OnColorAreaChanged", saturation, brightness);
+      result?.catch?.(() => {});
+    } catch {
+      // The circuit may disconnect between the pointer event and the interop call.
+    }
   }
 }
 
@@ -77,7 +80,7 @@ export function bindColorPicker(area, dotnet) {
       return;
     }
 
-    if (binding.pointerId !== null && event.pointerId !== undefined && event.pointerId !== binding.pointerId) {
+    if (event.pointerId !== undefined && event.pointerId !== binding.pointerId) {
       return;
     }
 

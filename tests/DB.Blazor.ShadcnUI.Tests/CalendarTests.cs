@@ -293,6 +293,22 @@ public class CalendarTests : BunitContext
     }
 
     [Fact]
+    public void Calendar_RechecksPredicateModifiersAfterParentRender()
+    {
+        var disableTenth = false;
+        Func<DateOnly, bool> predicate = day => disableTenth && day.Day == 10;
+        var cut = RenderJanuary(parameters => parameters.Add(calendar => calendar.DisabledDays, predicate));
+        var button = cut.Find("button[data-day='1/10/2025']");
+
+        Assert.False(button.HasAttribute("disabled"));
+
+        disableTenth = true;
+        cut.Render(parameters => parameters.Add(calendar => calendar.DisabledDays, predicate));
+
+        Assert.True(cut.Find("button[data-day='1/10/2025']").HasAttribute("disabled"));
+    }
+
+    [Fact]
     public void Calendar_ArrowsMoveTheMonthAndRespectTheDateBounds()
     {
         var months = new List<DateOnly>();
@@ -339,6 +355,9 @@ public class CalendarTests : BunitContext
         Assert.Contains("opacity-0", selects[0].ClassName);
         Assert.Equal("Choose the Month", selects[0].GetAttribute("aria-label"));
         Assert.Equal("Choose the Year", selects[1].GetAttribute("aria-label"));
+        Assert.Equal(
+            "Wednesday, January 1, 2025",
+            cut.Find("button[data-date='2025-01-01']").GetAttribute("aria-label"));
 
         // The dropdown label uses the tsx's `formatMonthDropdown` (short month names).
         Assert.Equal("Jan", cut.Find("select option").TextContent.Trim());

@@ -7,7 +7,7 @@
 // Every export is safe to call before the node exists and with a missing module (prerender, a
 // disconnected circuit): the component swallows the interop failure and the markup stays usable.
 
-// `textarea -> { resize, observer }`; a WeakMap so a removed composer is not retained.
+// `textarea -> { maxHeight, resize, observer }`; a WeakMap so a removed composer is not retained.
 const bound = new WeakMap();
 
 function measure(textarea, maxHeight) {
@@ -31,6 +31,11 @@ export function promptInputResize(textarea, maxHeight) {
     return;
   }
 
+  const entry = bound.get(textarea);
+  if (entry) {
+    entry.maxHeight = maxHeight;
+  }
+
   measure(textarea, maxHeight);
 }
 
@@ -41,21 +46,27 @@ export function promptInputResize(textarea, maxHeight) {
  * @param {number} maxHeight
  */
 export function promptInputBind(textarea, maxHeight) {
-  if (!textarea || bound.has(textarea)) {
+  if (!textarea) {
     return;
   }
 
-  const resize = () => measure(textarea, maxHeight);
-  textarea.addEventListener("input", resize);
-
-  let observer = null;
-  if (typeof ResizeObserver === "function") {
-    observer = new ResizeObserver(resize);
-    observer.observe(textarea);
+  const existing = bound.get(textarea);
+  if (existing) {
+    promptInputResize(textarea, maxHeight);
+    return;
   }
 
-  bound.set(textarea, { resize, observer });
-  resize();
+  const entry = { maxHeight, observer: null, resize: null };
+  entry.resize = () => measure(textarea, entry.maxHeight);
+  textarea.addEventListener("input", entry.resize);
+
+  if (typeof ResizeObserver === "function") {
+    entry.observer = new ResizeObserver(entry.resize);
+    entry.observer.observe(textarea);
+  }
+
+  bound.set(textarea, entry);
+  entry.resize();
 }
 
 /**

@@ -12,7 +12,7 @@
     <div class="@MonthsClasses">
         <nav class="@NavClasses">
             <Button Variant="@ButtonVariant" Size="ButtonSize.Default" Class="@PreviousButtonClasses"
-                    aria-label="Go to the Previous Month" aria-disabled="@(CanGoPrevious ? null : "true")"
+                    aria-label="@ShadcnLocalizer.Get("Go to the Previous Month")" aria-disabled="@(CanGoPrevious ? null : "true")"
                     OnClick="@(_ => PreviousMonthAsync())">
                 @if (Chevron is { } chevronLeft)
                 {
@@ -24,7 +24,7 @@
                 }
             </Button>
             <Button Variant="@ButtonVariant" Size="ButtonSize.Default" Class="@NextButtonClasses"
-                    aria-label="Go to the Next Month" aria-disabled="@(CanGoNext ? null : "true")"
+                    aria-label="@ShadcnLocalizer.Get("Go to the Next Month")" aria-disabled="@(CanGoNext ? null : "true")"
                     OnClick="@(_ => NextMonthAsync())">
                 @if (Chevron is { } chevronRight)
                 {
@@ -61,7 +61,7 @@
                                         <ChevronDownIcon Class="size-4" />
                                     }
                                 </span>
-                                <select class="@DropdownClasses" aria-label="Choose the Month"
+                                <select class="@DropdownClasses" aria-label="@ShadcnLocalizer.Get("Choose the Month")"
                                         @onchange="@(args => ChangeMonthAsync(month, args))">
                                     @for (var index = 1; index <= 12; index++)
                                     {
@@ -81,7 +81,7 @@
                                         <ChevronDownIcon Class="size-4" />
                                     }
                                 </span>
-                                <select class="@DropdownClasses" aria-label="Choose the Year"
+                                <select class="@DropdownClasses" aria-label="@ShadcnLocalizer.Get("Choose the Year")"
                                         @onchange="@(args => ChangeYearAsync(month, args))">
                                     @foreach (var year in YearOptions(month))
                                     {

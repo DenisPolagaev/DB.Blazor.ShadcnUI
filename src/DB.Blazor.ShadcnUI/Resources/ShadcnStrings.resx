@@ -625,6 +625,12 @@
   <data name="Calendar" xml:space="preserve">
     <value>Calendar</value>
   </data>
+  <data name="Choose the Month" xml:space="preserve">
+    <value>Choose the Month</value>
+  </data>
+  <data name="Choose the Year" xml:space="preserve">
+    <value>Choose the Year</value>
+  </data>
   <data name="Date" xml:space="preserve">
     <value>Date</value>
   </data>
@@ -633,6 +639,12 @@
   </data>
   <data name="End time" xml:space="preserve">
     <value>End time</value>
+  </data>
+  <data name="Go to the Next Month" xml:space="preserve">
+    <value>Go to the Next Month</value>
+  </data>
+  <data name="Go to the Previous Month" xml:space="preserve">
+    <value>Go to the Previous Month</value>
   </data>
   <data name="Open date picker" xml:space="preserve">
     <value>Open date picker</value>

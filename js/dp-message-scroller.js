@@ -1136,7 +1136,6 @@ export function bindMessageScroller(root, viewport, dotnet, options = {}) {
     scrollable: false,
     atStart: true,
     atEnd: true,
-    visibility: { currentAnchorId: null, visibleMessageIds: [] },
     lastVisibilityKey: "",
     frame: 0,
     scrollFrame: 0,
@@ -1246,8 +1245,6 @@ export function setMessageScrollerVisibilityTracking(root, enabled) {
 
   if (state.options.trackVisibility) {
     scheduleVisibilitySync(state);
-  } else {
-    state.visibility = { currentAnchorId: null, visibleMessageIds: [] };
   }
 }
 

@@ -9,6 +9,7 @@
 // If neither is present, nothing changes: the code block stays plain text.
 
 const bound = new WeakMap();
+const requested = new WeakMap();
 // `pre -> { code, language }`: keyed by the element so a re-render of the same block does not
 // queue the node twice, and a node that left the DOM can be dropped instead of retained forever.
 const pending = new Map();
@@ -38,17 +39,24 @@ export async function bindCodeBlockContent(pre, code, language) {
     return;
   }
 
+  requested.set(pre, nextKey);
   const highlight = await provider();
   if (!highlight) {
     // A host may load shiki after the first render; keep the node and retry on the ready event.
-    if (pre.isConnected) {
+    if (pre.isConnected && requested.get(pre) === nextKey) {
       pending.set(pre, { code, language });
     }
     return;
   }
 
+  pending.delete(pre);
+
   try {
     const result = await highlight(code, language);
+    if (!pre.isConnected || requested.get(pre) !== nextKey) {
+      return;
+    }
+
     const lines = Array.isArray(result) ? result : result?.lines;
     if (!Array.isArray(lines)) {
       return;

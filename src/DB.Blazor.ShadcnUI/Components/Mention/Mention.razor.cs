@@ -193,7 +193,6 @@ public partial class Mention : ShadcnTextInputBase<string>
         }
 
         Close();
-        StateHasChanged();
     }
 
     private async Task HandleInputAsync(ChangeEventArgs args)

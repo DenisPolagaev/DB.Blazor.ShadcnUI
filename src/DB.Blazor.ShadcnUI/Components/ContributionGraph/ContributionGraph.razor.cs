@@ -37,10 +37,20 @@ public partial class ContributionGraph : ShadcnComponent
 
     private sealed record MonthLabel(int WeekIndex, string Label);
 
+    private readonly record struct BuildKey(
+        DateOnly? StartDate,
+        DateOnly? EndDate,
+        DateOnly? TodayFallback,
+        int MaxLevel,
+        int WeekStartIndex,
+        string CultureName);
+
     private readonly List<Week> _weeks = [];
     private readonly List<MonthLabel> _months = [];
     private Dictionary<DateOnly, ContributionDay> _byDate = [];
     private IReadOnlyList<ContributionDay>? _daysReference;
+    private ContributionDay[]? _daysSnapshot;
+    private BuildKey? _buildKey;
 
     private Cell? _active;
     private DateOnly _firstDate;
@@ -173,13 +183,36 @@ public partial class ContributionGraph : ShadcnComponent
     protected override void OnParametersSet()
     {
         _maxLevel = ResolveMaxLevel();
-        // A parent re-render (a ticking clock, a streamed message) must not clear the readout the
-        // pointer is resting on; only new day data does.
-        if (!ReferenceEquals(Days, _daysReference))
+
+        var daysReferenceChanged = !ReferenceEquals(Days, _daysReference);
+        var daysUnchanged = !daysReferenceChanged
+            && _daysSnapshot is not null
+            && Days.SequenceEqual(_daysSnapshot);
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var buildKey = new BuildKey(
+            StartDate,
+            EndDate,
+            Days.Count == 0 && EndDate is null ? today : null,
+            _maxLevel,
+            WeekStartIndex,
+            ShadcnLocalizer.CurrentCulture.Name);
+
+        // A parent re-render (for example a ticking clock elsewhere on the page) should not rebuild
+        // the 53-column grid. Compare record values as well as the list reference so in-place updates
+        // remain visible to callers that reuse a mutable list.
+        if (daysUnchanged && _buildKey == buildKey)
         {
-            _daysReference = Days;
+            return;
+        }
+
+        if (daysReferenceChanged || !daysUnchanged)
+        {
             _active = null;
         }
+
+        _daysReference = Days;
+        _daysSnapshot = Days.ToArray();
+        _buildKey = buildKey;
 
         _byDate = new Dictionary<DateOnly, ContributionDay>();
 
@@ -188,7 +221,7 @@ public partial class ContributionGraph : ShadcnComponent
             _byDate[day.Date] = day;
         }
 
-        var fallbackEnd = _byDate.Count > 0 ? _byDate.Keys.Max() : DateOnly.FromDateTime(DateTime.Today);
+        var fallbackEnd = _byDate.Count > 0 ? _byDate.Keys.Max() : today;
         var end = EndDate ?? fallbackEnd;
         var start = StartDate;
         if (start is DateOnly explicitStart && explicitStart > end)

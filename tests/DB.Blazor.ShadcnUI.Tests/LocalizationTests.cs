@@ -148,6 +148,25 @@ public class LocalizationTests : BunitContext
     }
 
     [Fact]
+    public void Calendar_RendersRussianAccessibleLabels()
+    {
+        ShadcnLocalizer.Culture = new CultureInfo("ru");
+
+        var cut = Render<DB.Blazor.ShadcnUI.Components.Calendar>(parameters => parameters
+            .Add(calendar => calendar.Month, new DateOnly(2025, 1, 1))
+            .Add(calendar => calendar.Culture, new CultureInfo("ru-RU"))
+            .Add(calendar => calendar.CaptionLayout, CalendarCaptionLayout.Dropdown));
+
+        Assert.Equal("Перейти к предыдущему месяцу", cut.Find("nav button").GetAttribute("aria-label"));
+        Assert.Equal("Перейти к следующему месяцу", cut.FindAll("nav button")[1].GetAttribute("aria-label"));
+        Assert.Equal("Выбрать месяц", cut.FindAll("select")[0].GetAttribute("aria-label"));
+        Assert.Equal("Выбрать год", cut.FindAll("select")[1].GetAttribute("aria-label"));
+        Assert.Equal(
+            new DateOnly(2025, 1, 1).ToString("D", new CultureInfo("ru-RU")),
+            cut.Find("button[data-date='2025-01-01']").GetAttribute("aria-label"));
+    }
+
+    [Fact]
     public void Pagination_RendersRussianNavigationLabels()
     {
         ShadcnLocalizer.Culture = new CultureInfo("ru");

@@ -603,7 +603,6 @@ public partial class DateRangePicker : ShadcnTextInputBase<DateRange?>, IDisposa
         {
             _range = range;
             _startTime ??= TimeOnly.MinValue;
-            StateHasChanged();
             return;
         }
 

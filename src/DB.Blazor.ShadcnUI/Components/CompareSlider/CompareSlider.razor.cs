@@ -240,7 +240,6 @@ public partial class CompareSlider : ShadcnComponent
         }
 
         _dragging = true;
-        StateHasChanged();
     }
 
     private void EndDrag()
@@ -251,6 +250,5 @@ public partial class CompareSlider : ShadcnComponent
         }
 
         _dragging = false;
-        StateHasChanged();
     }
 }

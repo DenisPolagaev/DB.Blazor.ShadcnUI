@@ -45,6 +45,30 @@ test.describe("prompt input and markdown", () => {
     expect(errors).toEqual([]);
   });
 
+  test("prompt input keeps the latest max height when it grows", async ({ page }) => {
+    await openDocs(page, "prompt-input", "prompt-input");
+
+    const textarea = firstPreviewBody(page).locator("[data-slot='prompt-input-textarea']").first();
+    await expect(textarea).toBeVisible();
+
+    const result = await page.evaluate(async (input) => {
+      const { promptInputBind, promptInputResize } = await import(
+        "/_content/DB.Blazor.ShadcnUI/dp-prompt-input.js"
+      );
+
+      // Rebinding the live element updates its current limit; the next input event must use it too.
+      promptInputBind(input, 240);
+      promptInputResize(input, 40);
+      input.value = "A long prompt that wraps. ".repeat(100);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+
+      return { height: Number.parseFloat(input.style.height), overflow: input.style.overflowY };
+    }, await textarea.elementHandle());
+
+    expect(result.height).toBeLessThanOrEqual(40);
+    expect(result.overflow).toBe("auto");
+  });
+
   test("markdown renders a table, task list and code block with a copy button", async ({ page }) => {
     const errors = watchErrors(page);
     await openDocs(page, "markdown", "markdown");
@@ -70,6 +94,58 @@ test.describe("prompt input and markdown", () => {
     await expect(basic.locator("a[rel='noopener']").first()).toBeVisible();
 
     expect(errors).toEqual([]);
+  });
+
+  test("a stale highlighter result cannot replace newer code", async ({ page }) => {
+    await openDocs(page, "markdown", "markdown");
+
+    const text = await page.evaluate(async () => {
+      const { bindCodeBlockContent } = await import(
+        "/_content/DB.Blazor.ShadcnUI/dp-code-block.js"
+      );
+      const original = Object.getOwnPropertyDescriptor(window, "DPShadcnCodeBlockHighlighter");
+      const pending = new Map();
+      let markStarted;
+      const bothStarted = new Promise((resolve) => {
+        markStarted = resolve;
+      });
+
+      Object.defineProperty(window, "DPShadcnCodeBlockHighlighter", {
+        configurable: true,
+        value: (code) => new Promise((resolve) => {
+          pending.set(code, resolve);
+          if (pending.size === 2) {
+            markStarted();
+          }
+        }),
+      });
+
+      const pre = document.createElement("pre");
+      const line = document.createElement("span");
+      line.setAttribute("data-slot", "code-block-line-content");
+      pre.append(line);
+      document.body.append(pre);
+
+      try {
+        const older = bindCodeBlockContent(pre, "older", "text");
+        const newer = bindCodeBlockContent(pre, "newer", "text");
+        await bothStarted;
+        pending.get("newer")({ lines: ["newer"] });
+        await newer;
+        pending.get("older")({ lines: ["older"] });
+        await older;
+        return line.textContent;
+      } finally {
+        pre.remove();
+        if (original) {
+          Object.defineProperty(window, "DPShadcnCodeBlockHighlighter", original);
+        } else {
+          delete window.DPShadcnCodeBlockHighlighter;
+        }
+      }
+    });
+
+    expect(text).toBe("newer");
   });
 
   test("markdown streaming grows the answer and renders the final table", async ({ page }) => {

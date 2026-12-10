@@ -79,6 +79,7 @@ public partial class Calendar : ShadcnComponent, IDisposable
     private DateOnly? _lastSelectedParameter;
     private IReadOnlyList<DateOnly>? _lastDatesParameter;
     private CalendarRange _lastRangeParameter;
+    private WeekInputs? _weekInputs;
     private ElementReference _root;
 
     /// <summary>The JavaScript runtime used to move focus with the roving tab stop.</summary>
@@ -378,7 +379,27 @@ public partial class Calendar : ShadcnComponent, IDisposable
             _range = SelectedRange;
         }
 
-        InvalidateWeeks();
+        var weekInputs = new WeekInputs(
+            CurrentMonth,
+            MonthsCount,
+            EffectiveWeekStartsOn,
+            Mode,
+            FixedWeeks,
+            ShowOutsideDays,
+            FromDate,
+            ToDate,
+            _selected,
+            _range,
+            _lastDatesParameter);
+
+        // Most parent renders do not change the calendar grid. Keep the existing week/cell snapshot
+        // in that case; predicate-based modifiers are always invalidated because they may close over
+        // mutable consumer state that cannot be represented by a stable parameter key.
+        if (DisabledDays is not null || Modifiers is not null || _weekInputs != weekInputs)
+        {
+            _weekInputs = weekInputs;
+            InvalidateWeeks();
+        }
     }
 
     private static DateOnly Today => DateOnly.FromDateTime(DateTime.Today);
@@ -689,7 +710,6 @@ public partial class Calendar : ShadcnComponent, IDisposable
         _selected = _selected == date ? null : date;
         await SelectedChanged.InvokeAsync(_selected);
         EditContextBridge.NotifyFieldChanged(CurrentEditContext, BoundExpression);
-        StateHasChanged();
     }
 
     private async Task ToggleDateAsync(DateOnly date)
@@ -701,7 +721,6 @@ public partial class Calendar : ShadcnComponent, IDisposable
 
         await SelectedDatesChanged.InvokeAsync(_dates.ToArray());
         EditContextBridge.NotifyFieldChanged(CurrentEditContext, BoundExpression);
-        StateHasChanged();
     }
 
     private async Task SelectRangeAsync(DateOnly date)
@@ -725,7 +744,6 @@ public partial class Calendar : ShadcnComponent, IDisposable
         _range = next;
         await SelectedRangeChanged.InvokeAsync(next);
         EditContextBridge.NotifyFieldChanged(CurrentEditContext, BoundExpression);
-        StateHasChanged();
     }
 
     private async Task ExtendRangeAsync(DateOnly target)
@@ -745,7 +763,6 @@ public partial class Calendar : ShadcnComponent, IDisposable
 
         await SelectedRangeChanged.InvokeAsync(_range);
         EditContextBridge.NotifyFieldChanged(CurrentEditContext, BoundExpression);
-        StateHasChanged();
     }
 
     private async Task HandleKeyDownAsync(KeyboardEventArgs args, DateOnly date)
@@ -859,7 +876,6 @@ public partial class Calendar : ShadcnComponent, IDisposable
 
         _focusedDate = date;
         InvalidateWeeks();
-        StateHasChanged();
     }
 
     private void HandleMouseEnter(DateOnly date)
@@ -874,7 +890,6 @@ public partial class Calendar : ShadcnComponent, IDisposable
 
         _hoverDate = date;
         InvalidateWeeks();
-        StateHasChanged();
     }
 
     private Task ClearHoverPreview()
@@ -886,7 +901,6 @@ public partial class Calendar : ShadcnComponent, IDisposable
 
         _hoverDate = null;
         InvalidateWeeks();
-        StateHasChanged();
         return Task.CompletedTask;
     }
 
@@ -923,7 +937,6 @@ public partial class Calendar : ShadcnComponent, IDisposable
 
         InvalidateWeeks();
         await MonthChanged.InvokeAsync(first);
-        StateHasChanged();
     }
 
     private async Task ChangeMonthAsync(DateOnly month, ChangeEventArgs args)
@@ -967,6 +980,7 @@ public partial class Calendar : ShadcnComponent, IDisposable
         var attributes = new Dictionary<string, object>(11, StringComparer.Ordinal)
         {
             ["tabindex"] = day.Focused ? 0 : -1,
+            ["aria-label"] = day.Date.ToString("D", EffectiveCulture),
             ["data-day"] = day.Date.ToString("d", EffectiveCulture),
             ["data-date"] = day.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
             ["data-selected-single"] = BoolText(day.Selected && !day.RangeStart && !day.RangeEnd && !day.RangeMiddle),
@@ -1287,6 +1301,19 @@ public partial class Calendar : ShadcnComponent, IDisposable
 
     /// <summary>One rendered week: its ISO week number, its first day and its seven cells.</summary>
     private readonly record struct WeekRow(int Number, DateOnly Start, IReadOnlyList<DayCell> Days);
+
+    private readonly record struct WeekInputs(
+        DateOnly Month,
+        int MonthsCount,
+        DayOfWeek WeekStartsOn,
+        CalendarMode Mode,
+        bool FixedWeeks,
+        bool ShowOutsideDays,
+        DateOnly? FromDate,
+        DateOnly? ToDate,
+        DateOnly? Selected,
+        CalendarRange Range,
+        IReadOnlyList<DateOnly>? SelectedDates);
 
     /// <inheritdoc />
     public void Dispose()

@@ -625,6 +625,12 @@
   <data name="Calendar" xml:space="preserve">
     <value>Календарь</value>
   </data>
+  <data name="Choose the Month" xml:space="preserve">
+    <value>Выбрать месяц</value>
+  </data>
+  <data name="Choose the Year" xml:space="preserve">
+    <value>Выбрать год</value>
+  </data>
   <data name="Date" xml:space="preserve">
     <value>Дата</value>
   </data>
@@ -633,6 +639,12 @@
   </data>
   <data name="End time" xml:space="preserve">
     <value>Время окончания</value>
+  </data>
+  <data name="Go to the Next Month" xml:space="preserve">
+    <value>Перейти к следующему месяцу</value>
+  </data>
+  <data name="Go to the Previous Month" xml:space="preserve">
+    <value>Перейти к предыдущему месяцу</value>
   </data>
   <data name="Open date picker" xml:space="preserve">
     <value>Открыть выбор даты</value>
