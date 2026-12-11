@@ -57,6 +57,16 @@ for (const graph of catalog.graphs) {
   routes.add(`docs/graph/${graph.slug}`);
 }
 
+// The Typeset and Create preview iframes are real routes in the app; give their known items a
+// shell too, so the iframe does not start with a 404 response.
+for (const item of ["docs", "chat", "article", "changelog", "notes"]) {
+  routes.add(`preview/typeset/${item}`);
+}
+
+for (const item of ["preview", "preview-02", "preview-03"]) {
+  routes.add(`preview/create/${item}`);
+}
+
 let written = 0;
 for (const route of routes) {
   const target = path.join(directory, route, "index.html");

@@ -59,7 +59,7 @@ public partial class PageBuilder : ComponentBase, IAsyncDisposable
     /// </summary>
     private string? PreviewSource =>
         PreviewUrl is { Length: > 0 } url && url[0] == '/' && (url.Length == 1 || url[1] != '/')
-            ? url[1..]
+            ? (url == "/" ? "./" : url[1..])
             : PreviewUrl;
 
     private string DeviceWidth => DeviceName switch
