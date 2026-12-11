@@ -33,7 +33,9 @@
 
     protected override void OnParametersSet()
     {
-        var path = new Uri(Navigation.Uri).AbsolutePath.Trim('/');
+        // ToBaseRelativePath strips the host's base href, so the check works both at "/" and under
+        // the GitHub Pages project path ("/DB.Blazor.ShadcnUI/").
+        var path = Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].Trim('/');
         IsBlocksSection = path == "blocks" || path.StartsWith("blocks/", StringComparison.Ordinal);
         // The blocks gallery (/blocks and /blocks/{category}) uses the docs shell with the blocks
         // navigation. A block page itself (/blocks/{slug}) mirrors the upstream /view route: the
