@@ -243,7 +243,7 @@ npm run serve:website
 The pages are compiled from `samples/DB.Blazor.ShadcnUI.Demo.Client` (linked, not copied), so the
 server demo and the static site cannot drift. The site is interactive: live components, theme and
 preset switching, search, the page builder and the Create/Typeset tools. See
-[website/README.md](website/README.md) for the Pages setup and the base-path/404 handling.
+[website/README.md](website/README.md) for the Pages setup and the static hosting details.
 
 ## AI: MCP server
 

@@ -105,7 +105,7 @@ public class BuilderStudioTests : BunitContext
 
         var device = cut.Find("[data-slot=builder-device]");
         Assert.Equal("mobile", device.GetAttribute("data-device"));
-        Assert.Equal("/builder/preview", cut.Find("iframe[data-slot=builder-frame]").GetAttribute("src"));
+        Assert.Equal("builder/preview", cut.Find("iframe[data-slot=builder-frame]").GetAttribute("src"));
         Assert.Empty(cut.FindAll("[data-slot=builder-canvas]"));
 
         cut.FindAll("[data-slot=builder-modes] button")

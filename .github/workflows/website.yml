@@ -81,6 +81,7 @@ jobs:
             base="${{ vars.WEBSITE_BASE_HREF }}"
           fi
           node scripts/set-website-base.mjs site/wwwroot "$base" "$GITHUB_SHA"
+          node scripts/build-route-stubs.mjs site/wwwroot
 
       - name: Configure Pages
         uses: actions/configure-pages@v6

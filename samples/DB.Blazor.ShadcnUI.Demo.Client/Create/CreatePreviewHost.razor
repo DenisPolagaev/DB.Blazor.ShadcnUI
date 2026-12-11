@@ -79,7 +79,7 @@
         _lastItem = State.Item;
         _lastIconLibrary = State.IconLibrary;
         var item = Uri.EscapeDataString(State.Item);
-        _src = $"/preview/create/{item}{State.ToQueryString(includeTemplate: false)}";
+        _src = $"preview/create/{item}{State.ToQueryString(includeTemplate: false)}";
         _skipSync = true;
     }
 

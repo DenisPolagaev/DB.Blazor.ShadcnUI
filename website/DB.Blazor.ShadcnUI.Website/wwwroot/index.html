@@ -16,19 +16,6 @@
             if (localStorage.getItem("dp-dark") === "1") root.classList.add("dark");
         } catch { }
     </script>
-    <script>
-        // GitHub Pages serves project sites from a sub-path. Deep links are restored from the
-        // static 404.html shim; this keeps client-side routing on the same origin.
-        (function () {
-            try {
-                var redirect = sessionStorage.getItem("dp-redirect");
-                if (redirect) {
-                    sessionStorage.removeItem("dp-redirect");
-                    history.replaceState(null, "", redirect);
-                }
-            } catch { }
-        })();
-    </script>
     <link rel="stylesheet" href="docs.css" />
     <link rel="stylesheet" href="demo.css" />
 </head>
@@ -41,7 +28,6 @@
     </div>
 
     <script src="_framework/blazor.webassembly.js" autostart="false"></script>
-    <script src="base-path.js"></script>
     <script>
         // GitHub Pages caches _framework files for 10 minutes per response. Append the deployment
         // build id to every boot resource, so a new deployment is picked up without a hard refresh.

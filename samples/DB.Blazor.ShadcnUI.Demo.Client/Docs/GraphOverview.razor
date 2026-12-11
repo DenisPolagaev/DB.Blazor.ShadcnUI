@@ -12,15 +12,15 @@
             figure that prints, screenshots and copies into a README or a PDF unchanged.
         </p>
         <div class="charts-actions">
-            <a class="block-entry-link" href="/docs/charts">SVG charts</a>
-            <a class="block-entry-link" href="/docs/components/chart">Chart documentation</a>
+            <a class="block-entry-link" href="docs/charts">SVG charts</a>
+            <a class="block-entry-link" href="docs/components/chart">Chart documentation</a>
         </div>
     </header>
 
     <div class="graph-overview-grid">
         @foreach (var entry in DocCatalog.Graphs)
         {
-            <a class="graph-overview-card" href="@($"/docs/graph/{entry.Slug}")">
+            <a class="graph-overview-card" href="@($"docs/graph/{entry.Slug}")">
                 <div class="chart-card-toolbar">
                     <p class="chart-card-name">@entry.Name</p>
                     <span class="chart-card-name">Open →</span>

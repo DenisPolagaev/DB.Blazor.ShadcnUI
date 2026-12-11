@@ -68,7 +68,7 @@
                         }
                         Copy typeset.css
                     </Button>
-                    <a href="/typeset.css" download="typeset.css"
+                    <a href="typeset.css" download="typeset.css"
                        class="inline-flex h-7 items-center rounded-lg px-2.5 text-xs font-medium text-muted-foreground ring-1 ring-foreground/15 transition-colors hover:bg-muted hover:text-foreground">
                         Download
                     </a>
@@ -166,7 +166,7 @@
     {
         // Fetch the same stylesheet the download link points at, so the copied CSS can never
         // drift from styles/typeset.css.
-        var css = await Js.InvokeAsync<string>("eval", "fetch('/typeset.css').then(response => response.ok ? response.text() : '')");
+        var css = await Js.InvokeAsync<string>("eval", "fetch('typeset.css').then(response => response.ok ? response.text() : '')");
         if (!string.IsNullOrEmpty(css))
         {
             await CopyAsync(css, prompt: false);

@@ -180,7 +180,7 @@
                     @if (!string.IsNullOrEmpty(PreviewUrl))
                     {
                         <iframe data-slot="builder-frame" class="block h-full min-h-0 w-full rounded-xl border border-border bg-background shadow-sm"
-                                src="@PreviewUrl" title="Page preview"></iframe>
+                                src="@PreviewSource" title="Page preview"></iframe>
                     }
                     else
                     {
@@ -253,7 +253,7 @@
                 @if (!string.IsNullOrEmpty(PreviewUrl))
                 {
                     <iframe data-slot="builder-frame" class="block h-full min-h-0 w-full rounded-xl border border-border bg-background shadow-sm"
-                            src="@PreviewUrl" title="Page preview"></iframe>
+                            src="@PreviewSource" title="Page preview"></iframe>
                 }
                 else
                 {

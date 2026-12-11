@@ -53,6 +53,15 @@ public partial class PageBuilder : ComponentBase, IAsyncDisposable
 
     private string DeviceName => (_mode == Mode.Edit ? Mode.Desktop : _mode).ToString().ToLowerInvariant();
 
+    /// <summary>
+    /// The preview source relative to the app base, so the same builder works at "/" and under a
+    /// GitHub Pages project path. Absolute URLs are left alone.
+    /// </summary>
+    private string? PreviewSource =>
+        PreviewUrl is { Length: > 0 } url && url[0] == '/' && (url.Length == 1 || url[1] != '/')
+            ? url[1..]
+            : PreviewUrl;
+
     private string DeviceWidth => DeviceName switch
     {
         "tablet" => "w-[820px] max-w-full",

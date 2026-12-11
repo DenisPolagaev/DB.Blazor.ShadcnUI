@@ -203,7 +203,7 @@
             return;
         }
 
-        Navigation.NavigateTo($"/typeset?{query}", replace: true);
+        Navigation.NavigateTo(Navigation.BaseUri.TrimEnd('/') + $"/typeset?{query}", replace: true);
     }
 
     private void OnLocationChanged(object? sender, LocationChangedEventArgs args)

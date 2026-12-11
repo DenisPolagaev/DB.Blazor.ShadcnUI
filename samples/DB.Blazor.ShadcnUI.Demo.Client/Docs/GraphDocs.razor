@@ -5,7 +5,7 @@
 
 @if (Slug == "spark")
 {
-    <DocPage Title="Spark" Breadcrumb="Graph" BreadcrumbHref="/docs/graph"
+    <DocPage Title="Spark" Breadcrumb="Graph" BreadcrumbHref="docs/graph"
              Description="A one-line sparkline scaled to its maximum."
              Code="@SparkUsage" Usage="@SparkUsage">
         <Preview>
@@ -23,7 +23,7 @@
 }
 else if (Slug == "heatmap")
 {
-    <DocPage Title="Heatmap" Breadcrumb="Graph" BreadcrumbHref="/docs/graph"
+    <DocPage Title="Heatmap" Breadcrumb="Graph" BreadcrumbHref="docs/graph"
              Description="A labelled grid of cells shaded by intensity."
              Code="@HeatmapUsage" Usage="@HeatmapUsage">
         <Preview>
@@ -38,7 +38,7 @@ else if (Slug == "heatmap")
 }
 else if (Slug == "waterfall")
 {
-    <DocPage Title="Waterfall" Breadcrumb="Graph" BreadcrumbHref="/docs/graph"
+    <DocPage Title="Waterfall" Breadcrumb="Graph" BreadcrumbHref="docs/graph"
              Description="Running totals as start, in, out and end segments."
              Code="@WaterfallUsage" Usage="@WaterfallUsage">
         <Preview>
@@ -48,7 +48,7 @@ else if (Slug == "waterfall")
 }
 else if (Slug == "funnel")
 {
-    <DocPage Title="Funnel" Breadcrumb="Graph" BreadcrumbHref="/docs/graph"
+    <DocPage Title="Funnel" Breadcrumb="Graph" BreadcrumbHref="docs/graph"
              Description="Stage widths scaled to the first step."
              Code="@FunnelUsage" Usage="@FunnelUsage">
         <Preview>
@@ -58,7 +58,7 @@ else if (Slug == "funnel")
 }
 else if (Slug == "waffle")
 {
-    <DocPage Title="Waffle" Breadcrumb="Graph" BreadcrumbHref="/docs/graph"
+    <DocPage Title="Waffle" Breadcrumb="Graph" BreadcrumbHref="docs/graph"
              Description="A percentage as a grid of filled cells."
              Code="@WaffleUsage" Usage="@WaffleUsage">
         <Preview>
@@ -75,7 +75,7 @@ else if (Slug == "waffle")
 }
 else if (Slug == "slope")
 {
-    <DocPage Title="Slope" Breadcrumb="Graph" BreadcrumbHref="/docs/graph"
+    <DocPage Title="Slope" Breadcrumb="Graph" BreadcrumbHref="docs/graph"
              Description="A before-and-after comparison for each row."
              Code="@SlopeUsage" Usage="@SlopeUsage">
         <Preview>
@@ -85,7 +85,7 @@ else if (Slug == "slope")
 }
 else if (Slug == "uptime")
 {
-    <DocPage Title="Uptime" Breadcrumb="Graph" BreadcrumbHref="/docs/graph"
+    <DocPage Title="Uptime" Breadcrumb="Graph" BreadcrumbHref="docs/graph"
              Description="Days of status as a strip, with an uptime percentage."
              Code="@UptimeUsage" Usage="@UptimeUsage">
         <Preview>
@@ -96,7 +96,7 @@ else if (Slug == "uptime")
 }
 else if (Slug == "diff")
 {
-    <DocPage Title="Diff" Breadcrumb="Graph" BreadcrumbHref="/docs/graph"
+    <DocPage Title="Diff" Breadcrumb="Graph" BreadcrumbHref="docs/graph"
              Description="Added, removed and kept lines with a totals rule."
              Code="@DiffUsage" Usage="@DiffUsage">
         <Preview>
@@ -106,7 +106,7 @@ else if (Slug == "diff")
 }
 else if (Slug == "invoice")
 {
-    <DocPage Title="Invoice" Breadcrumb="Graph" BreadcrumbHref="/docs/graph"
+    <DocPage Title="Invoice" Breadcrumb="Graph" BreadcrumbHref="docs/graph"
              Description="A document-style invoice with parties, line items and totals."
              Code="@InvoiceUsage" Usage="@InvoiceUsage">
         <Preview>
@@ -118,7 +118,7 @@ else if (Slug == "invoice")
 }
 else if (Entry is not null)
 {
-    <DocPage Title="@Entry.Name" Breadcrumb="Graph" BreadcrumbHref="/docs/graph"
+    <DocPage Title="@Entry.Name" Breadcrumb="Graph" BreadcrumbHref="docs/graph"
              Description="@Entry.Description" Code="@UsageFor(Slug)" Usage="@UsageFor(Slug)">
         <Preview>
             <GraphDemo Slug="@Slug" />
@@ -131,7 +131,7 @@ else
         <h1 class="docs-title">Not found</h1>
         <p class="docs-description">
             The graph <code>@Slug</code> is not ported yet. See the
-            <a href="/docs/graph">Graph index</a> for what is available.
+            <a href="docs/graph">Graph index</a> for what is available.
         </p>
     </article>
 }

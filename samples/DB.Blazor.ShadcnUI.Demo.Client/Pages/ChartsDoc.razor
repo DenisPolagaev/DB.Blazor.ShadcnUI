@@ -16,15 +16,15 @@
             copy and paste into your apps.
         </p>
         <div class="charts-actions">
-            <a class="block-entry-link" href="/docs/graph">Text graphs</a>
-            <a class="block-entry-link" href="/docs/components/chart">Documentation</a>
+            <a class="block-entry-link" href="docs/graph">Text graphs</a>
+            <a class="block-entry-link" href="docs/components/chart">Documentation</a>
         </div>
     </header>
 
     <nav class="charts-nav" aria-label="Chart types">
         @foreach (var (slug, name) in Types)
         {
-            <a href="@($"/docs/charts/{slug}")" class="charts-nav-link @(string.Equals(slug, ActiveType, StringComparison.OrdinalIgnoreCase) ? "is-active" : null)">
+            <a href="@($"docs/charts/{slug}")" class="charts-nav-link @(string.Equals(slug, ActiveType, StringComparison.OrdinalIgnoreCase) ? "is-active" : null)">
                 @name
             </a>
         }

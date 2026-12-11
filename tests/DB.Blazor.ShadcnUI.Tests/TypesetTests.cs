@@ -76,7 +76,7 @@ public class TypesetTests
 
         var url = state.ToPreviewUrl();
 
-        Assert.StartsWith("/preview/typeset/notes?", url, StringComparison.Ordinal);
+        Assert.StartsWith("preview/typeset/notes?", url, StringComparison.Ordinal);
         Assert.Contains("scale=18", url, StringComparison.Ordinal);
         Assert.DoesNotContain("item=", url, StringComparison.Ordinal);
     }

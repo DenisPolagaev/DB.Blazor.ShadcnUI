@@ -47,7 +47,7 @@
 
     private Task SelectAsync(string href)
     {
-        Navigation.NavigateTo(href);
+        Navigation.NavigateTo(Navigation.BaseUri.TrimEnd('/') + "/" + href.TrimStart('/'));
         return SetOpenAsync(false);
     }
 

@@ -38,9 +38,8 @@ npm run serve:website
 One-time repository setup: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 
 The site is published at `https://<owner>.github.io/DB.Blazor.ShadcnUI/`. A project site lives under
-a sub-path, so the workflow rewrites `<base href>` and the static `404.html` shim before uploading.
-Set the repository variable `WEBSITE_BASE_HREF` (for example `/` for a custom domain) to override
-the computed path.
+a sub-path, so the workflow rewrites `<base href>` before uploading. Set the repository variable
+`WEBSITE_BASE_HREF` (for example `/` for a custom domain) to override the computed path.
 
 ## How the pieces fit
 
@@ -48,23 +47,23 @@ the computed path.
 | --- | --- |
 | Pages, layouts, examples | `samples/DB.Blazor.ShadcnUI.Demo.Client` (linked) |
 | Stylesheet, browser modules | `samples/DB.Blazor.ShadcnUI.Demo/wwwroot` and `styles/typeset.css` (copied at build) |
-| Host (`index.html`, base-path shim, 404 fallback) | this project |
+| Host (`index.html`, route shells, 404 fallback) | this project |
 | Components, blocks, builder, icons | `src/*` project references |
 
-GitHub Pages has no SPA fallback. A missing route is served `404.html`, which remembers the path in
-`sessionStorage` and redirects to the site root; `index.html` restores the route before Blazor
-starts. `base-path.js` prefixes root-relative links, iframe sources and fetches with the Pages
-sub-path when the app is not hosted at `/`.
+## URLs on a sub-path
 
-The bootstrap disables Blazor's auto-start and starts it with a custom `loadBootResource` that adds
+The internal links are **base-relative** (`docs/components/button`, not
+`/docs/components/button`). The host page sets `<base href="/DB.Blazor.ShadcnUI/">`, so the same
+markup resolves correctly on the project site and at `/` in the server demo. No JavaScript
+rewrites links and no C# route code depends on a fixed leading slash.
+
+GitHub Pages has no rewrite for deep links. The deployment writes `404.html` as a copy of the app
+shell, so even an unknown route boots the app at the requested URL. It also writes an `index.html`
+shell at every catalogued route (`scripts/build-route-stubs.mjs`): a request for
+`/docs/components/button/` is a normal 200 response, while query-string preview variants use the
+404 shell. There is no redirect and no `sessionStorage` state.
+
+The host also disables Blazor's auto-start and starts it with a custom `loadBootResource` that adds
 the deployment SHA to every framework URL. GitHub Pages caches `_framework` files for ten minutes,
 and without the suffix a browser can keep an old assembly after a deploy; with it, a normal reload
 picks up the new build. The `index.html` placeholder `__BUILD__` is replaced by the deploy workflow.
-
-## Notes
-
-- The WebAssembly publish is not AOT-compiled (`wasm-tools` is optional and not installed in the
-  workflow), so the first load downloads the framework assemblies. Enable
-  `-p:BlazorWasmOptimized=true` locally when the workload is installed.
-- The demo's `/preview/*` routes are rendered by the same WebAssembly app in this host. The server
-  demo renders them as plain server HTML to keep the iframes light; the static site cannot do that.

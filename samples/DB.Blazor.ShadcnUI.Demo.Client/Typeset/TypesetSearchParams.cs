@@ -189,7 +189,7 @@ public sealed record TypesetSearchParams
     }
 
     /// <summary>The preview iframe URL for the state.</summary>
-    public string ToPreviewUrl() => $"/preview/typeset/{Escape(Item)}?{ToQueryString(includeItem: false)}";
+    public string ToPreviewUrl() => $"preview/typeset/{Escape(Item)}?{ToQueryString(includeItem: false)}";
 
     /// <summary>Appends the serialized state to a base path.</summary>
     public string ToUrl(string path) => $"{path}?{ToQueryString()}";

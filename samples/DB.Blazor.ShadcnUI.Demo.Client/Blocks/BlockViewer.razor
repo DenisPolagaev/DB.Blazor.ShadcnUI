@@ -35,7 +35,7 @@
                 </button>
             </div>
 
-            <a class="block-viewer-icon" href="@($"/blocks/{Entry.Slug}")" target="_blank" rel="noreferrer"
+            <a class="block-viewer-icon" href="@($"blocks/{Entry.Slug}")" target="_blank" rel="noreferrer"
                title="Open in New Tab" aria-label="Open in New Tab">
                 <LucideIcon Name="Maximize" />
             </a>
@@ -57,7 +57,7 @@
             <div class="block-viewer-frame" style="@($"width:{_width}%;height:{FrameHeight}px")">
                 @if (_loaded)
                 {
-                    <iframe @key="_reload" src="@($"/blocks/{Entry.Slug}?reload={_reload}")"
+                    <iframe @key="_reload" src="@($"blocks/{Entry.Slug}?reload={_reload}")"
                             title="@($"{Entry.Name} preview")" loading="lazy"
                             height="@FrameHeight" class="block-viewer-iframe"></iframe>
                 }
