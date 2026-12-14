@@ -30,7 +30,7 @@ public class MenuSelectCommandTests : BunitContext
         var content = cut.Find("[data-slot='dropdown-menu-content']");
         Assert.Equal("menu", content.GetAttribute("role"));
         Assert.Equal("open", content.GetAttribute("data-state"));
-        Assert.Equal("true", cut.Find("[data-slot='dropdown-menu-trigger']").GetAttribute("aria-expanded"));
+        Assert.Equal("true", cut.Find("[data-slot='dropdown-menu-trigger']").GetAttribute("data-a11y-expanded"));
         Assert.Equal("true", cut.Find("[data-slot='dropdown-menu-item']").GetAttribute("data-inset"));
         Assert.Equal("destructive", cut.FindAll("[data-slot='dropdown-menu-item']")[1].GetAttribute("data-variant"));
         Assert.NotNull(cut.Find("[data-slot='dropdown-menu-label']"));
@@ -172,7 +172,7 @@ public class MenuSelectCommandTests : BunitContext
         Assert.Equal("open", content.GetAttribute("data-state"));
         Assert.Contains("left: 105px", content.GetAttribute("style"));
         Assert.Contains("top: 55px", content.GetAttribute("style"));
-        Assert.Equal("true", cut.Find("[data-slot='context-menu-trigger']").GetAttribute("aria-expanded"));
+        Assert.Equal("true", cut.Find("[data-slot='context-menu-trigger']").GetAttribute("data-a11y-expanded"));
     }
 
     [Fact]

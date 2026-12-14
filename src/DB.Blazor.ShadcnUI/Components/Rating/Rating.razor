@@ -7,11 +7,13 @@
    and wraps each box in the radio button DiceUI's keyboard model needs: role="radiogroup" on the
    root, role="radio" on the stars, a roving tab stop and arrow/Home/End handling. Hover paints a
    preview from local state and never raises ValueChanged; only a click or a key commits. *@
-<div data-slot="rating" role="radiogroup" id="@Id" aria-label="@AriaLabel" aria-orientation="horizontal"
+<div data-slot="rating" role="radiogroup" id="@EffectiveId" aria-label="@AriaLabel" aria-orientation="horizontal"
      aria-required="@(Required ? "true" : null)"
      aria-readonly="@(ReadOnly ? "true" : null)" aria-disabled="@(Disabled ? "true" : null)"
+     aria-describedby="@FieldDescribedBy"
+     aria-invalid="@(Invalid ? "true" : null)"
      data-disabled="@(Disabled ? "true" : null)" data-readonly="@(ReadOnly ? "true" : null)"
-     data-invalid="@(IsInvalid ? "true" : null)" data-orientation="horizontal" class="@Classes" style="@Styles"
+     data-invalid="@(Invalid ? "true" : null)" data-orientation="horizontal" class="@Classes" style="@Styles"
      @onmouseleave="HandleMouseLeave" @attributes="Attributes">
     <div data-slot="rating-items" class="@ItemsClasses">
         @for (var star = 1; star <= StarCount; star++)

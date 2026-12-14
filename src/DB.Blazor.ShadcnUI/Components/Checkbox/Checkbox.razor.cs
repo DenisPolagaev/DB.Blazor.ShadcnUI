@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Components.Forms;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class Checkbox : ShadcnComponent
+public partial class Checkbox : ShadcnFieldBase
 {
     [CascadingParameter] private EditContext? CurrentEditContext { get; set; }
 
@@ -26,26 +26,8 @@ public partial class Checkbox : ShadcnComponent
     /// <summary>Raised when a click clears <see cref="Indeterminate"/>.</summary>
     [Parameter] public EventCallback<bool> IndeterminateChanged { get; set; }
 
-    /// <summary>Disables the checkbox.</summary>
-    [Parameter] public bool Disabled { get; set; }
-
-    /// <summary>Native form field name; when set, a hidden checked input posts the state.</summary>
-    [Parameter] public string? Name { get; set; }
-
     /// <summary>Value posted by the hidden input while checked; <c>on</c> by default.</summary>
     [Parameter] public string? Value { get; set; }
-
-    /// <summary>Exposes the checkbox as required through <c>aria-required="true"</c>.</summary>
-    [Parameter] public bool Required { get; set; }
-
-    /// <summary>Accessible name forwarded to the checkbox button as <c>aria-label</c>.</summary>
-    [Parameter] public string? AriaLabel { get; set; }
-
-    /// <summary>
-    /// Typed DOM <c>id</c> of the checkbox button, for <c>Label.For</c> and ARIA wiring. A splatted
-    /// <c>id</c> keeps working when this is left <c>null</c>.
-    /// </summary>
-    [Parameter] public string? Id { get; set; }
 
     private async Task ToggleAsync()
     {
@@ -84,6 +66,9 @@ public partial class Checkbox : ShadcnComponent
         ("id", Id),
         ("aria-label", AriaLabel),
         ("aria-required", Required ? "true" : null),
+        ("aria-describedby", FieldDescribedBy),
+        ("aria-invalid", FieldInvalidText),
+        ("data-invalid", FieldInvalidText),
         ("class", Classes),
         ("style", Styles));
 }

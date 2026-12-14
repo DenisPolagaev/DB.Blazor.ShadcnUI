@@ -7,13 +7,14 @@
    The clear/undo buttons submit through the component, so keyboard and pointer share one path. *@
 <div @ref="_root" data-slot="signature-pad" data-disabled="@(Disabled ? "true" : null)"
      data-readonly="@(ReadOnly ? "true" : null)" data-empty="@(IsEmpty ? "true" : null)"
-     aria-invalid="@(IsInvalid ? "true" : null)" data-invalid="@(IsInvalid ? "true" : null)"
+     aria-invalid="@InvalidText" data-invalid="@InvalidText"
      class="@Classes" style="@RootStyle" @attributes="RootAttributes">
-    <canvas id="@Id" data-slot="signature-canvas" role="application"
+    <canvas id="@EffectiveId" data-slot="signature-canvas" role="application"
             aria-roledescription="@ShadcnLocalizer.Get("signature pad")"
             aria-label="@EffectiveAriaLabel" aria-disabled="@(Disabled ? "true" : null)"
             aria-required="@(Required ? "true" : null)"
-            aria-describedby="@DescriptionId" tabindex="@(Disabled ? "-1" : "0")"
+            aria-describedby="@CanvasDescribedBy" aria-invalid="@InvalidText" data-invalid="@InvalidText"
+            tabindex="@(Disabled ? "-1" : "0")"
             class="cn-signature-canvas absolute inset-0 block h-full w-full touch-none select-none outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
             style="@CanvasStyle" @onkeydown="HandleKeyDownAsync"></canvas>
 

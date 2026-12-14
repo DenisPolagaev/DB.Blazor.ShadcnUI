@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Components.Forms;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class Switch : ShadcnComponent
+public partial class Switch : ShadcnFieldBase
 {
     [CascadingParameter] private EditContext? CurrentEditContext { get; set; }
 
@@ -20,26 +20,8 @@ public partial class Switch : ShadcnComponent
     /// <summary>Switch size, <c>default</c> out of the box.</summary>
     [Parameter] public SwitchSize Size { get; set; } = SwitchSize.Default;
 
-    /// <summary>Disables the switch.</summary>
-    [Parameter] public bool Disabled { get; set; }
-
-    /// <summary>Native form field name; when set, a hidden checked input posts the state.</summary>
-    [Parameter] public string? Name { get; set; }
-
     /// <summary>Value posted by the hidden input while checked; <c>on</c> by default.</summary>
     [Parameter] public string? Value { get; set; }
-
-    /// <summary>Exposes the switch as required through <c>aria-required="true"</c>.</summary>
-    [Parameter] public bool Required { get; set; }
-
-    /// <summary>Accessible name forwarded to the switch button as <c>aria-label</c>.</summary>
-    [Parameter] public string? AriaLabel { get; set; }
-
-    /// <summary>
-    /// Typed DOM <c>id</c> of the switch button, for <c>Label.For</c> and ARIA wiring. A splatted
-    /// <c>id</c> keeps working when this is left <c>null</c>.
-    /// </summary>
-    [Parameter] public string? Id { get; set; }
 
     private async Task ToggleAsync()
     {
@@ -72,6 +54,9 @@ public partial class Switch : ShadcnComponent
         ("id", Id),
         ("aria-label", AriaLabel),
         ("aria-required", Required ? "true" : null),
+        ("aria-describedby", FieldDescribedBy),
+        ("aria-invalid", FieldInvalidText),
+        ("data-invalid", FieldInvalidText),
         ("class", Classes),
         ("style", Styles));
 

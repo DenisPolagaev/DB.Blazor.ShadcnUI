@@ -3,9 +3,11 @@
 @inherits ShadcnPart
 @implements IAsyncDisposable
 
+@* The widget ARIA lives in `data-a11y-*` until `dp-trigger.js` adopts the control the consumer
+   rendered: `aria-expanded`/`aria-controls` are invalid on a renderless wrapper without a role. *@
 <span @ref="_host" data-slot="collapsible-trigger" data-state="@(Owner?.IsOpen == true ? "open" : "closed")"
       data-disabled="@(Owner?.Disabled == true ? "true" : null)"
-      aria-expanded="@(Owner?.IsOpen == true ? "true" : "false")"
-      aria-disabled="@(Owner?.Disabled == true ? "true" : null)"
-      aria-controls="@Owner?.ContentId" class="contents" @onclick="ToggleAsync"
+      data-a11y-expanded="@(Owner?.IsOpen == true ? "true" : "false")"
+      data-a11y-disabled="@(Owner?.Disabled == true ? "true" : null)"
+      data-a11y-controls="@Owner?.ContentId" class="contents" @onclick="ToggleAsync"
       @attributes="AdditionalAttributes">@ChildContent</span>

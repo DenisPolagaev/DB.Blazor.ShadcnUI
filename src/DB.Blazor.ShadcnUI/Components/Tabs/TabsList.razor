@@ -7,9 +7,33 @@
    only tabs, and a button/menu trigger inside it is both an invalid child and a nested interactive
    control. The shell is `contents` in the plain case, so it does not change the layout. *@
 <div data-slot="tabs-list-shell" class="@ShellClasses">
-    <div role="tablist" data-slot="tabs-list" data-variant="@Variant.ToDataValue()" aria-orientation="@OrientationValue"
-         data-overflow="@Owner?.OverflowDataValue" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
-        @(ChildContent ?? Owner?.TriggersContent)
+    @* The frame is `contents` unless the close controls are rendered, so the plain markup keeps the
+       tablist in the host's layout. It is the positioning context of the close layer: that layer is a
+       sibling of the tablist, never a child, for the same reason as the overflow menu. *@
+    <div data-slot="tabs-list-frame" class="@FrameClasses">
+        <div role="tablist" data-slot="tabs-list" data-variant="@Variant.ToDataValue()" aria-orientation="@OrientationValue"
+             data-overflow="@Owner?.OverflowDataValue" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+            @(ChildContent ?? Owner?.TriggersContent)
+        </div>
+        @* The close layer holds one cell per tab: the cells are sized like the triggers (`flex-1`), so a
+           control lands on the trailing edge of its tab, and the cell itself is transparent to the
+           pointer, so a click on the tab still selects it. *@
+        @if (CloseTargets.Count > 0)
+        {
+            <div data-slot="tabs-close-layer" class="@CloseLayerClasses">
+                @foreach (var target in CloseTargets)
+                {
+                    <div data-slot="tabs-close-cell" data-order="@target.Order" hidden="@(!target.Visible)"
+                         class="@CloseCellClasses" style="@OrderStyle(target.Order)">
+                        <button type="button" data-slot="tabs-close" tabindex="-1" aria-label="@target.Label"
+                                aria-disabled="@(!target.Enabled ? "true" : null)" data-disabled="@(!target.Enabled ? "true" : null)"
+                                class="@CloseClasses(target)" @onclick="() => target.Close()">
+                            <XIcon Class="size-3" />
+                        </button>
+                    </div>
+                }
+            </div>
+        }
     </div>
     @if (Owner is { HasOverflow: true })
     {

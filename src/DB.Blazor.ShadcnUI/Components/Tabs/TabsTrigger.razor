@@ -4,25 +4,18 @@
 @inherits ShadcnPart
 @typeparam TItem
 
+@* The tab is a single control: the close affordance is rendered by `TabsList` outside the tablist,
+   because a `role="tab"` makes its children presentational — a nested button would be a nested
+   interactive control — and the tablist may not contain a non-tab child. *@
 @if (!Closed)
 {
     <button @ref="_element" type="button" role="tab" data-slot="tabs-trigger" data-state="@(Active ? "active" : "inactive")"
             data-order="@(Order >= 0 ? Order : null)" data-reorderable="@(Reorderable ? "true" : null)"
-            aria-selected="@(Active ? "true" : "false")" aria-controls="@Owner?.ContentId(Value)"
-            aria-keyshortcuts="@KeyShortcuts" aria-hidden="@(Hidden ? "true" : null)" hidden="@Hidden"
+            aria-selected="@(Active ? "true" : "false")" aria-controls="@Owner?.ContentIdIfMounted(Value)"
+            aria-label="@AriaLabel" aria-keyshortcuts="@KeyShortcuts" aria-hidden="@(Hidden ? "true" : null)" hidden="@Hidden"
             id="@Owner?.TriggerId(Value)" tabindex="@(Owner?.IsTabStop(Value) == true && !Hidden ? 0 : -1)" disabled="@Disabled"
             class="@Classes" style="@StyleWith(Owner?.OrderStyle(Value), Hidden ? "display: none" : null)"
             @onclick="HandleClickAsync" @onkeydown="HandleKeyDownAsync" @attributes="AdditionalAttributes">
         @ChildContent
-        @if (Owner is { CloseEnabled: true })
-        {
-            <span role="button" data-slot="tabs-close" aria-label="@Owner.CloseLabel(Value)"
-                  aria-disabled="@(!CanClose ? "true" : null)" data-disabled="@(!CanClose ? "true" : null)"
-                  tabindex="-1" class="@CloseClasses"
-                  @onclick:stopPropagation="true" @onclick="HandleCloseAsync"
-                  @onkeydown:stopPropagation="true" @onkeydown="HandleCloseKeyDownAsync">
-                <XIcon Class="size-3" />
-            </span>
-        }
     </button>
 }

@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Web;
@@ -42,34 +41,6 @@ public partial class NumberField : ShadcnTextInputBase<decimal?>, IAsyncDisposab
 {
     private const string ScrubModulePath = "./_content/DB.Blazor.ShadcnUI/dp-number-field.js";
 
-    /// <summary>
-    /// ISO 4217 code → symbol, read from the framework's region data once per process. The scan is the
-    /// only way .NET exposes a symbol for a currency a culture does not use; it is cached because a
-    /// field re-renders far more often than a currency changes.
-    /// </summary>
-    private static readonly Lazy<IReadOnlyDictionary<string, string>> CurrencySymbols = new(
-        static () =>
-        {
-            var symbols = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var culture in CultureInfo.GetCultures(CultureTypes.SpecificCultures).OrderBy(
-                         static culture => culture.Name,
-                         StringComparer.Ordinal))
-            {
-                try
-                {
-                    var region = new RegionInfo(culture.Name);
-                    symbols.TryAdd(region.ISOCurrencySymbol, region.CurrencySymbol);
-                }
-                catch (Exception exception) when (exception is ArgumentException or PlatformNotSupportedException)
-                {
-                    // A culture without a region (or an app in invariant globalization mode) cannot
-                    // name a currency; it contributes nothing to the table.
-                }
-            }
-
-            return symbols;
-        });
-
     private string? _text;
     private bool _editing;
     private ElementReference _scrub;
@@ -77,8 +48,6 @@ public partial class NumberField : ShadcnTextInputBase<decimal?>, IAsyncDisposab
     private DotNetObjectReference<NumberField>? _scrubSelf;
     private bool _scrubBound;
     private bool _disposed;
-    private string? _displayCultureKey;
-    private CultureInfo? _displayCulture;
 
     /// <summary>The JS runtime that owns the optional scrub binding.</summary>
     [Inject]
@@ -174,36 +143,8 @@ public partial class NumberField : ShadcnTextInputBase<decimal?>, IAsyncDisposab
     /// <summary>The culture used for formatting and parsing.</summary>
     private CultureInfo EffectiveCulture => Culture ?? ShadcnLocalizer.CurrentCulture;
 
-    /// <summary>
-    /// The culture the currency is rendered with: <see cref="EffectiveCulture"/>, or a clone whose
-    /// <c>CurrencySymbol</c> is <see cref="Currency"/> when the culture prices in another currency.
-    /// </summary>
-    private CultureInfo DisplayCulture
-    {
-        get
-        {
-            if (!HasCurrency)
-            {
-                return EffectiveCulture;
-            }
-
-            var culture = EffectiveCulture;
-            var currency = Currency!;
-            var key = string.Concat(culture.Name, "|", currency);
-            if (_displayCulture is not null && string.Equals(_displayCultureKey, key, StringComparison.Ordinal))
-            {
-                return _displayCulture;
-            }
-
-            var displayCulture = BuildCurrencyCulture(culture, currency);
-            _displayCulture = displayCulture;
-            _displayCultureKey = key;
-            return displayCulture;
-        }
-    }
-
     /// <summary>True when <see cref="Currency"/> names a currency.</summary>
-    private bool HasCurrency => !string.IsNullOrWhiteSpace(Currency);
+    private bool HasCurrency => CurrencyFormatter.HasCurrency(Currency);
 
     /// <summary>True when the scrub grip must accept a drag.</summary>
     private bool ScrubEnabled => Scrub && !Disabled && !ReadOnly;
@@ -227,7 +168,7 @@ public partial class NumberField : ShadcnTextInputBase<decimal?>, IAsyncDisposab
     private decimal? EffectiveMax => Min.HasValue && Max.HasValue && Min.Value > Max.Value ? Min : Max;
 
     /// <summary>Fraction digits of the default display format.</summary>
-    private int StepDecimals => Math.Clamp((decimal.GetBits(EffectiveStep)[3] >> 16) & 0x7F, 0, 10);
+    private int StepDecimals => Math.Clamp(CurrencyFormatter.Scale(EffectiveStep), 0, 10);
 
     /// <summary>Localized accessible label of the decrement button.</summary>
     private string DecreaseLabel => ShadcnLocalizer.Get("Decrease");
@@ -392,12 +333,13 @@ public partial class NumberField : ShadcnTextInputBase<decimal?>, IAsyncDisposab
             return string.Empty;
         }
 
-        var culture = DisplayCulture;
         if (!string.IsNullOrWhiteSpace(Format))
         {
             try
             {
-                return value.Value.ToString(Format, culture);
+                return value.Value.ToString(
+                    Format,
+                    CurrencyFormatter.DisplayCulture(EffectiveCulture, Currency));
             }
             catch (FormatException)
             {
@@ -406,16 +348,17 @@ public partial class NumberField : ShadcnTextInputBase<decimal?>, IAsyncDisposab
             }
         }
 
-        return value.Value.ToString(DefaultFormat(value.Value), culture);
+        return HasCurrency
+            ? CurrencyFormatter.Format(value.Value, Currency, Decimals, EffectiveCulture, StepDecimals)
+            : value.Value.ToString(DefaultFormat(value.Value), EffectiveCulture);
     }
 
     /// <summary>
-    /// The default format string: <c>C{decimals}</c> when <see cref="Currency"/> is set, otherwise
-    /// <c>N{decimals}</c>. <see cref="Format"/> is not consulted here; it wins before this point.
+    /// The default format string of a non-currency field: <c>N{decimals}</c>. A currency is
+    /// formatted by <see cref="CurrencyFormatter"/>, and <see cref="Format"/> wins over both.
     /// </summary>
-    private string DefaultFormat(decimal value) => HasCurrency
-        ? string.Concat("C", CurrencyDecimalsFor(value).ToString(CultureInfo.InvariantCulture))
-        : string.Concat("N", DecimalsFor(value).ToString(CultureInfo.InvariantCulture));
+    private string DefaultFormat(decimal value) =>
+        string.Concat("N", DecimalsFor(value).ToString(CultureInfo.InvariantCulture));
 
     /// <summary>
     /// The display precision of the default format: the explicit <see cref="Decimals"/>, otherwise
@@ -429,57 +372,8 @@ public partial class NumberField : ShadcnTextInputBase<decimal?>, IAsyncDisposab
             return Math.Clamp(decimals, 0, 10);
         }
 
-        var valueScale = (decimal.GetBits(value)[3] >> 16) & 0x7F;
+        var valueScale = CurrencyFormatter.Scale(value);
         return Math.Clamp(Math.Max(StepDecimals, valueScale), 0, 10);
-    }
-
-    /// <summary>
-    /// The precision of a currency display: the explicit <see cref="Decimals"/>, otherwise at least
-    /// the culture's currency digits (<c>2</c> for <c>USD</c>) and the value's own scale, so
-    /// <c>1234.5</c> renders as <c>$1,234.50</c> while <c>1234.567</c> keeps its third digit.
-    /// </summary>
-    private int CurrencyDecimalsFor(decimal value) => Decimals is { } decimals
-        ? Math.Clamp(decimals, 0, 10)
-        : Math.Clamp(
-            Math.Max(DecimalsFor(value), EffectiveCulture.NumberFormat.CurrencyDecimalDigits),
-            0,
-            10);
-
-    /// <summary>
-    /// Clones the culture so the requested ISO code is rendered with the symbol the currency actually
-    /// uses (<c>$</c> for <c>USD</c>, <c>€</c> for <c>EUR</c>, <c>¥</c> for <c>JPY</c>) at the position
-    /// the culture puts its own currency. The symbol table is built once from the framework's own
-    /// region data, so no currency list is hard-coded here; an unknown code renders as the code.
-    /// </summary>
-    private static CultureInfo BuildCurrencyCulture(CultureInfo culture, string currency)
-    {
-        var code = currency.Trim().ToUpperInvariant();
-        if (string.Equals(CurrencyOf(culture), code, StringComparison.OrdinalIgnoreCase))
-        {
-            return culture;
-        }
-
-        var clone = (CultureInfo)culture.Clone();
-        clone.NumberFormat.CurrencySymbol =
-            CurrencySymbols.Value.TryGetValue(code, out var symbol) && !string.IsNullOrEmpty(symbol)
-                ? symbol
-                : code;
-        return clone;
-    }
-
-    /// <summary>The ISO 4217 currency of a culture's region, or <c>null</c> when it cannot be read.</summary>
-    private static string? CurrencyOf(CultureInfo culture)
-    {
-        try
-        {
-            return new RegionInfo(culture.Name).ISOCurrencySymbol;
-        }
-        catch (Exception exception) when (exception is ArgumentException or PlatformNotSupportedException)
-        {
-            // The invariant culture (and a custom culture) has no region, and an app built with
-            // InvariantGlobalization cannot read one; there is no symbol to keep.
-            return null;
-        }
     }
 
     /// <summary>Rounds a committed value to <see cref="Decimals"/> when it is set.</summary>
@@ -709,213 +603,28 @@ public partial class NumberField : ShadcnTextInputBase<decimal?>, IAsyncDisposab
 
     /// <summary>
     /// Parses a draft the user typed or pasted. With <see cref="Currency"/> set the formatted string
-    /// is accepted too: the currency symbol and the ISO code are removed before the tolerant
-    /// <see cref="TryParse"/> runs, so <c>"$1,234.50"</c> and <c>"1234.5"</c> commit the same value.
+    /// is accepted too: the currency symbol and the ISO code are removed before the tolerant numeric
+    /// parse runs, so <c>"$1,234.50"</c> and <c>"1234.5"</c> commit the same value.
     /// </summary>
     /// <param name="text">The draft.</param>
     /// <param name="value">The parsed value.</param>
     /// <returns><c>true</c> when the draft is a number.</returns>
-    private bool TryParseDraft(string? text, out decimal value)
-    {
-        if (HasCurrency && !string.IsNullOrWhiteSpace(text))
-        {
-            text = StripCurrency(text);
-        }
-
-        return TryParse(text, EffectiveCulture, out value);
-    }
-
-    /// <summary>Removes the currency symbol(s) and the ISO code a formatted value can carry.</summary>
-    /// <param name="text">The draft, for example <c>"$1,234.50"</c> or <c>"1 234,50 EUR"</c>.</param>
-    /// <returns>The draft without the currency markers.</returns>
-    private string StripCurrency(string text)
-    {
-        var stripped = RemoveMarker(text, DisplayCulture.NumberFormat.CurrencySymbol);
-        stripped = RemoveMarker(stripped, EffectiveCulture.NumberFormat.CurrencySymbol);
-        return RemoveMarker(stripped, Currency);
-
-        static string RemoveMarker(string value, string? marker) =>
-            string.IsNullOrEmpty(marker)
-                ? value
-                : value.Replace(marker, string.Empty, StringComparison.OrdinalIgnoreCase);
-    }
+    private bool TryParseDraft(string? text, out decimal value) => HasCurrency
+        ? CurrencyFormatter.TryParse(text, Currency, EffectiveCulture, out value)
+        : CurrencyFormatter.TryParseNumber(text, EffectiveCulture, out value);
 
     /// <summary>
-    /// Tolerant numeric parser. Spaces/narrow spaces/NBSPs and apostrophes are treated as group
-    /// separators; when both <c>.</c> and <c>,</c> occur the rightmost one is the decimal
-    /// separator; a single separator follows the culture, with a 3-digit grouping fallback.
+    /// Tolerant numeric parser, shared with the text inputs. Spaces/narrow spaces/NBSPs and
+    /// apostrophes are treated as group separators; when both <c>.</c> and <c>,</c> occur the
+    /// rightmost one is the decimal separator; a single separator follows the culture, with a
+    /// 3-digit grouping fallback.
     /// </summary>
     /// <param name="text">The text to parse.</param>
     /// <param name="culture">The culture whose decimal separator wins an ambiguous single separator.</param>
     /// <param name="value">The parsed value.</param>
     /// <returns><c>true</c> when the text is a number.</returns>
-    internal static bool TryParse(string? text, CultureInfo culture, out decimal value)
-    {
-        ArgumentNullException.ThrowIfNull(culture);
-
-        value = 0m;
-        if (string.IsNullOrWhiteSpace(text))
-        {
-            return false;
-        }
-
-        var input = text.Trim();
-        var buffer = new StringBuilder(input.Length);
-        var negative = false;
-        var hasSign = false;
-
-        foreach (var character in input)
-        {
-            if (character is ' ' or '\u00A0' or '\u2009' or '\u202F' or '\'' or '\u2019')
-            {
-                continue;
-            }
-
-            if (character is '+' or '-' or '\u2212')
-            {
-                if (buffer.Length > 0 || hasSign)
-                {
-                    return false;
-                }
-
-                hasSign = true;
-                negative = character is '-' or '\u2212';
-                continue;
-            }
-
-            if (character is '.' or ',' || character is >= '0' and <= '9')
-            {
-                buffer.Append(character);
-                continue;
-            }
-
-            return false;
-        }
-
-        if (buffer.Length == 0)
-        {
-            return false;
-        }
-
-        var normalized = NormalizeSeparators(buffer.ToString(), culture);
-        if (normalized is null)
-        {
-            return false;
-        }
-
-        if (negative)
-        {
-            normalized = "-" + normalized;
-        }
-
-        return decimal.TryParse(
-            normalized,
-            NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint,
-            CultureInfo.InvariantCulture,
-            out value);
-    }
-
-    /// <summary>Keeps one decimal separator and drops group separators.</summary>
-    private static string? NormalizeSeparators(string text, CultureInfo culture)
-    {
-        var decimalSeparator = culture.NumberFormat.NumberDecimalSeparator;
-        var dot = text.LastIndexOf('.');
-        var comma = text.LastIndexOf(',');
-
-        var decimalIndex = -1;
-        if (dot >= 0 && comma >= 0)
-        {
-            decimalIndex = Math.Max(dot, comma);
-        }
-        else if (dot >= 0)
-        {
-            decimalIndex = IsGroupSeparator(text, '.', decimalSeparator) ? -1 : dot;
-        }
-        else if (comma >= 0)
-        {
-            decimalIndex = IsGroupSeparator(text, ',', decimalSeparator) ? -1 : comma;
-        }
-
-        var builder = new StringBuilder(text.Length);
-        for (var index = 0; index < text.Length; index++)
-        {
-            var character = text[index];
-            if (character is not ('.' or ','))
-            {
-                builder.Append(character);
-                continue;
-            }
-
-            if (index == decimalIndex)
-            {
-                builder.Append('.');
-            }
-        }
-
-        var result = builder.ToString();
-        if (result.Length == 0 || result is "." or "-")
-        {
-            return null;
-        }
-
-        // A trailing decimal point ("12.") is still a valid commit of 12, but "..." is not.
-        return result.EndsWith('.') ? result[..^1] : result;
-    }
-
-    /// <summary>
-    /// True when <paramref name="separator"/> groups the whole number: a 1–3 digit head followed by
-    /// one or more 3-digit groups. A single occurrence of the culture's decimal separator is a
-    /// decimal point even when the digits happen to look grouped (<c>"1.234"</c> in en-US), but two
-    /// or more occurrences mean grouping (<c>"1.234.567"</c>).
-    /// </summary>
-    private static bool IsGroupSeparator(string text, char separator, string decimalSeparator)
-    {
-        var occurrences = text.Count(character => character == separator);
-        if (occurrences == 0 || (separator == decimalSeparator.FirstOrDefault() && occurrences < 2))
-        {
-            return false;
-        }
-
-        var index = 0;
-        var head = 0;
-        while (index < text.Length && text[index] is >= '0' and <= '9')
-        {
-            head++;
-            index++;
-            if (head > 3)
-            {
-                return false;
-            }
-        }
-
-        if (head == 0)
-        {
-            return false;
-        }
-
-        while (index < text.Length)
-        {
-            if (text[index] != separator)
-            {
-                return false;
-            }
-
-            index++;
-            var group = 0;
-            while (index < text.Length && text[index] is >= '0' and <= '9')
-            {
-                group++;
-                index++;
-            }
-
-            if (group != 3)
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
+    internal static bool TryParse(string? text, CultureInfo culture, out decimal value) =>
+        CurrencyFormatter.TryParseNumber(text, culture, out value);
 
     private string? Classes => ShadcnSplat.MergeClass(
         AdditionalAttributes,

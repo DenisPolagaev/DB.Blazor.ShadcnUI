@@ -30,6 +30,19 @@ public interface ITabsContext
     /// <summary>The hidden tabs rendered by the "More" dropdown.</summary>
     IReadOnlyList<TabsOverflowItem> OverflowItems { get; }
 
+    /// <summary>True when the root renders a close control for every trigger.</summary>
+    bool CloseEnabled { get; }
+
+    /// <summary>True when the close controls are revealed only on list hover or focus.</summary>
+    bool ShowCloseOnHover { get; }
+
+    /// <summary>
+    /// The close controls the list renders next to the tablist, in display order. They live outside
+    /// the <c>role="tablist"</c> element: the tablist may contain tabs only, and the close control
+    /// must not be nested in the tab button.
+    /// </summary>
+    IReadOnlyList<TabsCloseTarget> CloseTargets { get; }
+
     /// <summary>Selects a tab chosen from the "More" dropdown.</summary>
     /// <param name="item">One of <see cref="OverflowItems"/>.</param>
     Task SelectOverflowItemAsync(TabsOverflowItem item);

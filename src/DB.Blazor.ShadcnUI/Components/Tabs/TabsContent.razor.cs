@@ -41,7 +41,14 @@ public partial class TabsContent<TItem> : ShadcnPart
         {
             Owner?.MarkVisited(Value);
         }
+
+        // A lazy panel that has never been visited is not in the document; the root uses this to
+        // keep the trigger's aria-controls from pointing at an element that does not exist.
+        Owner?.SetPanelMounted(Value, Mounted);
     }
+
+    /// <inheritdoc />
+    public void Dispose() => Owner?.ForgetPanel(Value);
 
     private string? Classes => MergeClass("cn-tabs-content flex-1 outline-none");
 }

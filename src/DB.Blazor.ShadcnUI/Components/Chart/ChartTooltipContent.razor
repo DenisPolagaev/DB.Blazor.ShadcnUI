@@ -35,7 +35,7 @@
                                 }
                                 <span class="text-muted-foreground">@(config?.Label ?? item.Label)</span>
                             </div>
-                            <span class="font-mono font-medium text-foreground tabular-nums">@FormatValue(item.Value)</span>
+                            <span class="font-mono font-medium text-foreground tabular-nums">@(ValueFormatter?.Invoke(item.Value) ?? ChartText.FormatValue(item.Value))</span>
                         </div>
                     }
                 </div>

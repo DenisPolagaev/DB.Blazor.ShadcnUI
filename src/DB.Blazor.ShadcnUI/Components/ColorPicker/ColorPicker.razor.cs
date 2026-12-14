@@ -97,7 +97,11 @@ public partial class ColorPicker : ShadcnEditableValueBase<string>, IAsyncDispos
     /// <inheritdoc />
     protected override string SlotName => "color-picker";
 
-    private string TriggerId => Id ?? $"{ElementId}-trigger";
+    /// <summary>
+    /// The trigger id: an explicit <c>Id</c> wins, then the enclosing field's control id; a standalone
+    /// picker keeps the generated id the popover anchors to.
+    /// </summary>
+    private string TriggerId => Id ?? Field?.ControlId ?? $"{ElementId}-trigger";
 
     /// <summary>Splatted root attributes with the explicit <c>Class</c>/<c>Style</c> winning.</summary>
     private IReadOnlyDictionary<string, object>? RootAttributes => FormAttributeSplat.Root(AdditionalAttributes);
@@ -110,6 +114,12 @@ public partial class ColorPicker : ShadcnEditableValueBase<string>, IAsyncDispos
         ValueExpression is not null &&
         CurrentEditContext is not null &&
         CurrentEditContext.GetValidationMessages(FieldIdentifier.Create(ValueExpression)).Any();
+
+    /// <summary>True when the bound field or the enclosing <c>Field</c> marks the picker invalid.</summary>
+    private bool IsInvalid => Invalid || FieldInvalid;
+
+    /// <summary>The text <c>aria-invalid</c>/<c>data-invalid</c> receive, or <see langword="null"/> when valid.</summary>
+    private string? InvalidText => IsInvalid ? "true" : null;
 
     private string? CurrentText => _hasColor ? ColorValue.Format(_rgb, Format) : null;
 

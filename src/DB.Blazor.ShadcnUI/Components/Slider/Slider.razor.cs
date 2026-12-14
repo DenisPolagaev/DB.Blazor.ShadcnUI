@@ -69,6 +69,12 @@ public partial class Slider : ShadcnValueBase<double>
     /// <summary>True when the bound field currently has validation messages.</summary>
     public bool IsInvalid => EditContextBridge.IsInvalid(CurrentEditContext, BoundExpression);
 
+    /// <summary>
+    /// True when the slider must render as invalid: the ambient form's messages for the bound
+    /// expression or the enclosing <c>Field</c> (the base class's <c>FieldInvalid</c>).
+    /// </summary>
+    private bool Invalid => IsInvalid || FieldInvalid;
+
     /// <summary>The expression the value notification uses, matching the single/multiple mode.</summary>
     private Expression? BoundExpression => IsMultiple
         ? (Expression?)ValuesExpression ?? ValueExpression
@@ -332,6 +338,9 @@ public partial class Slider : ShadcnValueBase<double>
     private IReadOnlyDictionary<string, object>? Attributes => ShadcnSplat.Resolve(
         AdditionalAttributes,
         ("id", Id),
+        ("aria-describedby", IsMultiple ? FieldDescribedBy : null),
+        ("aria-invalid", Invalid ? "true" : null),
+        ("data-invalid", Invalid ? "true" : null),
         ("class", Classes),
         ("style", Styles));
 

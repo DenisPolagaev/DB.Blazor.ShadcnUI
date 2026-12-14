@@ -36,7 +36,11 @@ var components = DocCatalog.Components
         entry.Description,
         groupBySlug.GetValueOrDefault(entry.Slug, "More"),
         ComponentFamilies.Resolve(entry.Slug).Select(ToTypeDoc).ToList(),
-        $"{docsBase}/docs/components/{entry.Slug}"))
+        $"{docsBase}/docs/components/{entry.Slug}",
+        ComponentA11y.Accessibility(entry.Slug),
+        ComponentA11y.Keyboard(entry.Slug)
+            .Select(binding => new KeyboardDoc(binding.Keys, binding.Action))
+            .ToList()))
     .OrderBy(entry => entry.Slug, StringComparer.Ordinal)
     .ToList();
 
@@ -231,7 +235,11 @@ internal sealed record ComponentDoc(
     string Description,
     string Group,
     IReadOnlyList<TypeDoc> Types,
-    string DocsUrl);
+    string DocsUrl,
+    string Accessibility,
+    IReadOnlyList<KeyboardDoc> Keyboard);
+
+internal sealed record KeyboardDoc(string Keys, string Action);
 
 internal sealed record TypeDoc(
     string Name,

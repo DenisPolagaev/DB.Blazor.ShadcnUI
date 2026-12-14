@@ -127,7 +127,19 @@ public partial class FileUpload : ShadcnFieldBase, IDisposable
 
     private string? Classes => MergeClass("cn-file-upload flex w-full flex-col gap-3");
 
-    private string EffectiveInputId => Id ?? _inputId;
+    /// <summary>
+    /// The dropzone id: the enclosing <c>Field</c>'s control id, which its label targets. A standalone
+    /// dropzone keeps no id, and an explicit <c>Id</c> stays on the native input (the element the
+    /// component's <c>Id</c> has always identified), so the two never share an id.
+    /// </summary>
+    private string? DropzoneId => Field?.ControlId;
+
+    /// <summary>
+    /// The native input id: an explicit <c>Id</c> wins, then the field's <c>-input</c> sibling of the
+    /// dropzone id; standalone use keeps the generated id.
+    /// </summary>
+    private string EffectiveInputId => Id
+        ?? (Field?.ControlId is { } fieldId ? string.Concat(fieldId, "-input") : _inputId);
 
     /// <summary>Splatted root attributes with the explicit <c>Class</c>/<c>Style</c> winning.</summary>
     private IReadOnlyDictionary<string, object>? RootAttributes => FormAttributeSplat.Root(AdditionalAttributes);

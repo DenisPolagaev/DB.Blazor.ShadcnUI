@@ -81,6 +81,12 @@ public partial class Rating : ShadcnEditableValueBase<double>
                               ValueExpression is not null &&
                               CurrentEditContext.GetValidationMessages(FieldIdentifier.Create(ValueExpression)).Any();
 
+    /// <summary>
+    /// True when the rating must render as invalid: the ambient form's messages for
+    /// <c>ValueExpression</c> or the enclosing <c>Field</c> (the base class's <c>FieldInvalid</c>).
+    /// </summary>
+    private bool Invalid => IsInvalid || FieldInvalid;
+
     /// <summary>The committed value as an invariant <c>aria-valuenow</c> string.</summary>
     private string ValueText => Math.Clamp(Value, 0d, EffectiveMax).ToString("0.###", CultureInfo.InvariantCulture);
 
@@ -237,6 +243,9 @@ public partial class Rating : ShadcnEditableValueBase<double>
         AdditionalAttributes,
         ("id", Id),
         ("aria-required", Required ? "true" : null),
+        ("aria-describedby", FieldDescribedBy),
+        ("aria-invalid", Invalid ? "true" : null),
+        ("data-invalid", Invalid ? "true" : null),
         ("class", Classes),
         ("style", Styles));
 

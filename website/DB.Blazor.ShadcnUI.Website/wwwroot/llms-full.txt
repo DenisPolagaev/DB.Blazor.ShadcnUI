@@ -131,16 +131,18 @@ A summary line that expands into the numbered steps an agent took. The status of
 
 ### AiChat
 
-The layout of a chat thread: a header, the messages and the composer. It only lays the slots out; the consumer puts a `MessageScroller` or a list of `Message` components in `ChildContent` and a `PromptInput` in `Composer`.
+The layout of a chat thread: a header, the messages and the composer. Without a runtime it only lays the slots out (`ChildContent` holds the thread); with an `IShadcnChatRuntime` the messages slot renders the runtime&#39;s messages — through `RuntimeContent` when the host brings its own layout, otherwise through the built-in thread renderer.
 
 - `Composer` (RenderFragment): The composer slot, rendered under the messages.
 - `Description` (string): Thread description under the title.
 - `EmptyContent` (RenderFragment): Content shown while the thread has no messages; `ChildContent` holds the thread.
 - `Header` (RenderFragment): Full header override; takes precedence over `Title` and `Description`.
 - `HeaderActions` (RenderFragment): Actions next to the title, for example the reset button.
-- `Runtime` (IShadcnChatRuntime): The state and the commands of the thread. When it is set, the messages slot renders `RuntimeContent` and the component re-renders on every `Changed`; when it is `null` the thread is a plain layout and `ChildContent`/`EmptyContent` are used.
-- `RuntimeContent` (RenderFragment<IShadcnChatRuntime>): The messages slot when `Runtime` is set: the runtime is passed into the fragment so the content can render `Messages` and call `CancelAsync` or `RetryAsync`. Ignored when `Runtime` is `null` or the fragment is not set, which keeps the `ChildContent`/`EmptyContent` path unchanged.
+- `MessageTemplate` (RenderFragment<AiChatMessage>): Replaces a message of the built-in thread renderer. The fragment receives the whole `AiChatMessage` and returns the row, or `null` to keep the default body — so a host can give one turn an avatar, Markdown, attachments or actions while the rest stay stock. Under nullable reference types the &quot;not mine&quot; case is `null!`: `MessageTemplate=&quot;@(message => message.Role == AiChatRole.Assistant ? MyCard(message) : null!)&quot;`. Ignored when `RuntimeContent` is set; `null` renders every message with the default body.
+- `Runtime` (IShadcnChatRuntime): The state and the commands of the thread. When it is set, the messages slot renders `RuntimeContent` — or, when that fragment is `null`, the built-in thread renderer — and the component re-renders on every `Changed`; when it is `null` the thread is a plain layout and `ChildContent`/`EmptyContent` are used.
+- `RuntimeContent` (RenderFragment<IShadcnChatRuntime>): The messages slot when `Runtime` is set: the runtime is passed into the fragment so the content can render `Messages` and call `CancelAsync` or `RetryAsync`. Ignored when `Runtime` is `null`; when the fragment is not set the built-in thread renderer fills the slot instead (and the `ChildContent`/ `EmptyContent` path applies only without a runtime).
 - `Title` (string): Thread title, for example `New Thread`; omitted when `Header` is set.
+- `ToolContentTemplate` (RenderFragment<AiToolCall>): Replaces the body of every `AiTool` the built-in thread renderer creates, so one tool call can be shown as a card of its own (see `ContentTemplate`). Ignored when `RuntimeContent` or `MessageTemplate` is set.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `ChildContent` (RenderFragment): The content rendered inside the part.
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
@@ -409,6 +411,7 @@ A test run by the agent. The summary line counts what passed, failed and was ski
 One tool call an agent made, from input to output: a `Trace` with a `TraceCollapsible` whose line opens into the input, the output and the error of the call. The typed shape of the call is `AiToolCall`.
 
 - `Call` (AiToolCall): The call to render; `null` renders nothing.
+- `ContentTemplate` (RenderFragment<AiToolCall>): Custom body of the open call, replacing the default input/output/error sections. The fragment receives the whole `AiToolCall`, so a consumer can map `Name` onto a card of its own (a diff, a chart, an image) while the trace line above stays the same. `null` keeps the default body.
 - `DefaultOpen` (bool): Opens the collapsible; an error opens regardless of this value.
 - `Disabled` (bool): Disables the collapsible trigger.
 - `Open` (bool): Controlled open state of the collapsible; pair it with `OpenChanged`.
@@ -1384,6 +1387,7 @@ The port&#39;s replacement for a Recharts `PieChart` with a `Pie`: real SVG sect
 - `PaddingAngle` (double): The gap between sectors in degrees (Recharts&#39; `paddingAngle`), `0` by default.
 - `Series` (IReadOnlyList<ChartPieSeries>): The concentric rings of the pie, in drawing order. When set this replaces `Data` and the single ring of `InnerRadius`/`OuterRadius`, mirroring the several `Pie` children of the upstream &quot;stacked&quot; examples.
 - `ShowActiveHalo` (bool): Draws the thin detached ring around the active slice (the interactive pie&#39;s halo).
+- `ShowDataTable` (bool): Renders the visually hidden table with the slices and their values: the textual equivalent a screen reader reads instead of the SVG; `false` by default.
 - `ShowLegend` (bool): Renders the legend below the pie; `false` by default.
 - `ShowTooltip` (bool, default true): Shows the tooltip of the hovered slice; `true` by default.
 - `SliceLabelClassName` (string): Extra classes of a built-in slice label (for example `fill-background`).
@@ -1418,6 +1422,7 @@ The port&#39;s replacement for a Recharts `RadarChart` with `Radar` children: a 
 - `RadiusAxisShowLine` (bool, default true): Draws the radius axis line; `true` by default.
 - `RadiusAxisStroke` (string): The stroke of the radius axis, `var(--foreground)` by default.
 - `ShowAxisLabels` (bool, default true): Renders the category labels around the grid; `true` by default.
+- `ShowDataTable` (bool): Renders the visually hidden `ChartDataTable` with the angles and series behind the drawing: the textual equivalent a screen reader reads instead of the SVG; `false` by default.
 - `ShowGrid` (bool, default true): Renders the grid and the radial axes; `true` by default.
 - `ShowLegend` (bool): Renders the legend below the plot; `false` by default.
 - `ShowRadialLines` (bool, default true): Draws the spokes of the grid (Recharts&#39; `radialLines`), `true` by default.
@@ -1453,6 +1458,7 @@ The port&#39;s replacement for a Recharts `RadialBarChart`: one ring per data ro
 - `OuterRadius` (double, default 94): The outer radius of the ring in the `200 &#215; 200` coordinate system.
 - `Series` (IReadOnlyList<ChartSeries>): The stacked series of every datum (Recharts&#39; `RadialBar` children sharing a `stackId`): each datum becomes one ring split between the series in order.
 - `ShowBackground` (bool, default true): Draws the muted track behind every ring (Recharts&#39; `background`); `true` by default.
+- `ShowDataTable` (bool): Renders the visually hidden table with the ring values behind the drawing: the textual equivalent a screen reader reads instead of the SVG; `false` by default.
 - `ShowGrid` (bool): Draws the circular grid of the chart (Recharts&#39; `PolarGrid`).
 - `ShowLabels` (bool): Draws the label of every ring along its arc (Recharts&#39; `LabelList`).
 - `ShowTooltip` (bool, default true): Shows the tooltip of the hovered ring or segment; `true` by default.
@@ -1497,7 +1503,7 @@ The tooltip body of a Chart.
 - `LabelKey` (string): The config key used for the header instead of the category label (Recharts&#39; `labelKey`).
 - `NameKey` (string): Uses a config key other than the series data key for the row labels.
 - `Payload` (ChartTooltipPayload): The active category: a label and one item per series with a value.
-- `ValueFormatter` (Func<double, string>): Formats a row value. The default keeps up to three decimals and groups thousands, so both ratios (`0.034`) and counts (`12,486`) read correctly; pass a formatter for currency or compact numbers.
+- `ValueFormatter` (Func<double, string>): Formats a row value; `null` keeps `FormatValue`, the same format the hidden `ChartDataTable` and the `aria-label`s of the focusable marks use: up to three decimals with grouped thousands, so both ratios (`0.034`) and counts (`12,486`) read correctly. Pass a formatter for currency or compact numbers.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
 - `Style` (string): Inline style for the root element.
@@ -1518,16 +1524,16 @@ Docs: https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/checkbo
 
 A checkbox with an optional indeterminate state, backed by a native input.
 
-- `AriaLabel` (string): Accessible name forwarded to the checkbox button as `aria-label`.
 - `Checked` (bool): Checked state (`@bind-Checked`).
-- `Disabled` (bool): Disables the checkbox.
-- `Id` (string): Typed DOM `id` of the checkbox button, for `Label.For` and ARIA wiring. A splatted `id` keeps working when this is left `null`.
 - `Indeterminate` (bool): The mixed state (Radix `checked=&quot;indeterminate&quot;`): renders the indicator and `aria-checked=&quot;mixed&quot;`. Clicking clears it and checks the box, like Radix.
-- `Name` (string): Native form field name; when set, a hidden checked input posts the state.
-- `Required` (bool): Exposes the checkbox as required through `aria-required=&quot;true&quot;`.
 - `Value` (string): Value posted by the hidden input while checked; `on` by default.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
+- `AriaLabel` (string): The accessible name; when omitted the consumer&#39;s own label wiring is used.
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
+- `Disabled` (bool): Disables the control: it cannot receive focus, change its value or post one.
+- `Id` (string): The element id, used by a `FieldLabel For` and by the control itself.
+- `Name` (string): The native `name` the control contributes to a form post.
+- `Required` (bool): Marks the field required for native and ARIA validation.
 - `Style` (string): Inline style for the root element.
 - event `CheckedChanged` (EventCallback<bool>): Checked change callback.
 - event `IndeterminateChanged` (EventCallback<bool>): Raised when a click clears `Indeterminate`.
@@ -2408,7 +2414,7 @@ The deep-data-table additions: persisted settings, shift/range selection, typed-
 - `ChildRowTemplate` (RenderFragment<TItem>): Content of one child row. When omitted the child renders through the visible columns&#39; cell templates, indented by depth; when set it replaces the cells with one full-width cell so a consumer can compose a compact summary.
 - `ColumnOrder` (IReadOnlyList<string>): Controlled column order (ids); `null` keeps the order internal.
 - `ColumnPickerLabel` (string): Label of the column-picker button. Defaults to the localized &quot;View&quot;, like upstream.
-- `ColumnWindow` (int): The index of the first non-pinned visible column in the `VirtualizeColumns` window. The table clamps it to the available columns and reports the clamped value through `ColumnWindowChanged`; it never reads or writes a horizontal scroll position.
+- `ColumnWindow` (int): The index of the first non-pinned visible column in the `VirtualizeColumns` window. The table clamps it to the available columns and reports the clamped value through `ColumnWindowChanged`; it never reads or writes a horizontal scroll position. While `ShowColumnWindowControls` navigates the window itself the table keeps the position internally until this parameter changes, so binding it stays optional.
 - `Columns` (IReadOnlyList<DataTableColumn<TItem>>): The column definitions, in display order.
 - `Density` (DataTableDensity): Row density. `Compact` reduces the cell padding and the header height so a dashboard can fit more rows; the default keeps the regular shadcn spacing.
 - `EditMode` (DataTableEditMode): How the table edits rows. `Cell` is the default and keeps the inline cell editor; `Row` switches on the row form.
@@ -2451,7 +2457,9 @@ The deep-data-table additions: persisted settings, shift/range selection, typed-
 - `SelectionBarContent` (RenderFragment<int>): Custom content of the selection action bar, placed next to the count; it receives the number of selected rows. When `null` the bar shows the localized &quot;{0} selected&quot; text.
 - `SelectionMode` (DataTableSelectionMode): How rows are selected. The default, `CheckBox`, renders the leading checkbox column as before; `Single` and `Multiple` select on a row click instead, and `None` disables selection. Selection still requires `RowId` and `Selectable`.
 - `ShowColumnPicker` (bool): Renders the toolbar &quot;View&quot; column picker (the visibility checkboxes and the drag order). It only appears when at least one column is `Hideable`. Defaults to `true`.
+- `ShowColumnWindowControls` (bool): Renders a pair of previous/next controls that move the `VirtualizeColumns` window without a consumer scroll handler. Off by default, so a table that does not set it renders exactly as before.
 - `ShowExpandAll` (bool): Renders the &quot;Expand all rows&quot;/&quot;Collapse all rows&quot; toolbar button when `RowDetail` or `LoadChildData` is set. Defaults to `true`.
+- `ShowFilterBar` (bool): Renders the `DataTableFilterBar 1` inline filter controls in the toolbar. Defaults to `true`, so a table that does not set it renders exactly as before.
 - `ShowFilterMenu` (bool): Adds the `DataTableFilterMenu 1` — a single &quot;Filter&quot; button with the active filter count, a searchable column list and a &quot;Clear all&quot; action — next to the toolbar filter controls. Off by default, so `DataTableFilterBar 1` stays the default and compact path.
 - `ShowFooter` (bool): Renders the table footer: aggregate cells, or `FooterTemplate`.
 - `ShowGlobalFilter` (bool): Renders the global filter input. The tasks example filters through column filters only, so a consumer that configures `FilterKind` can turn this off.
@@ -2459,7 +2467,7 @@ The deep-data-table additions: persisted settings, shift/range selection, typed-
 - `ShowHeader` (bool): Renders the table header row. Defaults to `true`.
 - `ShowPagination` (bool): Shows the footer (selection count, rows-per-page, page controls).
 - `ShowSelectionBar` (bool): Renders the selection action bar above the toolbar and the table while at least one row is selected. Defaults to `true`; the bar is never rendered without a selection.
-- `ShowToolbar` (bool): Shows the toolbar (global filter, column filters, &quot;Reset&quot; and the &quot;View&quot; dropdown).
+- `ShowToolbar` (bool): Shows the toolbar (global filter, column filters, &quot;Reset&quot; and the &quot;View&quot; dropdown). The container is skipped when nothing would render inside it — every filter surface is off and no action (expand all, add row, column picker) is available.
 - `State` (DataTableState): The complete table state (sorting, filters, page, visibility, order, widths, global filter, grouping and selection). When supplied it wins over the individual parameters; the table applies it on every new value and keeps it in sync through `StateChanged`.
 - `TotalCount` (int?): The total number of rows matching the current server-side filter, used to derive the footer page count (`ceil(TotalCount / PageSize)`) in `LoadData` mode. When omitted, the current page is kept as the last page until a handler sets `TotalCount`.
 - `Virtualize` (bool): Renders only the rows inside the scroll viewport (`Virtualize` instead of a plain `foreach`). Off by default: it changes the DOM (spacer `tr` elements) and requires a scrolling ancestor, so it is opt-in for tables that opt out of paging.
@@ -2475,7 +2483,7 @@ The deep-data-table additions: persisted settings, shift/range selection, typed-
 - event `ColumnFiltersChanged` (EventCallback<IReadOnlyList<DataTableColumnFilter>>): Raised with the active column filters whenever a text/faceted filter changes or resets, including in `ManualFiltering` mode.
 - event `ColumnOrderChanged` (EventCallback<IReadOnlyList<string>>): Raised with the complete column-id order after a drag reorder.
 - event `ColumnWidthsChanged` (EventCallback<IReadOnlyDictionary<string, double>>): Raised after a resize with the effective widths, keyed by column id. The dictionary contains every column that has a width, either from a drag/keyboard resize or from `Width`.
-- event `ColumnWindowChanged` (EventCallback<int>): Raised with the effective window start when the table had to move or clamp `ColumnWindow` (for example after a column was hidden, ordered, pinned or a new column set arrived). A consumer that keeps its own scroll offset updates that offset here.
+- event `ColumnWindowChanged` (EventCallback<int>): Raised with the effective window start when the table had to move or clamp `ColumnWindow` (for example after a column was hidden, ordered, pinned or a new column set arrived), and when `ShowColumnWindowControls` navigates the window. A consumer that keeps its own scroll offset updates that offset here.
 - event `ExpandedRowIdsChanged` (EventCallback<IReadOnlySet<string>>): Raised with the expanded row ids after a row expander toggles.
 - event `ExportProgress` (EventCallback<DataTableExportProgress>): Raised while an export runs: once per page/chunk, periodically while rows are converted, and once when the content is complete. Attach a progress bar to it, or ignore it entirely.
 - event `GlobalFilterChanged` (EventCallback<string>): Raised when the global filter changes (for `manualFiltering`).
@@ -3622,8 +3630,11 @@ A button inside an InputGroup.
 
 ### InputGroupInput
 
-The control inside `InputGroup`. It renders its own `<input>` (the group needs the addon/control sibling relationship), so it carries the same optional mask surface as `Input` and shares `MaskFormatter` and `InputMaskBridge`.
+The control inside `InputGroup`. It renders its own `<input>` (the group needs the addon/control sibling relationship), so it carries the same optional mask and currency surface as `Input` and shares `MaskFormatter`, `InputMaskBridge` and `CurrencyFormatter`.
 
+- `Currency` (string): ISO 4217 currency code (for example `USD`, `EUR` or `RUB`). When set, the field shows `Value` in the culture&#39;s currency format while it is not focused (`$1,234.50`) and the raw number while it is focused (`1234.5`), so the amount stays editable; a typed, pasted or already formatted value commits as the raw decimal text (`1234.5`, `1299.99`) through `ValueChanged`. The contract is the one `Currency` documents: `Value` stays the raw invariant text and the model is never rewritten while rendering.
+- `CurrencyCulture` (CultureInfo): Culture of the currency display and of parsing: its symbol placement, group/decimal separators and currency digits. `null` follows `CurrentCulture`. It is consulted only while `Currency` is set.
+- `CurrencyDecimals` (int?): Fraction digits of the currency display. `null` uses the culture&#39;s currency digits (two for `USD`), raised to the raw value&#39;s own scale so an unrounded amount is not silently rounded away in the display. An explicit number wins and rounds the display only — `Value` keeps every digit that was typed.
 - `Mask` (string): Optional mask: `0` is a digit, `A` a letter, `*` a letter or digit, and any other character is a literal. `null`/empty keeps the plain group input unchanged. Text-entry types only, like `Mask`.
 - `MaskPlaceholder` (char, default _): The character that fills token positions in the placeholder skeleton; `_` by default.
 - `Type` (string, default "text"): Native input type, `text` by default.
@@ -3689,7 +3700,7 @@ shadcn/ui `InputOTP`. Radix renders one real input and mirrors its characters in
 - `ChildContent` (RenderFragment): Container content: slots, groups, separators.
 - `InputMode` (string): The real input&#39;s `inputmode`. When omitted it follows the mask (`numeric` for an all-digit OTP, `text` otherwise).
 - `Length` (int, default 6): Number of slots; ignored when `Pattern` is a segment mask.
-- `Pattern` (string): Either a slot pattern or, when it contains no `#`/`A`/`*` marker, the legacy regular expression: `#` a digit, `A` a letter, `*` a letter or digit, every other character a literal separator. A pattern defines the slot count and the groups, so `Length` is ignored while one is set.
+- `Pattern` (string): Either a slot pattern or, when it contains no `#`/`A`/`*` marker, a regular expression: `#` a digit, `A` a letter, `*` a letter or digit, every other character a literal separator. A pattern defines the slot count and the groups, so `Length` is ignored while one is set.
 - `Type` (string, default "text"): Input type (`text`; the mobile keyboard hint follows it).
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `AriaLabel` (string): The accessible name; when omitted the consumer&#39;s own label wiring is used.
@@ -6284,16 +6295,16 @@ Docs: https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/switch
 
 An on/off toggle backed by a native checkbox.
 
-- `AriaLabel` (string): Accessible name forwarded to the switch button as `aria-label`.
 - `Checked` (bool): Checked state (`@bind-Checked`).
-- `Disabled` (bool): Disables the switch.
-- `Id` (string): Typed DOM `id` of the switch button, for `Label.For` and ARIA wiring. A splatted `id` keeps working when this is left `null`.
-- `Name` (string): Native form field name; when set, a hidden checked input posts the state.
-- `Required` (bool): Exposes the switch as required through `aria-required=&quot;true&quot;`.
 - `Size` (SwitchSize, default Default): Switch size, `default` out of the box.
 - `Value` (string): Value posted by the hidden input while checked; `on` by default.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
+- `AriaLabel` (string): The accessible name; when omitted the consumer&#39;s own label wiring is used.
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
+- `Disabled` (bool): Disables the control: it cannot receive focus, change its value or post one.
+- `Id` (string): The element id, used by a `FieldLabel For` and by the control itself.
+- `Name` (string): The native `name` the control contributes to a form post.
+- `Required` (bool): Marks the field required for native and ARIA validation.
 - `Style` (string): Inline style for the root element.
 - event `CheckedChanged` (EventCallback<bool>): Checked change callback.
 
@@ -6400,7 +6411,7 @@ shadcn/ui `Tabs` root: uncontrolled like Radix (`DefaultValue`) or controlled (`
 - `Orientation` (ShadcnOrientation): Tab orientation, `horizontal` by default.
 - `OverflowMode` (TabsOverflowMode): Moves overflowing triggers into a &quot;More&quot; dropdown.
 - `Reorderable` (bool): Enables pointer and `Alt+Arrow` keyboard reordering.
-- `ShowCloseOnHover` (bool): Reveals the close control only on trigger hover or keyboard focus.
+- `ShowCloseOnHover` (bool): Reveals the close control only while the list is hovered or holds keyboard focus.
 - `ToStringFunc` (Func<TItem, string>): Converts a tab value to text for the default trigger, panel and &quot;More&quot; content.
 - `Value` (TItem): Controlled value; when `null` the component falls back to `DefaultValue`.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
@@ -6438,6 +6449,7 @@ The row of tab triggers.
 
 The button that activates one tab.
 
+- `AriaLabel` (string): The accessible name of the tab, forwarded as `aria-label`. Use it for a tab whose content is an icon only: an icon contributes no text, so the tab would otherwise have no name.
 - `Disabled` (bool): Disables the trigger.
 - `Value` (TItem): The value this trigger selects.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).

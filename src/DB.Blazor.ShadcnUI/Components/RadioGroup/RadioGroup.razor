@@ -3,9 +3,10 @@
 @inherits ShadcnValueBase<TItem>
 @typeparam TItem
 
-<div role="radiogroup" data-slot="radio-group" data-orientation="@Orientation.ToDataValue()" id="@Id"
+<div role="radiogroup" data-slot="radio-group" data-orientation="@Orientation.ToDataValue()" id="@EffectiveId"
      class="@Classes" aria-label="@AriaLabel" aria-required="@(Required ? "true" : null)"
-     aria-invalid="@(IsInvalid ? "true" : null)" data-invalid="@(IsInvalid ? "true" : null)"
+     aria-describedby="@FieldDescribedBy"
+     aria-invalid="@(Invalid ? "true" : null)" data-invalid="@(Invalid ? "true" : null)"
      style="@Styles" @attributes="Attributes">
     <CascadingValue Value="this" IsFixed="true">
         @if (Items is not null)

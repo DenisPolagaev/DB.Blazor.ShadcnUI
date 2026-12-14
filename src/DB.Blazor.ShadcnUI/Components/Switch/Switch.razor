@@ -1,11 +1,12 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @using Microsoft.AspNetCore.Components.Forms
 
-@inherits ShadcnComponent
+@inherits ShadcnFieldBase
 
-<button type="button" role="switch" data-slot="switch" data-size="@Size.ToDataValue()" id="@Id"
+<button type="button" role="switch" data-slot="switch" data-size="@Size.ToDataValue()" id="@EffectiveId"
         data-state="@(Checked ? "checked" : "unchecked")" aria-checked="@(Checked ? "true" : "false")"
         aria-label="@AriaLabel" aria-required="@(Required ? "true" : null)"
+        aria-describedby="@FieldDescribedBy" aria-invalid="@FieldInvalidText" data-invalid="@FieldInvalidText"
         disabled="@Disabled" class="@Classes" style="@Styles" @onclick="ToggleAsync" @attributes="Attributes">
     <span data-slot="switch-thumb" data-state="@(Checked ? "checked" : "unchecked")" class="@ThumbClasses"></span>
 </button>

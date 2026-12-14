@@ -3,6 +3,9 @@
 @inherits ShadcnPart
 @implements IAsyncDisposable
 
+@* The widget ARIA lives in `data-a11y-*` until `dp-trigger.js` adopts the control the consumer
+   rendered: `aria-expanded`/`aria-haspopup` are invalid on a renderless wrapper without a role. *@
 <span @ref="_host" id="@Root?.TriggerId" data-slot="drawer-trigger" class="contents"
-      aria-haspopup="dialog" aria-expanded="@(Root?.IsOpen == true ? "true" : "false")"
-      aria-controls="@Root?.ContentId" @onclick="OpenAsync" @attributes="AdditionalAttributes">@ChildContent</span>
+      data-a11y-haspopup="dialog" data-a11y-expanded="@(Root?.IsOpen == true ? "true" : "false")"
+      data-a11y-controls="@Root?.ContentId" @onclick="OpenAsync"
+      @attributes="AdditionalAttributes">@ChildContent</span>

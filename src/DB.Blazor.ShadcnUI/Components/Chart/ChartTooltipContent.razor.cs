@@ -68,9 +68,11 @@ public partial class ChartTooltipContent : ShadcnComponent
     public RenderFragment<ChartTooltipItem>? Formatter { get; set; }
 
     /// <summary>
-    /// Formats a row value. The default keeps up to three decimals and groups thousands, so both
-    /// ratios (<c>0.034</c>) and counts (<c>12,486</c>) read correctly; pass a formatter for
-    /// currency or compact numbers.
+    /// Formats a row value; <see langword="null"/> keeps <see cref="ChartText.FormatValue(double)"/>,
+    /// the same format the hidden <see cref="ChartDataTable"/> and the <c>aria-label</c>s of the
+    /// focusable marks use: up to three decimals with grouped thousands, so both ratios
+    /// (<c>0.034</c>) and counts (<c>12,486</c>) read correctly. Pass a formatter for currency or
+    /// compact numbers.
     /// </summary>
     [Parameter]
     public Func<double, string>? ValueFormatter { get; set; }
@@ -140,7 +142,4 @@ public partial class ChartTooltipContent : ShadcnComponent
         var config = Context?.Config.Find(key);
         return config ?? (NameKey is not null ? Context?.Config.Find(item.Key) : null);
     }
-
-    private string FormatValue(double value) =>
-        ValueFormatter?.Invoke(value) ?? value.ToString("#,##0.###", ShadcnLocalizer.CurrentCulture);
 }

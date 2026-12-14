@@ -92,6 +92,13 @@ public partial class ChartPie : IChartSlotOwner
     public string? AriaLabel { get; set; }
 
     /// <summary>
+    /// Renders the visually hidden table with the slices and their values: the textual equivalent a
+    /// screen reader reads instead of the SVG; <see langword="false"/> by default.
+    /// </summary>
+    [Parameter]
+    public bool ShowDataTable { get; set; }
+
+    /// <summary>
     /// The stroke of a sector (Recharts' <c>stroke</c>), <c>#fff</c> by default; the container's
     /// <c>.recharts-sector[stroke='#fff']</c> selector turns it transparent in the upstream DOM.
     /// </summary>
@@ -296,6 +303,25 @@ public partial class ChartPie : IChartSlotOwner
             slice.HeaderLabel ?? slice.Label,
             new[] { new ChartTooltipItem(slice.Key, slice.Label, slice.Value, slice.Color) })
         : null;
+
+    /// <summary>
+    /// The text of the polite live region: the sector the tooltip describes, empty while the pie is
+    /// at rest. The sectors are focusable and show their tooltip on focus, so keyboard and
+    /// screen-reader users get the active slice announced even where the pointer tooltip is
+    /// unreachable.
+    /// </summary>
+    internal string StatusText => ShowTooltip && ActiveSlice is { } slice ? SliceAriaLabel(slice) : string.Empty;
+
+    /// <summary>
+    /// The accessible name of one sector: its resolved slice label and formatted value, so a
+    /// focusable sector is never announced as an unnamed graphic. A ring with a config key (a
+    /// stacked pie) prefixes the ring label, the way its tooltip header does.
+    /// </summary>
+    /// <param name="slice">The drawn sector.</param>
+    internal string SliceAriaLabel(PieSlice slice) =>
+        slice.HeaderLabel is { Length: > 0 } header
+            ? ShadcnLocalizer.Format("{0}: {1} {2}", header, slice.Label, ChartText.FormatValue(slice.Value))
+            : ShadcnLocalizer.Format("{0} {1}", slice.Label, ChartText.FormatValue(slice.Value));
 
     /// <summary>The legend rows built from the slices and the config labels.</summary>
     internal IReadOnlyList<ChartLegendItem> LegendItems

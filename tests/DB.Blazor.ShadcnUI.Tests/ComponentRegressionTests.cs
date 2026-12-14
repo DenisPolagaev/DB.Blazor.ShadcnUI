@@ -179,7 +179,7 @@ public class ComponentRegressionTests : BunitContext
 
         var trigger = cut.Find("[data-slot='collapsible-trigger']");
         Assert.Equal("true", trigger.GetAttribute("data-disabled"));
-        Assert.Equal("true", trigger.GetAttribute("aria-disabled"));
+        Assert.Equal("true", trigger.GetAttribute("data-a11y-disabled"));
     }
 
     [Fact]

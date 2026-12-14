@@ -1,8 +1,11 @@
 @namespace DB.Blazor.ShadcnUI.Components
 
+@implements IDisposable
 @inherits ShadcnPart
 @typeparam TItem
 
+@* A lazy panel that is not mounted renders nothing at all, so its id is absent from the document;
+   the trigger omits aria-controls until this panel exists (see Tabs.SetPanelMounted). *@
 @if (Mounted)
 {
     <div role="tabpanel" data-slot="tabs-content" data-state="@(Active ? "active" : "inactive")"

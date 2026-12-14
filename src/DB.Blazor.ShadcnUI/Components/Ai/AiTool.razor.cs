@@ -40,6 +40,15 @@ public partial class AiTool : ShadcnPart
     [Parameter]
     public bool Disabled { get; set; }
 
+    /// <summary>
+    /// Custom body of the open call, replacing the default input/output/error sections. The fragment
+    /// receives the whole <see cref="AiToolCall"/>, so a consumer can map
+    /// <see cref="AiToolCall.Name"/> onto a card of its own (a diff, a chart, an image) while the
+    /// trace line above stays the same. <see langword="null"/> keeps the default body.
+    /// </summary>
+    [Parameter]
+    public RenderFragment<AiToolCall>? ContentTemplate { get; set; }
+
     private string? StatusName => Call?.Status.ToDataValue();
 
     private bool EffectiveDefaultOpen => DefaultOpen || Call?.Error is not null;

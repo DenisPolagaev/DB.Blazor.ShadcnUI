@@ -69,6 +69,20 @@
                 </div>
             </DocExample>
 
+            <h3 class="docs-example-title">Filter Menu, Selection and Column Window</h3>
+            <DocExample Page="DataTableDocs" Title="Filter Menu, Selection and Column Window" BodyClass="docs-preview-body docs-preview-block">
+                <DataTable TItem="PaymentRow" Items="_payments" Columns="_windowColumns"
+                           RowId="payment => payment.Id" @bind-SelectedIds="_windowSelected"
+                           ShowGlobalFilter="false" ShowFilterBar="false" ShowFilterMenu="true"
+                           SelectionBarContent="WindowSelectionActions"
+                           VirtualizeColumns="true" VisibleColumnCount="2" ShowColumnWindowControls="true"
+                           PageSize="5" ShowPagination="false" Class="w-full" />
+                <p class="text-sm text-muted-foreground">
+                    The menu replaces the inline filter bar, a selected row opens the action bar, and the
+                    arrows page the column window two columns at a time.
+                </p>
+            </DocExample>
+
             <h3 class="docs-example-title">Footer Aggregates</h3>
             <DocExample Page="DataTableDocs" Title="Footer Aggregates" BodyClass="docs-preview-body docs-preview-block">
                 <DataTable TItem="PaymentRow" Items="_payments" Columns="_footerColumns"
@@ -195,6 +209,7 @@
 
     private IReadOnlySet<string> _selectedIds = new HashSet<string>();
     private IReadOnlySet<string> _exampleSelected = new HashSet<string>();
+    private IReadOnlySet<string> _windowSelected = new HashSet<string>();
     private IReadOnlyList<DataTableColumnFilter> _filterSelected = Array.Empty<DataTableColumnFilter>();
     private string? _lastEdit;
     private DataTable<PaymentRow>? _exportTable;
@@ -241,6 +256,10 @@
     private IReadOnlyList<DataTableColumn<PaymentRow>> _groupFooterColumns = [];
     private IReadOnlyList<DataTableColumn<PaymentRow>> _exportColumns = [];
     private IReadOnlyList<DataTableColumn<PaymentRow>> _operatorColumns = [];
+    private IReadOnlyList<DataTableColumn<PaymentRow>> _windowColumns = [];
+
+    private RenderFragment<int> WindowSelectionActions => count => @<Button Variant="ButtonVariant.Ghost"
+        Size="ButtonSize.Sm" OnClick="@(_ => ClearWindowSelectionAsync())">Archive @count</Button>;
 
     /// <inheritdoc />
     protected override void OnInitialized()
@@ -424,6 +443,25 @@
                 FilterKind = DataTableColumnFilterKind.Text,
                 FilterText = payment => payment.Email,
                 Cell = payment => @<span class="lowercase">@payment.Email</span>,
+            },
+        ];
+
+        _windowColumns =
+        [
+            .. _filterColumns,
+            new DataTableColumn<PaymentRow>
+            {
+                Id = "amount",
+                Header = "Amount",
+                HeaderClass = "text-right",
+                Class = "text-right",
+                Cell = payment => @<div class="font-medium">@payment.Amount.ToString("C", CultureInfo.GetCultureInfo("en-US"))</div>,
+            },
+            new DataTableColumn<PaymentRow>
+            {
+                Id = "reference",
+                Header = "Reference",
+                Cell = payment => @<span class="font-mono text-xs text-muted-foreground">@payment.Id</span>,
             },
         ];
 
@@ -708,6 +746,13 @@
 
         await _stateTable.LoadState(_savedState);
         _stateStatus = $"Restored page {_savedState.PageIndex + 1}, {_savedState.PageSize} rows per page.";
+    }
+
+    /// <summary>Clears the window example's selection from the action bar.</summary>
+    private Task ClearWindowSelectionAsync()
+    {
+        _windowSelected = new HashSet<string>();
+        return Task.CompletedTask;
     }
 
     /// <summary>Forgets the saved state so the next restore reports that nothing was stored.</summary>

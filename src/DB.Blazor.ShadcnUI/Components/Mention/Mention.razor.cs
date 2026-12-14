@@ -106,6 +106,12 @@ public partial class Mention : ShadcnTextInputBase<string>
     /// <summary>True when the bound <see cref="Expression"/> currently has validation messages.</summary>
     public bool IsInvalid => EditContextBridge.IsInvalid(CurrentEditContext, ValueExpression ?? Expression);
 
+    /// <summary>
+    /// True when the textarea is invalid: the ambient validation messages
+    /// (<see cref="IsInvalid"/>) or the enclosing <c>Field</c> (<see cref="ShadcnFieldBase.FieldInvalid"/>).
+    /// </summary>
+    private bool Invalid => IsInvalid || FieldInvalid;
+
     private string EffectiveTrigger => string.IsNullOrEmpty(Trigger) ? "@" : Trigger;
 
     private string EffectiveAriaLabel => AriaLabel ?? ShadcnLocalizer.Get("Mention");

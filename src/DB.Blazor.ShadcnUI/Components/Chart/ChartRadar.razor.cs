@@ -35,6 +35,7 @@ public partial class ChartRadar : ShadcnPart, IChartSlotOwner
     private ChartTooltip? _tooltipSlot;
     private ChartLegend? _legendSlot;
     private bool _tooltipDefaultsApplied;
+    private string[] _bandLabels = Array.Empty<string>();
 
     /// <summary>The angles of the radar, in order; each datum's label is an axis label.</summary>
     [Parameter, EditorRequired]
@@ -120,6 +121,14 @@ public partial class ChartRadar : ShadcnPart, IChartSlotOwner
     /// <summary>The <c>aria-label</c> of the radar's <c>svg</c> (it always has <c>role="img"</c>).</summary>
     [Parameter]
     public string? AriaLabel { get; set; }
+
+    /// <summary>
+    /// Renders the visually hidden <see cref="ChartDataTable"/> with the angles and series behind
+    /// the drawing: the textual equivalent a screen reader reads instead of the SVG;
+    /// <see langword="false"/> by default.
+    /// </summary>
+    [Parameter]
+    public bool ShowDataTable { get; set; }
 
     /// <summary>The config-plus-id context of the surrounding <see cref="ChartContainer"/>.</summary>
     [CascadingParameter]
@@ -277,6 +286,12 @@ public partial class ChartRadar : ShadcnPart, IChartSlotOwner
     /// </summary>
     private int? ShownIndex => _engaged ? _activeIndex ?? _defaultIndex : null;
 
+    /// <summary>
+    /// The text of the polite live region: the angle the tooltip describes, empty while the radar is
+    /// at rest.
+    /// </summary>
+    internal string StatusText => ShowTooltip && ShownIndex is int index ? BandLabel(index) ?? string.Empty : string.Empty;
+
     /// <summary>The tooltip payload of the active angle: one row per series for that datum.</summary>
     internal ChartTooltipPayload? ActivePayload
     {
@@ -385,6 +400,7 @@ public partial class ChartRadar : ShadcnPart, IChartSlotOwner
         }
 
         _niceMax = ChartGeometry.BuildAxis(max).NiceMax;
+        BuildBandLabels();
         if (_activeIndex is int active && (active < 0 || active >= Data.Count))
         {
             _activeIndex = null;
@@ -456,6 +472,45 @@ public partial class ChartRadar : ShadcnPart, IChartSlotOwner
     }
 
     private double Angle(int index) => Data.Count == 0 ? 0 : index * 360d / Data.Count;
+
+    /// <summary>
+    /// Rebuilds the accessible name of every hover sector. The sectors are focusable, so each one is
+    /// announced on its own: the angle followed by the formatted value of every series that has a
+    /// value there.
+    /// </summary>
+    private void BuildBandLabels()
+    {
+        if (_bandLabels.Length != Data.Count)
+        {
+            _bandLabels = new string[Data.Count];
+        }
+
+        for (var index = 0; index < Data.Count; index++)
+        {
+            _bandLabels[index] = BuildBandLabel(Data[index]);
+        }
+    }
+
+    /// <summary>The accessible name of one angle, for example <c>"January: Sales 186, Revenue 80"</c>.</summary>
+    private string BuildBandLabel(ChartDatum datum)
+    {
+        var values = new List<string>(Series.Count);
+        foreach (var series in Series)
+        {
+            if (datum[series.DataKey] is { } value && double.IsFinite(value))
+            {
+                values.Add(ShadcnLocalizer.Format("{0} {1}", LabelFor(series), ChartText.FormatValue(value)));
+            }
+        }
+
+        return values.Count == 0
+            ? datum.Label
+            : ShadcnLocalizer.Format("{0}: {1}", datum.Label, string.Join(", ", values));
+    }
+
+    /// <summary>The accessible name of the angle at <paramref name="index"/>, or <see langword="null"/>.</summary>
+    private string? BandLabel(int index) =>
+        index >= 0 && index < _bandLabels.Length ? _bandLabels[index] : null;
 
     private string LabelFor(ChartSeries series) =>
         Context?.LabelFor(series.DataKey, series.Label ?? series.DataKey)

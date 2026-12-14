@@ -90,11 +90,24 @@ public partial class PhoneInput : ShadcnTextInputBase<string>
         }
     }
 
+    /// <summary>
+    /// True when the control is invalid: the ambient validation messages of the bound field
+    /// (<see cref="IsInvalid"/>) or the enclosing <c>Field</c> (<see cref="ShadcnFieldBase.FieldInvalid"/>).
+    /// </summary>
+    private bool Invalid => IsInvalid || FieldInvalid;
+
     private string? Classes =>
         MergeClass("cn-phone-input flex w-full min-w-0 items-center");
 
     /// <summary>Splatted root attributes with the explicit <c>Class</c>/<c>Style</c> winning.</summary>
     private IReadOnlyDictionary<string, object>? RootAttributes => FormAttributeSplat.Root(AdditionalAttributes);
+
+    /// <summary>
+    /// The id of the nested country selector. The field's control id belongs to the number input, so
+    /// the selector derives its own id and never duplicates it; <see langword="null"/> outside a
+    /// <c>Field</c> keeps the selector's generated id.
+    /// </summary>
+    private string? CountrySelectId => EffectiveId is null ? null : string.Concat(EffectiveId, "-country");
 
     private string? InputClasses =>
         Cn.Join(

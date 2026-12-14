@@ -101,7 +101,8 @@
             {
                 var hoverIndex = index;
                 <path data-slot="chart-radar-hover" d="@HoverSector(index)"
-                      fill="transparent" class="cursor-pointer outline-none" tabindex="0"
+                      fill="transparent" class="cursor-pointer outline-none" tabindex="0" role="img"
+                      aria-label="@BandLabel(hoverIndex)"
                       @onmouseover="activate[hoverIndex]" @onmouseout="DeactivateBand"
                       @onfocus="activate[hoverIndex]" @onblur="Deactivate" />
             }
@@ -128,6 +129,20 @@
             </div>
         }
     </div>
+
+    @if (ShowTooltip)
+    {
+        @* The hover sectors are focusable and show their tooltip on focus, so keyboard/screen-reader
+           users get the active angle announced even where the pointer-driven tooltip is
+           unreachable. *@
+        <span data-slot="chart-radar-status" role="status" aria-live="polite" aria-atomic="true"
+              class="sr-only">@StatusText</span>
+    }
+
+    @if (ShowDataTable)
+    {
+        <ChartDataTable Data="@Data" Series="@Series" />
+    }
 
     <CascadingValue Value="this" IsFixed="true">
         @ChildContent

@@ -104,6 +104,12 @@ public partial class InputOTP : ShadcnEditableValueBase<string>, IAsyncDisposabl
     /// <summary>True when the bound field currently has validation messages.</summary>
     public bool IsInvalid => EditContextBridge.IsInvalid(CurrentEditContext, ValueExpression);
 
+    /// <summary>True when the bound field or the enclosing <c>Field</c> marks the code invalid.</summary>
+    private bool Invalid => IsInvalid || FieldInvalid;
+
+    /// <summary>The text <c>aria-invalid</c>/<c>data-invalid</c> receive, or <see langword="null"/> when valid.</summary>
+    private string? InvalidText => Invalid ? "true" : null;
+
     /// <summary>The start of the slot range the caret covers, or <c>null</c> while blurred.</summary>
     public int? SelectionStart => _selectionStart;
 

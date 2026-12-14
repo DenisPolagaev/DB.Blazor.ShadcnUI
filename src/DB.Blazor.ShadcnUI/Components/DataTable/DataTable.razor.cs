@@ -178,7 +178,11 @@ public partial class DataTable<TItem> : ShadcnComponent
     [Parameter]
     public bool ShowSelectionBar { get; set; } = true;
 
-    /// <summary>Shows the toolbar (global filter, column filters, "Reset" and the "View" dropdown).</summary>
+    /// <summary>
+    /// Shows the toolbar (global filter, column filters, "Reset" and the "View" dropdown). The
+    /// container is skipped when nothing would render inside it — every filter surface is off and
+    /// no action (expand all, add row, column picker) is available.
+    /// </summary>
     [Parameter]
     public bool ShowToolbar { get; set; } = true;
 
@@ -358,6 +362,20 @@ public partial class DataTable<TItem> : ShadcnComponent
     public bool ShowFilterMenu { get; set; }
 
     /// <summary>
+    /// Renders the <see cref="DataTableFilterBar{TItem}"/> inline filter controls in the toolbar.
+    /// Defaults to <c>true</c>, so a table that does not set it renders exactly as before.
+    /// </summary>
+    /// <remarks>
+    /// Both filter surfaces share the table state, so a consumer can keep the compact
+    /// <see cref="DataTableFilterMenu{TItem}"/> and drop the bar with
+    /// <c>ShowFilterBar="false" ShowFilterMenu="true"</c>. The toolbar also disappears when
+    /// <see cref="ShowGlobalFilter"/>, this parameter and <see cref="ShowFilterMenu"/> are all off
+    /// and no action (expand all, add row, column picker) is rendered.
+    /// </remarks>
+    [Parameter]
+    public bool ShowFilterBar { get; set; } = true;
+
+    /// <summary>
     /// The complete table state (sorting, filters, page, visibility, order, widths, global filter,
     /// grouping and selection). When supplied it wins over the individual parameters; the table
     /// applies it on every new value and keeps it in sync through <see cref="StateChanged"/>.
@@ -400,6 +418,19 @@ public partial class DataTable<TItem> : ShadcnComponent
     private string EffectiveColumnPickerLabel => ColumnPickerLabel ?? ShadcnLocalizer.Get("View");
 
     private string? Classes => MergeClass("w-full");
+
+    /// <summary>Whether any filter surface renders in the toolbar's leading container.</summary>
+    private bool HasToolbarFilters => ShowGlobalFilter || ShowFilterBar || ShowFilterMenu;
+
+    /// <summary>Whether any trailing toolbar action renders (expand all, add row, column picker).</summary>
+    private bool HasToolbarActions =>
+        (CanExpand && ShowExpandAll) || CanRowEdit || (ShowColumnPicker && HasHideableColumns);
+
+    /// <summary>
+    /// Whether the toolbar renders at all. A toolbar with nothing inside it is never emitted, so a
+    /// table with every filter surface off and no action does not reserve an empty row.
+    /// </summary>
+    private bool HasToolbarContent => HasToolbarFilters || HasToolbarActions;
 
     private TableView View => _view ??= BuildView();
 

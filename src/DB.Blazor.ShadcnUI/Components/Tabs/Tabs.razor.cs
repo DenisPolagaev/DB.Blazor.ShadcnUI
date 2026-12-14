@@ -40,6 +40,7 @@ public partial class Tabs<TItem> : ShadcnPart, ITabsContext, IAsyncDisposable
     private readonly List<TItem?> _closed = [];
     private readonly List<TItem?> _hidden = [];
     private readonly List<TItem?> _visited = [];
+    private readonly List<TItem?> _mountedPanels = [];
     private List<TItem?> _itemsSnapshot = [];
     private IEnumerable<TItem>? _itemsReference;
     private TItem? _uncontrolledValue;
@@ -116,7 +117,7 @@ public partial class Tabs<TItem> : ShadcnPart, ITabsContext, IAsyncDisposable
     [Parameter]
     public Func<TItem?, bool>? CanClose { get; set; }
 
-    /// <summary>Reveals the close control only on trigger hover or keyboard focus.</summary>
+    /// <summary>Reveals the close control only while the list is hovered or holds keyboard focus.</summary>
     [Parameter]
     public bool ShowCloseOnHover { get; set; }
 
@@ -203,6 +204,42 @@ public partial class Tabs<TItem> : ShadcnPart, ITabsContext, IAsyncDisposable
         ? Value
         : _uncontrolledValue ?? DefaultValue;
 
+    /// <summary>
+    /// The close controls of the visible tabs, in display order. <c>TabsList</c> renders them in a
+    /// layer that is absolutely positioned over the list, outside the tablist element.
+    /// </summary>
+    public IReadOnlyList<TabsCloseTarget> CloseTargets
+    {
+        get
+        {
+            if (!CloseEnabled)
+            {
+                return [];
+            }
+
+            var targets = new List<TabsCloseTarget>(_order.Count);
+            foreach (var value in _order)
+            {
+                if (IsClosed(value))
+                {
+                    continue;
+                }
+
+                var trigger = TriggerOf(value);
+                targets.Add(new TabsCloseTarget
+                {
+                    Label = CloseLabel(value),
+                    Order = OrderOf(value),
+                    Enabled = trigger is { Disabled: false } && IsCloseAllowed(value),
+                    Visible = !IsOverflowHidden(value),
+                    Close = () => CloseAsync(value),
+                });
+            }
+
+            return targets;
+        }
+    }
+
     private IEqualityComparer<TItem> ItemComparer => Comparer ?? EqualityComparer<TItem>.Default;
 
     /// <summary>True when <paramref name="value"/> is the selected tab.</summary>
@@ -235,6 +272,44 @@ public partial class Tabs<TItem> : ShadcnPart, ITabsContext, IAsyncDisposable
 
     /// <summary>The DOM id of a panel.</summary>
     public string ContentId(TItem? value) => GetIds(value).ContentId;
+
+    /// <summary>
+    /// The DOM id of a panel only while that panel is rendered. A lazy panel that has never been
+    /// visited is not in the document, so its trigger must not point at it: a dangling
+    /// <c>aria-controls</c> is a broken reference, and the attribute is optional.
+    /// </summary>
+    internal string? ContentIdIfMounted(TItem? value) =>
+        IsPanelMounted(value) ? GetIds(value).ContentId : null;
+
+    /// <summary>True when the panel of <paramref name="value"/> is currently mounted.</summary>
+    internal bool IsPanelMounted(TItem? value) =>
+        _mountedPanels.Exists(entry => ItemComparer.Equals(entry!, value!));
+
+    /// <summary>Records that a panel mounted or unmounted; called by <c>TabsContent</c>.</summary>
+    internal void SetPanelMounted(TItem? value, bool mounted)
+    {
+        if (_disposed || IsPanelMounted(value) == mounted)
+        {
+            return;
+        }
+
+        if (mounted)
+        {
+            _mountedPanels.Add(value);
+        }
+        else
+        {
+            _mountedPanels.RemoveAll(entry => ItemComparer.Equals(entry!, value!));
+        }
+
+        // The trigger rendered before its panel was created, so the aria-controls of the tab has to
+        // be refreshed once the panel exists.
+        NotifyChanged();
+    }
+
+    /// <summary>Forgets a panel without notifying; called from the panel's <c>Dispose</c>.</summary>
+    internal void ForgetPanel(TItem? value) =>
+        _mountedPanels.RemoveAll(entry => ItemComparer.Equals(entry!, value!));
 
     /// <summary>True when <paramref name="value"/> was closed and its trigger/panel must not render.</summary>
     public bool IsClosed(TItem? value) => _closed.Exists(entry => ItemComparer.Equals(entry!, value!));
@@ -295,6 +370,7 @@ public partial class Tabs<TItem> : ShadcnPart, ITabsContext, IAsyncDisposable
 
         _closed.Add(value);
         _order.RemoveAll(entry => ItemComparer.Equals(entry!, value!));
+        _mountedPanels.RemoveAll(entry => ItemComparer.Equals(entry!, value!));
 
         await Closed.InvokeAsync(new TabsCloseEventArgs<TItem>(value, index < 0 ? 0 : index));
 
@@ -362,12 +438,15 @@ public partial class Tabs<TItem> : ShadcnPart, ITabsContext, IAsyncDisposable
         if (!_order.Exists(entry => ItemComparer.Equals(entry!, trigger.Value!)))
         {
             _order.Add(trigger.Value);
-            if (OverflowMode == TabsOverflowMode.More && !_disposed)
-            {
-                // TabsList renders before the child triggers register on the first pass and its
-                // parameters do not change when the root overflow set does; notify it directly.
-                NotifyChanged();
-            }
+        }
+
+        if ((OverflowMode == TabsOverflowMode.More || CloseEnabled) && !_disposed)
+        {
+            // TabsList renders before the child triggers register on the first pass and its
+            // parameters do not change when the root overflow/close set does; notify it directly.
+            // The close controls also read the trigger's Disabled flag, so they need this even when
+            // the value is already in the order (the declarative Items mode).
+            NotifyChanged();
         }
     }
 
@@ -516,6 +595,7 @@ public partial class Tabs<TItem> : ShadcnPart, ITabsContext, IAsyncDisposable
                 _closed.Clear();
                 _hidden.Clear();
                 _visited.Clear();
+                _mountedPanels.Clear();
                 _idsByValue?.Clear();
                 _nullIds = null;
             }
@@ -538,6 +618,7 @@ public partial class Tabs<TItem> : ShadcnPart, ITabsContext, IAsyncDisposable
         _closed.Clear();
         _hidden.Clear();
         _visited.Clear();
+        _mountedPanels.Clear();
         _idsByValue?.Clear();
         _nullIds = null;
         StateChanged?.Invoke();

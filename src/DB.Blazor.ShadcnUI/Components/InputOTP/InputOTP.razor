@@ -2,12 +2,13 @@
 @inherits ShadcnEditableValueBase<string>
 
 <div data-slot="input-otp" class="@ContainerClasses" style="@Style">
-    <input @ref="_input" type="@Type" id="@Id" inputmode="@EffectiveInputMode" pattern="@HtmlPattern"
+    <input @ref="_input" type="@Type" id="@EffectiveId" inputmode="@EffectiveInputMode" pattern="@HtmlPattern"
            autocomplete="@EffectiveAutoComplete" maxlength="@SlotCount"
            value="@Current" name="@Name" required="@Required" readonly="@ReadOnly" disabled="@Disabled"
            data-pattern="@MaskPattern" data-index-map="@IndexMap"
            aria-label="@AriaLabel" aria-required="@(Required ? "true" : null)"
-           aria-invalid="@(IsInvalid ? "true" : null)" data-invalid="@(IsInvalid ? "true" : null)"
+           aria-describedby="@FieldDescribedBy"
+           aria-invalid="@InvalidText" data-invalid="@InvalidText"
            class="cn-input-otp-input absolute inset-0 h-full w-full cursor-text bg-transparent text-transparent caret-transparent outline-none disabled:cursor-not-allowed"
            @oninput="HandleInputAsync" @onfocus="HandleFocus" @onblur="HandleBlur" @attributes="InputAttributes" />
     <CascadingValue Value="this" IsFixed="true">

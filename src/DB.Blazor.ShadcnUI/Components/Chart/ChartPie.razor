@@ -23,7 +23,7 @@
                 <path data-slot="chart-pie-sector" data-active="@(active ? "true" : null)"
                       d="@slice.Path" fill="@slice.Color" stroke="@Stroke" stroke-width="@N(StrokeWidth)"
                       stroke-linejoin="round" class="cursor-pointer outline-none"
-                      tabindex="0"
+                      tabindex="0" role="img" aria-label="@SliceAriaLabel(slice)"
                       @onmouseover="activate[slice.Index]" @onmouseout="DeactivateBand"
                       @onfocus="activate[slice.Index]" @onblur="Deactivate" />
                 @if (slice.HaloPath is { } halo)
@@ -92,6 +92,43 @@
             </div>
         }
     </div>
+
+    @if (ShowTooltip)
+    {
+        @* The sectors are focusable and show their tooltip on focus, so keyboard/screen-reader
+           users get the active slice announced even where the pointer-driven tooltip is
+           unreachable. *@
+        <span data-slot="chart-pie-status" role="status" aria-live="polite" aria-atomic="true"
+              class="sr-only">@StatusText</span>
+    }
+
+    @if (ShowDataTable)
+    {
+        @* The textual equivalent of the drawing: a sr-only table with one row per slice. The pie
+           has no ChartDatum/ChartSeries model of its own, so the table is built locally. *@
+        <div data-slot="chart-pie-data-table" class="sr-only">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">@ShadcnLocalizer.Get("Category")</th>
+                        <th scope="col">@ShadcnLocalizer.Get("Value")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var ring in Rings)
+                    {
+                        foreach (var datum in ring.Data)
+                        {
+                            <tr>
+                                <th scope="row">@LabelFor(datum)</th>
+                                <td>@ChartText.FormatValue(datum.Value)</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
 
     <CascadingValue Value="this" IsFixed="true">
         @ChildContent

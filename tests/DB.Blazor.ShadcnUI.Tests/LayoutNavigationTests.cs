@@ -159,13 +159,13 @@ public class LayoutNavigationTests : BunitContext
         Assert.Empty(cut.FindAll("[data-slot='collapsible-content']"));
         var trigger = cut.Find("[data-slot='collapsible-trigger']");
         Assert.Equal("closed", trigger.GetAttribute("data-state"));
-        Assert.Equal("false", trigger.GetAttribute("aria-expanded"));
+        Assert.Equal("false", trigger.GetAttribute("data-a11y-expanded"));
 
         trigger.Click();
 
         var content = cut.Find("[data-slot='collapsible-content']");
         Assert.Equal("open", content.GetAttribute("data-state"));
-        Assert.Equal("true", cut.Find("[data-slot='collapsible-trigger']").GetAttribute("aria-expanded"));
+        Assert.Equal("true", cut.Find("[data-slot='collapsible-trigger']").GetAttribute("data-a11y-expanded"));
         Assert.Equal("Body", content.TextContent.Trim());
 
         cut.Find("[data-slot='collapsible-trigger']").Click();

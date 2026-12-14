@@ -97,6 +97,12 @@ public partial class RadioGroup<TItem> : ShadcnValueBase<TItem>, IDisposable
     /// <summary>True when the bound field currently has validation messages.</summary>
     public bool IsInvalid => EditContextBridge.IsInvalid(CurrentEditContext, ValueExpression);
 
+    /// <summary>
+    /// True when the group must render as invalid: the ambient form's messages for
+    /// <c>ValueExpression</c> or the enclosing <c>Field</c> (the base class's <c>FieldInvalid</c>).
+    /// </summary>
+    private bool Invalid => IsInvalid || FieldInvalid;
+
     /// <summary>The value text posted by the hidden native input.</summary>
     internal string? ValueText =>
         SelectedValue is null ? null : ToStringFunc?.Invoke(SelectedValue) ?? SelectedValue.ToString();
@@ -213,6 +219,9 @@ public partial class RadioGroup<TItem> : ShadcnValueBase<TItem>, IDisposable
         ("id", Id),
         ("aria-label", AriaLabel),
         ("aria-required", Required ? "true" : null),
+        ("aria-describedby", FieldDescribedBy),
+        ("aria-invalid", Invalid ? "true" : null),
+        ("data-invalid", Invalid ? "true" : null),
         ("class", Classes),
         ("style", Styles));
 

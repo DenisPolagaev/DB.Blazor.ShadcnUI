@@ -3,16 +3,19 @@ using Microsoft.AspNetCore.Components;
 namespace DB.Blazor.ShadcnUI.Components;
 
 /// <summary>
-/// The layout of a chat thread: a header, the messages and the composer. It only lays the slots
-/// out; the consumer puts a <c>MessageScroller</c> or a list of <c>Message</c> components in
-/// <c>ChildContent</c> and a <c>PromptInput</c> in <see cref="Composer"/>.
+/// The layout of a chat thread: a header, the messages and the composer. Without a runtime it only
+/// lays the slots out (<c>ChildContent</c> holds the thread); with an <see cref="IShadcnChatRuntime"/>
+/// the messages slot renders the runtime's messages — through <see cref="RuntimeContent"/> when the
+/// host brings its own layout, otherwise through the built-in thread renderer.
 /// </summary>
 /// <remarks>
 /// The thread can also be driven by an <see cref="IShadcnChatRuntime"/>: set <see cref="Runtime"/>
-/// together with <see cref="RuntimeContent"/> and the messages slot renders the runtime's messages,
-/// re-rendering every time the runtime raises <see cref="IShadcnChatRuntime.Changed"/>. The library
-/// still ships no network client — a SignalR hub, an SSE stream or a local echo implements the
-/// interface — so a thread works both with and without a runtime.
+/// and the messages slot renders the runtime's <see cref="IShadcnChatRuntime.Messages"/> through a
+/// built-in thread renderer, re-rendering every time the runtime raises
+/// <see cref="IShadcnChatRuntime.Changed"/>. <see cref="RuntimeContent"/> replaces that renderer
+/// when the host wants its own layout, and <see cref="MessageTemplate"/> overrides a single message
+/// inside the built-in one. The library still ships no network client — a SignalR hub, an SSE stream
+/// or a local echo implements the interface — so a thread works both with and without a runtime.
 /// </remarks>
 public partial class AiChat : ShadcnPart, IDisposable
 {
@@ -45,9 +48,10 @@ public partial class AiChat : ShadcnPart, IDisposable
 
     /// <summary>
     /// The state and the commands of the thread. When it is set, the messages slot renders
-    /// <see cref="RuntimeContent"/> and the component re-renders on every
-    /// <see cref="IShadcnChatRuntime.Changed"/>; when it is <see langword="null"/> the thread is a
-    /// plain layout and <see cref="ShadcnPart.ChildContent"/>/<see cref="EmptyContent"/> are used.
+    /// <see cref="RuntimeContent"/> — or, when that fragment is <see langword="null"/>, the built-in
+    /// thread renderer — and the component re-renders on every <see cref="IShadcnChatRuntime.Changed"/>;
+    /// when it is <see langword="null"/> the thread is a plain layout and
+    /// <see cref="ShadcnPart.ChildContent"/>/<see cref="EmptyContent"/> are used.
     /// </summary>
     /// <remarks>
     /// Nothing here knows about a transport: subscribe a SignalR hub, an SSE <c>fetch</c> or any other
@@ -61,8 +65,9 @@ public partial class AiChat : ShadcnPart, IDisposable
     /// The messages slot when <see cref="Runtime"/> is set: the runtime is passed into the fragment so
     /// the content can render <see cref="IShadcnChatRuntime.Messages"/> and call
     /// <see cref="IShadcnChatRuntime.CancelAsync"/> or <see cref="IShadcnChatRuntime.RetryAsync"/>.
-    /// Ignored when <see cref="Runtime"/> is <see langword="null"/> or the fragment is not set, which
-    /// keeps the <c>ChildContent</c>/<see cref="EmptyContent"/> path unchanged.
+    /// Ignored when <see cref="Runtime"/> is <see langword="null"/>; when the fragment is not set the
+    /// built-in thread renderer fills the slot instead (and the <c>ChildContent</c>/
+    /// <see cref="EmptyContent"/> path applies only without a runtime).
     /// </summary>
     /// <example>
     /// <code>
@@ -75,7 +80,7 @@ public partial class AiChat : ShadcnPart, IDisposable
     ///                 @switch (part)
     ///                 {
     ///                     case AiTextPart text: @text.Text break;
-    ///                     case AiReasoningPart reasoning: &lt;AiReasoning Content="@reasoning.Text" /&gt; break;
+    ///                     case AiReasoningPart reasoning: &lt;AiReasoning Text="@reasoning.Text" /&gt; break;
     ///                     case AiToolPart tool: &lt;AiTool Call="@tool.Call" /&gt; break;
     ///                 }
     ///             }
@@ -87,10 +92,55 @@ public partial class AiChat : ShadcnPart, IDisposable
     [Parameter]
     public RenderFragment<IShadcnChatRuntime>? RuntimeContent { get; set; }
 
+    /// <summary>
+    /// Replaces a message of the built-in thread renderer. The fragment receives the whole
+    /// <see cref="AiChatMessage"/> and returns the row, or <see langword="null"/> to keep the default
+    /// body — so a host can give one turn an avatar, Markdown, attachments or actions while the rest
+    /// stay stock. Under nullable reference types the "not mine" case is <c>null!</c>:
+    /// <c>MessageTemplate="@(message =&gt; message.Role == AiChatRole.Assistant ? MyCard(message) : null!)"</c>.
+    /// Ignored when <see cref="RuntimeContent"/> is set; <see langword="null"/> renders every message
+    /// with the default body.
+    /// </summary>
+    [Parameter]
+    public RenderFragment<AiChatMessage>? MessageTemplate { get; set; }
+
+    /// <summary>
+    /// Replaces the body of every <see cref="AiTool"/> the built-in thread renderer creates, so one
+    /// tool call can be shown as a card of its own (see <see cref="AiTool.ContentTemplate"/>). Ignored
+    /// when <see cref="RuntimeContent"/> or <see cref="MessageTemplate"/> is set.
+    /// </summary>
+    [Parameter]
+    public RenderFragment<AiToolCall>? ToolContentTemplate { get; set; }
+
     private string? Classes => MergeClass("relative flex min-h-0 w-full flex-col gap-4 bg-background");
 
     /// <summary>The shared header class list, used by both the slot and the default header.</summary>
     private string? HeaderClasses => MergeClass("flex items-start justify-between gap-4 p-4 pb-0");
+
+    /// <summary>A person's turn sits on the end side; everything the model or a tool wrote starts.</summary>
+    private static MessageAlign AlignOf(AiChatMessage message) =>
+        message.Role == AiChatRole.User ? MessageAlign.End : MessageAlign.Start;
+
+    /// <summary>The bubble mirrors the message side so the text lines up with the row.</summary>
+    private static BubbleAlign BubbleAlignOf(AiChatMessage message) =>
+        message.Role == AiChatRole.User ? BubbleAlign.End : BubbleAlign.Start;
+
+    /// <summary>
+    /// The bubble a text part renders in: a filled one for the person, the ghost one for the model
+    /// (the transcript convention of <c>Preview03SimpleChat</c>, which keeps the answer readable for
+    /// long text).
+    /// </summary>
+    private static BubbleVariant BubbleVariantOf(AiChatMessage message) =>
+        message.Role == AiChatRole.User ? BubbleVariant.Default : BubbleVariant.Ghost;
+
+    /// <summary><see cref="AiChatRole"/> → <c>data-role</c>, as the AI SDK spells the roles.</summary>
+    private static string RoleName(AiChatRole role) => role switch
+    {
+        AiChatRole.User => "user",
+        AiChatRole.Assistant => "assistant",
+        AiChatRole.System => "system",
+        _ => "tool",
+    };
 
     /// <inheritdoc />
     protected override void OnParametersSet()

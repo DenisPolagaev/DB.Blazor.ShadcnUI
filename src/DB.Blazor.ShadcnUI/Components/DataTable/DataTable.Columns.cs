@@ -25,7 +25,8 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// pinned cells (whose offsets depend on the resolved widths) jump with it, and a <c>colspan</c>
 /// group/footer cell spans cells whose widths are still being guessed. There is no way to prove
 /// those three interactions safe, so the port windows the rendered columns in C# instead and lets a
-/// consumer drive the window from its own scroll handler.
+/// consumer drive the window from its own scroll handler or the built-in
+/// <see cref="ShowColumnWindowControls"/> buttons.
 /// </para>
 /// <para>
 /// The table never owns a scroll position: it renders the requested window, clamps it to the
@@ -37,6 +38,16 @@ public partial class DataTable<TItem>
 {
     private IReadOnlyList<DataTableColumn<TItem>>? _renderedColumns;
     private int _columnWindowStart;
+
+    /// <summary>The largest start the current column set allows (an unpinned count minus the window).</summary>
+    private int _columnWindowMaximum;
+
+    /// <summary>
+    /// The position the built-in controls navigated to; <see langword="null"/> means the
+    /// <see cref="ColumnWindow"/> parameter owns the window.
+    /// </summary>
+    private int? _internalColumnWindow;
+
     private bool _columnWindowed;
     private bool _columnWindowNotify;
     private bool _virtualizeColumnsSnapshot;
@@ -75,6 +86,8 @@ public partial class DataTable<TItem>
     /// The index of the first non-pinned visible column in the <see cref="VirtualizeColumns"/>
     /// window. The table clamps it to the available columns and reports the clamped value through
     /// <see cref="ColumnWindowChanged"/>; it never reads or writes a horizontal scroll position.
+    /// While <see cref="ShowColumnWindowControls"/> navigates the window itself the table keeps the
+    /// position internally until this parameter changes, so binding it stays optional.
     /// </summary>
     [Parameter]
     public int ColumnWindow { get; set; }
@@ -82,10 +95,28 @@ public partial class DataTable<TItem>
     /// <summary>
     /// Raised with the effective window start when the table had to move or clamp
     /// <see cref="ColumnWindow"/> (for example after a column was hidden, ordered, pinned or a new
-    /// column set arrived). A consumer that keeps its own scroll offset updates that offset here.
+    /// column set arrived), and when <see cref="ShowColumnWindowControls"/> navigates the window. A
+    /// consumer that keeps its own scroll offset updates that offset here.
     /// </summary>
     [Parameter]
     public EventCallback<int> ColumnWindowChanged { get; set; }
+
+    /// <summary>
+    /// Renders a pair of previous/next controls that move the <see cref="VirtualizeColumns"/> window
+    /// without a consumer scroll handler. Off by default, so a table that does not set it renders
+    /// exactly as before.
+    /// </summary>
+    /// <remarks>
+    /// The controls only render while a bounded window is active (a window that fits the column set
+    /// is never paged) and they are disabled at the bounds. A click moves the window, raises
+    /// <see cref="ColumnWindowChanged"/> with the new start and re-renders; a consumer that does not
+    /// bind <see cref="ColumnWindow"/> still gets the built-in navigation because the table keeps the
+    /// window internally until the parameter changes. The clamping contract is unchanged: a
+    /// parameter outside the available range is still reported back through
+    /// <see cref="ColumnWindowChanged"/>.
+    /// </remarks>
+    [Parameter]
+    public bool ShowColumnWindowControls { get; set; }
 
     /// <summary>
     /// The visible columns the table actually renders: every one of them unless
@@ -98,6 +129,25 @@ public partial class DataTable<TItem>
 
     /// <summary>The clamped index of the first non-pinned visible column in the window.</summary>
     private int ColumnWindowStart => IsColumnWindowed ? _columnWindowStart : 0;
+
+    /// <summary>
+    /// The window start the table should render: the built-in controls' own position while it is
+    /// active, otherwise the <see cref="ColumnWindow"/> parameter.
+    /// </summary>
+    private int RequestedColumnWindow => _internalColumnWindow ?? ColumnWindow;
+
+    /// <summary>Whether the built-in controls can move the window towards the first column.</summary>
+    private bool CanMoveColumnWindowBack => IsColumnWindowed && ColumnWindowStart > 0;
+
+    /// <summary>Whether the built-in controls can move the window towards the last column.</summary>
+    private bool CanMoveColumnWindowForward =>
+        IsColumnWindowed && ColumnWindowStart < _columnWindowMaximum;
+
+    /// <summary>The localized accessible label of the previous-columns control.</summary>
+    private string ColumnWindowBackLabel => ShadcnLocalizer.Get("Previous");
+
+    /// <summary>The localized accessible label of the next-columns control.</summary>
+    private string ColumnWindowForwardLabel => ShadcnLocalizer.Get("Next");
 
     /// <summary>The <c>data-column-window-start</c> marker of the table root.</summary>
     private string? ColumnWindowStartMarker => IsColumnWindowed
@@ -115,17 +165,49 @@ public partial class DataTable<TItem>
     /// </summary>
     private void TrackColumnWindow()
     {
+        var parameterChanged = _columnWindowSnapshot != ColumnWindow;
         if (_virtualizeColumnsSnapshot == VirtualizeColumns &&
             _visibleColumnCountSnapshot == VisibleColumnCount &&
-            _columnWindowSnapshot == ColumnWindow)
+            !parameterChanged)
         {
             return;
+        }
+
+        if (parameterChanged)
+        {
+            // The consumer handed over a new window, so it owns the position again.
+            _internalColumnWindow = null;
         }
 
         _virtualizeColumnsSnapshot = VirtualizeColumns;
         _visibleColumnCountSnapshot = VisibleColumnCount;
         _columnWindowSnapshot = ColumnWindow;
         _renderedColumns = null;
+    }
+
+    /// <summary>
+    /// Moves the bounded column window by <paramref name="delta"/> columns for the built-in
+    /// controls, clamps it to the available columns, re-renders and raises
+    /// <see cref="ColumnWindowChanged"/> with the new start.
+    /// </summary>
+    /// <param name="delta">The signed number of columns to move (negative moves back).</param>
+    private async Task MoveColumnWindowAsync(int delta)
+    {
+        if (!IsColumnWindowed)
+        {
+            return;
+        }
+
+        var target = Math.Clamp(_columnWindowStart + delta, 0, _columnWindowMaximum);
+        if (target == _columnWindowStart)
+        {
+            return;
+        }
+
+        _internalColumnWindow = target;
+        _renderedColumns = null;
+        StateHasChanged();
+        await ColumnWindowChanged.InvokeAsync(target);
     }
 
     /// <summary>
@@ -176,13 +258,20 @@ public partial class DataTable<TItem>
             return WholeColumnSet(visible);
         }
 
-        var start = Math.Clamp(ColumnWindow, 0, unpinned.Count - windowSize);
+        var start = Math.Clamp(RequestedColumnWindow, 0, unpinned.Count - windowSize);
         _columnWindowed = true;
         _columnWindowStart = start;
-        if (start != ColumnWindow)
+        _columnWindowMaximum = unpinned.Count - windowSize;
+        if (start != RequestedColumnWindow)
         {
             // The consumer asked for a window the table cannot render (a column was hidden, the
-            // column set shrank, ...). Report the effective value once the render is done.
+            // column set shrank, ...). Report the effective value once the render is done; an
+            // internally navigated window keeps the effective value so the notice cannot repeat.
+            if (_internalColumnWindow is not null)
+            {
+                _internalColumnWindow = start;
+            }
+
             _columnWindowNotify = true;
         }
 
@@ -201,6 +290,8 @@ public partial class DataTable<TItem>
     {
         _columnWindowed = false;
         _columnWindowStart = 0;
+        _columnWindowMaximum = 0;
+        _internalColumnWindow = null;
         return visible;
     }
 }

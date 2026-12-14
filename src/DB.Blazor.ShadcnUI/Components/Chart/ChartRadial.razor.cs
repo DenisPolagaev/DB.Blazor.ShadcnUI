@@ -22,6 +22,8 @@ public partial class ChartRadial : ShadcnPart, IChartSlotOwner
     private int? _activeSegment;
     private ChartTooltip? _tooltipSlot;
     private IReadOnlyList<RadialRing>? _rings;
+    private IReadOnlyList<string>? _tableHeaders;
+    private IReadOnlyList<RadialTableRow>? _tableRows;
 
     /// <summary>The value the arc represents.</summary>
     [Parameter]
@@ -139,6 +141,13 @@ public partial class ChartRadial : ShadcnPart, IChartSlotOwner
     [Parameter]
     public string? AriaLabel { get; set; }
 
+    /// <summary>
+    /// Renders the visually hidden table with the ring values behind the drawing: the textual
+    /// equivalent a screen reader reads instead of the SVG; <see langword="false"/> by default.
+    /// </summary>
+    [Parameter]
+    public bool ShowDataTable { get; set; }
+
     /// <summary>The config-plus-id context of the surrounding <see cref="ChartContainer"/>.</summary>
     [CascadingParameter]
     private ChartContext? Context { get; set; }
@@ -201,6 +210,35 @@ public partial class ChartRadial : ShadcnPart, IChartSlotOwner
                 new[] { new ChartTooltipItem(segment.Key, segment.Label, segment.Value, segment.Color) });
         }
     }
+
+    /// <summary>
+    /// The text of the polite live region: the arc the tooltip describes, empty while the chart is
+    /// at rest.
+    /// </summary>
+    internal string StatusText =>
+        ShowTooltip && ActiveSegment is { } segment && ActiveRingModel is { } ring
+            ? SegmentAriaLabel(ring, segment)
+            : string.Empty;
+
+    /// <summary>
+    /// The accessible name of one value arc: its series (or ring) label and formatted value, so a
+    /// focusable arc is never announced as an unnamed graphic.
+    /// </summary>
+    /// <param name="ring">The ring the arc belongs to.</param>
+    /// <param name="segment">The drawn arc.</param>
+    internal string SegmentAriaLabel(RadialRing ring, RadialSegment segment) =>
+        string.Equals(ring.Label, segment.Label, StringComparison.Ordinal)
+            ? ShadcnLocalizer.Format("{0} {1}", segment.Label, ChartText.FormatValue(segment.Value))
+            : ShadcnLocalizer.Format("{0}: {1} {2}", ring.Label, segment.Label, ChartText.FormatValue(segment.Value));
+
+    /// <summary>
+    /// The header cells of the hidden data table: the category and one column per stacked series, or
+    /// a single value column for the one-value mode.
+    /// </summary>
+    internal IReadOnlyList<string> DataTableHeaders => _tableHeaders ??= BuildTableHeaders();
+
+    /// <summary>The rows of the hidden data table: one ring per datum with its formatted values.</summary>
+    internal IReadOnlyList<RadialTableRow> DataTableRows => _tableRows ??= BuildTableRows();
 
     /// <summary>The tooltip position over the active segment, in percentages of the square box.</summary>
     internal string? TooltipStyle
@@ -306,6 +344,8 @@ public partial class ChartRadial : ShadcnPart, IChartSlotOwner
     protected override void OnParametersSet()
     {
         _rings = null;
+        _tableHeaders = null;
+        _tableRows = null;
         var rings = Rings;
         if (_activeRing is int ring && (ring < 0 || ring >= rings.Count))
         {
@@ -463,6 +503,52 @@ public partial class ChartRadial : ShadcnPart, IChartSlotOwner
         }
     }
 
+    private IReadOnlyList<string> BuildTableHeaders()
+    {
+        if (Data is not { Count: > 0 } || Series is not { Count: > 0 } series)
+        {
+            return new[] { ShadcnLocalizer.Get("Category"), ShadcnLocalizer.Get("Value") };
+        }
+
+        return series.Select(LabelFor).Prepend(ShadcnLocalizer.Get("Category")).ToArray();
+    }
+
+    private IReadOnlyList<RadialTableRow> BuildTableRows()
+    {
+        if (Data is not { Count: > 0 } data)
+        {
+            return Rings is { Count: > 0 } rings
+                ? new[] { new RadialTableRow(rings[0].Label, new[] { ChartText.FormatValue(Value) }) }
+                : Array.Empty<RadialTableRow>();
+        }
+
+        var rows = new List<RadialTableRow>(data.Count);
+        foreach (var datum in data)
+        {
+            var label = Context?.LabelFor(datum.Key, datum.Label) ?? datum.Label;
+            if (Series is { Count: > 0 } series)
+            {
+                var cells = new string[series.Count];
+                for (var i = 0; i < series.Count; i++)
+                {
+                    cells[i] = datum.Values.TryGetValue(series[i].DataKey, out var value) && double.IsFinite(value)
+                        ? ChartText.FormatValue(value)
+                        : string.Empty;
+                }
+
+                rows.Add(new RadialTableRow(label, cells));
+                continue;
+            }
+
+            var single = datum.Values.TryGetValue(datum.Key, out var raw) && double.IsFinite(raw)
+                ? ChartText.FormatValue(raw)
+                : string.Empty;
+            rows.Add(new RadialTableRow(label, new[] { single }));
+        }
+
+        return rows;
+    }
+
     private double Maximum => MaxValue is { } max && double.IsFinite(max) && max > 0
         ? max
         : ChartGeometry.BuildAxis(Value).NiceMax;
@@ -536,6 +622,11 @@ public partial class ChartRadial : ShadcnPart, IChartSlotOwner
         double Sweep,
         string Color,
         string Path);
+
+    /// <summary>One row of the hidden data table of the radial chart.</summary>
+    /// <param name="Label">The category label of the ring.</param>
+    /// <param name="Cells">The formatted values, one per series or the single value.</param>
+    internal sealed record RadialTableRow(string Label, IReadOnlyList<string> Cells);
 
 
     private static string N(double value) => ChartGeometry.Number(value);

@@ -1,9 +1,9 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @inherits ShadcnPart
 
-@* The thread layout: a header, the messages and the composer. It only lays the slots out; the
-   consumer puts a MessageScroller or a list of Message components in the messages slot — or lets a
-   runtime fill it through RuntimeContent. *@
+@* The thread layout: a header, the messages and the composer. A consumer puts a MessageScroller or a
+   list of Message components in the messages slot, or lets a runtime fill it: RuntimeContent when the
+   host brings its own layout, otherwise the built-in MessageScroller renderer. *@
 <div data-slot="ai-chat" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
     @if (Header is not null)
     {
@@ -33,6 +33,84 @@
         @if (RuntimeContent is { } runtimeContent && Runtime is { } runtime)
         {
             @runtimeContent(runtime)
+        }
+        else if (Runtime is { } threadRuntime)
+        {
+            @* The built-in renderer: the runtime's messages, oldest first, mapped onto the message
+               primitives. A host that wants its own layout sets RuntimeContent instead; a host that
+               wants one message its own way sets MessageTemplate. *@
+            @if (threadRuntime.Messages is { Count: > 0 } messages)
+            {
+                <div data-slot="ai-chat-thread" class="cn-ai-chat-thread flex size-full min-h-0 flex-col">
+                    <MessageScroller>
+                        <MessageScrollerViewport>
+                            <MessageScrollerContent Class="gap-6 px-4 py-4">
+                                @foreach (var message in messages)
+                                {
+                                    <MessageScrollerItem @key="message.Id" MessageId="@message.Id">
+                                        @if (MessageTemplate?.Invoke(message) is { } customMessage)
+                                        {
+                                            @customMessage
+                                        }
+                                        else
+                                        {
+                                            <Message Align="@AlignOf(message)" Status="@message.Status"
+                                                     data-role="@RoleName(message.Role)">
+                                                <MessageContent Class="gap-2">
+                                                    @foreach (var part in message.Parts)
+                                                    {
+                                                        @if (part is AiTextPart text)
+                                                        {
+                                                            <Bubble Variant="@BubbleVariantOf(message)"
+                                                                    Align="@BubbleAlignOf(message)"
+                                                                    Status="@(text.Streaming ? AiPartStatus.Running : (AiPartStatus?)null)">
+                                                                <BubbleContent Class="whitespace-pre-wrap">@text.Text</BubbleContent>
+                                                            </Bubble>
+                                                        }
+                                                        else if (part is AiReasoningPart reasoning)
+                                                        {
+                                                            <AiReasoning Text="@reasoning.Text"
+                                                                         Duration="@reasoning.Duration"
+                                                                         Streaming="@(message.Status == AiPartStatus.Running)" />
+                                                        }
+                                                        else if (part is AiToolPart toolPart)
+                                                        {
+                                                            <AiTool Call="@toolPart.Call"
+                                                                    ContentTemplate="@ToolContentTemplate" />
+                                                        }
+                                                        else if (part is AiSourcePart sourcePart)
+                                                        {
+                                                            <AiSource Url="@sourcePart.Source.Url"
+                                                                      Title="@sourcePart.Source.Title"
+                                                                      Description="@sourcePart.Source.Description" />
+                                                        }
+                                                    }
+                                                    @if (message.Attachments.Count > 0)
+                                                    {
+                                                        <AttachmentGroup>
+                                                            @foreach (var attachment in message.Attachments)
+                                                            {
+                                                                <Attachment Size="AttachmentSize.Xs">
+                                                                    <AttachmentTitle>@attachment.Name</AttachmentTitle>
+                                                                    <AttachmentDescription>@attachment.ContentType</AttachmentDescription>
+                                                                </Attachment>
+                                                            }
+                                                        </AttachmentGroup>
+                                                    }
+                                                </MessageContent>
+                                            </Message>
+                                        }
+                                    </MessageScrollerItem>
+                                }
+                            </MessageScrollerContent>
+                        </MessageScrollerViewport>
+                    </MessageScroller>
+                </div>
+            }
+            else if (EmptyContent is not null)
+            {
+                @EmptyContent
+            }
         }
         else if (ChildContent is not null)
         {

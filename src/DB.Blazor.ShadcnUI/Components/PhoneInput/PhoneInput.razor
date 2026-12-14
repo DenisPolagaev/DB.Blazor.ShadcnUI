@@ -14,7 +14,7 @@
     @if (ShowCountrySelect)
     {
         <Select TItem="PhoneCountry" Value="_selected" ValueChanged="OnCountrySelectedAsync"
-                Disabled="IsDisabled">
+                Id="@CountrySelectId" Disabled="IsDisabled">
             <SelectTrigger Class="@CountryTriggerClasses" aria-label="@ShadcnLocalizer.Get("Country")">
                 <span aria-hidden="true">@_selected.Flag</span>
                 <span class="tabular-nums">@_selected.DialCode</span>
@@ -37,11 +37,12 @@
         </Select>
     }
 
-    <input @key="_inputVersion" id="@Id" data-slot="phone-input-control" type="tel" value="@DisplayValue"
+    <input @key="_inputVersion" id="@EffectiveId" data-slot="phone-input-control" type="tel" value="@DisplayValue"
            placeholder="@EffectivePlaceholder" name="@Name" class="@InputClasses"
            inputmode="@(InputMode ?? "tel")" autocomplete="@(AutoComplete ?? "tel")" disabled="@Disabled" readonly="@ReadOnly"
            required="@(Required ? "required" : null)" aria-required="@(Required ? "true" : null)"
            aria-label="@(AriaLabel ?? ShadcnLocalizer.Get("Phone number"))"
-           aria-invalid="@(IsInvalid ? "true" : null)" data-invalid="@(IsInvalid ? "true" : null)"
+           aria-describedby="@FieldDescribedBy"
+           aria-invalid="@(Invalid ? "true" : null)" data-invalid="@(Invalid ? "true" : null)"
            @oninput="HandleInputAsync" @onblur="HandleBlur" />
 </div>

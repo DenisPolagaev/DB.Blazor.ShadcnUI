@@ -75,12 +75,12 @@ public class OverlayParityTests : BunitContext
             }));
 
         var trigger = cut.Find("[data-slot='popover-trigger']");
-        Assert.Equal("true", trigger.GetAttribute("aria-disabled"));
+        Assert.Equal("true", trigger.GetAttribute("data-a11y-disabled"));
 
         trigger.Click();
 
         Assert.Empty(cut.FindAll("[data-slot='popover-content']"));
-        Assert.Equal("false", trigger.GetAttribute("aria-expanded"));
+        Assert.Equal("false", trigger.GetAttribute("data-a11y-expanded"));
     }
 
     [Fact]
@@ -119,7 +119,7 @@ public class OverlayParityTests : BunitContext
         var cut = RenderTooltip(disabled: true);
 
         var trigger = cut.Find("[data-slot='tooltip-trigger']");
-        Assert.Equal("true", trigger.GetAttribute("aria-disabled"));
+        Assert.Equal("true", trigger.GetAttribute("data-a11y-disabled"));
 
         cut.FindComponent<TooltipTrigger>().Instance.RequestOpen();
 
@@ -149,7 +149,7 @@ public class OverlayParityTests : BunitContext
         Assert.Equal("Save changes", content.GetAttribute("aria-label"));
 
         var trigger = cut.Find("[data-slot='tooltip-trigger']");
-        Assert.Equal(content.GetAttribute("id"), trigger.GetAttribute("aria-describedby"));
+        Assert.Equal(content.GetAttribute("id"), trigger.GetAttribute("data-a11y-describedby"));
     }
 
     [Fact]
@@ -184,7 +184,7 @@ public class OverlayParityTests : BunitContext
         var cut = RenderHoverCard(disabled: true);
 
         var trigger = cut.Find("[data-slot='hover-card-trigger']");
-        Assert.Equal("true", trigger.GetAttribute("aria-disabled"));
+        Assert.Equal("true", trigger.GetAttribute("data-a11y-disabled"));
 
         cut.FindComponent<HoverCardTrigger>().Instance.RequestOpen();
 
@@ -235,7 +235,7 @@ public class OverlayParityTests : BunitContext
             }));
 
         var trigger = cut.Find("[data-slot='dropdown-menu-trigger']");
-        Assert.Equal("true", trigger.GetAttribute("aria-disabled"));
+        Assert.Equal("true", trigger.GetAttribute("data-a11y-disabled"));
 
         trigger.Click();
 
@@ -297,7 +297,7 @@ public class OverlayParityTests : BunitContext
             }));
 
         var trigger = disabled.Find("[data-slot='context-menu-trigger']");
-        Assert.Equal("true", trigger.GetAttribute("aria-disabled"));
+        Assert.Equal("true", trigger.GetAttribute("data-a11y-disabled"));
 
         trigger.TriggerEvent("oncontextmenu", new MouseEventArgs { ClientX = 20, ClientY = 30 });
 

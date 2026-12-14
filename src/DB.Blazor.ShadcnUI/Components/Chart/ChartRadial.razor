@@ -49,8 +49,11 @@
                     var hoverSegment = segmentIndex;
                     <path data-slot="chart-radial-bar" d="@segment.Path" fill="@segment.Color"
                           class="cursor-pointer outline-none"
+                          tabindex="0" role="img" aria-label="@SegmentAriaLabel(ring, segment)"
                           @onmouseover="() => Activate(hoverRing, hoverSegment)"
-                          @onmouseout="Deactivate" />
+                          @onmouseout="Deactivate"
+                          @onfocus="() => Activate(hoverRing, hoverSegment)"
+                          @onblur="Deactivate" />
                 }
 
                 @if (ShowLabels)
@@ -92,6 +95,44 @@
             </div>
         }
     </div>
+
+    @if (ShowTooltip)
+    {
+        @* The arcs are focusable and show their tooltip on focus, so keyboard/screen-reader users
+           get the active value announced even where the pointer-driven tooltip is unreachable. *@
+        <span data-slot="chart-radial-status" role="status" aria-live="polite" aria-atomic="true"
+              class="sr-only">@StatusText</span>
+    }
+
+    @if (ShowDataTable)
+    {
+        @* The textual equivalent of the drawing. The radial chart stacks arbitrary values per ring,
+           so a ChartDatum/ChartSeries table does not fit: one row per ring, one cell per value. *@
+        <div data-slot="chart-radial-data-table" class="sr-only">
+            <table>
+                <thead>
+                    <tr>
+                        @foreach (var header in DataTableHeaders)
+                        {
+                            <th scope="col">@header</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in DataTableRows)
+                    {
+                        <tr>
+                            <th scope="row">@row.Label</th>
+                            @foreach (var cell in row.Cells)
+                            {
+                                <td>@cell</td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
 
     <CascadingValue Value="this" IsFixed="true">
         @ChildContent

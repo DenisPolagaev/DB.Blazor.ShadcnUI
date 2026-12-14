@@ -16,8 +16,8 @@ test.describe("P2 tabs", () => {
     await expect(triggers).toHaveCount(3);
     await expect(triggers.nth(0)).toHaveAttribute("data-state", "active");
 
-    await triggers.nth(0).hover();
-    await triggers.nth(0).locator("[data-slot='tabs-close']").click();
+    await closable.hover();
+    await closable.locator("[data-slot='tabs-close']").nth(0).click();
 
     await expect(triggers).toHaveCount(2);
     await expect(triggers.nth(0)).toContainText("Analytics");

@@ -319,14 +319,14 @@ public class ComponentMarkupTests : BunitContext
             }));
 
         Assert.Empty(cut.FindAll("[data-slot='dialog-content']"));
-        Assert.Equal("false", cut.Find("[data-slot='dialog-trigger']").GetAttribute("aria-expanded"));
+        Assert.Equal("false", cut.Find("[data-slot='dialog-trigger']").GetAttribute("data-a11y-expanded"));
 
         // Opening mounts the panel; the JS module is not available in bUnit, and the components
         // deliberately tolerate that (they still render the correct markup).
         cut.Find("button").Click();
 
         Assert.NotNull(cut.Find("[data-slot='dialog-content']"));
-        Assert.Equal("true", cut.Find("[data-slot='dialog-trigger']").GetAttribute("aria-expanded"));
+        Assert.Equal("true", cut.Find("[data-slot='dialog-trigger']").GetAttribute("data-a11y-expanded"));
     }
 
     [Fact]

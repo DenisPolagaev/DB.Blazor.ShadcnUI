@@ -29,7 +29,8 @@ public class TabsP2Tests : BunitContext
         var cut = RenderManual(tabs => tabs.Add(tab => tab.Closable, true));
 
         var close = cut.FindAll("[data-slot='tabs-close']")[0];
-        Assert.Equal("button", close.GetAttribute("role"));
+        Assert.Equal("BUTTON", close.TagName);
+        Assert.Null(close.GetAttribute("role"));
         Assert.Equal("Close one", close.GetAttribute("aria-label"));
         Assert.Equal("tabs-close", close.GetAttribute("data-slot"));
         Assert.Null(close.GetAttribute("aria-disabled"));

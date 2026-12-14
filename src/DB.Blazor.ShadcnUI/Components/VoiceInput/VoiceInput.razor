@@ -4,11 +4,12 @@
 
 @* `dp-voice.js` wraps SpeechRecognition and enumerateDevices. The markup keeps the transcript in a
    polite live region, so a screen reader follows the dictation without polling the component. *@
-<div @ref="_root" id="@Id" data-slot="voice-input" data-listening="@(IsListening ? "true" : null)"
+<div @ref="_root" id="@EffectiveId" data-slot="voice-input" data-listening="@(IsListening ? "true" : null)"
      data-supported="@(IsSupported is bool supported ? (supported ? "true" : "false") : null)"
      data-unsupported="@(IsSupported == false ? "true" : null)"
      data-disabled="@(Disabled ? "true" : null)" data-readonly="@(ReadOnly ? "true" : null)"
      data-error="@(_error is null ? null : "true")"
+     aria-describedby="@FieldDescribedBy" aria-invalid="@FieldInvalidText" data-invalid="@FieldInvalidText"
      class="@Classes" style="@Style" @attributes="RootAttributes">
     <div class="cn-voice-input-controls flex items-center gap-2">
         <Button DataSlot="voice-input-button" Variant="@(IsListening ? ButtonVariant.Default : ButtonVariant.Outline)"

@@ -36,43 +36,50 @@
                     </TraceLine>
                 </TraceCollapsibleTrigger>
                 <TraceCollapsibleContent Class="flex flex-col gap-2 pt-1">
-                    @if (!string.IsNullOrEmpty(call.Input))
+                    @if (ContentTemplate is not null)
                     {
-                        <div data-slot="ai-tool-input" class="flex min-w-0 flex-col gap-1">
-                            <span data-slot="ai-tool-label"
-                                  class="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                                @ShadcnLocalizer.Get("Input")
-                            </span>
-                            <CodeBlock Size="CodeBlockSize.Sm">
-                                <CodeBlockContent Code="@call.Input" Wrap Class="max-h-64" />
-                            </CodeBlock>
-                        </div>
+                        @ContentTemplate(call)
                     }
-                    @if (!string.IsNullOrEmpty(call.Output))
+                    else
                     {
-                        <div data-slot="ai-tool-output" class="flex min-w-0 flex-col gap-1">
-                            <span data-slot="ai-tool-label"
-                                  class="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                                @ShadcnLocalizer.Get("Output")
-                            </span>
-                            <CodeBlock Size="CodeBlockSize.Sm">
-                                <CodeBlockContent Code="@call.Output" Wrap Class="max-h-64" />
-                            </CodeBlock>
-                        </div>
+                        @if (!string.IsNullOrEmpty(call.Input))
+                        {
+                            <div data-slot="ai-tool-input" class="flex min-w-0 flex-col gap-1">
+                                <span data-slot="ai-tool-label"
+                                      class="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                                    @ShadcnLocalizer.Get("Input")
+                                </span>
+                                <CodeBlock Size="CodeBlockSize.Sm">
+                                    <CodeBlockContent Code="@call.Input" Wrap Class="max-h-64" />
+                                </CodeBlock>
+                            </div>
+                        }
+                        @if (!string.IsNullOrEmpty(call.Output))
+                        {
+                            <div data-slot="ai-tool-output" class="flex min-w-0 flex-col gap-1">
+                                <span data-slot="ai-tool-label"
+                                      class="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                                    @ShadcnLocalizer.Get("Output")
+                                </span>
+                                <CodeBlock Size="CodeBlockSize.Sm">
+                                    <CodeBlockContent Code="@call.Output" Wrap Class="max-h-64" />
+                                </CodeBlock>
+                            </div>
+                        }
+                        @if (!string.IsNullOrEmpty(call.Error))
+                        {
+                            <div data-slot="ai-tool-error" class="flex min-w-0 flex-col gap-1 text-destructive">
+                                <span data-slot="ai-tool-label"
+                                      class="text-xs font-medium tracking-wide uppercase">
+                                    @ShadcnLocalizer.Get("Error")
+                                </span>
+                                <CodeBlock Size="CodeBlockSize.Sm">
+                                    <CodeBlockContent Code="@call.Error" Wrap Class="max-h-64" />
+                                </CodeBlock>
+                            </div>
+                        }
+                        @ChildContent
                     }
-                    @if (!string.IsNullOrEmpty(call.Error))
-                    {
-                        <div data-slot="ai-tool-error" class="flex min-w-0 flex-col gap-1 text-destructive">
-                            <span data-slot="ai-tool-label"
-                                  class="text-xs font-medium tracking-wide uppercase">
-                                @ShadcnLocalizer.Get("Error")
-                            </span>
-                            <CodeBlock Size="CodeBlockSize.Sm">
-                                <CodeBlockContent Code="@call.Error" Wrap Class="max-h-64" />
-                            </CodeBlock>
-                        </div>
-                    }
-                    @ChildContent
                 </TraceCollapsibleContent>
             </TraceCollapsible>
         </Trace>

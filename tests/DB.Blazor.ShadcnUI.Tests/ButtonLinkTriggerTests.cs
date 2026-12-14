@@ -116,8 +116,8 @@ public class ButtonLinkTriggerTests : BunitContext
         var wrapper = cut.Find("[data-slot='dialog-trigger']");
         Assert.Equal("span", wrapper.TagName.ToLowerInvariant());
         Assert.Equal("contents", wrapper.ClassName);
-        Assert.Equal("dialog", wrapper.GetAttribute("aria-haspopup"));
-        Assert.Equal("false", wrapper.GetAttribute("aria-expanded"));
+        Assert.Equal("dialog", wrapper.GetAttribute("data-a11y-haspopup"));
+        Assert.Equal("false", wrapper.GetAttribute("data-a11y-expanded"));
 
         var child = wrapper.QuerySelector("button");
         Assert.NotNull(child);

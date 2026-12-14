@@ -2,5 +2,5 @@
 @inherits ShadcnTextInputBase<string>
 @using Microsoft.AspNetCore.Components.Forms
 
-<textarea data-slot="input-group-control" id="@Id" placeholder="@Placeholder" disabled="@Disabled" readonly="@ReadOnly" name="@Name" required="@Required" aria-required="@(Required ? "true" : null)" aria-label="@AriaLabel" autocomplete="@AutoComplete" inputmode="@InputMode"
+<textarea data-slot="input-group-control" id="@EffectiveId" placeholder="@Placeholder" disabled="@Disabled" readonly="@ReadOnly" name="@Name" required="@Required" aria-required="@(Required ? "true" : null)" aria-label="@AriaLabel" aria-describedby="@FieldDescribedBy" aria-invalid="@FieldInvalidText" data-invalid="@FieldInvalidText" autocomplete="@AutoComplete" inputmode="@InputMode"
           class="@Classes" style="@Style" @oninput="HandleInputAsync" @attributes="AdditionalAttributes">@Value</textarea>

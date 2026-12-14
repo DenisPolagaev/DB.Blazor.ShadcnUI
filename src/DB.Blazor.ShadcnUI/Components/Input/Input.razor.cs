@@ -37,8 +37,6 @@ public partial class Input : ShadcnTextInputBase<string>, IAsyncDisposable
     private InputMaskBridge? _bridge;
     private string? _currencyDraft;
     private bool _currencyEditing;
-    private CultureInfo? _currencyDisplayCulture;
-    private string? _currencyDisplayCultureKey;
 
     /// <summary>JS runtime used by the optional mask module.</summary>
     [Inject]
@@ -177,39 +175,6 @@ public partial class Input : ShadcnTextInputBase<string>, IAsyncDisposable
         "file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none " +
         "disabled:cursor-not-allowed disabled:opacity-50";
 
-    /// <summary>
-    /// ISO 4217 code → symbol, read once from the framework's region data. .NET has no API that names
-    /// the symbol of a currency a culture does not use, so the scan is the only way to render
-    /// <c>EUR</c> as <c>€</c> in <c>en-US</c>; the table is process-wide because a field re-renders
-    /// far more often than a currency changes.
-    /// </summary>
-    /// <remarks>
-    /// <c>NumberField</c> keeps the same table for its own currency display. Both belong in one shared
-    /// formatter; until that extraction happens the two lists are deliberately identical.
-    /// </remarks>
-    private static readonly Lazy<IReadOnlyDictionary<string, string>> CurrencySymbols = new(
-        static () =>
-        {
-            var symbols = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var culture in CultureInfo.GetCultures(CultureTypes.SpecificCultures).OrderBy(
-                         static culture => culture.Name,
-                         StringComparer.Ordinal))
-            {
-                try
-                {
-                    var region = new RegionInfo(culture.Name);
-                    symbols.TryAdd(region.ISOCurrencySymbol, region.CurrencySymbol);
-                }
-                catch (Exception exception) when (exception is ArgumentException or PlatformNotSupportedException)
-                {
-                    // A culture without a region (or an app in invariant globalization mode) cannot
-                    // name a currency; it contributes nothing to the table.
-                }
-            }
-
-            return symbols;
-        });
-
     /// <summary>True when the clear button or the counter needs the wrapper element.</summary>
     private bool NeedsWrapper => Clearable || ShowCharacterCount;
 
@@ -274,7 +239,7 @@ public partial class Input : ShadcnTextInputBase<string>, IAsyncDisposable
         : MaskFormatter.InputMode(EffectiveMask, InputMode);
 
     /// <summary>True when <see cref="Currency"/> names a currency.</summary>
-    private bool HasCurrency => !string.IsNullOrWhiteSpace(Currency);
+    private bool HasCurrency => CurrencyFormatter.HasCurrency(Currency);
 
     /// <summary>
     /// True when the currency display replaces the plain or masked value. The display is a literal
@@ -285,37 +250,6 @@ public partial class Input : ShadcnTextInputBase<string>, IAsyncDisposable
 
     /// <summary>The culture that formats and parses the amount; <see cref="CurrencyCulture"/> wins.</summary>
     private CultureInfo EffectiveCurrencyCulture => CurrencyCulture ?? ShadcnLocalizer.CurrentCulture;
-
-    /// <summary>
-    /// The culture the amount is rendered with: <see cref="EffectiveCurrencyCulture"/>, or a clone
-    /// whose currency symbol is the requested code's own (<c>€</c> for <c>EUR</c> in <c>en-US</c>).
-    /// The clone keeps the culture's symbol placement, grouping and digits.
-    /// </summary>
-    private CultureInfo CurrencyDisplayCulture
-    {
-        get
-        {
-            if (!CurrencyActive)
-            {
-                return EffectiveCurrencyCulture;
-            }
-
-            var culture = EffectiveCurrencyCulture;
-            var currency = Currency!;
-            var key = string.Concat(culture.Name, "|", currency);
-            var cached = _currencyDisplayCulture;
-            if (cached is not null &&
-                string.Equals(_currencyDisplayCultureKey, key, StringComparison.Ordinal))
-            {
-                return cached;
-            }
-
-            var displayCulture = BuildCurrencyCulture(culture, currency);
-            _currencyDisplayCulture = displayCulture;
-            _currencyDisplayCultureKey = key;
-            return displayCulture;
-        }
-    }
 
     /// <summary>
     /// The focus handler, bound by the markup only for a currency field. A plain field receives an
@@ -529,7 +463,7 @@ public partial class Input : ShadcnTextInputBase<string>, IAsyncDisposable
             return false;
         }
 
-        raw = amount.ToString(CultureInfo.InvariantCulture);
+        raw = CurrencyFormatter.Raw(amount);
         return true;
     }
 
@@ -545,68 +479,18 @@ public partial class Input : ShadcnTextInputBase<string>, IAsyncDisposable
             return raw;
         }
 
-        return amount.ToString(CurrencyFormatString(amount), CurrencyDisplayCulture);
+        return CurrencyFormatter.Format(amount, Currency, CurrencyDecimals, EffectiveCurrencyCulture);
     }
 
     /// <summary>
-    /// The <c>C{decimals}</c> format of one amount: <see cref="CurrencyDecimals"/> wins, otherwise the
-    /// culture's currency digits, raised to the amount's own scale so an unrounded raw value keeps its
-    /// extra digits in the display.
+    /// Parses a draft or a consumer's formatted value through the shared formatter. The currency
+    /// symbol(s) and the ISO code are removed first, then the tolerant parser accepts
+    /// <c>.</c>/<c>,</c>, group separators and both conventions — so <c>$1,234.50</c>,
+    /// <c>1 234,50 €</c>, <c>1.234,50</c> and <c>1234.5</c> commit the same number, and the input
+    /// agrees with <c>NumberField</c> and <c>InputGroupInput</c> on a paste.
     /// </summary>
-    private string CurrencyFormatString(decimal amount)
-    {
-        var decimals = CurrencyDecimals is { } configured
-            ? Math.Clamp(configured, 0, 10)
-            : Math.Clamp(
-                Math.Max(ValueScale(amount), EffectiveCurrencyCulture.NumberFormat.CurrencyDecimalDigits),
-                0,
-                10);
-
-        return string.Concat("C", decimals.ToString(CultureInfo.InvariantCulture));
-    }
-
-    /// <summary>The number of fraction digits a decimal actually carries.</summary>
-    private static int ValueScale(decimal value) =>
-        Math.Clamp((decimal.GetBits(value)[3] >> 16) & 0x7F, 0, 28);
-
-    /// <summary>
-    /// Parses a draft or a consumer's formatted value. The currency symbol(s) and the ISO code are
-    /// removed first, then the shared tolerant parser accepts <c>.</c>/<c>,</c>, group separators and
-    /// both conventions — so <c>$1,234.50</c>, <c>1 234,50 €</c>, <c>1.234,50</c> and <c>1234.5</c>
-    /// commit the same number, and the input agrees with <c>NumberField</c> on a paste.
-    /// </summary>
-    private bool TryParseCurrency(string text, out decimal amount)
-    {
-        amount = 0m;
-        if (string.IsNullOrWhiteSpace(text))
-        {
-            return false;
-        }
-
-        var stripped = StripCurrency(text).Trim();
-
-        // The culture's currency format wraps a negative amount in parentheses (en-US renders
-        // -1234.5 as "($1,234.50)"); the shared parser takes the sign as a prefix instead.
-        if (stripped.Length > 1 && stripped[0] == '(' && stripped[^1] == ')')
-        {
-            stripped = "-" + stripped[1..^1];
-        }
-
-        return NumberField.TryParse(stripped, EffectiveCurrencyCulture, out amount);
-    }
-
-    /// <summary>Removes the currency symbol(s) and the ISO code a formatted value can carry.</summary>
-    private string StripCurrency(string text)
-    {
-        var stripped = RemoveMarker(text, CurrencyDisplayCulture.NumberFormat.CurrencySymbol);
-        stripped = RemoveMarker(stripped, EffectiveCurrencyCulture.NumberFormat.CurrencySymbol);
-        return RemoveMarker(stripped, Currency?.Trim());
-
-        static string RemoveMarker(string value, string? marker) =>
-            string.IsNullOrEmpty(marker)
-                ? value
-                : value.Replace(marker, string.Empty, StringComparison.OrdinalIgnoreCase);
-    }
+    private bool TryParseCurrency(string text, out decimal amount) =>
+        CurrencyFormatter.TryParse(text, Currency, EffectiveCurrencyCulture, out amount);
 
     /// <summary>
     /// The raw number the focused field shows: the invariant decimal text <c>Value</c> holds,
@@ -619,43 +503,7 @@ public partial class Input : ShadcnTextInputBase<string>, IAsyncDisposable
             return raw ?? string.Empty;
         }
 
-        return amount.ToString(CultureInfo.InvariantCulture);
-    }
-
-    /// <summary>
-    /// Clones the culture so the requested ISO code is rendered with the symbol that currency
-    /// actually uses (<c>$</c> for <c>USD</c>, <c>€</c> for <c>EUR</c>, <c>¥</c> for <c>JPY</c>) at the
-    /// position the culture puts its own currency. An unknown code renders as the code itself.
-    /// </summary>
-    private static CultureInfo BuildCurrencyCulture(CultureInfo culture, string currency)
-    {
-        var code = currency.Trim().ToUpperInvariant();
-        if (string.Equals(CurrencyOf(culture), code, StringComparison.OrdinalIgnoreCase))
-        {
-            return culture;
-        }
-
-        var clone = (CultureInfo)culture.Clone();
-        clone.NumberFormat.CurrencySymbol =
-            CurrencySymbols.Value.TryGetValue(code, out var symbol) && !string.IsNullOrEmpty(symbol)
-                ? symbol
-                : code;
-        return clone;
-    }
-
-    /// <summary>The ISO 4217 currency of a culture's region, or <c>null</c> when it cannot be read.</summary>
-    private static string? CurrencyOf(CultureInfo culture)
-    {
-        try
-        {
-            return new RegionInfo(culture.Name).ISOCurrencySymbol;
-        }
-        catch (Exception exception) when (exception is ArgumentException or PlatformNotSupportedException)
-        {
-            // The invariant culture (and a custom culture) has no region, and an app built with
-            // InvariantGlobalization cannot read one; there is no symbol to keep.
-            return null;
-        }
+        return CurrencyFormatter.Raw(amount);
     }
 
     private Task CommitPasteAsync(string masked, string? unmasked)

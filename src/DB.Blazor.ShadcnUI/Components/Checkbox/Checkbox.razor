@@ -1,12 +1,13 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @using Microsoft.AspNetCore.Components.Forms
 
-@inherits ShadcnComponent
+@inherits ShadcnFieldBase
 
-<button type="button" role="checkbox" data-slot="checkbox" id="@Id"
+<button type="button" role="checkbox" data-slot="checkbox" id="@EffectiveId"
         data-state="@(Indeterminate ? "indeterminate" : Checked ? "checked" : "unchecked")"
         aria-checked="@(Indeterminate ? "mixed" : Checked ? "true" : "false")"
         aria-label="@AriaLabel" aria-required="@(Required ? "true" : null)"
+        aria-describedby="@FieldDescribedBy" aria-invalid="@FieldInvalidText" data-invalid="@FieldInvalidText"
         disabled="@Disabled" class="@Classes" style="@Styles"
         @onclick="ToggleAsync" @attributes="Attributes">
     @if (Indeterminate || Checked)

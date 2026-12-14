@@ -11,8 +11,9 @@
    `role="slider"`/`aria-valuenow`, `dp-shadcn.js` maps a drag to the closest thumb, and the
    keyboard is handled here. *@
 <div @ref="_root" data-slot="slider" data-orientation="@Orientation.ToDataValue()" data-disabled="@(Disabled ? "true" : null)"
-     id="@(IsMultiple ? Id : null)" aria-required="@(IsMultiple && Required ? "true" : null)"
-     aria-invalid="@(IsInvalid ? "true" : null)" data-invalid="@(IsInvalid ? "true" : null)"
+     id="@(IsMultiple ? EffectiveId : null)" aria-required="@(IsMultiple && Required ? "true" : null)"
+     aria-describedby="@(IsMultiple ? FieldDescribedBy : null)"
+     aria-invalid="@(Invalid ? "true" : null)" data-invalid="@(Invalid ? "true" : null)"
      class="@Classes" style="@Styles" @attributes="Attributes">
     <div data-slot="slider-track" data-orientation="@Orientation.ToDataValue()" class="@TrackClasses">
         <div data-slot="slider-range" data-orientation="@Orientation.ToDataValue()" class="@RangeClasses" style="@RangeStyle"></div>
@@ -30,8 +31,10 @@
     @if (!IsMultiple)
     {
         <input type="range" min="@MinText" max="@MaxText" step="@StepText" value="@ValueText(Value)"
-               id="@Id" name="@Name" required="@Required"
+               id="@EffectiveId" name="@Name" required="@Required"
                disabled="@Disabled" aria-label="@AriaLabel"
+               aria-describedby="@FieldDescribedBy" aria-invalid="@(Invalid ? "true" : null)"
+               data-invalid="@(Invalid ? "true" : null)"
                class="absolute inset-0 h-full w-full cursor-pointer opacity-0" style="@InputStyle"
                @oninput="HandleInputAsync" />
     }

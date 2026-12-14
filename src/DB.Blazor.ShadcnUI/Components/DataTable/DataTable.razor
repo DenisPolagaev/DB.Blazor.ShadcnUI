@@ -21,87 +21,118 @@
         <DataTableSelectionBar SelectedCount="@_selected.Count" OnClear="ClearSelectionAsync"
                                ChildContent="@SelectionBarContent" />
     }
-    @if (ShowToolbar)
+    @if (ShowToolbar && HasToolbarContent)
     {
         <div data-slot="data-table-toolbar" class="flex items-center justify-between gap-2 py-4">
-            <div class="flex flex-1 items-center gap-2">
-                @if (ShowGlobalFilter)
-                {
-                    <Input Value="@_filter" ValueChanged="OnGlobalFilterChangedAsync" Placeholder="@EffectiveFilterPlaceholder"
-                           Class="max-w-sm" aria-label="@ShadcnLocalizer.Get("FilterTable")" />
-                }
-                <DataTableFilterBar TItem="TItem" Columns="OrderedColumns"
-                                    Selected="SnapshotColumnFilters()"
-                                    SelectedChanged="OnFilterBarChangedAsync"
-                                    OnReset="ResetColumnFiltersAsync"
-                                    FacetOptions="FacetOptions"
-                                    FacetCount="FacetCount"
-                                    Mode="FilterMode"
-                                    ConditionMode="FilterConditionMode" />
-                @if (ShowFilterMenu)
-                {
-                    <DataTableFilterMenu TItem="TItem" Columns="OrderedColumns"
-                                         Selected="SnapshotColumnFilters()"
-                                         SelectedChanged="OnFilterBarChangedAsync"
-                                         OnReset="ResetColumnFiltersAsync"
-                                         FacetOptions="FacetOptions"
-                                         FacetCount="FacetCount"
-                                         Mode="FilterMode"
-                                         ConditionMode="FilterConditionMode" />
-                }
-            </div>
-            <div class="flex items-center gap-2">
-                @if (CanExpand && ShowExpandAll)
-                {
-                    <Button Variant="ButtonVariant.Outline" data-slot="data-table-expand-all"
-                            aria-pressed="@(AreAllRowsExpanded ? "true" : "false")"
-                            OnClick="@(_ => ToggleExpandAllAsync())">
-                        @(AreAllRowsExpanded
-                            ? ShadcnLocalizer.Get("Collapse all rows")
-                            : ShadcnLocalizer.Get("Expand all rows"))
-                    </Button>
-                }
-                @if (CanRowEdit)
-                {
-                    <Button Variant="ButtonVariant.Outline" data-slot="data-table-add-row"
-                            OnClick="@(_ => AddRowAsync())">
-                        @ShadcnLocalizer.Get("Add row")
-                    </Button>
-                }
-                @if (ShowColumnPicker && HasHideableColumns)
-                {
-                    <DropdownMenu>
-                        <DropdownMenuTrigger>
-                            <Button Variant="ButtonVariant.Outline" Class="ml-auto">
-                                @EffectiveColumnPickerLabel
-                                <ChevronDownIcon Class="ml-2 size-4" />
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent Align="end">
-                            <DropdownMenuLabel Class="flex items-center justify-between gap-6">
-                                <span>@ShadcnLocalizer.Get("Toggle columns")</span>
-                                <span class="text-xs font-normal text-muted-foreground"
-                                      data-slot="data-table-column-picker-count">@ColumnPickerCounter</span>
-                            </DropdownMenuLabel>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuGroup>
-                                @foreach (var column in OrderedHideableColumns)
-                                {
-                                    <DropdownMenuCheckboxItem @key="column.Id" Checked="@IsColumnVisible(column)"
-                                                              CheckedChanged="@(visible => SetColumnVisibleAsync(column, visible))"
-                                                              Class="capitalize"
-                                                              draggable="true"
-                                                              data-column-picker-item="@column.Id"
-                                                              @ondragstart="@(_ => OnColumnDragStart(column))"
-                                                              @ondragover:preventDefault
-                                                              @ondrop="@(_ => MoveColumnAsync(column))"
-                                                              @ondragend="@(_ => OnColumnDragEnd())">@column.Id</DropdownMenuCheckboxItem>
-                                }
-                            </DropdownMenuGroup>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
-                }
-            </div>
+            @if (HasToolbarFilters)
+            {
+                <div class="flex flex-1 items-center gap-2">
+                    @if (ShowGlobalFilter)
+                    {
+                        <Input Value="@_filter" ValueChanged="OnGlobalFilterChangedAsync" Placeholder="@EffectiveFilterPlaceholder"
+                               Class="max-w-sm" aria-label="@ShadcnLocalizer.Get("FilterTable")" />
+                    }
+                    @if (ShowFilterBar)
+                    {
+                        <DataTableFilterBar TItem="TItem" Columns="OrderedColumns"
+                                            Selected="SnapshotColumnFilters()"
+                                            SelectedChanged="OnFilterBarChangedAsync"
+                                            OnReset="ResetColumnFiltersAsync"
+                                            FacetOptions="FacetOptions"
+                                            FacetCount="FacetCount"
+                                            Mode="FilterMode"
+                                            ConditionMode="FilterConditionMode" />
+                    }
+                    @if (ShowFilterMenu)
+                    {
+                        <DataTableFilterMenu TItem="TItem" Columns="OrderedColumns"
+                                             Selected="SnapshotColumnFilters()"
+                                             SelectedChanged="OnFilterBarChangedAsync"
+                                             OnReset="ResetColumnFiltersAsync"
+                                             FacetOptions="FacetOptions"
+                                             FacetCount="FacetCount"
+                                             Mode="FilterMode"
+                                             ConditionMode="FilterConditionMode" />
+                    }
+                </div>
+            }
+            @if (HasToolbarActions)
+            {
+                <div class="flex items-center gap-2">
+                    @if (CanExpand && ShowExpandAll)
+                    {
+                        <Button Variant="ButtonVariant.Outline" data-slot="data-table-expand-all"
+                                aria-pressed="@(AreAllRowsExpanded ? "true" : "false")"
+                                OnClick="@(_ => ToggleExpandAllAsync())">
+                            @(AreAllRowsExpanded
+                                ? ShadcnLocalizer.Get("Collapse all rows")
+                                : ShadcnLocalizer.Get("Expand all rows"))
+                        </Button>
+                    }
+                    @if (CanRowEdit)
+                    {
+                        <Button Variant="ButtonVariant.Outline" data-slot="data-table-add-row"
+                                OnClick="@(_ => AddRowAsync())">
+                            @ShadcnLocalizer.Get("Add row")
+                        </Button>
+                    }
+                    @if (ShowColumnPicker && HasHideableColumns)
+                    {
+                        <DropdownMenu>
+                            <DropdownMenuTrigger>
+                                <Button Variant="ButtonVariant.Outline" Class="ml-auto">
+                                    @EffectiveColumnPickerLabel
+                                    <ChevronDownIcon Class="ml-2 size-4" />
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent Align="end">
+                                <DropdownMenuLabel Class="flex items-center justify-between gap-6">
+                                    <span>@ShadcnLocalizer.Get("Toggle columns")</span>
+                                    <span class="text-xs font-normal text-muted-foreground"
+                                          data-slot="data-table-column-picker-count">@ColumnPickerCounter</span>
+                                </DropdownMenuLabel>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuGroup>
+                                    @foreach (var column in OrderedHideableColumns)
+                                    {
+                                        <DropdownMenuCheckboxItem @key="column.Id" Checked="@IsColumnVisible(column)"
+                                                                  CheckedChanged="@(visible => SetColumnVisibleAsync(column, visible))"
+                                                                  Class="capitalize"
+                                                                  draggable="true"
+                                                                  data-column-picker-item="@column.Id"
+                                                                  @ondragstart="@(_ => OnColumnDragStart(column))"
+                                                                  @ondragover:preventDefault
+                                                                  @ondrop="@(_ => MoveColumnAsync(column))"
+                                                                  @ondragend="@(_ => OnColumnDragEnd())">@column.Id</DropdownMenuCheckboxItem>
+                                    }
+                                </DropdownMenuGroup>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    }
+                </div>
+            }
+        </div>
+    }
+
+    @if (ShowColumnWindowControls && IsColumnWindowed)
+    {
+        <div data-slot="data-table-column-window" class="flex items-center justify-end gap-2 py-2"
+             data-column-window-start="@ColumnWindowStartMarker"
+             data-column-window-size="@ColumnWindowSizeMarker">
+            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.IconSm"
+                    Disabled="@(!CanMoveColumnWindowBack)"
+                    aria-label="@ColumnWindowBackLabel" title="@ColumnWindowBackLabel"
+                    data-column-window-back
+                    OnClick="@(_ => MoveColumnWindowAsync(-1))">
+                <ChevronLeftIcon />
+            </Button>
+            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.IconSm"
+                    Disabled="@(!CanMoveColumnWindowForward)"
+                    aria-label="@ColumnWindowForwardLabel" title="@ColumnWindowForwardLabel"
+                    data-column-window-forward
+                    OnClick="@(_ => MoveColumnWindowAsync(1))">
+                <ChevronRightIcon />
+            </Button>
         </div>
     }
 

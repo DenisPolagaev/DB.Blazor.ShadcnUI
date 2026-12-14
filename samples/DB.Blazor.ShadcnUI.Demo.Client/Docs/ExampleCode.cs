@@ -5071,6 +5071,20 @@ public static class ExampleCode
         </div>
         """,
 
+        ["DataTableDocs|Filter Menu, Selection and Column Window"] =
+            """
+        <DataTable TItem="PaymentRow" Items="_payments" Columns="_windowColumns"
+                   RowId="payment => payment.Id" @bind-SelectedIds="_windowSelected"
+                   ShowGlobalFilter="false" ShowFilterBar="false" ShowFilterMenu="true"
+                   SelectionBarContent="WindowSelectionActions"
+                   VirtualizeColumns="true" VisibleColumnCount="2" ShowColumnWindowControls="true"
+                   PageSize="5" ShowPagination="false" Class="w-full" />
+        <p class="text-sm text-muted-foreground">
+            The menu replaces the inline filter bar, a selected row opens the action bar, and the
+            arrows page the column window two columns at a time.
+        </p>
+        """,
+
         ["DataTableDocs|Footer Aggregates"] =
             """
         <DataTable TItem="PaymentRow" Items="_payments" Columns="_footerColumns"

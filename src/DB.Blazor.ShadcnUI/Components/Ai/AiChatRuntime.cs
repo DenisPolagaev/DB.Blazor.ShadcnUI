@@ -103,6 +103,15 @@ public sealed record AiChatMessage(
     DateTimeOffset CreatedAt = default)
 {
     /// <summary>
+    /// The files the person attached to the message — what the composer sent with the turn. Empty by
+    /// default, so a message written by hand stays attachment-free; set it with
+    /// <c>with { Attachments = attachments }</c> or through <see cref="Create"/> when the host echoes
+    /// the composer's files back into the thread. Nothing is uploaded or fetched here: the values are
+    /// the same metadata <see cref="IShadcnChatRuntime.SubmitAsync"/> received.
+    /// </summary>
+    public IReadOnlyList<AiChatAttachment> Attachments { get; init; } = [];
+
+    /// <summary>
     /// Creates a message with a page-unique id and the current UTC timestamp — the usual way to start
     /// a turn without inventing ids by hand.
     /// </summary>
@@ -113,16 +122,24 @@ public sealed record AiChatMessage(
     /// when the host already assigned it.
     /// </param>
     /// <param name="status">The initial lifecycle; <see cref="AiPartStatus.Success"/> by default.</param>
+    /// <param name="attachments">
+    /// The files attached to the message, or <see langword="null"/> for none; an empty list is stored
+    /// when omitted.
+    /// </param>
     /// <returns>The new message.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="parts"/> is <see langword="null"/>.</exception>
     public static AiChatMessage Create(
         AiChatRole role,
         IReadOnlyList<AiChatPart> parts,
         string? id = null,
-        AiPartStatus status = AiPartStatus.Success)
+        AiPartStatus status = AiPartStatus.Success,
+        IReadOnlyList<AiChatAttachment>? attachments = null)
     {
         ArgumentNullException.ThrowIfNull(parts);
-        return new AiChatMessage(id ?? ShadcnId.New("message"), role, parts, status, DateTimeOffset.UtcNow);
+        return new AiChatMessage(id ?? ShadcnId.New("message"), role, parts, status, DateTimeOffset.UtcNow)
+        {
+            Attachments = attachments ?? [],
+        };
     }
 }
 

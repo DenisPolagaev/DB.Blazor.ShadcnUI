@@ -26,13 +26,13 @@ public class OverlayComponentTests : BunitContext
 
         Assert.Empty(cut.FindAll("[data-slot='dialog-content']"));
         Assert.Empty(cut.FindAll("[data-slot='dialog-overlay']"));
-        Assert.Equal("false", cut.Find("[data-slot='dialog-trigger']").GetAttribute("aria-expanded"));
+        Assert.Equal("false", cut.Find("[data-slot='dialog-trigger']").GetAttribute("data-a11y-expanded"));
 
         cut.Find("[data-slot='dialog-trigger']").Click();
 
         var content = cut.Find("[data-slot='dialog-content']");
         Assert.Equal("open", content.GetAttribute("data-state"));
-        Assert.Equal("true", cut.Find("[data-slot='dialog-trigger']").GetAttribute("aria-expanded"));
+        Assert.Equal("true", cut.Find("[data-slot='dialog-trigger']").GetAttribute("data-a11y-expanded"));
         Assert.NotNull(cut.Find("[data-slot='dialog-overlay']"));
         Assert.Equal("dialog", content.GetAttribute("role"));
         Assert.Equal("true", content.GetAttribute("aria-modal"));
@@ -319,7 +319,7 @@ public class OverlayComponentTests : BunitContext
         Assert.Equal("open", content.GetAttribute("data-state"));
         Assert.Equal("Title", cut.Find("[data-slot='popover-title']").TextContent.Trim());
         Assert.Equal("Description", cut.Find("[data-slot='popover-description']").TextContent.Trim());
-        Assert.Equal("true", cut.Find("[data-slot='popover-trigger']").GetAttribute("aria-expanded"));
+        Assert.Equal("true", cut.Find("[data-slot='popover-trigger']").GetAttribute("data-a11y-expanded"));
     }
 
     [Fact]

@@ -334,7 +334,22 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/accordion"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/accordion",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": [
+        {
+          "keys": "ArrowUp / ArrowDown",
+          "action": "Moves between the headers."
+        },
+        {
+          "keys": "Home / End",
+          "action": "Jumps to the first or last header."
+        },
+        {
+          "keys": "Enter / Space",
+          "action": "Expands or collapses the focused section."
+        }
+      ]
     },
     {
       "slug": "action-bar",
@@ -474,7 +489,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/action-bar"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/action-bar",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "ai",
@@ -563,8 +580,8 @@
           "name": "AiChat",
           "displayName": "AiChat",
           "fullName": "DB.Blazor.ShadcnUI.Components.AiChat",
-          "summary": "The layout of a chat thread: a header, the messages and the composer. It only lays the slots out; the consumer puts a \u003Ccode\u003EMessageScroller\u003C/code\u003E or a list of \u003Ccode\u003EMessage\u003C/code\u003E components in \u003Ccode\u003EChildContent\u003C/code\u003E and a \u003Ccode\u003EPromptInput\u003C/code\u003E in \u003Ccode\u003EComposer\u003C/code\u003E.",
-          "remarks": "The thread can also be driven by an \u003Ccode\u003EIShadcnChatRuntime\u003C/code\u003E: set \u003Ccode\u003ERuntime\u003C/code\u003E together with \u003Ccode\u003ERuntimeContent\u003C/code\u003E and the messages slot renders the runtime\u0026#39;s messages, re-rendering every time the runtime raises \u003Ccode\u003EChanged\u003C/code\u003E. The library still ships no network client \u2014 a SignalR hub, an SSE stream or a local echo implements the interface \u2014 so a thread works both with and without a runtime.",
+          "summary": "The layout of a chat thread: a header, the messages and the composer. Without a runtime it only lays the slots out (\u003Ccode\u003EChildContent\u003C/code\u003E holds the thread); with an \u003Ccode\u003EIShadcnChatRuntime\u003C/code\u003E the messages slot renders the runtime\u0026#39;s messages \u2014 through \u003Ccode\u003ERuntimeContent\u003C/code\u003E when the host brings its own layout, otherwise through the built-in thread renderer.",
+          "remarks": "The thread can also be driven by an \u003Ccode\u003EIShadcnChatRuntime\u003C/code\u003E: set \u003Ccode\u003ERuntime\u003C/code\u003E and the messages slot renders the runtime\u0026#39;s \u003Ccode\u003EMessages\u003C/code\u003E through a built-in thread renderer, re-rendering every time the runtime raises \u003Ccode\u003EChanged\u003C/code\u003E. \u003Ccode\u003ERuntimeContent\u003C/code\u003E replaces that renderer when the host wants its own layout, and \u003Ccode\u003EMessageTemplate\u003C/code\u003E overrides a single message inside the built-in one. The library still ships no network client \u2014 a SignalR hub, an SSE stream or a local echo implements the interface \u2014 so a thread works both with and without a runtime.",
           "isComponent": true,
           "parameters": [
             {
@@ -603,16 +620,23 @@
               "inherited": false
             },
             {
+              "name": "MessageTemplate",
+              "type": "RenderFragment\u003CAiChatMessage\u003E",
+              "summary": "Replaces a message of the built-in thread renderer. The fragment receives the whole \u003Ccode\u003EAiChatMessage\u003C/code\u003E and returns the row, or \u003Ccode\u003Enull\u003C/code\u003E to keep the default body \u2014 so a host can give one turn an avatar, Markdown, attachments or actions while the rest stay stock. Under nullable reference types the \u0026quot;not mine\u0026quot; case is \u003Ccode\u003Enull!\u003C/code\u003E: \u003Ccode\u003EMessageTemplate=\u0026quot;@(message =\u0026gt; message.Role == AiChatRole.Assistant ? MyCard(message) : null!)\u0026quot;\u003C/code\u003E. Ignored when \u003Ccode\u003ERuntimeContent\u003C/code\u003E is set; \u003Ccode\u003Enull\u003C/code\u003E renders every message with the default body.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "Runtime",
               "type": "IShadcnChatRuntime",
-              "summary": "The state and the commands of the thread. When it is set, the messages slot renders \u003Ccode\u003ERuntimeContent\u003C/code\u003E and the component re-renders on every \u003Ccode\u003EChanged\u003C/code\u003E; when it is \u003Ccode\u003Enull\u003C/code\u003E the thread is a plain layout and \u003Ccode\u003EChildContent\u003C/code\u003E/\u003Ccode\u003EEmptyContent\u003C/code\u003E are used.",
+              "summary": "The state and the commands of the thread. When it is set, the messages slot renders \u003Ccode\u003ERuntimeContent\u003C/code\u003E \u2014 or, when that fragment is \u003Ccode\u003Enull\u003C/code\u003E, the built-in thread renderer \u2014 and the component re-renders on every \u003Ccode\u003EChanged\u003C/code\u003E; when it is \u003Ccode\u003Enull\u003C/code\u003E the thread is a plain layout and \u003Ccode\u003EChildContent\u003C/code\u003E/\u003Ccode\u003EEmptyContent\u003C/code\u003E are used.",
               "required": false,
               "inherited": false
             },
             {
               "name": "RuntimeContent",
               "type": "RenderFragment\u003CIShadcnChatRuntime\u003E",
-              "summary": "The messages slot when \u003Ccode\u003ERuntime\u003C/code\u003E is set: the runtime is passed into the fragment so the content can render \u003Ccode\u003EMessages\u003C/code\u003E and call \u003Ccode\u003ECancelAsync\u003C/code\u003E or \u003Ccode\u003ERetryAsync\u003C/code\u003E. Ignored when \u003Ccode\u003ERuntime\u003C/code\u003E is \u003Ccode\u003Enull\u003C/code\u003E or the fragment is not set, which keeps the \u003Ccode\u003EChildContent\u003C/code\u003E/\u003Ccode\u003EEmptyContent\u003C/code\u003E path unchanged.",
+              "summary": "The messages slot when \u003Ccode\u003ERuntime\u003C/code\u003E is set: the runtime is passed into the fragment so the content can render \u003Ccode\u003EMessages\u003C/code\u003E and call \u003Ccode\u003ECancelAsync\u003C/code\u003E or \u003Ccode\u003ERetryAsync\u003C/code\u003E. Ignored when \u003Ccode\u003ERuntime\u003C/code\u003E is \u003Ccode\u003Enull\u003C/code\u003E; when the fragment is not set the built-in thread renderer fills the slot instead (and the \u003Ccode\u003EChildContent\u003C/code\u003E/ \u003Ccode\u003EEmptyContent\u003C/code\u003E path applies only without a runtime).",
               "required": false,
               "inherited": false
             },
@@ -620,6 +644,13 @@
               "name": "Title",
               "type": "string",
               "summary": "Thread title, for example \u003Ccode\u003ENew Thread\u003C/code\u003E; omitted when \u003Ccode\u003EHeader\u003C/code\u003E is set.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "ToolContentTemplate",
+              "type": "RenderFragment\u003CAiToolCall\u003E",
+              "summary": "Replaces the body of every \u003Ccode\u003EAiTool\u003C/code\u003E the built-in thread renderer creates, so one tool call can be shown as a card of its own (see \u003Ccode\u003EContentTemplate\u003C/code\u003E). Ignored when \u003Ccode\u003ERuntimeContent\u003C/code\u003E or \u003Ccode\u003EMessageTemplate\u003C/code\u003E is set.",
               "required": false,
               "inherited": false
             },
@@ -2101,6 +2132,13 @@
               "inherited": false
             },
             {
+              "name": "ContentTemplate",
+              "type": "RenderFragment\u003CAiToolCall\u003E",
+              "summary": "Custom body of the open call, replacing the default input/output/error sections. The fragment receives the whole \u003Ccode\u003EAiToolCall\u003C/code\u003E, so a consumer can map \u003Ccode\u003EName\u003C/code\u003E onto a card of its own (a diff, a chart, an image) while the trace line above stays the same. \u003Ccode\u003Enull\u003C/code\u003E keeps the default body.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "DefaultOpen",
               "type": "bool",
               "summary": "Opens the collapsible; an error opens regardless of this value.",
@@ -2171,7 +2209,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/ai"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/ai",
+      "accessibility": "Streaming parts render data-status and aria-busy; a tool call keeps its input/output/error in the same card and the message actions have localized names.",
+      "keyboard": []
     },
     {
       "slug": "alert",
@@ -2385,7 +2425,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/alert"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/alert",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "alert-dialog",
@@ -2917,7 +2959,18 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/alert-dialog"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/alert-dialog",
+      "accessibility": "Use it only for a decision that interrupts the task; the content is role=\u0022alertdialog\u0022 and focus is trapped until the consumer closes it.",
+      "keyboard": [
+        {
+          "keys": "Escape",
+          "action": "Closes the alert dialog."
+        },
+        {
+          "keys": "Tab / Shift\u002BTab",
+          "action": "Keeps focus inside the panel."
+        }
+      ]
     },
     {
       "slug": "aspect-ratio",
@@ -2974,7 +3027,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/aspect-ratio"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/aspect-ratio",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "attachment",
@@ -3413,7 +3468,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/attachment"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/attachment",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "avatar",
@@ -3677,7 +3734,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/avatar"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/avatar",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "background-pattern",
@@ -3873,7 +3932,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/background-pattern"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/background-pattern",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "badge",
@@ -4030,7 +4091,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/badge"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/badge",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "barcode",
@@ -4196,7 +4259,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/barcode"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/barcode",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "breadcrumb",
@@ -4500,7 +4565,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/breadcrumb"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/breadcrumb",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "bubble",
@@ -4722,7 +4789,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/bubble"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/bubble",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "button",
@@ -4861,7 +4930,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/button"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/button",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "button-group",
@@ -4999,7 +5070,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/button-group"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/button-group",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "calendar",
@@ -5336,7 +5409,26 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/calendar"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/calendar",
+      "accessibility": "The day grid is a grid with a roving tabindex; the month/year captions are buttons and the selected day keeps aria-selected.",
+      "keyboard": [
+        {
+          "keys": "Arrow keys",
+          "action": "Moves the focused day."
+        },
+        {
+          "keys": "PageUp / PageDown",
+          "action": "Moves to the previous or next month."
+        },
+        {
+          "keys": "Home / End",
+          "action": "Moves to the first or last day of the week."
+        },
+        {
+          "keys": "Enter / Space",
+          "action": "Selects the focused day."
+        }
+      ]
     },
     {
       "slug": "card",
@@ -5633,7 +5725,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/card"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/card",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "carousel",
@@ -5996,7 +6090,18 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/carousel"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/carousel",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": [
+        {
+          "keys": "ArrowLeft / ArrowRight",
+          "action": "Moves to the previous or next slide."
+        },
+        {
+          "keys": "Home / End",
+          "action": "Moves to the first or last slide."
+        }
+      ]
     },
     {
       "slug": "cascader",
@@ -6257,7 +6362,26 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/cascader"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/cascader",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": [
+        {
+          "keys": "ArrowUp / ArrowDown",
+          "action": "Moves through the options."
+        },
+        {
+          "keys": "ArrowRight",
+          "action": "Opens the next column."
+        },
+        {
+          "keys": "ArrowLeft",
+          "action": "Returns to the previous column."
+        },
+        {
+          "keys": "Escape",
+          "action": "Closes the popup."
+        }
+      ]
     },
     {
       "slug": "chart",
@@ -6906,6 +7030,13 @@
               "inherited": false
             },
             {
+              "name": "ShowDataTable",
+              "type": "bool",
+              "summary": "Renders the visually hidden table with the slices and their values: the textual equivalent a screen reader reads instead of the SVG; \u003Ccode\u003Efalse\u003C/code\u003E by default.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "ShowLegend",
               "type": "bool",
               "summary": "Renders the legend below the pie; \u003Ccode\u003Efalse\u003C/code\u003E by default.",
@@ -7132,6 +7263,13 @@
               "type": "bool",
               "default": "true",
               "summary": "Renders the category labels around the grid; \u003Ccode\u003Etrue\u003C/code\u003E by default.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "ShowDataTable",
+              "type": "bool",
+              "summary": "Renders the visually hidden \u003Ccode\u003EChartDataTable\u003C/code\u003E with the angles and series behind the drawing: the textual equivalent a screen reader reads instead of the SVG; \u003Ccode\u003Efalse\u003C/code\u003E by default.",
               "required": false,
               "inherited": false
             },
@@ -7367,6 +7505,13 @@
               "type": "bool",
               "default": "true",
               "summary": "Draws the muted track behind every ring (Recharts\u0026#39; \u003Ccode\u003Ebackground\u003C/code\u003E); \u003Ccode\u003Etrue\u003C/code\u003E by default.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "ShowDataTable",
+              "type": "bool",
+              "summary": "Renders the visually hidden table with the ring values behind the drawing: the textual equivalent a screen reader reads instead of the SVG; \u003Ccode\u003Efalse\u003C/code\u003E by default.",
               "required": false,
               "inherited": false
             },
@@ -7639,7 +7784,7 @@
             {
               "name": "ValueFormatter",
               "type": "Func\u003Cdouble, string\u003E",
-              "summary": "Formats a row value. The default keeps up to three decimals and groups thousands, so both ratios (\u003Ccode\u003E0.034\u003C/code\u003E) and counts (\u003Ccode\u003E12,486\u003C/code\u003E) read correctly; pass a formatter for currency or compact numbers.",
+              "summary": "Formats a row value; \u003Ccode\u003Enull\u003C/code\u003E keeps \u003Ccode\u003EFormatValue\u003C/code\u003E, the same format the hidden \u003Ccode\u003EChartDataTable\u003C/code\u003E and the \u003Ccode\u003Earia-label\u003C/code\u003Es of the focusable marks use: up to three decimals with grouped thousands, so both ratios (\u003Ccode\u003E0.034\u003C/code\u003E) and counts (\u003Ccode\u003E12,486\u003C/code\u003E) read correctly. Pass a formatter for currency or compact numbers.",
               "required": false,
               "inherited": false
             },
@@ -7689,7 +7834,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/chart"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/chart",
+      "accessibility": "The SVG is role=\u0022img\u0022 with a derived or explicit name, plus an optional \u003Ccode\u003EChartDataTable\u003C/code\u003E for the same numbers as a table. The focusable bands announce the category and its values.",
+      "keyboard": []
     },
     {
       "slug": "checkbox",
@@ -7705,13 +7852,6 @@
           "isComponent": true,
           "parameters": [
             {
-              "name": "AriaLabel",
-              "type": "string",
-              "summary": "Accessible name forwarded to the checkbox button as \u003Ccode\u003Earia-label\u003C/code\u003E.",
-              "required": false,
-              "inherited": false
-            },
-            {
               "name": "Checked",
               "type": "bool",
               "summary": "Checked state (\u003Ccode\u003E@bind-Checked\u003C/code\u003E).",
@@ -7719,37 +7859,9 @@
               "inherited": false
             },
             {
-              "name": "Disabled",
-              "type": "bool",
-              "summary": "Disables the checkbox.",
-              "required": false,
-              "inherited": false
-            },
-            {
-              "name": "Id",
-              "type": "string",
-              "summary": "Typed DOM \u003Ccode\u003Eid\u003C/code\u003E of the checkbox button, for \u003Ccode\u003ELabel.For\u003C/code\u003E and ARIA wiring. A splatted \u003Ccode\u003Eid\u003C/code\u003E keeps working when this is left \u003Ccode\u003Enull\u003C/code\u003E.",
-              "required": false,
-              "inherited": false
-            },
-            {
               "name": "Indeterminate",
               "type": "bool",
               "summary": "The mixed state (Radix \u003Ccode\u003Echecked=\u0026quot;indeterminate\u0026quot;\u003C/code\u003E): renders the indicator and \u003Ccode\u003Earia-checked=\u0026quot;mixed\u0026quot;\u003C/code\u003E. Clicking clears it and checks the box, like Radix.",
-              "required": false,
-              "inherited": false
-            },
-            {
-              "name": "Name",
-              "type": "string",
-              "summary": "Native form field name; when set, a hidden checked input posts the state.",
-              "required": false,
-              "inherited": false
-            },
-            {
-              "name": "Required",
-              "type": "bool",
-              "summary": "Exposes the checkbox as required through \u003Ccode\u003Earia-required=\u0026quot;true\u0026quot;\u003C/code\u003E.",
               "required": false,
               "inherited": false
             },
@@ -7768,9 +7880,44 @@
               "inherited": true
             },
             {
+              "name": "AriaLabel",
+              "type": "string",
+              "summary": "The accessible name; when omitted the consumer\u0026#39;s own label wiring is used.",
+              "required": false,
+              "inherited": true
+            },
+            {
               "name": "Class",
               "type": "string",
               "summary": "Extra classes, merged with the component\u0026#39;s own class list through \u003Ccode\u003EMerge\u003C/code\u003E.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Disabled",
+              "type": "bool",
+              "summary": "Disables the control: it cannot receive focus, change its value or post one.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Id",
+              "type": "string",
+              "summary": "The element id, used by a \u003Ccode\u003EFieldLabel For\u003C/code\u003E and by the control itself.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Name",
+              "type": "string",
+              "summary": "The native \u003Ccode\u003Ename\u003C/code\u003E the control contributes to a form post.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Required",
+              "type": "bool",
+              "summary": "Marks the field required for native and ARIA validation.",
               "required": false,
               "inherited": true
             },
@@ -7804,7 +7951,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/checkbox"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/checkbox",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "code-block",
@@ -8326,7 +8475,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/code-block"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/code-block",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "collapsible",
@@ -8494,7 +8645,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/collapsible"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/collapsible",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "color-picker",
@@ -8649,7 +8802,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/color-picker"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/color-picker",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "combobox",
@@ -9843,7 +9998,22 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/combobox"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/combobox",
+      "accessibility": "The input owns the combobox role and the popup is the listbox. Filtering keeps the input value and the highlighted option in sync; give the input a label or AriaLabel.",
+      "keyboard": [
+        {
+          "keys": "ArrowDown / ArrowUp",
+          "action": "Moves through the filtered options."
+        },
+        {
+          "keys": "Enter",
+          "action": "Selects the highlighted option."
+        },
+        {
+          "keys": "Escape",
+          "action": "Closes the popup."
+        }
+      ]
     },
     {
       "slug": "command",
@@ -10489,7 +10659,26 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/command"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/command",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": [
+        {
+          "keys": "ArrowDown / ArrowUp",
+          "action": "Moves the highlighted command."
+        },
+        {
+          "keys": "Home / End",
+          "action": "Jumps to the first or last command."
+        },
+        {
+          "keys": "Enter",
+          "action": "Runs the highlighted command."
+        },
+        {
+          "keys": "Escape",
+          "action": "Closes the command palette."
+        }
+      ]
     },
     {
       "slug": "compare-slider",
@@ -10651,7 +10840,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/compare-slider"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/compare-slider",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "confetti",
@@ -10831,7 +11022,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/confetti"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/confetti",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "context-menu",
@@ -11669,7 +11862,22 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/context-menu"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/context-menu",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": [
+        {
+          "keys": "Shift\u002BF10 / ContextMenu",
+          "action": "Opens the menu at the focused element."
+        },
+        {
+          "keys": "ArrowDown / ArrowUp",
+          "action": "Moves through the items."
+        },
+        {
+          "keys": "Escape",
+          "action": "Closes the menu."
+        }
+      ]
     },
     {
       "slug": "contribution-graph",
@@ -11836,7 +12044,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/contribution-graph"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/contribution-graph",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "credit-card-input",
@@ -12016,7 +12226,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/credit-card-input"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/credit-card-input",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "cropper",
@@ -12159,7 +12371,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/cropper"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/cropper",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "data-table",
@@ -12172,7 +12386,7 @@
           "displayName": "DataTable\u003CTItem\u003E",
           "fullName": "DB.Blazor.ShadcnUI.Components.DataTable\u00601",
           "summary": "The deep-data-table additions: persisted settings, shift/range selection, typed-column defaults and the opt-in responsive card mode. Every member is additive and off by default, so a table that does not set them keeps rendering exactly as before.",
-          "remarks": "\u003Cp\u003E The window is a pure render decision: \u003Ccode\u003EColumnWindow\u003C/code\u003E is the index of the first non-pinned visible column to render and \u003Ccode\u003EVisibleColumnCount\u003C/code\u003E bounds how many of them render. \u003Ccode\u003EPinning\u003C/code\u003E columns always render \u2014 start-pinned ones first, end-pinned ones last \u2014 because a sticky cell that stops existing is worse than a wide table. Everything that spans the row (the empty/loading rows, the group rows, the footer, the expanded detail row and the custom \u003Ccode\u003ERowRender\u003C/code\u003E body) spans the rendered columns, so \u003Ccode\u003Ecolspan\u003C/code\u003E stays exactly one table wide in both modes. \u003C/p\u003E\u003Cp\u003E The bounded window is deliberately preferred over \u003Ccode\u003Econtent-visibility: auto\u003C/code\u003E on the cells. On a table cell that property applies size containment when the cell is skipped, which removes the cell\u0026#39;s intrinsic contribution from the table\u0026#39;s auto layout: the browser collapses the column to \u003Ccode\u003Econtain-intrinsic-size\u003C/code\u003E while scrolling and widens it again on the way back, sticky pinned cells (whose offsets depend on the resolved widths) jump with it, and a \u003Ccode\u003Ecolspan\u003C/code\u003E group/footer cell spans cells whose widths are still being guessed. There is no way to prove those three interactions safe, so the port windows the rendered columns in C# instead and lets a consumer drive the window from its own scroll handler. \u003C/p\u003E\u003Cp\u003E The table never owns a scroll position: it renders the requested window, clamps it to the available columns and reports the clamped value through \u003Ccode\u003EColumnWindowChanged\u003C/code\u003E, so a consumer can keep its scroll offset and its window in sync. \u003C/p\u003E",
+          "remarks": "\u003Cp\u003E The window is a pure render decision: \u003Ccode\u003EColumnWindow\u003C/code\u003E is the index of the first non-pinned visible column to render and \u003Ccode\u003EVisibleColumnCount\u003C/code\u003E bounds how many of them render. \u003Ccode\u003EPinning\u003C/code\u003E columns always render \u2014 start-pinned ones first, end-pinned ones last \u2014 because a sticky cell that stops existing is worse than a wide table. Everything that spans the row (the empty/loading rows, the group rows, the footer, the expanded detail row and the custom \u003Ccode\u003ERowRender\u003C/code\u003E body) spans the rendered columns, so \u003Ccode\u003Ecolspan\u003C/code\u003E stays exactly one table wide in both modes. \u003C/p\u003E\u003Cp\u003E The bounded window is deliberately preferred over \u003Ccode\u003Econtent-visibility: auto\u003C/code\u003E on the cells. On a table cell that property applies size containment when the cell is skipped, which removes the cell\u0026#39;s intrinsic contribution from the table\u0026#39;s auto layout: the browser collapses the column to \u003Ccode\u003Econtain-intrinsic-size\u003C/code\u003E while scrolling and widens it again on the way back, sticky pinned cells (whose offsets depend on the resolved widths) jump with it, and a \u003Ccode\u003Ecolspan\u003C/code\u003E group/footer cell spans cells whose widths are still being guessed. There is no way to prove those three interactions safe, so the port windows the rendered columns in C# instead and lets a consumer drive the window from its own scroll handler or the built-in \u003Ccode\u003EShowColumnWindowControls\u003C/code\u003E buttons. \u003C/p\u003E\u003Cp\u003E The table never owns a scroll position: it renders the requested window, clamps it to the available columns and reports the clamped value through \u003Ccode\u003EColumnWindowChanged\u003C/code\u003E, so a consumer can keep its scroll offset and its window in sync. \u003C/p\u003E",
           "isComponent": true,
           "parameters": [
             {
@@ -12227,7 +12441,7 @@
             {
               "name": "ColumnWindow",
               "type": "int",
-              "summary": "The index of the first non-pinned visible column in the \u003Ccode\u003EVirtualizeColumns\u003C/code\u003E window. The table clamps it to the available columns and reports the clamped value through \u003Ccode\u003EColumnWindowChanged\u003C/code\u003E; it never reads or writes a horizontal scroll position.",
+              "summary": "The index of the first non-pinned visible column in the \u003Ccode\u003EVirtualizeColumns\u003C/code\u003E window. The table clamps it to the available columns and reports the clamped value through \u003Ccode\u003EColumnWindowChanged\u003C/code\u003E; it never reads or writes a horizontal scroll position. While \u003Ccode\u003EShowColumnWindowControls\u003C/code\u003E navigates the window itself the table keeps the position internally until this parameter changes, so binding it stays optional.",
               "required": false,
               "inherited": false
             },
@@ -12526,9 +12740,23 @@
               "inherited": false
             },
             {
+              "name": "ShowColumnWindowControls",
+              "type": "bool",
+              "summary": "Renders a pair of previous/next controls that move the \u003Ccode\u003EVirtualizeColumns\u003C/code\u003E window without a consumer scroll handler. Off by default, so a table that does not set it renders exactly as before.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "ShowExpandAll",
               "type": "bool",
               "summary": "Renders the \u0026quot;Expand all rows\u0026quot;/\u0026quot;Collapse all rows\u0026quot; toolbar button when \u003Ccode\u003ERowDetail\u003C/code\u003E or \u003Ccode\u003ELoadChildData\u003C/code\u003E is set. Defaults to \u003Ccode\u003Etrue\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "ShowFilterBar",
+              "type": "bool",
+              "summary": "Renders the \u003Ccode\u003EDataTableFilterBar 1\u003C/code\u003E inline filter controls in the toolbar. Defaults to \u003Ccode\u003Etrue\u003C/code\u003E, so a table that does not set it renders exactly as before.",
               "required": false,
               "inherited": false
             },
@@ -12584,7 +12812,7 @@
             {
               "name": "ShowToolbar",
               "type": "bool",
-              "summary": "Shows the toolbar (global filter, column filters, \u0026quot;Reset\u0026quot; and the \u0026quot;View\u0026quot; dropdown).",
+              "summary": "Shows the toolbar (global filter, column filters, \u0026quot;Reset\u0026quot; and the \u0026quot;View\u0026quot; dropdown). The container is skipped when nothing would render inside it \u2014 every filter surface is off and no action (expand all, add row, column picker) is available.",
               "required": false,
               "inherited": false
             },
@@ -12698,7 +12926,7 @@
             {
               "name": "ColumnWindowChanged",
               "type": "EventCallback\u003Cint\u003E",
-              "summary": "Raised with the effective window start when the table had to move or clamp \u003Ccode\u003EColumnWindow\u003C/code\u003E (for example after a column was hidden, ordered, pinned or a new column set arrived). A consumer that keeps its own scroll offset updates that offset here.",
+              "summary": "Raised with the effective window start when the table had to move or clamp \u003Ccode\u003EColumnWindow\u003C/code\u003E (for example after a column was hidden, ordered, pinned or a new column set arrived), and when \u003Ccode\u003EShowColumnWindowControls\u003C/code\u003E navigates the window. A consumer that keeps its own scroll offset updates that offset here.",
               "required": false,
               "inherited": false
             },
@@ -13134,7 +13362,22 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/data-table"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/data-table",
+      "accessibility": "The wrapper is a labelled table region; the header checkbox is tri-state and every row action must have a name. Column resize handles are separators with aria-valuenow/min/max.",
+      "keyboard": [
+        {
+          "keys": "Space",
+          "action": "Toggles the selected row."
+        },
+        {
+          "keys": "Enter",
+          "action": "Activates the row action or opens the detail row."
+        },
+        {
+          "keys": "Tab",
+          "action": "Moves through the header controls and row actions."
+        }
+      ]
     },
     {
       "slug": "date-picker",
@@ -13641,7 +13884,22 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/date-picker"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/date-picker",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": [
+        {
+          "keys": "Alt\u002BArrowDown",
+          "action": "Opens the calendar."
+        },
+        {
+          "keys": "Enter",
+          "action": "Commits the typed date."
+        },
+        {
+          "keys": "Escape",
+          "action": "Reverts the draft and closes the popover."
+        }
+      ]
     },
     {
       "slug": "dialog",
@@ -14551,7 +14809,18 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/dialog"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/dialog",
+      "accessibility": "The panel renders role=\u0022dialog\u0022 aria-modal=\u0022true\u0022 and is named by its title (or AriaLabel) and described by its description. A modal without a title has no accessible name, so pass a title or \u003Ccode\u003EAriaLabel\u003C/code\u003E.",
+      "keyboard": [
+        {
+          "keys": "Escape",
+          "action": "Closes the panel when CloseOnEscape is on."
+        },
+        {
+          "keys": "Tab / Shift\u002BTab",
+          "action": "Cycles focus inside the modal panel."
+        }
+      ]
     },
     {
       "slug": "direction",
@@ -14614,7 +14883,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/direction"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/direction",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "dock",
@@ -14868,7 +15139,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/dock"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/dock",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "drawer",
@@ -15309,7 +15582,18 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/drawer"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/drawer",
+      "accessibility": "The drawer exposes role=\u0022dialog\u0022 and a swipe handle; the handle is decorative, the close button and Escape are the keyboard path.",
+      "keyboard": [
+        {
+          "keys": "Escape",
+          "action": "Closes the drawer."
+        },
+        {
+          "keys": "ArrowDown / ArrowUp",
+          "action": "Moves the focused item when a snap point is active."
+        }
+      ]
     },
     {
       "slug": "dropdown-menu",
@@ -16134,7 +16418,30 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/dropdown-menu"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/dropdown-menu",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": [
+        {
+          "keys": "Enter / Space",
+          "action": "Opens the menu or activates the item."
+        },
+        {
+          "keys": "ArrowDown / ArrowUp",
+          "action": "Moves through the items."
+        },
+        {
+          "keys": "ArrowRight / ArrowLeft",
+          "action": "Opens or closes a submenu."
+        },
+        {
+          "keys": "Home / End",
+          "action": "Jumps to the first or last item."
+        },
+        {
+          "keys": "Escape",
+          "action": "Closes the menu and returns focus to the trigger."
+        }
+      ]
     },
     {
       "slug": "duration-picker",
@@ -16346,7 +16653,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/duration-picker"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/duration-picker",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "emoji-picker",
@@ -16578,7 +16887,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/emoji-picker"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/emoji-picker",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "empty",
@@ -16835,7 +17146,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/empty"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/empty",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "event-calendar",
@@ -17028,7 +17341,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/event-calendar"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/event-calendar",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "field",
@@ -17474,7 +17789,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/field"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/field",
+      "accessibility": "Field wires the label, description and error ids automatically; a control inside a Field must not repeat its Id unless it deliberately overrides the context.",
+      "keyboard": []
     },
     {
       "slug": "file-upload",
@@ -17665,7 +17982,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/file-upload"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/file-upload",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "gantt",
@@ -17831,7 +18150,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/gantt"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/gantt",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "hover-card",
@@ -18072,7 +18393,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/hover-card"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/hover-card",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "icons",
@@ -18161,7 +18484,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/icons"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/icons",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "input",
@@ -18406,7 +18731,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/input"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/input",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "input-group",
@@ -18587,9 +18914,30 @@
           "name": "InputGroupInput",
           "displayName": "InputGroupInput",
           "fullName": "DB.Blazor.ShadcnUI.Components.InputGroupInput",
-          "summary": "The control inside \u003Ccode\u003EInputGroup\u003C/code\u003E. It renders its own \u003Ccode\u003E\u0026lt;input\u0026gt;\u003C/code\u003E (the group needs the addon/control sibling relationship), so it carries the same optional mask surface as \u003Ccode\u003EInput\u003C/code\u003E and shares \u003Ccode\u003EMaskFormatter\u003C/code\u003E and \u003Ccode\u003EInputMaskBridge\u003C/code\u003E.",
+          "summary": "The control inside \u003Ccode\u003EInputGroup\u003C/code\u003E. It renders its own \u003Ccode\u003E\u0026lt;input\u0026gt;\u003C/code\u003E (the group needs the addon/control sibling relationship), so it carries the same optional mask and currency surface as \u003Ccode\u003EInput\u003C/code\u003E and shares \u003Ccode\u003EMaskFormatter\u003C/code\u003E, \u003Ccode\u003EInputMaskBridge\u003C/code\u003E and \u003Ccode\u003ECurrencyFormatter\u003C/code\u003E.",
           "isComponent": true,
           "parameters": [
+            {
+              "name": "Currency",
+              "type": "string",
+              "summary": "ISO 4217 currency code (for example \u003Ccode\u003EUSD\u003C/code\u003E, \u003Ccode\u003EEUR\u003C/code\u003E or \u003Ccode\u003ERUB\u003C/code\u003E). When set, the field shows \u003Ccode\u003EValue\u003C/code\u003E in the culture\u0026#39;s currency format while it is not focused (\u003Ccode\u003E$1,234.50\u003C/code\u003E) and the raw number while it is focused (\u003Ccode\u003E1234.5\u003C/code\u003E), so the amount stays editable; a typed, pasted or already formatted value commits as the raw decimal text (\u003Ccode\u003E1234.5\u003C/code\u003E, \u003Ccode\u003E1299.99\u003C/code\u003E) through \u003Ccode\u003EValueChanged\u003C/code\u003E. The contract is the one \u003Ccode\u003ECurrency\u003C/code\u003E documents: \u003Ccode\u003EValue\u003C/code\u003E stays the raw invariant text and the model is never rewritten while rendering.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "CurrencyCulture",
+              "type": "CultureInfo",
+              "summary": "Culture of the currency display and of parsing: its symbol placement, group/decimal separators and currency digits. \u003Ccode\u003Enull\u003C/code\u003E follows \u003Ccode\u003ECurrentCulture\u003C/code\u003E. It is consulted only while \u003Ccode\u003ECurrency\u003C/code\u003E is set.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "CurrencyDecimals",
+              "type": "int?",
+              "summary": "Fraction digits of the currency display. \u003Ccode\u003Enull\u003C/code\u003E uses the culture\u0026#39;s currency digits (two for \u003Ccode\u003EUSD\u003C/code\u003E), raised to the raw value\u0026#39;s own scale so an unrounded amount is not silently rounded away in the display. An explicit number wins and rounds the display only \u2014 \u003Ccode\u003EValue\u003C/code\u003E keeps every digit that was typed.",
+              "required": false,
+              "inherited": false
+            },
             {
               "name": "Mask",
               "type": "string",
@@ -18910,7 +19258,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/input-group"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/input-group",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "input-otp",
@@ -18958,7 +19308,7 @@
             {
               "name": "Pattern",
               "type": "string",
-              "summary": "Either a slot pattern or, when it contains no \u003Ccode\u003E#\u003C/code\u003E/\u003Ccode\u003EA\u003C/code\u003E/\u003Ccode\u003E*\u003C/code\u003E marker, the legacy regular expression: \u003Ccode\u003E#\u003C/code\u003E a digit, \u003Ccode\u003EA\u003C/code\u003E a letter, \u003Ccode\u003E*\u003C/code\u003E a letter or digit, every other character a literal separator. A pattern defines the slot count and the groups, so \u003Ccode\u003ELength\u003C/code\u003E is ignored while one is set.",
+              "summary": "Either a slot pattern or, when it contains no \u003Ccode\u003E#\u003C/code\u003E/\u003Ccode\u003EA\u003C/code\u003E/\u003Ccode\u003E*\u003C/code\u003E marker, a regular expression: \u003Ccode\u003E#\u003C/code\u003E a digit, \u003Ccode\u003EA\u003C/code\u003E a letter, \u003Ccode\u003E*\u003C/code\u003E a letter or digit, every other character a literal separator. A pattern defines the slot count and the groups, so \u003Ccode\u003ELength\u003C/code\u003E is ignored while one is set.",
               "required": false,
               "inherited": false
             },
@@ -19168,7 +19518,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/input-otp"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/input-otp",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "item",
@@ -19594,7 +19946,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/item"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/item",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "kanban",
@@ -19736,7 +20090,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/kanban"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/kanban",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "kbd",
@@ -19825,7 +20181,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/kbd"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/kbd",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "label",
@@ -19881,7 +20239,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/label"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/label",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "live-region",
@@ -19989,7 +20349,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/live-region"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/live-region",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "live-waveform",
@@ -20116,7 +20478,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/live-waveform"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/live-waveform",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "markdown",
@@ -20226,7 +20590,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/markdown"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/markdown",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "markdown-editor",
@@ -20368,7 +20734,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/markdown-editor"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/markdown-editor",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "marker",
@@ -20526,7 +20894,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/marker"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/marker",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "marquee",
@@ -20657,7 +21027,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/marquee"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/marquee",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "media-player",
@@ -20849,7 +21221,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/media-player"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/media-player",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "mention",
@@ -21030,7 +21404,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/mention"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/mention",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "menubar",
@@ -21914,7 +22290,22 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/menubar"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/menubar",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": [
+        {
+          "keys": "ArrowLeft / ArrowRight",
+          "action": "Moves between the top-level menus."
+        },
+        {
+          "keys": "ArrowDown",
+          "action": "Opens the focused menu."
+        },
+        {
+          "keys": "Escape",
+          "action": "Closes the open menu."
+        }
+      ]
     },
     {
       "slug": "message",
@@ -22199,7 +22590,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/message"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/message",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "message-scroller",
@@ -22648,7 +23041,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/message-scroller"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/message-scroller",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "native-select",
@@ -22878,7 +23273,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/native-select"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/native-select",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "navigation-menu",
@@ -23320,7 +23717,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/navigation-menu"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/navigation-menu",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "number-field",
@@ -23522,7 +23921,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/number-field"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/number-field",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "number-ticker",
@@ -23669,7 +24070,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/number-ticker"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/number-ticker",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "pagination",
@@ -24031,7 +24434,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/pagination"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/pagination",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "pdf-document",
@@ -24694,7 +25099,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/pdf-document"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/pdf-document",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "phone-input",
@@ -24846,7 +25253,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/phone-input"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/phone-input",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "pivot-table",
@@ -25015,7 +25424,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/pivot-table"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/pivot-table",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "popover",
@@ -25439,7 +25850,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/popover"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/popover",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "progress",
@@ -25534,7 +25947,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/progress"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/progress",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "prompt-input",
@@ -25749,7 +26164,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/prompt-input"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/prompt-input",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "query-builder",
@@ -25955,7 +26372,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/query-builder"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/query-builder",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "questionnaire",
@@ -27024,7 +27443,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/questionnaire"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/questionnaire",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "radio-group",
@@ -27219,7 +27640,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/radio-group"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/radio-group",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "rating",
@@ -27365,7 +27788,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/rating"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/rating",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "relative-time",
@@ -27474,7 +27899,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/relative-time"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/relative-time",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "resizable",
@@ -27719,7 +28146,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/resizable"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/resizable",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "response-stream",
@@ -27844,7 +28273,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/response-stream"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/response-stream",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "rich-text-editor",
@@ -27984,7 +28415,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/rich-text-editor"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/rich-text-editor",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "scroll-area",
@@ -28105,7 +28538,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/scroll-area"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/scroll-area",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "scroll-spy",
@@ -28230,7 +28665,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/scroll-spy"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/scroll-spy",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "select",
@@ -29018,7 +29455,30 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/select"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/select",
+      "accessibility": "The trigger is a combobox and the panel is a listbox. The trigger takes its name from AriaLabel or the placeholder; every option is an aria-selected option and the listbox reports aria-setsize/aria-posinset, including when virtualized.",
+      "keyboard": [
+        {
+          "keys": "ArrowDown / ArrowUp",
+          "action": "Moves the active option (or opens the list)."
+        },
+        {
+          "keys": "Home / End",
+          "action": "Jumps to the first or last option."
+        },
+        {
+          "keys": "Typeahead",
+          "action": "Moves to the next option starting with the typed text."
+        },
+        {
+          "keys": "Enter / Space",
+          "action": "Selects the active option."
+        },
+        {
+          "keys": "Escape",
+          "action": "Closes the listbox and returns focus to the trigger."
+        }
+      ]
     },
     {
       "slug": "separator",
@@ -29084,7 +29544,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/separator"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/separator",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "sheet",
@@ -29504,7 +29966,18 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/sheet"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/sheet",
+      "accessibility": "The sheet is a modal dialog docked to an edge; keep the title in the DOM so the panel keeps its accessible name.",
+      "keyboard": [
+        {
+          "keys": "Escape",
+          "action": "Closes the sheet."
+        },
+        {
+          "keys": "Tab / Shift\u002BTab",
+          "action": "Keeps focus inside the panel."
+        }
+      ]
     },
     {
       "slug": "sidebar",
@@ -30649,7 +31122,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/sidebar"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/sidebar",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "signature-pad",
@@ -30798,7 +31273,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/signature-pad"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/signature-pad",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "skeleton",
@@ -30840,7 +31317,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/skeleton"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/skeleton",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "slider",
@@ -30979,7 +31458,22 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/slider"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/slider",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": [
+        {
+          "keys": "ArrowLeft / ArrowRight",
+          "action": "Changes the value by one step."
+        },
+        {
+          "keys": "PageUp / PageDown",
+          "action": "Changes the value by a larger step."
+        },
+        {
+          "keys": "Home / End",
+          "action": "Moves to the minimum or maximum."
+        }
+      ]
     },
     {
       "slug": "sonner",
@@ -31074,7 +31568,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/sonner"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/sonner",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "sortable",
@@ -31191,7 +31687,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/sortable"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/sortable",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "spinner",
@@ -31248,7 +31746,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/spinner"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/spinner",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "spreadsheet",
@@ -31420,7 +31920,22 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/spreadsheet"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/spreadsheet",
+      "accessibility": "The grid is role=\u0022grid\u0022 with row/column counts and aria-readonly; cells keep their row/column index and the active cell is the single tab stop.",
+      "keyboard": [
+        {
+          "keys": "Arrow keys",
+          "action": "Moves the active cell."
+        },
+        {
+          "keys": "Enter / F2",
+          "action": "Starts editing the active cell."
+        },
+        {
+          "keys": "Escape",
+          "action": "Cancels the edit."
+        }
+      ]
     },
     {
       "slug": "stepper",
@@ -31643,7 +32158,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/stepper"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/stepper",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "switch",
@@ -31659,44 +32176,9 @@
           "isComponent": true,
           "parameters": [
             {
-              "name": "AriaLabel",
-              "type": "string",
-              "summary": "Accessible name forwarded to the switch button as \u003Ccode\u003Earia-label\u003C/code\u003E.",
-              "required": false,
-              "inherited": false
-            },
-            {
               "name": "Checked",
               "type": "bool",
               "summary": "Checked state (\u003Ccode\u003E@bind-Checked\u003C/code\u003E).",
-              "required": false,
-              "inherited": false
-            },
-            {
-              "name": "Disabled",
-              "type": "bool",
-              "summary": "Disables the switch.",
-              "required": false,
-              "inherited": false
-            },
-            {
-              "name": "Id",
-              "type": "string",
-              "summary": "Typed DOM \u003Ccode\u003Eid\u003C/code\u003E of the switch button, for \u003Ccode\u003ELabel.For\u003C/code\u003E and ARIA wiring. A splatted \u003Ccode\u003Eid\u003C/code\u003E keeps working when this is left \u003Ccode\u003Enull\u003C/code\u003E.",
-              "required": false,
-              "inherited": false
-            },
-            {
-              "name": "Name",
-              "type": "string",
-              "summary": "Native form field name; when set, a hidden checked input posts the state.",
-              "required": false,
-              "inherited": false
-            },
-            {
-              "name": "Required",
-              "type": "bool",
-              "summary": "Exposes the switch as required through \u003Ccode\u003Earia-required=\u0026quot;true\u0026quot;\u003C/code\u003E.",
               "required": false,
               "inherited": false
             },
@@ -31723,9 +32205,44 @@
               "inherited": true
             },
             {
+              "name": "AriaLabel",
+              "type": "string",
+              "summary": "The accessible name; when omitted the consumer\u0026#39;s own label wiring is used.",
+              "required": false,
+              "inherited": true
+            },
+            {
               "name": "Class",
               "type": "string",
               "summary": "Extra classes, merged with the component\u0026#39;s own class list through \u003Ccode\u003EMerge\u003C/code\u003E.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Disabled",
+              "type": "bool",
+              "summary": "Disables the control: it cannot receive focus, change its value or post one.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Id",
+              "type": "string",
+              "summary": "The element id, used by a \u003Ccode\u003EFieldLabel For\u003C/code\u003E and by the control itself.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Name",
+              "type": "string",
+              "summary": "The native \u003Ccode\u003Ename\u003C/code\u003E the control contributes to a form post.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Required",
+              "type": "bool",
+              "summary": "Marks the field required for native and ARIA validation.",
               "required": false,
               "inherited": true
             },
@@ -31751,7 +32268,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/switch"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/switch",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "table",
@@ -32087,7 +32606,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/table"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/table",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "tabs",
@@ -32204,7 +32725,7 @@
             {
               "name": "ShowCloseOnHover",
               "type": "bool",
-              "summary": "Reveals the close control only on trigger hover or keyboard focus.",
+              "summary": "Reveals the close control only while the list is hovered or holds keyboard focus.",
               "required": false,
               "inherited": false
             },
@@ -32401,6 +32922,13 @@
           "isComponent": true,
           "parameters": [
             {
+              "name": "AriaLabel",
+              "type": "string",
+              "summary": "The accessible name of the tab, forwarded as \u003Ccode\u003Earia-label\u003C/code\u003E. Use it for a tab whose content is an icon only: an icon contributes no text, so the tab would otherwise have no name.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "Disabled",
               "type": "bool",
               "summary": "Disables the trigger.",
@@ -32448,7 +32976,22 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/tabs"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/tabs",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": [
+        {
+          "keys": "ArrowLeft / ArrowRight",
+          "action": "Moves between tabs (orientation-aware)."
+        },
+        {
+          "keys": "Home / End",
+          "action": "Selects the first or last tab."
+        },
+        {
+          "keys": "Enter / Space",
+          "action": "Activates the focused tab."
+        }
+      ]
     },
     {
       "slug": "text-animate",
@@ -32587,7 +33130,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/text-animate"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/text-animate",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "textarea",
@@ -32736,7 +33281,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/textarea"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/textarea",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "theme-service",
@@ -32781,7 +33328,9 @@
           ]
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/theme-service"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/theme-service",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "time-picker",
@@ -32985,7 +33534,22 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/time-picker"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/time-picker",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": [
+        {
+          "keys": "Alt\u002BArrowDown",
+          "action": "Opens the time columns."
+        },
+        {
+          "keys": "ArrowUp / ArrowDown",
+          "action": "Steps the focused column."
+        },
+        {
+          "keys": "Enter",
+          "action": "Commits the value."
+        }
+      ]
     },
     {
       "slug": "timeline",
@@ -33064,7 +33628,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/timeline"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/timeline",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "toast",
@@ -33159,7 +33725,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/toast"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/toast",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "toggle",
@@ -33247,7 +33815,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/toggle"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/toggle",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "toggle-group",
@@ -33470,7 +34040,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/toggle-group"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/toggle-group",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "tooltip",
@@ -33777,7 +34349,18 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/tooltip"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/tooltip",
+      "accessibility": "The trigger references the tooltip content only while it is open; the content itself has role=\u0022tooltip\u0022.",
+      "keyboard": [
+        {
+          "keys": "Escape",
+          "action": "Closes the tooltip."
+        },
+        {
+          "keys": "Tab",
+          "action": "Moves focus and closes the tooltip."
+        }
+      ]
     },
     {
       "slug": "tour",
@@ -33948,7 +34531,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/tour"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/tour",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "trace",
@@ -34328,7 +34913,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/trace"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/trace",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "transcript-viewer",
@@ -34442,7 +35029,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/transcript-viewer"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/transcript-viewer",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "tree",
@@ -34717,7 +35306,22 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/tree"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/tree",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": [
+        {
+          "keys": "ArrowUp / ArrowDown",
+          "action": "Moves the focused row."
+        },
+        {
+          "keys": "ArrowRight / ArrowLeft",
+          "action": "Expands or collapses the focused row."
+        },
+        {
+          "keys": "Home / End",
+          "action": "Jumps to the first or last row."
+        }
+      ]
     },
     {
       "slug": "typography",
@@ -34725,7 +35329,9 @@
       "description": "Styles for headings, paragraphs, lists, etc.",
       "group": "Utilities",
       "types": [],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/typography"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/typography",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "validation",
@@ -34985,7 +35591,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/validation"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/validation",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "virtual-keyboard",
@@ -35125,7 +35733,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/virtual-keyboard"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/virtual-keyboard",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "voice-input",
@@ -35286,7 +35896,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/voice-input"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/voice-input",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     },
     {
       "slug": "voice-picker",
@@ -35409,7 +36021,9 @@
           "methods": []
         }
       ],
-      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/voice-picker"
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/voice-picker",
+      "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
+      "keyboard": []
     }
   ],
   "aiElements": [
@@ -37733,6 +38347,11 @@
       "page": "DataTableDocs",
       "title": "Filter Bar",
       "code": "\u003Cdiv class=\u0022flex w-full flex-col gap-3\u0022\u003E\n    \u003CDataTableFilterBar TItem=\u0022PaymentRow\u0022 Columns=\u0022_filterColumns\u0022 @bind-Selected=\u0022_filterSelected\u0022 /\u003E\n    \u003Cp class=\u0022text-sm text-muted-foreground\u0022\u003ESelected filters: @FilterSummary.\u003C/p\u003E\n\u003C/div\u003E"
+    },
+    {
+      "page": "DataTableDocs",
+      "title": "Filter Menu, Selection and Column Window",
+      "code": "\u003CDataTable TItem=\u0022PaymentRow\u0022 Items=\u0022_payments\u0022 Columns=\u0022_windowColumns\u0022\n           RowId=\u0022payment =\u003E payment.Id\u0022 @bind-SelectedIds=\u0022_windowSelected\u0022\n           ShowGlobalFilter=\u0022false\u0022 ShowFilterBar=\u0022false\u0022 ShowFilterMenu=\u0022true\u0022\n           SelectionBarContent=\u0022WindowSelectionActions\u0022\n           VirtualizeColumns=\u0022true\u0022 VisibleColumnCount=\u00222\u0022 ShowColumnWindowControls=\u0022true\u0022\n           PageSize=\u00225\u0022 ShowPagination=\u0022false\u0022 Class=\u0022w-full\u0022 /\u003E\n\u003Cp class=\u0022text-sm text-muted-foreground\u0022\u003E\n    The menu replaces the inline filter bar, a selected row opens the action bar, and the\n    arrows page the column window two columns at a time.\n\u003C/p\u003E"
     },
     {
       "page": "DataTableDocs",

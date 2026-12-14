@@ -85,6 +85,19 @@ public partial class SignaturePad : ShadcnEditableValueBase<string>, IAsyncDispo
 
     private bool IsInvalid => EditContextBridge.IsInvalid(CurrentEditContext, ValueExpression);
 
+    /// <summary>True when the bound field or the enclosing <c>Field</c> marks the pad invalid.</summary>
+    private bool Invalid => IsInvalid || FieldInvalid;
+
+    /// <summary>The text <c>aria-invalid</c>/<c>data-invalid</c> receive, or <see langword="null"/> when valid.</summary>
+    private string? InvalidText => Invalid ? "true" : null;
+
+    /// <summary>
+    /// The canvas description: the field's registered description/error ids followed by the internal
+    /// status span, which standalone use keeps as its only description.
+    /// </summary>
+    private string CanvasDescribedBy =>
+        string.IsNullOrEmpty(FieldDescribedBy) ? DescriptionId : string.Concat(FieldDescribedBy, " ", DescriptionId);
+
     private bool ControlsDisabled => Disabled || ReadOnly;
 
     private string EffectiveAriaLabel => AriaLabel ?? ShadcnLocalizer.Get("Signature pad");
