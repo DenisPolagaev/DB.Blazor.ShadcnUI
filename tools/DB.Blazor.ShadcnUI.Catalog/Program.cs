@@ -30,17 +30,25 @@ var groupBySlug = DocCatalog.ComponentGroups
     .ToDictionary(pair => pair.Slug, pair => pair.Name, StringComparer.OrdinalIgnoreCase);
 
 var components = DocCatalog.Components
-    .Select(entry => new ComponentDoc(
-        entry.Slug,
-        entry.Name,
-        entry.Description,
-        groupBySlug.GetValueOrDefault(entry.Slug, "More"),
-        ComponentFamilies.Resolve(entry.Slug).Select(ToTypeDoc).ToList(),
-        $"{docsBase}/docs/components/{entry.Slug}",
-        ComponentA11y.Accessibility(entry.Slug),
-        ComponentA11y.Keyboard(entry.Slug)
-            .Select(binding => new KeyboardDoc(binding.Keys, binding.Action))
-            .ToList()))
+    .Select(entry =>
+    {
+        var lifecycle = LifecycleOf(entry.Slug, version);
+        return new ComponentDoc(
+            entry.Slug,
+            entry.Name,
+            entry.Description,
+            groupBySlug.GetValueOrDefault(entry.Slug, "More"),
+            lifecycle.Status,
+            lifecycle.Since,
+            lifecycle.Deprecated,
+            lifecycle.Replacement,
+            ComponentFamilies.Resolve(entry.Slug).Select(ToTypeDoc).ToList(),
+            $"{docsBase}/docs/components/{entry.Slug}",
+            ComponentA11y.Accessibility(entry.Slug),
+            ComponentA11y.Keyboard(entry.Slug)
+                .Select(binding => new KeyboardDoc(binding.Keys, binding.Action))
+                .ToList());
+    })
     .OrderBy(entry => entry.Slug, StringComparer.Ordinal)
     .ToList();
 
@@ -155,6 +163,16 @@ await File.WriteAllTextAsync(output, json.ReplaceLineEndings("\n") + "\n");
 
 Console.WriteLine($"Wrote {output} ({json.Length:N0} chars, {components.Count} components, {examples.Count} examples).");
 
+// The lifecycle a component advertises in the catalogue and the registry. Everything shipped today
+// is stable from the current package version; a release that previews or retires a slug overrides
+// just that entry here, so the JSON gains `beta`/`deprecated` without touching the docs catalogue.
+//
+//   "old-table" => new ComponentLifecycle("deprecated", "0.6.0", "0.8.0", "data-table"),
+static ComponentLifecycle LifecycleOf(string slug, string version) => slug switch
+{
+    _ => new ComponentLifecycle("stable", version),
+};
+
 static TypeDoc ToTypeDoc(Type type)
 {
     var api = ComponentApi.For(type);
@@ -234,10 +252,25 @@ internal sealed record ComponentDoc(
     string Name,
     string Description,
     string Group,
+    string Status,
+    string Since,
+    string Deprecated,
+    string Replacement,
     IReadOnlyList<TypeDoc> Types,
     string DocsUrl,
     string Accessibility,
     IReadOnlyList<KeyboardDoc> Keyboard);
+
+/// <summary>
+/// The migration stamps of one component: <c>Status</c> is <c>stable</c> or <c>beta</c>,
+/// <c>Since</c> the package version the component first shipped in, <c>Deprecated</c> the version
+/// that retired it (empty while supported) and <c>Replacement</c> the slug to use instead.
+/// </summary>
+internal sealed record ComponentLifecycle(
+    string Status,
+    string Since,
+    string Deprecated = "",
+    string Replacement = "");
 
 internal sealed record KeyboardDoc(string Keys, string Action);
 

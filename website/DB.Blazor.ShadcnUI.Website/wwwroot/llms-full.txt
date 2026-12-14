@@ -142,7 +142,9 @@ The layout of a chat thread: a header, the messages and the composer. Without a 
 - `Runtime` (IShadcnChatRuntime): The state and the commands of the thread. When it is set, the messages slot renders `RuntimeContent` — or, when that fragment is `null`, the built-in thread renderer — and the component re-renders on every `Changed`; when it is `null` the thread is a plain layout and `ChildContent`/`EmptyContent` are used.
 - `RuntimeContent` (RenderFragment<IShadcnChatRuntime>): The messages slot when `Runtime` is set: the runtime is passed into the fragment so the content can render `Messages` and call `CancelAsync` or `RetryAsync`. Ignored when `Runtime` is `null`; when the fragment is not set the built-in thread renderer fills the slot instead (and the `ChildContent`/ `EmptyContent` path applies only without a runtime).
 - `Title` (string): Thread title, for example `New Thread`; omitted when `Header` is set.
-- `ToolContentTemplate` (RenderFragment<AiToolCall>): Replaces the body of every `AiTool` the built-in thread renderer creates, so one tool call can be shown as a card of its own (see `ContentTemplate`). Ignored when `RuntimeContent` or `MessageTemplate` is set.
+- `ToolContentTemplate` (RenderFragment<AiToolCall>): Replaces the body of every `AiTool` the built-in thread renderer creates — the fallback for a call whose name is not in `ToolTemplates`. A tool call can be shown as a card of its own (see `ContentTemplate`). Ignored when `RuntimeContent` or `MessageTemplate` is set.
+- `ToolTemplates` (IReadOnlyDictionary<string, RenderFragment<AiToolCall>>): Per-name body templates of the built-in thread renderer, keyed by `Name`. A call whose name is present renders `ToolTemplates[name]` as its `ContentTemplate`; every other call falls back to `ToolContentTemplate` and then to the default input/output/error body. That lets a host keep one card type per tool (`run_command` → terminal, `show_chart` → chart) without inspecting the call in a single catch-all fragment. Ignored when `RuntimeContent` or `MessageTemplate` is set.
+- `UseMarkdown` (bool, default true): Renders an `AiTextPart` through `Markdown` inside the bubble — the default, because a model answers in Markdown. `Streaming` becomes `Streaming`, so a token stream is throttled instead of re-parsed on every token. Set it to `false` to keep the plain, pre-wrapped text path (for a host whose transport already sends HTML or whose answers are plain text).
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `ChildContent` (RenderFragment): The content rendered inside the part.
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
@@ -2460,6 +2462,7 @@ The deep-data-table additions: persisted settings, shift/range selection, typed-
 - `ShowColumnWindowControls` (bool): Renders a pair of previous/next controls that move the `VirtualizeColumns` window without a consumer scroll handler. Off by default, so a table that does not set it renders exactly as before.
 - `ShowExpandAll` (bool): Renders the &quot;Expand all rows&quot;/&quot;Collapse all rows&quot; toolbar button when `RowDetail` or `LoadChildData` is set. Defaults to `true`.
 - `ShowFilterBar` (bool): Renders the `DataTableFilterBar 1` inline filter controls in the toolbar. Defaults to `true`, so a table that does not set it renders exactly as before.
+- `ShowFilterChips` (bool): Renders the `DataTableFilterChips 1` strip — one removable chip per active filter or advanced condition, plus &quot;Clear all&quot; — under the toolbar and above the table. Defaults to `true`; the strip renders no markup while no filter is active, and a blank text term or an empty condition slot never produces a chip.
 - `ShowFilterMenu` (bool): Adds the `DataTableFilterMenu 1` — a single &quot;Filter&quot; button with the active filter count, a searchable column list and a &quot;Clear all&quot; action — next to the toolbar filter controls. Off by default, so `DataTableFilterBar 1` stays the default and compact path.
 - `ShowFooter` (bool): Renders the table footer: aggregate cells, or `FooterTemplate`.
 - `ShowGlobalFilter` (bool): Renders the global filter input. The tasks example filters through column filters only, so a consumer that configures `FilterKind` can turn this off.
@@ -2515,6 +2518,18 @@ The toolbar filter controls of a `DataTable 1`, extracted so a consumer can plac
 - `Style` (string): Inline style for the root element.
 - event `OnReset` (EventCallback): Raised when Reset is pressed. Without a delegate Reset clears `Selected`.
 - event `SelectedChanged` (EventCallback<IReadOnlyList<DataTableColumnFilter>>): Raised with the complete filter state after a text change, a facet toggle or a clear.
+
+### DataTableFilterChips<TItem>
+
+The active-filter chips of a `DataTable 1`: one removable chip per active filter (a simple text or faceted filter) or per active condition (an advanced filter), plus a &quot;Clear all&quot; action. Clicking a chip removes exactly that filter or condition.
+
+- `Columns` (IReadOnlyList<DataTableColumn<TItem>>): The table&#39;s columns; used to resolve the header of a filtered column. A filter whose column is not in the list (a column that is no longer part of the table) still renders, using its id as the header, so a stale entry in a restored state stays removable.
+- `Selected` (IReadOnlyList<DataTableColumnFilter>): The current filter state; blank filters and blank conditions render no chip.
+- `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
+- `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
+- `Style` (string): Inline style for the root element.
+- event `OnReset` (EventCallback): Raised when &quot;Clear all&quot; is pressed. Without a delegate the chips report an empty list.
+- event `SelectedChanged` (EventCallback<IReadOnlyList<DataTableColumnFilter>>): Raised with the complete filter state after a chip removal.
 
 ### DataTableFilterColumnEditor<TItem>
 
@@ -5599,6 +5614,7 @@ shadcn/ui `Select` root: the cascading context of a listbox select. It holds the
 - `DefaultValue` (TItem): Initial value of an uncontrolled select.
 - `DefaultValues` (IReadOnlyList<TItem>): Initial values of an uncontrolled multiple select.
 - `EmptyText` (string): Text of the empty row shown when a provider or the filter returns nothing; localized “No results.” when omitted.
+- `IgnoreFieldContext` (bool): Opts the select out of the enclosing `Field` context: the trigger then renders neither the field&#39;s `aria-describedby`/`aria-invalid` nor its control id. Used by a composite field (the phone input&#39;s country selector) whose own control carries the field&#39;s ARIA, so the nested select does not describe the field twice. Standalone behaviour is unchanged and `false` by default.
 - `ItemDisabled` (Func<TItem, bool>): Disables an item generated from `Items`.
 - `ItemTemplate` (RenderFragment<TItem>): Item content when `Items` is set; defaults to `ToStringFunc`.
 - `Items` (IEnumerable<TItem>): Declarative items: when set, the list is generated from this collection instead of the `SelectItem` children. The manual children remain supported by leaving this `null`.

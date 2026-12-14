@@ -8,6 +8,11 @@
       "type": "registry:ui",
       "title": "Accordion",
       "description": "A vertically stacked set of interactive headings that each reveal a section of content.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/accordion",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -33,6 +38,11 @@
       "type": "registry:ui",
       "title": "Action Bar",
       "description": "A floating toolbar for the current text selection or an explicit selection mode.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/action-bar",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -51,6 +61,11 @@
       "type": "registry:ui",
       "title": "AI Elements",
       "description": "Typed conversation primitives for AI agents: tool calls, reasoning, sources, plans, queues, confirmations and chat.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/ai",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -112,6 +127,11 @@
       "type": "registry:ui",
       "title": "Alert",
       "description": "Displays a callout for user attention.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/alert",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -136,6 +156,11 @@
       "type": "registry:ui",
       "title": "Alert Dialog",
       "description": "A modal dialog that interrupts the user with important content and expects a response.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/alert-dialog",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -172,6 +197,11 @@
       "type": "registry:ui",
       "title": "Aspect Ratio",
       "description": "Displays content within a desired ratio.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/aspect-ratio",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -190,6 +220,11 @@
       "type": "registry:ui",
       "title": "Attachment",
       "description": "Displays a file or image attachment with media, metadata, upload state, and actions.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/attachment",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -224,6 +259,11 @@
       "type": "registry:ui",
       "title": "Avatar",
       "description": "An image element with a fallback for representing the user.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/avatar",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -252,6 +292,11 @@
       "type": "registry:ui",
       "title": "Background Pattern",
       "description": "Grid, dots, retro-grid, meteor and gradient backgrounds.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/background-pattern",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -270,6 +315,11 @@
       "type": "registry:ui",
       "title": "Badge",
       "description": "Displays a badge or a component that looks like a badge.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/badge",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -291,6 +341,11 @@
       "type": "registry:ui",
       "title": "Barcode",
       "description": "Renders 1D barcodes as SVG — Code 128, EAN, UPC, Code 39 and more.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/barcode",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -314,6 +369,11 @@
       "type": "registry:ui",
       "title": "Breadcrumb",
       "description": "Displays the path to the current resource using a hierarchy of links.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/breadcrumb",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -344,6 +404,11 @@
       "type": "registry:ui",
       "title": "Bubble",
       "description": "Displays conversational content in a message bubble. Supports variants, alignment, grouping, reactions, and collapsible content.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/bubble",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -368,6 +433,11 @@
       "type": "registry:ui",
       "title": "Button",
       "description": "Displays a button or a component that looks like a button.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/button",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -386,6 +456,11 @@
       "type": "registry:ui",
       "title": "Button Group",
       "description": "A container that groups related buttons together with consistent styling.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/button-group",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -408,6 +483,11 @@
       "type": "registry:ui",
       "title": "Calendar",
       "description": "A calendar component that allows users to select a date or a range of dates.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/calendar",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -427,6 +507,11 @@
       "type": "registry:ui",
       "title": "Card",
       "description": "Displays a card with header, content, and footer.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/card",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -457,6 +542,11 @@
       "type": "registry:ui",
       "title": "Carousel",
       "description": "A carousel with motion and swipe built using CSS scroll snap.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/carousel",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -483,6 +573,11 @@
       "type": "registry:ui",
       "title": "Cascader",
       "description": "A hierarchical picker with drill-down columns, search and asynchronous levels.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/cascader",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -502,6 +597,11 @@
       "type": "registry:ui",
       "title": "Chart",
       "description": "Beautiful charts built with SVG, without a charting library.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/chart",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -542,6 +642,11 @@
       "type": "registry:ui",
       "title": "Checkbox",
       "description": "A control that allows the user to toggle between checked and not checked.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/checkbox",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -560,6 +665,11 @@
       "type": "registry:ui",
       "title": "Code Block",
       "description": "Displays code with optional syntax highlighting, line numbers, diffs and actions.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/code-block",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -593,6 +703,11 @@
       "type": "registry:ui",
       "title": "Collapsible",
       "description": "An interactive component which expands/collapses a panel.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/collapsible",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -615,6 +730,11 @@
       "type": "registry:ui",
       "title": "Color Picker",
       "description": "A popover color picker with hex, RGB, HSL and OKLCH values.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/color-picker",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -634,6 +754,11 @@
       "type": "registry:ui",
       "title": "Combobox",
       "description": "Autocomplete input and command palette with a list of suggestions.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/combobox",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -685,6 +810,11 @@
       "type": "registry:ui",
       "title": "Command",
       "description": "Fast, composable, unstyled command menu for building command palettes.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/command",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -723,6 +853,11 @@
       "type": "registry:ui",
       "title": "Compare Slider",
       "description": "A before/after image comparison slider with keyboard control.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/compare-slider",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -741,6 +876,11 @@
       "type": "registry:ui",
       "title": "Confetti",
       "description": "A canvas confetti burst for celebrations.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/confetti",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -759,6 +899,11 @@
       "type": "registry:ui",
       "title": "Context Menu",
       "description": "Displays a menu to the user — triggered by a right click.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/context-menu",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -809,6 +954,11 @@
       "type": "registry:ui",
       "title": "Contribution Graph",
       "description": "A GitHub-style contribution calendar with levels and tooltips.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/contribution-graph",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -827,6 +977,11 @@
       "type": "registry:ui",
       "title": "Credit Card Input",
       "description": "Card number, expiry and CVC with brand detection and Luhn validation.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/credit-card-input",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -846,6 +1001,11 @@
       "type": "registry:ui",
       "title": "Cropper",
       "description": "An image cropper with pan, zoom, rotation, aspect ratio and shaped crop areas.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/cropper",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -864,6 +1024,11 @@
       "type": "registry:ui",
       "title": "Data Table",
       "description": "Powerful table and datagrids built using the Table components.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/data-table",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -886,6 +1051,8 @@
         "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTable.razor.cs",
         "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTableFilterBar.razor",
         "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTableFilterBar.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTableFilterChips.razor",
+        "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTableFilterChips.razor.cs",
         "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTableFilterColumnEditor.razor",
         "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTableFilterColumnEditor.razor.cs",
         "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTableFilterColumnState.cs",
@@ -902,6 +1069,11 @@
       "type": "registry:ui",
       "title": "Date Picker",
       "description": "A date picker component with range and presets.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/date-picker",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -924,6 +1096,11 @@
       "type": "registry:ui",
       "title": "Dialog",
       "description": "A window overlaid on either the primary window or another dialog window.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/dialog",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -972,6 +1149,11 @@
       "type": "registry:ui",
       "title": "Direction",
       "description": "A provider component that sets the text direction for your application.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/direction",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -990,6 +1172,11 @@
       "type": "registry:ui",
       "title": "Dock",
       "description": "A macOS-style magnifying dock for navigation and actions.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/dock",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -1012,6 +1199,11 @@
       "type": "registry:ui",
       "title": "Drawer",
       "description": "A drawer component for React.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/drawer",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -1044,6 +1236,11 @@
       "type": "registry:ui",
       "title": "Dropdown Menu",
       "description": "Displays a menu to the user — such as a set of actions or functions — triggered by a button.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/dropdown-menu",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -1088,6 +1285,11 @@
       "type": "registry:ui",
       "title": "Duration Picker",
       "description": "A TimeSpan picker for days, hours, minutes and seconds.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/duration-picker",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -1106,6 +1308,11 @@
       "type": "registry:ui",
       "title": "Emoji Picker",
       "description": "A searchable emoji picker with categories, shortcodes, skin tones and virtualization.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/emoji-picker",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -1125,6 +1332,11 @@
       "type": "registry:ui",
       "title": "Empty",
       "description": "Use the Empty component to display an empty state.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/empty",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -1153,6 +1365,11 @@
       "type": "registry:ui",
       "title": "Event Calendar",
       "description": "Month, week, day, agenda and year views with drag, resize and server data.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/event-calendar",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -1172,6 +1389,11 @@
       "type": "registry:ui",
       "title": "Field",
       "description": "Combine labels, controls, and help text to compose accessible form fields.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/field",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -1208,6 +1430,11 @@
       "type": "registry:ui",
       "title": "File Upload",
       "description": "A dropzone and queue for selecting, validating and uploading files.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/file-upload",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -1227,6 +1454,11 @@
       "type": "registry:ui",
       "title": "Gantt",
       "description": "An interactive Gantt timeline with dependencies, milestones, drag and resize.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/gantt",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -1246,6 +1478,11 @@
       "type": "registry:ui",
       "title": "Graph",
       "description": "The Graph component family.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -1351,6 +1588,11 @@
       "type": "registry:ui",
       "title": "Hover Card",
       "description": "For sighted users to preview content available behind a link.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/hover-card",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -1373,6 +1615,11 @@
       "type": "registry:ui",
       "title": "Icons",
       "description": "Switch the glyph set of every component for Lucide, Tabler, Hugeicons, Phosphor or Remixicon.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/icons",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -1432,6 +1679,11 @@
       "type": "registry:ui",
       "title": "Input",
       "description": "Displays a form input field or a component that looks like an input field.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/input",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -1451,6 +1703,11 @@
       "type": "registry:ui",
       "title": "Input Group",
       "description": "A set of composable input components for building rich form controls.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/input-group",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -1479,6 +1736,11 @@
       "type": "registry:ui",
       "title": "Input OTP",
       "description": "Accessible one-time password component with copy paste functionality.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/input-otp",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -1502,6 +1764,11 @@
       "type": "registry:ui",
       "title": "Item",
       "description": "A flexible component for displaying an item in a container.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/item",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -1537,6 +1804,11 @@
       "type": "registry:ui",
       "title": "Kanban",
       "description": "A drag-and-drop board with columns, cards, WIP limits and keyboard moves.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/kanban",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -1556,6 +1828,11 @@
       "type": "registry:ui",
       "title": "Kbd",
       "description": "Used to display keyboard keys or shortcuts.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/kbd",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -1576,6 +1853,11 @@
       "type": "registry:ui",
       "title": "Label",
       "description": "Renders an accessible label associated with controls.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/label",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -1594,6 +1876,11 @@
       "type": "registry:ui",
       "title": "Live Region",
       "description": "An ARIA live announcer for asynchronous status and validation messages.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/live-region",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -1612,6 +1899,11 @@
       "type": "registry:ui",
       "title": "Live Waveform",
       "description": "A microphone level visualizer for recording and voice activity.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/live-waveform",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -1630,6 +1922,11 @@
       "type": "registry:ui",
       "title": "Markdown",
       "description": "Renders Markdown, GFM tables and task lists, code blocks and streamed content.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/markdown",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -1649,6 +1946,11 @@
       "type": "registry:ui",
       "title": "Markdown Editor",
       "description": "Markdown editing with toolbar, split preview and source mode.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/markdown-editor",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -1670,6 +1972,11 @@
       "type": "registry:ui",
       "title": "Marker",
       "description": "Displays an inline status, system note, bordered row, or labeled separator in a conversation.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/marker",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -1692,6 +1999,11 @@
       "type": "registry:ui",
       "title": "Marquee",
       "description": "An infinite scrolling marquee for logos, cards or testimonials.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/marquee",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -1710,6 +2022,11 @@
       "type": "registry:ui",
       "title": "Media Player",
       "description": "An audio/video player with a playlist, progress, volume and fullscreen.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/media-player",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -1728,6 +2045,11 @@
       "type": "registry:ui",
       "title": "Mention",
       "description": "Textarea mentions with an @ trigger, async suggestions and keyboard navigation.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/mention",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -1747,6 +2069,11 @@
       "type": "registry:ui",
       "title": "Menubar",
       "description": "A visually persistent menu common in desktop applications.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/menubar",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -1795,6 +2122,11 @@
       "type": "registry:ui",
       "title": "Message",
       "description": "Displays a message in a conversation, with optional avatar, header, footer, and alignment.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/message",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -1823,6 +2155,11 @@
       "type": "registry:ui",
       "title": "Message Scroller",
       "description": "A chat scroll container that anchors turns, opens saved transcripts, follows streamed responses, loads history without jumping, and jumps to any message.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/message-scroller",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -1851,6 +2188,11 @@
       "type": "registry:ui",
       "title": "Native Select",
       "description": "A native select element with a custom chevron and consistent styling.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/native-select",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -1873,6 +2215,11 @@
       "type": "registry:ui",
       "title": "Navigation Menu",
       "description": "A collection of links for navigating websites.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/navigation-menu",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -1908,6 +2255,11 @@
       "type": "registry:ui",
       "title": "Number Field",
       "description": "A number input with formatted values, steppers, clamping and precision.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/number-field",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -1926,6 +2278,11 @@
       "type": "registry:ui",
       "title": "Number Ticker",
       "description": "An animated number counter with formatting and easing.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/number-ticker",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -1944,6 +2301,11 @@
       "type": "registry:ui",
       "title": "Pagination",
       "description": "Pagination with page navigation, next and previous links.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/pagination",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -1974,6 +2336,11 @@
       "type": "registry:ui",
       "title": "PDF Document",
       "description": "Printable A4/Letter documents, invoices, reports and tables.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/pdf-document",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -2008,6 +2375,11 @@
       "type": "registry:ui",
       "title": "Phone Input",
       "description": "A phone number field with country selection, formatting and validation.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/phone-input",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -2028,6 +2400,11 @@
       "type": "registry:ui",
       "title": "Pivot Table",
       "description": "A data-driven pivot table with nested headers, aggregates and totals.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/pivot-table",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -2046,6 +2423,11 @@
       "type": "registry:ui",
       "title": "Popover",
       "description": "Displays rich content in a portal, triggered by a button.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/popover",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -2076,6 +2458,11 @@
       "type": "registry:ui",
       "title": "Progress",
       "description": "Displays an indicator showing the completion progress of a task.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/progress",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -2094,6 +2481,11 @@
       "type": "registry:ui",
       "title": "Prompt Input",
       "description": "A message composer with attachments, auto-grow, submit and stop.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/prompt-input",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -2112,6 +2504,11 @@
       "type": "registry:ui",
       "title": "Query Builder",
       "description": "Nested AND/OR rules with typed values and SQL preview.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/query-builder",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -2136,6 +2533,11 @@
       "type": "registry:ui",
       "title": "Questionnaire",
       "description": "A multi-step questionnaire with choices, freeform input and validation.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/questionnaire",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -2189,6 +2591,11 @@
       "type": "registry:ui",
       "title": "Radio Group",
       "description": "A set of checkable buttons — known as radio buttons — where no more than one can be checked at a time.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/radio-group",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -2209,6 +2616,11 @@
       "type": "registry:ui",
       "title": "Rating",
       "description": "A star rating with hover preview, half precision and keyboard support.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/rating",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -2227,6 +2639,11 @@
       "type": "registry:ui",
       "title": "Relative Time",
       "description": "A live-updating relative timestamp with an absolute tooltip.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/relative-time",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -2246,6 +2663,11 @@
       "type": "registry:ui",
       "title": "Resizable",
       "description": "Accessible resizable panel groups and layouts with keyboard support.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/resizable",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -2268,6 +2690,11 @@
       "type": "registry:ui",
       "title": "Response Stream",
       "description": "Reveals streamed text character by character with a cursor.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/response-stream",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -2286,6 +2713,11 @@
       "type": "registry:ui",
       "title": "Rich Text Editor",
       "description": "A contenteditable editor with formatting, tables, source mode and undo/redo.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/rich-text-editor",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -2304,6 +2736,11 @@
       "type": "registry:ui",
       "title": "Scroll Area",
       "description": "Augments native scroll functionality for custom, cross-browser styling.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/scroll-area",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -2324,6 +2761,11 @@
       "type": "registry:ui",
       "title": "Scroll Spy",
       "description": "Highlights the section currently in view and scrolls to anchors.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/scroll-spy",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -2342,6 +2784,11 @@
       "type": "registry:ui",
       "title": "Select",
       "description": "Displays a list of options for the user to pick from, triggered by a button.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/select",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -2383,6 +2830,11 @@
       "type": "registry:ui",
       "title": "Separator",
       "description": "Visually or semantically separates content.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/separator",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -2401,6 +2853,11 @@
       "type": "registry:ui",
       "title": "Sheet",
       "description": "Extends the Dialog component to display content that complements the main content of the screen.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/sheet",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -2433,6 +2890,11 @@
       "type": "registry:ui",
       "title": "Sidebar",
       "description": "A composable, themeable and customizable sidebar component.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/sidebar",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -2495,6 +2957,11 @@
       "type": "registry:ui",
       "title": "Signature Pad",
       "description": "A canvas signature pad with undo, clear and PNG export.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/signature-pad",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -2513,6 +2980,11 @@
       "type": "registry:ui",
       "title": "Skeleton",
       "description": "Use to show a placeholder while content is loading.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/skeleton",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -2531,6 +3003,11 @@
       "type": "registry:ui",
       "title": "Slider",
       "description": "An input where the user selects a value from within a given range.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/slider",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -2549,6 +3026,11 @@
       "type": "registry:ui",
       "title": "Sortable",
       "description": "A drag-and-drop list with pointer and keyboard reordering.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/sortable",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -2568,6 +3050,11 @@
       "type": "registry:ui",
       "title": "Spinner",
       "description": "An indicator that can be used to show a loading state.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/spinner",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -2586,6 +3073,11 @@
       "type": "registry:ui",
       "title": "Spreadsheet",
       "description": "A spreadsheet grid with formulas, CSV and XLSX import/export.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/spreadsheet",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -2608,6 +3100,11 @@
       "type": "registry:ui",
       "title": "Stepper",
       "description": "A sequence of steps that shows progress through a task.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/stepper",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -2630,6 +3127,11 @@
       "type": "registry:ui",
       "title": "Switch",
       "description": "A control that allows the user to toggle between checked and not checked.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/switch",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -2648,6 +3150,11 @@
       "type": "registry:ui",
       "title": "Table",
       "description": "A responsive table component.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/table",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -2680,6 +3187,11 @@
       "type": "registry:ui",
       "title": "Tabs",
       "description": "A set of layered sections of content — known as tab panels — that are displayed one at a time.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/tabs",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -2706,6 +3218,11 @@
       "type": "registry:ui",
       "title": "Text Animate",
       "description": "Typing, rotate, morph and per-character text animations.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/text-animate",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -2723,6 +3240,11 @@
       "type": "registry:ui",
       "title": "Textarea",
       "description": "Displays a form textarea or a component that looks like a textarea.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/textarea",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -2741,6 +3263,11 @@
       "type": "registry:ui",
       "title": "Theme Service",
       "description": "Preset, dark-mode and WCAG persistence with cookie and query-string support.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/theme-service",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -2764,6 +3291,11 @@
       "type": "registry:ui",
       "title": "Time Picker",
       "description": "A time field with an editable input and hour, minute and second columns.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/time-picker",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -2782,6 +3314,11 @@
       "type": "registry:ui",
       "title": "Timeline",
       "description": "A vertical or horizontal timeline of events with states and rich content.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/timeline",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -2800,6 +3337,11 @@
       "type": "registry:ui",
       "title": "Toast",
       "description": "A succinct message that is displayed temporarily.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/toast",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -2822,6 +3364,11 @@
       "type": "registry:ui",
       "title": "Toggle",
       "description": "A two-state button that can be either on or off.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/toggle",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -2840,6 +3387,11 @@
       "type": "registry:ui",
       "title": "Toggle Group",
       "description": "A set of two-state buttons that can be toggled on or off.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/toggle-group",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -2860,6 +3412,11 @@
       "type": "registry:ui",
       "title": "Tooltip",
       "description": "A popup that displays information related to an element when the element receives keyboard focus or the mouse hovers over it.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/tooltip",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -2888,6 +3445,11 @@
       "type": "registry:ui",
       "title": "Tour",
       "description": "A guided overlay that walks through targets with steps, progress and keyboard control.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/tour",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -2906,6 +3468,11 @@
       "type": "registry:ui",
       "title": "Trace",
       "description": "The building block for reasoning, tool calls, sources and more.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/trace",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -2938,6 +3505,11 @@
       "type": "registry:ui",
       "title": "Transcript Viewer",
       "description": "Transcript segments with timestamps, active playback and seek.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/transcript-viewer",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -2956,6 +3528,11 @@
       "type": "registry:ui",
       "title": "Tree",
       "description": "A hierarchical list with expansion, selection and tri-state checking.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/tree",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -2975,6 +3552,11 @@
       "type": "registry:ui",
       "title": "Validation",
       "description": "Renderless required, length, range, regex, compare and custom validators for the ambient EditForm.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/validation",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -3006,6 +3588,11 @@
       "type": "registry:ui",
       "title": "Virtual Keyboard",
       "description": "An on-screen keyboard for kiosks, terminals and accessibility.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/virtual-keyboard",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -3024,6 +3611,11 @@
       "type": "registry:ui",
       "title": "Voice Input",
       "description": "Speech-to-text dictation with interim transcripts and microphone selection.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/voice-input",
       "dependencies": [
         "DB.Blazor.ShadcnUI"
@@ -3042,6 +3634,11 @@
       "type": "registry:ui",
       "title": "Voice Picker",
       "description": "A voice list with language metadata and speech preview.",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
+      "package": "DB.Blazor.ShadcnUI",
       "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/voice-picker",
       "dependencies": [
         "DB.Blazor.ShadcnUI"

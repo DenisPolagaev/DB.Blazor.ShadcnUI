@@ -11,7 +11,7 @@
      class="@Classes" style="@RootStyle" @attributes="RootAttributes">
     <canvas id="@EffectiveId" data-slot="signature-canvas" role="application"
             aria-roledescription="@ShadcnLocalizer.Get("signature pad")"
-            aria-label="@EffectiveAriaLabel" aria-disabled="@(Disabled ? "true" : null)"
+            aria-label="@EffectiveAriaLabel" aria-labelledby="@Field?.LabelId" aria-disabled="@(Disabled ? "true" : null)"
             aria-required="@(Required ? "true" : null)"
             aria-describedby="@CanvasDescribedBy" aria-invalid="@InvalidText" data-invalid="@InvalidText"
             tabindex="@(Disabled ? "-1" : "0")"

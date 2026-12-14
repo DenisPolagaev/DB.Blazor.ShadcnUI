@@ -359,6 +359,7 @@ internal static class MarkdownHtml
                 output.Append(RewriteAttributes(raw, name, sanitize));
             }
 
+
             index = close + 1;
         }
 
@@ -438,7 +439,16 @@ internal static class MarkdownHtml
 
         var attributes = ParseAttributes(inner[(space + 1)..]);
         var hasRel = false;
-        var changed = sanitize || isLink;
+        var needsTaskListLabel = name == "input" &&
+                                 attributes.Any(static attribute =>
+                                     attribute.Name.Equals("type", StringComparison.OrdinalIgnoreCase) &&
+                                     string.Equals(attribute.Value, "checkbox", StringComparison.OrdinalIgnoreCase)) &&
+                                 !attributes.Any(static attribute =>
+                                     attribute.Name.Equals("aria-label", StringComparison.OrdinalIgnoreCase) ||
+                                     attribute.Name.Equals("aria-labelledby", StringComparison.OrdinalIgnoreCase) ||
+                                     attribute.Name.Equals("id", StringComparison.OrdinalIgnoreCase) ||
+                                     attribute.Name.Equals("title", StringComparison.OrdinalIgnoreCase));
+        var changed = sanitize || isLink || needsTaskListLabel;
 
         if (!changed)
         {
@@ -479,6 +489,15 @@ internal static class MarkdownHtml
         if (isLink && !hasRel)
         {
             builder.Append(" rel=\"noopener\"");
+        }
+
+        if (needsTaskListLabel)
+        {
+            // Markdig's task-list checkbox has no label of its own; without a name axe fails it as a
+            // form field. The state stays announced because the checkbox itself is not hidden.
+            builder.Append(" aria-label=\"");
+            builder.Append(WebUtility.HtmlEncode(ShadcnLocalizer.Get("Task list")));
+            builder.Append('"');
         }
 
         builder.Append('>');

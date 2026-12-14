@@ -60,7 +60,11 @@ public class KanbanTests : BunitContext
 
         var columns = cut.FindAll("[data-slot='kanban-column']");
         Assert.Equal(3, columns.Count);
-        Assert.All(columns, column => Assert.Equal("list", column.GetAttribute("role")));
+        Assert.All(columns, column => Assert.Equal("group", column.GetAttribute("role")));
+
+        var lists = cut.FindAll("[data-slot='kanban-column-content']");
+        Assert.Equal(3, lists.Count);
+        Assert.All(lists, list => Assert.Equal("list", list.GetAttribute("role")));
         Assert.Equal("todo", columns[0].GetAttribute("data-column-id"));
 
         var cards = cut.FindAll("[data-slot='kanban-card']");

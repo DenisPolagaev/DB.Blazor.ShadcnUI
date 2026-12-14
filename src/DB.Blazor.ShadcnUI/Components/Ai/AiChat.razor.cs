@@ -9,6 +9,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// host brings its own layout, otherwise through the built-in thread renderer.
 /// </summary>
 /// <remarks>
+/// <para>
 /// The thread can also be driven by an <see cref="IShadcnChatRuntime"/>: set <see cref="Runtime"/>
 /// and the messages slot renders the runtime's <see cref="IShadcnChatRuntime.Messages"/> through a
 /// built-in thread renderer, re-rendering every time the runtime raises
@@ -16,11 +17,23 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// when the host wants its own layout, and <see cref="MessageTemplate"/> overrides a single message
 /// inside the built-in one. The library still ships no network client — a SignalR hub, an SSE stream
 /// or a local echo implements the interface — so a thread works both with and without a runtime.
+/// </para>
+/// <para>
+/// The built-in renderer shows text through <see cref="Markdown"/> (opt out with
+/// <see cref="UseMarkdown"/>), gives attachments with a <see cref="AiChatAttachment.Url"/> a preview
+/// link (an image thumbnail for an image), and resolves a tool body per name through
+/// <see cref="ToolTemplates"/>/<see cref="ToolContentTemplate"/> before falling back to
+/// <see cref="AiTool"/>'s own body.
+/// </para>
 /// </remarks>
 public partial class AiChat : ShadcnPart, IDisposable
 {
     private IShadcnChatRuntime? _attachedRuntime;
     private bool _disposed;
+
+    /// <summary>Extensions that make an attachment an image when the transport sends a generic MIME type.</summary>
+    private static readonly string[] ImageExtensions =
+        [".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".svg", ".bmp"];
 
     /// <summary>Thread title, for example <c>New Thread</c>; omitted when <see cref="Header"/> is set.</summary>
     [Parameter]
@@ -105,12 +118,35 @@ public partial class AiChat : ShadcnPart, IDisposable
     public RenderFragment<AiChatMessage>? MessageTemplate { get; set; }
 
     /// <summary>
-    /// Replaces the body of every <see cref="AiTool"/> the built-in thread renderer creates, so one
-    /// tool call can be shown as a card of its own (see <see cref="AiTool.ContentTemplate"/>). Ignored
-    /// when <see cref="RuntimeContent"/> or <see cref="MessageTemplate"/> is set.
+    /// Renders an <see cref="AiTextPart"/> through <see cref="Markdown"/> inside the bubble — the
+    /// default, because a model answers in Markdown. <see cref="AiTextPart.Streaming"/> becomes
+    /// <see cref="Markdown.Streaming"/>, so a token stream is throttled instead of re-parsed on every
+    /// token. Set it to <see langword="false"/> to keep the plain, pre-wrapped text path (for a host
+    /// whose transport already sends HTML or whose answers are plain text).
+    /// </summary>
+    [Parameter]
+    public bool UseMarkdown { get; set; } = true;
+
+    /// <summary>
+    /// Replaces the body of every <see cref="AiTool"/> the built-in thread renderer creates — the
+    /// fallback for a call whose name is not in <see cref="ToolTemplates"/>. A tool call can be shown
+    /// as a card of its own (see <see cref="AiTool.ContentTemplate"/>). Ignored when
+    /// <see cref="RuntimeContent"/> or <see cref="MessageTemplate"/> is set.
     /// </summary>
     [Parameter]
     public RenderFragment<AiToolCall>? ToolContentTemplate { get; set; }
+
+    /// <summary>
+    /// Per-name body templates of the built-in thread renderer, keyed by <see cref="AiToolCall.Name"/>.
+    /// A call whose name is present renders <c>ToolTemplates[name]</c> as its
+    /// <see cref="AiTool.ContentTemplate"/>; every other call falls back to
+    /// <see cref="ToolContentTemplate"/> and then to the default input/output/error body. That lets a
+    /// host keep one card type per tool (<c>run_command</c> → terminal, <c>show_chart</c> → chart)
+    /// without inspecting the call in a single catch-all fragment. Ignored when
+    /// <see cref="RuntimeContent"/> or <see cref="MessageTemplate"/> is set.
+    /// </summary>
+    [Parameter]
+    public IReadOnlyDictionary<string, RenderFragment<AiToolCall>>? ToolTemplates { get; set; }
 
     private string? Classes => MergeClass("relative flex min-h-0 w-full flex-col gap-4 bg-background");
 
@@ -141,6 +177,24 @@ public partial class AiChat : ShadcnPart, IDisposable
         AiChatRole.System => "system",
         _ => "tool",
     };
+
+    /// <summary>
+    /// The body template of one tool call: the per-name entry when <see cref="ToolTemplates"/> has
+    /// one, otherwise the catch-all <see cref="ToolContentTemplate"/> (<see langword="null"/> lets
+    /// <see cref="AiTool"/> render its default input/output/error body).
+    /// </summary>
+    private RenderFragment<AiToolCall>? ToolTemplateOf(AiToolCall call) =>
+        ToolTemplates is { Count: > 0 } templates && templates.TryGetValue(call.Name, out var template)
+            ? template
+            : ToolContentTemplate;
+
+    /// <summary>
+    /// True when an attachment is an image, so the composer echo can show a thumbnail instead of a
+    /// file row: the MIME type wins, and a known extension covers a transport that only sends a name.
+    /// </summary>
+    private static bool IsImageAttachment(AiChatAttachment attachment) =>
+        attachment.ContentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase)
+        || ImageExtensions.Any(extension => attachment.Name.EndsWith(extension, StringComparison.OrdinalIgnoreCase));
 
     /// <inheritdoc />
     protected override void OnParametersSet()

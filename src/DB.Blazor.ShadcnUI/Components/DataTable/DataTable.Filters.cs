@@ -575,6 +575,13 @@ public partial class DataTable<TItem>
     private IReadOnlyList<DataTableColumnFilter> SnapshotColumnFilters() =>
         _filterSnapshot ??= BuildColumnFilters();
 
+    /// <summary>
+    /// Whether at least one column filter changes the row set; the chips strip and the toolbar badge
+    /// both read it, so a blank text term or a condition without a value never renders a control.
+    /// </summary>
+    private bool HasActiveColumnFilters =>
+        DataTableFilterRules.ActiveFilterCount(SnapshotColumnFilters()) > 0;
+
     private IReadOnlyList<DataTableColumnFilter> BuildColumnFilters()
     {
         var filters = new List<DataTableColumnFilter>();

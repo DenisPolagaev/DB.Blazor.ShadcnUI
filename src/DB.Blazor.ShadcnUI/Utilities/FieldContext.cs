@@ -4,8 +4,8 @@ using System.Linq.Expressions;
 namespace DB.Blazor.ShadcnUI;
 
 /// <summary>
-/// Shared identity of one <c>Field</c> and its parts: the ids the control, the description and the
-/// error region reuse, the registration flags that build <c>aria-describedby</c>, and the
+/// Shared identity of one <c>Field</c> and its parts: the ids the label, the control, the description
+/// and the error region reuse, the registration flags that build <c>aria-describedby</c>, and the
 /// invalid/required/disabled state a control mirrors.
 /// </summary>
 /// <remarks>
@@ -44,6 +44,12 @@ public sealed class FieldContext
 
     /// <summary>The id the field's control renders: <c>{field.ElementId}-control</c>.</summary>
     public string ControlId => _state.ControlId;
+
+    /// <summary>
+    /// The id the field's <c>FieldLabel</c> renders: <c>{field.ElementId}-label</c>. A focusable root
+    /// that <c>for</c> cannot label (a dropzone or a canvas) points its <c>aria-labelledby</c> here.
+    /// </summary>
+    public string LabelId => _state.LabelId;
 
     /// <summary>The id of the first registered <c>FieldDescription</c>: <c>{field.ElementId}-description</c>.</summary>
     public string DescriptionId => _state.DescriptionId;
@@ -146,11 +152,14 @@ internal sealed class FieldState
         ArgumentException.ThrowIfNullOrWhiteSpace(elementId);
         _onChanged = onChanged;
         ControlId = string.Concat(elementId, "-control");
+        LabelId = string.Concat(elementId, "-label");
         DescriptionId = string.Concat(elementId, "-description");
         ErrorId = string.Concat(elementId, "-error");
     }
 
     public string ControlId { get; }
+
+    public string LabelId { get; }
 
     public string DescriptionId { get; }
 

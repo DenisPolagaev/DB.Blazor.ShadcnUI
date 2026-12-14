@@ -321,6 +321,12 @@ html[data-accent-kind="gradient"] .graph-title-ink {
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
+  /* The label on a solid `bg-destructive` surface. shadcn v4 dropped this v3 token (its destructive
+     button is a 10% tint), but a 10% tint plus `text-destructive` is only ~4.1:1 for 12 px badge
+     text. Restoring the token lets an opaque destructive fill stay AA: near-white on the light-mode
+     red is 4.6:1, and the matching value in `.dark` (near-black on the light-red dark surface) is
+     6.9:1. Every preset inherits it from `presets/base.css`. */
+  --destructive-foreground: oklch(0.985 0 0);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
@@ -356,6 +362,9 @@ html[data-accent-kind="gradient"] .graph-title-ink {
   --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
+  /* Dark mode flips the polarity: the destructive surface is a light red, so its label must be
+     dark. See the light-mode note above. */
+  --destructive-foreground: oklch(0.145 0 0);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
@@ -412,6 +421,7 @@ html[data-accent-kind="gradient"] .graph-title-ink {
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);

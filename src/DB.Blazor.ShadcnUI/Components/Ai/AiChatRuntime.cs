@@ -63,7 +63,17 @@ public sealed record AiTextPart(string Text, bool Streaming = false) : AiChatPar
 /// <summary>The model's reasoning (“thinking”) text, shown in a collapsible block above the answer.</summary>
 /// <param name="Text">The reasoning text; usually replaced on every token while the model thinks.</param>
 /// <param name="Duration">How long the model reasoned, shown as a hint once the block is finished.</param>
-public sealed record AiReasoningPart(string Text, TimeSpan? Duration = null) : AiChatPart;
+/// <param name="Status">
+/// The lifecycle of the thinking block. <see cref="AiPartStatus.Success"/> by default — a finished
+/// block — and <see cref="AiPartStatus.Running"/> while the model is still thinking, which streams
+/// the text through <see cref="AiReasoning"/> instead of relying on the message status. The
+/// positional constructor stays source-compatible: <c>new AiReasoningPart("…", duration)</c> keeps
+/// working.
+/// </param>
+public sealed record AiReasoningPart(
+    string Text,
+    TimeSpan? Duration = null,
+    AiPartStatus Status = AiPartStatus.Success) : AiChatPart;
 
 /// <summary>One tool call of a message, from the arguments to the result.</summary>
 /// <param name="Call">
@@ -166,8 +176,8 @@ public sealed record AiChatMessage(
 public interface IShadcnChatRuntime
 {
     /// <summary>
-    /// The messages of the thread, oldest first. A runtime may return the same live list on every
-    /// read; enumerate it on the renderer thread rather than from a transport callback.
+    /// The messages of the thread, oldest first, as a snapshot: a transport callback may append or
+    /// replace messages on another thread while the caller enumerates the returned list.
     /// </summary>
     IReadOnlyList<AiChatMessage> Messages { get; }
 
@@ -215,9 +225,14 @@ public interface IShadcnChatRuntime
 /// </summary>
 /// <remarks>
 /// <para>
-/// The list and the flag are not thread-safe: mutate them from the thread that raises
-/// <see cref="Changed"/> (in Blazor that is the renderer's dispatcher, reached through
-/// <c>ComponentBase.InvokeAsync</c>), and let the components marshal the render.
+/// The list and the flag are guarded by an internal lock, so <see cref="AddMessage"/>,
+/// <see cref="ReplaceMessage"/> and <see cref="SetRunning"/> may be called straight from a transport
+/// callback (a SignalR hub handler, an SSE <c>fetch</c>, a background task) while the renderer reads
+/// the thread on its own thread. <see cref="Messages"/> hands out a snapshot, so enumerating it keeps
+/// working while the transport appends, and <see cref="Changed"/> is raised after the lock is
+/// released — a subscriber may read <see cref="Messages"/> or call a mutator again without deadlocking.
+/// The subscriber still marshals the render itself (in Blazor through <c>ComponentBase.InvokeAsync</c>),
+/// because the event may arrive on a transport thread.
 /// </para>
 /// <para>
 /// The command methods on this class only validate and forward: they never change
@@ -227,14 +242,33 @@ public interface IShadcnChatRuntime
 /// </remarks>
 public abstract class ShadcnChatRuntime : IShadcnChatRuntime
 {
+    private readonly Lock _sync = new();
     private readonly List<AiChatMessage> _messages = [];
     private bool _isRunning;
 
     /// <inheritdoc />
-    public IReadOnlyList<AiChatMessage> Messages => _messages;
+    public IReadOnlyList<AiChatMessage> Messages
+    {
+        get
+        {
+            lock (_sync)
+            {
+                return _messages.ToArray();
+            }
+        }
+    }
 
     /// <inheritdoc />
-    public bool IsRunning => _isRunning;
+    public bool IsRunning
+    {
+        get
+        {
+            lock (_sync)
+            {
+                return _isRunning;
+            }
+        }
+    }
 
     /// <inheritdoc />
     public event Action? Changed;
@@ -285,14 +319,20 @@ public abstract class ShadcnChatRuntime : IShadcnChatRuntime
 
     /// <summary>
     /// Appends <paramref name="message"/> to the thread and raises <see cref="Changed"/>. Call it from
-    /// the transport callback that receives a new message.
+    /// the transport callback that receives a new message; the call is safe from any thread and the
+    /// event arrives after the internal lock is released.
     /// </summary>
     /// <param name="message">The message to append.</param>
     /// <exception cref="ArgumentNullException"><paramref name="message"/> is <see langword="null"/>.</exception>
     protected void AddMessage(AiChatMessage message)
     {
         ArgumentNullException.ThrowIfNull(message);
-        _messages.Add(message);
+
+        lock (_sync)
+        {
+            _messages.Add(message);
+        }
+
         RaiseChanged();
     }
 
@@ -301,7 +341,8 @@ public abstract class ShadcnChatRuntime : IShadcnChatRuntime
     /// <paramref name="message"/>.<see cref="AiChatMessage.Id"/> in place — the way a streamed token,
     /// a tool output or a finished status is published — and raises <see cref="Changed"/>. The
     /// position and the id are kept. When no message has that id the message is appended, so the same
-    /// call also handles a transport that only sends snapshots.
+    /// call also handles a transport that only sends snapshots. The call is safe from any thread and
+    /// the event arrives after the internal lock is released.
     /// </summary>
     /// <param name="message">The new value of the message; the id identifies the message to update.</param>
     /// <exception cref="ArgumentNullException"><paramref name="message"/> is <see langword="null"/>.</exception>
@@ -309,33 +350,46 @@ public abstract class ShadcnChatRuntime : IShadcnChatRuntime
     {
         ArgumentNullException.ThrowIfNull(message);
 
-        for (var index = 0; index < _messages.Count; index++)
+        lock (_sync)
         {
-            if (string.Equals(_messages[index].Id, message.Id, StringComparison.Ordinal))
+            var replaced = false;
+            for (var index = 0; index < _messages.Count; index++)
             {
-                _messages[index] = message;
-                RaiseChanged();
-                return;
+                if (string.Equals(_messages[index].Id, message.Id, StringComparison.Ordinal))
+                {
+                    _messages[index] = message;
+                    replaced = true;
+                    break;
+                }
+            }
+
+            if (!replaced)
+            {
+                _messages.Add(message);
             }
         }
 
-        _messages.Add(message);
         RaiseChanged();
     }
 
     /// <summary>
     /// Sets <see cref="IsRunning"/> and raises <see cref="Changed"/> when the value actually changed —
-    /// a repeated <c>SetRunning(false)</c> does not re-render anything.
+    /// a repeated <c>SetRunning(false)</c> does not re-render anything. The call is safe from any
+    /// thread and the event arrives after the internal lock is released.
     /// </summary>
     /// <param name="running">The new busy state reported by the transport.</param>
     protected void SetRunning(bool running)
     {
-        if (_isRunning == running)
+        lock (_sync)
         {
-            return;
+            if (_isRunning == running)
+            {
+                return;
+            }
+
+            _isRunning = running;
         }
 
-        _isRunning = running;
         RaiseChanged();
     }
 

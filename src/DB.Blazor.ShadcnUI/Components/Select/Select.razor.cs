@@ -210,6 +210,16 @@ public partial class Select<TItem> : ShadcnFloatingFieldRoot, ISelectContext, ID
     public string? AutoComplete { get; set; }
 
     /// <summary>
+    /// Opts the select out of the enclosing <c>Field</c> context: the trigger then renders neither the
+    /// field's <c>aria-describedby</c>/<c>aria-invalid</c> nor its control id. Used by a composite
+    /// field (the phone input's country selector) whose own control carries the field's ARIA, so the
+    /// nested select does not describe the field twice. Standalone behaviour is unchanged and
+    /// <c>false</c> by default.
+    /// </summary>
+    [Parameter]
+    public bool IgnoreFieldContext { get; set; }
+
+    /// <summary>
     /// Declarative items: when set, the list is generated from this collection instead of the
     /// <c>SelectItem</c> children. The manual children remain supported by leaving this <c>null</c>.
     /// </summary>
@@ -253,22 +263,25 @@ public partial class Select<TItem> : ShadcnFloatingFieldRoot, ISelectContext, ID
     /// <summary>
     /// The id of the element that receives focus: an explicit <see cref="ShadcnFloatingFieldRoot.Id"/>
     /// wins over the enclosing field's <see cref="FieldContext.ControlId"/>, and the generated
-    /// <see cref="ShadcnOpenRoot.TriggerId"/> remains the fallback for a standalone select.
+    /// <see cref="ShadcnOpenRoot.TriggerId"/> remains the fallback for a standalone select (and for an
+    /// <see cref="IgnoreFieldContext"/> select).
     /// </summary>
-    public string ControlId => Id ?? FieldScope?.ControlId ?? TriggerId;
+    public string ControlId => Id ?? (IgnoreFieldContext ? null : FieldScope?.ControlId) ?? TriggerId;
 
     /// <summary>
     /// The ids the enclosing <c>Field</c> registered for its description and error, or
-    /// <c>null</c> when the select is standalone or the field has neither part — the value the
-    /// trigger writes to <c>aria-describedby</c>.
+    /// <c>null</c> when the select is standalone, ignores the field context or the field has neither
+    /// part — the value the trigger writes to <c>aria-describedby</c>.
     /// </summary>
-    public string? DescribedBy => FieldScope?.DescribedBy;
+    public string? DescribedBy => IgnoreFieldContext ? null : FieldScope?.DescribedBy;
 
     /// <summary>
     /// True when the select is invalid: the bound field has validation messages or the enclosing
-    /// <c>Field</c> is invalid. Drives <c>aria-invalid</c> and <c>data-invalid</c> on the trigger.
+    /// <c>Field</c> is invalid. Drives <c>aria-invalid</c> and <c>data-invalid</c> on the trigger. An
+    /// <see cref="IgnoreFieldContext"/> select only reports its own validation state.
     /// </summary>
-    public bool EffectiveInvalid => IsInvalid || FieldScope?.Invalid == true;
+    public bool EffectiveInvalid =>
+        IsInvalid || (!IgnoreFieldContext && FieldScope?.Invalid == true);
 
     /// <summary>The expression the value notification uses, matching the single/multiple mode.</summary>
     private Expression? BoundExpression =>
@@ -576,7 +589,7 @@ public partial class Select<TItem> : ShadcnFloatingFieldRoot, ISelectContext, ID
     private void NotifyFieldChange()
     {
         var describedBy = DescribedBy;
-        var fieldInvalid = FieldScope?.Invalid == true;
+        var fieldInvalid = !IgnoreFieldContext && FieldScope?.Invalid == true;
         if (string.Equals(_lastDescribedBy, describedBy, StringComparison.Ordinal)
             && _lastFieldInvalid == fieldInvalid)
         {

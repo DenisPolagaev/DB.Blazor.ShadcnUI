@@ -11,7 +11,7 @@
    `role="slider"`/`aria-valuenow`, `dp-shadcn.js` maps a drag to the closest thumb, and the
    keyboard is handled here. *@
 <div @ref="_root" data-slot="slider" data-orientation="@Orientation.ToDataValue()" data-disabled="@(Disabled ? "true" : null)"
-     id="@(IsMultiple ? EffectiveId : null)" aria-required="@(IsMultiple && Required ? "true" : null)"
+     aria-required="@(IsMultiple && Required ? "true" : null)"
      aria-describedby="@(IsMultiple ? FieldDescribedBy : null)"
      aria-invalid="@(Invalid ? "true" : null)" data-invalid="@(Invalid ? "true" : null)"
      class="@Classes" style="@Styles" @attributes="Attributes">
@@ -23,9 +23,12 @@
         <div data-slot="slider-thumb" data-orientation="@Orientation.ToDataValue()" class="@ThumbClasses"
              style="@ThumbStyleFor(value)"
              role="@(IsMultiple ? "slider" : null)" tabindex="@(IsMultiple && !Disabled ? "0" : null)"
+             id="@(IsMultiple ? ThumbId(index) : null)"
              aria-valuemin="@(IsMultiple ? MinText : null)" aria-valuenow="@(IsMultiple ? ValueText(value) : null)"
              aria-valuemax="@(IsMultiple ? MaxText : null)" aria-orientation="@(IsMultiple ? Orientation.ToDataValue() : null)"
              aria-disabled="@(IsMultiple && Disabled ? "true" : null)" aria-label="@(IsMultiple ? (AriaLabel ?? DefaultThumbLabel(index)) : null)"
+             aria-describedby="@(IsMultiple ? FieldDescribedBy : null)"
+             aria-invalid="@(IsMultiple ? InvalidText : null)" data-invalid="@(IsMultiple ? InvalidText : null)"
              @onkeydown="args => HandleThumbKeyDownAsync(index, args)"></div>
     }
     @if (!IsMultiple)

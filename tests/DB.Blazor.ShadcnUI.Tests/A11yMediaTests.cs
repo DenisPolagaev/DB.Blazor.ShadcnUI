@@ -183,7 +183,7 @@ public class A11yMediaTests : BunitContext
         var group = cut.Find("div[data-slot='resizable-panel-group']");
         Assert.Equal("group", group.GetAttribute("role"));
         Assert.Equal("Editor layout", group.GetAttribute("aria-label"));
-        Assert.Equal("horizontal", group.GetAttribute("aria-orientation"));
+        Assert.Equal("horizontal", group.GetAttribute("data-orientation"));
 
         var handle = cut.Find("div[data-slot='resizable-handle']");
         Assert.Equal("separator", handle.GetAttribute("role"));

@@ -14,7 +14,7 @@
     @if (ShowCountrySelect)
     {
         <Select TItem="PhoneCountry" Value="_selected" ValueChanged="OnCountrySelectedAsync"
-                Id="@CountrySelectId" Disabled="IsDisabled">
+                Id="@CountrySelectId" Disabled="IsDisabled" IgnoreFieldContext="true">
             <SelectTrigger Class="@CountryTriggerClasses" aria-label="@ShadcnLocalizer.Get("Country")">
                 <span aria-hidden="true">@_selected.Flag</span>
                 <span class="tabular-nums">@_selected.DialCode</span>

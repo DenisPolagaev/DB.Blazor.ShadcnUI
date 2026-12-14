@@ -279,6 +279,67 @@ workflow for finding and installing components:
 npx skills add DenisPolagaev/DB.Blazor.ShadcnUI
 ```
 
+## Migration
+
+### 0.7.0
+
+This release removes the placeholder column-virtualization parameters and settles the trigger and
+tab markup. Nothing changes for a page that does not name the removed members.
+
+**DataTable column window.** `AllowColumnVirtualization` and `ColumnVirtualizationOverscanCount` are
+gone: neither rendered a window — they only emitted a `data-column-virtualization` marker. Replace
+them with `VirtualizeColumns`, which defaults to off, and `VisibleColumnCount` (default `8`):
+
+```razor
+<DataTable TItem="Row" Items="_rows" Columns="_columns"
+           VirtualizeColumns="true" VisibleColumnCount="6" />
+```
+
+`ColumnWindow` is the index of the first non-pinned visible column. The table clamps it and reports
+the effective value through `ColumnWindowChanged`, so a consumer that tracks its own horizontal
+scroll position updates it there. `ShowColumnWindowControls="true"` adds the built-in
+previous/next buttons, so a consumer no longer has to move the window from a scroll handler. Pinned
+columns always render, and every full-width row (empty, loading, group, footer, detail) spans exactly
+the rendered columns.
+
+**ToastMessage.** The positional constructor
+`ToastMessage(Guid, string, string?, string?, DateTimeOffset, ToastType)` is gone. Build a message
+with the object initializer — `Id` and `Title` are `required`, and the action is a label plus a
+callback instead of one string:
+
+```csharp
+var message = new ToastMessage
+{
+    Id = Guid.NewGuid(),
+    Title = "Saved",
+    ActionLabel = "Undo",
+    Action = toast => UndoAsync(toast),
+};
+```
+
+In application code prefer `ToastService.Show(title, ToastOptions)`, which fills the identity and
+the timestamp for you.
+
+**Trigger ARIA.** The server markup of `DialogTrigger`, `SheetTrigger`, `DrawerTrigger`,
+`PopoverTrigger`, `DropdownMenuTrigger`, `ContextMenuTrigger`, `AlertDialogTrigger`,
+`HoverCardTrigger`, `TooltipTrigger` and `CollapsibleTrigger` now carries `data-a11y-haspopup`,
+`data-a11y-expanded`, `data-a11y-controls`, `data-a11y-disabled` and `data-a11y-describedby`
+instead of `aria-*`. `dp-trigger.js` adopts them onto the focusable child control after hydration
+(and falls back to `role="button"`/`tabindex="0"` on the host when the trigger has no focusable
+child). Custom CSS or tests that read `aria-expanded`/`aria-haspopup` on the first server render
+must read the `data-a11y-*` attribute instead; the data attributes are removed once adopted.
+
+**Tabs.** `TabsTrigger` gains `AriaLabel` for icon-only tabs (rendered as `aria-label`). The close
+control no longer sits inside the `role="tab"` button: `TabsList` renders one close control per tab
+in a sibling layer (`data-slot="tabs-close-layer"`, one `data-slot="tabs-close"` button per tab), so
+a selector that assumed the close control was a child of the trigger — or that the tablist contains
+only triggers — must target the layer instead. Lazy panels emit `aria-controls` only after the panel
+has been mounted, so a never-visited lazy tab no longer points at a missing id.
+
+**ITabsContext.** Implementations outside the library must add `CloseEnabled`, `ShowCloseOnHover`
+and `CloseTargets` (`IReadOnlyList<TabsCloseTarget>`) — the surface `TabsList` uses to render the
+close layer.
+
 ## License
 
 MIT — see [LICENSE](LICENSE). Third-party notices are in

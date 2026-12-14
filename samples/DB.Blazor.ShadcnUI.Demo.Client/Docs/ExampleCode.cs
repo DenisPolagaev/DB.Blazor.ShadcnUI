@@ -3098,6 +3098,30 @@ public static class ExampleCode
         </Card>
         """,
 
+        ["ChartDocs|Data Table"] =
+            """
+        <div class="flex w-full flex-col gap-4">
+            <p class="text-sm text-muted-foreground">
+                <code>ShowDataTable</code> adds the textual equivalent of the drawing — a
+                visually hidden <code>table</code> with one row per slice, ring or angle — next
+                to the SVG. It exists on <code>ChartPie</code>, <code>ChartRadar</code> and
+                <code>ChartRadial</code> (as on <code>Chart</code>) and does not change the
+                visual output.
+            </p>
+            <div class="grid gap-4 sm:grid-cols-2">
+                <ChartContainer Config="_pieConfig" Class="mx-auto aspect-square max-h-[220px]">
+                    <ChartPie Data="_pieData" InnerRadius="60" ShowDataTable="true"
+                              AriaLabel="Pie chart of visitors by browser" />
+                </ChartContainer>
+                <ChartContainer Config="_radialConfig" Class="mx-auto aspect-square max-h-[220px]">
+                    <ChartRadial Value="1260" MaxValue="1260" Color="var(--chart-2)"
+                                 InnerRadius="64" OuterRadius="94" EndAngle="100"
+                                 ShowDataTable="true" AriaLabel="Radial chart of visitors" />
+                </ChartContainer>
+            </div>
+        </div>
+        """,
+
         ["CodeBlockDocs|Plain"] =
             """
         <CodeBlock>
@@ -5312,6 +5336,31 @@ public static class ExampleCode
         </div>
         """,
 
+        ["FormDocs|Currency"] =
+            """
+        <Field Class="w-full max-w-sm">
+            <FieldLabel For="input-demo-currency">Amount</FieldLabel>
+            <Input id="input-demo-currency" Currency="USD" @bind-Value="_currencyAmount" />
+            <FieldDescription>Raw value: @(_currencyAmount ?? "empty")</FieldDescription>
+        </Field>
+        """,
+
+        ["FormDocs|Currency Decimals"] =
+            """
+        <div class="flex w-full max-w-sm flex-col gap-6">
+            <Field>
+                <FieldLabel For="input-demo-currency-eur">Invoice total</FieldLabel>
+                <Input id="input-demo-currency-eur" Currency="EUR" CurrencyDecimals="2"
+                       @bind-Value="_currencyInvoice" />
+            </Field>
+            <Field>
+                <FieldLabel For="input-demo-currency-jpy">Unit price</FieldLabel>
+                <Input id="input-demo-currency-jpy" Currency="JPY" CurrencyDecimals="0"
+                       @bind-Value="_currencyUnitPrice" />
+            </Field>
+        </div>
+        """,
+
         ["FormDocs|With Select"] =
             """
         <div class="flex w-full max-w-sm gap-2">
@@ -5343,7 +5392,7 @@ public static class ExampleCode
             """
         <div class="flex w-full max-w-sm gap-2">
             <Input Type="tel" Placeholder="(555) 123-4567" Class="flex-1" />
-            <NativeSelect Value="+1">
+            <NativeSelect Value="+1" AriaLabel="Country code">
                 <NativeSelectOption Value="+1">+1</NativeSelectOption>
                 <NativeSelectOption Value="+44">+44</NativeSelectOption>
                 <NativeSelectOption Value="+46">+46</NativeSelectOption>
@@ -5778,7 +5827,7 @@ public static class ExampleCode
 
         ["FormDocs|Basic"] =
             """
-        <NativeSelect Class="w-full max-w-sm">
+        <NativeSelect Class="w-full max-w-sm" AriaLabel="Fruit">
             <NativeSelectOption Value="">Select a fruit</NativeSelectOption>
             <NativeSelectOption Value="apple">Apple</NativeSelectOption>
             <NativeSelectOption Value="banana">Banana</NativeSelectOption>
@@ -5790,7 +5839,7 @@ public static class ExampleCode
 
         ["FormDocs|With Groups"] =
             """
-        <NativeSelect Class="w-full max-w-sm">
+        <NativeSelect Class="w-full max-w-sm" AriaLabel="Food">
             <NativeSelectOption Value="">Select a food</NativeSelectOption>
             <NativeSelectOptGroup Label="Fruits">
                 <NativeSelectOption Value="apple">Apple</NativeSelectOption>
@@ -5808,13 +5857,13 @@ public static class ExampleCode
         ["FormDocs|Sizes"] =
             """
         <div class="flex w-full max-w-sm flex-col gap-4">
-            <NativeSelect Size="NativeSelectSize.Sm">
+            <NativeSelect Size="NativeSelectSize.Sm" AriaLabel="Fruit">
                 <NativeSelectOption Value="">Select a fruit</NativeSelectOption>
                 <NativeSelectOption Value="apple">Apple</NativeSelectOption>
                 <NativeSelectOption Value="banana">Banana</NativeSelectOption>
                 <NativeSelectOption Value="blueberry">Blueberry</NativeSelectOption>
             </NativeSelect>
-            <NativeSelect Size="NativeSelectSize.Default">
+            <NativeSelect Size="NativeSelectSize.Default" AriaLabel="Fruit">
                 <NativeSelectOption Value="">Select a fruit</NativeSelectOption>
                 <NativeSelectOption Value="apple">Apple</NativeSelectOption>
                 <NativeSelectOption Value="banana">Banana</NativeSelectOption>
@@ -5840,7 +5889,7 @@ public static class ExampleCode
 
         ["FormDocs|Disabled"] =
             """
-        <NativeSelect Disabled="true" Class="w-full max-w-sm">
+        <NativeSelect Disabled="true" Class="w-full max-w-sm" AriaLabel="Fruit">
             <NativeSelectOption Value="">Disabled</NativeSelectOption>
             <NativeSelectOption Value="apple">Apple</NativeSelectOption>
             <NativeSelectOption Value="banana">Banana</NativeSelectOption>
@@ -5850,7 +5899,7 @@ public static class ExampleCode
 
         ["FormDocs|Invalid"] =
             """
-        <NativeSelect aria-invalid="true" Class="w-full max-w-sm">
+        <NativeSelect aria-invalid="true" Class="w-full max-w-sm" AriaLabel="Fruit">
             <NativeSelectOption Value="">Error state</NativeSelectOption>
             <NativeSelectOption Value="apple">Apple</NativeSelectOption>
             <NativeSelectOption Value="banana">Banana</NativeSelectOption>

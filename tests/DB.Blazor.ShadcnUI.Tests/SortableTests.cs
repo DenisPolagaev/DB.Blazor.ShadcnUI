@@ -35,10 +35,13 @@ public class SortableTests : BunitContext
             .Add(sortable => sortable.AriaLabel, "Tasks"));
 
         var root = cut.Find("[data-slot='sortable']");
-        Assert.Equal("list", root.GetAttribute("role"));
-        Assert.Equal("Tasks", root.GetAttribute("aria-label"));
+        Assert.Null(root.GetAttribute("role"));
         Assert.Equal("vertical", root.GetAttribute("data-axis"));
-        Assert.False(string.IsNullOrWhiteSpace(root.GetAttribute("aria-describedby")));
+
+        var list = cut.Find("[data-slot='sortable-list']");
+        Assert.Equal("list", list.GetAttribute("role"));
+        Assert.Equal("Tasks", list.GetAttribute("aria-label"));
+        Assert.False(string.IsNullOrWhiteSpace(list.GetAttribute("aria-describedby")));
 
         var items = cut.FindAll("[data-slot='sortable-item']");
         Assert.Equal(3, items.Count);
@@ -76,8 +79,8 @@ public class SortableTests : BunitContext
             .Add(sortable => sortable.ShowHandle, true));
 
         var root = cut.Find("[data-slot='sortable']");
-        Assert.Equal("true", root.GetAttribute("aria-disabled"));
         Assert.Equal("true", root.GetAttribute("data-disabled"));
+        Assert.Equal("true", cut.Find("[data-slot='sortable-list']").GetAttribute("aria-disabled"));
 
         var items = cut.FindAll("[data-slot='sortable-item']");
         Assert.All(items, item => Assert.Equal("-1", item.GetAttribute("tabindex")));
@@ -148,13 +151,13 @@ public class SortableTests : BunitContext
             .Add(sortable => sortable.Items, Three)
             .Add(sortable => sortable.Axis, SortableAxis.Horizontal));
         Assert.Equal("horizontal", horizontal.Find("[data-slot='sortable']").GetAttribute("data-axis"));
-        Assert.Contains("flex-row", horizontal.Find("[data-slot='sortable']").ClassName);
+        Assert.Contains("flex-row", horizontal.Find("[data-slot='sortable-list']").ClassName);
 
         var grid = Render<Sortable>(parameters => parameters
             .Add(sortable => sortable.Items, Three)
             .Add(sortable => sortable.Axis, SortableAxis.Grid));
         Assert.Equal("grid", grid.Find("[data-slot='sortable']").GetAttribute("data-axis"));
-        Assert.Contains("grid-cols-2", grid.Find("[data-slot='sortable']").ClassName);
+        Assert.Contains("grid-cols-2", grid.Find("[data-slot='sortable-list']").ClassName);
     }
 
     [Fact]

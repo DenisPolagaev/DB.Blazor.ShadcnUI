@@ -64,19 +64,28 @@
                                                             <Bubble Variant="@BubbleVariantOf(message)"
                                                                     Align="@BubbleAlignOf(message)"
                                                                     Status="@(text.Streaming ? AiPartStatus.Running : (AiPartStatus?)null)">
-                                                                <BubbleContent Class="whitespace-pre-wrap">@text.Text</BubbleContent>
+                                                                <BubbleContent Class="@(UseMarkdown ? null : "whitespace-pre-wrap")">
+                                                                    @if (UseMarkdown)
+                                                                    {
+                                                                        <Markdown Content="@text.Text" Streaming="@text.Streaming" />
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        @text.Text
+                                                                    }
+                                                                </BubbleContent>
                                                             </Bubble>
                                                         }
                                                         else if (part is AiReasoningPart reasoning)
                                                         {
                                                             <AiReasoning Text="@reasoning.Text"
                                                                          Duration="@reasoning.Duration"
-                                                                         Streaming="@(message.Status == AiPartStatus.Running)" />
+                                                                         Streaming="@(reasoning.Status == AiPartStatus.Running)" />
                                                         }
                                                         else if (part is AiToolPart toolPart)
                                                         {
                                                             <AiTool Call="@toolPart.Call"
-                                                                    ContentTemplate="@ToolContentTemplate" />
+                                                                    ContentTemplate="@ToolTemplateOf(toolPart.Call)" />
                                                         }
                                                         else if (part is AiSourcePart sourcePart)
                                                         {
@@ -91,8 +100,32 @@
                                                             @foreach (var attachment in message.Attachments)
                                                             {
                                                                 <Attachment Size="AttachmentSize.Xs">
-                                                                    <AttachmentTitle>@attachment.Name</AttachmentTitle>
-                                                                    <AttachmentDescription>@attachment.ContentType</AttachmentDescription>
+                                                                    @if (!string.IsNullOrEmpty(attachment.Url))
+                                                                    {
+                                                                        @* A file that already has a URL (a blob:, data: or uploaded
+                                                                           server URL) opens in a new tab; an image also gets a preview. *@
+                                                                        <a data-slot="attachment-link" href="@attachment.Url"
+                                                                           target="_blank" rel="noopener noreferrer"
+                                                                           class="flex max-w-full min-w-0 items-center gap-1.5">
+                                                                            @if (IsImageAttachment(attachment))
+                                                                            {
+                                                                                <AttachmentMedia Variant="AttachmentMediaVariant.Image">
+                                                                                    <img src="@attachment.Url" alt="@attachment.Name" loading="lazy" />
+                                                                                </AttachmentMedia>
+                                                                            }
+                                                                            <AttachmentContent>
+                                                                                <AttachmentTitle>@attachment.Name</AttachmentTitle>
+                                                                                <AttachmentDescription>@attachment.ContentType</AttachmentDescription>
+                                                                            </AttachmentContent>
+                                                                        </a>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        @* Metadata only: the transport has not given the bytes a
+                                                                           location yet, so there is nothing to link to. *@
+                                                                        <AttachmentTitle>@attachment.Name</AttachmentTitle>
+                                                                        <AttachmentDescription>@attachment.ContentType</AttachmentDescription>
+                                                                    }
                                                                 </Attachment>
                                                             }
                                                         </AttachmentGroup>

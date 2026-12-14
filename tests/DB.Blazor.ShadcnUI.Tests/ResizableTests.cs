@@ -30,13 +30,13 @@ public class ResizableTests : BunitContext
         var cut = Render<ResizablePanelGroup>(parameters => parameters.AddChildContent("body"));
 
         var group = cut.Find("div[data-slot='resizable-panel-group']");
-        Assert.Equal("horizontal", group.GetAttribute("aria-orientation"));
+        Assert.Equal("horizontal", group.GetAttribute("data-orientation"));
         Assert.NotNull(group.GetAttribute("data-panel-group"));
         Assert.Contains("cn-resizable-panel-group", Tokens(group.ClassName));
         Assert.Contains("flex", Tokens(group.ClassName));
         Assert.Contains("h-full", Tokens(group.ClassName));
         Assert.Contains("w-full", Tokens(group.ClassName));
-        Assert.Contains("aria-[orientation=vertical]:flex-col", Tokens(group.ClassName));
+        Assert.Contains("data-[orientation=vertical]:flex-col", Tokens(group.ClassName));
         // The vertical variant class is always present, so the axis switch has to be a token check.
         Assert.DoesNotContain("flex-col", Tokens(group.ClassName));
     }
@@ -48,8 +48,8 @@ public class ResizableTests : BunitContext
             .Add(p => p.Orientation, ShadcnOrientation.Vertical));
 
         var group = cut.Find("div[data-slot='resizable-panel-group']");
-        Assert.Equal("vertical", group.GetAttribute("aria-orientation"));
-        Assert.Contains("aria-[orientation=vertical]:flex-col", Tokens(group.ClassName));
+        Assert.Equal("vertical", group.GetAttribute("data-orientation"));
+        Assert.Contains("data-[orientation=vertical]:flex-col", Tokens(group.ClassName));
     }
 
     [Fact]

@@ -4,8 +4,10 @@
 //   registry.json <- src/DB.Blazor.ShadcnUI/Components/* + mcp/catalog.json
 //
 // The item list is intentionally descriptive rather than an installer: DB.Blazor.ShadcnUI is a NuGet
-// package, so `dependencies` names the package and `files` lists the source parts a registry client
-// or an LLM can inspect. Run after `npm run build:mcp-catalog`.
+// package, so `package`/`dependencies` name the package and `files` lists the source parts a registry
+// client or an LLM can inspect. `status`/`since`/`deprecated`/`replacement` mirror the catalogue's
+// lifecycle stamps, so a client can tell a beta or a retired entry from a stable one. Run after
+// `npm run build:mcp-catalog`.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -30,6 +32,8 @@ const kebab = (value) =>
 
 const catalog = JSON.parse(fs.readFileSync(catalogFile, "utf8"));
 const bySlug = new Map(catalog.components.map((entry) => [entry.slug, entry]));
+const packageId = catalog.install?.package ?? "DB.Blazor.ShadcnUI";
+const libraryVersion = catalog.library?.version ?? "0.0.0";
 
 const items = [];
 for (const entry of fs.readdirSync(componentsDir, { withFileTypes: true })) {
@@ -51,8 +55,13 @@ for (const entry of fs.readdirSync(componentsDir, { withFileTypes: true })) {
     type: "registry:ui",
     title: docs?.name ?? folder,
     description: docs?.description ?? `The ${folder} component family.`,
+    status: docs?.status ?? "stable",
+    since: docs?.since ?? libraryVersion,
+    deprecated: docs?.deprecated ?? "",
+    replacement: docs?.replacement ?? "",
+    package: packageId,
     docs: docs?.docsUrl ?? "https://denispolagaev.github.io/DB.Blazor.ShadcnUI",
-    dependencies: ["DB.Blazor.ShadcnUI"],
+    dependencies: [packageId],
     requires: [
       "_content/DB.Blazor.ShadcnUI/presets/base.css",
       "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css",

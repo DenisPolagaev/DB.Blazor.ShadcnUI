@@ -75,6 +75,9 @@ public partial class Slider : ShadcnValueBase<double>
     /// </summary>
     private bool Invalid => IsInvalid || FieldInvalid;
 
+    /// <summary>The text <c>aria-invalid</c>/<c>data-invalid</c> receive, or <see langword="null"/> when valid.</summary>
+    private string? InvalidText => Invalid ? "true" : null;
+
     /// <summary>The expression the value notification uses, matching the single/multiple mode.</summary>
     private Expression? BoundExpression => IsMultiple
         ? (Expression?)ValuesExpression ?? ValueExpression
@@ -159,6 +162,17 @@ public partial class Slider : ShadcnValueBase<double>
             ? $"position: absolute; bottom: calc({percent}% - 0.375rem); left: 50%; transform: translateX(-50%)"
             : $"position: absolute; left: calc({percent}% - 0.375rem); top: 50%; transform: translateY(-50%)";
     }
+
+    /// <summary>
+    /// The id of one thumb of a multi-thumb slider: the first thumb keeps the field's control id — the
+    /// element a <c>FieldLabel for</c> targets — and the remaining thumbs get a numbered sibling, so
+    /// every focusable thumb is addressable while the ids stay unique.
+    /// </summary>
+    private string? ThumbId(int index) => EffectiveId is not { } id
+        ? null
+        : index == 0
+            ? id
+            : string.Concat(id, "-", index.ToString(CultureInfo.InvariantCulture));
 
     /// <summary>Radix's thumb label: Minimum/Maximum for two thumbs, "Value n of m" above two.</summary>
     private string? DefaultThumbLabel(int index) => CurrentValues.Count switch

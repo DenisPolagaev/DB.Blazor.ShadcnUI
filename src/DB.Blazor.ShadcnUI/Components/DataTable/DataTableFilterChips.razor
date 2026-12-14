@@ -1,0 +1,45 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@typeparam TItem
+@inherits ShadcnComponent
+
+@*
+    The active-filter chips: one removable chip per active filter (simple mode) or per active
+    condition (advanced mode), plus the "Clear all" action. DataTable renders them under the toolbar
+    and above the table; standalone the component is fully controlled through Selected,
+    SelectedChanged and OnReset, exactly like DataTableFilterBar and DataTableFilterMenu.
+
+    Blank filters and blank conditions never render: a controlled editor keeps empty slots (the
+    second condition row, a cleared text input) and an empty chip would be a dead control.
+*@
+@if (Chips.Count > 0)
+{
+    <div data-slot="data-table-filter-chips" class="@Classes"
+         role="group" aria-label="@ShadcnLocalizer.Get("Active filters")">
+        @foreach (var chip in Chips)
+        {
+            <button type="button"
+                    data-filter-chip="@chip.FilterColumnId"
+                    data-filter-chip-condition="@chip.ConditionIndex"
+                    title="@chip.FullText"
+                    aria-label="@ShadcnLocalizer.Format("Remove filter {0}", chip.Header)"
+                    class="inline-flex h-7 max-w-full items-center gap-1 rounded-md border border-dashed bg-background px-2 text-xs font-medium transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+                    @onclick="@(_ => RemoveAsync(chip))">
+                <span class="truncate">@chip.Header</span>
+                @if (chip.Summary.Length > 0)
+                {
+                    <span aria-hidden="true" class="mx-0.5 h-3 w-px shrink-0 bg-border"></span>
+                    <span data-filter-chip-summary
+                          class="max-w-[12rem] truncate font-normal text-muted-foreground">@chip.Summary</span>
+                }
+                <XIcon Class="size-3 shrink-0 opacity-60" />
+            </button>
+        }
+        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
+                data-filter-chips-clear
+                aria-label="@ShadcnLocalizer.Get("Clear all filters")"
+                OnClick="@(_ => ClearAsync())">
+            @ShadcnLocalizer.Get("Clear all")
+            <XIcon />
+        </Button>
+    </div>
+}

@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
@@ -25,8 +26,9 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// pinned cells (whose offsets depend on the resolved widths) jump with it, and a <c>colspan</c>
 /// group/footer cell spans cells whose widths are still being guessed. There is no way to prove
 /// those three interactions safe, so the port windows the rendered columns in C# instead and lets a
-/// consumer drive the window from its own scroll handler or the built-in
-/// <see cref="ShowColumnWindowControls"/> buttons.
+/// consumer drive the window from its own scroll handler, the built-in
+/// <see cref="ShowColumnWindowControls"/> buttons or the table's own gestures
+/// (<c>Shift</c>+wheel and <c>Alt</c>+arrow move the window by one column).
 /// </para>
 /// <para>
 /// The table never owns a scroll position: it renders the requested window, clamps it to the
@@ -208,6 +210,64 @@ public partial class DataTable<TItem>
         _renderedColumns = null;
         StateHasChanged();
         await ColumnWindowChanged.InvokeAsync(target);
+    }
+
+    /// <summary>
+    /// One wheel notch over the table root: with <c>Shift</c> held it moves the
+    /// <see cref="VirtualizeColumns"/> window by exactly one column, through the same clamped
+    /// <see cref="MoveColumnWindowAsync"/> path as the built-in controls. Without <c>Shift</c> the
+    /// handler returns before touching any state, so the wheel keeps its normal page (or table)
+    /// scroll, and with <see cref="VirtualizeColumns"/> off it never runs either.
+    /// </summary>
+    /// <remarks>
+    /// The vertical delta is used when the browser reports one and the horizontal delta of a
+    /// shift-wheel gesture otherwise (some platforms swap them); a zero delta is ignored. The table
+    /// deliberately does not set <c>@onwheel:preventDefault</c>: Blazor can only decide that per
+    /// listener, not per event, so a flag that is "on" for the window would also swallow the plain
+    /// wheel over the table. The windowed wrapper has no horizontal scroll of its own, so there is
+    /// no default scroll to cancel anyway.
+    /// </remarks>
+    /// <param name="args">The wheel event, including the modifier keys.</param>
+    /// <returns>A task that completes after the window callback ran.</returns>
+    private async Task OnColumnWindowWheelAsync(WheelEventArgs args)
+    {
+        if (!args.ShiftKey || !IsColumnWindowed)
+        {
+            return;
+        }
+
+        var delta = args.DeltaY != 0d ? args.DeltaY : args.DeltaX;
+        if (delta == 0d)
+        {
+            return;
+        }
+
+        await MoveColumnWindowAsync(delta > 0d ? 1 : -1);
+    }
+
+    /// <summary>
+    /// The keyboard counterpart of <see cref="OnColumnWindowWheelAsync"/>: <c>Alt+ArrowLeft</c> and
+    /// <c>Alt+ArrowRight</c> move the <see cref="VirtualizeColumns"/> window when the table root (or
+    /// an element inside it) has focus. Plain arrows, and every key while
+    /// <see cref="VirtualizeColumns"/> is off, are left to the table's own behaviour.
+    /// </summary>
+    /// <param name="args">The key event, including the modifier keys.</param>
+    /// <returns>A task that completes after the window callback ran.</returns>
+    private async Task OnColumnWindowKeyDownAsync(KeyboardEventArgs args)
+    {
+        if (!args.AltKey || !IsColumnWindowed)
+        {
+            return;
+        }
+
+        if (string.Equals(args.Key, "ArrowLeft", StringComparison.Ordinal))
+        {
+            await MoveColumnWindowAsync(-1);
+        }
+        else if (string.Equals(args.Key, "ArrowRight", StringComparison.Ordinal))
+        {
+            await MoveColumnWindowAsync(1);
+        }
     }
 
     /// <summary>

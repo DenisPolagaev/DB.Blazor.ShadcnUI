@@ -9,6 +9,7 @@
      data-unsupported="@(IsSupported == false ? "true" : null)"
      data-disabled="@(Disabled ? "true" : null)" data-readonly="@(ReadOnly ? "true" : null)"
      data-error="@(_error is null ? null : "true")"
+     aria-labelledby="@Field?.LabelId"
      aria-describedby="@FieldDescribedBy" aria-invalid="@FieldInvalidText" data-invalid="@FieldInvalidText"
      class="@Classes" style="@Style" @attributes="RootAttributes">
     <div class="cn-voice-input-controls flex items-center gap-2">

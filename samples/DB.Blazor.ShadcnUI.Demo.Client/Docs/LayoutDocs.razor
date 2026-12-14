@@ -3016,7 +3016,7 @@ else if (Slug == "field")
                             <FieldDescription>This is your public display name.</FieldDescription>
                         </Field>
                         <Field Orientation="FieldOrientation.Horizontal">
-                            <Checkbox id="field-news" />
+                            <Checkbox id="field-news" aria-label="Newsletter" />
                             <FieldContent>
                                 <FieldTitle>Newsletter</FieldTitle>
                                 <FieldDescription>Send me product updates.</FieldDescription>
@@ -3653,7 +3653,7 @@ else if (Slug == "input-otp")
     <DocPage Title="Input OTP" Description="Accessible one-time password component with copy paste functionality."
              Code="@OtpCode" Usage="@OtpUsage">
         <Preview>
-            <InputOTP Length="6">
+            <InputOTP Length="6" AriaLabel="Verification code">
                 <InputOTPGroup>
                     <InputOTPSlot Index="0" /><InputOTPSlot Index="1" /><InputOTPSlot Index="2" />
                 </InputOTPGroup>

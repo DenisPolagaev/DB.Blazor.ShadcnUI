@@ -12,6 +12,7 @@
 const bindings = new WeakMap();
 
 const ROOT_SELECTOR = '[data-slot="sortable"]';
+const LIST_SELECTOR = '[data-slot="sortable-list"]';
 const ITEM_SELECTOR = '[data-slot="sortable-item"]';
 const HANDLE_SELECTOR = '[data-slot="sortable-handle"]';
 const ANNOUNCEMENT_SELECTOR = '[data-slot="sortable-announcement"]';
@@ -161,14 +162,11 @@ function resetItem(item, originalStyle) {
   delete item.dataset.dragging;
 }
 
-function restoreOriginalPosition(root, item, originalNext) {
-  const announcement = root.querySelector(ANNOUNCEMENT_SELECTOR);
-  if (originalNext && originalNext.parentElement === root) {
-    root.insertBefore(item, originalNext);
-  } else if (announcement) {
-    root.insertBefore(item, announcement);
+function restoreOriginalPosition(list, item, originalNext) {
+  if (originalNext && originalNext.parentElement === list) {
+    list.insertBefore(item, originalNext);
   } else {
-    root.appendChild(item);
+    list.appendChild(item);
   }
 }
 
@@ -188,7 +186,8 @@ export function bindSortable(root, dotnet, options = {}) {
 
   const axis = options.axis === "horizontal" || options.axis === "grid" ? options.axis : "vertical";
   const labels = options.labels ?? {};
-  const disabled = () => options.disabled === true || root.getAttribute("aria-disabled") === "true";
+  const container = root.querySelector(LIST_SELECTOR) ?? root;
+  const disabled = () => options.disabled === true || container.getAttribute("aria-disabled") === "true";
 
   let drag = null;
   let keyboard = null;
@@ -204,7 +203,7 @@ export function bindSortable(root, dotnet, options = {}) {
     }
 
     const item = target.closest(ITEM_SELECTOR);
-    if (!item || item.parentElement !== root || item.getAttribute("data-disabled") === "true") {
+    if (!item || item.parentElement !== container || item.getAttribute("data-disabled") === "true") {
       return;
     }
 
@@ -220,14 +219,14 @@ export function bindSortable(root, dotnet, options = {}) {
       return;
     }
 
-    const all = allItems(root);
+    const all = allItems(container);
     const oldIndex = indexOf(all, item);
     if (oldIndex < 0) {
       return;
     }
 
     const originalStyle = item.getAttribute("style");
-    const { placeholder, rect } = makePlaceholder(root, item);
+    const { placeholder, rect } = makePlaceholder(container, item);
     item.style.position = "fixed";
     item.style.left = `${rect.left}px`;
     item.style.top = `${rect.top}px`;
@@ -282,7 +281,7 @@ export function bindSortable(root, dotnet, options = {}) {
 
     autoScroll(event, axis);
 
-    const others = allItems(root).filter((element) => element !== item);
+    const others = allItems(container).filter((element) => element !== item);
     const pointer = axis === "horizontal" ? event.clientX : event.clientY;
     let before = null;
 
@@ -296,16 +295,13 @@ export function bindSortable(root, dotnet, options = {}) {
     }
 
     if (before) {
-      root.insertBefore(drag.placeholder, before);
+      container.insertBefore(drag.placeholder, before);
     } else {
-      const announcement = root.querySelector(ANNOUNCEMENT_SELECTOR);
       const last = others[others.length - 1];
       if (last) {
         last.after(drag.placeholder);
-      } else if (announcement) {
-        root.insertBefore(drag.placeholder, announcement);
       } else {
-        root.appendChild(drag.placeholder);
+        container.appendChild(drag.placeholder);
       }
     }
 
@@ -318,18 +314,13 @@ export function bindSortable(root, dotnet, options = {}) {
     }
 
     const { item, placeholder, oldIndex, originalStyle, pointerId } = drag;
-    const newIndex = positionOfPlaceholder(root, item, placeholder);
-    const before = itemAfterPlaceholder(root, item, placeholder);
+    const newIndex = positionOfPlaceholder(container, item, placeholder);
+    const before = itemAfterPlaceholder(container, item, placeholder);
 
     if (before) {
-      root.insertBefore(item, before);
+      container.insertBefore(item, before);
     } else {
-      const announcement = root.querySelector(ANNOUNCEMENT_SELECTOR);
-      if (announcement) {
-        root.insertBefore(item, announcement);
-      } else {
-        root.appendChild(item);
-      }
+      container.appendChild(item);
     }
 
     placeholder.remove();
@@ -341,7 +332,7 @@ export function bindSortable(root, dotnet, options = {}) {
     delete root.dataset.dragging;
     drag = null;
     item.focus?.({ preventScroll: true });
-    announce(root, format(labels.dropped, labelOf(item), newIndex + 1, allItems(root).length));
+    announce(root, format(labels.dropped, labelOf(item), newIndex + 1, allItems(container).length));
     notify(dotnet, oldIndex, newIndex);
     event.preventDefault();
   };
@@ -376,7 +367,7 @@ export function bindSortable(root, dotnet, options = {}) {
     }
 
     const item = target.closest(ITEM_SELECTOR);
-    if (!item || item.parentElement !== root || item.getAttribute("data-disabled") === "true") {
+    if (!item || item.parentElement !== container || item.getAttribute("data-disabled") === "true") {
       return;
     }
 
@@ -385,14 +376,14 @@ export function bindSortable(root, dotnet, options = {}) {
       event.preventDefault();
       keyboard = {
         item,
-        oldIndex: indexOf(allItems(root), item),
+        oldIndex: indexOf(allItems(container), item),
         originalNext: item.nextElementSibling,
         originalStyle: item.getAttribute("style"),
       };
       item.dataset.dragging = "true";
       item.classList.add("cn-sortable-item-dragging");
       item.focus?.({ preventScroll: true });
-      announce(root, format(labels.grabbed, labelOf(item), keyboard.oldIndex + 1, allItems(root).length));
+      announce(root, format(labels.grabbed, labelOf(item), keyboard.oldIndex + 1, allItems(container).length));
       return;
     }
 
@@ -403,7 +394,7 @@ export function bindSortable(root, dotnet, options = {}) {
     if (event.key === "Escape") {
       event.preventDefault();
       const { item: active, originalNext, originalStyle } = keyboard;
-      restoreOriginalPosition(root, active, originalNext);
+      restoreOriginalPosition(container, active, originalNext);
       resetItem(active, originalStyle);
       keyboard = null;
       active.focus?.({ preventScroll: true });
@@ -414,11 +405,11 @@ export function bindSortable(root, dotnet, options = {}) {
     if (event.key === " " || event.key === "Enter") {
       event.preventDefault();
       const { item: active, oldIndex, originalStyle } = keyboard;
-      const newIndex = indexOf(allItems(root), active);
+      const newIndex = indexOf(allItems(container), active);
       resetItem(active, originalStyle);
       keyboard = null;
       active.focus?.({ preventScroll: true });
-      announce(root, format(labels.dropped, labelOf(active), newIndex + 1, allItems(root).length));
+      announce(root, format(labels.dropped, labelOf(active), newIndex + 1, allItems(container).length));
       notify(dotnet, oldIndex, newIndex);
       return;
     }
@@ -446,7 +437,7 @@ export function bindSortable(root, dotnet, options = {}) {
     }
 
     event.preventDefault();
-    const list = allItems(root);
+    const list = allItems(container);
     let index = indexOf(list, keyboard.item);
     if (index < 0) {
       return;
@@ -463,10 +454,10 @@ export function bindSortable(root, dotnet, options = {}) {
       if (direction > 0) {
         candidate.after(keyboard.item);
       } else {
-        root.insertBefore(keyboard.item, candidate);
+        container.insertBefore(keyboard.item, candidate);
       }
 
-      index = indexOf(allItems(root), keyboard.item);
+      index = indexOf(allItems(container), keyboard.item);
       keyboard.item.focus?.({ preventScroll: true });
       announce(root, format(labels.moved, labelOf(keyboard.item), index + 1, list.length));
       return;

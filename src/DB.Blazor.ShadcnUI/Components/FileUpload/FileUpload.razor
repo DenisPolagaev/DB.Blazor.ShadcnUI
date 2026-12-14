@@ -11,7 +11,8 @@
     @if (ShowDropzone)
     {
         <div data-slot="file-upload-dropzone" role="button" tabindex="@(Disabled ? "-1" : "0")"
-             id="@DropzoneId" aria-label="@EffectiveAriaLabel" aria-disabled="@(Disabled ? "true" : null)"
+             id="@DropzoneId" aria-label="@EffectiveAriaLabel" aria-labelledby="@Field?.LabelId"
+             aria-disabled="@(Disabled ? "true" : null)"
              aria-required="@(Required ? "true" : null)" aria-describedby="@FieldDescribedBy"
              aria-invalid="@FieldInvalidText" data-invalid="@FieldInvalidText"
              data-dragging="@(_isDragging ? "true" : null)" data-disabled="@(Disabled ? "true" : null)"
@@ -42,6 +43,7 @@
                        multiple="@(Multiple ? "multiple" : null)" accept="@Accept"
                        required="@(Required ? "required" : null)"
                        disabled="@(Disabled ? "disabled" : null)" tabindex="-1"
+                       aria-label="@EffectiveAriaLabel"
                        aria-describedby="@FieldDescribedBy" aria-invalid="@FieldInvalidText"
                        data-invalid="@FieldInvalidText"
                        @onclick:stopPropagation="true"
@@ -54,6 +56,7 @@
                    multiple="@(Multiple ? "multiple" : null)" accept="@Accept"
                    required="@(Required ? "required" : null)"
                    disabled="@(Disabled ? "disabled" : null)" tabindex="-1"
+                   aria-label="@EffectiveAriaLabel"
                    aria-describedby="@FieldDescribedBy" aria-invalid="@FieldInvalidText"
                    data-invalid="@FieldInvalidText"
                    OnChange="HandleInputFileChangeAsync" />

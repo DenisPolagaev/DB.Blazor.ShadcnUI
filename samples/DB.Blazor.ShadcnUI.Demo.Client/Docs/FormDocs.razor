@@ -117,6 +117,31 @@
                 </div>
             </DocExample>
 
+            <h3 class="docs-example-title">Currency</h3>
+            <DocExample Page="FormDocs" Title="Currency" BodyClass="docs-preview-body">
+                <Field Class="w-full max-w-sm">
+                    <FieldLabel For="input-demo-currency">Amount</FieldLabel>
+                    <Input id="input-demo-currency" Currency="USD" @bind-Value="_currencyAmount" />
+                    <FieldDescription>Raw value: @(_currencyAmount ?? "empty")</FieldDescription>
+                </Field>
+            </DocExample>
+
+            <h3 class="docs-example-title">Currency Decimals</h3>
+            <DocExample Page="FormDocs" Title="Currency Decimals" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-sm flex-col gap-6">
+                    <Field>
+                        <FieldLabel For="input-demo-currency-eur">Invoice total</FieldLabel>
+                        <Input id="input-demo-currency-eur" Currency="EUR" CurrencyDecimals="2"
+                               @bind-Value="_currencyInvoice" />
+                    </Field>
+                    <Field>
+                        <FieldLabel For="input-demo-currency-jpy">Unit price</FieldLabel>
+                        <Input id="input-demo-currency-jpy" Currency="JPY" CurrencyDecimals="0"
+                               @bind-Value="_currencyUnitPrice" />
+                    </Field>
+                </div>
+            </DocExample>
+
             <h3 class="docs-example-title">With Select</h3>
             <DocExample Page="FormDocs" Title="With Select" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-sm gap-2">
@@ -148,7 +173,7 @@
             <DocExample Page="FormDocs" Title="With Native Select" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-sm gap-2">
                     <Input Type="tel" Placeholder="(555) 123-4567" Class="flex-1" />
-                    <NativeSelect Value="+1">
+                    <NativeSelect Value="+1" AriaLabel="Country code">
                         <NativeSelectOption Value="+1">+1</NativeSelectOption>
                         <NativeSelectOption Value="+44">+44</NativeSelectOption>
                         <NativeSelectOption Value="+46">+46</NativeSelectOption>
@@ -662,7 +687,7 @@ else if (Slug == "native-select")
              Description="A native select element with a custom chevron and consistent styling."
              Code="@NativeSelectCode" Usage="@NativeSelectUsage">
         <Preview>
-            <NativeSelect Value="apple">
+            <NativeSelect Value="apple" AriaLabel="Fruit">
                 <NativeSelectOption Value="apple">Apple</NativeSelectOption>
                 <NativeSelectOption Value="banana">Banana</NativeSelectOption>
                 <NativeSelectOption Value="blueberry">Blueberry</NativeSelectOption>
@@ -672,7 +697,7 @@ else if (Slug == "native-select")
         <Examples>
             <h3 class="docs-example-title">Basic</h3>
             <DocExample Page="FormDocs" Title="Basic" BodyClass="docs-preview-body">
-                <NativeSelect Class="w-full max-w-sm">
+                <NativeSelect Class="w-full max-w-sm" AriaLabel="Fruit">
                     <NativeSelectOption Value="">Select a fruit</NativeSelectOption>
                     <NativeSelectOption Value="apple">Apple</NativeSelectOption>
                     <NativeSelectOption Value="banana">Banana</NativeSelectOption>
@@ -684,7 +709,7 @@ else if (Slug == "native-select")
 
             <h3 class="docs-example-title">With Groups</h3>
             <DocExample Page="FormDocs" Title="With Groups" BodyClass="docs-preview-body">
-                <NativeSelect Class="w-full max-w-sm">
+                <NativeSelect Class="w-full max-w-sm" AriaLabel="Food">
                     <NativeSelectOption Value="">Select a food</NativeSelectOption>
                     <NativeSelectOptGroup Label="Fruits">
                         <NativeSelectOption Value="apple">Apple</NativeSelectOption>
@@ -702,13 +727,13 @@ else if (Slug == "native-select")
             <h3 class="docs-example-title">Sizes</h3>
             <DocExample Page="FormDocs" Title="Sizes" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-sm flex-col gap-4">
-                    <NativeSelect Size="NativeSelectSize.Sm">
+                    <NativeSelect Size="NativeSelectSize.Sm" AriaLabel="Fruit">
                         <NativeSelectOption Value="">Select a fruit</NativeSelectOption>
                         <NativeSelectOption Value="apple">Apple</NativeSelectOption>
                         <NativeSelectOption Value="banana">Banana</NativeSelectOption>
                         <NativeSelectOption Value="blueberry">Blueberry</NativeSelectOption>
                     </NativeSelect>
-                    <NativeSelect Size="NativeSelectSize.Default">
+                    <NativeSelect Size="NativeSelectSize.Default" AriaLabel="Fruit">
                         <NativeSelectOption Value="">Select a fruit</NativeSelectOption>
                         <NativeSelectOption Value="apple">Apple</NativeSelectOption>
                         <NativeSelectOption Value="banana">Banana</NativeSelectOption>
@@ -734,7 +759,7 @@ else if (Slug == "native-select")
 
             <h3 class="docs-example-title">Disabled</h3>
             <DocExample Page="FormDocs" Title="Disabled" BodyClass="docs-preview-body">
-                <NativeSelect Disabled="true" Class="w-full max-w-sm">
+                <NativeSelect Disabled="true" Class="w-full max-w-sm" AriaLabel="Fruit">
                     <NativeSelectOption Value="">Disabled</NativeSelectOption>
                     <NativeSelectOption Value="apple">Apple</NativeSelectOption>
                     <NativeSelectOption Value="banana">Banana</NativeSelectOption>
@@ -744,7 +769,7 @@ else if (Slug == "native-select")
 
             <h3 class="docs-example-title">Invalid</h3>
             <DocExample Page="FormDocs" Title="Invalid" BodyClass="docs-preview-body">
-                <NativeSelect aria-invalid="true" Class="w-full max-w-sm">
+                <NativeSelect aria-invalid="true" Class="w-full max-w-sm" AriaLabel="Fruit">
                     <NativeSelectOption Value="">Error state</NativeSelectOption>
                     <NativeSelectOption Value="apple">Apple</NativeSelectOption>
                     <NativeSelectOption Value="banana">Banana</NativeSelectOption>
@@ -1154,6 +1179,9 @@ else if (Slug == "select")
     private string? _phoneUnmasked;
     private string? _clearValue = "shadcn";
     private string? _countValue = "shadcn";
+    private string? _currencyAmount = "1234.5";
+    private string? _currencyInvoice = "1299.99";
+    private string? _currencyUnitPrice = "2500";
 
     private const string InputCode = """
 <Input Type="email" Placeholder="Email" />

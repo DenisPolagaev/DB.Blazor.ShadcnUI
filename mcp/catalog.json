@@ -59,6 +59,10 @@
       "name": "Accordion",
       "description": "A vertically stacked set of interactive headings that each reveal a section of content.",
       "group": "Layout",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Accordion\u00601",
@@ -356,6 +360,10 @@
       "name": "Action Bar",
       "description": "A floating toolbar for the current text selection or an explicit selection mode.",
       "group": "Overlays \u0026 Dialogs",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "ActionBar",
@@ -498,6 +506,10 @@
       "name": "AI Elements",
       "description": "Typed conversation primitives for AI agents: tool calls, reasoning, sources, plans, queues, confirmations and chat.",
       "group": "More",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "AiChainOfThought",
@@ -581,7 +593,7 @@
           "displayName": "AiChat",
           "fullName": "DB.Blazor.ShadcnUI.Components.AiChat",
           "summary": "The layout of a chat thread: a header, the messages and the composer. Without a runtime it only lays the slots out (\u003Ccode\u003EChildContent\u003C/code\u003E holds the thread); with an \u003Ccode\u003EIShadcnChatRuntime\u003C/code\u003E the messages slot renders the runtime\u0026#39;s messages \u2014 through \u003Ccode\u003ERuntimeContent\u003C/code\u003E when the host brings its own layout, otherwise through the built-in thread renderer.",
-          "remarks": "The thread can also be driven by an \u003Ccode\u003EIShadcnChatRuntime\u003C/code\u003E: set \u003Ccode\u003ERuntime\u003C/code\u003E and the messages slot renders the runtime\u0026#39;s \u003Ccode\u003EMessages\u003C/code\u003E through a built-in thread renderer, re-rendering every time the runtime raises \u003Ccode\u003EChanged\u003C/code\u003E. \u003Ccode\u003ERuntimeContent\u003C/code\u003E replaces that renderer when the host wants its own layout, and \u003Ccode\u003EMessageTemplate\u003C/code\u003E overrides a single message inside the built-in one. The library still ships no network client \u2014 a SignalR hub, an SSE stream or a local echo implements the interface \u2014 so a thread works both with and without a runtime.",
+          "remarks": "\u003Cp\u003E The thread can also be driven by an \u003Ccode\u003EIShadcnChatRuntime\u003C/code\u003E: set \u003Ccode\u003ERuntime\u003C/code\u003E and the messages slot renders the runtime\u0026#39;s \u003Ccode\u003EMessages\u003C/code\u003E through a built-in thread renderer, re-rendering every time the runtime raises \u003Ccode\u003EChanged\u003C/code\u003E. \u003Ccode\u003ERuntimeContent\u003C/code\u003E replaces that renderer when the host wants its own layout, and \u003Ccode\u003EMessageTemplate\u003C/code\u003E overrides a single message inside the built-in one. The library still ships no network client \u2014 a SignalR hub, an SSE stream or a local echo implements the interface \u2014 so a thread works both with and without a runtime. \u003C/p\u003E\u003Cp\u003E The built-in renderer shows text through \u003Ccode\u003EMarkdown\u003C/code\u003E (opt out with \u003Ccode\u003EUseMarkdown\u003C/code\u003E), gives attachments with a \u003Ccode\u003EUrl\u003C/code\u003E a preview link (an image thumbnail for an image), and resolves a tool body per name through \u003Ccode\u003EToolTemplates\u003C/code\u003E/\u003Ccode\u003EToolContentTemplate\u003C/code\u003E before falling back to \u003Ccode\u003EAiTool\u003C/code\u003E\u0026#39;s own body. \u003C/p\u003E",
           "isComponent": true,
           "parameters": [
             {
@@ -650,7 +662,22 @@
             {
               "name": "ToolContentTemplate",
               "type": "RenderFragment\u003CAiToolCall\u003E",
-              "summary": "Replaces the body of every \u003Ccode\u003EAiTool\u003C/code\u003E the built-in thread renderer creates, so one tool call can be shown as a card of its own (see \u003Ccode\u003EContentTemplate\u003C/code\u003E). Ignored when \u003Ccode\u003ERuntimeContent\u003C/code\u003E or \u003Ccode\u003EMessageTemplate\u003C/code\u003E is set.",
+              "summary": "Replaces the body of every \u003Ccode\u003EAiTool\u003C/code\u003E the built-in thread renderer creates \u2014 the fallback for a call whose name is not in \u003Ccode\u003EToolTemplates\u003C/code\u003E. A tool call can be shown as a card of its own (see \u003Ccode\u003EContentTemplate\u003C/code\u003E). Ignored when \u003Ccode\u003ERuntimeContent\u003C/code\u003E or \u003Ccode\u003EMessageTemplate\u003C/code\u003E is set.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "ToolTemplates",
+              "type": "IReadOnlyDictionary\u003Cstring, RenderFragment\u003CAiToolCall\u003E\u003E",
+              "summary": "Per-name body templates of the built-in thread renderer, keyed by \u003Ccode\u003EName\u003C/code\u003E. A call whose name is present renders \u003Ccode\u003EToolTemplates[name]\u003C/code\u003E as its \u003Ccode\u003EContentTemplate\u003C/code\u003E; every other call falls back to \u003Ccode\u003EToolContentTemplate\u003C/code\u003E and then to the default input/output/error body. That lets a host keep one card type per tool (\u003Ccode\u003Erun_command\u003C/code\u003E \u2192 terminal, \u003Ccode\u003Eshow_chart\u003C/code\u003E \u2192 chart) without inspecting the call in a single catch-all fragment. Ignored when \u003Ccode\u003ERuntimeContent\u003C/code\u003E or \u003Ccode\u003EMessageTemplate\u003C/code\u003E is set.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "UseMarkdown",
+              "type": "bool",
+              "default": "true",
+              "summary": "Renders an \u003Ccode\u003EAiTextPart\u003C/code\u003E through \u003Ccode\u003EMarkdown\u003C/code\u003E inside the bubble \u2014 the default, because a model answers in Markdown. \u003Ccode\u003EStreaming\u003C/code\u003E becomes \u003Ccode\u003EStreaming\u003C/code\u003E, so a token stream is throttled instead of re-parsed on every token. Set it to \u003Ccode\u003Efalse\u003C/code\u003E to keep the plain, pre-wrapped text path (for a host whose transport already sends HTML or whose answers are plain text).",
               "required": false,
               "inherited": false
             },
@@ -2218,6 +2245,10 @@
       "name": "Alert",
       "description": "Displays a callout for user attention.",
       "group": "Feedback \u0026 Status",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Alert",
@@ -2434,6 +2465,10 @@
       "name": "Alert Dialog",
       "description": "A modal dialog that interrupts the user with important content and expects a response.",
       "group": "Overlays \u0026 Dialogs",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "AlertDialog",
@@ -2977,6 +3012,10 @@
       "name": "Aspect Ratio",
       "description": "Displays content within a desired ratio.",
       "group": "Layout",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "AspectRatio",
@@ -3036,6 +3075,10 @@
       "name": "Attachment",
       "description": "Displays a file or image attachment with media, metadata, upload state, and actions.",
       "group": "Chat \u0026 AI",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Attachment",
@@ -3477,6 +3520,10 @@
       "name": "Avatar",
       "description": "An image element with a fallback for representing the user.",
       "group": "Data Display",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Avatar",
@@ -3743,6 +3790,10 @@
       "name": "Background Pattern",
       "description": "Grid, dots, retro-grid, meteor and gradient backgrounds.",
       "group": "Effects \u0026 Motion",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "BackgroundPattern",
@@ -3941,6 +3992,10 @@
       "name": "Badge",
       "description": "Displays a badge or a component that looks like a badge.",
       "group": "Data Display",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Badge",
@@ -4100,6 +4155,10 @@
       "name": "Barcode",
       "description": "Renders 1D barcodes as SVG \u2014 Code 128, EAN, UPC, Code 39 and more.",
       "group": "Media",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Barcode",
@@ -4268,6 +4327,10 @@
       "name": "Breadcrumb",
       "description": "Displays the path to the current resource using a hierarchy of links.",
       "group": "Navigation",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Breadcrumb",
@@ -4574,6 +4637,10 @@
       "name": "Bubble",
       "description": "Displays conversational content in a message bubble. Supports variants, alignment, grouping, reactions, and collapsible content.",
       "group": "Chat \u0026 AI",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Bubble",
@@ -4798,6 +4865,10 @@
       "name": "Button",
       "description": "Displays a button or a component that looks like a button.",
       "group": "Inputs \u0026 Forms",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Button",
@@ -4939,6 +5010,10 @@
       "name": "Button Group",
       "description": "A container that groups related buttons together with consistent styling.",
       "group": "Inputs \u0026 Forms",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "ButtonGroup",
@@ -5079,6 +5154,10 @@
       "name": "Calendar",
       "description": "A calendar component that allows users to select a date or a range of dates.",
       "group": "Date \u0026 Time",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Calendar",
@@ -5435,6 +5514,10 @@
       "name": "Card",
       "description": "Displays a card with header, content, and footer.",
       "group": "Layout",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Card",
@@ -5734,6 +5817,10 @@
       "name": "Carousel",
       "description": "A carousel with motion and swipe built using CSS scroll snap.",
       "group": "Media",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Carousel",
@@ -6108,6 +6195,10 @@
       "name": "Cascader",
       "description": "A hierarchical picker with drill-down columns, search and asynchronous levels.",
       "group": "Inputs \u0026 Forms",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Cascader\u00601",
@@ -6388,6 +6479,10 @@
       "name": "Chart",
       "description": "Beautiful charts built with SVG, without a charting library.",
       "group": "Data Display",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Chart",
@@ -7843,6 +7938,10 @@
       "name": "Checkbox",
       "description": "A control that allows the user to toggle between checked and not checked.",
       "group": "Inputs \u0026 Forms",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Checkbox",
@@ -7960,6 +8059,10 @@
       "name": "Code Block",
       "description": "Displays code with optional syntax highlighting, line numbers, diffs and actions.",
       "group": "Data Display",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "CodeBlock",
@@ -8484,6 +8587,10 @@
       "name": "Collapsible",
       "description": "An interactive component which expands/collapses a panel.",
       "group": "Layout",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Collapsible",
@@ -8654,6 +8761,10 @@
       "name": "Color Picker",
       "description": "A popover color picker with hex, RGB, HSL and OKLCH values.",
       "group": "Inputs \u0026 Forms",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "ColorPicker",
@@ -8811,6 +8922,10 @@
       "name": "Combobox",
       "description": "Autocomplete input and command palette with a list of suggestions.",
       "group": "Inputs \u0026 Forms",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Combobox\u00601",
@@ -10020,6 +10135,10 @@
       "name": "Command",
       "description": "Fast, composable, unstyled command menu for building command palettes.",
       "group": "Overlays \u0026 Dialogs",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Command",
@@ -10685,6 +10804,10 @@
       "name": "Compare Slider",
       "description": "A before/after image comparison slider with keyboard control.",
       "group": "Media",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "CompareSlider",
@@ -10849,6 +10972,10 @@
       "name": "Confetti",
       "description": "A canvas confetti burst for celebrations.",
       "group": "Effects \u0026 Motion",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Confetti",
@@ -11031,6 +11158,10 @@
       "name": "Context Menu",
       "description": "Displays a menu to the user \u2014 triggered by a right click.",
       "group": "Overlays \u0026 Dialogs",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "ContextMenu",
@@ -11884,6 +12015,10 @@
       "name": "Contribution Graph",
       "description": "A GitHub-style contribution calendar with levels and tooltips.",
       "group": "Data Display",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "ContributionGraph",
@@ -12053,6 +12188,10 @@
       "name": "Credit Card Input",
       "description": "Card number, expiry and CVC with brand detection and Luhn validation.",
       "group": "Inputs \u0026 Forms",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "CreditCardInput",
@@ -12235,6 +12374,10 @@
       "name": "Cropper",
       "description": "An image cropper with pan, zoom, rotation, aspect ratio and shaped crop areas.",
       "group": "Media",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Cropper",
@@ -12380,13 +12523,17 @@
       "name": "Data Table",
       "description": "Powerful table and datagrids built using the Table components.",
       "group": "Data Grids \u0026 Boards",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "DataTable\u00601",
           "displayName": "DataTable\u003CTItem\u003E",
           "fullName": "DB.Blazor.ShadcnUI.Components.DataTable\u00601",
           "summary": "The deep-data-table additions: persisted settings, shift/range selection, typed-column defaults and the opt-in responsive card mode. Every member is additive and off by default, so a table that does not set them keeps rendering exactly as before.",
-          "remarks": "\u003Cp\u003E The window is a pure render decision: \u003Ccode\u003EColumnWindow\u003C/code\u003E is the index of the first non-pinned visible column to render and \u003Ccode\u003EVisibleColumnCount\u003C/code\u003E bounds how many of them render. \u003Ccode\u003EPinning\u003C/code\u003E columns always render \u2014 start-pinned ones first, end-pinned ones last \u2014 because a sticky cell that stops existing is worse than a wide table. Everything that spans the row (the empty/loading rows, the group rows, the footer, the expanded detail row and the custom \u003Ccode\u003ERowRender\u003C/code\u003E body) spans the rendered columns, so \u003Ccode\u003Ecolspan\u003C/code\u003E stays exactly one table wide in both modes. \u003C/p\u003E\u003Cp\u003E The bounded window is deliberately preferred over \u003Ccode\u003Econtent-visibility: auto\u003C/code\u003E on the cells. On a table cell that property applies size containment when the cell is skipped, which removes the cell\u0026#39;s intrinsic contribution from the table\u0026#39;s auto layout: the browser collapses the column to \u003Ccode\u003Econtain-intrinsic-size\u003C/code\u003E while scrolling and widens it again on the way back, sticky pinned cells (whose offsets depend on the resolved widths) jump with it, and a \u003Ccode\u003Ecolspan\u003C/code\u003E group/footer cell spans cells whose widths are still being guessed. There is no way to prove those three interactions safe, so the port windows the rendered columns in C# instead and lets a consumer drive the window from its own scroll handler or the built-in \u003Ccode\u003EShowColumnWindowControls\u003C/code\u003E buttons. \u003C/p\u003E\u003Cp\u003E The table never owns a scroll position: it renders the requested window, clamps it to the available columns and reports the clamped value through \u003Ccode\u003EColumnWindowChanged\u003C/code\u003E, so a consumer can keep its scroll offset and its window in sync. \u003C/p\u003E",
+          "remarks": "\u003Cp\u003E The window is a pure render decision: \u003Ccode\u003EColumnWindow\u003C/code\u003E is the index of the first non-pinned visible column to render and \u003Ccode\u003EVisibleColumnCount\u003C/code\u003E bounds how many of them render. \u003Ccode\u003EPinning\u003C/code\u003E columns always render \u2014 start-pinned ones first, end-pinned ones last \u2014 because a sticky cell that stops existing is worse than a wide table. Everything that spans the row (the empty/loading rows, the group rows, the footer, the expanded detail row and the custom \u003Ccode\u003ERowRender\u003C/code\u003E body) spans the rendered columns, so \u003Ccode\u003Ecolspan\u003C/code\u003E stays exactly one table wide in both modes. \u003C/p\u003E\u003Cp\u003E The bounded window is deliberately preferred over \u003Ccode\u003Econtent-visibility: auto\u003C/code\u003E on the cells. On a table cell that property applies size containment when the cell is skipped, which removes the cell\u0026#39;s intrinsic contribution from the table\u0026#39;s auto layout: the browser collapses the column to \u003Ccode\u003Econtain-intrinsic-size\u003C/code\u003E while scrolling and widens it again on the way back, sticky pinned cells (whose offsets depend on the resolved widths) jump with it, and a \u003Ccode\u003Ecolspan\u003C/code\u003E group/footer cell spans cells whose widths are still being guessed. There is no way to prove those three interactions safe, so the port windows the rendered columns in C# instead and lets a consumer drive the window from its own scroll handler, the built-in \u003Ccode\u003EShowColumnWindowControls\u003C/code\u003E buttons or the table\u0026#39;s own gestures (\u003Ccode\u003EShift\u003C/code\u003E\u002Bwheel and \u003Ccode\u003EAlt\u003C/code\u003E\u002Barrow move the window by one column). \u003C/p\u003E\u003Cp\u003E The table never owns a scroll position: it renders the requested window, clamps it to the available columns and reports the clamped value through \u003Ccode\u003EColumnWindowChanged\u003C/code\u003E, so a consumer can keep its scroll offset and its window in sync. \u003C/p\u003E",
           "isComponent": true,
           "parameters": [
             {
@@ -12761,6 +12908,13 @@
               "inherited": false
             },
             {
+              "name": "ShowFilterChips",
+              "type": "bool",
+              "summary": "Renders the \u003Ccode\u003EDataTableFilterChips 1\u003C/code\u003E strip \u2014 one removable chip per active filter or advanced condition, plus \u0026quot;Clear all\u0026quot; \u2014 under the toolbar and above the table. Defaults to \u003Ccode\u003Etrue\u003C/code\u003E; the strip renders no markup while no filter is active, and a blank text term or an empty condition slot never produces a chip.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "ShowFilterMenu",
               "type": "bool",
               "summary": "Adds the \u003Ccode\u003EDataTableFilterMenu 1\u003C/code\u003E \u2014 a single \u0026quot;Filter\u0026quot; button with the active filter count, a searchable column list and a \u0026quot;Clear all\u0026quot; action \u2014 next to the toolbar filter controls. Off by default, so \u003Ccode\u003EDataTableFilterBar 1\u003C/code\u003E stays the default and compact path.",
@@ -13131,6 +13285,69 @@
           "methods": []
         },
         {
+          "name": "DataTableFilterChips\u00601",
+          "displayName": "DataTableFilterChips\u003CTItem\u003E",
+          "fullName": "DB.Blazor.ShadcnUI.Components.DataTableFilterChips\u00601",
+          "summary": "The active-filter chips of a \u003Ccode\u003EDataTable 1\u003C/code\u003E: one removable chip per active filter (a simple text or faceted filter) or per active condition (an advanced filter), plus a \u0026quot;Clear all\u0026quot; action. Clicking a chip removes exactly that filter or condition.",
+          "remarks": "\u003Cp\u003E The component is controlled and shares the bar\u0026#39;s and the menu\u0026#39;s contract: \u003Ccode\u003ESelected\u003C/code\u003E is the source of truth, a removal raises \u003Ccode\u003ESelectedChanged\u003C/code\u003E with the complete next list, and \u0026quot;Clear all\u0026quot; raises \u003Ccode\u003EOnReset\u003C/code\u003E when it has a delegate (otherwise \u003Ccode\u003ESelectedChanged\u003C/code\u003E with an empty list). \u003Ccode\u003EDataTable 1\u003C/code\u003E wires both, so a chip reports through the same \u003Ccode\u003EColumnFiltersChanged\u003C/code\u003E path as the toolbar. \u003C/p\u003E\u003Cp\u003E A filter that does not change the row set renders no chip: a blank text term, an empty facet list or an advanced group whose conditions all have no value are skipped through \u003Ccode\u003EIsActive\u003C/code\u003E, so a controlled editor that keeps an empty slot (the second condition row, a cleared text input) never adds an empty chip. \u003C/p\u003E\u003Cp\u003E The summary is short by design: the operator is prefixed only when it differs from the column default (so \u0026quot;Starts with Al\u0026quot; but a plain \u0026quot;Al\u0026quot;), null checks render their label (\u0026quot;Is empty\u0026quot;), and a faceted filter with more than two values renders the localized \u0026quot;SelectedCount\u0026quot; text instead of a long list. The full text stays available as the chip\u0026#39;s \u003Ccode\u003Etitle\u003C/code\u003E. \u003C/p\u003E",
+          "isComponent": true,
+          "parameters": [
+            {
+              "name": "Columns",
+              "type": "IReadOnlyList\u003CDataTableColumn\u003CTItem\u003E\u003E",
+              "summary": "The table\u0026#39;s columns; used to resolve the header of a filtered column. A filter whose column is not in the list (a column that is no longer part of the table) still renders, using its id as the header, so a stale entry in a restored state stays removable.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Selected",
+              "type": "IReadOnlyList\u003CDataTableColumnFilter\u003E",
+              "summary": "The current filter state; blank filters and blank conditions render no chip.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "AdditionalAttributes",
+              "type": "IReadOnlyDictionary\u003Cstring, object\u003E",
+              "summary": "Any unmatched attribute is splatted onto the root element (\u003Ccode\u003Earia-*\u003C/code\u003E, \u003Ccode\u003Edata-*\u003C/code\u003E, \u003Ccode\u003Eid\u003C/code\u003E, \u003Ccode\u003E@onclick\u003C/code\u003E, \u2026).",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Class",
+              "type": "string",
+              "summary": "Extra classes, merged with the component\u0026#39;s own class list through \u003Ccode\u003EMerge\u003C/code\u003E.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Style",
+              "type": "string",
+              "summary": "Inline style for the root element.",
+              "required": false,
+              "inherited": true
+            }
+          ],
+          "events": [
+            {
+              "name": "OnReset",
+              "type": "EventCallback",
+              "summary": "Raised when \u0026quot;Clear all\u0026quot; is pressed. Without a delegate the chips report an empty list.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "SelectedChanged",
+              "type": "EventCallback\u003CIReadOnlyList\u003CDataTableColumnFilter\u003E\u003E",
+              "summary": "Raised with the complete filter state after a chip removal.",
+              "required": false,
+              "inherited": false
+            }
+          ],
+          "properties": [],
+          "methods": []
+        },
+        {
           "name": "DataTableFilterColumnEditor\u00601",
           "displayName": "DataTableFilterColumnEditor\u003CTItem\u003E",
           "fullName": "DB.Blazor.ShadcnUI.Components.DataTableFilterColumnEditor\u00601",
@@ -13384,6 +13601,10 @@
       "name": "Date Picker",
       "description": "A date picker component with range and presets.",
       "group": "Date \u0026 Time",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "DatePicker",
@@ -13906,6 +14127,10 @@
       "name": "Dialog",
       "description": "A window overlaid on either the primary window or another dialog window.",
       "group": "Overlays \u0026 Dialogs",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Dialog",
@@ -14827,6 +15052,10 @@
       "name": "Direction",
       "description": "A provider component that sets the text direction for your application.",
       "group": "Utilities",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "DirectionProvider",
@@ -14892,6 +15121,10 @@
       "name": "Dock",
       "description": "A macOS-style magnifying dock for navigation and actions.",
       "group": "Navigation",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Dock",
@@ -15148,6 +15381,10 @@
       "name": "Drawer",
       "description": "A drawer component for React.",
       "group": "Overlays \u0026 Dialogs",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Drawer",
@@ -15600,6 +15837,10 @@
       "name": "Dropdown Menu",
       "description": "Displays a menu to the user \u2014 such as a set of actions or functions \u2014 triggered by a button.",
       "group": "Overlays \u0026 Dialogs",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "DropdownMenu",
@@ -16448,6 +16689,10 @@
       "name": "Duration Picker",
       "description": "A TimeSpan picker for days, hours, minutes and seconds.",
       "group": "Date \u0026 Time",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "DurationPicker",
@@ -16662,6 +16907,10 @@
       "name": "Emoji Picker",
       "description": "A searchable emoji picker with categories, shortcodes, skin tones and virtualization.",
       "group": "Inputs \u0026 Forms",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "EmojiPicker",
@@ -16896,6 +17145,10 @@
       "name": "Empty",
       "description": "Use the Empty component to display an empty state.",
       "group": "Feedback \u0026 Status",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Empty",
@@ -17155,6 +17408,10 @@
       "name": "Event Calendar",
       "description": "Month, week, day, agenda and year views with drag, resize and server data.",
       "group": "Date \u0026 Time",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "EventCalendar",
@@ -17350,6 +17607,10 @@
       "name": "Field",
       "description": "Combine labels, controls, and help text to compose accessible form fields.",
       "group": "Inputs \u0026 Forms",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Field",
@@ -17798,6 +18059,10 @@
       "name": "File Upload",
       "description": "A dropzone and queue for selecting, validating and uploading files.",
       "group": "Inputs \u0026 Forms",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "FileUpload",
@@ -17991,6 +18256,10 @@
       "name": "Gantt",
       "description": "An interactive Gantt timeline with dependencies, milestones, drag and resize.",
       "group": "Data Grids \u0026 Boards",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Gantt",
@@ -18159,6 +18428,10 @@
       "name": "Hover Card",
       "description": "For sighted users to preview content available behind a link.",
       "group": "Overlays \u0026 Dialogs",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "HoverCard",
@@ -18402,6 +18675,10 @@
       "name": "Icons",
       "description": "Switch the glyph set of every component for Lucide, Tabler, Hugeicons, Phosphor or Remixicon.",
       "group": "Utilities",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "IconLibraryProvider",
@@ -18493,6 +18770,10 @@
       "name": "Input",
       "description": "Displays a form input field or a component that looks like an input field.",
       "group": "Inputs \u0026 Forms",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Input",
@@ -18740,6 +19021,10 @@
       "name": "Input Group",
       "description": "A set of composable input components for building rich form controls.",
       "group": "Inputs \u0026 Forms",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "InputGroup",
@@ -19267,6 +19552,10 @@
       "name": "Input OTP",
       "description": "Accessible one-time password component with copy paste functionality.",
       "group": "Inputs \u0026 Forms",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "InputOTP",
@@ -19527,6 +19816,10 @@
       "name": "Item",
       "description": "A flexible component for displaying an item in a container.",
       "group": "Layout",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Item",
@@ -19955,6 +20248,10 @@
       "name": "Kanban",
       "description": "A drag-and-drop board with columns, cards, WIP limits and keyboard moves.",
       "group": "Data Grids \u0026 Boards",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Kanban",
@@ -20099,6 +20396,10 @@
       "name": "Kbd",
       "description": "Used to display keyboard keys or shortcuts.",
       "group": "Data Display",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Kbd",
@@ -20190,6 +20491,10 @@
       "name": "Label",
       "description": "Renders an accessible label associated with controls.",
       "group": "Inputs \u0026 Forms",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Label",
@@ -20248,6 +20553,10 @@
       "name": "Live Region",
       "description": "An ARIA live announcer for asynchronous status and validation messages.",
       "group": "Feedback \u0026 Status",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "LiveRegion",
@@ -20358,6 +20667,10 @@
       "name": "Live Waveform",
       "description": "A microphone level visualizer for recording and voice activity.",
       "group": "Media",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "LiveWaveform",
@@ -20487,6 +20800,10 @@
       "name": "Markdown",
       "description": "Renders Markdown, GFM tables and task lists, code blocks and streamed content.",
       "group": "Data Display",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Markdown",
@@ -20599,6 +20916,10 @@
       "name": "Markdown Editor",
       "description": "Markdown editing with toolbar, split preview and source mode.",
       "group": "Editors",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "MarkdownEditor",
@@ -20743,6 +21064,10 @@
       "name": "Marker",
       "description": "Displays an inline status, system note, bordered row, or labeled separator in a conversation.",
       "group": "Chat \u0026 AI",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Marker",
@@ -20903,6 +21228,10 @@
       "name": "Marquee",
       "description": "An infinite scrolling marquee for logos, cards or testimonials.",
       "group": "Effects \u0026 Motion",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Marquee",
@@ -21036,6 +21365,10 @@
       "name": "Media Player",
       "description": "An audio/video player with a playlist, progress, volume and fullscreen.",
       "group": "Media",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "MediaPlayer",
@@ -21230,6 +21563,10 @@
       "name": "Mention",
       "description": "Textarea mentions with an @ trigger, async suggestions and keyboard navigation.",
       "group": "Inputs \u0026 Forms",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Mention",
@@ -21413,6 +21750,10 @@
       "name": "Menubar",
       "description": "A visually persistent menu common in desktop applications.",
       "group": "Navigation",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Menubar",
@@ -22312,6 +22653,10 @@
       "name": "Message",
       "description": "Displays a message in a conversation, with optional avatar, header, footer, and alignment.",
       "group": "Chat \u0026 AI",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Message",
@@ -22599,6 +22944,10 @@
       "name": "Message Scroller",
       "description": "A chat scroll container that anchors turns, opens saved transcripts, follows streamed responses, loads history without jumping, and jumps to any message.",
       "group": "Chat \u0026 AI",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "MessageScroller",
@@ -23050,6 +23399,10 @@
       "name": "Native Select",
       "description": "A native select element with a custom chevron and consistent styling.",
       "group": "Inputs \u0026 Forms",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "NativeSelect",
@@ -23282,6 +23635,10 @@
       "name": "Navigation Menu",
       "description": "A collection of links for navigating websites.",
       "group": "Navigation",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "NavigationMenu\u00601",
@@ -23726,6 +24083,10 @@
       "name": "Number Field",
       "description": "A number input with formatted values, steppers, clamping and precision.",
       "group": "Inputs \u0026 Forms",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "NumberField",
@@ -23930,6 +24291,10 @@
       "name": "Number Ticker",
       "description": "An animated number counter with formatting and easing.",
       "group": "Effects \u0026 Motion",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "NumberTicker",
@@ -24079,6 +24444,10 @@
       "name": "Pagination",
       "description": "Pagination with page navigation, next and previous links.",
       "group": "Navigation",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Pagination",
@@ -24443,6 +24812,10 @@
       "name": "PDF Document",
       "description": "Printable A4/Letter documents, invoices, reports and tables.",
       "group": "Data Display",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "PdfAddressBlock",
@@ -25108,6 +25481,10 @@
       "name": "Phone Input",
       "description": "A phone number field with country selection, formatting and validation.",
       "group": "Inputs \u0026 Forms",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "PhoneInput",
@@ -25262,6 +25639,10 @@
       "name": "Pivot Table",
       "description": "A data-driven pivot table with nested headers, aggregates and totals.",
       "group": "Data Grids \u0026 Boards",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "PivotTable\u00601",
@@ -25433,6 +25814,10 @@
       "name": "Popover",
       "description": "Displays rich content in a portal, triggered by a button.",
       "group": "Overlays \u0026 Dialogs",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Popover",
@@ -25859,6 +26244,10 @@
       "name": "Progress",
       "description": "Displays an indicator showing the completion progress of a task.",
       "group": "Feedback \u0026 Status",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Progress",
@@ -25956,6 +26345,10 @@
       "name": "Prompt Input",
       "description": "A message composer with attachments, auto-grow, submit and stop.",
       "group": "Chat \u0026 AI",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "PromptInput",
@@ -26173,6 +26566,10 @@
       "name": "Query Builder",
       "description": "Nested AND/OR rules with typed values and SQL preview.",
       "group": "Editors",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "QueryBuilder\u00601",
@@ -26381,6 +26778,10 @@
       "name": "Questionnaire",
       "description": "A multi-step questionnaire with choices, freeform input and validation.",
       "group": "Inputs \u0026 Forms",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Questionnaire",
@@ -27452,6 +27853,10 @@
       "name": "Radio Group",
       "description": "A set of checkable buttons \u2014 known as radio buttons \u2014 where no more than one can be checked at a time.",
       "group": "Inputs \u0026 Forms",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "RadioGroup\u00601",
@@ -27649,6 +28054,10 @@
       "name": "Rating",
       "description": "A star rating with hover preview, half precision and keyboard support.",
       "group": "Inputs \u0026 Forms",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Rating",
@@ -27797,6 +28206,10 @@
       "name": "Relative Time",
       "description": "A live-updating relative timestamp with an absolute tooltip.",
       "group": "Date \u0026 Time",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "RelativeTime",
@@ -27908,6 +28321,10 @@
       "name": "Resizable",
       "description": "Accessible resizable panel groups and layouts with keyboard support.",
       "group": "Layout",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "ResizableHandle",
@@ -28155,6 +28572,10 @@
       "name": "Response Stream",
       "description": "Reveals streamed text character by character with a cursor.",
       "group": "Chat \u0026 AI",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "ResponseStream",
@@ -28282,6 +28703,10 @@
       "name": "Rich Text Editor",
       "description": "A contenteditable editor with formatting, tables, source mode and undo/redo.",
       "group": "Editors",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "RichTextEditor",
@@ -28424,6 +28849,10 @@
       "name": "Scroll Area",
       "description": "Augments native scroll functionality for custom, cross-browser styling.",
       "group": "Layout",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "ScrollArea",
@@ -28547,6 +28976,10 @@
       "name": "Scroll Spy",
       "description": "Highlights the section currently in view and scrolls to anchors.",
       "group": "Navigation",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "ScrollSpy",
@@ -28674,6 +29107,10 @@
       "name": "Select",
       "description": "Displays a list of options for the user to pick from, triggered by a button.",
       "group": "Inputs \u0026 Forms",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Select\u00601",
@@ -28729,6 +29166,13 @@
               "name": "EmptyText",
               "type": "string",
               "summary": "Text of the empty row shown when a provider or the filter returns nothing; localized \u201CNo results.\u201D when omitted.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "IgnoreFieldContext",
+              "type": "bool",
+              "summary": "Opts the select out of the enclosing \u003Ccode\u003EField\u003C/code\u003E context: the trigger then renders neither the field\u0026#39;s \u003Ccode\u003Earia-describedby\u003C/code\u003E/\u003Ccode\u003Earia-invalid\u003C/code\u003E nor its control id. Used by a composite field (the phone input\u0026#39;s country selector) whose own control carries the field\u0026#39;s ARIA, so the nested select does not describe the field twice. Standalone behaviour is unchanged and \u003Ccode\u003Efalse\u003C/code\u003E by default.",
               "required": false,
               "inherited": false
             },
@@ -29485,6 +29929,10 @@
       "name": "Separator",
       "description": "Visually or semantically separates content.",
       "group": "Layout",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Separator",
@@ -29553,6 +30001,10 @@
       "name": "Sheet",
       "description": "Extends the Dialog component to display content that complements the main content of the screen.",
       "group": "Overlays \u0026 Dialogs",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Sheet",
@@ -29984,6 +30436,10 @@
       "name": "Sidebar",
       "description": "A composable, themeable and customizable sidebar component.",
       "group": "Layout",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Sidebar",
@@ -31131,6 +31587,10 @@
       "name": "Signature Pad",
       "description": "A canvas signature pad with undo, clear and PNG export.",
       "group": "Inputs \u0026 Forms",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "SignaturePad",
@@ -31282,6 +31742,10 @@
       "name": "Skeleton",
       "description": "Use to show a placeholder while content is loading.",
       "group": "Feedback \u0026 Status",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Skeleton",
@@ -31326,6 +31790,10 @@
       "name": "Slider",
       "description": "An input where the user selects a value from within a given range.",
       "group": "Inputs \u0026 Forms",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Slider",
@@ -31480,6 +31948,10 @@
       "name": "Sonner",
       "description": "An opinionated toast component for React.",
       "group": "Feedback \u0026 Status",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Toaster",
@@ -31577,6 +32049,10 @@
       "name": "Sortable",
       "description": "A drag-and-drop list with pointer and keyboard reordering.",
       "group": "Data Grids \u0026 Boards",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Sortable",
@@ -31696,6 +32172,10 @@
       "name": "Spinner",
       "description": "An indicator that can be used to show a loading state.",
       "group": "Feedback \u0026 Status",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Spinner",
@@ -31755,6 +32235,10 @@
       "name": "Spreadsheet",
       "description": "A spreadsheet grid with formulas, CSV and XLSX import/export.",
       "group": "Data Grids \u0026 Boards",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Spreadsheet",
@@ -31942,6 +32426,10 @@
       "name": "Stepper",
       "description": "A sequence of steps that shows progress through a task.",
       "group": "Navigation",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Stepper",
@@ -32167,6 +32655,10 @@
       "name": "Switch",
       "description": "A control that allows the user to toggle between checked and not checked.",
       "group": "Inputs \u0026 Forms",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Switch",
@@ -32277,6 +32769,10 @@
       "name": "Table",
       "description": "A responsive table component.",
       "group": "Data Grids \u0026 Boards",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Table",
@@ -32615,6 +33111,10 @@
       "name": "Tabs",
       "description": "A set of layered sections of content \u2014 known as tab panels \u2014 that are displayed one at a time.",
       "group": "Navigation",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Tabs\u00601",
@@ -32998,6 +33498,10 @@
       "name": "Text Animate",
       "description": "Typing, rotate, morph and per-character text animations.",
       "group": "Effects \u0026 Motion",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "TextAnimate",
@@ -33139,6 +33643,10 @@
       "name": "Textarea",
       "description": "Displays a form textarea or a component that looks like a textarea.",
       "group": "Inputs \u0026 Forms",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Textarea",
@@ -33290,6 +33798,10 @@
       "name": "Theme Service",
       "description": "Preset, dark-mode and WCAG persistence with cookie and query-string support.",
       "group": "Utilities",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "IShadcnThemeService",
@@ -33337,6 +33849,10 @@
       "name": "Time Picker",
       "description": "A time field with an editable input and hour, minute and second columns.",
       "group": "Date \u0026 Time",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "TimePicker",
@@ -33556,6 +34072,10 @@
       "name": "Timeline",
       "description": "A vertical or horizontal timeline of events with states and rich content.",
       "group": "Data Display",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Timeline",
@@ -33637,6 +34157,10 @@
       "name": "Toast",
       "description": "A succinct message that is displayed temporarily.",
       "group": "Feedback \u0026 Status",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Toaster",
@@ -33734,6 +34258,10 @@
       "name": "Toggle",
       "description": "A two-state button that can be either on or off.",
       "group": "Inputs \u0026 Forms",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Toggle",
@@ -33824,6 +34352,10 @@
       "name": "Toggle Group",
       "description": "A set of two-state buttons that can be toggled on or off.",
       "group": "Inputs \u0026 Forms",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "ToggleGroup\u00601",
@@ -34049,6 +34581,10 @@
       "name": "Tooltip",
       "description": "A popup that displays information related to an element when the element receives keyboard focus or the mouse hovers over it.",
       "group": "Overlays \u0026 Dialogs",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Tooltip",
@@ -34367,6 +34903,10 @@
       "name": "Tour",
       "description": "A guided overlay that walks through targets with steps, progress and keyboard control.",
       "group": "Overlays \u0026 Dialogs",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Tour",
@@ -34540,6 +35080,10 @@
       "name": "Trace",
       "description": "The building block for reasoning, tool calls, sources and more.",
       "group": "Chat \u0026 AI",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Trace",
@@ -34922,6 +35466,10 @@
       "name": "Transcript Viewer",
       "description": "Transcript segments with timestamps, active playback and seek.",
       "group": "Media",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "TranscriptViewer",
@@ -35038,6 +35586,10 @@
       "name": "Tree",
       "description": "A hierarchical list with expansion, selection and tri-state checking.",
       "group": "Data Grids \u0026 Boards",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "Tree\u00601",
@@ -35328,6 +35880,10 @@
       "name": "Typography",
       "description": "Styles for headings, paragraphs, lists, etc.",
       "group": "Utilities",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [],
       "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/typography",
       "accessibility": "The component renders its native element and role, keeps a visible focus ring, and forwards \u003Ccode\u003EClass\u003C/code\u003E, \u003Ccode\u003EStyle\u003C/code\u003E and unmatched \u003Ccode\u003Earia-*\u003C/code\u003E/\u003Ccode\u003Edata-*\u003C/code\u003E attributes to its root. Pass \u003Ccode\u003EAriaLabel\u003C/code\u003E when the visible content does not name the control.",
@@ -35338,6 +35894,10 @@
       "name": "Validation",
       "description": "Renderless required, length, range, regex, compare and custom validators for the ambient EditForm.",
       "group": "Utilities",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "ShadcnCompareValidator",
@@ -35600,6 +36160,10 @@
       "name": "Virtual Keyboard",
       "description": "An on-screen keyboard for kiosks, terminals and accessibility.",
       "group": "Inputs \u0026 Forms",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "VirtualKeyboard",
@@ -35742,6 +36306,10 @@
       "name": "Voice Input",
       "description": "Speech-to-text dictation with interim transcripts and microphone selection.",
       "group": "Inputs \u0026 Forms",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "VoiceInput",
@@ -35905,6 +36473,10 @@
       "name": "Voice Picker",
       "description": "A voice list with language metadata and speech preview.",
       "group": "Inputs \u0026 Forms",
+      "status": "stable",
+      "since": "0.7.0",
+      "deprecated": "",
+      "replacement": "",
       "types": [
         {
           "name": "VoicePicker",
@@ -37895,6 +38467,11 @@
     },
     {
       "page": "ChartDocs",
+      "title": "Data Table",
+      "code": "\u003Cdiv class=\u0022flex w-full flex-col gap-4\u0022\u003E\n    \u003Cp class=\u0022text-sm text-muted-foreground\u0022\u003E\n        \u003Ccode\u003EShowDataTable\u003C/code\u003E adds the textual equivalent of the drawing \u2014 a\n        visually hidden \u003Ccode\u003Etable\u003C/code\u003E with one row per slice, ring or angle \u2014 next\n        to the SVG. It exists on \u003Ccode\u003EChartPie\u003C/code\u003E, \u003Ccode\u003EChartRadar\u003C/code\u003E and\n        \u003Ccode\u003EChartRadial\u003C/code\u003E (as on \u003Ccode\u003EChart\u003C/code\u003E) and does not change the\n        visual output.\n    \u003C/p\u003E\n    \u003Cdiv class=\u0022grid gap-4 sm:grid-cols-2\u0022\u003E\n        \u003CChartContainer Config=\u0022_pieConfig\u0022 Class=\u0022mx-auto aspect-square max-h-[220px]\u0022\u003E\n            \u003CChartPie Data=\u0022_pieData\u0022 InnerRadius=\u002260\u0022 ShowDataTable=\u0022true\u0022\n                      AriaLabel=\u0022Pie chart of visitors by browser\u0022 /\u003E\n        \u003C/ChartContainer\u003E\n        \u003CChartContainer Config=\u0022_radialConfig\u0022 Class=\u0022mx-auto aspect-square max-h-[220px]\u0022\u003E\n            \u003CChartRadial Value=\u00221260\u0022 MaxValue=\u00221260\u0022 Color=\u0022var(--chart-2)\u0022\n                         InnerRadius=\u002264\u0022 OuterRadius=\u002294\u0022 EndAngle=\u0022100\u0022\n                         ShowDataTable=\u0022true\u0022 AriaLabel=\u0022Radial chart of visitors\u0022 /\u003E\n        \u003C/ChartContainer\u003E\n    \u003C/div\u003E\n\u003C/div\u003E"
+    },
+    {
+      "page": "ChartDocs",
       "title": "Line Chart",
       "code": "\u003CCard Class=\u0022w-full\u0022\u003E\n    \u003CCardHeader\u003E\n        \u003CCardTitle\u003ELine Chart - Multiple\u003C/CardTitle\u003E\n        \u003CCardDescription\u003EJanuary - June 2024\u003C/CardDescription\u003E\n    \u003C/CardHeader\u003E\n    \u003CCardContent\u003E\n        \u003CChartContainer Config=\u0022_lineConfig\u0022\u003E\n            \u003CChart Data=\u0022_lineData\u0022 Series=\u0022_lineSeries\u0022 ShowYAxis=\u0022false\u0022\n                   AriaLabel=\u0022Line chart of desktop and mobile visitors\u0022 /\u003E\n        \u003C/ChartContainer\u003E\n    \u003C/CardContent\u003E\n    \u003CCardFooter\u003E\n        \u003Cdiv class=\u0022flex w-full items-start gap-2\u0022\u003E\n            \u003Cdiv class=\u0022grid gap-2\u0022\u003E\n                \u003Cdiv class=\u0022flex items-center gap-2 leading-none font-medium\u0022\u003E\n                    Trending up by 5.2% this month\n                    \u003CLucideIcon Name=\u0022TrendingUp\u0022 Class=\u0022size-4\u0022 /\u003E\n                \u003C/div\u003E\n                \u003Cdiv class=\u0022flex items-center gap-2 leading-none text-muted-foreground\u0022\u003E\n                    Showing total visitors for the last 6 months\n                \u003C/div\u003E\n            \u003C/div\u003E\n        \u003C/div\u003E\n    \u003C/CardFooter\u003E\n\u003C/Card\u003E"
     },
@@ -38410,6 +38987,16 @@
     },
     {
       "page": "FormDocs",
+      "title": "Currency",
+      "code": "\u003CField Class=\u0022w-full max-w-sm\u0022\u003E\n    \u003CFieldLabel For=\u0022input-demo-currency\u0022\u003EAmount\u003C/FieldLabel\u003E\n    \u003CInput id=\u0022input-demo-currency\u0022 Currency=\u0022USD\u0022 @bind-Value=\u0022_currencyAmount\u0022 /\u003E\n    \u003CFieldDescription\u003ERaw value: @(_currencyAmount ?? \u0022empty\u0022)\u003C/FieldDescription\u003E\n\u003C/Field\u003E"
+    },
+    {
+      "page": "FormDocs",
+      "title": "Currency Decimals",
+      "code": "\u003Cdiv class=\u0022flex w-full max-w-sm flex-col gap-6\u0022\u003E\n    \u003CField\u003E\n        \u003CFieldLabel For=\u0022input-demo-currency-eur\u0022\u003EInvoice total\u003C/FieldLabel\u003E\n        \u003CInput id=\u0022input-demo-currency-eur\u0022 Currency=\u0022EUR\u0022 CurrencyDecimals=\u00222\u0022\n               @bind-Value=\u0022_currencyInvoice\u0022 /\u003E\n    \u003C/Field\u003E\n    \u003CField\u003E\n        \u003CFieldLabel For=\u0022input-demo-currency-jpy\u0022\u003EUnit price\u003C/FieldLabel\u003E\n        \u003CInput id=\u0022input-demo-currency-jpy\u0022 Currency=\u0022JPY\u0022 CurrencyDecimals=\u00220\u0022\n               @bind-Value=\u0022_currencyUnitPrice\u0022 /\u003E\n    \u003C/Field\u003E\n\u003C/div\u003E"
+    },
+    {
+      "page": "FormDocs",
       "title": "Disabled",
       "code": "\u003CSelect TItem=\u0022string\u0022 Disabled=\u0022true\u0022\u003E\n    \u003CSelectTrigger\u003E\n        \u003CSelectValue Placeholder=\u0022Disabled\u0022 /\u003E\n    \u003C/SelectTrigger\u003E\n    \u003CSelectContent\u003E\n        \u003CSelectGroup\u003E\n            \u003CSelectItem Value=\u0022@(\u0022apple\u0022)\u0022\u003EApple\u003C/SelectItem\u003E\n            \u003CSelectItem Value=\u0022@(\u0022banana\u0022)\u0022\u003EBanana\u003C/SelectItem\u003E\n            \u003CSelectItem Value=\u0022@(\u0022blueberry\u0022)\u0022\u003EBlueberry\u003C/SelectItem\u003E\n            \u003CSelectItem Value=\u0022@(\u0022grapes\u0022)\u0022 Disabled=\u0022true\u0022\u003EGrapes\u003C/SelectItem\u003E\n            \u003CSelectItem Value=\u0022@(\u0022pineapple\u0022)\u0022\u003EPineapple\u003C/SelectItem\u003E\n        \u003C/SelectGroup\u003E\n    \u003C/SelectContent\u003E\n\u003C/Select\u003E"
     },
@@ -38516,7 +39103,7 @@
     {
       "page": "FormDocs",
       "title": "With Groups",
-      "code": "\u003CNativeSelect Class=\u0022w-full max-w-sm\u0022\u003E\n    \u003CNativeSelectOption Value=\u0022\u0022\u003ESelect a food\u003C/NativeSelectOption\u003E\n    \u003CNativeSelectOptGroup Label=\u0022Fruits\u0022\u003E\n        \u003CNativeSelectOption Value=\u0022apple\u0022\u003EApple\u003C/NativeSelectOption\u003E\n        \u003CNativeSelectOption Value=\u0022banana\u0022\u003EBanana\u003C/NativeSelectOption\u003E\n        \u003CNativeSelectOption Value=\u0022blueberry\u0022\u003EBlueberry\u003C/NativeSelectOption\u003E\n    \u003C/NativeSelectOptGroup\u003E\n    \u003CNativeSelectOptGroup Label=\u0022Vegetables\u0022\u003E\n        \u003CNativeSelectOption Value=\u0022carrot\u0022\u003ECarrot\u003C/NativeSelectOption\u003E\n        \u003CNativeSelectOption Value=\u0022broccoli\u0022\u003EBroccoli\u003C/NativeSelectOption\u003E\n        \u003CNativeSelectOption Value=\u0022spinach\u0022\u003ESpinach\u003C/NativeSelectOption\u003E\n    \u003C/NativeSelectOptGroup\u003E\n\u003C/NativeSelect\u003E"
+      "code": "\u003CNativeSelect Class=\u0022w-full max-w-sm\u0022 AriaLabel=\u0022Food\u0022\u003E\n    \u003CNativeSelectOption Value=\u0022\u0022\u003ESelect a food\u003C/NativeSelectOption\u003E\n    \u003CNativeSelectOptGroup Label=\u0022Fruits\u0022\u003E\n        \u003CNativeSelectOption Value=\u0022apple\u0022\u003EApple\u003C/NativeSelectOption\u003E\n        \u003CNativeSelectOption Value=\u0022banana\u0022\u003EBanana\u003C/NativeSelectOption\u003E\n        \u003CNativeSelectOption Value=\u0022blueberry\u0022\u003EBlueberry\u003C/NativeSelectOption\u003E\n    \u003C/NativeSelectOptGroup\u003E\n    \u003CNativeSelectOptGroup Label=\u0022Vegetables\u0022\u003E\n        \u003CNativeSelectOption Value=\u0022carrot\u0022\u003ECarrot\u003C/NativeSelectOption\u003E\n        \u003CNativeSelectOption Value=\u0022broccoli\u0022\u003EBroccoli\u003C/NativeSelectOption\u003E\n        \u003CNativeSelectOption Value=\u0022spinach\u0022\u003ESpinach\u003C/NativeSelectOption\u003E\n    \u003C/NativeSelectOptGroup\u003E\n\u003C/NativeSelect\u003E"
     },
     {
       "page": "FormDocs",
@@ -38541,7 +39128,7 @@
     {
       "page": "FormDocs",
       "title": "With Native Select",
-      "code": "\u003Cdiv class=\u0022flex w-full max-w-sm gap-2\u0022\u003E\n    \u003CInput Type=\u0022tel\u0022 Placeholder=\u0022(555) 123-4567\u0022 Class=\u0022flex-1\u0022 /\u003E\n    \u003CNativeSelect Value=\u0022\u002B1\u0022\u003E\n        \u003CNativeSelectOption Value=\u0022\u002B1\u0022\u003E\u002B1\u003C/NativeSelectOption\u003E\n        \u003CNativeSelectOption Value=\u0022\u002B44\u0022\u003E\u002B44\u003C/NativeSelectOption\u003E\n        \u003CNativeSelectOption Value=\u0022\u002B46\u0022\u003E\u002B46\u003C/NativeSelectOption\u003E\n    \u003C/NativeSelect\u003E\n\u003C/div\u003E"
+      "code": "\u003Cdiv class=\u0022flex w-full max-w-sm gap-2\u0022\u003E\n    \u003CInput Type=\u0022tel\u0022 Placeholder=\u0022(555) 123-4567\u0022 Class=\u0022flex-1\u0022 /\u003E\n    \u003CNativeSelect Value=\u0022\u002B1\u0022 AriaLabel=\u0022Country code\u0022\u003E\n        \u003CNativeSelectOption Value=\u0022\u002B1\u0022\u003E\u002B1\u003C/NativeSelectOption\u003E\n        \u003CNativeSelectOption Value=\u0022\u002B44\u0022\u003E\u002B44\u003C/NativeSelectOption\u003E\n        \u003CNativeSelectOption Value=\u0022\u002B46\u0022\u003E\u002B46\u003C/NativeSelectOption\u003E\n    \u003C/NativeSelect\u003E\n\u003C/div\u003E"
     },
     {
       "page": "FormDocs",

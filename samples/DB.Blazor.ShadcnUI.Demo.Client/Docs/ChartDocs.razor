@@ -177,6 +177,30 @@
                     </CardFooter>
                 </Card>
             </DocExample>
+
+            <h3 class="docs-example-title">Data Table</h3>
+            <DocExample Page="ChartDocs" Title="Data Table" BodyClass="docs-preview-body docs-preview-block">
+                <div class="flex w-full flex-col gap-4">
+                    <p class="text-sm text-muted-foreground">
+                        <code>ShowDataTable</code> adds the textual equivalent of the drawing — a
+                        visually hidden <code>table</code> with one row per slice, ring or angle — next
+                        to the SVG. It exists on <code>ChartPie</code>, <code>ChartRadar</code> and
+                        <code>ChartRadial</code> (as on <code>Chart</code>) and does not change the
+                        visual output.
+                    </p>
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <ChartContainer Config="_pieConfig" Class="mx-auto aspect-square max-h-[220px]">
+                            <ChartPie Data="_pieData" InnerRadius="60" ShowDataTable="true"
+                                      AriaLabel="Pie chart of visitors by browser" />
+                        </ChartContainer>
+                        <ChartContainer Config="_radialConfig" Class="mx-auto aspect-square max-h-[220px]">
+                            <ChartRadial Value="1260" MaxValue="1260" Color="var(--chart-2)"
+                                         InnerRadius="64" OuterRadius="94" EndAngle="100"
+                                         ShowDataTable="true" AriaLabel="Radial chart of visitors" />
+                        </ChartContainer>
+                    </div>
+                </div>
+            </DocExample>
         </Examples>
     </DocPage>
 }

@@ -376,6 +376,22 @@ public partial class DataTable<TItem> : ShadcnComponent
     public bool ShowFilterBar { get; set; } = true;
 
     /// <summary>
+    /// Renders the <see cref="DataTableFilterChips{TItem}"/> strip — one removable chip per active
+    /// filter or advanced condition, plus "Clear all" — under the toolbar and above the table.
+    /// Defaults to <c>true</c>; the strip renders no markup while no filter is active, and a blank
+    /// text term or an empty condition slot never produces a chip.
+    /// </summary>
+    /// <remarks>
+    /// The chips are controlled by the same state as <see cref="DataTableFilterBar{TItem}"/> and
+    /// <see cref="DataTableFilterMenu{TItem}"/>: clicking one removes exactly that filter (or that
+    /// condition of an advanced group) through the same callback, so a removal raises
+    /// <see cref="ColumnFiltersChanged"/> and <see cref="StateChanged"/> once and updates every
+    /// filter surface. Set it to <c>false</c> to keep the toolbar and table exactly as before.
+    /// </remarks>
+    [Parameter]
+    public bool ShowFilterChips { get; set; } = true;
+
+    /// <summary>
     /// The complete table state (sorting, filters, page, visibility, order, widths, global filter,
     /// grouping and selection). When supplied it wins over the individual parameters; the table
     /// applies it on every new value and keeps it in sync through <see cref="StateChanged"/>.

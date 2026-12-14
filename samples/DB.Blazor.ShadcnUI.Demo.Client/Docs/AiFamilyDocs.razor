@@ -58,6 +58,29 @@
                 </a>
             }
         </div>
+
+        <h2 class="docs-h2" id="runtime">Runtime</h2>
+        <p class="docs-section-text">
+            <code>AiChat</code> also fills the messages slot from an <code>IShadcnChatRuntime</code>.
+            Derive from <code>ShadcnChatRuntime</code>, implement the three transport calls
+            (<code>SubmitCoreAsync</code>, <code>CancelCoreAsync</code>, <code>RetryCoreAsync</code>)
+            and publish the turns with <code>AddMessage</code>/<code>ReplaceMessage</code>: the built-in
+            renderer maps every part onto the primitives above and re-renders on
+            <code>Changed</code>. The demo runtime below is in memory — no transport is involved.
+        </p>
+
+        <div class="docs-preview-block">
+            <div class="h-[26rem] w-full max-w-xl overflow-hidden rounded-lg border">
+                <AiChat Runtime="_runtime" Title="New Thread" Class="h-full" />
+            </div>
+        </div>
+
+        <CodeBlock Class="docs-code-usage">
+            <CodeBlockHeader>
+                <CodeBlockTitle>razor</CodeBlockTitle>
+            </CodeBlockHeader>
+            <CodeBlockContent Code="@RuntimeCode" Language="razor" />
+        </CodeBlock>
     </article>
 }
 
@@ -74,7 +97,90 @@
         Input: "node --version",
         Output: "v24.18.0");
 
+    /// <summary>The in-memory runtime the Runtime section renders.</summary>
+    private readonly DemoChatRuntime _runtime = new();
+
     private Task CopyAsync() => Task.CompletedTask;
 
     private Task RetryAsync() => Task.CompletedTask;
+
+    private const string RuntimeCode =
+        """
+        private readonly DemoChatRuntime runtime = new();
+
+        <AiChat Runtime="runtime" Title="New Thread" Class="h-full" />
+
+        // The transport half only: the base owns the list, the flag and Changed.
+        private sealed class DemoChatRuntime : ShadcnChatRuntime
+        {
+            public DemoChatRuntime()
+            {
+                AddMessage(AiChatMessage.Create(
+                    AiChatRole.User, [new AiTextPart("Which package managers are installed?")]));
+
+                AddMessage(AiChatMessage.Create(
+                    AiChatRole.Assistant,
+                    [
+                        new AiTextPart("npm ships with Node; pnpm and Yarn are installed too."),
+                        new AiToolPart(new AiToolCall(
+                            "run_command", "Ran node --version", AiPartStatus.Success,
+                            Input: "node --version", Output: "v24.18.0")),
+                    ]));
+            }
+
+            protected override Task SubmitCoreAsync(
+                string text, IReadOnlyList<AiChatAttachment>? attachments, CancellationToken cancellationToken)
+            {
+                AddMessage(AiChatMessage.Create(AiChatRole.User, [new AiTextPart(text)]));
+                AddMessage(AiChatMessage.Create(AiChatRole.Assistant, [new AiTextPart($"Echo: {text}")]));
+                SetRunning(false);
+                return Task.CompletedTask;
+            }
+
+            protected override Task CancelCoreAsync() => Task.CompletedTask;
+
+            protected override Task RetryCoreAsync(string messageId) => Task.CompletedTask;
+        }
+        """;
+
+    /// <summary>
+    /// An in-memory <see cref="ShadcnChatRuntime"/>: it seeds a person's turn plus an assistant turn
+    /// with text and a tool call, and echoes every later submission. A real host replaces the three
+    /// overrides with its SignalR, SSE or HTTP calls.
+    /// </summary>
+    private sealed class DemoChatRuntime : ShadcnChatRuntime
+    {
+        /// <summary>Seeds the transcript the built-in thread renderer shows.</summary>
+        public DemoChatRuntime()
+        {
+            AddMessage(AiChatMessage.Create(
+                AiChatRole.User,
+                [new AiTextPart("Which package managers are installed?")]));
+
+            AddMessage(AiChatMessage.Create(
+                AiChatRole.Assistant,
+                [
+                    new AiTextPart("npm ships with Node; pnpm and Yarn are installed too."),
+                    new AiToolPart(_tool),
+                ]));
+        }
+
+        /// <inheritdoc />
+        protected override Task SubmitCoreAsync(
+            string text,
+            IReadOnlyList<AiChatAttachment>? attachments,
+            CancellationToken cancellationToken)
+        {
+            AddMessage(AiChatMessage.Create(AiChatRole.User, [new AiTextPart(text)]));
+            AddMessage(AiChatMessage.Create(AiChatRole.Assistant, [new AiTextPart($"Echo: {text}")]));
+            SetRunning(false);
+            return Task.CompletedTask;
+        }
+
+        /// <inheritdoc />
+        protected override Task CancelCoreAsync() => Task.CompletedTask;
+
+        /// <inheritdoc />
+        protected override Task RetryCoreAsync(string messageId) => Task.CompletedTask;
+    }
 }

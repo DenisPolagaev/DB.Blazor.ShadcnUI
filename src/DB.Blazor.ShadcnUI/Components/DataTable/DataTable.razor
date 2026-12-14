@@ -15,6 +15,9 @@
      data-columns-virtualized="@(IsColumnWindowed ? "true" : null)"
      data-column-window-start="@ColumnWindowStartMarker"
      data-column-window-size="@ColumnWindowSizeMarker"
+     tabindex="@(IsColumnWindowed ? "0" : null)"
+     @onwheel="OnColumnWindowWheelAsync"
+     @onkeydown="OnColumnWindowKeyDownAsync"
      aria-busy="@(IsLoading ? "true" : null)">
     @if (ShowSelectionBar && _selected.Count > 0)
     {
@@ -112,6 +115,14 @@
                 </div>
             }
         </div>
+    }
+
+    @if (ShowFilterChips && HasActiveColumnFilters)
+    {
+        <DataTableFilterChips TItem="TItem" Columns="OrderedColumns"
+                              Selected="SnapshotColumnFilters()"
+                              SelectedChanged="OnFilterBarChangedAsync"
+                              OnReset="ResetColumnFiltersAsync" />
     }
 
     @if (ShowColumnWindowControls && IsColumnWindowed)

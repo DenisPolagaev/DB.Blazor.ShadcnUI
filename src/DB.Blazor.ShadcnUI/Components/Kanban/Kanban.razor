@@ -14,7 +14,7 @@
         var exceeded = WipExceeded(column);
         <section data-slot="kanban-column" data-column-id="@column.Id"
                  data-wip-limit="@column.WipLimit" data-wip-exceeded="@(exceeded ? "true" : null)"
-                 data-accent="@column.Accent" role="list" aria-labelledby="@ColumnHeaderId(column)"
+                 data-accent="@column.Accent" aria-labelledby="@ColumnHeaderId(column)" role="group"
                  class="@ColumnClasses"
                  style="@(string.IsNullOrWhiteSpace(column.Accent) ? null : $"border-top: 3px solid {column.Accent}")">
             @if (ColumnTemplate is not null)
@@ -30,7 +30,7 @@
                 </span>
             </div>
 
-            <div data-slot="kanban-column-content" class="@ContentClasses">
+            <div data-slot="kanban-column-content" role="list" aria-labelledby="@ColumnHeaderId(column)" class="@ContentClasses">
                 @if (column.Cards.Count == 0)
                 {
                     <div data-slot="kanban-empty"

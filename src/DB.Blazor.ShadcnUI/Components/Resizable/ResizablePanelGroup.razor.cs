@@ -516,6 +516,6 @@ public partial class ResizablePanelGroup : ShadcnPart, IAsyncDisposable
     }
 
 
-    private string? Classes => MergeClass("cn-resizable-panel-group flex h-full w-full aria-[orientation=vertical]:flex-col");
+    private string? Classes => MergeClass("cn-resizable-panel-group flex h-full w-full data-[orientation=vertical]:flex-col");
 
 }
