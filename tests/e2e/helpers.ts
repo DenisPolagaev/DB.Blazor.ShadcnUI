@@ -109,6 +109,20 @@ export async function computedStyle(page: Page, selector: string, property: stri
   );
 }
 
+/**
+ * Matches an app-relative URL in either form the app authors it in: absolute (`/docs/x`) or
+ * base-relative (`docs/x`, so the same markup works under a GitHub Pages base path).
+ */
+export function urlPattern(path: string): RegExp {
+  const normalized = path.replace(/^\/+/, "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(?:^|/)${normalized}$`);
+}
+
+/** A CSS attribute selector for links to an app-relative URL, matching both href forms. */
+export function hrefSuffix(path: string): string {
+  return `[href$="${path.replace(/^\/+/, "")}"]`;
+}
+
 /** A docs example section by its upstream title. */
 export function example(page: Page, title: string) {
   // The docs render the example title as a sibling before its card, not inside it

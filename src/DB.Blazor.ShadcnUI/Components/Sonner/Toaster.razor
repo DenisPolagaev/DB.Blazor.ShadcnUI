@@ -60,13 +60,20 @@
                         }
                     </span>
                 }
-                <div class="grid gap-1">
-                    <div class="font-medium">@toast.Title</div>
-                    @if (!string.IsNullOrWhiteSpace(toast.Description))
-                    {
-                        <div class="text-muted-foreground">@toast.Description</div>
-                    }
-                </div>
+                @if (toast.Content is not null)
+                {
+                    <div data-slot="sonner-content" class="min-w-0 w-full">@toast.Content</div>
+                }
+                else
+                {
+                    <div class="grid gap-1">
+                        <div class="font-medium">@toast.Title</div>
+                        @if (!string.IsNullOrWhiteSpace(toast.Description))
+                        {
+                            <div class="text-muted-foreground">@toast.Description</div>
+                        }
+                    </div>
+                }
                 @if (toast.CloseButton && CloseButton && toast.Dismissible)
                 {
                     <button type="button" data-slot="sonner-close" aria-label="@ShadcnLocalizer.Get("Close")"

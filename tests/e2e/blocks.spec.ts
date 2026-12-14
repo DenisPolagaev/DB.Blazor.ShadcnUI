@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { waitForBlazor, watchErrors } from "./helpers";
+import { hrefSuffix, waitForBlazor, watchErrors } from "./helpers";
 
 const GROUPS = [
   { slug: "sidebar", name: "Sidebar", count: 16 },
@@ -30,7 +30,7 @@ test.describe("blocks section", () => {
     const errors = watchErrors(page);
     await openBlocks(page, "/blocks");
 
-    await expect(page.locator(".site-nav a[href='/blocks']")).toHaveText("Blocks");
+    await expect(page.locator(".site-nav a" + hrefSuffix("/blocks"))).toHaveText("Blocks");
     await expect(page.locator(".blocks-page > h1")).toHaveText("Blocks");
     await expect(page.locator(".blocks-index .blocks-group")).toHaveCount(12);
     await expect(page.locator(".blocks-index .block-viewer")).toHaveCount(TOTAL_BLOCKS);
@@ -41,13 +41,13 @@ test.describe("blocks section", () => {
     await expect(viewer).toHaveCount(1);
     await expect(viewer.getByRole("tab", { name: "Preview" })).toHaveAttribute("aria-selected", "true");
     await expect(viewer.getByRole("tab", { name: "Code" })).toHaveAttribute("aria-selected", "false");
-    await expect(viewer.locator("iframe")).toHaveAttribute("src", /\/blocks\/sidebar-01/);
+    await expect(viewer.locator("iframe")).toHaveAttribute("src", /(?:^|\/)blocks\/sidebar-01/);
     await expect(viewer.locator(".block-viewer-command")).toContainText("npx shadcn add sidebar-01");
 
     // The left navigation opens a page per group, the way the docs navigation opens components.
     await expect(page.locator(".docs-sidebar")).toBeVisible();
     for (const group of GROUPS) {
-      await expect(page.locator(`.docs-sidebar a[href='/blocks/${group.slug}']`)).toHaveCount(1);
+      await expect(page.locator(".docs-sidebar a" + hrefSuffix(`/blocks/${group.slug}`))).toHaveCount(1);
     }
 
     expect(errors).toEqual([]);
@@ -57,12 +57,12 @@ test.describe("blocks section", () => {
     const errors = watchErrors(page);
     await openBlocks(page, "/blocks");
 
-    await page.locator(".docs-sidebar a[href='/blocks/login']").click();
+    await page.locator(".docs-sidebar a" + hrefSuffix("/blocks/login")).click();
     await expect(page).toHaveURL(/\/blocks\/login$/);
     await expect(page.locator(".blocks-page > h1")).toHaveText("Login");
     await expect(page.locator(".blocks-page .block-viewer")).toHaveCount(5);
     await expect(page.locator("#login-01.block-viewer")).toBeVisible();
-    await expect(page.locator(".docs-sidebar a[href='/blocks/login']")).toHaveClass(/is-active/);
+    await expect(page.locator(".docs-sidebar a" + hrefSuffix("/blocks/login"))).toHaveClass(/is-active/);
     expect(errors).toEqual([]);
   });
 
@@ -87,12 +87,28 @@ test.describe("blocks section", () => {
     await expect(page.locator("#login-01.block-viewer")).toHaveCount(1);
     await expect(page.locator(".blocks-index .docs-group-count").first()).toHaveText("5");
 
-    await page.locator("#blocks-search").fill("zzz");
-    await expect(viewers).toHaveCount(0);
+    // Keep filling until the renderer has committed the query: a fill that lands while the previous
+    // render is in flight can be overwritten by the bound value.
+    await expect
+      .poll(
+        async () => {
+          await page.locator("#blocks-search").fill("zzz");
+          return viewers.count();
+        },
+        { timeout: 20_000 },
+      )
+      .toBe(0);
     await expect(page.locator(".blocks-index .docs-empty")).toBeVisible();
 
-    await page.locator("#blocks-search").fill("");
-    await expect(viewers).toHaveCount(TOTAL_BLOCKS);
+    await expect
+      .poll(
+        async () => {
+          await page.locator("#blocks-search").fill("");
+          return viewers.count();
+        },
+        { timeout: 20_000 },
+      )
+      .toBe(TOTAL_BLOCKS);
     expect(errors).toEqual([]);
   });
 
@@ -107,7 +123,7 @@ test.describe("blocks section", () => {
       const srcs = await page.locator(".block-viewer iframe").evaluateAll((frames) =>
         frames.map((frame) => frame.getAttribute("src") ?? ""),
       );
-      expect(srcs.every((src) => src.startsWith("/blocks/"))).toBe(true);
+      expect(srcs.every((src) => /(?:^|\/)blocks\//.test(src))).toBe(true);
     }
 
     for (const slug of ["sidebar-01", "sidebar-07", "login-01", "signup-01", "dashboard-01", "hero-01", "metrics-09", "form-layout-01", "onboarding-01"]) {

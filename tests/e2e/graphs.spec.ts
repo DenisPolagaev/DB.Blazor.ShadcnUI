@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { waitForBlazor, watchErrors } from "./helpers";
+import { hrefSuffix, urlPattern, waitForBlazor, watchErrors } from "./helpers";
 
 /**
  * The Graph docs section: text figures from mdxcn, and the chart gallery that moved from
@@ -57,7 +57,7 @@ test.describe("Graph docs section", () => {
     const sidebar = page.locator(".docs-sidebar");
 
     for (const type of CHART_TYPES) {
-      await expect(sidebar.locator(`a[href='/docs/charts/${type}']`)).toHaveCount(1);
+      await expect(sidebar.locator("a" + hrefSuffix(`/docs/charts/${type}`))).toHaveCount(1);
     }
 
     const graphLabel = sidebar.locator(".docs-nav-label", { hasText: "Graph" });
@@ -65,16 +65,16 @@ test.describe("Graph docs section", () => {
     const group = graphLabel.locator("xpath=following-sibling::ul[1]");
     await expect(group.locator("a")).toHaveCount(GRAPHS.length + 1);
     await expect(group.locator("a").first()).toHaveText("Overview");
-    await expect(group.locator("a").first()).toHaveAttribute("href", "/docs/graph");
+    await expect(group.locator("a").first()).toHaveAttribute("href", urlPattern("/docs/graph"));
     for (let index = 0; index < GRAPHS.length; index++) {
       await expect(group.locator("a").nth(index + 1)).toHaveAttribute(
         "href",
-        `/docs/graph/${GRAPHS[index]}`,
+        urlPattern(`/docs/graph/${GRAPHS[index]}`),
       );
     }
 
     // The gallery is no longer a top-level page.
-    await expect(page.locator(".site-nav a[href='/charts']")).toHaveCount(0);
+    await expect(page.locator(".site-nav a" + hrefSuffix("/charts"))).toHaveCount(0);
   });
 
   test("the overview lists every graph and the docs page renders each one", async ({ page }) => {
@@ -103,6 +103,6 @@ test.describe("Graph docs section", () => {
     await expect(page.locator("h1.charts-title")).toHaveText("Beautiful Charts & Graphs");
     await expect(page.locator(".charts-nav-link")).toHaveCount(CHART_TYPES.length);
     await expect(page.locator(".chart-card")).toHaveCount(10);
-    await expect(page.locator(".docs-sidebar a[href='/docs/charts/area']")).toHaveClass(/is-active/);
+    await expect(page.locator(".docs-sidebar a" + hrefSuffix("/docs/charts/area"))).toHaveClass(/is-active/);
   });
 });

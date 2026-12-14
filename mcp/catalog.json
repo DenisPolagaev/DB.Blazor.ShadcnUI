@@ -2200,6 +2200,20 @@
               "inherited": false
             },
             {
+              "name": "Removable",
+              "type": "bool",
+              "summary": "Renders a trailing remove button. The badge stays in the DOM: the handler updates the consumer\u0026#39;s collection and the badge disappears when that collection no longer contains it.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "RemoveLabel",
+              "type": "string",
+              "summary": "Accessible name of the remove button; \u003Ccode\u003Enull\u003C/code\u003E uses the localized \u0026quot;Remove\u0026quot;.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "Status",
               "type": "BadgeStatus?",
               "summary": "Presence of the subject; \u003Ccode\u003Enull\u003C/code\u003E renders the plain badge.",
@@ -2243,7 +2257,15 @@
               "inherited": true
             }
           ],
-          "events": [],
+          "events": [
+            {
+              "name": "OnRemove",
+              "type": "EventCallback",
+              "summary": "Raised when the remove button is clicked.",
+              "required": false,
+              "inherited": false
+            }
+          ],
           "properties": [],
           "methods": []
         },
@@ -3016,6 +3038,27 @@
               "name": "Disabled",
               "type": "bool",
               "summary": "Disables the native button (\u003Ccode\u003Edisabled\u003C/code\u003E \u002B the shadcn disabled classes).",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Loading",
+              "type": "bool",
+              "summary": "Marks the button as busy: renders a \u003Ccode\u003ESpinner\u003C/code\u003E before the content, disables the control and sets \u003Ccode\u003Earia-busy\u003C/code\u003E. The action itself is the consumer\u0026#39;s to run.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "LoadingIcon",
+              "type": "RenderFragment",
+              "summary": "Custom busy indicator rendered while \u003Ccode\u003ELoading\u003C/code\u003E is on; \u003Ccode\u003Enull\u003C/code\u003E renders the default \u003Ccode\u003ESpinner\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "LoadingText",
+              "type": "string",
+              "summary": "Text rendered while \u003Ccode\u003ELoading\u003C/code\u003E is on, replacing \u003Ccode\u003EChildContent\u003C/code\u003E (for example \u0026quot;Saving\u2026\u0026quot;). \u003Ccode\u003Enull\u003C/code\u003E keeps the original content next to the spinner.",
               "required": false,
               "inherited": false
             },
@@ -15537,7 +15580,7 @@
             {
               "name": "Anchor",
               "type": "DateOnly",
-              "default": "12/10/2026",
+              "default": "12/14/2026",
               "summary": "The anchor date (the day, the week containing it or the month containing it).",
               "required": false,
               "inherited": false
@@ -16038,6 +16081,20 @@
               "inherited": false
             },
             {
+              "name": "ClearButtonLabel",
+              "type": "string",
+              "summary": "Accessible name of the clear button; \u003Ccode\u003Enull\u003C/code\u003E uses the localized \u0026quot;Clear\u0026quot;.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Clearable",
+              "type": "bool",
+              "summary": "Renders a clear button inside the field while it has a value. The button resets \u003Ccode\u003EValue\u003C/code\u003E (and the mask tokens) through the normal change callbacks, moves focus back to the input, and is never rendered on a disabled or read-only field. The field gains a positioned wrapper, so sizing classes belong on the wrapper\u0026#39;s parent (for example \u003Ccode\u003EField\u003C/code\u003E) or on \u003Ccode\u003EClass\u003C/code\u003E, which lands on that wrapper.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "DataSlot",
               "type": "string",
               "default": "\u0022input\u0022",
@@ -16078,6 +16135,13 @@
               "name": "Pattern",
               "type": "string",
               "summary": "Native validation \u003Ccode\u003Epattern\u003C/code\u003E (a regular expression). When set it wins over the pattern a \u003Ccode\u003EMask\u003C/code\u003E would derive.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "ShowCharacterCount",
+              "type": "bool",
+              "summary": "Renders a character counter under the field: the current length, and \u0026quot;current / max\u0026quot; when \u003Ccode\u003EMaxLength\u003C/code\u003E is set. The field gains a positioned wrapper, so sizing classes belong on the wrapper\u0026#39;s parent (for example \u003Ccode\u003EField\u003C/code\u003E) or on \u003Ccode\u003EClass\u003C/code\u003E, which lands on that wrapper.",
               "required": false,
               "inherited": false
             },
@@ -35494,6 +35558,16 @@
     },
     {
       "page": "FormDocs",
+      "title": "Character Count",
+      "code": "\u003CField Class=\u0022w-full max-w-sm\u0022\u003E\n    \u003CFieldLabel For=\u0022input-demo-count\u0022\u003EBio\u003C/FieldLabel\u003E\n    \u003CInput id=\u0022input-demo-count\u0022 Placeholder=\u0022Tell us about yourself\u0022 MaxLength=\u002280\u0022\n           ShowCharacterCount=\u0022true\u0022 @bind-Value=\u0022_countValue\u0022 /\u003E\n\u003C/Field\u003E"
+    },
+    {
+      "page": "FormDocs",
+      "title": "Clearable",
+      "code": "\u003CField Class=\u0022w-full max-w-sm\u0022\u003E\n    \u003CFieldLabel For=\u0022input-demo-clear\u0022\u003ESearch\u003C/FieldLabel\u003E\n    \u003CInput id=\u0022input-demo-clear\u0022 Placeholder=\u0022Type to search\u2026\u0022 Clearable=\u0022true\u0022 @bind-Value=\u0022_clearValue\u0022 /\u003E\n    \u003CFieldDescription\u003ECurrent value: @(_clearValue ?? \u0022empty\u0022)\u003C/FieldDescription\u003E\n\u003C/Field\u003E"
+    },
+    {
+      "page": "FormDocs",
       "title": "Disabled",
       "code": "\u003CSelect TItem=\u0022string\u0022 Disabled=\u0022true\u0022\u003E\n    \u003CSelectTrigger\u003E\n        \u003CSelectValue Placeholder=\u0022Disabled\u0022 /\u003E\n    \u003C/SelectTrigger\u003E\n    \u003CSelectContent\u003E\n        \u003CSelectGroup\u003E\n            \u003CSelectItem Value=\u0022@(\u0022apple\u0022)\u0022\u003EApple\u003C/SelectItem\u003E\n            \u003CSelectItem Value=\u0022@(\u0022banana\u0022)\u0022\u003EBanana\u003C/SelectItem\u003E\n            \u003CSelectItem Value=\u0022@(\u0022blueberry\u0022)\u0022\u003EBlueberry\u003C/SelectItem\u003E\n            \u003CSelectItem Value=\u0022@(\u0022grapes\u0022)\u0022 Disabled=\u0022true\u0022\u003EGrapes\u003C/SelectItem\u003E\n            \u003CSelectItem Value=\u0022@(\u0022pineapple\u0022)\u0022\u003EPineapple\u003C/SelectItem\u003E\n        \u003C/SelectGroup\u003E\n    \u003C/SelectContent\u003E\n\u003C/Select\u003E"
     },
@@ -36205,12 +36279,12 @@
     {
       "page": "NavigationMenuDocs",
       "title": "With Viewport",
-      "code": "\u003CNavigationMenu TItem=\u0022string\u0022\u003E\n    \u003CNavigationMenuList\u003E\n        \u003CNavigationMenuItem TItem=\u0022string\u0022\u003E\n            \u003CNavigationMenuTrigger\u003EGetting started\u003C/NavigationMenuTrigger\u003E\n            \u003CNavigationMenuContent\u003E\n                \u003Cul class=\u0022w-96\u0022\u003E\n                    \u003Cli\u003E\n                        \u003CNavigationMenuLink Href=\u0022/docs\u0022\u003E\n                            \u003Cdiv class=\u0022flex flex-col gap-1 text-sm\u0022\u003E\n                                \u003Cdiv class=\u0022leading-none font-medium\u0022\u003EIntroduction\u003C/div\u003E\n                                \u003Cdiv class=\u0022line-clamp-2 text-muted-foreground\u0022\u003ERe-usable components built with Tailwind CSS.\u003C/div\u003E\n                            \u003C/div\u003E\n                        \u003C/NavigationMenuLink\u003E\n                    \u003C/li\u003E\n                    \u003Cli\u003E\n                        \u003CNavigationMenuLink Href=\u0022/docs/installation\u0022\u003E\n                            \u003Cdiv class=\u0022flex flex-col gap-1 text-sm\u0022\u003E\n                                \u003Cdiv class=\u0022leading-none font-medium\u0022\u003EInstallation\u003C/div\u003E\n                                \u003Cdiv class=\u0022line-clamp-2 text-muted-foreground\u0022\u003EHow to install dependencies and structure your app.\u003C/div\u003E\n                            \u003C/div\u003E\n                        \u003C/NavigationMenuLink\u003E\n                    \u003C/li\u003E\n                    \u003Cli\u003E\n                        \u003CNavigationMenuLink Href=\u0022/docs/primitives/typography\u0022\u003E\n                            \u003Cdiv class=\u0022flex flex-col gap-1 text-sm\u0022\u003E\n                                \u003Cdiv class=\u0022leading-none font-medium\u0022\u003ETypography\u003C/div\u003E\n                                \u003Cdiv class=\u0022line-clamp-2 text-muted-foreground\u0022\u003EStyles for headings, paragraphs, lists...etc\u003C/div\u003E\n                            \u003C/div\u003E\n                        \u003C/NavigationMenuLink\u003E\n                    \u003C/li\u003E\n                \u003C/ul\u003E\n            \u003C/NavigationMenuContent\u003E\n        \u003C/NavigationMenuItem\u003E\n        \u003CNavigationMenuItem TItem=\u0022string\u0022\u003E\n            \u003CNavigationMenuTrigger\u003EComponents\u003C/NavigationMenuTrigger\u003E\n            \u003CNavigationMenuContent\u003E\n                \u003Cul class=\u0022grid w-[400px] gap-1 md:w-[500px] md:grid-cols-2 lg:w-[600px]\u0022\u003E\n                    @foreach (var component in _components)\n                    {\n                        \u003Cli\u003E\n                            \u003CNavigationMenuLink Href=\u0022@component.Href\u0022\u003E\n                                \u003Cdiv class=\u0022flex flex-col gap-1 text-sm\u0022\u003E\n                                    \u003Cdiv class=\u0022leading-none font-medium\u0022\u003E@component.Title\u003C/div\u003E\n                                    \u003Cdiv class=\u0022line-clamp-2 text-muted-foreground\u0022\u003E@component.Description\u003C/div\u003E\n                                \u003C/div\u003E\n                            \u003C/NavigationMenuLink\u003E\n                        \u003C/li\u003E\n                    }\n                \u003C/ul\u003E\n            \u003C/NavigationMenuContent\u003E\n        \u003C/NavigationMenuItem\u003E\n        \u003CNavigationMenuItem TItem=\u0022string\u0022\u003E\n            \u003CNavigationMenuLink Href=\u0022/docs\u0022 Class=\u0022@NavigationMenuVariants.Trigger\u0022\u003EDocumentation\u003C/NavigationMenuLink\u003E\n        \u003C/NavigationMenuItem\u003E\n    \u003C/NavigationMenuList\u003E\n\u003C/NavigationMenu\u003E"
+      "code": "\u003CNavigationMenu TItem=\u0022string\u0022\u003E\n    \u003CNavigationMenuList\u003E\n        \u003CNavigationMenuItem TItem=\u0022string\u0022\u003E\n            \u003CNavigationMenuTrigger\u003EGetting started\u003C/NavigationMenuTrigger\u003E\n            \u003CNavigationMenuContent\u003E\n                \u003Cul class=\u0022w-96\u0022\u003E\n                    \u003Cli\u003E\n                        \u003CNavigationMenuLink Href=\u0022docs\u0022\u003E\n                            \u003Cdiv class=\u0022flex flex-col gap-1 text-sm\u0022\u003E\n                                \u003Cdiv class=\u0022leading-none font-medium\u0022\u003EIntroduction\u003C/div\u003E\n                                \u003Cdiv class=\u0022line-clamp-2 text-muted-foreground\u0022\u003ERe-usable components built with Tailwind CSS.\u003C/div\u003E\n                            \u003C/div\u003E\n                        \u003C/NavigationMenuLink\u003E\n                    \u003C/li\u003E\n                    \u003Cli\u003E\n                        \u003CNavigationMenuLink Href=\u0022docs/installation\u0022\u003E\n                            \u003Cdiv class=\u0022flex flex-col gap-1 text-sm\u0022\u003E\n                                \u003Cdiv class=\u0022leading-none font-medium\u0022\u003EInstallation\u003C/div\u003E\n                                \u003Cdiv class=\u0022line-clamp-2 text-muted-foreground\u0022\u003EHow to install dependencies and structure your app.\u003C/div\u003E\n                            \u003C/div\u003E\n                        \u003C/NavigationMenuLink\u003E\n                    \u003C/li\u003E\n                    \u003Cli\u003E\n                        \u003CNavigationMenuLink Href=\u0022docs/primitives/typography\u0022\u003E\n                            \u003Cdiv class=\u0022flex flex-col gap-1 text-sm\u0022\u003E\n                                \u003Cdiv class=\u0022leading-none font-medium\u0022\u003ETypography\u003C/div\u003E\n                                \u003Cdiv class=\u0022line-clamp-2 text-muted-foreground\u0022\u003EStyles for headings, paragraphs, lists...etc\u003C/div\u003E\n                            \u003C/div\u003E\n                        \u003C/NavigationMenuLink\u003E\n                    \u003C/li\u003E\n                \u003C/ul\u003E\n            \u003C/NavigationMenuContent\u003E\n        \u003C/NavigationMenuItem\u003E\n        \u003CNavigationMenuItem TItem=\u0022string\u0022\u003E\n            \u003CNavigationMenuTrigger\u003EComponents\u003C/NavigationMenuTrigger\u003E\n            \u003CNavigationMenuContent\u003E\n                \u003Cul class=\u0022grid w-[400px] gap-1 md:w-[500px] md:grid-cols-2 lg:w-[600px]\u0022\u003E\n                    @foreach (var component in _components)\n                    {\n                        \u003Cli\u003E\n                            \u003CNavigationMenuLink Href=\u0022@component.Href\u0022\u003E\n                                \u003Cdiv class=\u0022flex flex-col gap-1 text-sm\u0022\u003E\n                                    \u003Cdiv class=\u0022leading-none font-medium\u0022\u003E@component.Title\u003C/div\u003E\n                                    \u003Cdiv class=\u0022line-clamp-2 text-muted-foreground\u0022\u003E@component.Description\u003C/div\u003E\n                                \u003C/div\u003E\n                            \u003C/NavigationMenuLink\u003E\n                        \u003C/li\u003E\n                    }\n                \u003C/ul\u003E\n            \u003C/NavigationMenuContent\u003E\n        \u003C/NavigationMenuItem\u003E\n        \u003CNavigationMenuItem TItem=\u0022string\u0022\u003E\n            \u003CNavigationMenuLink Href=\u0022docs\u0022 Class=\u0022@NavigationMenuVariants.Trigger\u0022\u003EDocumentation\u003C/NavigationMenuLink\u003E\n        \u003C/NavigationMenuItem\u003E\n    \u003C/NavigationMenuList\u003E\n\u003C/NavigationMenu\u003E"
     },
     {
       "page": "NavigationMenuDocs",
       "title": "Without Viewport",
-      "code": "\u003CNavigationMenu TItem=\u0022string\u0022 Viewport=\u0022false\u0022\u003E\n    \u003CNavigationMenuList\u003E\n        \u003CNavigationMenuItem TItem=\u0022string\u0022\u003E\n            \u003CNavigationMenuLink Href=\u0022/docs\u0022 Class=\u0022@NavigationMenuVariants.Trigger\u0022\u003EDocumentation\u003C/NavigationMenuLink\u003E\n        \u003C/NavigationMenuItem\u003E\n        \u003CNavigationMenuItem TItem=\u0022string\u0022\u003E\n            \u003CNavigationMenuTrigger\u003EList\u003C/NavigationMenuTrigger\u003E\n            \u003CNavigationMenuContent\u003E\n                \u003Cul class=\u0022w-72\u0022\u003E\n                    \u003Cli\u003E\n                        \u003CNavigationMenuLink Href=\u0022#\u0022\u003E\n                            \u003Cdiv class=\u0022flex flex-col\u0022\u003E\n                                \u003Cdiv class=\u0022font-medium\u0022\u003EComponents\u003C/div\u003E\n                                \u003Cdiv class=\u0022text-muted-foreground\u0022\u003EBrowse all components in the library.\u003C/div\u003E\n                            \u003C/div\u003E\n                        \u003C/NavigationMenuLink\u003E\n                        \u003CNavigationMenuLink Href=\u0022#\u0022\u003E\n                            \u003Cdiv class=\u0022flex flex-col\u0022\u003E\n                                \u003Cdiv class=\u0022font-medium\u0022\u003EDocumentation\u003C/div\u003E\n                                \u003Cdiv class=\u0022text-muted-foreground\u0022\u003ELearn how to use the library.\u003C/div\u003E\n                            \u003C/div\u003E\n                        \u003C/NavigationMenuLink\u003E\n                        \u003CNavigationMenuLink Href=\u0022#\u0022\u003E\n                            \u003Cdiv class=\u0022flex flex-col\u0022\u003E\n                                \u003Cdiv class=\u0022font-medium\u0022\u003EBlog\u003C/div\u003E\n                                \u003Cdiv class=\u0022text-muted-foreground\u0022\u003ERead our latest blog posts.\u003C/div\u003E\n                            \u003C/div\u003E\n                        \u003C/NavigationMenuLink\u003E\n                    \u003C/li\u003E\n                \u003C/ul\u003E\n            \u003C/NavigationMenuContent\u003E\n        \u003C/NavigationMenuItem\u003E\n        \u003CNavigationMenuItem TItem=\u0022string\u0022\u003E\n            \u003CNavigationMenuTrigger\u003ESimple List\u003C/NavigationMenuTrigger\u003E\n            \u003CNavigationMenuContent\u003E\n                \u003Cul\u003E\n                    \u003Cli\u003E\n                        \u003CNavigationMenuLink Href=\u0022#\u0022\u003EComponents\u003C/NavigationMenuLink\u003E\n                        \u003CNavigationMenuLink Href=\u0022#\u0022\u003EDocumentation\u003C/NavigationMenuLink\u003E\n                        \u003CNavigationMenuLink Href=\u0022#\u0022\u003EBlocks\u003C/NavigationMenuLink\u003E\n                    \u003C/li\u003E\n                \u003C/ul\u003E\n            \u003C/NavigationMenuContent\u003E\n        \u003C/NavigationMenuItem\u003E\n        \u003CNavigationMenuItem TItem=\u0022string\u0022\u003E\n            \u003CNavigationMenuTrigger\u003EWith Icon\u003C/NavigationMenuTrigger\u003E\n            \u003CNavigationMenuContent\u003E\n                \u003Cul class=\u0022grid w-[200px]\u0022\u003E\n                    \u003Cli\u003E\n                        \u003CNavigationMenuLink Href=\u0022#\u0022 Class=\u0022flex-row items-center gap-2\u0022\u003E\n                            \u003CLucideIcon Name=\u0022CircleAlert\u0022 /\u003E\n                            Backlog\n                        \u003C/NavigationMenuLink\u003E\n                        \u003CNavigationMenuLink Href=\u0022#\u0022 Class=\u0022flex-row items-center gap-2\u0022\u003E\n                            \u003CLucideIcon Name=\u0022CircleAlert\u0022 /\u003E\n                            To Do\n                        \u003C/NavigationMenuLink\u003E\n                        \u003CNavigationMenuLink Href=\u0022#\u0022\u003E\n                            \u003CLucideIcon Name=\u0022CircleAlert\u0022 /\u003E\n                            Done\n                        \u003C/NavigationMenuLink\u003E\n                    \u003C/li\u003E\n                \u003C/ul\u003E\n            \u003C/NavigationMenuContent\u003E\n        \u003C/NavigationMenuItem\u003E\n    \u003C/NavigationMenuList\u003E\n\u003C/NavigationMenu\u003E"
+      "code": "\u003CNavigationMenu TItem=\u0022string\u0022 Viewport=\u0022false\u0022\u003E\n    \u003CNavigationMenuList\u003E\n        \u003CNavigationMenuItem TItem=\u0022string\u0022\u003E\n            \u003CNavigationMenuLink Href=\u0022docs\u0022 Class=\u0022@NavigationMenuVariants.Trigger\u0022\u003EDocumentation\u003C/NavigationMenuLink\u003E\n        \u003C/NavigationMenuItem\u003E\n        \u003CNavigationMenuItem TItem=\u0022string\u0022\u003E\n            \u003CNavigationMenuTrigger\u003EList\u003C/NavigationMenuTrigger\u003E\n            \u003CNavigationMenuContent\u003E\n                \u003Cul class=\u0022w-72\u0022\u003E\n                    \u003Cli\u003E\n                        \u003CNavigationMenuLink Href=\u0022#\u0022\u003E\n                            \u003Cdiv class=\u0022flex flex-col\u0022\u003E\n                                \u003Cdiv class=\u0022font-medium\u0022\u003EComponents\u003C/div\u003E\n                                \u003Cdiv class=\u0022text-muted-foreground\u0022\u003EBrowse all components in the library.\u003C/div\u003E\n                            \u003C/div\u003E\n                        \u003C/NavigationMenuLink\u003E\n                        \u003CNavigationMenuLink Href=\u0022#\u0022\u003E\n                            \u003Cdiv class=\u0022flex flex-col\u0022\u003E\n                                \u003Cdiv class=\u0022font-medium\u0022\u003EDocumentation\u003C/div\u003E\n                                \u003Cdiv class=\u0022text-muted-foreground\u0022\u003ELearn how to use the library.\u003C/div\u003E\n                            \u003C/div\u003E\n                        \u003C/NavigationMenuLink\u003E\n                        \u003CNavigationMenuLink Href=\u0022#\u0022\u003E\n                            \u003Cdiv class=\u0022flex flex-col\u0022\u003E\n                                \u003Cdiv class=\u0022font-medium\u0022\u003EBlog\u003C/div\u003E\n                                \u003Cdiv class=\u0022text-muted-foreground\u0022\u003ERead our latest blog posts.\u003C/div\u003E\n                            \u003C/div\u003E\n                        \u003C/NavigationMenuLink\u003E\n                    \u003C/li\u003E\n                \u003C/ul\u003E\n            \u003C/NavigationMenuContent\u003E\n        \u003C/NavigationMenuItem\u003E\n        \u003CNavigationMenuItem TItem=\u0022string\u0022\u003E\n            \u003CNavigationMenuTrigger\u003ESimple List\u003C/NavigationMenuTrigger\u003E\n            \u003CNavigationMenuContent\u003E\n                \u003Cul\u003E\n                    \u003Cli\u003E\n                        \u003CNavigationMenuLink Href=\u0022#\u0022\u003EComponents\u003C/NavigationMenuLink\u003E\n                        \u003CNavigationMenuLink Href=\u0022#\u0022\u003EDocumentation\u003C/NavigationMenuLink\u003E\n                        \u003CNavigationMenuLink Href=\u0022#\u0022\u003EBlocks\u003C/NavigationMenuLink\u003E\n                    \u003C/li\u003E\n                \u003C/ul\u003E\n            \u003C/NavigationMenuContent\u003E\n        \u003C/NavigationMenuItem\u003E\n        \u003CNavigationMenuItem TItem=\u0022string\u0022\u003E\n            \u003CNavigationMenuTrigger\u003EWith Icon\u003C/NavigationMenuTrigger\u003E\n            \u003CNavigationMenuContent\u003E\n                \u003Cul class=\u0022grid w-[200px]\u0022\u003E\n                    \u003Cli\u003E\n                        \u003CNavigationMenuLink Href=\u0022#\u0022 Class=\u0022flex-row items-center gap-2\u0022\u003E\n                            \u003CLucideIcon Name=\u0022CircleAlert\u0022 /\u003E\n                            Backlog\n                        \u003C/NavigationMenuLink\u003E\n                        \u003CNavigationMenuLink Href=\u0022#\u0022 Class=\u0022flex-row items-center gap-2\u0022\u003E\n                            \u003CLucideIcon Name=\u0022CircleAlert\u0022 /\u003E\n                            To Do\n                        \u003C/NavigationMenuLink\u003E\n                        \u003CNavigationMenuLink Href=\u0022#\u0022\u003E\n                            \u003CLucideIcon Name=\u0022CircleAlert\u0022 /\u003E\n                            Done\n                        \u003C/NavigationMenuLink\u003E\n                    \u003C/li\u003E\n                \u003C/ul\u003E\n            \u003C/NavigationMenuContent\u003E\n        \u003C/NavigationMenuItem\u003E\n    \u003C/NavigationMenuList\u003E\n\u003C/NavigationMenu\u003E"
     },
     {
       "page": "OverlayDocs",
@@ -37419,6 +37493,11 @@
     },
     {
       "page": "PrimitiveDocs",
+      "title": "Loading",
+      "code": "\u003Cdiv class=\u0022flex flex-wrap items-center gap-2\u0022\u003E\n    \u003CButton Loading=\u0022true\u0022 LoadingText=\u0022Saving\u2026\u0022\u003ESave\u003C/Button\u003E\n    \u003CButton Loading=\u0022true\u0022\u003ESave\u003C/Button\u003E\n    \u003CButton Variant=\u0022ButtonVariant.Outline\u0022 Loading=\u0022true\u0022\u003ESaving\u2026\u003C/Button\u003E\n    \u003CButton Size=\u0022ButtonSize.Icon\u0022 Variant=\u0022ButtonVariant.Outline\u0022 Loading=\u0022true\u0022 aria-label=\u0022Saving\u0022 /\u003E\n\u003C/div\u003E"
+    },
+    {
+      "page": "PrimitiveDocs",
       "title": "Login",
       "code": "\u003CCard Class=\u0022mx-auto w-full max-w-sm\u0022\u003E\n    \u003CCardHeader\u003E\n        \u003CCardTitle\u003ELogin to your account\u003C/CardTitle\u003E\n        \u003CCardDescription\u003EEnter your email below to login to your account\u003C/CardDescription\u003E\n    \u003C/CardHeader\u003E\n    \u003CCardContent\u003E\n        \u003Cform\u003E\n            \u003CFieldGroup\u003E\n                \u003CField\u003E\n                    \u003CFieldLabel For=\u0022email\u0022\u003EEmail\u003C/FieldLabel\u003E\n                    \u003CInput id=\u0022email\u0022 Type=\u0022email\u0022 Placeholder=\u0022m@example.com\u0022 required /\u003E\n                \u003C/Field\u003E\n                \u003CField\u003E\n                    \u003Cdiv class=\u0022flex items-center\u0022\u003E\n                        \u003CFieldLabel For=\u0022password\u0022\u003EPassword\u003C/FieldLabel\u003E\n                        \u003Ca href=\u0022#\u0022 class=\u0022ml-auto inline-block underline-offset-4 hover:underline\u0022\u003E\n                            Forgot your password?\n                        \u003C/a\u003E\n                    \u003C/div\u003E\n                    \u003CInput id=\u0022password\u0022 Type=\u0022password\u0022 required /\u003E\n                \u003C/Field\u003E\n            \u003C/FieldGroup\u003E\n        \u003C/form\u003E\n    \u003C/CardContent\u003E\n    \u003CCardFooter Class=\u0022flex-col gap-2\u0022\u003E\n        \u003CButton Type=\u0022submit\u0022 Class=\u0022w-full\u0022\u003ELogin\u003C/Button\u003E\n        \u003CButton Variant=\u0022ButtonVariant.Outline\u0022 Class=\u0022w-full\u0022\u003ELogin with Google\u003C/Button\u003E\n        \u003Cdiv class=\u0022mt-4 text-center\u0022\u003E\n            Don\u0027t have an account? \u003Ca href=\u0022#\u0022 class=\u0022underline underline-offset-4\u0022\u003ESign up\u003C/a\u003E\n        \u003C/div\u003E\n    \u003C/CardFooter\u003E\n\u003C/Card\u003E"
     },
@@ -37446,6 +37525,11 @@
       "page": "PrimitiveDocs",
       "title": "Progress Bar",
       "code": "\u003Cdiv class=\u0022flex w-full max-w-md flex-col gap-4\u0022\u003E\n    \u003CProgress Value=\u00220\u0022 /\u003E\n    \u003CProgress Value=\u002225\u0022 Class=\u0022w-full\u0022 /\u003E\n    \u003CProgress Value=\u002250\u0022 /\u003E\n    \u003CProgress Value=\u002275\u0022 /\u003E\n    \u003CProgress Value=\u0022100\u0022 /\u003E\n\u003C/div\u003E"
+    },
+    {
+      "page": "PrimitiveDocs",
+      "title": "Removable",
+      "code": "\u003Cdiv class=\u0022flex flex-wrap items-center gap-2\u0022\u003E\n    @foreach (var tag in _badgeTags)\n    {\n        \u003CBadge Variant=\u0022BadgeVariant.Secondary\u0022 Removable=\u0022true\u0022 OnRemove=\u0022() =\u003E RemoveBadge(tag)\u0022\u003E\n            @tag\n        \u003C/Badge\u003E\n    }\n    @if (_badgeTags.Count == 0)\n    {\n        \u003Cspan class=\u0022text-sm text-muted-foreground\u0022\u003ENo tags left\u003C/span\u003E\n    }\n\u003C/div\u003E"
     },
     {
       "page": "PrimitiveDocs",

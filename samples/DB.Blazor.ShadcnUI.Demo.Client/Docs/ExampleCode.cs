@@ -5199,6 +5199,24 @@ public static class ExampleCode
         <Input Type="text" Placeholder="Error" aria-invalid="true" Class="w-full max-w-sm" />
         """,
 
+        ["FormDocs|Clearable"] =
+            """
+        <Field Class="w-full max-w-sm">
+            <FieldLabel For="input-demo-clear">Search</FieldLabel>
+            <Input id="input-demo-clear" Placeholder="Type to search…" Clearable="true" @bind-Value="_clearValue" />
+            <FieldDescription>Current value: @(_clearValue ?? "empty")</FieldDescription>
+        </Field>
+        """,
+
+        ["FormDocs|Character Count"] =
+            """
+        <Field Class="w-full max-w-sm">
+            <FieldLabel For="input-demo-count">Bio</FieldLabel>
+            <Input id="input-demo-count" Placeholder="Tell us about yourself" MaxLength="80"
+                   ShowCharacterCount="true" @bind-Value="_countValue" />
+        </Field>
+        """,
+
         ["FormDocs|With Label"] =
             """
         <Field Class="w-full max-w-sm">
@@ -10120,7 +10138,7 @@ public static class ExampleCode
                     <NavigationMenuContent>
                         <ul class="w-96">
                             <li>
-                                <NavigationMenuLink Href="/docs">
+                                <NavigationMenuLink Href="docs">
                                     <div class="flex flex-col gap-1 text-sm">
                                         <div class="leading-none font-medium">Introduction</div>
                                         <div class="line-clamp-2 text-muted-foreground">Re-usable components built with Tailwind CSS.</div>
@@ -10128,7 +10146,7 @@ public static class ExampleCode
                                 </NavigationMenuLink>
                             </li>
                             <li>
-                                <NavigationMenuLink Href="/docs/installation">
+                                <NavigationMenuLink Href="docs/installation">
                                     <div class="flex flex-col gap-1 text-sm">
                                         <div class="leading-none font-medium">Installation</div>
                                         <div class="line-clamp-2 text-muted-foreground">How to install dependencies and structure your app.</div>
@@ -10136,7 +10154,7 @@ public static class ExampleCode
                                 </NavigationMenuLink>
                             </li>
                             <li>
-                                <NavigationMenuLink Href="/docs/primitives/typography">
+                                <NavigationMenuLink Href="docs/primitives/typography">
                                     <div class="flex flex-col gap-1 text-sm">
                                         <div class="leading-none font-medium">Typography</div>
                                         <div class="line-clamp-2 text-muted-foreground">Styles for headings, paragraphs, lists...etc</div>
@@ -10165,7 +10183,7 @@ public static class ExampleCode
                     </NavigationMenuContent>
                 </NavigationMenuItem>
                 <NavigationMenuItem TItem="string">
-                    <NavigationMenuLink Href="/docs" Class="@NavigationMenuVariants.Trigger">Documentation</NavigationMenuLink>
+                    <NavigationMenuLink Href="docs" Class="@NavigationMenuVariants.Trigger">Documentation</NavigationMenuLink>
                 </NavigationMenuItem>
             </NavigationMenuList>
         </NavigationMenu>
@@ -10176,7 +10194,7 @@ public static class ExampleCode
         <NavigationMenu TItem="string" Viewport="false">
             <NavigationMenuList>
                 <NavigationMenuItem TItem="string">
-                    <NavigationMenuLink Href="/docs" Class="@NavigationMenuVariants.Trigger">Documentation</NavigationMenuLink>
+                    <NavigationMenuLink Href="docs" Class="@NavigationMenuVariants.Trigger">Documentation</NavigationMenuLink>
                 </NavigationMenuItem>
                 <NavigationMenuItem TItem="string">
                     <NavigationMenuTrigger>List</NavigationMenuTrigger>
@@ -14989,6 +15007,16 @@ public static class ExampleCode
         </div>
         """,
 
+        ["PrimitiveDocs|Loading"] =
+            """
+        <div class="flex flex-wrap items-center gap-2">
+            <Button Loading="true" LoadingText="Saving…">Save</Button>
+            <Button Loading="true">Save</Button>
+            <Button Variant="ButtonVariant.Outline" Loading="true">Saving…</Button>
+            <Button Size="ButtonSize.Icon" Variant="ButtonVariant.Outline" Loading="true" aria-label="Saving" />
+        </div>
+        """,
+
         ["PrimitiveDocs|Invalid States"] =
             """
         <div class="flex w-full max-w-md flex-col gap-2">
@@ -15208,6 +15236,22 @@ public static class ExampleCode
             """
         <div class="w-full max-w-xs">
             <BadgeOverflow Max="3" Items="@(new[] { "alpha", "beta", "gamma", "delta", "epsilon" })" />
+        </div>
+        """,
+
+        ["PrimitiveDocs|Removable"] =
+            """
+        <div class="flex flex-wrap items-center gap-2">
+            @foreach (var tag in _badgeTags)
+            {
+                <Badge Variant="BadgeVariant.Secondary" Removable="true" OnRemove="() => RemoveBadge(tag)">
+                    @tag
+                </Badge>
+            }
+            @if (_badgeTags.Count == 0)
+            {
+                <span class="text-sm text-muted-foreground">No tags left</span>
+            }
         </div>
         """,
 

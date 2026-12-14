@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { firstPreviewBody, openDocs } from "./helpers";
+import { firstPreviewBody, hrefSuffix, openDocs, urlPattern } from "./helpers";
 
 /**
  * Regressions found while comparing the port with the upstream registry:
@@ -84,7 +84,7 @@ test.describe("component parity", () => {
     ]) {
       await expect(page.locator(".docs-article h2", { hasText: heading })).toBeVisible();
     }
-    await expect(page.locator(".docs-sidebar a[href='/docs/installation']")).toHaveClass(/is-active/);
+    await expect(page.locator(".docs-sidebar a" + hrefSuffix("/docs/installation"))).toHaveClass(/is-active/);
     // All three hosts are spelled out.
     await expect(page.locator(".docs-article")).toContainText("Blazor Server");
     await expect(page.locator(".docs-article")).toContainText("Blazor WebAssembly");
@@ -93,6 +93,6 @@ test.describe("component parity", () => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await expect(page.locator(".home-hero p").first()).toContainText("library");
     await expect(page.locator(".home-hero p").first()).not.toContainText("not a component library");
-    await expect(page.locator(".home-hero-actions a").first()).toHaveAttribute("href", "/docs/installation");
+    await expect(page.locator(".home-hero-actions a").first()).toHaveAttribute("href", urlPattern("/docs/installation"));
   });
 });

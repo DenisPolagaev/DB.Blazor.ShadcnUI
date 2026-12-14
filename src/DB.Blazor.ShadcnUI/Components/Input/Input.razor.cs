@@ -99,6 +99,55 @@ public partial class Input : ShadcnTextInputBase<string>, IAsyncDisposable
     public bool AutoFocus { get; set; }
 
     /// <summary>
+    /// Renders a clear button inside the field while it has a value. The button resets
+    /// <c>Value</c> (and the mask tokens) through the normal change callbacks, moves focus back to
+    /// the input, and is never rendered on a disabled or read-only field. The field gains a
+    /// positioned wrapper, so sizing classes belong on the wrapper's parent (for example
+    /// <c>Field</c>) or on <c>Class</c>, which lands on that wrapper.
+    /// </summary>
+    [Parameter]
+    public bool Clearable { get; set; }
+
+    /// <summary>Accessible name of the clear button; <see langword="null"/> uses the localized "Clear".</summary>
+    [Parameter]
+    public string? ClearButtonLabel { get; set; }
+
+    /// <summary>
+    /// Renders a character counter under the field: the current length, and "current / max" when
+    /// <see cref="MaxLength"/> is set. The field gains a positioned wrapper, so sizing classes
+    /// belong on the wrapper's parent (for example <c>Field</c>) or on <c>Class</c>, which lands on
+    /// that wrapper.
+    /// </summary>
+    [Parameter]
+    public bool ShowCharacterCount { get; set; }
+
+    private const string BaseClasses =
+        "cn-input w-full min-w-0 outline-none file:inline-flex file:border-0 file:bg-transparent " +
+        "file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none " +
+        "disabled:cursor-not-allowed disabled:opacity-50";
+
+    /// <summary>True when the clear button or the counter needs the wrapper element.</summary>
+    private bool NeedsWrapper => Clearable || ShowCharacterCount;
+
+    /// <summary>True when the field has content the clear button can remove.</summary>
+    private bool ShowClearButton => Clearable && !Disabled && !ReadOnly && !string.IsNullOrEmpty(Value);
+
+    /// <summary>The class list of the positioned wrapper; the consumer's classes land here.</summary>
+    private string? WrapperClasses => MergeClass(ShowCharacterCount ? "grid w-full gap-1" : "w-full");
+
+    private string EffectiveClearLabel => ClearButtonLabel ?? ShadcnLocalizer.Get("Clear");
+
+    /// <summary>The counter text: the rendered value length, with the limit when one is set.</summary>
+    private string CounterText
+    {
+        get
+        {
+            var length = DisplayValue?.Length ?? 0;
+            return MaxLength is { } max ? $"{length} / {max}" : length.ToString();
+        }
+    }
+
+    /// <summary>
     /// The mask that actually applies. Native types with their own value grammar (<c>number</c>,
     /// <c>date</c>, <c>time</c>, …) reject literal characters, so a mask on them is ignored.
     /// </summary>
@@ -129,7 +178,7 @@ public partial class Input : ShadcnTextInputBase<string>, IAsyncDisposable
 
     private string? Classes => ShadcnSplat.MergeClass(
         AdditionalAttributes,
-        MergeClass("cn-input w-full min-w-0 outline-none file:inline-flex file:border-0 file:bg-transparent file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50"));
+        Clearable ? BaseClasses + " pr-9" : MergeClass(BaseClasses));
 
     private string? Styles => ShadcnSplat.MergeStyle(AdditionalAttributes, Style);
 
@@ -209,6 +258,34 @@ public partial class Input : ShadcnTextInputBase<string>, IAsyncDisposable
         }
 
         return CommitAsync(masked, unmasked);
+    }
+
+    /// <summary>Clears the field through the change callbacks and returns focus to the input.</summary>
+    private async Task ClearAsync()
+    {
+        if (Disabled || ReadOnly)
+        {
+            return;
+        }
+
+        Value = null;
+        if (MaskFormatter.HasMask(EffectiveMask))
+        {
+            UnmaskedValue = null;
+        }
+
+        await ValueChanged.InvokeAsync(Value);
+        if (UnmaskedValueChanged.HasDelegate)
+        {
+            await UnmaskedValueChanged.InvokeAsync(null);
+        }
+
+        NotifyFieldChanged();
+
+        if (_input.Context is not null)
+        {
+            await _input.FocusAsync();
+        }
     }
 
     private async Task CommitAsync(string masked, string? unmasked = null)

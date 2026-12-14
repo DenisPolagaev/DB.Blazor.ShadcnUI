@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { watchErrors } from "./helpers";
+import { hrefSuffix, urlPattern, watchErrors } from "./helpers";
 
 const AI_ELEMENTS = [
   "chain-of-thought",
@@ -41,7 +41,7 @@ test.describe("AI Elements docs section", () => {
 
     const sidebar = page.locator(".docs-sidebar");
     const sections = sidebar.locator(".docs-nav-list").first();
-    await expect(sections.locator("a", { hasText: "AI Elements" })).toHaveAttribute("href", "/docs/ai-elements");
+    await expect(sections.locator("a", { hasText: "AI Elements" })).toHaveAttribute("href", urlPattern("/docs/ai-elements"));
 
     // The group label precedes the list with Introduction + the 21 patterns, in upstream order.
     const groupLabel = sidebar.locator(".docs-nav-label", { hasText: "AI Elements" });
@@ -49,11 +49,11 @@ test.describe("AI Elements docs section", () => {
     const group = groupLabel.locator("xpath=following-sibling::ul[1]");
     await expect(group.locator("a")).toHaveCount(AI_ELEMENTS.length + 1);
     await expect(group.locator("a").first()).toHaveText("Introduction");
-    await expect(group.locator("a").first()).toHaveAttribute("href", "/docs/ai-elements");
+    await expect(group.locator("a").first()).toHaveAttribute("href", urlPattern("/docs/ai-elements"));
     for (let index = 0; index < AI_ELEMENTS.length; index++) {
       await expect(group.locator("a").nth(index + 1)).toHaveAttribute(
         "href",
-        `/docs/ai-elements/${AI_ELEMENTS[index]}`,
+        urlPattern(`/docs/ai-elements/${AI_ELEMENTS[index]}`),
       );
     }
 
@@ -62,9 +62,9 @@ test.describe("AI Elements docs section", () => {
     await expect(componentsLabel).toHaveCount(1);
     // The groups are separate lists under their own labels; the AI Elements list must not hold
     // component families that belong to the Components section.
-    await expect(sidebar.locator("a[href='/docs/components/attachment']")).toHaveCount(1);
-    await expect(sidebar.locator("a[href='/docs/components/trace']")).toHaveCount(1);
-    await expect(group.locator("a[href='/docs/components/attachment']")).toHaveCount(0);
+    await expect(sidebar.locator("a" + hrefSuffix("/docs/components/attachment"))).toHaveCount(1);
+    await expect(sidebar.locator("a" + hrefSuffix("/docs/components/trace"))).toHaveCount(1);
+    await expect(group.locator("a" + hrefSuffix("/docs/components/attachment"))).toHaveCount(0);
   });
 
   test("the section index lists every pattern", async ({ page }) => {
@@ -73,7 +73,7 @@ test.describe("AI Elements docs section", () => {
     await expect(page.locator(".docs-article h1")).toHaveText("AI Elements");
     await expect(page.locator(".docs-card-grid .docs-card")).toHaveCount(AI_ELEMENTS.length);
     for (const slug of AI_ELEMENTS) {
-      await expect(page.locator(`.docs-card[href='/docs/ai-elements/${slug}']`)).toHaveCount(1);
+      await expect(page.locator(`.docs-card${hrefSuffix(`/docs/ai-elements/${slug}`)}`)).toHaveCount(1);
     }
     await expect(page.locator("#migrating-from-ai-sdk-elements")).toBeVisible();
     await expect(page.locator(".docs-table")).toHaveCount(2);

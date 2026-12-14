@@ -101,6 +101,81 @@ public class PrimitiveComponentTests : BunitContext
         Assert.Single(cut.FindAll("[data-slot='dialog-close']"));
     }
 
+    [Fact]
+    public void Button_LoadingDisablesTheButtonAndRendersTheSpinner()
+    {
+        var cut = Render<Button>(parameters => parameters
+            .Add(p => p.Loading, true)
+            .AddChildContent("Save"));
+
+        var button = cut.Find("button");
+        Assert.True(button.HasAttribute("disabled"));
+        Assert.Equal("true", button.GetAttribute("aria-busy"));
+        Assert.Equal("true", button.GetAttribute("data-loading"));
+        Assert.Single(cut.FindAll("[data-slot='spinner']"));
+        Assert.Contains("Save", button.TextContent);
+    }
+
+    [Fact]
+    public void Button_LoadingTextReplacesTheContent()
+    {
+        var cut = Render<Button>(parameters => parameters
+            .Add(p => p.Loading, true)
+            .Add(p => p.LoadingText, "Saving…")
+            .AddChildContent("Save"));
+
+        Assert.Equal("Saving…", cut.Find("[data-slot='button-loading-text']").TextContent.Trim());
+        Assert.Single(cut.FindAll("[data-slot='spinner']"));
+    }
+
+    [Fact]
+    public void Badge_RemovableRendersAButtonAndRaisesOnRemove()
+    {
+        var removed = 0;
+        var cut = Render<Badge>(parameters => parameters
+            .Add(p => p.Removable, true)
+            .Add(p => p.OnRemove, EventCallback.Factory.Create(this, () => removed++))
+            .AddChildContent("Draft"));
+
+        var button = cut.Find("[data-slot='badge-remove']");
+        Assert.Equal("Remove", button.GetAttribute("aria-label"));
+
+        button.Click();
+        Assert.Equal(1, removed);
+    }
+
+    [Fact]
+    public void Badge_NotRemovableHasNoRemoveButton()
+    {
+        var cut = Render<Badge>(parameters => parameters.AddChildContent("Draft"));
+
+        Assert.Empty(cut.FindAll("[data-slot='badge-remove']"));
+    }
+
+    [Fact]
+    public void Badge_RemoveLabelOverridesTheLocalizedDefault()
+    {
+        var cut = Render<Badge>(parameters => parameters
+            .Add(p => p.Removable, true)
+            .Add(p => p.RemoveLabel, "Убрать")
+            .AddChildContent("Draft"));
+
+        Assert.Equal("Убрать", cut.Find("[data-slot='badge-remove']").GetAttribute("aria-label"));
+    }
+
+    [Fact]
+    public void Button_WithoutLoadingKeepsThePlainMarkup()
+    {
+        var cut = Render<Button>(parameters => parameters.AddChildContent("Save"));
+
+        var button = cut.Find("button");
+        Assert.False(button.HasAttribute("aria-busy"));
+        Assert.False(button.HasAttribute("data-loading"));
+        Assert.False(button.HasAttribute("disabled"));
+        Assert.Empty(cut.FindAll("[data-slot='spinner']"));
+        Assert.Empty(cut.FindAll("[data-slot='button-loading-text']"));
+    }
+
     [Theory]
     [InlineData(BadgeVariant.Default, "default")]
     [InlineData(BadgeVariant.Secondary, "secondary")]

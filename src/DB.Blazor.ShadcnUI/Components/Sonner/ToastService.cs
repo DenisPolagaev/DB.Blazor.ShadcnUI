@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Components;
+
 namespace DB.Blazor.ShadcnUI.Components;
 
 /// <summary>The toast variants Sonner renders an icon for.</summary>
@@ -68,6 +70,7 @@ public sealed class ToastService
             Dismissible = options.Dismissible,
             CloseButton = options.CloseButton,
             Icon = options.Icon,
+            Content = options.Content,
         };
 
         _toasts.Insert(0, toast);
@@ -130,6 +133,109 @@ public sealed class ToastService
     /// <param name="options">Optional per-toast options; <see cref="ToastOptions.Type"/> is overridden to <see cref="ToastType.Loading"/>.</param>
     public Guid Loading(string title, ToastOptions? options = null) =>
         Show(title, WithType(options, ToastType.Loading));
+
+    /// <summary>
+    /// Queues a toast whose body is a caller-supplied fragment instead of the title and
+    /// description (Sonner's <c>toast.custom</c>). The close button, action and status icon set by
+    /// <paramref name="options"/> still render around it.
+    /// </summary>
+    /// <param name="content">The body to render inside the toast.</param>
+    /// <param name="options">Optional per-toast options; <see cref="ToastOptions.Content"/> is overwritten.</param>
+    /// <returns>The id of the queued toast.</returns>
+    public Guid Custom(RenderFragment content, ToastOptions? options = null)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+
+        var resolved = (options ?? new ToastOptions()) with { Content = content };
+        return Show(string.Empty, resolved);
+    }
+
+    /// <summary>
+    /// Runs <paramref name="action"/> with a loading toast on screen and replaces it with a success
+    /// or error toast when the task settles, Sonner's <c>toast.promise</c>.
+    /// </summary>
+    /// <typeparam name="T">The result of the awaited task.</typeparam>
+    /// <param name="action">The work to run; it is awaited exactly once.</param>
+    /// <param name="loadingTitle">Heading of the toast shown while the task runs.</param>
+    /// <param name="successTitle">Builds the heading of the success toast from the result.</param>
+    /// <param name="errorTitle">
+    /// Builds the heading of the error toast from the exception; when omitted (or when it returns
+    /// <see langword="null"/>) the exception message is used.
+    /// </param>
+    /// <param name="options">
+    /// Presentation of the final toast (description, duration, action, payload, …); its
+    /// <see cref="ToastOptions.Type"/> is overridden by the outcome. The loading toast ignores it.
+    /// </param>
+    /// <returns>The result of <paramref name="action"/>.</returns>
+    /// <exception cref="Exception">The exception thrown by <paramref name="action"/>, rethrown after the error toast is queued.</exception>
+    public async Task<T> Promise<T>(
+        Func<Task<T>> action,
+        string loadingTitle,
+        Func<T, string> successTitle,
+        Func<Exception, string?>? errorTitle = null,
+        ToastOptions? options = null)
+    {
+        ArgumentNullException.ThrowIfNull(action);
+        ArgumentNullException.ThrowIfNull(successTitle);
+        ArgumentException.ThrowIfNullOrWhiteSpace(loadingTitle);
+
+        var id = Show(loadingTitle, new ToastOptions
+        {
+            Type = ToastType.Loading,
+            Dismissible = false,
+            CloseButton = false,
+        });
+
+        try
+        {
+            var result = await action();
+            Dismiss(id);
+            Show(successTitle(result), WithType(options, ToastType.Success));
+            return result;
+        }
+        catch (Exception exception)
+        {
+            Dismiss(id);
+            var title = errorTitle?.Invoke(exception);
+            Show(
+                string.IsNullOrWhiteSpace(title) ? exception.Message : title,
+                WithType(options, ToastType.Error));
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Runs <paramref name="action"/> with a loading toast on screen and replaces it with a fixed
+    /// success or error heading when the task settles.
+    /// </summary>
+    /// <param name="action">The work to run; it is awaited exactly once.</param>
+    /// <param name="loadingTitle">Heading of the toast shown while the task runs.</param>
+    /// <param name="successTitle">Heading of the success toast.</param>
+    /// <param name="errorTitle">Heading of the error toast; <see langword="null"/> uses the exception message.</param>
+    /// <param name="options">Presentation of the final toast; its type is overridden by the outcome.</param>
+    /// <returns>The task returned by <paramref name="action"/>.</returns>
+    /// <exception cref="Exception">The exception thrown by <paramref name="action"/>, rethrown after the error toast is queued.</exception>
+    public Task Promise(
+        Func<Task> action,
+        string loadingTitle,
+        string successTitle,
+        string? errorTitle = null,
+        ToastOptions? options = null)
+    {
+        ArgumentNullException.ThrowIfNull(action);
+        ArgumentException.ThrowIfNullOrWhiteSpace(successTitle);
+
+        return Promise<bool>(
+            async () =>
+            {
+                await action();
+                return true;
+            },
+            loadingTitle,
+            _ => successTitle,
+            errorTitle is null ? null : _ => errorTitle,
+            options);
+    }
 
     /// <summary>Removes a toast by id and invokes its dismiss callback.</summary>
     /// <param name="id">The id returned by <see cref="Show(string, ToastOptions?)"/>.</param>
@@ -198,6 +304,7 @@ public sealed class ToastService
             Dismissible = options.Dismissible,
             CloseButton = options.CloseButton,
             Icon = options.Icon,
+            Content = options.Content,
         };
 
         Changed?.Invoke();

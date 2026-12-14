@@ -256,6 +256,16 @@
                 </div>
             </DocExample>
 
+            <h3 class="docs-example-title">Loading</h3>
+            <DocExample Page="PrimitiveDocs" Title="Loading" BodyClass="docs-preview-body">
+                <div class="flex flex-wrap items-center gap-2">
+                    <Button Loading="true" LoadingText="Saving…">Save</Button>
+                    <Button Loading="true">Save</Button>
+                    <Button Variant="ButtonVariant.Outline" Loading="true">Saving…</Button>
+                    <Button Size="ButtonSize.Icon" Variant="ButtonVariant.Outline" Loading="true" aria-label="Saving" />
+                </div>
+            </DocExample>
+
             <h3 class="docs-example-title">Invalid States</h3>
             <DocExample Page="PrimitiveDocs" Title="Invalid States" BodyClass="docs-preview-body">
                 <div class="flex w-full max-w-md flex-col gap-2">
@@ -485,6 +495,22 @@ else if (Slug == "badge")
             <DocExample Page="PrimitiveDocs" Title="Overflow" BodyClass="docs-preview-body">
                 <div class="w-full max-w-xs">
                     <BadgeOverflow Max="3" Items="@(new[] { "alpha", "beta", "gamma", "delta", "epsilon" })" />
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Removable</h3>
+            <DocExample Page="PrimitiveDocs" Title="Removable" BodyClass="docs-preview-body">
+                <div class="flex flex-wrap items-center gap-2">
+                    @foreach (var tag in _badgeTags)
+                    {
+                        <Badge Variant="BadgeVariant.Secondary" Removable="true" OnRemove="() => RemoveBadge(tag)">
+                            @tag
+                        </Badge>
+                    }
+                    @if (_badgeTags.Count == 0)
+                    {
+                        <span class="text-sm text-muted-foreground">No tags left</span>
+                    }
                 </div>
             </DocExample>
         </Examples>
@@ -1842,6 +1868,10 @@ else if (Slug == "kbd")
     private bool _bannerVisible = true;
 
     private double _progressValue = 50;
+
+    private readonly List<string> _badgeTags = ["Design", "Engineering", "Marketing"];
+
+    private void RemoveBadge(string tag) => _badgeTags.Remove(tag);
 
     private string CardSpacingClass => _cardSpacing switch
     {

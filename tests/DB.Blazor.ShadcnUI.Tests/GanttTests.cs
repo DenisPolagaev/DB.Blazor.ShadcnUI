@@ -178,8 +178,13 @@ public class GanttTests : BunitContext
     public void Gantt_TodayButtonJumpsToToday()
     {
         DateOnly? changed = null;
-        var cut = RenderGantt(parameters => parameters
-            .Add(gantt => gantt.AnchorChanged, anchor => changed = anchor));
+
+        // Pin the starting anchor away from today: "Today" is a no-op (and raises no event) when the
+        // chart already sits on it, so the default fixed anchor makes this test fail on that date.
+        var cut = RenderGantt(
+            parameters => parameters
+                .Add(gantt => gantt.AnchorChanged, anchor => changed = anchor),
+            anchor: DateOnly.FromDateTime(DateTime.Today).AddDays(-10));
 
         cut.Find("button.cn-gantt-today").Click();
 

@@ -28,12 +28,40 @@ public partial class Button : ShadcnPart
     [Parameter]
     public bool Disabled { get; set; }
 
+    /// <summary>
+    /// Marks the button as busy: renders a <see cref="Spinner"/> before the content, disables the
+    /// control and sets <c>aria-busy</c>. The action itself is the consumer's to run.
+    /// </summary>
+    [Parameter]
+    public bool Loading { get; set; }
+
+    /// <summary>
+    /// Text rendered while <see cref="Loading"/> is on, replacing <c>ChildContent</c> (for example
+    /// "Saving…"). <see langword="null"/> keeps the original content next to the spinner.
+    /// </summary>
+    [Parameter]
+    public string? LoadingText { get; set; }
+
+    /// <summary>
+    /// Custom busy indicator rendered while <see cref="Loading"/> is on; <see langword="null"/>
+    /// renders the default <see cref="Spinner"/>.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? LoadingIcon { get; set; }
+
     /// <summary>Click handler.</summary>
     [Parameter]
     public EventCallback<Microsoft.AspNetCore.Components.Web.MouseEventArgs> OnClick { get; set; }
 
     /// <inheritdoc />
     protected override string SlotName => "button";
+
+    /// <summary>The default busy indicator rendered while <see cref="Loading"/> is on.</summary>
+    private static readonly RenderFragment DefaultLoadingIcon = builder =>
+    {
+        builder.OpenComponent<Spinner>(0);
+        builder.CloseComponent();
+    };
 
     private string? Classes => MergeClass(ButtonVariants.Get(Variant, Size));
 }

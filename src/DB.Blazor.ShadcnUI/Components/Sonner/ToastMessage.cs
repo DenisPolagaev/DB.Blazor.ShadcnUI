@@ -52,6 +52,9 @@ public sealed record ToastMessage
     /// <summary>An optional custom icon that replaces the variant glyph.</summary>
     public RenderFragment? Icon { get; init; }
 
+    /// <summary>An optional custom body that replaces the title and description.</summary>
+    public RenderFragment? Content { get; init; }
+
     /// <summary>Creates an empty toast for the object-initializer shape used by <see cref="ToastService"/>.</summary>
     public ToastMessage()
     {

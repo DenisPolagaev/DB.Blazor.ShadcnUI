@@ -446,4 +446,87 @@ test.describe("component improvements", () => {
     await bar.getByRole("button", { name: "Reset filters" }).click();
     await expect(card).toContainText("Selected filters: none");
   });
+
+  test("button loading disables the control and renders the spinner", async ({ page }) => {
+    await openDocs(page, "button", "button");
+
+    const card = section(page, "Loading");
+    const buttons = card.locator("[data-slot='button'][data-loading='true']");
+    await expect(buttons).toHaveCount(4);
+
+    const first = buttons.first();
+    await expect(first).toBeDisabled();
+    await expect(first).toHaveAttribute("aria-busy", "true");
+    const spinner = first.locator("[data-slot='spinner']");
+    await expect(spinner).toBeVisible();
+    expect(await spinner.evaluate((element) => getComputedStyle(element).animationName)).not.toBe("none");
+
+    // LoadingText replaces the label; the plain loading button keeps its content.
+    await expect(card).toContainText("Saving…");
+    await expect(card.locator("[data-slot='button-loading-text']").first()).toHaveText("Saving…");
+  });
+
+  test("input clear button empties the field and the counter follows the value", async ({ page }) => {
+    await openDocs(page, "input", "input");
+
+    const clearCard = section(page, "Clearable");
+    const search = clearCard.locator("input[data-slot='input']");
+    await expect(search).toHaveValue("shadcn");
+    await expect(clearCard).toContainText("Current value: shadcn");
+
+    await clearCard.locator("[data-slot='input-clear']").click();
+    await expect(search).toHaveValue("");
+    await expect(clearCard.locator("[data-slot='input-clear']")).toHaveCount(0);
+    await expect(clearCard).toContainText("Current value: empty");
+
+    const countCard = section(page, "Character Count");
+    const count = countCard.locator("[data-slot='input-count']");
+    await expect(count).toHaveText("6 / 80");
+
+    await countCard.locator("input[data-slot='input']").fill("Hello");
+    await expect(count).toHaveText("5 / 80");
+  });
+
+  test("removable badges call back and leave the list", async ({ page }) => {
+    await openDocs(page, "badge", "badge");
+
+    const card = section(page, "Removable");
+    const badges = card.locator("[data-slot='badge']");
+    await expect(badges).toHaveCount(3);
+
+    const remove = card.locator("[data-slot='badge-remove']").first();
+    await expect(remove).toHaveAttribute("aria-label", "Remove");
+    await remove.click();
+
+    await expect(badges).toHaveCount(2);
+    await expect(card).not.toContainText("Design");
+    await expect(card).toContainText("Engineering");
+  });
+
+  test("custom toast renders its own body instead of the heading", async ({ page }) => {
+    await openDocs(page, "toast", "button");
+
+    await page.locator("#toast-custom").click();
+
+    const toast = page.locator("[data-slot='sonner-toast']").first();
+    const content = toast.locator("[data-slot='sonner-content']");
+    await expect(content).toBeVisible();
+    await expect(content).toContainText("Deployment finished");
+    await expect(content).toContainText("Production is on build 42.");
+
+    await toast.getByRole("button", { name: "Close" }).click();
+    await expect(page.locator("[data-slot='sonner-toast']")).toHaveCount(0);
+  });
+
+  test("promise toast settles from loading into success", async ({ page }) => {
+    await openDocs(page, "toast", "button");
+
+    await page.locator("#toast-promise").click();
+    await expect(page.locator("[data-slot='sonner-toast']", { hasText: "Saving changes…" })).toBeVisible();
+
+    const settled = page.locator("[data-slot='sonner-toast']", { hasText: /Saved [1-4] changes/ });
+    await expect(settled).toBeVisible({ timeout: 10_000 });
+    await expect(settled.locator("[data-slot='sonner-content']")).toHaveCount(0);
+    await expect(page.locator("#toast-promise-result")).toHaveText(/^[1-4] changes$/);
+  });
 });

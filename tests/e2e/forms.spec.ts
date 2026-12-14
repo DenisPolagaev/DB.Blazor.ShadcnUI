@@ -192,7 +192,7 @@ test.describe("forms", () => {
     await calendar.getByRole("button", { name: "Go to the Next Month" }).click();
     await expect(caption).not.toHaveText(before ?? "");
 
-    const day = calendar.getByRole("button", { name: "15", exact: true }).first();
+    const day = calendar.locator("td[role='gridcell'] button").filter({ hasText: /^15$/ }).first();
     await day.click();
     await expect(calendar.locator("[data-selected='true']").first()).toContainText("15");
   });

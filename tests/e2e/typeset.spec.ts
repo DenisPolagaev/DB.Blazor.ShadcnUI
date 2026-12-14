@@ -84,7 +84,7 @@ test.describe("typeset designer", () => {
     await expect(page.locator(PICKER("flow"))).toBeVisible();
 
     const iframe = page.locator(IFRAME);
-    await expect(iframe).toHaveAttribute("src", /\/preview\/typeset\/docs\?/);
+    await expect(iframe).toHaveAttribute("src", /preview\/typeset\/docs\?/);
     await expect(FRAME(page).locator("[data-slot='typeset-preview-root']")).toBeVisible();
     await expect(FRAME(page).locator(".typeset h1")).toHaveText("Building a Streaming Chatbot");
 
@@ -146,7 +146,7 @@ test.describe("typeset designer", () => {
 
     await page.locator("[data-item='notes']").click();
     await expect(page).toHaveURL(/item=notes/);
-    await expect(page.locator(IFRAME)).toHaveAttribute("src", /\/preview\/typeset\/notes\?/);
+    await expect(page.locator(IFRAME)).toHaveAttribute("src", /preview\/typeset\/notes\?/);
     await expect(FRAME(page).locator(".typeset h1")).toHaveText("Platform sync: week 27");
 
     // The switcher marks the current fixture.

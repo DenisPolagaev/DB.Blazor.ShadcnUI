@@ -65,4 +65,11 @@ public sealed record ToastOptions
     /// is rendered inside the status icon slot of the toast.
     /// </summary>
     public RenderFragment? Icon { get; init; }
+
+    /// <summary>
+    /// Custom body that replaces the title and description (the status icon, close button and
+    /// action still render). Set it through <see cref="ToastService.Custom"/> or directly when
+    /// calling <see cref="ToastService.Show(string, ToastOptions?)"/>.
+    /// </summary>
+    public RenderFragment? Content { get; init; }
 }

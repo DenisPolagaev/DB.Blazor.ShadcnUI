@@ -83,6 +83,40 @@
                 </div>
             </div>
         </div>
+
+        <h2 class="docs-h2" id="promise">Promise</h2>
+        <p class="docs-section-text">
+            <code>ToastService.Promise</code> keeps a loading toast on screen while a task runs and
+            settles it into a success or error toast, so the three states share one id and one
+            animation. The final toast takes the supplied <code>ToastOptions</code>; its type comes
+            from the outcome, and the original exception is rethrown after the error toast is queued.
+        </p>
+        <div class="docs-preview">
+            <div class="docs-preview-body">
+                <div class="flex flex-wrap items-center gap-3">
+                    <Button id="toast-promise" Variant="ButtonVariant.Outline" OnClick="RunPromise">
+                        Run promise
+                    </Button>
+                    <span class="text-sm text-muted-foreground">
+                        Last result: <span id="toast-promise-result">@(_promiseResult ?? "none")</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="docs-h2" id="custom-content">Custom content</h2>
+        <p class="docs-section-text">
+            <code>ToastService.Custom</code> renders a caller-supplied fragment instead of the title
+            and description (<code>ToastOptions.Content</code>), like Sonner's <code>toast.custom</code>.
+            The status icon, close button and action still render around the custom body.
+        </p>
+        <div class="docs-preview">
+            <div class="docs-preview-body">
+                <Button id="toast-custom" Variant="ButtonVariant.Outline" OnClick="ShowCustomToast">
+                    Show custom toast
+                </Button>
+            </div>
+        </div>
     </article>
 }
 
@@ -91,6 +125,7 @@
 
     private string? _lastPayload;
     private string? _lastAction;
+    private string? _promiseResult;
     private int _dismissed;
 
     private void ShowShortToast() =>
@@ -141,4 +176,40 @@
                 _ = InvokeAsync(StateHasChanged);
             },
         });
+
+    private async Task RunPromise()
+    {
+        try
+        {
+            var saved = await Toasts.Promise(
+                async () =>
+                {
+                    await Task.Delay(1200);
+                    return Random.Shared.Next(1, 5);
+                },
+                "Saving changes…",
+                count => $"Saved {count} changes",
+                exception => $"Could not save: {exception.Message}",
+                new ToastOptions { Description = "The promise toast settles when the task completes." });
+
+            _promiseResult = $"{saved} changes";
+        }
+        catch (Exception)
+        {
+            _promiseResult = "failed";
+        }
+    }
+
+    private void ShowCustomToast() =>
+        Toasts.Custom(
+            builder => builder.AddMarkupContent(0, """
+                <div class="flex items-center gap-3">
+                    <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-medium text-primary">✓</span>
+                    <div class="grid gap-0.5">
+                        <div class="text-sm font-medium">Deployment finished</div>
+                        <div class="text-xs text-muted-foreground">Production is on build 42.</div>
+                    </div>
+                </div>
+                """),
+            new ToastOptions { Duration = TimeSpan.Zero });
 }

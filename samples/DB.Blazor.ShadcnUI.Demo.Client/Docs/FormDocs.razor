@@ -18,6 +18,24 @@
                 <Input Type="text" Placeholder="Error" aria-invalid="true" Class="w-full max-w-sm" />
             </DocExample>
 
+            <h3 class="docs-example-title">Clearable</h3>
+            <DocExample Page="FormDocs" Title="Clearable" BodyClass="docs-preview-body">
+                <Field Class="w-full max-w-sm">
+                    <FieldLabel For="input-demo-clear">Search</FieldLabel>
+                    <Input id="input-demo-clear" Placeholder="Type to search…" Clearable="true" @bind-Value="_clearValue" />
+                    <FieldDescription>Current value: @(_clearValue ?? "empty")</FieldDescription>
+                </Field>
+            </DocExample>
+
+            <h3 class="docs-example-title">Character Count</h3>
+            <DocExample Page="FormDocs" Title="Character Count" BodyClass="docs-preview-body">
+                <Field Class="w-full max-w-sm">
+                    <FieldLabel For="input-demo-count">Bio</FieldLabel>
+                    <Input id="input-demo-count" Placeholder="Tell us about yourself" MaxLength="80"
+                           ShowCharacterCount="true" @bind-Value="_countValue" />
+                </Field>
+            </DocExample>
+
             <h3 class="docs-example-title">With Label</h3>
             <DocExample Page="FormDocs" Title="With Label" BodyClass="docs-preview-body">
                 <Field Class="w-full max-w-sm">
@@ -1134,6 +1152,8 @@ else if (Slug == "select")
 
     private string? _unmasked;
     private string? _phoneUnmasked;
+    private string? _clearValue = "shadcn";
+    private string? _countValue = "shadcn";
 
     private const string InputCode = """
 <Input Type="email" Placeholder="Email" />
