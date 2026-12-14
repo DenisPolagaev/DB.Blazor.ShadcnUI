@@ -1200,7 +1200,7 @@ public partial class Spreadsheet : ShadcnComponent
         var selected = _selection.Contains(row, column);
         var active = row == _selection.FocusRow && column == _selection.FocusColumn;
         var classes = new System.Text.StringBuilder(
-            "cn-spreadsheet-cell relative border-r border-b border-border/60 px-2 py-1 text-left align-middle transition-colors motion-reduce:transition-none");
+            "cn-spreadsheet-cell relative border-e border-b border-border/60 px-2 py-1 text-start align-middle transition-colors motion-reduce:transition-none");
         if (cell?.Format.Bold == true)
         {
             classes.Append(" font-semibold");

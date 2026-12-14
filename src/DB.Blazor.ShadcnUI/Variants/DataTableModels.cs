@@ -244,7 +244,7 @@ public sealed record DataTableFilterLookupData
 public sealed record DataTableColumnFilter(string ColumnId, IReadOnlyList<string> Values)
 {
     /// <summary>
-    /// The comparison applied to <see cref="Values"/>. <c>null</c> keeps the legacy default:
+    /// The comparison applied to <see cref="Values"/>. <c>null</c> uses the default:
     /// <see cref="DataTableFilterOperator.Contains"/> for a text filter and
     /// <see cref="DataTableFilterOperator.In"/> for a faceted filter.
     /// </summary>

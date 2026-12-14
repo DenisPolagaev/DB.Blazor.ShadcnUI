@@ -39,6 +39,27 @@ public interface IComboboxContext
     /// <summary>True when the bound field has validation messages (drives <c>aria-invalid</c>).</summary>
     bool IsInvalid { get; }
 
+    /// <summary>
+    /// True when the combobox is invalid — the bound field has validation messages, or the
+    /// enclosing <c>Field</c> is invalid. The value the input writes to <c>aria-invalid</c> and
+    /// <c>data-invalid</c>.
+    /// </summary>
+    bool EffectiveInvalid => IsInvalid;
+
+    /// <summary>
+    /// The ids the enclosing <c>Field</c> registered for its description and error, or
+    /// <c>null</c> when the combobox is standalone or the field has neither part — the value the
+    /// input writes to <c>aria-describedby</c>.
+    /// </summary>
+    string? DescribedBy => null;
+
+    /// <summary>
+    /// The id of the input that receives focus: an explicit <c>Id</c> or the enclosing
+    /// <c>Field</c>'s control id, or <c>null</c> when neither is set — the positioned wrapper keeps
+    /// the generated <see cref="TriggerId"/>, so the input never duplicates it.
+    /// </summary>
+    string? ControlId => null;
+
     /// <summary>The id of the trigger element.</summary>
     string TriggerId { get; }
 

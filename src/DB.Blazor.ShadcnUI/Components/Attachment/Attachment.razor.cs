@@ -13,6 +13,13 @@ public partial class Attachment : ShadcnPart
     /// <summary><c>horizontal</c> or <c>vertical</c>.</summary>
     [Parameter] public ShadcnOrientation Orientation { get; set; } = ShadcnOrientation.Horizontal;
 
+    /// <summary>
+    /// Lifecycle of the attachment's transfer: renders <c>data-status</c> and <c>aria-busy="true"</c>
+    /// while <see cref="AiPartStatus.Running"/>. Independent of <see cref="State"/>, which is the
+    /// shadcn/ui <c>data-state</c>.
+    /// </summary>
+    [Parameter] public AiPartStatus? Status { get; set; }
+
     private string StateName => State switch
     {
         AttachmentState.Idle => "idle",

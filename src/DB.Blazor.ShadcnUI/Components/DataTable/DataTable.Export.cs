@@ -26,7 +26,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// <c>xl/workbook.xml</c>, <c>xl/_rels/workbook.xml.rels</c>, <c>xl/worksheets/sheet1.xml</c>) with
 /// inline strings and typed numeric/boolean cells, so Excel, LibreOffice and an
 /// <see cref="ZipArchive"/>-based reader can open it. It is not SpreadsheetML 2003 (<c>.xls</c>),
-/// which would need the legacy MIME type and no ZIP container.
+/// which would need the 2003 MIME type and no ZIP container.
 /// </para>
 /// <para>
 /// In <c>LoadData</c> mode the table never re-queries the server. <see cref="DataTableExportScope.Page"/>

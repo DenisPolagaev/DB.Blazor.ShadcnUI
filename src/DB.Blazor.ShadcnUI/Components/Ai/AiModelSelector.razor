@@ -1,0 +1,41 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnPart
+
+@* The model the agent runs: a Button showing the current model that opens a radio menu. The
+   trigger's accessible name repeats the label, so the button is not just the model name. *@
+<div data-slot="ai-model-selector" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    <DropdownMenu>
+        <DropdownMenuTrigger>
+            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" aria-label="@TriggerLabel">
+                <span class="text-muted-foreground">@LabelText</span>
+                @CurrentName
+                <ChevronDownIcon Class="size-4" />
+            </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent Align="start" Class="w-48">
+            <DropdownMenuLabel>@LabelText</DropdownMenuLabel>
+            <DropdownMenuRadioGroup TItem="string" Value="@EffectiveValue" ValueChanged="SelectAsync">
+                @if (GroupByProvider)
+                {
+                    @foreach (var provider in Providers)
+                    {
+                        <DropdownMenuGroup>
+                            <DropdownMenuLabel>@provider</DropdownMenuLabel>
+                            @foreach (var model in ModelsOf(provider))
+                            {
+                                <DropdownMenuRadioItem TItem="string" @key="model.Id" Value="@model.Id">@model.Name</DropdownMenuRadioItem>
+                            }
+                        </DropdownMenuGroup>
+                    }
+                }
+                else
+                {
+                    @foreach (var model in Models ?? [])
+                    {
+                        <DropdownMenuRadioItem TItem="string" @key="model.Id" Value="@model.Id">@model.Name</DropdownMenuRadioItem>
+                    }
+                }
+            </DropdownMenuRadioGroup>
+        </DropdownMenuContent>
+    </DropdownMenu>
+</div>

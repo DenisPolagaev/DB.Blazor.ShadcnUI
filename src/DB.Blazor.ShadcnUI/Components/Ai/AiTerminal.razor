@@ -1,0 +1,39 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnPart
+
+@* A shell session: every command is a Trace line and its output is a CodeBlock under it. A command
+   still running shimmers; a non-zero exit code turns the line destructive. *@
+<div data-slot="ai-terminal" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    <Trace>
+        @foreach (var command in Commands ?? [])
+        {
+            @if (string.IsNullOrEmpty(command.Output))
+            {
+                <TraceLine Status="@command.Status.ToTraceStatus()"
+                           data-status="@command.Status.ToDataValue()"
+                           aria-busy="@(command.Status == AiPartStatus.Running ? "true" : null)">
+                    <TraceIcon>@AiExtraStatus.Glyph(command.Status)</TraceIcon>
+                    <TraceTitle>@TitleOf(command)</TraceTitle>
+                </TraceLine>
+            }
+            else
+            {
+                <TraceCollapsible DefaultOpen="@command.DefaultOpen">
+                    <TraceCollapsibleTrigger>
+                        <TraceLine Status="@command.Status.ToTraceStatus()"
+                                   data-status="@command.Status.ToDataValue()"
+                                   aria-busy="@(command.Status == AiPartStatus.Running ? "true" : null)">
+                            <TraceIcon>@AiExtraStatus.Glyph(command.Status)</TraceIcon>
+                            <TraceTitle>@TitleOf(command)</TraceTitle>
+                        </TraceLine>
+                    </TraceCollapsibleTrigger>
+                    <TraceCollapsibleContent>
+                        <CodeBlock Size="CodeBlockSize.Sm">
+                            <CodeBlockContent Code="@command.Output" Wrap Class="max-h-64" />
+                        </CodeBlock>
+                    </TraceCollapsibleContent>
+                </TraceCollapsible>
+            }
+        }
+    </Trace>
+</div>

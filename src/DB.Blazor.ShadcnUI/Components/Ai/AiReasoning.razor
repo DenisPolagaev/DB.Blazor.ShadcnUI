@@ -1,0 +1,42 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnPart
+
+@* The agent's thinking: a Trace line that reads "Thinking" and opens while the model works, then
+   reads "Thought" and closes when it is done. The body is ResponseStream, so the same part can
+   stream its text and render Markdown. *@
+
+<div data-slot="ai-reasoning" data-status="@StatusName" data-streaming="@(Streaming ? "true" : null)"
+     aria-busy="@(EffectiveStatus.IsBusy() ? "true" : null)" class="@Classes" style="@Style"
+     @attributes="AdditionalAttributes">
+    <Trace>
+        <TraceCollapsible DefaultOpen="@DefaultOpen" Open="@Open" OpenChanged="@OpenChanged" Disabled="@Disabled">
+            <TraceCollapsibleTrigger>
+                <TraceLine Status="@EffectiveStatus.ToTraceStatus()">
+                    <TraceIcon>
+                        @if (EffectiveStatus == AiPartStatus.Running)
+                        {
+                            <LoaderIcon Class="size-4 animate-spin" />
+                        }
+                        else
+                        {
+                            <CircleCheckIcon Class="size-4" />
+                        }
+                    </TraceIcon>
+                    <TraceTitle>@TitleText</TraceTitle>
+                    @if (DurationText is not null)
+                    {
+                        <TraceDescription>@DurationText</TraceDescription>
+                    }
+                </TraceLine>
+            </TraceCollapsibleTrigger>
+            <TraceCollapsibleContent Class="flex flex-col gap-2 pt-1">
+                @if (!string.IsNullOrEmpty(Text))
+                {
+                    <ResponseStream Content="@Text" Streaming="@Streaming" Markdown="@Markdown"
+                                    ShowCursor="@Streaming" AriaLabel="@AriaLabel" />
+                }
+                @ChildContent
+            </TraceCollapsibleContent>
+        </TraceCollapsible>
+    </Trace>
+</div>

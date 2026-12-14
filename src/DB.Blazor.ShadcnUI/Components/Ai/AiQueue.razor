@@ -1,0 +1,54 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnPart
+
+@* The agent's todo list: one collapsible Trace whose summary counts the completed todos and whose
+   content lists them. A todo with a description opens into it, a todo without one stays a line. *@
+<div data-slot="ai-queue" data-status="@(RunningCount > 0 ? "running" : "success")"
+     data-state="@(RunningCount > 0 ? "running" : "idle")"
+     aria-busy="@(RunningCount > 0 ? "true" : null)" role="group"
+     aria-label="@EffectiveLabel" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    <Trace>
+        <TraceCollapsible DefaultOpen="@DefaultOpen">
+            <TraceCollapsibleTrigger>
+                <TraceLine>
+                    <TraceIcon><CircleCheckIcon Class="size-4" /></TraceIcon>
+                    <TraceTitle>@Summary</TraceTitle>
+                </TraceLine>
+            </TraceCollapsibleTrigger>
+            <TraceCollapsibleContent>
+                <Trace>
+                    @foreach (var item in Items ?? [])
+                    {
+                        @if (string.IsNullOrWhiteSpace(item.Description))
+                        {
+                            <TraceLine Status="@item.Status.ToTraceStatus()"
+                                       data-status="@item.Status.ToDataValue()"
+                                       data-active="@(item.Active ? "true" : null)"
+                                       aria-busy="@(item.Status == AiPartStatus.Running ? "true" : null)">
+                                <TraceIcon>@AiExtraStatus.Glyph(item.Status)</TraceIcon>
+                                <TraceTitle>@item.Title</TraceTitle>
+                                <span class="sr-only">@AiExtraStatus.Label(item.Status)</span>
+                            </TraceLine>
+                        }
+                        else
+                        {
+                            <TraceCollapsible>
+                                <TraceCollapsibleTrigger>
+                                    <TraceLine Status="@item.Status.ToTraceStatus()"
+                                               data-status="@item.Status.ToDataValue()"
+                                               data-active="@(item.Active ? "true" : null)"
+                                               aria-busy="@(item.Status == AiPartStatus.Running ? "true" : null)">
+                                        <TraceIcon>@AiExtraStatus.Glyph(item.Status)</TraceIcon>
+                                        <TraceTitle>@item.Title</TraceTitle>
+                                        <span class="sr-only">@AiExtraStatus.Label(item.Status)</span>
+                                    </TraceLine>
+                                </TraceCollapsibleTrigger>
+                                <TraceCollapsibleContent>@item.Description</TraceCollapsibleContent>
+                            </TraceCollapsible>
+                        }
+                    }
+                </Trace>
+            </TraceCollapsibleContent>
+        </TraceCollapsible>
+    </Trace>
+</div>

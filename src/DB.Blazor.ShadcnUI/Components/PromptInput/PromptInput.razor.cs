@@ -91,6 +91,14 @@ public partial class PromptInput : ShadcnComponent, IAsyncDisposable
     [Parameter]
     public bool IsStreaming { get; set; }
 
+    /// <summary>
+    /// Lifecycle of the composer's request: renders <c>data-status</c> and <c>aria-busy="true"</c>
+    /// while <see cref="AiPartStatus.Running"/>. <see cref="IsStreaming"/> implies
+    /// <see cref="AiPartStatus.Running"/> when this is <see langword="null"/>.
+    /// </summary>
+    [Parameter]
+    public AiPartStatus? Status { get; set; }
+
     /// <summary>Disables the textarea, the file input and both buttons.</summary>
     [Parameter]
     public bool Disabled { get; set; }
@@ -173,6 +181,10 @@ public partial class PromptInput : ShadcnComponent, IAsyncDisposable
         ShowAttachments ? Attachments ?? _fallbackAttachments : [];
 
     private string? EffectiveAriaLabel => AriaLabel ?? ShadcnLocalizer.Get("Message prompt");
+
+    private AiPartStatus? EffectiveStatus => Status ?? (IsStreaming ? AiPartStatus.Running : null);
+
+    private string? StatusName => EffectiveStatus?.ToDataValue();
 
     private string? CounterText => string.Format(
         ShadcnLocalizer.CurrentCulture,

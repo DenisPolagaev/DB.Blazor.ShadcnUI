@@ -1,0 +1,57 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnPart
+
+@* A summary line that expands into the numbered steps the agent took. The summary status comes
+   from the steps: running while any step runs, error when one failed, done otherwise. *@
+<div data-slot="ai-chain-of-thought" data-status="@SummaryStatus.ToDataValue()"
+     aria-busy="@(SummaryStatus == AiPartStatus.Running ? "true" : null)"
+     class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    <Trace>
+        <TraceCollapsible Open="@Open" OpenChanged="@OpenChanged" DefaultOpen="@DefaultOpen">
+            <TraceCollapsibleTrigger>
+                <TraceLine Status="@SummaryStatus.ToTraceStatus()">
+                    <TraceIcon>@AiExtraStatus.Glyph(SummaryStatus)</TraceIcon>
+                    <TraceTitle>@EffectiveTitle</TraceTitle>
+                </TraceLine>
+            </TraceCollapsibleTrigger>
+            <TraceCollapsibleContent>
+                <Trace>
+                    @for (var index = 0; index < StepList.Count; index++)
+                    {
+                        var step = StepList[index];
+                        var number = index + 1;
+                        @if (string.IsNullOrWhiteSpace(step.Detail))
+                        {
+                            <TraceLine Status="@step.Status.ToTraceStatus()"
+                                       data-status="@step.Status.ToDataValue()"
+                                       aria-busy="@(step.Status == AiPartStatus.Running ? "true" : null)">
+                                <TraceIcon>
+                                    <span class="inline-flex size-5 items-center justify-center rounded-full bg-muted text-[0.7rem] font-medium tabular-nums">@number</span>
+                                </TraceIcon>
+                                <TraceTitle>@step.Title</TraceTitle>
+                                <span class="sr-only">@AiExtraStatus.Label(step.Status)</span>
+                            </TraceLine>
+                        }
+                        else
+                        {
+                            <TraceCollapsible>
+                                <TraceCollapsibleTrigger>
+                                    <TraceLine Status="@step.Status.ToTraceStatus()"
+                                               data-status="@step.Status.ToDataValue()"
+                                               aria-busy="@(step.Status == AiPartStatus.Running ? "true" : null)">
+                                        <TraceIcon>
+                                            <span class="inline-flex size-5 items-center justify-center rounded-full bg-muted text-[0.7rem] font-medium tabular-nums">@number</span>
+                                        </TraceIcon>
+                                        <TraceTitle>@step.Title</TraceTitle>
+                                        <span class="sr-only">@AiExtraStatus.Label(step.Status)</span>
+                                    </TraceLine>
+                                </TraceCollapsibleTrigger>
+                                <TraceCollapsibleContent>@step.Detail</TraceCollapsibleContent>
+                            </TraceCollapsible>
+                        }
+                    }
+                </Trace>
+            </TraceCollapsibleContent>
+        </TraceCollapsible>
+    </Trace>
+</div>

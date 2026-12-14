@@ -226,6 +226,7 @@ public partial class DataTable<TItem> : IAsyncDisposable
         await AfterRenderSettingsAsync(firstRender);
         await AfterRenderLoadDataAsync();
         AfterRenderChildren();
+        await PublishColumnWindowAsync();
 
         var signature = ResizeSignature();
         if (string.Equals(signature, _boundResizeSignature, StringComparison.Ordinal))

@@ -109,6 +109,316 @@ shadcn/ui `ActionBar` (DiceUI): a floating toolbar that acts on a text selection
 - `Style` (string): Inline style for the root element.
 - event `OpenChanged` (EventCallback<bool>): Raised when the bar opens on a selection, or closes on Escape/dismissal (`@bind-Open`).
 
+## AI Elements
+
+Typed conversation primitives for AI agents: tool calls, reasoning, sources, plans, queues, confirmations and chat.
+
+Docs: https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/ai
+
+### AiChainOfThought
+
+A summary line that expands into the numbered steps an agent took. The status of the summary is derived from the steps: running while one is running, error when one failed, done otherwise.
+
+- `DefaultOpen` (bool): Initial state of the uncontrolled collapsible.
+- `Open` (bool): Controlled open state; pair it with `OpenChanged`.
+- `Steps` (IReadOnlyList<AiThoughtStep>): The reasoning steps, in the order the agent took them.
+- `Title` (string): Summary text override; `null` renders &quot;Reasoning in {n} steps&quot;.
+- `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
+- `ChildContent` (RenderFragment): The content rendered inside the part.
+- `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
+- `Style` (string): Inline style for the root element.
+- event `OpenChanged` (EventCallback<bool>): Open change callback (`@bind-Open`).
+
+### AiChat
+
+The layout of a chat thread: a header, the messages and the composer. It only lays the slots out; the consumer puts a `MessageScroller` or a list of `Message` components in `ChildContent` and a `PromptInput` in `Composer`.
+
+- `Composer` (RenderFragment): The composer slot, rendered under the messages.
+- `Description` (string): Thread description under the title.
+- `EmptyContent` (RenderFragment): Content shown while the thread has no messages; `ChildContent` holds the thread.
+- `Header` (RenderFragment): Full header override; takes precedence over `Title` and `Description`.
+- `HeaderActions` (RenderFragment): Actions next to the title, for example the reset button.
+- `Runtime` (IShadcnChatRuntime): The state and the commands of the thread. When it is set, the messages slot renders `RuntimeContent` and the component re-renders on every `Changed`; when it is `null` the thread is a plain layout and `ChildContent`/`EmptyContent` are used.
+- `RuntimeContent` (RenderFragment<IShadcnChatRuntime>): The messages slot when `Runtime` is set: the runtime is passed into the fragment so the content can render `Messages` and call `CancelAsync` or `RetryAsync`. Ignored when `Runtime` is `null` or the fragment is not set, which keeps the `ChildContent`/`EmptyContent` path unchanged.
+- `Title` (string): Thread title, for example `New Thread`; omitted when `Header` is set.
+- `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
+- `ChildContent` (RenderFragment): The content rendered inside the part.
+- `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
+- `Style` (string): Inline style for the root element.
+
+### AiCheckpoint
+
+A point in the conversation the person can return to. It renders a `Marker` with a label and, when `OnRestore` has a handler, a Restore button; the consumer truncates the thread in the callback.
+
+- `Icon` (RenderFragment): Custom leading icon; `null` renders `CircleCheckIcon`.
+- `Label` (string): The checkpoint label, for example `Button renamed`.
+- `RestoreText` (string): Text of the Restore button; `null` uses the localized &quot;Restore&quot;.
+- `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
+- `ChildContent` (RenderFragment): The content rendered inside the part.
+- `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
+- `Style` (string): Inline style for the root element.
+- event `OnRestore` (EventCallback): Raised when the person restores the conversation to this checkpoint.
+
+### AiConfirmation
+
+Asks the person to approve or reject a tool call before it runs. The question is an `Item` with Deny and Approve buttons; the component only raises the callbacks, the consumer decides what the answer does.
+
+- `ApproveText` (string): Approve button text; `null` uses the localized &quot;Approve&quot;.
+- `AriaLabel` (string): Accessible name of the group; `null` falls back to `Title`.
+- `Disabled` (bool): Disables both answers, for example while a previous answer is in flight.
+- `Icon` (RenderFragment): Custom leading icon; `null` renders `TriangleAlertIcon`.
+- `RejectText` (string): Deny button text; `null` uses the localized &quot;Deny&quot;.
+- `Request` (string): Optional detail under the question, for example where the command runs.
+- `Title` (string): The question, for example `Run rm -rf dist?`.
+- `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
+- `ChildContent` (RenderFragment): The content rendered inside the part.
+- `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
+- `Style` (string): Inline style for the root element.
+- event `OnApprove` (EventCallback): Raised when the person approves the request.
+- event `OnReject` (EventCallback): Raised when the person rejects the request.
+
+### AiContext
+
+Shows how much of the model&#39;s context window the conversation has used. The root is a `HoverCard` on a Button with the percentage; the card holds a `Progress` bar and the token rows of `Items`.
+
+- `Items` (IReadOnlyList<AiContextItem>): Per-kind token rows shown in the card, for example Input, Output and Reasoning.
+- `Label` (string): Card and progress label; `null` uses the localized &quot;Context&quot;.
+- `Limit` (int, default 128000): The model&#39;s context window in tokens.
+- `UsedTokens` (int?): The number of used tokens; when omitted it is the sum of `Items`.
+- `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
+- `ChildContent` (RenderFragment): The content rendered inside the part.
+- `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
+- `Style` (string): Inline style for the root element.
+
+### AiFileTree
+
+The files the agent changed, as folders you can open. A folder is a `Collapsible` around a ghost `Button`, a file is a ghost `Button`; clicking a file reports its path through `OnSelect`.
+
+- `AriaLabel` (string): Accessible name of the tree. When `null` the localized &quot;File tree&quot; string is used.
+- `Items` (IReadOnlyList<AiFileTreeNode>): The root nodes of the tree; a node with children renders as a folder.
+- `SelectedPath` (string): Controlled selected path. Assign it with `SelectedPathChanged` for controlled use; leave it `null` for uncontrolled use.
+- `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
+- `ChildContent` (RenderFragment): The content rendered inside the part.
+- `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
+- `Style` (string): Inline style for the root element.
+- event `OnSelect` (EventCallback<string>): Raised with the path of the clicked file (in addition to `SelectedPathChanged`).
+- event `SelectedPathChanged` (EventCallback<string>): Raised with the selected path.
+
+### AiInlineCitation
+
+A source in the sentence it supports. It is an anchor with the citation number, styled like a secondary badge; the accessible name is the source title, or &quot;Source {n}&quot; when no title is given. For a list of sources after the reply, use `AiSources`.
+
+- `Href` (string, required): The URL of the source; the citation renders as an anchor with this `href`.
+- `NewTab` (bool, default true): Opens the source in a new tab and adds `rel=&quot;noreferrer&quot;`; on by default.
+- `Number` (int): The citation number shown inside the badge.
+- `Title` (string): The source title, used as the accessible name.
+- `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
+- `ChildContent` (RenderFragment): The content rendered inside the part.
+- `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
+- `Style` (string): Inline style for the root element.
+
+### AiMessageActions
+
+The action toolbar of one assistant message: copy, retry and edit. Each action is an `EventCallback` the consumer wires; an action whose callback has no delegate is not rendered, so a read-only reply shows no dead buttons.
+
+- `CopyLabel` (string): Accessible name of the copy button; a localized &quot;Copy&quot; when unset.
+- `Disabled` (bool): Disables every rendered action.
+- `EditLabel` (string): Accessible name of the edit button; a localized &quot;Edit&quot; when unset.
+- `RetryLabel` (string): Accessible name of the retry button; a localized &quot;Retry&quot; when unset.
+- `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
+- `ChildContent` (RenderFragment): The content rendered inside the part.
+- `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
+- `Style` (string): Inline style for the root element.
+- event `Copy` (EventCallback): Raised when the copy action is pressed.
+- event `Edit` (EventCallback): Raised when the edit action is pressed.
+- event `Retry` (EventCallback): Raised when the retry action is pressed.
+
+### AiModelSelector
+
+Picks the model the agent runs: a Button that shows the current model and opens a radio menu of `AiModelOption` entries. Selecting a model raises `ValueChanged` with its `Id`.
+
+- `Label` (string): Menu and trigger label; `null` uses the localized &quot;Model&quot;.
+- `Models` (IReadOnlyList<AiModelOption>): The models offered in the menu, in display order.
+- `Value` (string): Selected model id. Leave it `null` for uncontrolled use (the first model is selected); assign it together with `ValueChanged` for controlled use.
+- `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
+- `ChildContent` (RenderFragment): The content rendered inside the part.
+- `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
+- `Style` (string): Inline style for the root element.
+- event `ValueChanged` (EventCallback<string>): Raised with the id of the selected model.
+
+### AiPlan
+
+The steps the agent decided on before it started, and how far it has got: a `Trace` line titled &quot;Plan: …&quot; that opens into the whole checklist, pending steps included.
+
+- `DefaultOpen` (bool): Starts the collapsible open; a plan usually shows its steps while it runs.
+- `Description` (string): An optional description shown above the steps (the approach, a caveat).
+- `Disabled` (bool): Disables the collapsible trigger.
+- `Open` (bool): Controlled open state of the collapsible; pair it with `OpenChanged`.
+- `Status` (AiPartStatus?): Lifecycle override: derived from `Steps` when `null` — error when a step failed, running while one runs, success when every step is done, pending otherwise.
+- `Steps` (IReadOnlyList<AiTaskStep>, default DB.Blazor.ShadcnUI.Components.AiTaskStep[]): Every step of the plan, in order, including the pending ones.
+- `Title` (string): The goal of the plan; rendered as &quot;Plan: {goal}&quot;.
+- `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
+- `ChildContent` (RenderFragment): The content rendered inside the part.
+- `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
+- `Style` (string): Inline style for the root element.
+- event `OpenChanged` (EventCallback<bool>): Open change callback of the collapsible (`@bind-Open`).
+
+### AiQueue
+
+The agent&#39;s todo list, split into what is left and what is done. It is a `Trace` with one collapsible summary: the summary counts the completed todos, the content lists them, and a todo with a `Description` opens into it.
+
+- `AriaLabel` (string): Accessible name of the list. When `null` the localized &quot;Queue&quot; string is used.
+- `DefaultOpen` (bool, default true): Starts the list open; `true` by default, like the docs demo.
+- `Items` (IReadOnlyList<AiQueueItem>): The todos, in the order the agent reported them.
+- `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
+- `ChildContent` (RenderFragment): The content rendered inside the part.
+- `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
+- `Style` (string): Inline style for the root element.
+
+### AiReasoning
+
+The agent&#39;s reasoning, as a `Trace` line over a `ResponseStream` body. While the model thinks the line reads &quot;Thinking&quot;, the spinner runs and the part is `aria-busy`; when the answer arrives the line reads &quot;Thought&quot; and the text stays readable.
+
+- `AriaLabel` (string): Accessible name of the reasoning text; omitted by default.
+- `DefaultOpen` (bool, default true): Starts the collapsible open, so a thinking model shows its work; on by default.
+- `Disabled` (bool): Disables the collapsible trigger.
+- `Duration` (TimeSpan?): How long the model thought; rendered as &quot;12s&quot; or &quot;1m 5s&quot; next to the title.
+- `Markdown` (bool, default true): Renders the body as Markdown (the `Markdown` switch); on by default.
+- `Open` (bool): Controlled open state of the collapsible; pair it with `OpenChanged`.
+- `Status` (AiPartStatus?): Lifecycle override: `Running` while `Streaming` is on, `Success` once text is present, `Pending` otherwise.
+- `Streaming` (bool): Marks the part as `Running` and reveals the text over time.
+- `Text` (string): The reasoning text; an empty value hides the body and leaves the line only.
+- `Title` (string): The line label; a localized &quot;Thinking&quot;/&quot;Thought&quot; when unset.
+- `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
+- `ChildContent` (RenderFragment): The content rendered inside the part.
+- `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
+- `Style` (string): Inline style for the root element.
+- event `OpenChanged` (EventCallback<bool>): Open change callback of the collapsible (`@bind-Open`).
+
+### AiSource
+
+One source the agent cited, as a link. `AiSources` puts it in a list item; it can also stand alone inside a paragraph or a card.
+
+- `Description` (string): An optional secondary line (a section, a snippet, a date).
+- `External` (bool, default true): Opens in a new tab (`target=&quot;_blank&quot;`, `rel=&quot;noreferrer&quot;`) and adds the screen-reader-only hint; on by default.
+- `Title` (string): The visible label; the host of `Url` when unset.
+- `Url` (string): The URL of the page; absolute or relative.
+- `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
+- `ChildContent` (RenderFragment): The content rendered inside the part.
+- `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
+- `Style` (string): Inline style for the root element.
+
+### AiSources
+
+The links the agent used for a reply: a `Trace` line that counts them (&quot;Used 3 sources&quot;) and opens into a list of `AiSource` links.
+
+- `DefaultOpen` (bool, default true): Starts the collapsible open, so the links are visible at once; on by default.
+- `Disabled` (bool): Disables the collapsible trigger.
+- `Items` (IReadOnlyList<AiSourceItem>, default DB.Blazor.ShadcnUI.Components.AiSourceIte…): The sources to list; rendered in order.
+- `Open` (bool): Controlled open state of the collapsible; pair it with `OpenChanged`.
+- `Status` (AiPartStatus?): Lifecycle of the source gathering: renders `data-status` and `aria-busy=&quot;true&quot;` while `Running`.
+- `Title` (string): The line label; a localized &quot;Used {0} sources&quot; with the count when unset.
+- `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
+- `ChildContent` (RenderFragment): The content rendered inside the part.
+- `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
+- `Style` (string): Inline style for the root element.
+- event `OpenChanged` (EventCallback<bool>): Open change callback of the collapsible (`@bind-Open`).
+
+### AiStackTrace
+
+Displays a failed tool call and its stack frames. The error is the `TraceLine` title; opening it shows the full error and the frames, where a frame with an `Href` is a link to the file and line.
+
+- `DefaultOpen` (bool, default true): Starts the frame list open; `true` by default, like the docs demo.
+- `Error` (string): The exception text, for example `TypeError: Cannot read properties of …`.
+- `Frames` (IReadOnlyList<AiStackFrame>): The frames, outermost first. Framework frames are folded into their own line.
+- `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
+- `ChildContent` (RenderFragment): The content rendered inside the part.
+- `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
+- `Style` (string): Inline style for the root element.
+
+### AiSubagent
+
+A line for work the agent handed to a subagent. The run is the `TraceLine` title; opening it shows the model and tools, the task and the trace content the subagent produced.
+
+- `DefaultOpen` (bool, default true): Starts the run open; `true` by default, like the docs demo.
+- `Description` (string): The task the subagent was given; rendered above its trace.
+- `Duration` (string): Optional duration, rendered in the title line (`48s`).
+- `Model` (string): Optional model name, rendered as a secondary badge.
+- `Name` (string): The run title, for example `Ran the research subagent`.
+- `Status` (AiPartStatus, default Success): Current state of the run; `Running` marks the component busy.
+- `Tools` (IReadOnlyList<string>): Optional tool names, each rendered as an outline badge.
+- `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
+- `ChildContent` (RenderFragment): The content rendered inside the part.
+- `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
+- `Style` (string): Inline style for the root element.
+
+### AiSuggestion
+
+A row of short prompts the person can send in one click. Each suggestion is a `Button` with the prompt as its label; selecting one raises `OnSelect` with that label.
+
+- `AriaLabel` (string): Accessible name of the row. When `null` the localized &quot;Suggestions&quot; string is used.
+- `Disabled` (bool): Disables every suggestion, for example while a reply streams.
+- `Suggestions` (IReadOnlyList<string>): The prompts, in display order. The label is also the value reported on selection.
+- `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
+- `ChildContent` (RenderFragment): The content rendered inside the part.
+- `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
+- `Style` (string): Inline style for the root element.
+- event `OnSelect` (EventCallback<string>): Raised with the label of the clicked suggestion.
+
+### AiTask
+
+A piece of work the agent is doing, with the steps it has taken so far: a `Trace` line that opens into a nested trace of `AiTaskStep` items.
+
+- `DefaultOpen` (bool): Starts the collapsible open; running tasks usually stay open, finished ones closed.
+- `Description` (string): An optional line above the steps (a note, a path).
+- `Disabled` (bool): Disables the collapsible trigger.
+- `Open` (bool): Controlled open state of the collapsible; pair it with `OpenChanged`.
+- `Status` (AiPartStatus?): Lifecycle override: derived from `Steps` when `null` — error when a step failed, running while one runs, success when every step is done, pending otherwise.
+- `Steps` (IReadOnlyList<AiTaskStep>, default DB.Blazor.ShadcnUI.Components.AiTaskStep[]): The steps the agent has taken, in order.
+- `Title` (string): What the task does, in the present tense while it runs and the past tense when it is done.
+- `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
+- `ChildContent` (RenderFragment): The content rendered inside the part.
+- `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
+- `Style` (string): Inline style for the root element.
+- event `OpenChanged` (EventCallback<bool>): Open change callback of the collapsible (`@bind-Open`).
+
+### AiTerminal
+
+A shell session the agent ran. Each `AiTerminalCommand` is a `TraceLine` and, when it has output, a `CodeBlock` under it. A running command shimmers; a non-zero exit code turns the line destructive.
+
+- `Commands` (IReadOnlyList<AiTerminalCommand>): The commands, in the order the agent ran them.
+- `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
+- `ChildContent` (RenderFragment): The content rendered inside the part.
+- `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
+- `Style` (string): Inline style for the root element.
+
+### AiTestResults
+
+A test run by the agent. The summary line counts what passed, failed and was skipped; opening it shows the counts as badges and every `AiTestResult`, where a failure opens into the runner output.
+
+- `DefaultOpen` (bool): Starts the run open; `false` by default.
+- `Results` (IReadOnlyList<AiTestResult>): The tests, in the order the runner printed them.
+- `Title` (string): Summary line override; `null` builds the localized counts.
+- `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
+- `ChildContent` (RenderFragment): The content rendered inside the part.
+- `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
+- `Style` (string): Inline style for the root element.
+
+### AiTool
+
+One tool call an agent made, from input to output: a `Trace` with a `TraceCollapsible` whose line opens into the input, the output and the error of the call. The typed shape of the call is `AiToolCall`.
+
+- `Call` (AiToolCall): The call to render; `null` renders nothing.
+- `DefaultOpen` (bool): Opens the collapsible; an error opens regardless of this value.
+- `Disabled` (bool): Disables the collapsible trigger.
+- `Open` (bool): Controlled open state of the collapsible; pair it with `OpenChanged`.
+- `Title` (string): The line shown on the trigger; derived from `Name` and the status when unset (&quot;Running …&quot;, &quot;Ran …&quot;, &quot;Failed to run …&quot;, &quot;Pending …&quot;).
+- `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
+- `ChildContent` (RenderFragment): The content rendered inside the part.
+- `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
+- `Style` (string): Inline style for the root element.
+- event `OpenChanged` (EventCallback<bool>): Open change callback of the collapsible (`@bind-Open`).
+
 ## Alert
 
 Displays a callout for user attention.
@@ -298,6 +608,7 @@ A file or image attachment: media, name, metadata and actions, with an upload st
 - `Orientation` (ShadcnOrientation, default Horizontal): `horizontal` or `vertical`.
 - `Size` (AttachmentSize, default Default): `default`, `sm` or `xs`.
 - `State` (AttachmentState, default Done): `idle`, `uploading`, `processing`, `error` or `done`.
+- `Status` (AiPartStatus?): Lifecycle of the attachment&#39;s transfer: renders `data-status` and `aria-busy=&quot;true&quot;` while `Running`. Independent of `State`, which is the shadcn/ui `data-state`.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `ChildContent` (RenderFragment): The content rendered inside the part.
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
@@ -488,12 +799,15 @@ A compact status label: a badge, or any element that should look like one.
 
 - `Dot` (bool, default true): Render the coloured dot; only meaningful with `Status`.
 - `Pulse` (bool): Animate the dot (a slow `animate-pulse`), e.g. for a live connection.
+- `Removable` (bool): Renders a trailing remove button. The badge stays in the DOM: the handler updates the consumer&#39;s collection and the badge disappears when that collection no longer contains it.
+- `RemoveLabel` (string): Accessible name of the remove button; `null` uses the localized &quot;Remove&quot;.
 - `Status` (BadgeStatus?): Presence of the subject; `null` renders the plain badge.
 - `Variant` (BadgeVariant, default Default): The visual variant, `Default` by default.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `ChildContent` (RenderFragment): The content rendered inside the part.
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
 - `Style` (string): Inline style for the root element.
+- event `OnRemove` (EventCallback): Raised when the remove button is clicked.
 
 ### BadgeOverflow
 
@@ -618,6 +932,7 @@ Docs: https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/bubble
 One conversational bubble: the message text, its side of the conversation and its reactions.
 
 - `Align` (BubbleAlign, default Start): `start` or `end`.
+- `Status` (AiPartStatus?): Lifecycle of the bubble: renders `data-status` and `aria-busy=&quot;true&quot;` while `Running`. `null` (the default) renders neither.
 - `Variant` (BubbleVariant, default Default): `default`, `secondary`, `muted`, `tinted`, `outline`, `ghost` or `destructive`.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `ChildContent` (RenderFragment): The content rendered inside the part.
@@ -663,11 +978,17 @@ Docs: https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/button
 
 ### Button
 
-shadcn/ui `Button`. Renders `<button data-slot=&quot;button&quot;>` with the shadcn variant/size class list.
+shadcn/ui `Button`. Renders `<button data-slot=&quot;button&quot;>` with the shadcn variant/size class list, or an `<a>` with the same class list when `Href` is set.
 
 - `DataSlot` (string, default "button"): The rendered `data-slot`, `button` by default (compositions override it).
 - `Disabled` (bool): Disables the native button (`disabled` + the shadcn disabled classes).
+- `Href` (string): Renders an `<a>` with the button class list instead of the `<button>` (React&#39;s `asChild` link, which the shadcn docs render by hand with `buttonVariants()`). `null` keeps the native button.
+- `Loading` (bool): Marks the button as busy: renders a `Spinner` before the content, disables the control and sets `aria-busy`. The action itself is the consumer&#39;s to run.
+- `LoadingIcon` (RenderFragment): Custom busy indicator rendered while `Loading` is on; `null` renders the default `Spinner`.
+- `LoadingText` (string): Text rendered while `Loading` is on, replacing `ChildContent` (for example &quot;Saving…&quot;). `null` keeps the original content next to the spinner.
+- `Rel` (string): Native `rel` of the link; rendered only when `Href` is set.
 - `Size` (ButtonSize, default Default): Control size, `default` out of the box.
+- `Target` (string): Native `target` of the link; rendered only when `Href` is set.
 - `Type` (string, default "button"): Native `type`; `button` by default so a form is never submitted by accident.
 - `Variant` (ButtonVariant, default Default): Visual variant, `default` out of the box.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
@@ -962,14 +1283,16 @@ The port&#39;s replacement for a Recharts chart (`BarChart`/`LineChart`/`AreaCha
 
 - `Data` (IReadOnlyList<ChartDatum>, required, default DB.Blazor.ShadcnUI.Components.ChartDatum[]): The categories, in band order. A datum&#39;s `Label` becomes an X axis tick and the tooltip header.
 - `Series` (IReadOnlyList<ChartSeries>, required, default DB.Blazor.ShadcnUI.Components.ChartSeries…): The series drawn on top of one another. Bars with the same `StackId` share a slot in the category band and stack; areas with the same stack id stack their fills; every other series is grouped side by side.
-- `AriaLabel` (string): The `aria-label` of the chart&#39;s `svg` (it always has `role=&quot;img&quot;`).
+- `AriaLabel` (string): The `aria-label` of the chart&#39;s `svg` (it always has `role=&quot;img&quot;`). When it is set it wins over `Title`; when it is missing the image is named by `Title` or, if that is missing too, by the `Series` labels, so the image is never unnamed.
 - `ChildContent` (RenderFragment): Optional slots rendered inside the chart: a `ChartTooltip` configures the tooltip (and may replace its content), a `ChartLegend` the legend.
+- `Description` (string): A longer description of the chart, rendered as the SVG `desc` element and wired to the image through `aria-describedby`.
 - `Height` (double, default 200): The height of the fallback coordinate system, `200` by default. A responsive `ChartContainer` replaces it with its measured (or aspect-derived) height.
 - `Layout` (ChartLayout, default Horizontal): Recharts&#39; `layout`: categories along X (the default) or along Y for a horizontal bar chart (`layout=&quot;vertical&quot;`).
 - `MarginBottom` (double?): The bottom margin of the plot; `null` uses the engine default (`24`).
 - `MarginLeft` (double?): The left margin of the plot; `null` uses the engine default (`36`).
 - `MarginRight` (double?): The right margin of the plot; `null` uses the engine default (`8`).
 - `MarginTop` (double?): The top margin of the plot; `null` uses the engine default (`8`).
+- `ShowDataTable` (bool): Renders the visually hidden `ChartDataTable` with the data behind the drawing: the textual equivalent a screen reader reads instead of the SVG; `false` by default.
 - `ShowGrid` (bool, default true): Renders the horizontal grid lines; `true` by default.
 - `ShowGridVertical` (bool): Renders the vertical grid lines (Recharts&#39; `<CartesianGrid horizontal={false} />`); `false` by default.
 - `ShowLegend` (bool): Renders the legend below the plot; `false` by default.
@@ -977,6 +1300,7 @@ The port&#39;s replacement for a Recharts chart (`BarChart`/`LineChart`/`AreaCha
 - `ShowXAxis` (bool, default true): Renders the category labels below (or left of) the plot; `true` by default.
 - `ShowYAxis` (bool, default true): Renders the numeric (or category) tick labels left of the plot; `true` by default.
 - `StackOffset` (ChartStackOffset, default None): Recharts&#39; `stackOffset`: absolute stacking (the default) or `expand`.
+- `Title` (string): The chart&#39;s title, rendered as the SVG `title` element. Without an explicit `AriaLabel` the image is named by it through `aria-labelledby`.
 - `Width` (double, default 600): The width of the fallback coordinate system, `600` by default. A responsive `ChartContainer` replaces it with its measured width; outside a container this only controls the drawing&#39;s aspect ratio and resolution because the SVG scales through its `viewBox`.
 - `XAxisMinTickGap` (double, default 28): Recharts&#39; `minTickGap`: the minimum gap in pixels before category labels are skipped; `28` by default.
 - `XAxisTickFormatter` (Func<string, string>): Formats each X axis category before it is rendered (Recharts&#39; `tickFormatter`).
@@ -998,6 +1322,18 @@ The sizing and token context that a Chart draws in.
 - `Responsive` (bool, default true): Recharts&#39; `ResponsiveContainer`: when `true` (the default) the container measures itself with a `ResizeObserver` and the chart redraws in the measured box. `false` keeps the chart&#39;s own `Width` / `Height` coordinate system.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `ChildContent` (RenderFragment): The content rendered inside the part.
+- `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
+- `Style` (string): Inline style for the root element.
+
+### ChartDataTable
+
+The textual equivalent of a `Chart`: a visually hidden table with one row per `ChartDatum` and one value column per `ChartSeries`.
+
+- `Data` (IReadOnlyList<ChartDatum>, required, default DB.Blazor.ShadcnUI.Components.ChartDatum[]): The categories, in band order: one row each.
+- `Series` (IReadOnlyList<ChartSeries>, required, default DB.Blazor.ShadcnUI.Components.ChartSeries…): The series, in drawing order: one value column each.
+- `Caption` (string): An optional description of the data, rendered as the table&#39;s `caption`; the chart passes its `Title` here.
+- `ValueFormatter` (Func<double, string>): Formats a cell value; `null` keeps the built-in tooltip format (`#,##0.###` in the current UI culture).
+- `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
 - `Style` (string): Inline style for the root element.
 
@@ -1516,7 +1852,7 @@ The search field of a Combobox.
 
 - `AriaLabel` (string): Accessible name of the search input.
 - `Disabled` (bool): Disables the input independently of the root.
-- `Id` (string): Explicit id of the search input; needed by a `FieldLabel For`.
+- `Id` (string): The id of the search input; the default shell passes the root&#39;s control id — an explicit combobox `Id` or the enclosing `Field`&#39;s control id — so a `FieldLabel For` needs no explicit value.
 - `Name` (string): Native `name` of the search input.
 - `Placeholder` (string): Placeholder of the search input.
 - `Required` (bool): Marks the input and the native form value required.
@@ -1532,6 +1868,8 @@ The search field of a Combobox.
 One selectable option of a Combobox.
 
 - `Value` (TItem, required): The value this option represents.
+- `AriaPosInSet` (int): The 1-based position of the option in the listbox (`aria-posinset`). `0` omits the attribute.
+- `AriaSetSize` (int): The number of options in the listbox (`aria-setsize`), so assistive tech reports &quot;3 of 5000&quot; even while a virtualized list renders only a window of options. `0` omits the attribute.
 - `Disabled` (bool): Disables the option.
 - `Text` (string): The text used for filtering and for the input display; defaults to `Value`.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
@@ -2063,7 +2401,6 @@ Docs: https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/data-ta
 
 The deep-data-table additions: persisted settings, shift/range selection, typed-column defaults and the opt-in responsive card mode. Every member is additive and off by default, so a table that does not set them keeps rendering exactly as before.
 
-- `AllowColumnVirtualization` (bool): Opt-in horizontal column virtualization. The parameters are reserved for the JS-assisted windowing mode: without a scroll-position signal the table cannot know which columns are visible, so the current implementation renders every visible column (a documented limited mode) and preserves column order and pinning exactly. Off by default.
 - `AllowRowEdit` (bool): Shorthand for `EditMode=&quot;Row&quot;`. Ignored when `EditMode` is `None`.
 - `Caption` (string): Optional caption rendered through `TableCaption`.
 - `CardTemplate` (RenderFragment<TItem>): Card content used by `Responsive` instead of the default label/value list. When omitted the table falls back to `RowRender` and then to one row per visible column.
@@ -2071,7 +2408,7 @@ The deep-data-table additions: persisted settings, shift/range selection, typed-
 - `ChildRowTemplate` (RenderFragment<TItem>): Content of one child row. When omitted the child renders through the visible columns&#39; cell templates, indented by depth; when set it replaces the cells with one full-width cell so a consumer can compose a compact summary.
 - `ColumnOrder` (IReadOnlyList<string>): Controlled column order (ids); `null` keeps the order internal.
 - `ColumnPickerLabel` (string): Label of the column-picker button. Defaults to the localized &quot;View&quot;, like upstream.
-- `ColumnVirtualizationOverscanCount` (int): Extra columns the future `AllowColumnVirtualization` window would render on each side of the viewport. Defaults to `1`; it has no effect in the current limited mode, which always renders the full column set.
+- `ColumnWindow` (int): The index of the first non-pinned visible column in the `VirtualizeColumns` window. The table clamps it to the available columns and reports the clamped value through `ColumnWindowChanged`; it never reads or writes a horizontal scroll position.
 - `Columns` (IReadOnlyList<DataTableColumn<TItem>>): The column definitions, in display order.
 - `Density` (DataTableDensity): Row density. `Compact` reduces the cell padding and the header height so a dashboard can fit more rows; the default keeps the regular shadcn spacing.
 - `EditMode` (DataTableEditMode): How the table edits rows. `Cell` is the default and keeps the inline cell editor; `Row` switches on the row form.
@@ -2111,20 +2448,25 @@ The deep-data-table additions: persisted settings, shift/range selection, typed-
 - `SaveSettings` (Func<DataTableState, Task>): Saves the current state after every state change (sort, filter, page, page size, column visibility, ordered columns, widths and selection). Not called while the initial `LoadSettings` is still in flight, so a slow load cannot be overwritten by the default state.
 - `Selectable` (bool): Enables the selection column. Selection additionally requires `RowId`, so the effective default is &quot;on exactly when `RowId` is set&quot;. When this is `false` no selection mode is active.
 - `SelectedIds` (IReadOnlySet<string>): Controlled selection (`@bind-SelectedIds`); `null` keeps it internal.
+- `SelectionBarContent` (RenderFragment<int>): Custom content of the selection action bar, placed next to the count; it receives the number of selected rows. When `null` the bar shows the localized &quot;{0} selected&quot; text.
 - `SelectionMode` (DataTableSelectionMode): How rows are selected. The default, `CheckBox`, renders the leading checkbox column as before; `Single` and `Multiple` select on a row click instead, and `None` disables selection. Selection still requires `RowId` and `Selectable`.
 - `ShowColumnPicker` (bool): Renders the toolbar &quot;View&quot; column picker (the visibility checkboxes and the drag order). It only appears when at least one column is `Hideable`. Defaults to `true`.
 - `ShowExpandAll` (bool): Renders the &quot;Expand all rows&quot;/&quot;Collapse all rows&quot; toolbar button when `RowDetail` or `LoadChildData` is set. Defaults to `true`.
+- `ShowFilterMenu` (bool): Adds the `DataTableFilterMenu 1` — a single &quot;Filter&quot; button with the active filter count, a searchable column list and a &quot;Clear all&quot; action — next to the toolbar filter controls. Off by default, so `DataTableFilterBar 1` stays the default and compact path.
 - `ShowFooter` (bool): Renders the table footer: aggregate cells, or `FooterTemplate`.
 - `ShowGlobalFilter` (bool): Renders the global filter input. The tasks example filters through column filters only, so a consumer that configures `FilterKind` can turn this off.
 - `ShowGroupFooter` (bool): Renders a footer row after every group&#39;s rows while `Grouping` is active, with the same column aggregates scoped to that group. The row is only rendered when the group is expanded.
 - `ShowHeader` (bool): Renders the table header row. Defaults to `true`.
 - `ShowPagination` (bool): Shows the footer (selection count, rows-per-page, page controls).
+- `ShowSelectionBar` (bool): Renders the selection action bar above the toolbar and the table while at least one row is selected. Defaults to `true`; the bar is never rendered without a selection.
 - `ShowToolbar` (bool): Shows the toolbar (global filter, column filters, &quot;Reset&quot; and the &quot;View&quot; dropdown).
 - `State` (DataTableState): The complete table state (sorting, filters, page, visibility, order, widths, global filter, grouping and selection). When supplied it wins over the individual parameters; the table applies it on every new value and keeps it in sync through `StateChanged`.
 - `TotalCount` (int?): The total number of rows matching the current server-side filter, used to derive the footer page count (`ceil(TotalCount / PageSize)`) in `LoadData` mode. When omitted, the current page is kept as the last page until a handler sets `TotalCount`.
 - `Virtualize` (bool): Renders only the rows inside the scroll viewport (`Virtualize` instead of a plain `foreach`). Off by default: it changes the DOM (spacer `tr` elements) and requires a scrolling ancestor, so it is opt-in for tables that opt out of paging.
+- `VirtualizeColumns` (bool): Renders a bounded window of the visible columns instead of all of them. Off by default, so a table that does not set it renders exactly as before.
 - `VirtualizeItemSize` (float): Estimated row height in pixels used by `Virtualize` before measuring.
 - `VirtualizeOverscanCount` (int): Extra rows rendered above and below the viewport by `Virtualize`.
+- `VisibleColumnCount` (int): How many non-pinned visible columns `VirtualizeColumns` renders at once. Defaults to `8`; a value below `1` renders every visible column.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
 - `Style` (string): Inline style for the root element.
@@ -2133,6 +2475,7 @@ The deep-data-table additions: persisted settings, shift/range selection, typed-
 - event `ColumnFiltersChanged` (EventCallback<IReadOnlyList<DataTableColumnFilter>>): Raised with the active column filters whenever a text/faceted filter changes or resets, including in `ManualFiltering` mode.
 - event `ColumnOrderChanged` (EventCallback<IReadOnlyList<string>>): Raised with the complete column-id order after a drag reorder.
 - event `ColumnWidthsChanged` (EventCallback<IReadOnlyDictionary<string, double>>): Raised after a resize with the effective widths, keyed by column id. The dictionary contains every column that has a width, either from a drag/keyboard resize or from `Width`.
+- event `ColumnWindowChanged` (EventCallback<int>): Raised with the effective window start when the table had to move or clamp `ColumnWindow` (for example after a column was hidden, ordered, pinned or a new column set arrived). A consumer that keeps its own scroll offset updates that offset here.
 - event `ExpandedRowIdsChanged` (EventCallback<IReadOnlySet<string>>): Raised with the expanded row ids after a row expander toggles.
 - event `ExportProgress` (EventCallback<DataTableExportProgress>): Raised while an export runs: once per page/chunk, periodically while rows are converted, and once when the content is complete. Attach a progress bar to it, or ignore it entirely.
 - event `GlobalFilterChanged` (EventCallback<string>): Raised when the global filter changes (for `manualFiltering`).
@@ -2164,6 +2507,48 @@ The toolbar filter controls of a `DataTable 1`, extracted so a consumer can plac
 - `Style` (string): Inline style for the root element.
 - event `OnReset` (EventCallback): Raised when Reset is pressed. Without a delegate Reset clears `Selected`.
 - event `SelectedChanged` (EventCallback<IReadOnlyList<DataTableColumnFilter>>): Raised with the complete filter state after a text change, a facet toggle or a clear.
+
+### DataTableFilterColumnEditor<TItem>
+
+The filter editor of one column, shared by `DataTableFilterBar 1` and `DataTableFilterMenu 1`: the advanced operator/condition rows in `Advanced`, otherwise the compact text input or the faceted multi-select of the column.
+
+- `Column` (DataTableColumn<TItem>, required): The column whose filter is edited.
+- `ConditionMode` (DataTableFilterMode): How many advanced condition rows the editor offers (one for `Simple`).
+- `FacetCount` (Func<DataTableColumn<TItem>, string, int>): Facet count source; when omitted the options render without a count.
+- `FacetOptions` (Func<DataTableColumn<TItem>, IReadOnlyList<DataTableFacetOption>>): Facet option source; when omitted the column&#39;s `Facets` is used.
+- `Mode` (DataTableFilterMode): The shape of the editor: `Advanced` renders the operator and condition rows, `Simple` the compact text or facet control.
+- `Selected` (IReadOnlyList<DataTableColumnFilter>): The active column filters; the editor never keeps its own copy.
+- event `SelectedChanged` (EventCallback<IReadOnlyList<DataTableColumnFilter>>): Raised with the complete filter state after a term, operator, condition or facet change.
+
+### DataTableFilterMenu<TItem>
+
+A compact, Linear-style filter surface for a `DataTable 1`: an outline &quot;Filter&quot; button carrying the number of active filters, a popover that searches the filterable columns, the chosen column&#39;s editor and a &quot;Clear all&quot; action.
+
+- `Columns` (IReadOnlyList<DataTableColumn<TItem>>): The columns the menu may offer; only the filterable ones are listed.
+- `ConditionMode` (DataTableFilterMode): How many advanced condition rows the editor offers; ignored by the simple mode.
+- `FacetCount` (Func<DataTableColumn<TItem>, string, int>): Facet count source; when omitted the facet options render without a count.
+- `FacetOptions` (Func<DataTableColumn<TItem>, IReadOnlyList<DataTableFacetOption>>): Facet option source; when omitted the column&#39;s `Facets` is used.
+- `Label` (string): The trigger label; defaults to the localized &quot;Filter&quot;.
+- `Mode` (DataTableFilterMode): The editor shape: `Simple` (the default) edits the compact text/facet filter, `Advanced` the operator and condition rows.
+- `SearchPlaceholder` (string): The search placeholder; defaults to the localized &quot;Search filters…&quot;.
+- `Selected` (IReadOnlyList<DataTableColumnFilter>): The active column filters; the menu never keeps its own copy.
+- `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
+- `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
+- `Style` (string): Inline style for the root element.
+- event `OnReset` (EventCallback): Raised when &quot;Clear all&quot; is pressed. Without a delegate the menu reports an empty list.
+- event `SelectedChanged` (EventCallback<IReadOnlyList<DataTableColumnFilter>>): Raised with the complete filter state after an edit or &quot;Clear all&quot;.
+
+### DataTableSelectionBar
+
+A compact action bar for a row selection: the selected-row count, the content the consumer wants next to it and a clear button. `DataTable 1` renders it above its toolbar while rows are selected; standalone it is fully controlled through `SelectedCount` and `OnClear`.
+
+- `ChildContent` (RenderFragment<int>): Custom content next to the count, for example a &quot;Delete&quot; or &quot;Export&quot; button. It receives the selected-row count; when omitted the bar renders the localized &quot;{0} selected&quot; text.
+- `ClearLabel` (string): Label of the clear button. Defaults to the localized &quot;Clear&quot;.
+- `SelectedCount` (int): The number of selected rows, rendered by the default label and passed to `ChildContent`.
+- `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
+- `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
+- `Style` (string): Inline style for the root element.
+- event `OnClear` (EventCallback): Raised when the clear button is pressed. The bar hides itself only when the owner clears the selection.
 
 ## Date Picker
 
@@ -2927,6 +3312,7 @@ Docs: https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/field
 
 One form field: label, control, description and error, with orientation control.
 
+- `Invalid` (bool): Forces the invalid state (and the `aria-invalid`/`data-invalid` the control renders). `true` wins over the messages the ambient `EditContext` reports.
 - `Orientation` (FieldOrientation, default Vertical): Layout direction, `vertical` by default.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `ChildContent` (RenderFragment): The content rendered inside the part.
@@ -2974,7 +3360,7 @@ A vertical stack of related fields.
 
 The label of a Field.
 
-- `For` (string): Id of the labelled control (`for`).
+- `For` (string): Id of the labelled control (`for`). When omitted the enclosing `Field` supplies its control id, so the label points at the control without hand-wiring.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `ChildContent` (RenderFragment): The content rendered inside the part.
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
@@ -3061,7 +3447,7 @@ Docs: https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/gantt
 
 A data-driven gantt chart with a task list, a day/week/month timeline, dependency arrows, progress fills, milestones and pointer/keyboard move and resize.
 
-- `Anchor` (DateOnly, default 12/10/2026): The anchor date (the day, the week containing it or the month containing it).
+- `Anchor` (DateOnly, default 12/14/2026): The anchor date (the day, the week containing it or the month containing it).
 - `AriaLabel` (string): Accessible name of the chart; `Gantt chart` by default.
 - `Culture` (CultureInfo): The culture used for titles, weekday and month labels; the localizer culture by default.
 - `Editable` (bool): Enables dragging a bar to another day.
@@ -3164,12 +3550,18 @@ Docs: https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/input
 shadcn/ui `Input`: a native `<input>` with the upstream slot/class contract.
 
 - `AutoFocus` (bool): Focuses the native input when it is first rendered.
+- `ClearButtonLabel` (string): Accessible name of the clear button; `null` uses the localized &quot;Clear&quot;.
+- `Clearable` (bool): Renders a clear button inside the field while it has a value. The button resets `Value` (and the mask tokens) through the normal change callbacks, moves focus back to the input, and is never rendered on a disabled or read-only field. The field gains a positioned wrapper, so sizing classes belong on the wrapper&#39;s parent (for example `Field`) or on `Class`, which lands on that wrapper.
+- `Currency` (string): ISO 4217 currency code (for example `USD`, `EUR` or `RUB`). When set, the field shows `Value` in the culture&#39;s currency format while it is not focused (`$1,234.50`) and the raw number while it is focused (`1234.5`), so the amount stays editable; a typed, pasted or already formatted value commits as the raw decimal text (`1234.5`, `1299.99`) through `ValueChanged`.
+- `CurrencyCulture` (CultureInfo): Culture of the currency display and of parsing: its symbol placement, group/decimal separators and currency digits. `null` follows `CurrentCulture`. It is consulted only while `Currency` is set, so a host that localizes the UI localizes the amount with it.
+- `CurrencyDecimals` (int?): Fraction digits of the currency display. `null` uses the culture&#39;s currency digits (two for `USD`), raised to the raw value&#39;s own scale so an unrounded amount is not silently rounded away in the display. An explicit number wins and rounds the display only — `Value` keeps every digit that was typed.
 - `DataSlot` (string, default "input"): The rendered `data-slot`, `input` by default (compositions override it).
 - `Mask` (string): Optional mask: `0` is a digit, `A` a letter, `*` a letter or digit, and any other character is a literal. `null`/empty keeps the plain input unchanged. Masks apply to text-entry types only (`text`, `search`, `tel`, `url`, `email`, `password`); a type with its own value grammar such as `number` or `date` ignores it because the browser rejects literal characters there.
 - `MaskPlaceholder` (char, default _): The character that fills token positions in the placeholder skeleton; `_` by default.
 - `MaxLength` (int?): Maximum number of characters accepted by the native input; wins over a mask-derived limit.
 - `MinLength` (int?): Minimum number of characters required by native form validation.
 - `Pattern` (string): Native validation `pattern` (a regular expression). When set it wins over the pattern a `Mask` would derive.
+- `ShowCharacterCount` (bool): Renders a character counter under the field: the current length, and &quot;current / max&quot; when `MaxLength` is set. The field gains a positioned wrapper, so sizing classes belong on the wrapper&#39;s parent (for example `Field`) or on `Class`, which lands on that wrapper.
 - `SpellCheck` (bool?): Native `spellcheck` hint. `null` (the default) leaves the browser decision intact; `false` renders `spellcheck=&quot;false&quot;`.
 - `Type` (string, default "text"): Native input type, `text` by default — shadcn&#39;s `type` prop.
 - `UnmaskedValue` (string): The token characters of `Value`, without literals or rejected characters.
@@ -3612,6 +4004,7 @@ An inline status, system note or labelled separator in a conversation.
 
 - `Button` (bool): When set the marker renders as a `<button type=&quot;button&quot;>` (shadcn&#39;s `asChild`).
 - `Href` (string): When set the marker renders as a link (shadcn&#39;s `asChild`).
+- `Status` (AiPartStatus?): Lifecycle of the marker: renders `data-status` and `aria-busy=&quot;true&quot;` while `Running`. `null` (the default) renders neither.
 - `Variant` (MarkerVariant, default Default): `default`, `separator` or `border`.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `ChildContent` (RenderFragment): The content rendered inside the part.
@@ -3922,6 +4315,8 @@ Docs: https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/message
 One turn of a conversation, with an avatar, header, content and footer.
 
 - `Align` (MessageAlign, default Start): `start` or `end`.
+- `Status` (AiPartStatus?): Lifecycle of the message body: renders `data-status` and `aria-busy=&quot;true&quot;` while `Running`. `null` (the default) renders neither.
+- `Streaming` (bool): Marks the message as `Running` while a reply streams in.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `ChildContent` (RenderFragment): The content rendered inside the part.
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
@@ -3940,6 +4335,8 @@ The avatar of a Message.
 
 The content column of a Message.
 
+- `Status` (AiPartStatus?): Lifecycle of the content: renders `data-status` and `aria-busy=&quot;true&quot;` while `Running`. `null` (the default) renders neither.
+- `Streaming` (bool): Marks the content as `Running` while a reply streams in.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `ChildContent` (RenderFragment): The content rendered inside the part.
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
@@ -4207,16 +4604,19 @@ Docs: https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/number-
 
 ### NumberField
 
-ReUI `NumberField`: a locale-aware numeric input with `Min`/`Max`/`Step`, optional fixed decimals, external steppers, tolerant parsing and `EditForm` integration.
+ReUI/diceui `NumberField`: a locale-aware numeric input with `Min`/`Max`/`Step`, optional fixed decimals, an optional currency, external steppers, an optional scrub grip and wheel stepping, tolerant parsing and `EditForm` integration.
 
 - `ClampOnBlur` (bool, default true): Clamps a committed value into `Min`..`Max` on blur/Enter; steps are always clamped. Set to `false` to keep an out-of-range typed value.
 - `Culture` (CultureInfo): Culture used for display and parsing; `null` follows `CurrentCulture`. Parsing also accepts invariant input and the other common `.`/`,` convention, so a pasted value is never rejected just because the separators differ.
-- `Decimals` (int?): Fixed number of fraction digits. When set, committed values are rounded to it and the default display format uses it. `null` derives the display precision from `Step` and from the value&#39;s own scale, so `2.5` is not rounded by step 1.
-- `Format` (string): Standard or custom numeric format string (for example `N2`), applied with `Culture`. `null` renders `N{decimals}`, where the decimals come from `Decimals`, `Step` or the value scale, whichever is larger.
+- `Currency` (string): ISO 4217 currency code (for example `USD` or `EUR`). When set, the default display format becomes that currency: its symbol comes from the currency&#39;s own region (`$` for `USD`, `€` for `EUR`) and is placed, grouped and separated by `Culture`, so `USD` in `en-US` renders `$1,234.50` and `EUR` in `ru-RU` renders `1 234,50 €`. A code without a known symbol is rendered as the code itself. The precision comes from `Decimals` or, when that is unset, from the culture&#39;s currency digits and the value scale. Parsing accepts both the formatted string and a plain number. An explicit `Format` still wins for display, and the bound `Value` and the posted `Name` stay the raw decimal.
+- `Decimals` (int?): Fixed number of fraction digits. When set, committed values are rounded to it and the default display format uses it. `null` derives the display precision from `Step` and from the value&#39;s own scale, so `2.5` is not rounded by step 1; a `Currency` additionally floors it at the culture&#39;s currency digits.
+- `Format` (string): Standard or custom numeric format string (for example `N2` or `C2`), applied with `Culture`. `null` renders `C{decimals}` when `Currency` is set and `N{decimals}` otherwise, where the decimals come from `Decimals`, `Step` or the value scale, whichever is larger.
 - `Max` (decimal?): Upper bound; `null` means unbounded.
 - `Min` (decimal?): Lower bound; `null` means unbounded.
+- `Scrub` (bool): Renders diceui&#39;s scrub grip: a narrow handle at the inline start of the group that changes the value while the pointer is dragged horizontally, one `Step` per ~2 px, times ten while `Shift` is held. The grip is a sibling of the input, not an overlay, so clicking the text still places the caret. It is inert (but still rendered) while the field is disabled or read-only, and it never replaces the keyboard/stepper path.
 - `ShowSteppers` (bool, default true): Renders the decrement/increment buttons, `true` by default.
 - `Step` (decimal, default 1): Step of the steppers and of the arrow keys, `1` by default.
+- `Wheel` (bool): Steps the value on the mouse wheel over the input: scrolling down decrements, scrolling up increments, and `Shift` multiplies the step by ten. When this is `false` (the default) the listener does not call `preventDefault`, so the page keeps scrolling. A disabled or read-only field ignores the wheel as well.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `AriaLabel` (string): The accessible name; when omitted the consumer&#39;s own label wiring is used.
 - `AutoComplete` (string): Native `autocomplete` hint (for example `email`, `one-time-code` or `off`).
@@ -4660,6 +5060,7 @@ shadcn/ui-style `PromptInput`: the chat composer of prompt-kit (`components/prom
 - `Name` (string): Native `name` of the textarea.
 - `Placeholder` (string): Placeholder of the textarea.
 - `ShowAttachments` (bool, default true): Render the attachment chips and the attach button; on by default.
+- `Status` (AiPartStatus?): Lifecycle of the composer&#39;s request: renders `data-status` and `aria-busy=&quot;true&quot;` while `Running`. `IsStreaming` implies `Running` when this is `null`.
 - `SubmitOnEnter` (bool, default true): Enter sends; Shift+Enter inserts a newline. Ctrl/Command+Enter always sends.
 - `Value` (string): The textarea value (`@bind-Value`).
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
@@ -5083,6 +5484,7 @@ prompt-kit&#39;s `ResponseStream`: reveals a response character by character wit
 - `Mode` (StreamMode, default Typing): The reveal style, `Typing` by default.
 - `ShowCursor` (bool, default true): Shows a blinking cursor while the text is being revealed, `true` by default.
 - `Speed` (int, default 20): The prompt-kit speed on a 1–100 scale, `20` by default.
+- `Status` (AiPartStatus?): Lifecycle of the response: renders `data-status` and `aria-busy=&quot;true&quot;` while `Running`. `Streaming` implies `Running` when this is `null`.
 - `Streaming` (bool): Reveals the text over time while `true`; `false` shows it immediately.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
@@ -5258,6 +5660,8 @@ A labelled group of related Select options.
 One selectable option of a Select.
 
 - `Value` (TItem, required): The value this option represents.
+- `AriaPosInSet` (int): The 1-based position of the option in the listbox (`aria-posinset`). `0` omits the attribute.
+- `AriaSetSize` (int): The number of options in the listbox (`aria-setsize`), so assistive tech reports &quot;3 of 5000&quot; even while a virtualized list renders only a window of options. `0` omits the attribute.
 - `Disabled` (bool): Disables the option.
 - `TextValue` (string): The text for the native option and assistive tech when the children are not plain text.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
@@ -5303,7 +5707,7 @@ A divider between Select options.
 The button that opens the Select list.
 
 - `Disabled` (bool): Disables the trigger in addition to the root&#39;s `Select.Disabled`.
-- `Id` (string): Explicit element id of the trigger; the root&#39;s generated id is used when omitted. A `FieldLabel For` needs this, because the generated id is not known to the consumer.
+- `Id` (string): Explicit element id of the trigger; when omitted the root&#39;s control id is used — an explicit select `Id`, the enclosing `Field`&#39;s control id, or the generated trigger id. A `FieldLabel For` needs no explicit value because the field supplies the id.
 - `Size` (SelectSize, default Default): Trigger height: `default` or `sm`.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `ChildContent` (RenderFragment): The content rendered inside the part.
@@ -6352,6 +6756,7 @@ Docs: https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/trace
 
 The container for the steps of an agent turn: reasoning, tool calls, sources and results.
 
+- `Status` (AiPartStatus?): Lifecycle of the whole trace: renders `data-status` and `aria-busy=&quot;true&quot;` while `Running`. `null` (the default) renders neither.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `ChildContent` (RenderFragment): The content rendered inside the part.
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
@@ -6410,7 +6815,8 @@ The icon of a Trace step.
 
 One line of a Trace step: icon, title and description.
 
-- `Status` (TraceStatus?): `running`, `error` or `pending`; when unset no `data-status` is rendered.
+- `Status` (TraceStatus?): `running`, `error` or `pending`; when unset no `data-status` is rendered. A running line also gets `aria-busy=&quot;true&quot;`.
+- `Streaming` (bool): Marks the line as `Running` without setting `Status`.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `ChildContent` (RenderFragment): The content rendered inside the part.
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.

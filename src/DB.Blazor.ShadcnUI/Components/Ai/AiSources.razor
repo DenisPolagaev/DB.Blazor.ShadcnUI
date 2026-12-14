@@ -1,0 +1,30 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnPart
+
+@* The links the agent used: a Trace line that counts them ("Used 3 sources") and opens into a list
+   of AiSource links. *@
+
+<div data-slot="ai-sources" data-count="@Items.Count" data-status="@Status?.ToDataValue()"
+     aria-busy="@(Status.IsBusy() ? "true" : null)" class="@Classes" style="@Style"
+     @attributes="AdditionalAttributes">
+    <Trace>
+        <TraceCollapsible DefaultOpen="@DefaultOpen" Open="@Open" OpenChanged="@OpenChanged" Disabled="@Disabled">
+            <TraceCollapsibleTrigger>
+                <TraceLine Status="@Status.ToTraceStatus()">
+                    <TraceTitle>@TitleText</TraceTitle>
+                </TraceLine>
+            </TraceCollapsibleTrigger>
+            <TraceCollapsibleContent Class="flex flex-col gap-2 pt-1">
+                <ul data-slot="ai-sources-list" role="list" class="cn-ai-sources-list flex min-w-0 flex-col gap-1">
+                    @foreach (var item in Items)
+                    {
+                        <li @key="item" data-slot="ai-sources-item" class="min-w-0">
+                            <AiSource Url="@item.Url" Title="@item.Title" Description="@item.Description" />
+                        </li>
+                    }
+                </ul>
+                @ChildContent
+            </TraceCollapsibleContent>
+        </TraceCollapsible>
+    </Trace>
+</div>

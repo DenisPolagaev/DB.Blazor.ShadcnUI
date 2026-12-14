@@ -13,6 +13,7 @@
     "build:block-examples": "node ./scripts/port-block-code.mjs",
     "build:website": "dotnet publish ./website/DB.Blazor.ShadcnUI.Website -c Release -o ./artifacts/website",
     "build:mcp-catalog": "dotnet run --project ./tools/DB.Blazor.ShadcnUI.Catalog -- ./mcp/catalog.json",
+    "build:registry": "node ./scripts/build-registry.mjs",
     "build:llms": "node ./scripts/build-llms-txt.mjs",
     "mcp": "node ./mcp/server.mjs",
     "test:mcp": "node --test ./mcp/server.test.mjs",
@@ -23,6 +24,7 @@
     "test:e2e:headed": "playwright test --headed"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.1",
     "@tailwindcss/cli": "4.3.5",
     "esbuild": "^0.25.12",

@@ -160,6 +160,9 @@ public partial class TimePicker : ShadcnTextInputBase<TimeOnly?>
         }
     }
 
+    /// <summary>True when the field is invalid, whether from the <c>EditForm</c> or the enclosing <c>Field</c>.</summary>
+    private bool Invalid => IsInvalid || FieldInvalid;
+
     private string? Classes => ShadcnSplat.MergeClass(
         AdditionalAttributes,
         MergeClass("cn-time-picker relative flex w-full min-w-0 items-center"));
@@ -168,7 +171,6 @@ public partial class TimePicker : ShadcnTextInputBase<TimeOnly?>
 
     private IReadOnlyDictionary<string, object>? Attributes => ShadcnSplat.Resolve(
         AdditionalAttributes,
-        ("id", Id),
         ("class", Classes),
         ("style", Styles));
 
@@ -178,7 +180,7 @@ public partial class TimePicker : ShadcnTextInputBase<TimeOnly?>
             "text-base tabular-nums shadow-xs outline-none transition-[color,box-shadow] " +
             "placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 " +
             "read-only:cursor-default md:text-sm",
-            IsInvalid ? "border-destructive ring-destructive/20" : null);
+            Invalid ? "border-destructive ring-destructive/20" : null);
 
     /// <summary>Formats a time with the requested clock and precision.</summary>
     public static string Format(TimeOnly? value, bool use24Hour = true, bool showSeconds = false)

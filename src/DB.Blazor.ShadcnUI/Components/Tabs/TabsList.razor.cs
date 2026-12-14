@@ -37,6 +37,15 @@ public partial class TabsList : ShadcnPart
 
     private string? Classes => MergeClass(TabsListVariants.Get(Variant));
 
+    /// <summary>
+    /// The wrapper that keeps the overflow menu outside the tablist. Without overflow it is
+    /// <c>display: contents</c>, so the tablist stays the only layout box; with overflow it becomes
+    /// the flex row that holds the tablist and the menu button.
+    /// </summary>
+    private string ShellClasses => Owner is { HasOverflow: true }
+        ? "relative flex min-w-0 items-center gap-1"
+        : "contents";
+
     private static string? MoreItemClasses(TabsOverflowItem item) =>
         Cn.Join(
             "cn-tabs-more-item relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none",

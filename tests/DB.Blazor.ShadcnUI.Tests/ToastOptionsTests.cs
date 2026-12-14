@@ -65,7 +65,7 @@ public class ToastOptionsTests : BunitContext
     }
 
     [Fact]
-    public void Show_LegacySignature_StillMapsDescriptionActionAndType()
+    public void Show_StringActionSignature_MapsDescriptionActionAndType()
     {
         Service.Show("Saved", "Your changes were saved.", "Undo", ToastType.Warning);
 
@@ -459,7 +459,7 @@ public class ToastOptionsTests : BunitContext
     }
 
     [Fact]
-    public void Toaster_LegacyActionLabelRendersAsTextWithoutAButton()
+    public void Toaster_ActionLabelWithoutCallbackRendersAsText()
     {
         var cut = Render<Toaster>();
         Service.Show("Saved", "Your changes were saved.", "Undo");

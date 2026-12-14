@@ -16,10 +16,17 @@ public partial class HoverCardTrigger : ShadcnPart
     private CancellationTokenSource? _open;
     private CancellationTokenSource? _close;
     private bool? _lastVisible;
+    private bool _adopted;
 
     /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (!_adopted)
+        {
+            // The wrapper is renderless: the ARIA state belongs on the control the consumer passed.
+            _adopted = await TriggerA11y.AdoptAsync(Js, _trigger);
+        }
+
         var visible = Root?.IsVisible == true;
         if (!firstRender && visible == _lastVisible)
         {
@@ -138,6 +145,7 @@ public partial class HoverCardTrigger : ShadcnPart
             }
         }
 
+        await TriggerA11y.ReleaseAsync(Js, _trigger);
         _self?.Dispose();
     }
 

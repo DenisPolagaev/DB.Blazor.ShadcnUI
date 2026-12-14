@@ -1,0 +1,34 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnComponent
+
+@* The textual equivalent of the drawing: a sr-only table with one row per datum and one column per
+   series. It stays out of flow, so the SVG layout and geometry are untouched. *@
+<div data-slot="chart-data-table" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    <table>
+        @if (CaptionText is { } caption)
+        {
+            <caption>@caption</caption>
+        }
+        <thead>
+            <tr>
+                <th scope="col">@ShadcnLocalizer.Get("Category")</th>
+                @foreach (var series in Series)
+                {
+                    <th scope="col">@LabelFor(series)</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var datum in Data)
+            {
+                <tr>
+                    <th scope="row">@datum.Label</th>
+                    @foreach (var series in Series)
+                    {
+                        <td>@CellText(datum, series)</td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

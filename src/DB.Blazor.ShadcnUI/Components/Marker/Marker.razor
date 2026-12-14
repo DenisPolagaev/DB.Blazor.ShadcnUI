@@ -3,21 +3,24 @@
 
 @if (Href is not null)
 {
-    <a href="@Href" data-slot="marker" data-variant="@Variant.ToDataValue()" class="@Classes" style="@Style"
+    <a href="@Href" data-slot="marker" data-variant="@Variant.ToDataValue()" data-status="@Status?.ToDataValue()"
+       aria-busy="@(Status.IsBusy() ? "true" : null)" class="@Classes" style="@Style"
        @attributes="AdditionalAttributes">
         @ChildContent
     </a>
 }
 else if (Button)
 {
-    <button type="button" data-slot="marker" data-variant="@Variant.ToDataValue()" class="@Classes" style="@Style"
+    <button type="button" data-slot="marker" data-variant="@Variant.ToDataValue()" data-status="@Status?.ToDataValue()"
+            aria-busy="@(Status.IsBusy() ? "true" : null)" class="@Classes" style="@Style"
             @attributes="AdditionalAttributes">
         @ChildContent
     </button>
 }
 else
 {
-    <div data-slot="marker" data-variant="@Variant.ToDataValue()" class="@Classes" style="@Style"
+    <div data-slot="marker" data-variant="@Variant.ToDataValue()" data-status="@Status?.ToDataValue()"
+         aria-busy="@(Status.IsBusy() ? "true" : null)" class="@Classes" style="@Style"
          @attributes="AdditionalAttributes">
         @ChildContent
     </div>

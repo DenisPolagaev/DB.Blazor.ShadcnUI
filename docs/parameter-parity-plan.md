@@ -228,7 +228,7 @@
 ## 2.2. DataTable — глубокая доводка
 
 - [ ] Поведение `SelectionMode`: shift-range, select-all по фильтру, сохранение между страницами.
-- [ ] `AllowColumnVirtualization`, `ColumnVirtualizationOverscanCount`.
+- [x] `VirtualizeColumns`, `VisibleColumnCount`, `ColumnWindow`, `ColumnWindowChanged`.
 - [ ] `Responsive`/card mode.
 - [ ] Composite cells (`rowspan`/`colspan`).
 - [ ] `Column.Type` как метаданные → автофильтр, авторедактор, формат.

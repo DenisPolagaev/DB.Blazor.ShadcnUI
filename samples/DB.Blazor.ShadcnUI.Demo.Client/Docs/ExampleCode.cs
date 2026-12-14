@@ -8364,7 +8364,7 @@ public static class ExampleCode
                     </ItemDescription>
                 </ItemContent>
                 <ItemFooter>
-                    <span class="text-sm text-muted-foreground">Category: Technical вЂў 3 attachments</span>
+                    <span class="text-sm text-muted-foreground">Category: Technical • 3 attachments</span>
                 </ItemFooter>
             </Item>
         </div>
@@ -8874,13 +8874,13 @@ public static class ExampleCode
                 <InputGroup>
                     <InputGroupInput id="input-kbd-22" />
                     <InputGroupAddon>
-                        <Kbd>вЊK</Kbd>
+                        <Kbd>⌘K</Kbd>
                     </InputGroupAddon>
                 </InputGroup>
                 <InputGroup>
                     <InputGroupInput id="input-kbd-23" />
                     <InputGroupAddon Align="InputGroupAlign.InlineEnd">
-                        <Kbd>вЊK</Kbd>
+                        <Kbd>⌘K</Kbd>
                     </InputGroupAddon>
                 </InputGroup>
                 <InputGroup>
@@ -14095,7 +14095,7 @@ public static class ExampleCode
             <code>presets/theme-&lt;name&gt;.css</code>; switching presets does not
             re-download the base. <code>presets/&lt;name&gt;.css</code> remains a
             compatibility entry that imports both, and
-            <code>dp-shadcn.css</code> is the legacy all-in-one bundle.
+            <code>dp-shadcn.css</code> is the all-in-one bundle.
         </p>
         """,
 

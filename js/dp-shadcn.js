@@ -779,6 +779,7 @@ export function bindHoverTrigger(el, dotnet, options = {}) {
     onContentEnter: null,
     onContentLeave: null,
     pointerDown: false,
+    lastPointerType: null,
     moveOpened: false,
     grace: null,
     stopGrace() {
@@ -877,7 +878,14 @@ export function bindHoverTrigger(el, dotnet, options = {}) {
       notifyDotNet(binding, "RequestClose");
     }
   }));
-  target.addEventListener("pointerdown", (binding.onPointerDown = () => {
+  target.addEventListener("pointerdown", (binding.onPointerDown = (event) => {
+    binding.lastPointerType = event.pointerType;
+    if (event.pointerType === "touch") {
+      // Touch has no hover gesture: a tap focuses the control and `focusin` opens the panel.
+      // Dismissing on the press would cancel the only gesture that can show it.
+      return;
+    }
+
     binding.pointerDown = true;
     // Radix closes on pointer down and opens on focus only when the focus is not a pointer press.
     notifyDotNet(binding, "RequestDismiss");
@@ -893,7 +901,16 @@ export function bindHoverTrigger(el, dotnet, options = {}) {
     }
   }));
   target.addEventListener("focusout", (binding.onFocusOut = () => notifyDotNet(binding, "RequestDismiss")));
-  target.addEventListener("click", (binding.onClick = () => notifyDotNet(binding, "RequestDismiss")));
+  target.addEventListener("click", (binding.onClick = (event) => {
+    // A touch tap already opened the panel through `focusin`; closing on the same tap would make
+    // tooltips and hover cards impossible to open on a phone. An outside tap moves focus, which
+    // closes it through `focusout`.
+    if (binding.lastPointerType === "touch" || event?.pointerType === "touch") {
+      return;
+    }
+
+    notifyDotNet(binding, "RequestDismiss");
+  }));
 }
 
 /** Attaches (or detaches) the content half of a tooltip's hover bridge. */

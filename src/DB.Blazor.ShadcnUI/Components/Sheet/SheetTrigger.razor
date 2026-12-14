@@ -1,7 +1,8 @@
 @namespace DB.Blazor.ShadcnUI.Components
 
 @inherits ShadcnPart
+@implements IAsyncDisposable
 
-<span id="@Root?.TriggerId" data-slot="sheet-trigger" class="contents" aria-haspopup="dialog"
+<span @ref="_host" id="@Root?.TriggerId" data-slot="sheet-trigger" class="contents" aria-haspopup="dialog"
       aria-expanded="@(Root?.IsOpen == true ? "true" : "false")" @onclick="OpenAsync"
       @attributes="AdditionalAttributes">@ChildContent</span>

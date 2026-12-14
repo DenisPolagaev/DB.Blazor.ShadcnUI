@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
@@ -16,6 +17,29 @@ public partial class SelectItem<TItem> : ShadcnPart
 
     /// <summary>Disables the option.</summary>
     [Parameter] public bool Disabled { get; set; }
+
+    /// <summary>
+    /// The number of options in the listbox (<c>aria-setsize</c>), so assistive tech reports
+    /// "3 of 5000" even while a virtualized list renders only a window of options. <c>0</c> omits
+    /// the attribute.
+    /// </summary>
+    [Parameter]
+    public int AriaSetSize { get; set; }
+
+    /// <summary>
+    /// The 1-based position of the option in the listbox (<c>aria-posinset</c>). <c>0</c> omits the
+    /// attribute.
+    /// </summary>
+    [Parameter]
+    public int AriaPosInSet { get; set; }
+
+    /// <summary>The value <c>aria-setsize</c> receives, or <c>null</c> when the size is unknown.</summary>
+    private string? SetSizeText =>
+        AriaSetSize > 0 ? AriaSetSize.ToString(CultureInfo.InvariantCulture) : null;
+
+    /// <summary>The value <c>aria-posinset</c> receives, or <c>null</c> when the position is unknown.</summary>
+    private string? PositionInSetText =>
+        AriaPosInSet > 0 ? AriaPosInSet.ToString(CultureInfo.InvariantCulture) : null;
 
     private bool Selected => Root?.IsSelected(Value) ?? false;
 

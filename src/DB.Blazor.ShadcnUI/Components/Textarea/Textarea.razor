@@ -3,7 +3,8 @@
 
 @inherits ShadcnTextInputBase<string>
 
-<textarea data-slot="textarea" id="@Id" rows="@Rows" placeholder="@Placeholder" disabled="@Disabled" readonly="@ReadOnly"
-          required="@Required" aria-label="@AriaLabel" autocomplete="@AutoComplete" inputmode="@InputMode"
+<textarea data-slot="textarea" id="@EffectiveId" rows="@Rows" placeholder="@Placeholder" disabled="@Disabled" readonly="@ReadOnly"
+          required="@Required" aria-label="@AriaLabel" aria-describedby="@FieldDescribedBy" aria-invalid="@FieldInvalidText"
+          data-invalid="@FieldInvalidText" autocomplete="@AutoComplete" inputmode="@InputMode"
           wrap="@Wrap" maxlength="@MaxLength" minlength="@MinLength" name="@Name"
           class="@Classes" style="@Styles" @oninput="HandleInputAsync" @attributes="Attributes">@Value</textarea>

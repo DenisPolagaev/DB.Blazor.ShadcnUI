@@ -1,6 +1,7 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @inherits ShadcnPart
 
-<div data-slot="trace" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+<div data-slot="trace" data-status="@Status?.ToDataValue()" aria-busy="@(Status.IsBusy() ? "true" : null)"
+     class="@Classes" style="@Style" @attributes="AdditionalAttributes">
     @ChildContent
 </div>

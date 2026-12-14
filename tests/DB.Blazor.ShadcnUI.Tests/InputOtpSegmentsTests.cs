@@ -200,7 +200,7 @@ public class InputOtpSegmentsTests : BunitContext
     }
 
     [Fact]
-    public void LegacyRegexPattern_StillFiltersCharacters()
+    public void RegexPattern_StillFiltersCharacters()
     {
         var cut = RenderPattern("^[0-9]$", length: 4, childSlots: 4);
         var input = cut.Find("input");
@@ -212,7 +212,7 @@ public class InputOtpSegmentsTests : BunitContext
     }
 
     [Fact]
-    public void NoPattern_KeepsTheLegacyFixedLengthLayout()
+    public void NoPattern_KeepsTheFixedLengthLayout()
     {
         var cut = RenderPattern(pattern: null, length: 6, childSlots: 6);
         var input = cut.Find("input");

@@ -19,9 +19,9 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// <para>
 /// A <see cref="InputOTP.Pattern"/> made of <c>#</c>/<c>A</c>/<c>*</c> markers is a segment mask. The
 /// value stays compact (separators are never stored); the markup renders the separators as
-/// <c>input-otp-separator</c> literals between the slot groups. A pattern without markers keeps the
-/// historical regular-expression meaning, so existing call sites (for example
-/// <c>Pattern="^[0-9]$"</c>) behave exactly as before.
+/// <c>input-otp-separator</c> literals between the slot groups. A pattern without markers is a
+/// regular expression, so call sites such as <c>Pattern="^[0-9]$"</c> keep filtering one character
+/// at a time.
 /// </para>
 /// </remarks>
 public partial class InputOTP : ShadcnEditableValueBase<string>, IAsyncDisposable
@@ -75,14 +75,14 @@ public partial class InputOTP : ShadcnEditableValueBase<string>, IAsyncDisposabl
 
     /// <summary>
     /// The characters the pattern accepts, as a regular-expression character class. <c>null</c> when
-    /// no pattern is set. For a legacy regular-expression pattern this is the pattern itself.
+    /// no pattern is set. For a regular-expression pattern this is the pattern itself.
     /// </summary>
     public string? AllowedChars { get; private set; }
 
     /// <summary>The number of logical slots: the mask's markers, or <see cref="Length"/>.</summary>
     public int SlotCount => _mask?.SlotCount ?? Math.Max(0, Length);
 
-    /// <summary>The pattern when it is a segment mask; <c>null</c> for a legacy regex or no pattern.</summary>
+    /// <summary>The pattern when it is a segment mask; <c>null</c> for a regular expression or no pattern.</summary>
     internal string? MaskPattern => _mask?.Pattern;
 
     /// <summary>Logical slot index for every slot in DOM order, or <c>null</c> without a mask.</summary>
@@ -138,7 +138,7 @@ public partial class InputOTP : ShadcnEditableValueBase<string>, IAsyncDisposabl
 
     private string? EffectiveAutoComplete => AutoComplete ?? (IsNumericInput ? "one-time-code" : null);
 
-    private bool IsNumericInput => _mask is { } mask ? mask.AllDigits : IsLegacyNumericPattern;
+    private bool IsNumericInput => _mask is { } mask ? mask.AllDigits : IsRegexNumericPattern;
 
     /// <summary>
     /// The splatted input attributes with the explicit parameters merged over them, so the
@@ -177,7 +177,7 @@ public partial class InputOTP : ShadcnEditableValueBase<string>, IAsyncDisposabl
         }
     }
 
-    private bool IsLegacyNumericPattern =>
+    private bool IsRegexNumericPattern =>
         string.IsNullOrEmpty(Pattern) || !Pattern.Any(char.IsLetter);
 
     /// <inheritdoc />
@@ -468,8 +468,8 @@ public partial class InputOTP : ShadcnEditableValueBase<string>, IAsyncDisposabl
                 return false;
             }
 
-            // A pattern that still contains regex syntax (for example `^[0-9]$`) is the legacy
-            // validation pattern, not a segment mask.
+            // A pattern that still contains regex syntax (for example `^[0-9]$`) is a validation
+            // pattern, not a segment mask.
             return pattern.IndexOfAny(RegexSyntaxChars) < 0;
         }
 
@@ -518,8 +518,8 @@ public partial class InputOTP : ShadcnEditableValueBase<string>, IAsyncDisposabl
     [Parameter] public string Type { get; set; } = "text";
 
     /// <summary>
-    /// Either a slot pattern or, when it contains no <c>#</c>/<c>A</c>/<c>*</c> marker, the legacy
-    /// regular expression: <c>#</c> a digit, <c>A</c> a letter, <c>*</c> a letter or digit, every
+    /// Either a slot pattern or, when it contains no <c>#</c>/<c>A</c>/<c>*</c> marker, a regular
+    /// expression: <c>#</c> a digit, <c>A</c> a letter, <c>*</c> a letter or digit, every
     /// other character a literal separator. A pattern defines the slot count and the groups, so
     /// <see cref="Length"/> is ignored while one is set.
     /// </summary>

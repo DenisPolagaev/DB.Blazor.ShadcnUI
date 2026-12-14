@@ -11,7 +11,7 @@
         {
             @foreach (var item in Items)
             {
-                <ToggleGroupItem TItem="TItem" Value="@item" Disabled="@(ItemDisabled?.Invoke(item) ?? false)">
+                <ToggleGroupItem @key="item" TItem="TItem" Value="@item" Disabled="@(ItemDisabled?.Invoke(item) ?? false)">
                     @RenderItemContent(item)
                 </ToggleGroupItem>
             }

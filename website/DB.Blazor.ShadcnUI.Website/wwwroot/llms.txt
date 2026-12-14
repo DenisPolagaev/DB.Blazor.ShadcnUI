@@ -17,6 +17,7 @@ Version 0.7.0. Repository: https://github.com/DenisPolagaev/DB.Blazor.ShadcnUI
 
 - [Accordion](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/accordion): A vertically stacked set of interactive headings that each reveal a section of content. (Layout)
 - [Action Bar](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/action-bar): A floating toolbar for the current text selection or an explicit selection mode. (Overlays & Dialogs)
+- [AI Elements](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/ai): Typed conversation primitives for AI agents: tool calls, reasoning, sources, plans, queues, confirmations and chat. (More)
 - [Alert](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/alert): Displays a callout for user attention. (Feedback & Status)
 - [Alert Dialog](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/alert-dialog): A modal dialog that interrupts the user with important content and expects a response. (Overlays & Dialogs)
 - [Aspect Ratio](https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/aspect-ratio): Displays content within a desired ratio. (Layout)

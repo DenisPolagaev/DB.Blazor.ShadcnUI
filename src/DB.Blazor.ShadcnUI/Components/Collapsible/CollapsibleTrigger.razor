@@ -1,7 +1,9 @@
 @namespace DB.Blazor.ShadcnUI.Components
-@inherits ShadcnPart
 
-<span data-slot="collapsible-trigger" data-state="@(Owner?.IsOpen == true ? "open" : "closed")"
+@inherits ShadcnPart
+@implements IAsyncDisposable
+
+<span @ref="_host" data-slot="collapsible-trigger" data-state="@(Owner?.IsOpen == true ? "open" : "closed")"
       data-disabled="@(Owner?.Disabled == true ? "true" : null)"
       aria-expanded="@(Owner?.IsOpen == true ? "true" : "false")"
       aria-disabled="@(Owner?.Disabled == true ? "true" : null)"

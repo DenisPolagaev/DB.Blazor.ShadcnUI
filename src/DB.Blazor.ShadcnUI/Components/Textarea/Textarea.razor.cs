@@ -42,12 +42,15 @@ public partial class Textarea : ShadcnTextInputBase<string>
 
     private IReadOnlyDictionary<string, object>? Attributes => ShadcnSplat.Resolve(
         AdditionalAttributes,
-        ("id", Id),
+        ("id", EffectiveId),
         ("rows", Rows),
         ("maxlength", MaxLength),
         ("minlength", MinLength),
         ("required", Required),
         ("aria-label", AriaLabel),
+        ("aria-describedby", FieldDescribedBy),
+        ("aria-invalid", FieldInvalidText),
+        ("data-invalid", FieldInvalidText),
         ("autocomplete", AutoComplete),
         ("inputmode", InputMode),
         ("wrap", Wrap),

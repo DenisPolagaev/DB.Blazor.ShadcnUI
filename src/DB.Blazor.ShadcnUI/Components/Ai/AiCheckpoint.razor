@@ -1,0 +1,35 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnPart
+
+@* A checkpoint is a Marker after a turn: the label says what state can be restored, the optional
+   Restore button truncates the conversation back to it. *@
+<div data-slot="ai-checkpoint" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    <Marker Variant="MarkerVariant.Separator" Class="w-full">
+        <MarkerContent Class="inline-flex items-center gap-2">
+            <span data-slot="ai-checkpoint-icon" aria-hidden="true"
+                  class="inline-flex size-4 shrink-0 items-center justify-center text-muted-foreground">
+                @if (Icon is not null)
+                {
+                    @Icon
+                }
+                else
+                {
+                    <CircleCheckIcon Class="size-4" />
+                }
+            </span>
+            @if (ChildContent is not null)
+            {
+                @ChildContent
+            }
+            else
+            {
+                @Label
+            }
+            @if (ShowRestoreButton)
+            {
+                <Button Size="ButtonSize.Xs" Variant="ButtonVariant.Outline"
+                        aria-label="@RestoreAriaLabel" OnClick="RestoreAsync">@RestoreTextValue</Button>
+            }
+        </MarkerContent>
+    </Marker>
+</div>

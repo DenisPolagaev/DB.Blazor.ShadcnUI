@@ -13,5 +13,11 @@ public partial class Marker : ShadcnPart
     /// <summary>When set the marker renders as a <c>&lt;button type="button"&gt;</c> (shadcn's <c>asChild</c>).</summary>
     [Parameter] public bool Button { get; set; }
 
+    /// <summary>
+    /// Lifecycle of the marker: renders <c>data-status</c> and <c>aria-busy="true"</c> while
+    /// <see cref="AiPartStatus.Running"/>. <see langword="null"/> (the default) renders neither.
+    /// </summary>
+    [Parameter] public AiPartStatus? Status { get; set; }
+
     private string? Classes => MergeClass(MarkerVariants.Get(Variant));
 }

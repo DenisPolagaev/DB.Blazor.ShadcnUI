@@ -1,0 +1,33 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnPart
+
+@* A pending approval is a prompt, not activity: it is an Item with the request and two buttons,
+   and each button carries an accessible name that names the request it answers. *@
+<div data-slot="ai-confirmation" role="group" aria-label="@EffectiveLabel"
+     class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    <Item Variant="ItemVariant.Outline" Size="ItemSize.Sm" Class="w-full">
+        <ItemMedia Variant="ItemMediaVariant.Icon">
+            @if (Icon is not null)
+            {
+                @Icon
+            }
+            else
+            {
+                <TriangleAlertIcon Class="size-4" />
+            }
+        </ItemMedia>
+        <ItemContent>
+            <ItemTitle>@Title</ItemTitle>
+            @if (!string.IsNullOrWhiteSpace(Request))
+            {
+                <ItemDescription>@Request</ItemDescription>
+            }
+        </ItemContent>
+        <ItemActions>
+            <Button Size="ButtonSize.Sm" Variant="ButtonVariant.Outline" Disabled="@Disabled"
+                    aria-label="@RejectAriaLabel" OnClick="RejectAsync">@RejectTextValue</Button>
+            <Button Size="ButtonSize.Sm" Disabled="@Disabled"
+                    aria-label="@ApproveAriaLabel" OnClick="ApproveAsync">@ApproveTextValue</Button>
+        </ItemActions>
+    </Item>
+</div>

@@ -2,11 +2,13 @@
 @inherits ShadcnPart
 @implements IAsyncDisposable
 
-<button @ref="_trigger" type="button" id="@(Id ?? Root?.TriggerId)" role="combobox" aria-controls="@Root?.ContentId"
+<button @ref="_trigger" type="button" id="@(Id ?? Root?.ControlId)" role="combobox" aria-controls="@Root?.ContentId"
         aria-expanded="@(Root?.IsOpen == true ? "true" : "false")"
-        aria-label="@Root?.AriaLabel"
+        aria-label="@(Root?.AriaLabel ?? Root?.Placeholder ?? ShadcnLocalizer.Get("Select"))"
+        aria-describedby="@Root?.DescribedBy"
         aria-required="@(Root?.Required == true ? "true" : null)" aria-autocomplete="none"
-        aria-invalid="@(Root?.IsInvalid == true ? "true" : null)" data-invalid="@(Root?.IsInvalid == true ? "true" : null)"
+        aria-invalid="@(Root?.EffectiveInvalid == true ? "true" : null)"
+        data-invalid="@(Root?.EffectiveInvalid == true ? "true" : null)"
         data-slot="select-trigger" data-size="@Size.ToDataValue()"
         data-state="@(Root?.IsOpen == true ? "open" : "closed")"
         data-disabled="@(IsDisabled ? "" : null)" data-placeholder="@(Root?.HasValue == true ? null : "")"

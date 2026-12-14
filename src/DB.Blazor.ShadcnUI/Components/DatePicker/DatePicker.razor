@@ -34,15 +34,16 @@
 @code {
     private RenderFragment InputRow => @<div class="relative flex w-full min-w-0 items-center">
         <input data-slot="date-picker-input" type="text" value="@RenderedText"
-               id="@Id" required="@Required" placeholder="@EffectivePlaceholder" name="@Name"
+               id="@EffectiveId" required="@Required" placeholder="@EffectivePlaceholder" name="@Name"
                class="@InputClasses" autocomplete="@(AutoComplete ?? "off")" inputmode="@InputMode" spellcheck="false"
                disabled="@Disabled" readonly="@InputReadOnly"
                aria-label="@(AriaLabel ?? ShadcnLocalizer.Get("Date"))"
+               aria-describedby="@FieldDescribedBy"
                aria-haspopup="@(Inline ? null : "dialog")"
                aria-expanded="@(Inline ? null : Open ? "true" : "false")"
                aria-controls="@(Inline ? null : _popover?.ContentId)"
                aria-keyshortcuts="@(Inline ? null : "Alt+ArrowDown")"
-               aria-invalid="@(IsInvalid ? "true" : null)" data-invalid="@(IsInvalid ? "true" : null)"
+               aria-invalid="@(Invalid ? "true" : null)" data-invalid="@(Invalid ? "true" : null)"
                @oninput="HandleInputAsync" @onblur="HandleBlurAsync" @onkeydown="HandleKeyDownAsync" />
 
         <span class="absolute end-1 top-1/2 flex -translate-y-1/2 items-center gap-0.5">
@@ -94,7 +95,7 @@
             @if (ShowTime)
             {
                 <div data-slot="date-picker-time" class="flex items-center justify-end border-t p-2">
-                    <TimePicker Value="SelectedTime" ValueChanged="HandleTimeChangedAsync"
+                    <TimePicker Id="@NestedTimeId" Value="SelectedTime" ValueChanged="HandleTimeChangedAsync"
                                 ShowSeconds="ShowSeconds" Use24Hour="Use24Hour"
                                 MinuteStep="@EffectiveMinuteStep" SecondStep="@EffectiveSecondsStep"
                                 Disabled="Disabled" ReadOnly="ReadOnly"

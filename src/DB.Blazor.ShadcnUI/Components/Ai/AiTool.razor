@@ -1,0 +1,80 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnPart
+
+@* One tool call: a Trace line that opens into the input, the output and the error of the call.
+   Success is neutral (the line reads "Ran …"), running shimmers and is aria-busy, an error turns
+   destructive and opens by default. *@
+
+@if (Call is { } call)
+{
+    <div data-slot="ai-tool" data-tool="@call.Name" data-status="@StatusName" data-state="@call.State.ToDataValue()"
+         aria-busy="@(call.Status.IsBusy() ? "true" : null)" class="@Classes" style="@Style"
+         @attributes="AdditionalAttributes">
+        <Trace>
+            <TraceCollapsible DefaultOpen="@EffectiveDefaultOpen" Open="@Open" OpenChanged="@OpenChanged"
+                              Disabled="@Disabled">
+                <TraceCollapsibleTrigger>
+                    <TraceLine Status="@call.Status.ToTraceStatus()" Streaming="@(call.Status == AiPartStatus.Running)">
+                        <TraceIcon>
+                            @switch (call.Status)
+                            {
+                                case AiPartStatus.Running:
+                                    <LoaderIcon Class="size-4 animate-spin" />
+                                    break;
+                                case AiPartStatus.Error:
+                                    <OctagonXIcon Class="size-4" />
+                                    break;
+                                case AiPartStatus.Success:
+                                    <CheckIcon Class="size-4" />
+                                    break;
+                                default:
+                                    <CircleIcon Class="size-4" />
+                                    break;
+                            }
+                        </TraceIcon>
+                        <TraceTitle>@TitleText</TraceTitle>
+                    </TraceLine>
+                </TraceCollapsibleTrigger>
+                <TraceCollapsibleContent Class="flex flex-col gap-2 pt-1">
+                    @if (!string.IsNullOrEmpty(call.Input))
+                    {
+                        <div data-slot="ai-tool-input" class="flex min-w-0 flex-col gap-1">
+                            <span data-slot="ai-tool-label"
+                                  class="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                                @ShadcnLocalizer.Get("Input")
+                            </span>
+                            <CodeBlock Size="CodeBlockSize.Sm">
+                                <CodeBlockContent Code="@call.Input" Wrap Class="max-h-64" />
+                            </CodeBlock>
+                        </div>
+                    }
+                    @if (!string.IsNullOrEmpty(call.Output))
+                    {
+                        <div data-slot="ai-tool-output" class="flex min-w-0 flex-col gap-1">
+                            <span data-slot="ai-tool-label"
+                                  class="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                                @ShadcnLocalizer.Get("Output")
+                            </span>
+                            <CodeBlock Size="CodeBlockSize.Sm">
+                                <CodeBlockContent Code="@call.Output" Wrap Class="max-h-64" />
+                            </CodeBlock>
+                        </div>
+                    }
+                    @if (!string.IsNullOrEmpty(call.Error))
+                    {
+                        <div data-slot="ai-tool-error" class="flex min-w-0 flex-col gap-1 text-destructive">
+                            <span data-slot="ai-tool-label"
+                                  class="text-xs font-medium tracking-wide uppercase">
+                                @ShadcnLocalizer.Get("Error")
+                            </span>
+                            <CodeBlock Size="CodeBlockSize.Sm">
+                                <CodeBlockContent Code="@call.Error" Wrap Class="max-h-64" />
+                            </CodeBlock>
+                        </div>
+                    }
+                    @ChildContent
+                </TraceCollapsibleContent>
+            </TraceCollapsible>
+        </Trace>
+    </div>
+}

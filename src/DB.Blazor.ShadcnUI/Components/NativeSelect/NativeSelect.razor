@@ -9,8 +9,9 @@
      data-slot="native-select-wrapper" data-size="@Size.ToDataValue()">
     <CascadingValue Value="this" IsFixed="true">
         <select data-slot="native-select" data-size="@Size.ToDataValue()" disabled="@Disabled"
-                id="@Id" required="@Required" multiple="@Multiple" aria-label="@AriaLabel"
-                aria-invalid="@(IsInvalid ? "true" : null)" data-invalid="@(IsInvalid ? "true" : null)"
+                id="@EffectiveId" required="@Required" multiple="@Multiple" aria-label="@AriaLabel"
+                aria-describedby="@FieldDescribedBy"
+                aria-invalid="@(Invalid ? "true" : null)" data-invalid="@(Invalid ? "true" : null)"
                 class="@SelectClasses"
                 style="@Styles" @onchange="HandleChangeAsync" @attributes="Attributes">
             @ChildContent

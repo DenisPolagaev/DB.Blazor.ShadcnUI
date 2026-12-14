@@ -65,6 +65,8 @@ public partial class Chart : IChartSlotOwner, IAsyncDisposable
 
     private readonly IndexedHandlers _activateHandlers = new();
     private Action<int>? _activate;
+    private string[] _bandLabels = Array.Empty<string>();
+    private string? _derivedLabel;
 
     /// <summary>The hover/focus handlers of the cursor bands, one cached delegate per datum.</summary>
     private Action[] ActivateHandlers => _activateHandlers.For(Data.Count, _activate ??= Activate);
@@ -130,9 +132,36 @@ public partial class Chart : IChartSlotOwner, IAsyncDisposable
     [Parameter]
     public bool ShowLegend { get; set; }
 
-    /// <summary>The <c>aria-label</c> of the chart's <c>svg</c> (it always has <c>role="img"</c>).</summary>
+    /// <summary>
+    /// The <c>aria-label</c> of the chart's <c>svg</c> (it always has <c>role="img"</c>). When it
+    /// is set it wins over <see cref="Title"/>; when it is missing the image is named by
+    /// <see cref="Title"/> or, if that is missing too, by the <see cref="Series"/> labels, so the
+    /// image is never unnamed.
+    /// </summary>
     [Parameter]
     public string? AriaLabel { get; set; }
+
+    /// <summary>
+    /// The chart's title, rendered as the SVG <c>title</c> element. Without an explicit
+    /// <see cref="AriaLabel"/> the image is named by it through <c>aria-labelledby</c>.
+    /// </summary>
+    [Parameter]
+    public string? Title { get; set; }
+
+    /// <summary>
+    /// A longer description of the chart, rendered as the SVG <c>desc</c> element and wired to the
+    /// image through <c>aria-describedby</c>.
+    /// </summary>
+    [Parameter]
+    public string? Description { get; set; }
+
+    /// <summary>
+    /// Renders the visually hidden <see cref="ChartDataTable"/> with the data behind the drawing:
+    /// the textual equivalent a screen reader reads instead of the SVG; <see langword="false"/> by
+    /// default.
+    /// </summary>
+    [Parameter]
+    public bool ShowDataTable { get; set; }
 
     /// <summary>
     /// Recharts' <c>layout</c>: categories along X (the default) or along Y for a horizontal bar
@@ -192,6 +221,46 @@ public partial class Chart : IChartSlotOwner, IAsyncDisposable
     private ChartContext? Context { get; set; }
 
     private string? RootClasses => MergeClass("relative flex h-full w-full flex-col");
+
+    /// <summary>The generated-id prefix of the <c>title</c>/<c>desc</c> ids.</summary>
+    protected override string SlotName => "chart";
+
+    /// <summary>The id of the SVG <c>title</c>, the label of <see cref="Title"/>.</summary>
+    private string TitleId => $"{ElementId}-title";
+
+    /// <summary>The id of the SVG <c>desc</c>, the description of <see cref="Description"/>.</summary>
+    private string DescriptionId => $"{ElementId}-desc";
+
+    /// <summary>The title actually rendered; blank text counts as missing.</summary>
+    private string? TitleText => string.IsNullOrWhiteSpace(Title) ? null : Title;
+
+    /// <summary>The description actually rendered; blank text counts as missing.</summary>
+    private string? DescriptionText => string.IsNullOrWhiteSpace(Description) ? null : Description;
+
+    /// <summary>
+    /// The <c>aria-label</c> of the image: the explicit <see cref="AriaLabel"/>, then the name
+    /// derived from the series labels (<see cref="Title"/> names the image through
+    /// <c>aria-labelledby</c> instead).
+    /// </summary>
+    private string? AccessibleLabel => !string.IsNullOrWhiteSpace(AriaLabel)
+        ? AriaLabel
+        : TitleText is null ? DerivedLabel : null;
+
+    /// <summary>The <c>aria-labelledby</c> of the image, used while <see cref="Title"/> names it.</summary>
+    private string? LabelledBy =>
+        string.IsNullOrWhiteSpace(AriaLabel) && TitleText is not null ? TitleId : null;
+
+    /// <summary>The <c>aria-describedby</c> of the image, wired to the SVG <c>desc</c>.</summary>
+    private string? DescribedBy => DescriptionText is null ? null : DescriptionId;
+
+    /// <summary>The fallback name of the image, built once per parameter set from the series labels.</summary>
+    private string DerivedLabel => _derivedLabel ??= ChartText.DerivedName(Series.Select(LabelFor));
+
+    /// <summary>
+    /// The text of the polite live region: the label of the category the tooltip and the cursor
+    /// describe, empty while the chart is at rest.
+    /// </summary>
+    private string StatusText => ShowTooltip ? BandLabel(ShownIndex) ?? string.Empty : string.Empty;
 
     /// <summary>
     /// The drawing width: the container's measured box when it has one, otherwise the static
@@ -580,6 +649,8 @@ public partial class Chart : IChartSlotOwner, IAsyncDisposable
         _areas = null;
 
         BuildBarGroups();
+        _derivedLabel = null;
+        BuildBandLabels();
 
         var (min, max) = ValueRange();
         if (StackOffset == ChartStackOffset.Expand && Series.Any(series => series.Type == ChartSeriesType.Area))
@@ -1074,6 +1145,45 @@ public partial class Chart : IChartSlotOwner, IAsyncDisposable
         Context?.LabelFor(series.DataKey, series.Label ?? series.DataKey)
         ?? series.Label
         ?? series.DataKey;
+
+    /// <summary>
+    /// Rebuilds the accessible name of every category band. The bands are focusable, so each one is
+    /// announced on its own: the category followed by the formatted value of every series that has
+    /// a value there.
+    /// </summary>
+    private void BuildBandLabels()
+    {
+        if (_bandLabels.Length != Data.Count)
+        {
+            _bandLabels = new string[Data.Count];
+        }
+
+        for (var index = 0; index < Data.Count; index++)
+        {
+            _bandLabels[index] = BuildBandLabel(Data[index]);
+        }
+    }
+
+    /// <summary>The accessible name of one category band, for example <c>"January: Desktop 186, Mobile 80"</c>.</summary>
+    private string BuildBandLabel(ChartDatum datum)
+    {
+        var values = new List<string>(Series.Count);
+        foreach (var series in Series)
+        {
+            if (datum[series.DataKey] is { } value && double.IsFinite(value))
+            {
+                values.Add(ShadcnLocalizer.Format("{0} {1}", LabelFor(series), ChartText.FormatValue(value)));
+            }
+        }
+
+        return values.Count == 0
+            ? datum.Label
+            : ShadcnLocalizer.Format("{0}: {1}", datum.Label, string.Join(", ", values));
+    }
+
+    /// <summary>The accessible name of the band at <paramref name="index"/>, or <see langword="null"/>.</summary>
+    private string? BandLabel(int? index) =>
+        index is int value && value >= 0 && value < _bandLabels.Length ? _bandLabels[value] : null;
 
     private string ResolveColor(ChartSeries series, int index) =>
         Context?.ResolveColor(series.Color, series.DataKey, index)

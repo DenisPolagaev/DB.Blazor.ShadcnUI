@@ -4,8 +4,18 @@
 <div @ref="_root" data-slot="chart-root" class="@RootClasses" style="@Style"
      @onmouseenter="Engage" @onmouseleave="Deactivate" @attributes="AdditionalAttributes">
     <div class="relative min-h-0 w-full flex-1">
-        <svg data-slot="chart-svg" role="img" aria-label="@AriaLabel" viewBox="@ViewBox"
-             class="h-full w-full">
+        <svg data-slot="chart-svg" role="img" aria-label="@AccessibleLabel" aria-labelledby="@LabelledBy"
+             aria-describedby="@DescribedBy" viewBox="@ViewBox" class="h-full w-full">
+            @if (TitleText is { } title)
+            {
+                <title id="@TitleId">@title</title>
+            }
+
+            @if (DescriptionText is { } description)
+            {
+                <desc id="@DescriptionId">@description</desc>
+            }
+
             @if (Gradients.Count > 0)
             {
                 <defs>
@@ -206,7 +216,8 @@
                 {
                     var y = PlotTop + BandHeight * index;
                     <rect data-slot="chart-hover" x="@N(PlotLeft)" y="@N(y)" width="@N(PlotWidth)" height="@N(BandHeight)"
-                          fill="transparent" class="cursor-crosshair outline-none" tabindex="0"
+                          fill="transparent" class="cursor-crosshair outline-none" tabindex="0" role="img"
+                          aria-label="@BandLabel(index)"
                           @onmouseover="activate" @onmouseout="DeactivateBand"
                           @onfocus="activate" @onblur="Deactivate" />
                 }
@@ -215,7 +226,8 @@
                     var band = BandWidth;
                     var x = PlotLeft + band * index;
                     <rect data-slot="chart-hover" x="@N(x)" y="@N(PlotTop)" width="@N(band)" height="@N(PlotHeight)"
-                          fill="transparent" class="cursor-crosshair outline-none" tabindex="0"
+                          fill="transparent" class="cursor-crosshair outline-none" tabindex="0" role="img"
+                          aria-label="@BandLabel(index)"
                           @onmouseover="activate" @onmouseout="DeactivateBand"
                           @onfocus="activate" @onblur="Deactivate" />
                 }
@@ -238,6 +250,19 @@
             </div>
         }
     </div>
+
+    @if (ShowTooltip)
+    {
+        @* The bands are focusable and show a tooltip on focus, so keyboard/screen-reader users get
+           the active category announced even where the pointer-driven tooltip is unreachable. *@
+        <span data-slot="chart-status" role="status" aria-live="polite" aria-atomic="true"
+              class="sr-only">@StatusText</span>
+    }
+
+    @if (ShowDataTable)
+    {
+        <ChartDataTable Data="@Data" Series="@Series" Caption="@Title" />
+    }
 
     <CascadingValue Value="this" IsFixed="true">
         @ChildContent

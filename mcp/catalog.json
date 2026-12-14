@@ -477,6 +477,1703 @@
       "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/action-bar"
     },
     {
+      "slug": "ai",
+      "name": "AI Elements",
+      "description": "Typed conversation primitives for AI agents: tool calls, reasoning, sources, plans, queues, confirmations and chat.",
+      "group": "More",
+      "types": [
+        {
+          "name": "AiChainOfThought",
+          "displayName": "AiChainOfThought",
+          "fullName": "DB.Blazor.ShadcnUI.Components.AiChainOfThought",
+          "summary": "A summary line that expands into the numbered steps an agent took. The status of the summary is derived from the steps: running while one is running, error when one failed, done otherwise.",
+          "isComponent": true,
+          "parameters": [
+            {
+              "name": "DefaultOpen",
+              "type": "bool",
+              "summary": "Initial state of the uncontrolled collapsible.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Open",
+              "type": "bool",
+              "summary": "Controlled open state; pair it with \u003Ccode\u003EOpenChanged\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Steps",
+              "type": "IReadOnlyList\u003CAiThoughtStep\u003E",
+              "summary": "The reasoning steps, in the order the agent took them.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Title",
+              "type": "string",
+              "summary": "Summary text override; \u003Ccode\u003Enull\u003C/code\u003E renders \u0026quot;Reasoning in {n} steps\u0026quot;.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "AdditionalAttributes",
+              "type": "IReadOnlyDictionary\u003Cstring, object\u003E",
+              "summary": "Any unmatched attribute is splatted onto the root element (\u003Ccode\u003Earia-*\u003C/code\u003E, \u003Ccode\u003Edata-*\u003C/code\u003E, \u003Ccode\u003Eid\u003C/code\u003E, \u003Ccode\u003E@onclick\u003C/code\u003E, \u2026).",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "ChildContent",
+              "type": "RenderFragment",
+              "summary": "The content rendered inside the part.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Class",
+              "type": "string",
+              "summary": "Extra classes, merged with the component\u0026#39;s own class list through \u003Ccode\u003EMerge\u003C/code\u003E.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Style",
+              "type": "string",
+              "summary": "Inline style for the root element.",
+              "required": false,
+              "inherited": true
+            }
+          ],
+          "events": [
+            {
+              "name": "OpenChanged",
+              "type": "EventCallback\u003Cbool\u003E",
+              "default": "Microsoft.AspNetCore.Components.EventCall\u2026",
+              "summary": "Open change callback (\u003Ccode\u003E@bind-Open\u003C/code\u003E).",
+              "required": false,
+              "inherited": false
+            }
+          ],
+          "properties": [],
+          "methods": []
+        },
+        {
+          "name": "AiChat",
+          "displayName": "AiChat",
+          "fullName": "DB.Blazor.ShadcnUI.Components.AiChat",
+          "summary": "The layout of a chat thread: a header, the messages and the composer. It only lays the slots out; the consumer puts a \u003Ccode\u003EMessageScroller\u003C/code\u003E or a list of \u003Ccode\u003EMessage\u003C/code\u003E components in \u003Ccode\u003EChildContent\u003C/code\u003E and a \u003Ccode\u003EPromptInput\u003C/code\u003E in \u003Ccode\u003EComposer\u003C/code\u003E.",
+          "remarks": "The thread can also be driven by an \u003Ccode\u003EIShadcnChatRuntime\u003C/code\u003E: set \u003Ccode\u003ERuntime\u003C/code\u003E together with \u003Ccode\u003ERuntimeContent\u003C/code\u003E and the messages slot renders the runtime\u0026#39;s messages, re-rendering every time the runtime raises \u003Ccode\u003EChanged\u003C/code\u003E. The library still ships no network client \u2014 a SignalR hub, an SSE stream or a local echo implements the interface \u2014 so a thread works both with and without a runtime.",
+          "isComponent": true,
+          "parameters": [
+            {
+              "name": "Composer",
+              "type": "RenderFragment",
+              "summary": "The composer slot, rendered under the messages.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Description",
+              "type": "string",
+              "summary": "Thread description under the title.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "EmptyContent",
+              "type": "RenderFragment",
+              "summary": "Content shown while the thread has no messages; \u003Ccode\u003EChildContent\u003C/code\u003E holds the thread.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Header",
+              "type": "RenderFragment",
+              "summary": "Full header override; takes precedence over \u003Ccode\u003ETitle\u003C/code\u003E and \u003Ccode\u003EDescription\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "HeaderActions",
+              "type": "RenderFragment",
+              "summary": "Actions next to the title, for example the reset button.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Runtime",
+              "type": "IShadcnChatRuntime",
+              "summary": "The state and the commands of the thread. When it is set, the messages slot renders \u003Ccode\u003ERuntimeContent\u003C/code\u003E and the component re-renders on every \u003Ccode\u003EChanged\u003C/code\u003E; when it is \u003Ccode\u003Enull\u003C/code\u003E the thread is a plain layout and \u003Ccode\u003EChildContent\u003C/code\u003E/\u003Ccode\u003EEmptyContent\u003C/code\u003E are used.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "RuntimeContent",
+              "type": "RenderFragment\u003CIShadcnChatRuntime\u003E",
+              "summary": "The messages slot when \u003Ccode\u003ERuntime\u003C/code\u003E is set: the runtime is passed into the fragment so the content can render \u003Ccode\u003EMessages\u003C/code\u003E and call \u003Ccode\u003ECancelAsync\u003C/code\u003E or \u003Ccode\u003ERetryAsync\u003C/code\u003E. Ignored when \u003Ccode\u003ERuntime\u003C/code\u003E is \u003Ccode\u003Enull\u003C/code\u003E or the fragment is not set, which keeps the \u003Ccode\u003EChildContent\u003C/code\u003E/\u003Ccode\u003EEmptyContent\u003C/code\u003E path unchanged.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Title",
+              "type": "string",
+              "summary": "Thread title, for example \u003Ccode\u003ENew Thread\u003C/code\u003E; omitted when \u003Ccode\u003EHeader\u003C/code\u003E is set.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "AdditionalAttributes",
+              "type": "IReadOnlyDictionary\u003Cstring, object\u003E",
+              "summary": "Any unmatched attribute is splatted onto the root element (\u003Ccode\u003Earia-*\u003C/code\u003E, \u003Ccode\u003Edata-*\u003C/code\u003E, \u003Ccode\u003Eid\u003C/code\u003E, \u003Ccode\u003E@onclick\u003C/code\u003E, \u2026).",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "ChildContent",
+              "type": "RenderFragment",
+              "summary": "The content rendered inside the part.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Class",
+              "type": "string",
+              "summary": "Extra classes, merged with the component\u0026#39;s own class list through \u003Ccode\u003EMerge\u003C/code\u003E.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Style",
+              "type": "string",
+              "summary": "Inline style for the root element.",
+              "required": false,
+              "inherited": true
+            }
+          ],
+          "events": [],
+          "properties": [],
+          "methods": []
+        },
+        {
+          "name": "AiCheckpoint",
+          "displayName": "AiCheckpoint",
+          "fullName": "DB.Blazor.ShadcnUI.Components.AiCheckpoint",
+          "summary": "A point in the conversation the person can return to. It renders a \u003Ccode\u003EMarker\u003C/code\u003E with a label and, when \u003Ccode\u003EOnRestore\u003C/code\u003E has a handler, a Restore button; the consumer truncates the thread in the callback.",
+          "isComponent": true,
+          "parameters": [
+            {
+              "name": "Icon",
+              "type": "RenderFragment",
+              "summary": "Custom leading icon; \u003Ccode\u003Enull\u003C/code\u003E renders \u003Ccode\u003ECircleCheckIcon\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Label",
+              "type": "string",
+              "summary": "The checkpoint label, for example \u003Ccode\u003EButton renamed\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "RestoreText",
+              "type": "string",
+              "summary": "Text of the Restore button; \u003Ccode\u003Enull\u003C/code\u003E uses the localized \u0026quot;Restore\u0026quot;.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "AdditionalAttributes",
+              "type": "IReadOnlyDictionary\u003Cstring, object\u003E",
+              "summary": "Any unmatched attribute is splatted onto the root element (\u003Ccode\u003Earia-*\u003C/code\u003E, \u003Ccode\u003Edata-*\u003C/code\u003E, \u003Ccode\u003Eid\u003C/code\u003E, \u003Ccode\u003E@onclick\u003C/code\u003E, \u2026).",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "ChildContent",
+              "type": "RenderFragment",
+              "summary": "The content rendered inside the part.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Class",
+              "type": "string",
+              "summary": "Extra classes, merged with the component\u0026#39;s own class list through \u003Ccode\u003EMerge\u003C/code\u003E.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Style",
+              "type": "string",
+              "summary": "Inline style for the root element.",
+              "required": false,
+              "inherited": true
+            }
+          ],
+          "events": [
+            {
+              "name": "OnRestore",
+              "type": "EventCallback",
+              "summary": "Raised when the person restores the conversation to this checkpoint.",
+              "required": false,
+              "inherited": false
+            }
+          ],
+          "properties": [],
+          "methods": []
+        },
+        {
+          "name": "AiConfirmation",
+          "displayName": "AiConfirmation",
+          "fullName": "DB.Blazor.ShadcnUI.Components.AiConfirmation",
+          "summary": "Asks the person to approve or reject a tool call before it runs. The question is an \u003Ccode\u003EItem\u003C/code\u003E with Deny and Approve buttons; the component only raises the callbacks, the consumer decides what the answer does.",
+          "isComponent": true,
+          "parameters": [
+            {
+              "name": "ApproveText",
+              "type": "string",
+              "summary": "Approve button text; \u003Ccode\u003Enull\u003C/code\u003E uses the localized \u0026quot;Approve\u0026quot;.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "AriaLabel",
+              "type": "string",
+              "summary": "Accessible name of the group; \u003Ccode\u003Enull\u003C/code\u003E falls back to \u003Ccode\u003ETitle\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Disabled",
+              "type": "bool",
+              "summary": "Disables both answers, for example while a previous answer is in flight.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Icon",
+              "type": "RenderFragment",
+              "summary": "Custom leading icon; \u003Ccode\u003Enull\u003C/code\u003E renders \u003Ccode\u003ETriangleAlertIcon\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "RejectText",
+              "type": "string",
+              "summary": "Deny button text; \u003Ccode\u003Enull\u003C/code\u003E uses the localized \u0026quot;Deny\u0026quot;.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Request",
+              "type": "string",
+              "summary": "Optional detail under the question, for example where the command runs.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Title",
+              "type": "string",
+              "summary": "The question, for example \u003Ccode\u003ERun rm -rf dist?\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "AdditionalAttributes",
+              "type": "IReadOnlyDictionary\u003Cstring, object\u003E",
+              "summary": "Any unmatched attribute is splatted onto the root element (\u003Ccode\u003Earia-*\u003C/code\u003E, \u003Ccode\u003Edata-*\u003C/code\u003E, \u003Ccode\u003Eid\u003C/code\u003E, \u003Ccode\u003E@onclick\u003C/code\u003E, \u2026).",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "ChildContent",
+              "type": "RenderFragment",
+              "summary": "The content rendered inside the part.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Class",
+              "type": "string",
+              "summary": "Extra classes, merged with the component\u0026#39;s own class list through \u003Ccode\u003EMerge\u003C/code\u003E.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Style",
+              "type": "string",
+              "summary": "Inline style for the root element.",
+              "required": false,
+              "inherited": true
+            }
+          ],
+          "events": [
+            {
+              "name": "OnApprove",
+              "type": "EventCallback",
+              "summary": "Raised when the person approves the request.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "OnReject",
+              "type": "EventCallback",
+              "summary": "Raised when the person rejects the request.",
+              "required": false,
+              "inherited": false
+            }
+          ],
+          "properties": [],
+          "methods": []
+        },
+        {
+          "name": "AiContext",
+          "displayName": "AiContext",
+          "fullName": "DB.Blazor.ShadcnUI.Components.AiContext",
+          "summary": "Shows how much of the model\u0026#39;s context window the conversation has used. The root is a \u003Ccode\u003EHoverCard\u003C/code\u003E on a Button with the percentage; the card holds a \u003Ccode\u003EProgress\u003C/code\u003E bar and the token rows of \u003Ccode\u003EItems\u003C/code\u003E.",
+          "isComponent": true,
+          "parameters": [
+            {
+              "name": "Items",
+              "type": "IReadOnlyList\u003CAiContextItem\u003E",
+              "summary": "Per-kind token rows shown in the card, for example Input, Output and Reasoning.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Label",
+              "type": "string",
+              "summary": "Card and progress label; \u003Ccode\u003Enull\u003C/code\u003E uses the localized \u0026quot;Context\u0026quot;.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Limit",
+              "type": "int",
+              "default": "128000",
+              "summary": "The model\u0026#39;s context window in tokens.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "UsedTokens",
+              "type": "int?",
+              "summary": "The number of used tokens; when omitted it is the sum of \u003Ccode\u003EItems\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "AdditionalAttributes",
+              "type": "IReadOnlyDictionary\u003Cstring, object\u003E",
+              "summary": "Any unmatched attribute is splatted onto the root element (\u003Ccode\u003Earia-*\u003C/code\u003E, \u003Ccode\u003Edata-*\u003C/code\u003E, \u003Ccode\u003Eid\u003C/code\u003E, \u003Ccode\u003E@onclick\u003C/code\u003E, \u2026).",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "ChildContent",
+              "type": "RenderFragment",
+              "summary": "The content rendered inside the part.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Class",
+              "type": "string",
+              "summary": "Extra classes, merged with the component\u0026#39;s own class list through \u003Ccode\u003EMerge\u003C/code\u003E.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Style",
+              "type": "string",
+              "summary": "Inline style for the root element.",
+              "required": false,
+              "inherited": true
+            }
+          ],
+          "events": [],
+          "properties": [],
+          "methods": []
+        },
+        {
+          "name": "AiFileTree",
+          "displayName": "AiFileTree",
+          "fullName": "DB.Blazor.ShadcnUI.Components.AiFileTree",
+          "summary": "The files the agent changed, as folders you can open. A folder is a \u003Ccode\u003ECollapsible\u003C/code\u003E around a ghost \u003Ccode\u003EButton\u003C/code\u003E, a file is a ghost \u003Ccode\u003EButton\u003C/code\u003E; clicking a file reports its path through \u003Ccode\u003EOnSelect\u003C/code\u003E.",
+          "isComponent": true,
+          "parameters": [
+            {
+              "name": "AriaLabel",
+              "type": "string",
+              "summary": "Accessible name of the tree. When \u003Ccode\u003Enull\u003C/code\u003E the localized \u0026quot;File tree\u0026quot; string is used.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Items",
+              "type": "IReadOnlyList\u003CAiFileTreeNode\u003E",
+              "summary": "The root nodes of the tree; a node with children renders as a folder.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "SelectedPath",
+              "type": "string",
+              "summary": "Controlled selected path. Assign it with \u003Ccode\u003ESelectedPathChanged\u003C/code\u003E for controlled use; leave it \u003Ccode\u003Enull\u003C/code\u003E for uncontrolled use.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "AdditionalAttributes",
+              "type": "IReadOnlyDictionary\u003Cstring, object\u003E",
+              "summary": "Any unmatched attribute is splatted onto the root element (\u003Ccode\u003Earia-*\u003C/code\u003E, \u003Ccode\u003Edata-*\u003C/code\u003E, \u003Ccode\u003Eid\u003C/code\u003E, \u003Ccode\u003E@onclick\u003C/code\u003E, \u2026).",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "ChildContent",
+              "type": "RenderFragment",
+              "summary": "The content rendered inside the part.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Class",
+              "type": "string",
+              "summary": "Extra classes, merged with the component\u0026#39;s own class list through \u003Ccode\u003EMerge\u003C/code\u003E.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Style",
+              "type": "string",
+              "summary": "Inline style for the root element.",
+              "required": false,
+              "inherited": true
+            }
+          ],
+          "events": [
+            {
+              "name": "OnSelect",
+              "type": "EventCallback\u003Cstring\u003E",
+              "default": "Microsoft.AspNetCore.Components.EventCall\u2026",
+              "summary": "Raised with the path of the clicked file (in addition to \u003Ccode\u003ESelectedPathChanged\u003C/code\u003E).",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "SelectedPathChanged",
+              "type": "EventCallback\u003Cstring\u003E",
+              "default": "Microsoft.AspNetCore.Components.EventCall\u2026",
+              "summary": "Raised with the selected path.",
+              "required": false,
+              "inherited": false
+            }
+          ],
+          "properties": [],
+          "methods": []
+        },
+        {
+          "name": "AiInlineCitation",
+          "displayName": "AiInlineCitation",
+          "fullName": "DB.Blazor.ShadcnUI.Components.AiInlineCitation",
+          "summary": "A source in the sentence it supports. It is an anchor with the citation number, styled like a secondary badge; the accessible name is the source title, or \u0026quot;Source {n}\u0026quot; when no title is given. For a list of sources after the reply, use \u003Ccode\u003EAiSources\u003C/code\u003E.",
+          "isComponent": true,
+          "parameters": [
+            {
+              "name": "Href",
+              "type": "string",
+              "summary": "The URL of the source; the citation renders as an anchor with this \u003Ccode\u003Ehref\u003C/code\u003E.",
+              "required": true,
+              "inherited": false
+            },
+            {
+              "name": "NewTab",
+              "type": "bool",
+              "default": "true",
+              "summary": "Opens the source in a new tab and adds \u003Ccode\u003Erel=\u0026quot;noreferrer\u0026quot;\u003C/code\u003E; on by default.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Number",
+              "type": "int",
+              "summary": "The citation number shown inside the badge.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Title",
+              "type": "string",
+              "summary": "The source title, used as the accessible name.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "AdditionalAttributes",
+              "type": "IReadOnlyDictionary\u003Cstring, object\u003E",
+              "summary": "Any unmatched attribute is splatted onto the root element (\u003Ccode\u003Earia-*\u003C/code\u003E, \u003Ccode\u003Edata-*\u003C/code\u003E, \u003Ccode\u003Eid\u003C/code\u003E, \u003Ccode\u003E@onclick\u003C/code\u003E, \u2026).",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "ChildContent",
+              "type": "RenderFragment",
+              "summary": "The content rendered inside the part.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Class",
+              "type": "string",
+              "summary": "Extra classes, merged with the component\u0026#39;s own class list through \u003Ccode\u003EMerge\u003C/code\u003E.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Style",
+              "type": "string",
+              "summary": "Inline style for the root element.",
+              "required": false,
+              "inherited": true
+            }
+          ],
+          "events": [],
+          "properties": [],
+          "methods": []
+        },
+        {
+          "name": "AiMessageActions",
+          "displayName": "AiMessageActions",
+          "fullName": "DB.Blazor.ShadcnUI.Components.AiMessageActions",
+          "summary": "The action toolbar of one assistant message: copy, retry and edit. Each action is an \u003Ccode\u003EEventCallback\u003C/code\u003E the consumer wires; an action whose callback has no delegate is not rendered, so a read-only reply shows no dead buttons.",
+          "remarks": "The labels come from \u003Ccode\u003EShadcnLocalizer\u003C/code\u003E (\u003Ccode\u003ECopy\u003C/code\u003E, \u003Ccode\u003ERetry\u003C/code\u003E, \u003Ccode\u003EEdit\u003C/code\u003E) and are used as both \u003Ccode\u003Earia-label\u003C/code\u003E and \u003Ccode\u003Etitle\u003C/code\u003E of the icon buttons. Extra actions (a share, a thumbs-down) go into \u003Ccode\u003EChildContent\u003C/code\u003E.",
+          "isComponent": true,
+          "parameters": [
+            {
+              "name": "CopyLabel",
+              "type": "string",
+              "summary": "Accessible name of the copy button; a localized \u0026quot;Copy\u0026quot; when unset.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Disabled",
+              "type": "bool",
+              "summary": "Disables every rendered action.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "EditLabel",
+              "type": "string",
+              "summary": "Accessible name of the edit button; a localized \u0026quot;Edit\u0026quot; when unset.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "RetryLabel",
+              "type": "string",
+              "summary": "Accessible name of the retry button; a localized \u0026quot;Retry\u0026quot; when unset.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "AdditionalAttributes",
+              "type": "IReadOnlyDictionary\u003Cstring, object\u003E",
+              "summary": "Any unmatched attribute is splatted onto the root element (\u003Ccode\u003Earia-*\u003C/code\u003E, \u003Ccode\u003Edata-*\u003C/code\u003E, \u003Ccode\u003Eid\u003C/code\u003E, \u003Ccode\u003E@onclick\u003C/code\u003E, \u2026).",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "ChildContent",
+              "type": "RenderFragment",
+              "summary": "The content rendered inside the part.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Class",
+              "type": "string",
+              "summary": "Extra classes, merged with the component\u0026#39;s own class list through \u003Ccode\u003EMerge\u003C/code\u003E.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Style",
+              "type": "string",
+              "summary": "Inline style for the root element.",
+              "required": false,
+              "inherited": true
+            }
+          ],
+          "events": [
+            {
+              "name": "Copy",
+              "type": "EventCallback",
+              "summary": "Raised when the copy action is pressed.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Edit",
+              "type": "EventCallback",
+              "summary": "Raised when the edit action is pressed.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Retry",
+              "type": "EventCallback",
+              "summary": "Raised when the retry action is pressed.",
+              "required": false,
+              "inherited": false
+            }
+          ],
+          "properties": [],
+          "methods": []
+        },
+        {
+          "name": "AiModelSelector",
+          "displayName": "AiModelSelector",
+          "fullName": "DB.Blazor.ShadcnUI.Components.AiModelSelector",
+          "summary": "Picks the model the agent runs: a Button that shows the current model and opens a radio menu of \u003Ccode\u003EAiModelOption\u003C/code\u003E entries. Selecting a model raises \u003Ccode\u003EValueChanged\u003C/code\u003E with its \u003Ccode\u003EId\u003C/code\u003E.",
+          "isComponent": true,
+          "parameters": [
+            {
+              "name": "Label",
+              "type": "string",
+              "summary": "Menu and trigger label; \u003Ccode\u003Enull\u003C/code\u003E uses the localized \u0026quot;Model\u0026quot;.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Models",
+              "type": "IReadOnlyList\u003CAiModelOption\u003E",
+              "summary": "The models offered in the menu, in display order.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Value",
+              "type": "string",
+              "summary": "Selected model id. Leave it \u003Ccode\u003Enull\u003C/code\u003E for uncontrolled use (the first model is selected); assign it together with \u003Ccode\u003EValueChanged\u003C/code\u003E for controlled use.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "AdditionalAttributes",
+              "type": "IReadOnlyDictionary\u003Cstring, object\u003E",
+              "summary": "Any unmatched attribute is splatted onto the root element (\u003Ccode\u003Earia-*\u003C/code\u003E, \u003Ccode\u003Edata-*\u003C/code\u003E, \u003Ccode\u003Eid\u003C/code\u003E, \u003Ccode\u003E@onclick\u003C/code\u003E, \u2026).",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "ChildContent",
+              "type": "RenderFragment",
+              "summary": "The content rendered inside the part.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Class",
+              "type": "string",
+              "summary": "Extra classes, merged with the component\u0026#39;s own class list through \u003Ccode\u003EMerge\u003C/code\u003E.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Style",
+              "type": "string",
+              "summary": "Inline style for the root element.",
+              "required": false,
+              "inherited": true
+            }
+          ],
+          "events": [
+            {
+              "name": "ValueChanged",
+              "type": "EventCallback\u003Cstring\u003E",
+              "default": "Microsoft.AspNetCore.Components.EventCall\u2026",
+              "summary": "Raised with the id of the selected model.",
+              "required": false,
+              "inherited": false
+            }
+          ],
+          "properties": [],
+          "methods": []
+        },
+        {
+          "name": "AiPlan",
+          "displayName": "AiPlan",
+          "fullName": "DB.Blazor.ShadcnUI.Components.AiPlan",
+          "summary": "The steps the agent decided on before it started, and how far it has got: a \u003Ccode\u003ETrace\u003C/code\u003E line titled \u0026quot;Plan: \u2026\u0026quot; that opens into the whole checklist, pending steps included.",
+          "remarks": "The difference from \u003Ccode\u003EAiTask\u003C/code\u003E is when the steps are known: a plan lists every step from the start and counts the finished ones (\u0026quot;2 of 4 done\u0026quot;), a task reports the steps it has taken. The status is derived from the steps unless \u003Ccode\u003EStatus\u003C/code\u003E overrides it.",
+          "isComponent": true,
+          "parameters": [
+            {
+              "name": "DefaultOpen",
+              "type": "bool",
+              "summary": "Starts the collapsible open; a plan usually shows its steps while it runs.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Description",
+              "type": "string",
+              "summary": "An optional description shown above the steps (the approach, a caveat).",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Disabled",
+              "type": "bool",
+              "summary": "Disables the collapsible trigger.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Open",
+              "type": "bool",
+              "summary": "Controlled open state of the collapsible; pair it with \u003Ccode\u003EOpenChanged\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Status",
+              "type": "AiPartStatus?",
+              "summary": "Lifecycle override: derived from \u003Ccode\u003ESteps\u003C/code\u003E when \u003Ccode\u003Enull\u003C/code\u003E \u2014 error when a step failed, running while one runs, success when every step is done, pending otherwise.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Steps",
+              "type": "IReadOnlyList\u003CAiTaskStep\u003E",
+              "default": "DB.Blazor.ShadcnUI.Components.AiTaskStep[]",
+              "summary": "Every step of the plan, in order, including the pending ones.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Title",
+              "type": "string",
+              "summary": "The goal of the plan; rendered as \u0026quot;Plan: {goal}\u0026quot;.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "AdditionalAttributes",
+              "type": "IReadOnlyDictionary\u003Cstring, object\u003E",
+              "summary": "Any unmatched attribute is splatted onto the root element (\u003Ccode\u003Earia-*\u003C/code\u003E, \u003Ccode\u003Edata-*\u003C/code\u003E, \u003Ccode\u003Eid\u003C/code\u003E, \u003Ccode\u003E@onclick\u003C/code\u003E, \u2026).",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "ChildContent",
+              "type": "RenderFragment",
+              "summary": "The content rendered inside the part.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Class",
+              "type": "string",
+              "summary": "Extra classes, merged with the component\u0026#39;s own class list through \u003Ccode\u003EMerge\u003C/code\u003E.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Style",
+              "type": "string",
+              "summary": "Inline style for the root element.",
+              "required": false,
+              "inherited": true
+            }
+          ],
+          "events": [
+            {
+              "name": "OpenChanged",
+              "type": "EventCallback\u003Cbool\u003E",
+              "default": "Microsoft.AspNetCore.Components.EventCall\u2026",
+              "summary": "Open change callback of the collapsible (\u003Ccode\u003E@bind-Open\u003C/code\u003E).",
+              "required": false,
+              "inherited": false
+            }
+          ],
+          "properties": [],
+          "methods": []
+        },
+        {
+          "name": "AiQueue",
+          "displayName": "AiQueue",
+          "fullName": "DB.Blazor.ShadcnUI.Components.AiQueue",
+          "summary": "The agent\u0026#39;s todo list, split into what is left and what is done. It is a \u003Ccode\u003ETrace\u003C/code\u003E with one collapsible summary: the summary counts the completed todos, the content lists them, and a todo with a \u003Ccode\u003EDescription\u003C/code\u003E opens into it.",
+          "isComponent": true,
+          "parameters": [
+            {
+              "name": "AriaLabel",
+              "type": "string",
+              "summary": "Accessible name of the list. When \u003Ccode\u003Enull\u003C/code\u003E the localized \u0026quot;Queue\u0026quot; string is used.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "DefaultOpen",
+              "type": "bool",
+              "default": "true",
+              "summary": "Starts the list open; \u003Ccode\u003Etrue\u003C/code\u003E by default, like the docs demo.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Items",
+              "type": "IReadOnlyList\u003CAiQueueItem\u003E",
+              "summary": "The todos, in the order the agent reported them.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "AdditionalAttributes",
+              "type": "IReadOnlyDictionary\u003Cstring, object\u003E",
+              "summary": "Any unmatched attribute is splatted onto the root element (\u003Ccode\u003Earia-*\u003C/code\u003E, \u003Ccode\u003Edata-*\u003C/code\u003E, \u003Ccode\u003Eid\u003C/code\u003E, \u003Ccode\u003E@onclick\u003C/code\u003E, \u2026).",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "ChildContent",
+              "type": "RenderFragment",
+              "summary": "The content rendered inside the part.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Class",
+              "type": "string",
+              "summary": "Extra classes, merged with the component\u0026#39;s own class list through \u003Ccode\u003EMerge\u003C/code\u003E.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Style",
+              "type": "string",
+              "summary": "Inline style for the root element.",
+              "required": false,
+              "inherited": true
+            }
+          ],
+          "events": [],
+          "properties": [],
+          "methods": []
+        },
+        {
+          "name": "AiReasoning",
+          "displayName": "AiReasoning",
+          "fullName": "DB.Blazor.ShadcnUI.Components.AiReasoning",
+          "summary": "The agent\u0026#39;s reasoning, as a \u003Ccode\u003ETrace\u003C/code\u003E line over a \u003Ccode\u003EResponseStream\u003C/code\u003E body. While the model thinks the line reads \u0026quot;Thinking\u0026quot;, the spinner runs and the part is \u003Ccode\u003Earia-busy\u003C/code\u003E; when the answer arrives the line reads \u0026quot;Thought\u0026quot; and the text stays readable.",
+          "remarks": "\u003Ccode\u003EResponseStream\u003C/code\u003E owns the reveal and can render \u003Ccode\u003EMarkdown\u003C/code\u003E, so a streaming reasoning part needs no extra plumbing. \u003Ccode\u003EDuration\u003C/code\u003E (measured on the server) is shown as the \u003Ccode\u003ETraceDescription\u003C/code\u003E of the line.",
+          "isComponent": true,
+          "parameters": [
+            {
+              "name": "AriaLabel",
+              "type": "string",
+              "summary": "Accessible name of the reasoning text; omitted by default.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "DefaultOpen",
+              "type": "bool",
+              "default": "true",
+              "summary": "Starts the collapsible open, so a thinking model shows its work; on by default.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Disabled",
+              "type": "bool",
+              "summary": "Disables the collapsible trigger.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Duration",
+              "type": "TimeSpan?",
+              "summary": "How long the model thought; rendered as \u0026quot;12s\u0026quot; or \u0026quot;1m 5s\u0026quot; next to the title.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Markdown",
+              "type": "bool",
+              "default": "true",
+              "summary": "Renders the body as Markdown (the \u003Ccode\u003EMarkdown\u003C/code\u003E switch); on by default.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Open",
+              "type": "bool",
+              "summary": "Controlled open state of the collapsible; pair it with \u003Ccode\u003EOpenChanged\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Status",
+              "type": "AiPartStatus?",
+              "summary": "Lifecycle override: \u003Ccode\u003ERunning\u003C/code\u003E while \u003Ccode\u003EStreaming\u003C/code\u003E is on, \u003Ccode\u003ESuccess\u003C/code\u003E once text is present, \u003Ccode\u003EPending\u003C/code\u003E otherwise.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Streaming",
+              "type": "bool",
+              "summary": "Marks the part as \u003Ccode\u003ERunning\u003C/code\u003E and reveals the text over time.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Text",
+              "type": "string",
+              "summary": "The reasoning text; an empty value hides the body and leaves the line only.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Title",
+              "type": "string",
+              "summary": "The line label; a localized \u0026quot;Thinking\u0026quot;/\u0026quot;Thought\u0026quot; when unset.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "AdditionalAttributes",
+              "type": "IReadOnlyDictionary\u003Cstring, object\u003E",
+              "summary": "Any unmatched attribute is splatted onto the root element (\u003Ccode\u003Earia-*\u003C/code\u003E, \u003Ccode\u003Edata-*\u003C/code\u003E, \u003Ccode\u003Eid\u003C/code\u003E, \u003Ccode\u003E@onclick\u003C/code\u003E, \u2026).",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "ChildContent",
+              "type": "RenderFragment",
+              "summary": "The content rendered inside the part.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Class",
+              "type": "string",
+              "summary": "Extra classes, merged with the component\u0026#39;s own class list through \u003Ccode\u003EMerge\u003C/code\u003E.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Style",
+              "type": "string",
+              "summary": "Inline style for the root element.",
+              "required": false,
+              "inherited": true
+            }
+          ],
+          "events": [
+            {
+              "name": "OpenChanged",
+              "type": "EventCallback\u003Cbool\u003E",
+              "default": "Microsoft.AspNetCore.Components.EventCall\u2026",
+              "summary": "Open change callback of the collapsible (\u003Ccode\u003E@bind-Open\u003C/code\u003E).",
+              "required": false,
+              "inherited": false
+            }
+          ],
+          "properties": [],
+          "methods": []
+        },
+        {
+          "name": "AiSource",
+          "displayName": "AiSource",
+          "fullName": "DB.Blazor.ShadcnUI.Components.AiSource",
+          "summary": "One source the agent cited, as a link. \u003Ccode\u003EAiSources\u003C/code\u003E puts it in a list item; it can also stand alone inside a paragraph or a card.",
+          "remarks": "The visible label is the page title (or the host of \u003Ccode\u003EUrl\u003C/code\u003E when the title is missing); an external link opens in a new tab and carries screen-reader-only \u0026quot;(opens in a new tab)\u0026quot; text.",
+          "isComponent": true,
+          "parameters": [
+            {
+              "name": "Description",
+              "type": "string",
+              "summary": "An optional secondary line (a section, a snippet, a date).",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "External",
+              "type": "bool",
+              "default": "true",
+              "summary": "Opens in a new tab (\u003Ccode\u003Etarget=\u0026quot;_blank\u0026quot;\u003C/code\u003E, \u003Ccode\u003Erel=\u0026quot;noreferrer\u0026quot;\u003C/code\u003E) and adds the screen-reader-only hint; on by default.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Title",
+              "type": "string",
+              "summary": "The visible label; the host of \u003Ccode\u003EUrl\u003C/code\u003E when unset.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Url",
+              "type": "string",
+              "summary": "The URL of the page; absolute or relative.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "AdditionalAttributes",
+              "type": "IReadOnlyDictionary\u003Cstring, object\u003E",
+              "summary": "Any unmatched attribute is splatted onto the root element (\u003Ccode\u003Earia-*\u003C/code\u003E, \u003Ccode\u003Edata-*\u003C/code\u003E, \u003Ccode\u003Eid\u003C/code\u003E, \u003Ccode\u003E@onclick\u003C/code\u003E, \u2026).",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "ChildContent",
+              "type": "RenderFragment",
+              "summary": "The content rendered inside the part.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Class",
+              "type": "string",
+              "summary": "Extra classes, merged with the component\u0026#39;s own class list through \u003Ccode\u003EMerge\u003C/code\u003E.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Style",
+              "type": "string",
+              "summary": "Inline style for the root element.",
+              "required": false,
+              "inherited": true
+            }
+          ],
+          "events": [],
+          "properties": [],
+          "methods": []
+        },
+        {
+          "name": "AiSources",
+          "displayName": "AiSources",
+          "fullName": "DB.Blazor.ShadcnUI.Components.AiSources",
+          "summary": "The links the agent used for a reply: a \u003Ccode\u003ETrace\u003C/code\u003E line that counts them (\u0026quot;Used 3 sources\u0026quot;) and opens into a list of \u003Ccode\u003EAiSource\u003C/code\u003E links.",
+          "remarks": "The count in the trigger tells a reader what opens before they open it. The deduplicated \u003Ccode\u003Esource-url\u003C/code\u003E parts of an AI SDK message map straight onto \u003Ccode\u003EItems\u003C/code\u003E.",
+          "isComponent": true,
+          "parameters": [
+            {
+              "name": "DefaultOpen",
+              "type": "bool",
+              "default": "true",
+              "summary": "Starts the collapsible open, so the links are visible at once; on by default.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Disabled",
+              "type": "bool",
+              "summary": "Disables the collapsible trigger.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Items",
+              "type": "IReadOnlyList\u003CAiSourceItem\u003E",
+              "default": "DB.Blazor.ShadcnUI.Components.AiSourceIte\u2026",
+              "summary": "The sources to list; rendered in order.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Open",
+              "type": "bool",
+              "summary": "Controlled open state of the collapsible; pair it with \u003Ccode\u003EOpenChanged\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Status",
+              "type": "AiPartStatus?",
+              "summary": "Lifecycle of the source gathering: renders \u003Ccode\u003Edata-status\u003C/code\u003E and \u003Ccode\u003Earia-busy=\u0026quot;true\u0026quot;\u003C/code\u003E while \u003Ccode\u003ERunning\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Title",
+              "type": "string",
+              "summary": "The line label; a localized \u0026quot;Used {0} sources\u0026quot; with the count when unset.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "AdditionalAttributes",
+              "type": "IReadOnlyDictionary\u003Cstring, object\u003E",
+              "summary": "Any unmatched attribute is splatted onto the root element (\u003Ccode\u003Earia-*\u003C/code\u003E, \u003Ccode\u003Edata-*\u003C/code\u003E, \u003Ccode\u003Eid\u003C/code\u003E, \u003Ccode\u003E@onclick\u003C/code\u003E, \u2026).",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "ChildContent",
+              "type": "RenderFragment",
+              "summary": "The content rendered inside the part.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Class",
+              "type": "string",
+              "summary": "Extra classes, merged with the component\u0026#39;s own class list through \u003Ccode\u003EMerge\u003C/code\u003E.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Style",
+              "type": "string",
+              "summary": "Inline style for the root element.",
+              "required": false,
+              "inherited": true
+            }
+          ],
+          "events": [
+            {
+              "name": "OpenChanged",
+              "type": "EventCallback\u003Cbool\u003E",
+              "default": "Microsoft.AspNetCore.Components.EventCall\u2026",
+              "summary": "Open change callback of the collapsible (\u003Ccode\u003E@bind-Open\u003C/code\u003E).",
+              "required": false,
+              "inherited": false
+            }
+          ],
+          "properties": [],
+          "methods": []
+        },
+        {
+          "name": "AiStackTrace",
+          "displayName": "AiStackTrace",
+          "fullName": "DB.Blazor.ShadcnUI.Components.AiStackTrace",
+          "summary": "Displays a failed tool call and its stack frames. The error is the \u003Ccode\u003ETraceLine\u003C/code\u003E title; opening it shows the full error and the frames, where a frame with an \u003Ccode\u003EHref\u003C/code\u003E is a link to the file and line.",
+          "isComponent": true,
+          "parameters": [
+            {
+              "name": "DefaultOpen",
+              "type": "bool",
+              "default": "true",
+              "summary": "Starts the frame list open; \u003Ccode\u003Etrue\u003C/code\u003E by default, like the docs demo.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Error",
+              "type": "string",
+              "summary": "The exception text, for example \u003Ccode\u003ETypeError: Cannot read properties of \u2026\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Frames",
+              "type": "IReadOnlyList\u003CAiStackFrame\u003E",
+              "summary": "The frames, outermost first. Framework frames are folded into their own line.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "AdditionalAttributes",
+              "type": "IReadOnlyDictionary\u003Cstring, object\u003E",
+              "summary": "Any unmatched attribute is splatted onto the root element (\u003Ccode\u003Earia-*\u003C/code\u003E, \u003Ccode\u003Edata-*\u003C/code\u003E, \u003Ccode\u003Eid\u003C/code\u003E, \u003Ccode\u003E@onclick\u003C/code\u003E, \u2026).",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "ChildContent",
+              "type": "RenderFragment",
+              "summary": "The content rendered inside the part.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Class",
+              "type": "string",
+              "summary": "Extra classes, merged with the component\u0026#39;s own class list through \u003Ccode\u003EMerge\u003C/code\u003E.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Style",
+              "type": "string",
+              "summary": "Inline style for the root element.",
+              "required": false,
+              "inherited": true
+            }
+          ],
+          "events": [],
+          "properties": [],
+          "methods": []
+        },
+        {
+          "name": "AiSubagent",
+          "displayName": "AiSubagent",
+          "fullName": "DB.Blazor.ShadcnUI.Components.AiSubagent",
+          "summary": "A line for work the agent handed to a subagent. The run is the \u003Ccode\u003ETraceLine\u003C/code\u003E title; opening it shows the model and tools, the task and the trace content the subagent produced.",
+          "isComponent": true,
+          "parameters": [
+            {
+              "name": "DefaultOpen",
+              "type": "bool",
+              "default": "true",
+              "summary": "Starts the run open; \u003Ccode\u003Etrue\u003C/code\u003E by default, like the docs demo.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Description",
+              "type": "string",
+              "summary": "The task the subagent was given; rendered above its trace.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Duration",
+              "type": "string",
+              "summary": "Optional duration, rendered in the title line (\u003Ccode\u003E48s\u003C/code\u003E).",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Model",
+              "type": "string",
+              "summary": "Optional model name, rendered as a secondary badge.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Name",
+              "type": "string",
+              "summary": "The run title, for example \u003Ccode\u003ERan the research subagent\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Status",
+              "type": "AiPartStatus",
+              "default": "Success",
+              "summary": "Current state of the run; \u003Ccode\u003ERunning\u003C/code\u003E marks the component busy.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Tools",
+              "type": "IReadOnlyList\u003Cstring\u003E",
+              "summary": "Optional tool names, each rendered as an outline badge.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "AdditionalAttributes",
+              "type": "IReadOnlyDictionary\u003Cstring, object\u003E",
+              "summary": "Any unmatched attribute is splatted onto the root element (\u003Ccode\u003Earia-*\u003C/code\u003E, \u003Ccode\u003Edata-*\u003C/code\u003E, \u003Ccode\u003Eid\u003C/code\u003E, \u003Ccode\u003E@onclick\u003C/code\u003E, \u2026).",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "ChildContent",
+              "type": "RenderFragment",
+              "summary": "The content rendered inside the part.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Class",
+              "type": "string",
+              "summary": "Extra classes, merged with the component\u0026#39;s own class list through \u003Ccode\u003EMerge\u003C/code\u003E.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Style",
+              "type": "string",
+              "summary": "Inline style for the root element.",
+              "required": false,
+              "inherited": true
+            }
+          ],
+          "events": [],
+          "properties": [],
+          "methods": []
+        },
+        {
+          "name": "AiSuggestion",
+          "displayName": "AiSuggestion",
+          "fullName": "DB.Blazor.ShadcnUI.Components.AiSuggestion",
+          "summary": "A row of short prompts the person can send in one click. Each suggestion is a \u003Ccode\u003EButton\u003C/code\u003E with the prompt as its label; selecting one raises \u003Ccode\u003EOnSelect\u003C/code\u003E with that label.",
+          "isComponent": true,
+          "parameters": [
+            {
+              "name": "AriaLabel",
+              "type": "string",
+              "summary": "Accessible name of the row. When \u003Ccode\u003Enull\u003C/code\u003E the localized \u0026quot;Suggestions\u0026quot; string is used.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Disabled",
+              "type": "bool",
+              "summary": "Disables every suggestion, for example while a reply streams.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Suggestions",
+              "type": "IReadOnlyList\u003Cstring\u003E",
+              "summary": "The prompts, in display order. The label is also the value reported on selection.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "AdditionalAttributes",
+              "type": "IReadOnlyDictionary\u003Cstring, object\u003E",
+              "summary": "Any unmatched attribute is splatted onto the root element (\u003Ccode\u003Earia-*\u003C/code\u003E, \u003Ccode\u003Edata-*\u003C/code\u003E, \u003Ccode\u003Eid\u003C/code\u003E, \u003Ccode\u003E@onclick\u003C/code\u003E, \u2026).",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "ChildContent",
+              "type": "RenderFragment",
+              "summary": "The content rendered inside the part.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Class",
+              "type": "string",
+              "summary": "Extra classes, merged with the component\u0026#39;s own class list through \u003Ccode\u003EMerge\u003C/code\u003E.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Style",
+              "type": "string",
+              "summary": "Inline style for the root element.",
+              "required": false,
+              "inherited": true
+            }
+          ],
+          "events": [
+            {
+              "name": "OnSelect",
+              "type": "EventCallback\u003Cstring\u003E",
+              "default": "Microsoft.AspNetCore.Components.EventCall\u2026",
+              "summary": "Raised with the label of the clicked suggestion.",
+              "required": false,
+              "inherited": false
+            }
+          ],
+          "properties": [],
+          "methods": []
+        },
+        {
+          "name": "AiTask",
+          "displayName": "AiTask",
+          "fullName": "DB.Blazor.ShadcnUI.Components.AiTask",
+          "summary": "A piece of work the agent is doing, with the steps it has taken so far: a \u003Ccode\u003ETrace\u003C/code\u003E line that opens into a nested trace of \u003Ccode\u003EAiTaskStep\u003C/code\u003E items.",
+          "remarks": "Use \u003Ccode\u003EAiTask\u003C/code\u003E when the steps come from the work itself (the agent only knows the next one after the last) and \u003Ccode\u003EAiPlan\u003C/code\u003E when every step is known up front. The status is derived from the steps unless \u003Ccode\u003EStatus\u003C/code\u003E overrides it; the trigger line counts the completed ones (\u0026quot;2 of 4 done\u0026quot;).",
+          "isComponent": true,
+          "parameters": [
+            {
+              "name": "DefaultOpen",
+              "type": "bool",
+              "summary": "Starts the collapsible open; running tasks usually stay open, finished ones closed.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Description",
+              "type": "string",
+              "summary": "An optional line above the steps (a note, a path).",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Disabled",
+              "type": "bool",
+              "summary": "Disables the collapsible trigger.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Open",
+              "type": "bool",
+              "summary": "Controlled open state of the collapsible; pair it with \u003Ccode\u003EOpenChanged\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Status",
+              "type": "AiPartStatus?",
+              "summary": "Lifecycle override: derived from \u003Ccode\u003ESteps\u003C/code\u003E when \u003Ccode\u003Enull\u003C/code\u003E \u2014 error when a step failed, running while one runs, success when every step is done, pending otherwise.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Steps",
+              "type": "IReadOnlyList\u003CAiTaskStep\u003E",
+              "default": "DB.Blazor.ShadcnUI.Components.AiTaskStep[]",
+              "summary": "The steps the agent has taken, in order.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Title",
+              "type": "string",
+              "summary": "What the task does, in the present tense while it runs and the past tense when it is done.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "AdditionalAttributes",
+              "type": "IReadOnlyDictionary\u003Cstring, object\u003E",
+              "summary": "Any unmatched attribute is splatted onto the root element (\u003Ccode\u003Earia-*\u003C/code\u003E, \u003Ccode\u003Edata-*\u003C/code\u003E, \u003Ccode\u003Eid\u003C/code\u003E, \u003Ccode\u003E@onclick\u003C/code\u003E, \u2026).",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "ChildContent",
+              "type": "RenderFragment",
+              "summary": "The content rendered inside the part.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Class",
+              "type": "string",
+              "summary": "Extra classes, merged with the component\u0026#39;s own class list through \u003Ccode\u003EMerge\u003C/code\u003E.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Style",
+              "type": "string",
+              "summary": "Inline style for the root element.",
+              "required": false,
+              "inherited": true
+            }
+          ],
+          "events": [
+            {
+              "name": "OpenChanged",
+              "type": "EventCallback\u003Cbool\u003E",
+              "default": "Microsoft.AspNetCore.Components.EventCall\u2026",
+              "summary": "Open change callback of the collapsible (\u003Ccode\u003E@bind-Open\u003C/code\u003E).",
+              "required": false,
+              "inherited": false
+            }
+          ],
+          "properties": [],
+          "methods": []
+        },
+        {
+          "name": "AiTerminal",
+          "displayName": "AiTerminal",
+          "fullName": "DB.Blazor.ShadcnUI.Components.AiTerminal",
+          "summary": "A shell session the agent ran. Each \u003Ccode\u003EAiTerminalCommand\u003C/code\u003E is a \u003Ccode\u003ETraceLine\u003C/code\u003E and, when it has output, a \u003Ccode\u003ECodeBlock\u003C/code\u003E under it. A running command shimmers; a non-zero exit code turns the line destructive.",
+          "isComponent": true,
+          "parameters": [
+            {
+              "name": "Commands",
+              "type": "IReadOnlyList\u003CAiTerminalCommand\u003E",
+              "summary": "The commands, in the order the agent ran them.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "AdditionalAttributes",
+              "type": "IReadOnlyDictionary\u003Cstring, object\u003E",
+              "summary": "Any unmatched attribute is splatted onto the root element (\u003Ccode\u003Earia-*\u003C/code\u003E, \u003Ccode\u003Edata-*\u003C/code\u003E, \u003Ccode\u003Eid\u003C/code\u003E, \u003Ccode\u003E@onclick\u003C/code\u003E, \u2026).",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "ChildContent",
+              "type": "RenderFragment",
+              "summary": "The content rendered inside the part.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Class",
+              "type": "string",
+              "summary": "Extra classes, merged with the component\u0026#39;s own class list through \u003Ccode\u003EMerge\u003C/code\u003E.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Style",
+              "type": "string",
+              "summary": "Inline style for the root element.",
+              "required": false,
+              "inherited": true
+            }
+          ],
+          "events": [],
+          "properties": [],
+          "methods": []
+        },
+        {
+          "name": "AiTestResults",
+          "displayName": "AiTestResults",
+          "fullName": "DB.Blazor.ShadcnUI.Components.AiTestResults",
+          "summary": "A test run by the agent. The summary line counts what passed, failed and was skipped; opening it shows the counts as badges and every \u003Ccode\u003EAiTestResult\u003C/code\u003E, where a failure opens into the runner output.",
+          "isComponent": true,
+          "parameters": [
+            {
+              "name": "DefaultOpen",
+              "type": "bool",
+              "summary": "Starts the run open; \u003Ccode\u003Efalse\u003C/code\u003E by default.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Results",
+              "type": "IReadOnlyList\u003CAiTestResult\u003E",
+              "summary": "The tests, in the order the runner printed them.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Title",
+              "type": "string",
+              "summary": "Summary line override; \u003Ccode\u003Enull\u003C/code\u003E builds the localized counts.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "AdditionalAttributes",
+              "type": "IReadOnlyDictionary\u003Cstring, object\u003E",
+              "summary": "Any unmatched attribute is splatted onto the root element (\u003Ccode\u003Earia-*\u003C/code\u003E, \u003Ccode\u003Edata-*\u003C/code\u003E, \u003Ccode\u003Eid\u003C/code\u003E, \u003Ccode\u003E@onclick\u003C/code\u003E, \u2026).",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "ChildContent",
+              "type": "RenderFragment",
+              "summary": "The content rendered inside the part.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Class",
+              "type": "string",
+              "summary": "Extra classes, merged with the component\u0026#39;s own class list through \u003Ccode\u003EMerge\u003C/code\u003E.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Style",
+              "type": "string",
+              "summary": "Inline style for the root element.",
+              "required": false,
+              "inherited": true
+            }
+          ],
+          "events": [],
+          "properties": [],
+          "methods": []
+        },
+        {
+          "name": "AiTool",
+          "displayName": "AiTool",
+          "fullName": "DB.Blazor.ShadcnUI.Components.AiTool",
+          "summary": "One tool call an agent made, from input to output: a \u003Ccode\u003ETrace\u003C/code\u003E with a \u003Ccode\u003ETraceCollapsible\u003C/code\u003E whose line opens into the input, the output and the error of the call. The typed shape of the call is \u003Ccode\u003EAiToolCall\u003C/code\u003E.",
+          "remarks": "The root renders \u003Ccode\u003Edata-status\u003C/code\u003E from \u003Ccode\u003EStatus\u003C/code\u003E and \u003Ccode\u003Edata-state\u003C/code\u003E from \u003Ccode\u003EState\u003C/code\u003E; a running call also gets \u003Ccode\u003Earia-busy=\u0026quot;true\u0026quot;\u003C/code\u003E. A call with an error opens by default, so the failure is visible without a click. The body is code (\u003Ccode\u003ECodeBlock\u003C/code\u003E) because tool input and output are usually a command or JSON.",
+          "isComponent": true,
+          "parameters": [
+            {
+              "name": "Call",
+              "type": "AiToolCall",
+              "summary": "The call to render; \u003Ccode\u003Enull\u003C/code\u003E renders nothing.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "DefaultOpen",
+              "type": "bool",
+              "summary": "Opens the collapsible; an error opens regardless of this value.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Disabled",
+              "type": "bool",
+              "summary": "Disables the collapsible trigger.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Open",
+              "type": "bool",
+              "summary": "Controlled open state of the collapsible; pair it with \u003Ccode\u003EOpenChanged\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Title",
+              "type": "string",
+              "summary": "The line shown on the trigger; derived from \u003Ccode\u003EName\u003C/code\u003E and the status when unset (\u0026quot;Running \u2026\u0026quot;, \u0026quot;Ran \u2026\u0026quot;, \u0026quot;Failed to run \u2026\u0026quot;, \u0026quot;Pending \u2026\u0026quot;).",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "AdditionalAttributes",
+              "type": "IReadOnlyDictionary\u003Cstring, object\u003E",
+              "summary": "Any unmatched attribute is splatted onto the root element (\u003Ccode\u003Earia-*\u003C/code\u003E, \u003Ccode\u003Edata-*\u003C/code\u003E, \u003Ccode\u003Eid\u003C/code\u003E, \u003Ccode\u003E@onclick\u003C/code\u003E, \u2026).",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "ChildContent",
+              "type": "RenderFragment",
+              "summary": "The content rendered inside the part.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Class",
+              "type": "string",
+              "summary": "Extra classes, merged with the component\u0026#39;s own class list through \u003Ccode\u003EMerge\u003C/code\u003E.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Style",
+              "type": "string",
+              "summary": "Inline style for the root element.",
+              "required": false,
+              "inherited": true
+            }
+          ],
+          "events": [
+            {
+              "name": "OpenChanged",
+              "type": "EventCallback\u003Cbool\u003E",
+              "default": "Microsoft.AspNetCore.Components.EventCall\u2026",
+              "summary": "Open change callback of the collapsible (\u003Ccode\u003E@bind-Open\u003C/code\u003E).",
+              "required": false,
+              "inherited": false
+            }
+          ],
+          "properties": [],
+          "methods": []
+        }
+      ],
+      "docsUrl": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/ai"
+    },
+    {
       "slug": "alert",
       "name": "Alert",
       "description": "Displays a callout for user attention.",
@@ -1313,6 +3010,13 @@
               "type": "AttachmentState",
               "default": "Done",
               "summary": "\u003Ccode\u003Eidle\u003C/code\u003E, \u003Ccode\u003Euploading\u003C/code\u003E, \u003Ccode\u003Eprocessing\u003C/code\u003E, \u003Ccode\u003Eerror\u003C/code\u003E or \u003Ccode\u003Edone\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Status",
+              "type": "AiPartStatus?",
+              "summary": "Lifecycle of the attachment\u0026#39;s transfer: renders \u003Ccode\u003Edata-status\u003C/code\u003E and \u003Ccode\u003Earia-busy=\u0026quot;true\u0026quot;\u003C/code\u003E while \u003Ccode\u003ERunning\u003C/code\u003E. Independent of \u003Ccode\u003EState\u003C/code\u003E, which is the shadcn/ui \u003Ccode\u003Edata-state\u003C/code\u003E.",
               "required": false,
               "inherited": false
             },
@@ -2820,6 +4524,13 @@
               "inherited": false
             },
             {
+              "name": "Status",
+              "type": "AiPartStatus?",
+              "summary": "Lifecycle of the bubble: renders \u003Ccode\u003Edata-status\u003C/code\u003E and \u003Ccode\u003Earia-busy=\u0026quot;true\u0026quot;\u003C/code\u003E while \u003Ccode\u003ERunning\u003C/code\u003E. \u003Ccode\u003Enull\u003C/code\u003E (the default) renders neither.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "Variant",
               "type": "BubbleVariant",
               "default": "Default",
@@ -3023,7 +4734,7 @@
           "name": "Button",
           "displayName": "Button",
           "fullName": "DB.Blazor.ShadcnUI.Components.Button",
-          "summary": "shadcn/ui \u003Ccode\u003EButton\u003C/code\u003E. Renders \u003Ccode\u003E\u0026lt;button data-slot=\u0026quot;button\u0026quot;\u0026gt;\u003C/code\u003E with the shadcn variant/size class list.",
+          "summary": "shadcn/ui \u003Ccode\u003EButton\u003C/code\u003E. Renders \u003Ccode\u003E\u0026lt;button data-slot=\u0026quot;button\u0026quot;\u0026gt;\u003C/code\u003E with the shadcn variant/size class list, or an \u003Ccode\u003E\u0026lt;a\u0026gt;\u003C/code\u003E with the same class list when \u003Ccode\u003EHref\u003C/code\u003E is set.",
           "isComponent": true,
           "parameters": [
             {
@@ -3038,6 +4749,13 @@
               "name": "Disabled",
               "type": "bool",
               "summary": "Disables the native button (\u003Ccode\u003Edisabled\u003C/code\u003E \u002B the shadcn disabled classes).",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Href",
+              "type": "string",
+              "summary": "Renders an \u003Ccode\u003E\u0026lt;a\u0026gt;\u003C/code\u003E with the button class list instead of the \u003Ccode\u003E\u0026lt;button\u0026gt;\u003C/code\u003E (React\u0026#39;s \u003Ccode\u003EasChild\u003C/code\u003E link, which the shadcn docs render by hand with \u003Ccode\u003EbuttonVariants()\u003C/code\u003E). \u003Ccode\u003Enull\u003C/code\u003E keeps the native button.",
               "required": false,
               "inherited": false
             },
@@ -3063,10 +4781,24 @@
               "inherited": false
             },
             {
+              "name": "Rel",
+              "type": "string",
+              "summary": "Native \u003Ccode\u003Erel\u003C/code\u003E of the link; rendered only when \u003Ccode\u003EHref\u003C/code\u003E is set.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "Size",
               "type": "ButtonSize",
               "default": "Default",
               "summary": "Control size, \u003Ccode\u003Edefault\u003C/code\u003E out of the box.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Target",
+              "type": "string",
+              "summary": "Native \u003Ccode\u003Etarget\u003C/code\u003E of the link; rendered only when \u003Ccode\u003EHref\u003C/code\u003E is set.",
               "required": false,
               "inherited": false
             },
@@ -4560,7 +6292,7 @@
             {
               "name": "AriaLabel",
               "type": "string",
-              "summary": "The \u003Ccode\u003Earia-label\u003C/code\u003E of the chart\u0026#39;s \u003Ccode\u003Esvg\u003C/code\u003E (it always has \u003Ccode\u003Erole=\u0026quot;img\u0026quot;\u003C/code\u003E).",
+              "summary": "The \u003Ccode\u003Earia-label\u003C/code\u003E of the chart\u0026#39;s \u003Ccode\u003Esvg\u003C/code\u003E (it always has \u003Ccode\u003Erole=\u0026quot;img\u0026quot;\u003C/code\u003E). When it is set it wins over \u003Ccode\u003ETitle\u003C/code\u003E; when it is missing the image is named by \u003Ccode\u003ETitle\u003C/code\u003E or, if that is missing too, by the \u003Ccode\u003ESeries\u003C/code\u003E labels, so the image is never unnamed.",
               "required": false,
               "inherited": false
             },
@@ -4568,6 +6300,13 @@
               "name": "ChildContent",
               "type": "RenderFragment",
               "summary": "Optional slots rendered inside the chart: a \u003Ccode\u003EChartTooltip\u003C/code\u003E configures the tooltip (and may replace its content), a \u003Ccode\u003EChartLegend\u003C/code\u003E the legend.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Description",
+              "type": "string",
+              "summary": "A longer description of the chart, rendered as the SVG \u003Ccode\u003Edesc\u003C/code\u003E element and wired to the image through \u003Ccode\u003Earia-describedby\u003C/code\u003E.",
               "required": false,
               "inherited": false
             },
@@ -4612,6 +6351,13 @@
               "name": "MarginTop",
               "type": "double?",
               "summary": "The top margin of the plot; \u003Ccode\u003Enull\u003C/code\u003E uses the engine default (\u003Ccode\u003E8\u003C/code\u003E).",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "ShowDataTable",
+              "type": "bool",
+              "summary": "Renders the visually hidden \u003Ccode\u003EChartDataTable\u003C/code\u003E with the data behind the drawing: the textual equivalent a screen reader reads instead of the SVG; \u003Ccode\u003Efalse\u003C/code\u003E by default.",
               "required": false,
               "inherited": false
             },
@@ -4666,6 +6412,13 @@
               "type": "ChartStackOffset",
               "default": "None",
               "summary": "Recharts\u0026#39; \u003Ccode\u003EstackOffset\u003C/code\u003E: absolute stacking (the default) or \u003Ccode\u003Eexpand\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Title",
+              "type": "string",
+              "summary": "The chart\u0026#39;s title, rendered as the SVG \u003Ccode\u003Etitle\u003C/code\u003E element. Without an explicit \u003Ccode\u003EAriaLabel\u003C/code\u003E the image is named by it through \u003Ccode\u003Earia-labelledby\u003C/code\u003E.",
               "required": false,
               "inherited": false
             },
@@ -4796,6 +6549,70 @@
               "name": "ChildContent",
               "type": "RenderFragment",
               "summary": "The content rendered inside the part.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Class",
+              "type": "string",
+              "summary": "Extra classes, merged with the component\u0026#39;s own class list through \u003Ccode\u003EMerge\u003C/code\u003E.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Style",
+              "type": "string",
+              "summary": "Inline style for the root element.",
+              "required": false,
+              "inherited": true
+            }
+          ],
+          "events": [],
+          "properties": [],
+          "methods": []
+        },
+        {
+          "name": "ChartDataTable",
+          "displayName": "ChartDataTable",
+          "fullName": "DB.Blazor.ShadcnUI.Components.ChartDataTable",
+          "summary": "The textual equivalent of a \u003Ccode\u003EChart\u003C/code\u003E: a visually hidden table with one row per \u003Ccode\u003EChartDatum\u003C/code\u003E and one value column per \u003Ccode\u003EChartSeries\u003C/code\u003E.",
+          "remarks": "\u003Cp\u003E The SVG engine draws the marks and is exposed as a single \u003Ccode\u003Erole=\u0026quot;img\u0026quot;\u003C/code\u003E; a screen reader cannot read a bar out of it, so the chart renders this table next to the drawing. It is \u003Ccode\u003Esr-only\u003C/code\u003E by default and does not change the visual output. \u003C/p\u003E\u003Cp\u003E Series labels resolve through the surrounding \u003Ccode\u003EChartContainer\u003C/code\u003E config exactly like the tooltip and the legend, and values use the same format as the built-in tooltip (\u003Ccode\u003EFormatValue\u003C/code\u003E) unless \u003Ccode\u003EValueFormatter\u003C/code\u003E is passed. \u003C/p\u003E",
+          "isComponent": true,
+          "parameters": [
+            {
+              "name": "Data",
+              "type": "IReadOnlyList\u003CChartDatum\u003E",
+              "default": "DB.Blazor.ShadcnUI.Components.ChartDatum[]",
+              "summary": "The categories, in band order: one row each.",
+              "required": true,
+              "inherited": false
+            },
+            {
+              "name": "Series",
+              "type": "IReadOnlyList\u003CChartSeries\u003E",
+              "default": "DB.Blazor.ShadcnUI.Components.ChartSeries\u2026",
+              "summary": "The series, in drawing order: one value column each.",
+              "required": true,
+              "inherited": false
+            },
+            {
+              "name": "Caption",
+              "type": "string",
+              "summary": "An optional description of the data, rendered as the table\u0026#39;s \u003Ccode\u003Ecaption\u003C/code\u003E; the chart passes its \u003Ccode\u003ETitle\u003C/code\u003E here.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "ValueFormatter",
+              "type": "Func\u003Cdouble, string\u003E",
+              "summary": "Formats a cell value; \u003Ccode\u003Enull\u003C/code\u003E keeps the built-in tooltip format (\u003Ccode\u003E#,##0.###\u003C/code\u003E in the current UI culture).",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "AdditionalAttributes",
+              "type": "IReadOnlyDictionary\u003Cstring, object\u003E",
+              "summary": "Any unmatched attribute is splatted onto the root element (\u003Ccode\u003Earia-*\u003C/code\u003E, \u003Ccode\u003Edata-*\u003C/code\u003E, \u003Ccode\u003Eid\u003C/code\u003E, \u003Ccode\u003E@onclick\u003C/code\u003E, \u2026).",
               "required": false,
               "inherited": true
             },
@@ -7621,7 +9438,7 @@
             {
               "name": "Id",
               "type": "string",
-              "summary": "Explicit id of the search input; needed by a \u003Ccode\u003EFieldLabel For\u003C/code\u003E.",
+              "summary": "The id of the search input; the default shell passes the root\u0026#39;s control id \u2014 an explicit combobox \u003Ccode\u003EId\u003C/code\u003E or the enclosing \u003Ccode\u003EField\u003C/code\u003E\u0026#39;s control id \u2014 so a \u003Ccode\u003EFieldLabel For\u003C/code\u003E needs no explicit value.",
               "required": false,
               "inherited": false
             },
@@ -7706,6 +9523,20 @@
               "type": "TItem",
               "summary": "The value this option represents.",
               "required": true,
+              "inherited": false
+            },
+            {
+              "name": "AriaPosInSet",
+              "type": "int",
+              "summary": "The 1-based position of the option in the listbox (\u003Ccode\u003Earia-posinset\u003C/code\u003E). \u003Ccode\u003E0\u003C/code\u003E omits the attribute.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "AriaSetSize",
+              "type": "int",
+              "summary": "The number of options in the listbox (\u003Ccode\u003Earia-setsize\u003C/code\u003E), so assistive tech reports \u0026quot;3 of 5000\u0026quot; even while a virtualized list renders only a window of options. \u003Ccode\u003E0\u003C/code\u003E omits the attribute.",
+              "required": false,
               "inherited": false
             },
             {
@@ -10341,16 +12172,9 @@
           "displayName": "DataTable\u003CTItem\u003E",
           "fullName": "DB.Blazor.ShadcnUI.Components.DataTable\u00601",
           "summary": "The deep-data-table additions: persisted settings, shift/range selection, typed-column defaults and the opt-in responsive card mode. Every member is additive and off by default, so a table that does not set them keeps rendering exactly as before.",
-          "remarks": "\u003Cp\u003E\u003Ccode\u003ERowDetail\u003C/code\u003E describes a single detail panel per row. \u003Ccode\u003ELoadChildData\u003C/code\u003E instead loads a list of child items that render as real table rows below the parent, with their own expanders: a tree table. The two compose \u2014 a row can show a detail panel and child rows. \u003C/p\u003E\u003Cp\u003E Child lists are cached per parent row id (the expansion key), so expanding, collapsing and re-expanding issues one load. A failed load is cached as an error row and is not retried until the cache is cleared (a changed \u003Ccode\u003EItems\u003C/code\u003E reference clears it); the exception is not rethrown because one broken branch must not take the whole table down. A loading row is rendered while the task is in flight. \u003C/p\u003E",
+          "remarks": "\u003Cp\u003E The window is a pure render decision: \u003Ccode\u003EColumnWindow\u003C/code\u003E is the index of the first non-pinned visible column to render and \u003Ccode\u003EVisibleColumnCount\u003C/code\u003E bounds how many of them render. \u003Ccode\u003EPinning\u003C/code\u003E columns always render \u2014 start-pinned ones first, end-pinned ones last \u2014 because a sticky cell that stops existing is worse than a wide table. Everything that spans the row (the empty/loading rows, the group rows, the footer, the expanded detail row and the custom \u003Ccode\u003ERowRender\u003C/code\u003E body) spans the rendered columns, so \u003Ccode\u003Ecolspan\u003C/code\u003E stays exactly one table wide in both modes. \u003C/p\u003E\u003Cp\u003E The bounded window is deliberately preferred over \u003Ccode\u003Econtent-visibility: auto\u003C/code\u003E on the cells. On a table cell that property applies size containment when the cell is skipped, which removes the cell\u0026#39;s intrinsic contribution from the table\u0026#39;s auto layout: the browser collapses the column to \u003Ccode\u003Econtain-intrinsic-size\u003C/code\u003E while scrolling and widens it again on the way back, sticky pinned cells (whose offsets depend on the resolved widths) jump with it, and a \u003Ccode\u003Ecolspan\u003C/code\u003E group/footer cell spans cells whose widths are still being guessed. There is no way to prove those three interactions safe, so the port windows the rendered columns in C# instead and lets a consumer drive the window from its own scroll handler. \u003C/p\u003E\u003Cp\u003E The table never owns a scroll position: it renders the requested window, clamps it to the available columns and reports the clamped value through \u003Ccode\u003EColumnWindowChanged\u003C/code\u003E, so a consumer can keep its scroll offset and its window in sync. \u003C/p\u003E",
           "isComponent": true,
           "parameters": [
-            {
-              "name": "AllowColumnVirtualization",
-              "type": "bool",
-              "summary": "Opt-in horizontal column virtualization. The parameters are reserved for the JS-assisted windowing mode: without a scroll-position signal the table cannot know which columns are visible, so the current implementation renders every visible column (a documented limited mode) and preserves column order and pinning exactly. Off by default.",
-              "required": false,
-              "inherited": false
-            },
             {
               "name": "AllowRowEdit",
               "type": "bool",
@@ -10401,9 +12225,9 @@
               "inherited": false
             },
             {
-              "name": "ColumnVirtualizationOverscanCount",
+              "name": "ColumnWindow",
               "type": "int",
-              "summary": "Extra columns the future \u003Ccode\u003EAllowColumnVirtualization\u003C/code\u003E window would render on each side of the viewport. Defaults to \u003Ccode\u003E1\u003C/code\u003E; it has no effect in the current limited mode, which always renders the full column set.",
+              "summary": "The index of the first non-pinned visible column in the \u003Ccode\u003EVirtualizeColumns\u003C/code\u003E window. The table clamps it to the available columns and reports the clamped value through \u003Ccode\u003EColumnWindowChanged\u003C/code\u003E; it never reads or writes a horizontal scroll position.",
               "required": false,
               "inherited": false
             },
@@ -10681,6 +12505,13 @@
               "inherited": false
             },
             {
+              "name": "SelectionBarContent",
+              "type": "RenderFragment\u003Cint\u003E",
+              "summary": "Custom content of the selection action bar, placed next to the count; it receives the number of selected rows. When \u003Ccode\u003Enull\u003C/code\u003E the bar shows the localized \u0026quot;{0} selected\u0026quot; text.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "SelectionMode",
               "type": "DataTableSelectionMode",
               "summary": "How rows are selected. The default, \u003Ccode\u003ECheckBox\u003C/code\u003E, renders the leading checkbox column as before; \u003Ccode\u003ESingle\u003C/code\u003E and \u003Ccode\u003EMultiple\u003C/code\u003E select on a row click instead, and \u003Ccode\u003ENone\u003C/code\u003E disables selection. Selection still requires \u003Ccode\u003ERowId\u003C/code\u003E and \u003Ccode\u003ESelectable\u003C/code\u003E.",
@@ -10698,6 +12529,13 @@
               "name": "ShowExpandAll",
               "type": "bool",
               "summary": "Renders the \u0026quot;Expand all rows\u0026quot;/\u0026quot;Collapse all rows\u0026quot; toolbar button when \u003Ccode\u003ERowDetail\u003C/code\u003E or \u003Ccode\u003ELoadChildData\u003C/code\u003E is set. Defaults to \u003Ccode\u003Etrue\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "ShowFilterMenu",
+              "type": "bool",
+              "summary": "Adds the \u003Ccode\u003EDataTableFilterMenu 1\u003C/code\u003E \u2014 a single \u0026quot;Filter\u0026quot; button with the active filter count, a searchable column list and a \u0026quot;Clear all\u0026quot; action \u2014 next to the toolbar filter controls. Off by default, so \u003Ccode\u003EDataTableFilterBar 1\u003C/code\u003E stays the default and compact path.",
               "required": false,
               "inherited": false
             },
@@ -10737,6 +12575,13 @@
               "inherited": false
             },
             {
+              "name": "ShowSelectionBar",
+              "type": "bool",
+              "summary": "Renders the selection action bar above the toolbar and the table while at least one row is selected. Defaults to \u003Ccode\u003Etrue\u003C/code\u003E; the bar is never rendered without a selection.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "ShowToolbar",
               "type": "bool",
               "summary": "Shows the toolbar (global filter, column filters, \u0026quot;Reset\u0026quot; and the \u0026quot;View\u0026quot; dropdown).",
@@ -10765,6 +12610,13 @@
               "inherited": false
             },
             {
+              "name": "VirtualizeColumns",
+              "type": "bool",
+              "summary": "Renders a bounded window of the visible columns instead of all of them. Off by default, so a table that does not set it renders exactly as before.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "VirtualizeItemSize",
               "type": "float",
               "summary": "Estimated row height in pixels used by \u003Ccode\u003EVirtualize\u003C/code\u003E before measuring.",
@@ -10775,6 +12627,13 @@
               "name": "VirtualizeOverscanCount",
               "type": "int",
               "summary": "Extra rows rendered above and below the viewport by \u003Ccode\u003EVirtualize\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "VisibleColumnCount",
+              "type": "int",
+              "summary": "How many non-pinned visible columns \u003Ccode\u003EVirtualizeColumns\u003C/code\u003E renders at once. Defaults to \u003Ccode\u003E8\u003C/code\u003E; a value below \u003Ccode\u003E1\u003C/code\u003E renders every visible column.",
               "required": false,
               "inherited": false
             },
@@ -10833,6 +12692,13 @@
               "name": "ColumnWidthsChanged",
               "type": "EventCallback\u003CIReadOnlyDictionary\u003Cstring, double\u003E\u003E",
               "summary": "Raised after a resize with the effective widths, keyed by column id. The dictionary contains every column that has a width, either from a drag/keyboard resize or from \u003Ccode\u003EWidth\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "ColumnWindowChanged",
+              "type": "EventCallback\u003Cint\u003E",
+              "summary": "Raised with the effective window start when the table had to move or clamp \u003Ccode\u003EColumnWindow\u003C/code\u003E (for example after a column was hidden, ordered, pinned or a new column set arrived). A consumer that keeps its own scroll offset updates that offset here.",
               "required": false,
               "inherited": false
             },
@@ -10950,7 +12816,7 @@
           "displayName": "DataTableFilterBar\u003CTItem\u003E",
           "fullName": "DB.Blazor.ShadcnUI.Components.DataTableFilterBar\u00601",
           "summary": "The toolbar filter controls of a \u003Ccode\u003EDataTable 1\u003C/code\u003E, extracted so a consumer can place them outside the table (for example in a page header). It renders the same text inputs and faceted popovers as the table toolbar \u2014 or, in \u003Ccode\u003EAdvanced\u003C/code\u003E mode, one popover per column with an operator and up to two conditions \u2014 and reports the complete filter state through \u003Ccode\u003ESelectedChanged\u003C/code\u003E.",
-          "remarks": "\u003Cp\u003E The component is controlled: \u003Ccode\u003ESelected\u003C/code\u003E is the source of truth and a toggle only raises \u003Ccode\u003ESelectedChanged\u003C/code\u003E. \u003Ccode\u003EDataTable 1\u003C/code\u003E uses it internally and additionally supplies \u003Ccode\u003EFacetOptions\u003C/code\u003E and \u003Ccode\u003EFacetCount\u003C/code\u003E so the popover keeps its live counts; standalone consumers get the options from \u003Ccode\u003EFacets\u003C/code\u003E and no counts. \u003C/p\u003E\u003Cp\u003E\u003Ccode\u003EOnReset\u003C/code\u003E wins when it has a delegate; otherwise Reset raises \u003Ccode\u003ESelectedChanged\u003C/code\u003E with an empty list, so the component works without a table. \u003C/p\u003E\u003Cp\u003E In advanced mode a filter is a \u003Ccode\u003EDataTableColumnFilter\u003C/code\u003E whose \u003Ccode\u003EConditions\u003C/code\u003E hold the active condition slots and whose \u003Ccode\u003ELogicalOperator\u003C/code\u003E joins them. Blank slots are kept so the second row stays in place while the first one is edited; the table ignores them. \u003C/p\u003E",
+          "remarks": "\u003Cp\u003E The component is controlled: \u003Ccode\u003ESelected\u003C/code\u003E is the source of truth and a toggle only raises \u003Ccode\u003ESelectedChanged\u003C/code\u003E. \u003Ccode\u003EDataTable 1\u003C/code\u003E uses it internally and additionally supplies \u003Ccode\u003EFacetOptions\u003C/code\u003E and \u003Ccode\u003EFacetCount\u003C/code\u003E so the popover keeps its live counts; standalone consumers get the options from \u003Ccode\u003EFacets\u003C/code\u003E and no counts. \u003C/p\u003E\u003Cp\u003E The editor of one column is \u003Ccode\u003EDataTableFilterColumnEditor 1\u003C/code\u003E, shared with \u003Ccode\u003EDataTableFilterMenu 1\u003C/code\u003E: the operator defaults, the two-condition group and the facet toggles live in one place, and this component owns the triggers, their badges and Reset. \u003C/p\u003E\u003Cp\u003E\u003Ccode\u003EOnReset\u003C/code\u003E wins when it has a delegate; otherwise Reset raises \u003Ccode\u003ESelectedChanged\u003C/code\u003E with an empty list, so the component works without a table. \u003C/p\u003E\u003Cp\u003E In advanced mode a filter is a \u003Ccode\u003EDataTableColumnFilter\u003C/code\u003E whose \u003Ccode\u003EConditions\u003C/code\u003E hold the active condition slots and whose \u003Ccode\u003ELogicalOperator\u003C/code\u003E joins them. Blank slots are kept so the second row stays in place while the first one is edited; the table ignores them. \u003C/p\u003E",
           "isComponent": true,
           "parameters": [
             {
@@ -11029,6 +12895,237 @@
               "name": "SelectedChanged",
               "type": "EventCallback\u003CIReadOnlyList\u003CDataTableColumnFilter\u003E\u003E",
               "summary": "Raised with the complete filter state after a text change, a facet toggle or a clear.",
+              "required": false,
+              "inherited": false
+            }
+          ],
+          "properties": [],
+          "methods": []
+        },
+        {
+          "name": "DataTableFilterColumnEditor\u00601",
+          "displayName": "DataTableFilterColumnEditor\u003CTItem\u003E",
+          "fullName": "DB.Blazor.ShadcnUI.Components.DataTableFilterColumnEditor\u00601",
+          "summary": "The filter editor of one column, shared by \u003Ccode\u003EDataTableFilterBar 1\u003C/code\u003E and \u003Ccode\u003EDataTableFilterMenu 1\u003C/code\u003E: the advanced operator/condition rows in \u003Ccode\u003EAdvanced\u003C/code\u003E, otherwise the compact text input or the faceted multi-select of the column.",
+          "remarks": "\u003Cp\u003E The component is controlled exactly like the bar: \u003Ccode\u003ESelected\u003C/code\u003E is the source of truth and every toggle reports the next complete list through \u003Ccode\u003ESelectedChanged\u003C/code\u003E. The operator defaults, the two-condition group merge and the facet toggles live in one place (\u003Ccode\u003EDataTableFilterColumnState\u0026lt;TItem\u0026gt;\u003C/code\u003E), so the bar and the menu cannot drift apart. \u003C/p\u003E\u003Cp\u003E It renders no root element: the caller supplies the surrounding popover, panel or row. That keeps the bar\u0026#39;s \u003Ccode\u003EPopoverContent\u003C/code\u003E spacing and the menu\u0026#39;s panel padding unchanged. \u003C/p\u003E",
+          "isComponent": true,
+          "parameters": [
+            {
+              "name": "Column",
+              "type": "DataTableColumn\u003CTItem\u003E",
+              "summary": "The column whose filter is edited.",
+              "required": true,
+              "inherited": false
+            },
+            {
+              "name": "ConditionMode",
+              "type": "DataTableFilterMode",
+              "summary": "How many advanced condition rows the editor offers (one for \u003Ccode\u003ESimple\u003C/code\u003E).",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "FacetCount",
+              "type": "Func\u003CDataTableColumn\u003CTItem\u003E, string, int\u003E",
+              "summary": "Facet count source; when omitted the options render without a count.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "FacetOptions",
+              "type": "Func\u003CDataTableColumn\u003CTItem\u003E, IReadOnlyList\u003CDataTableFacetOption\u003E\u003E",
+              "summary": "Facet option source; when omitted the column\u0026#39;s \u003Ccode\u003EFacets\u003C/code\u003E is used.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Mode",
+              "type": "DataTableFilterMode",
+              "summary": "The shape of the editor: \u003Ccode\u003EAdvanced\u003C/code\u003E renders the operator and condition rows, \u003Ccode\u003ESimple\u003C/code\u003E the compact text or facet control.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Selected",
+              "type": "IReadOnlyList\u003CDataTableColumnFilter\u003E",
+              "summary": "The active column filters; the editor never keeps its own copy.",
+              "required": false,
+              "inherited": false
+            }
+          ],
+          "events": [
+            {
+              "name": "SelectedChanged",
+              "type": "EventCallback\u003CIReadOnlyList\u003CDataTableColumnFilter\u003E\u003E",
+              "summary": "Raised with the complete filter state after a term, operator, condition or facet change.",
+              "required": false,
+              "inherited": false
+            }
+          ],
+          "properties": [],
+          "methods": []
+        },
+        {
+          "name": "DataTableFilterMenu\u00601",
+          "displayName": "DataTableFilterMenu\u003CTItem\u003E",
+          "fullName": "DB.Blazor.ShadcnUI.Components.DataTableFilterMenu\u00601",
+          "summary": "A compact, Linear-style filter surface for a \u003Ccode\u003EDataTable 1\u003C/code\u003E: an outline \u0026quot;Filter\u0026quot; button carrying the number of active filters, a popover that searches the filterable columns, the chosen column\u0026#39;s editor and a \u0026quot;Clear all\u0026quot; action.",
+          "remarks": "\u003Cp\u003E The component is controlled exactly like \u003Ccode\u003EDataTableFilterBar 1\u003C/code\u003E: \u003Ccode\u003ESelected\u003C/code\u003E is the source of truth and every change raises \u003Ccode\u003ESelectedChanged\u003C/code\u003E with the complete list. \u003Ccode\u003EDataTable 1\u003C/code\u003E feeds both surfaces from the same table state, so enabling \u003Ccode\u003EShowFilterMenu\u003C/code\u003E never duplicates a filter. \u003C/p\u003E\u003Cp\u003E The editor is \u003Ccode\u003EDataTableFilterColumnEditor 1\u003C/code\u003E, the same component the bar uses, so the operator defaults, the two-condition AND/OR group and the facet toggles behave identically in both surfaces. \u003Ccode\u003EMode\u003C/code\u003E and \u003Ccode\u003EConditionMode\u003C/code\u003E pick the editor shape the same way the bar\u0026#39;s parameters do. \u003C/p\u003E\u003Cp\u003E\u003Ccode\u003EOnReset\u003C/code\u003E wins when it has a delegate; otherwise \u0026quot;Clear all\u0026quot; raises \u003Ccode\u003ESelectedChanged\u003C/code\u003E with an empty list, so the menu also works without a table. \u003C/p\u003E",
+          "isComponent": true,
+          "parameters": [
+            {
+              "name": "Columns",
+              "type": "IReadOnlyList\u003CDataTableColumn\u003CTItem\u003E\u003E",
+              "summary": "The columns the menu may offer; only the filterable ones are listed.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "ConditionMode",
+              "type": "DataTableFilterMode",
+              "summary": "How many advanced condition rows the editor offers; ignored by the simple mode.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "FacetCount",
+              "type": "Func\u003CDataTableColumn\u003CTItem\u003E, string, int\u003E",
+              "summary": "Facet count source; when omitted the facet options render without a count.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "FacetOptions",
+              "type": "Func\u003CDataTableColumn\u003CTItem\u003E, IReadOnlyList\u003CDataTableFacetOption\u003E\u003E",
+              "summary": "Facet option source; when omitted the column\u0026#39;s \u003Ccode\u003EFacets\u003C/code\u003E is used.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Label",
+              "type": "string",
+              "summary": "The trigger label; defaults to the localized \u0026quot;Filter\u0026quot;.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Mode",
+              "type": "DataTableFilterMode",
+              "summary": "The editor shape: \u003Ccode\u003ESimple\u003C/code\u003E (the default) edits the compact text/facet filter, \u003Ccode\u003EAdvanced\u003C/code\u003E the operator and condition rows.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "SearchPlaceholder",
+              "type": "string",
+              "summary": "The search placeholder; defaults to the localized \u0026quot;Search filters\u2026\u0026quot;.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Selected",
+              "type": "IReadOnlyList\u003CDataTableColumnFilter\u003E",
+              "summary": "The active column filters; the menu never keeps its own copy.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "AdditionalAttributes",
+              "type": "IReadOnlyDictionary\u003Cstring, object\u003E",
+              "summary": "Any unmatched attribute is splatted onto the root element (\u003Ccode\u003Earia-*\u003C/code\u003E, \u003Ccode\u003Edata-*\u003C/code\u003E, \u003Ccode\u003Eid\u003C/code\u003E, \u003Ccode\u003E@onclick\u003C/code\u003E, \u2026).",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Class",
+              "type": "string",
+              "summary": "Extra classes, merged with the component\u0026#39;s own class list through \u003Ccode\u003EMerge\u003C/code\u003E.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Style",
+              "type": "string",
+              "summary": "Inline style for the root element.",
+              "required": false,
+              "inherited": true
+            }
+          ],
+          "events": [
+            {
+              "name": "OnReset",
+              "type": "EventCallback",
+              "summary": "Raised when \u0026quot;Clear all\u0026quot; is pressed. Without a delegate the menu reports an empty list.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "SelectedChanged",
+              "type": "EventCallback\u003CIReadOnlyList\u003CDataTableColumnFilter\u003E\u003E",
+              "summary": "Raised with the complete filter state after an edit or \u0026quot;Clear all\u0026quot;.",
+              "required": false,
+              "inherited": false
+            }
+          ],
+          "properties": [],
+          "methods": []
+        },
+        {
+          "name": "DataTableSelectionBar",
+          "displayName": "DataTableSelectionBar",
+          "fullName": "DB.Blazor.ShadcnUI.Components.DataTableSelectionBar",
+          "summary": "A compact action bar for a row selection: the selected-row count, the content the consumer wants next to it and a clear button. \u003Ccode\u003EDataTable 1\u003C/code\u003E renders it above its toolbar while rows are selected; standalone it is fully controlled through \u003Ccode\u003ESelectedCount\u003C/code\u003E and \u003Ccode\u003EOnClear\u003C/code\u003E.",
+          "remarks": "The count is the only live region (\u003Ccode\u003Erole=\u0026quot;status\u0026quot;\u003C/code\u003E \u002B \u003Ccode\u003Earia-live=\u0026quot;polite\u0026quot;\u003C/code\u003E), so every selection change is announced once. \u003Ccode\u003EChildContent\u003C/code\u003E replaces the default localized \u0026quot;{0} selected\u0026quot; label and receives the same count, which keeps a custom bar in sync without re-reading the table state.",
+          "isComponent": true,
+          "parameters": [
+            {
+              "name": "ChildContent",
+              "type": "RenderFragment\u003Cint\u003E",
+              "summary": "Custom content next to the count, for example a \u0026quot;Delete\u0026quot; or \u0026quot;Export\u0026quot; button. It receives the selected-row count; when omitted the bar renders the localized \u0026quot;{0} selected\u0026quot; text.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "ClearLabel",
+              "type": "string",
+              "summary": "Label of the clear button. Defaults to the localized \u0026quot;Clear\u0026quot;.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "SelectedCount",
+              "type": "int",
+              "summary": "The number of selected rows, rendered by the default label and passed to \u003Ccode\u003EChildContent\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "AdditionalAttributes",
+              "type": "IReadOnlyDictionary\u003Cstring, object\u003E",
+              "summary": "Any unmatched attribute is splatted onto the root element (\u003Ccode\u003Earia-*\u003C/code\u003E, \u003Ccode\u003Edata-*\u003C/code\u003E, \u003Ccode\u003Eid\u003C/code\u003E, \u003Ccode\u003E@onclick\u003C/code\u003E, \u2026).",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Class",
+              "type": "string",
+              "summary": "Extra classes, merged with the component\u0026#39;s own class list through \u003Ccode\u003EMerge\u003C/code\u003E.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Style",
+              "type": "string",
+              "summary": "Inline style for the root element.",
+              "required": false,
+              "inherited": true
+            }
+          ],
+          "events": [
+            {
+              "name": "OnClear",
+              "type": "EventCallback",
+              "summary": "Raised when the clear button is pressed. The bar hides itself only when the owner clears the selection.",
               "required": false,
               "inherited": false
             }
@@ -14947,6 +17044,13 @@
           "isComponent": true,
           "parameters": [
             {
+              "name": "Invalid",
+              "type": "bool",
+              "summary": "Forces the invalid state (and the \u003Ccode\u003Earia-invalid\u003C/code\u003E/\u003Ccode\u003Edata-invalid\u003C/code\u003E the control renders). \u003Ccode\u003Etrue\u003C/code\u003E wins over the messages the ambient \u003Ccode\u003EEditContext\u003C/code\u003E reports.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "Orientation",
               "type": "FieldOrientation",
               "default": "Vertical",
@@ -15164,7 +17268,7 @@
             {
               "name": "For",
               "type": "string",
-              "summary": "Id of the labelled control (\u003Ccode\u003Efor\u003C/code\u003E).",
+              "summary": "Id of the labelled control (\u003Ccode\u003Efor\u003C/code\u003E). When omitted the enclosing \u003Ccode\u003EField\u003C/code\u003E supplies its control id, so the label points at the control without hand-wiring.",
               "required": false,
               "inherited": false
             },
@@ -16070,7 +18174,7 @@
           "displayName": "Input",
           "fullName": "DB.Blazor.ShadcnUI.Components.Input",
           "summary": "shadcn/ui \u003Ccode\u003EInput\u003C/code\u003E: a native \u003Ccode\u003E\u0026lt;input\u0026gt;\u003C/code\u003E with the upstream slot/class contract.",
-          "remarks": "\u003Cp\u003E The port stays a thin, fully controlled component: \u003Ccode\u003EValue\u003C/code\u003E is the rendered value and \u003Ccode\u003EValueChanged\u003C/code\u003E fires on \u003Ccode\u003Einput\u003C/code\u003E, exactly like the uncontrolled React input. \u003C/p\u003E\u003Cp\u003E The optional \u003Ccode\u003EMask\u003C/code\u003E adds diceui\u0026#39;s \u003Ccode\u003EMaskInput\u003C/code\u003E behaviour without changing the no-mask path: \u003Ccode\u003E0\u003C/code\u003E accepts a digit, \u003Ccode\u003EA\u003C/code\u003E a letter, \u003Ccode\u003E*\u003C/code\u003E a letter or digit, and every other character is a literal. The value is formatted in C# on every render (the server-side fallback) and the \u003Ccode\u003Edp-input-mask.js\u003C/code\u003E module re-formats in place while the user types so the caret does not jump. \u003Ccode\u003EUnmaskedValue\u003C/code\u003E exposes the token characters, and \u003Ccode\u003EUnmaskedValueChanged\u003C/code\u003E fires once per accepted change. \u003C/p\u003E\u003Cp\u003E Unlike diceui\u0026#39;s component, the port does not bundle named presets (phone, currency, \u2026), \u003Ccode\u003EIntl.NumberFormat\u003C/code\u003E currency formatting or the validator callbacks. A consumer composes those from a mask now, and validation still runs through \u003Ccode\u003EEditForm\u003C/code\u003E: a mask change notifies the field described by \u003Ccode\u003EValueExpression\u003C/code\u003E. \u003C/p\u003E",
+          "remarks": "\u003Cp\u003E The port stays a thin, fully controlled component: \u003Ccode\u003EValue\u003C/code\u003E is the rendered value and \u003Ccode\u003EValueChanged\u003C/code\u003E fires on \u003Ccode\u003Einput\u003C/code\u003E, exactly like the uncontrolled React input. \u003C/p\u003E\u003Cp\u003E The optional \u003Ccode\u003EMask\u003C/code\u003E adds diceui\u0026#39;s \u003Ccode\u003EMaskInput\u003C/code\u003E behaviour without changing the no-mask path: \u003Ccode\u003E0\u003C/code\u003E accepts a digit, \u003Ccode\u003EA\u003C/code\u003E a letter, \u003Ccode\u003E*\u003C/code\u003E a letter or digit, and every other character is a literal. The value is formatted in C# on every render (the server-side fallback) and the \u003Ccode\u003Edp-input-mask.js\u003C/code\u003E module re-formats in place while the user types so the caret does not jump. \u003Ccode\u003EUnmaskedValue\u003C/code\u003E exposes the token characters, and \u003Ccode\u003EUnmaskedValueChanged\u003C/code\u003E fires once per accepted change. \u003C/p\u003E\u003Cp\u003E Unlike diceui\u0026#39;s component, the port does not bundle named presets (phone, credit card, \u2026) or the validator callbacks: a consumer composes a preset from a mask. The currency scenario is a first-class \u003Ccode\u003ECurrency\u003C/code\u003E parameter instead of a preset \u2014 the amount is formatted from .NET\u0026#39;s culture data rather than \u003Ccode\u003EIntl.NumberFormat\u003C/code\u003E, and the string contract of \u003Ccode\u003EValue\u003C/code\u003E is unchanged. Validation still runs through \u003Ccode\u003EEditForm\u003C/code\u003E: a mask or currency change notifies the field described by \u003Ccode\u003EValueExpression\u003C/code\u003E. \u003C/p\u003E",
           "isComponent": true,
           "parameters": [
             {
@@ -16091,6 +18195,27 @@
               "name": "Clearable",
               "type": "bool",
               "summary": "Renders a clear button inside the field while it has a value. The button resets \u003Ccode\u003EValue\u003C/code\u003E (and the mask tokens) through the normal change callbacks, moves focus back to the input, and is never rendered on a disabled or read-only field. The field gains a positioned wrapper, so sizing classes belong on the wrapper\u0026#39;s parent (for example \u003Ccode\u003EField\u003C/code\u003E) or on \u003Ccode\u003EClass\u003C/code\u003E, which lands on that wrapper.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Currency",
+              "type": "string",
+              "summary": "ISO 4217 currency code (for example \u003Ccode\u003EUSD\u003C/code\u003E, \u003Ccode\u003EEUR\u003C/code\u003E or \u003Ccode\u003ERUB\u003C/code\u003E). When set, the field shows \u003Ccode\u003EValue\u003C/code\u003E in the culture\u0026#39;s currency format while it is not focused (\u003Ccode\u003E$1,234.50\u003C/code\u003E) and the raw number while it is focused (\u003Ccode\u003E1234.5\u003C/code\u003E), so the amount stays editable; a typed, pasted or already formatted value commits as the raw decimal text (\u003Ccode\u003E1234.5\u003C/code\u003E, \u003Ccode\u003E1299.99\u003C/code\u003E) through \u003Ccode\u003EValueChanged\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "CurrencyCulture",
+              "type": "CultureInfo",
+              "summary": "Culture of the currency display and of parsing: its symbol placement, group/decimal separators and currency digits. \u003Ccode\u003Enull\u003C/code\u003E follows \u003Ccode\u003ECurrentCulture\u003C/code\u003E. It is consulted only while \u003Ccode\u003ECurrency\u003C/code\u003E is set, so a host that localizes the UI localizes the amount with it.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "CurrencyDecimals",
+              "type": "int?",
+              "summary": "Fraction digits of the currency display. \u003Ccode\u003Enull\u003C/code\u003E uses the culture\u0026#39;s currency digits (two for \u003Ccode\u003EUSD\u003C/code\u003E), raised to the raw value\u0026#39;s own scale so an unrounded amount is not silently rounded away in the display. An explicit number wins and rounds the display only \u2014 \u003Ccode\u003EValue\u003C/code\u003E keeps every digit that was typed.",
               "required": false,
               "inherited": false
             },
@@ -16798,7 +18923,7 @@
           "displayName": "InputOTP",
           "fullName": "DB.Blazor.ShadcnUI.Components.InputOTP",
           "summary": "shadcn/ui \u003Ccode\u003EInputOTP\u003C/code\u003E. Radix renders one real input and mirrors its characters into slots; the Blazor port keeps that shape: the input is transparent and the slots paint the value.",
-          "remarks": "\u003Cp\u003E\u003Ccode\u003Einput-otp\u003C/code\u003E never lets a collapsed caret sit between characters: the caret always covers one slot, so typing over an existing character replaces it. \u003Ccode\u003Edp-shadcn.js\u003C/code\u003E normalises the real input\u0026#39;s selection that way and reports it through \u003Ccode\u003ESetSelection\u003C/code\u003E; the slots then paint the active range and the fake caret exactly like the React slot context. \u003C/p\u003E\u003Cp\u003E A \u003Ccode\u003EPattern\u003C/code\u003E made of \u003Ccode\u003E#\u003C/code\u003E/\u003Ccode\u003EA\u003C/code\u003E/\u003Ccode\u003E*\u003C/code\u003E markers is a segment mask. The value stays compact (separators are never stored); the markup renders the separators as \u003Ccode\u003Einput-otp-separator\u003C/code\u003E literals between the slot groups. A pattern without markers keeps the historical regular-expression meaning, so existing call sites (for example \u003Ccode\u003EPattern=\u0026quot;^[0-9]$\u0026quot;\u003C/code\u003E) behave exactly as before. \u003C/p\u003E",
+          "remarks": "\u003Cp\u003E\u003Ccode\u003Einput-otp\u003C/code\u003E never lets a collapsed caret sit between characters: the caret always covers one slot, so typing over an existing character replaces it. \u003Ccode\u003Edp-shadcn.js\u003C/code\u003E normalises the real input\u0026#39;s selection that way and reports it through \u003Ccode\u003ESetSelection\u003C/code\u003E; the slots then paint the active range and the fake caret exactly like the React slot context. \u003C/p\u003E\u003Cp\u003E A \u003Ccode\u003EPattern\u003C/code\u003E made of \u003Ccode\u003E#\u003C/code\u003E/\u003Ccode\u003EA\u003C/code\u003E/\u003Ccode\u003E*\u003C/code\u003E markers is a segment mask. The value stays compact (separators are never stored); the markup renders the separators as \u003Ccode\u003Einput-otp-separator\u003C/code\u003E literals between the slot groups. A pattern without markers is a regular expression, so call sites such as \u003Ccode\u003EPattern=\u0026quot;^[0-9]$\u0026quot;\u003C/code\u003E keep filtering one character at a time. \u003C/p\u003E",
           "isComponent": true,
           "parameters": [
             {
@@ -18269,6 +20394,13 @@
               "name": "Href",
               "type": "string",
               "summary": "When set the marker renders as a link (shadcn\u0026#39;s \u003Ccode\u003EasChild\u003C/code\u003E).",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Status",
+              "type": "AiPartStatus?",
+              "summary": "Lifecycle of the marker: renders \u003Ccode\u003Edata-status\u003C/code\u003E and \u003Ccode\u003Earia-busy=\u0026quot;true\u0026quot;\u003C/code\u003E while \u003Ccode\u003ERunning\u003C/code\u003E. \u003Ccode\u003Enull\u003C/code\u003E (the default) renders neither.",
               "required": false,
               "inherited": false
             },
@@ -19806,6 +21938,20 @@
               "inherited": false
             },
             {
+              "name": "Status",
+              "type": "AiPartStatus?",
+              "summary": "Lifecycle of the message body: renders \u003Ccode\u003Edata-status\u003C/code\u003E and \u003Ccode\u003Earia-busy=\u0026quot;true\u0026quot;\u003C/code\u003E while \u003Ccode\u003ERunning\u003C/code\u003E. \u003Ccode\u003Enull\u003C/code\u003E (the default) renders neither.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Streaming",
+              "type": "bool",
+              "summary": "Marks the message as \u003Ccode\u003ERunning\u003C/code\u003E while a reply streams in.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "AdditionalAttributes",
               "type": "IReadOnlyDictionary\u003Cstring, object\u003E",
               "summary": "Any unmatched attribute is splatted onto the root element (\u003Ccode\u003Earia-*\u003C/code\u003E, \u003Ccode\u003Edata-*\u003C/code\u003E, \u003Ccode\u003Eid\u003C/code\u003E, \u003Ccode\u003E@onclick\u003C/code\u003E, \u2026).",
@@ -19885,6 +22031,20 @@
           "summary": "The content column of a Message.",
           "isComponent": true,
           "parameters": [
+            {
+              "name": "Status",
+              "type": "AiPartStatus?",
+              "summary": "Lifecycle of the content: renders \u003Ccode\u003Edata-status\u003C/code\u003E and \u003Ccode\u003Earia-busy=\u0026quot;true\u0026quot;\u003C/code\u003E while \u003Ccode\u003ERunning\u003C/code\u003E. \u003Ccode\u003Enull\u003C/code\u003E (the default) renders neither.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Streaming",
+              "type": "bool",
+              "summary": "Marks the content as \u003Ccode\u003ERunning\u003C/code\u003E while a reply streams in.",
+              "required": false,
+              "inherited": false
+            },
             {
               "name": "AdditionalAttributes",
               "type": "IReadOnlyDictionary\u003Cstring, object\u003E",
@@ -21172,8 +23332,8 @@
           "name": "NumberField",
           "displayName": "NumberField",
           "fullName": "DB.Blazor.ShadcnUI.Components.NumberField",
-          "summary": "ReUI \u003Ccode\u003ENumberField\u003C/code\u003E: a locale-aware numeric input with \u003Ccode\u003EMin\u003C/code\u003E/\u003Ccode\u003EMax\u003C/code\u003E/\u003Ccode\u003EStep\u003C/code\u003E, optional fixed decimals, external steppers, tolerant parsing and \u003Ccode\u003EEditForm\u003C/code\u003E integration.",
-          "remarks": "\u003Cp\u003E ReUI wraps Base UI\u0026#39;s \u003Ccode\u003ENumberField\u003C/code\u003E (a React controlled input). The port keeps the same behavioural contract \u2014 a value in, a value out, increment/decrement buttons and keyboard stepping \u2014 but implements it entirely in C#: the browser renders a plain \u003Ccode\u003Etype=\u0026quot;text\u0026quot;\u003C/code\u003E input with \u003Ccode\u003Einputmode=\u0026quot;decimal\u0026quot;\u003C/code\u003E and the component parses it, so \u003Ccode\u003E\u0026quot;1 234,56\u0026quot;\u003C/code\u003E, \u003Ccode\u003E\u0026quot;1.234,56\u0026quot;\u003C/code\u003E and \u003Ccode\u003E\u0026quot;1,234.56\u0026quot;\u003C/code\u003E all commit to the same decimal. No JS module is needed (Base UI uses one for caret-preserving formatting; the port formats on blur/Enter instead, and shows a plain culture number while the field is focused so a currency/percent format stays editable). \u003C/p\u003E\u003Cp\u003E Deliberate differences from ReUI: the scrub area is not ported (it needs pointer capture and a cursor overlay), there is no \u003Ccode\u003EScrubArea\u003C/code\u003E label composition, and \u003Ccode\u003EName\u003C/code\u003E posts the raw numeric value rather than a locale-formatted string. The value is not clamped while typing (that would fight the user); it clamps on blur/Enter and on every step, like the upstream field\u0026#39;s commit path. \u003C/p\u003E",
+          "summary": "ReUI/diceui \u003Ccode\u003ENumberField\u003C/code\u003E: a locale-aware numeric input with \u003Ccode\u003EMin\u003C/code\u003E/\u003Ccode\u003EMax\u003C/code\u003E/\u003Ccode\u003EStep\u003C/code\u003E, optional fixed decimals, an optional currency, external steppers, an optional scrub grip and wheel stepping, tolerant parsing and \u003Ccode\u003EEditForm\u003C/code\u003E integration.",
+          "remarks": "\u003Cp\u003E ReUI wraps Base UI\u0026#39;s \u003Ccode\u003ENumberField\u003C/code\u003E (a React controlled input). The port keeps the same behavioural contract \u2014 a value in, a value out, increment/decrement buttons, keyboard stepping and optional scrub \u2014 but implements the arithmetic and the formatting in C#: the browser renders a plain \u003Ccode\u003Etype=\u0026quot;text\u0026quot;\u003C/code\u003E input with \u003Ccode\u003Einputmode=\u0026quot;decimal\u0026quot;\u003C/code\u003E and the component parses it, so \u003Ccode\u003E\u0026quot;1 234,56\u0026quot;\u003C/code\u003E, \u003Ccode\u003E\u0026quot;1.234,56\u0026quot;\u003C/code\u003E, \u003Ccode\u003E\u0026quot;1,234.56\u0026quot;\u003C/code\u003E and a formatted currency string all commit to the same decimal. The field shows a plain culture number while it is focused, so a currency or percent format stays editable, and formats on blur/Enter. \u003C/p\u003E\u003Cp\u003E\u003Ccode\u003EScrub\u003C/code\u003E and \u003Ccode\u003EWheel\u003C/code\u003E add diceui\u0026#39;s two pointer affordances. Neither one is an overlay: the scrub grip is a narrow sibling of the input at the inline start of the group, and the wheel listener sits on the input itself. Both call the same \u003Ccode\u003EStepAsync\u003C/code\u003E path as the steppers and the arrow keys, so rounding, clamping and validation behave identically however the value changed. The grip\u0026#39;s pointer handling lives in \u003Ccode\u003Edp-number-field.js\u003C/code\u003E; the component only receives a signed step count, which keeps the event-per-pixel churn out of the render loop. \u003C/p\u003E\u003Cp\u003E Deliberate differences from ReUI: there is no \u003Ccode\u003EScrubArea\u003C/code\u003E label composition (the grip has a localized \u003Ccode\u003Earia-label\u003C/code\u003E instead), \u003Ccode\u003EName\u003C/code\u003E posts the raw numeric value rather than a locale-formatted string, and \u003Ccode\u003ECurrency\u003C/code\u003E formats with the .NET culture data rather than \u003Ccode\u003EIntl.NumberFormat\u003C/code\u003E. The value is not clamped while typing (that would fight the user); it clamps on blur/Enter and on every step, like the upstream field\u0026#39;s commit path. \u003C/p\u003E",
           "isComponent": true,
           "parameters": [
             {
@@ -21192,16 +23352,23 @@
               "inherited": false
             },
             {
+              "name": "Currency",
+              "type": "string",
+              "summary": "ISO 4217 currency code (for example \u003Ccode\u003EUSD\u003C/code\u003E or \u003Ccode\u003EEUR\u003C/code\u003E). When set, the default display format becomes that currency: its symbol comes from the currency\u0026#39;s own region (\u003Ccode\u003E$\u003C/code\u003E for \u003Ccode\u003EUSD\u003C/code\u003E, \u003Ccode\u003E\u20AC\u003C/code\u003E for \u003Ccode\u003EEUR\u003C/code\u003E) and is placed, grouped and separated by \u003Ccode\u003ECulture\u003C/code\u003E, so \u003Ccode\u003EUSD\u003C/code\u003E in \u003Ccode\u003Een-US\u003C/code\u003E renders \u003Ccode\u003E$1,234.50\u003C/code\u003E and \u003Ccode\u003EEUR\u003C/code\u003E in \u003Ccode\u003Eru-RU\u003C/code\u003E renders \u003Ccode\u003E1 234,50 \u20AC\u003C/code\u003E. A code without a known symbol is rendered as the code itself. The precision comes from \u003Ccode\u003EDecimals\u003C/code\u003E or, when that is unset, from the culture\u0026#39;s currency digits and the value scale. Parsing accepts both the formatted string and a plain number. An explicit \u003Ccode\u003EFormat\u003C/code\u003E still wins for display, and the bound \u003Ccode\u003EValue\u003C/code\u003E and the posted \u003Ccode\u003EName\u003C/code\u003E stay the raw decimal.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "Decimals",
               "type": "int?",
-              "summary": "Fixed number of fraction digits. When set, committed values are rounded to it and the default display format uses it. \u003Ccode\u003Enull\u003C/code\u003E derives the display precision from \u003Ccode\u003EStep\u003C/code\u003E and from the value\u0026#39;s own scale, so \u003Ccode\u003E2.5\u003C/code\u003E is not rounded by step 1.",
+              "summary": "Fixed number of fraction digits. When set, committed values are rounded to it and the default display format uses it. \u003Ccode\u003Enull\u003C/code\u003E derives the display precision from \u003Ccode\u003EStep\u003C/code\u003E and from the value\u0026#39;s own scale, so \u003Ccode\u003E2.5\u003C/code\u003E is not rounded by step 1; a \u003Ccode\u003ECurrency\u003C/code\u003E additionally floors it at the culture\u0026#39;s currency digits.",
               "required": false,
               "inherited": false
             },
             {
               "name": "Format",
               "type": "string",
-              "summary": "Standard or custom numeric format string (for example \u003Ccode\u003EN2\u003C/code\u003E), applied with \u003Ccode\u003ECulture\u003C/code\u003E. \u003Ccode\u003Enull\u003C/code\u003E renders \u003Ccode\u003EN{decimals}\u003C/code\u003E, where the decimals come from \u003Ccode\u003EDecimals\u003C/code\u003E, \u003Ccode\u003EStep\u003C/code\u003E or the value scale, whichever is larger.",
+              "summary": "Standard or custom numeric format string (for example \u003Ccode\u003EN2\u003C/code\u003E or \u003Ccode\u003EC2\u003C/code\u003E), applied with \u003Ccode\u003ECulture\u003C/code\u003E. \u003Ccode\u003Enull\u003C/code\u003E renders \u003Ccode\u003EC{decimals}\u003C/code\u003E when \u003Ccode\u003ECurrency\u003C/code\u003E is set and \u003Ccode\u003EN{decimals}\u003C/code\u003E otherwise, where the decimals come from \u003Ccode\u003EDecimals\u003C/code\u003E, \u003Ccode\u003EStep\u003C/code\u003E or the value scale, whichever is larger.",
               "required": false,
               "inherited": false
             },
@@ -21220,6 +23387,13 @@
               "inherited": false
             },
             {
+              "name": "Scrub",
+              "type": "bool",
+              "summary": "Renders diceui\u0026#39;s scrub grip: a narrow handle at the inline start of the group that changes the value while the pointer is dragged horizontally, one \u003Ccode\u003EStep\u003C/code\u003E per ~2 px, times ten while \u003Ccode\u003EShift\u003C/code\u003E is held. The grip is a sibling of the input, not an overlay, so clicking the text still places the caret. It is inert (but still rendered) while the field is disabled or read-only, and it never replaces the keyboard/stepper path.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "ShowSteppers",
               "type": "bool",
               "default": "true",
@@ -21232,6 +23406,13 @@
               "type": "decimal",
               "default": "1",
               "summary": "Step of the steppers and of the arrow keys, \u003Ccode\u003E1\u003C/code\u003E by default.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Wheel",
+              "type": "bool",
+              "summary": "Steps the value on the mouse wheel over the input: scrolling down decrements, scrolling up increments, and \u003Ccode\u003EShift\u003C/code\u003E multiplies the step by ten. When this is \u003Ccode\u003Efalse\u003C/code\u003E (the default) the listener does not call \u003Ccode\u003EpreventDefault\u003C/code\u003E, so the page keeps scrolling. A disabled or read-only field ignores the wheel as well.",
               "required": false,
               "inherited": false
             },
@@ -23480,6 +25661,13 @@
               "inherited": false
             },
             {
+              "name": "Status",
+              "type": "AiPartStatus?",
+              "summary": "Lifecycle of the composer\u0026#39;s request: renders \u003Ccode\u003Edata-status\u003C/code\u003E and \u003Ccode\u003Earia-busy=\u0026quot;true\u0026quot;\u003C/code\u003E while \u003Ccode\u003ERunning\u003C/code\u003E. \u003Ccode\u003EIsStreaming\u003C/code\u003E implies \u003Ccode\u003ERunning\u003C/code\u003E when this is \u003Ccode\u003Enull\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "SubmitOnEnter",
               "type": "bool",
               "default": "true",
@@ -25608,6 +27796,13 @@
               "inherited": false
             },
             {
+              "name": "Status",
+              "type": "AiPartStatus?",
+              "summary": "Lifecycle of the response: renders \u003Ccode\u003Edata-status\u003C/code\u003E and \u003Ccode\u003Earia-busy=\u0026quot;true\u0026quot;\u003C/code\u003E while \u003Ccode\u003ERunning\u003C/code\u003E. \u003Ccode\u003EStreaming\u003C/code\u003E implies \u003Ccode\u003ERunning\u003C/code\u003E when this is \u003Ccode\u003Enull\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "Streaming",
               "type": "bool",
               "summary": "Reveals the text over time while \u003Ccode\u003Etrue\u003C/code\u003E; \u003Ccode\u003Efalse\u003C/code\u003E shows it immediately.",
@@ -26521,6 +28716,20 @@
               "inherited": false
             },
             {
+              "name": "AriaPosInSet",
+              "type": "int",
+              "summary": "The 1-based position of the option in the listbox (\u003Ccode\u003Earia-posinset\u003C/code\u003E). \u003Ccode\u003E0\u003C/code\u003E omits the attribute.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "AriaSetSize",
+              "type": "int",
+              "summary": "The number of options in the listbox (\u003Ccode\u003Earia-setsize\u003C/code\u003E), so assistive tech reports \u0026quot;3 of 5000\u0026quot; even while a virtualized list renders only a window of options. \u003Ccode\u003E0\u003C/code\u003E omits the attribute.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "Disabled",
               "type": "bool",
               "summary": "Disables the option.",
@@ -26723,7 +28932,7 @@
             {
               "name": "Id",
               "type": "string",
-              "summary": "Explicit element id of the trigger; the root\u0026#39;s generated id is used when omitted. A \u003Ccode\u003EFieldLabel For\u003C/code\u003E needs this, because the generated id is not known to the consumer.",
+              "summary": "Explicit element id of the trigger; when omitted the root\u0026#39;s control id is used \u2014 an explicit select \u003Ccode\u003EId\u003C/code\u003E, the enclosing \u003Ccode\u003EField\u003C/code\u003E\u0026#39;s control id, or the generated trigger id. A \u003Ccode\u003EFieldLabel For\u003C/code\u003E needs no explicit value because the field supplies the id.",
               "required": false,
               "inherited": false
             },
@@ -31755,6 +33964,13 @@
           "isComponent": true,
           "parameters": [
             {
+              "name": "Status",
+              "type": "AiPartStatus?",
+              "summary": "Lifecycle of the whole trace: renders \u003Ccode\u003Edata-status\u003C/code\u003E and \u003Ccode\u003Earia-busy=\u0026quot;true\u0026quot;\u003C/code\u003E while \u003Ccode\u003ERunning\u003C/code\u003E. \u003Ccode\u003Enull\u003C/code\u003E (the default) renders neither.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "AdditionalAttributes",
               "type": "IReadOnlyDictionary\u003Cstring, object\u003E",
               "summary": "Any unmatched attribute is splatted onto the root element (\u003Ccode\u003Earia-*\u003C/code\u003E, \u003Ccode\u003Edata-*\u003C/code\u003E, \u003Ccode\u003Eid\u003C/code\u003E, \u003Ccode\u003E@onclick\u003C/code\u003E, \u2026).",
@@ -32027,7 +34243,14 @@
             {
               "name": "Status",
               "type": "TraceStatus?",
-              "summary": "\u003Ccode\u003Erunning\u003C/code\u003E, \u003Ccode\u003Eerror\u003C/code\u003E or \u003Ccode\u003Epending\u003C/code\u003E; when unset no \u003Ccode\u003Edata-status\u003C/code\u003E is rendered.",
+              "summary": "\u003Ccode\u003Erunning\u003C/code\u003E, \u003Ccode\u003Eerror\u003C/code\u003E or \u003Ccode\u003Epending\u003C/code\u003E; when unset no \u003Ccode\u003Edata-status\u003C/code\u003E is rendered. A running line also gets \u003Ccode\u003Earia-busy=\u0026quot;true\u0026quot;\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Streaming",
+              "type": "bool",
+              "summary": "Marks the line as \u003Ccode\u003ERunning\u003C/code\u003E without setting \u003Ccode\u003EStatus\u003C/code\u003E.",
               "required": false,
               "inherited": false
             },
@@ -35889,7 +38112,7 @@
     {
       "page": "LayoutDocs",
       "title": "ItemHeader \u002B ItemFooter",
-      "code": "\u003Cdiv class=\u0022flex w-full max-w-md flex-col gap-4\u0022\u003E\n    \u003CItem\u003E\n        \u003CItemHeader\u003E\n            \u003Cspan class=\u0022text-sm font-medium\u0022\u003ETeam Project\u003C/span\u003E\n        \u003C/ItemHeader\u003E\n        \u003CItemContent\u003E\n            \u003CItemTitle\u003EWebsite Redesign\u003C/ItemTitle\u003E\n            \u003CItemDescription\u003E\n                Complete overhaul of the company website with modern design principles and improved user experience.\n            \u003C/ItemDescription\u003E\n        \u003C/ItemContent\u003E\n        \u003CItemFooter\u003E\n            \u003Cspan class=\u0022text-sm text-muted-foreground\u0022\u003EUpdated 5 minutes ago\u003C/span\u003E\n        \u003C/ItemFooter\u003E\n    \u003C/Item\u003E\n    \u003CItem Variant=\u0022ItemVariant.Outline\u0022\u003E\n        \u003CItemHeader\u003E\n            \u003Cspan class=\u0022text-sm font-medium\u0022\u003EClient Work\u003C/span\u003E\n        \u003C/ItemHeader\u003E\n        \u003CItemContent\u003E\n            \u003CItemTitle\u003EMobile App Development\u003C/ItemTitle\u003E\n            \u003CItemDescription\u003E\n                Building a cross-platform mobile application for iOS and Android with React Native.\n            \u003C/ItemDescription\u003E\n        \u003C/ItemContent\u003E\n        \u003CItemFooter\u003E\n            \u003Cspan class=\u0022text-sm text-muted-foreground\u0022\u003EStatus: In Progress\u003C/span\u003E\n        \u003C/ItemFooter\u003E\n    \u003C/Item\u003E\n    \u003CItem Variant=\u0022ItemVariant.Muted\u0022\u003E\n        \u003CItemHeader\u003E\n            \u003Cspan class=\u0022text-sm font-medium\u0022\u003EDocumentation\u003C/span\u003E\n        \u003C/ItemHeader\u003E\n        \u003CItemContent\u003E\n            \u003CItemTitle\u003EAPI Integration Guide\u003C/ItemTitle\u003E\n            \u003CItemDescription\u003E\n                Step-by-step instructions for integrating third-party APIs with authentication and error handling.\n            \u003C/ItemDescription\u003E\n        \u003C/ItemContent\u003E\n        \u003CItemFooter\u003E\n            \u003Cspan class=\u0022text-sm text-muted-foreground\u0022\u003ECategory: Technical \u0432\u0402\u045E 3 attachments\u003C/span\u003E\n        \u003C/ItemFooter\u003E\n    \u003C/Item\u003E\n\u003C/div\u003E"
+      "code": "\u003Cdiv class=\u0022flex w-full max-w-md flex-col gap-4\u0022\u003E\n    \u003CItem\u003E\n        \u003CItemHeader\u003E\n            \u003Cspan class=\u0022text-sm font-medium\u0022\u003ETeam Project\u003C/span\u003E\n        \u003C/ItemHeader\u003E\n        \u003CItemContent\u003E\n            \u003CItemTitle\u003EWebsite Redesign\u003C/ItemTitle\u003E\n            \u003CItemDescription\u003E\n                Complete overhaul of the company website with modern design principles and improved user experience.\n            \u003C/ItemDescription\u003E\n        \u003C/ItemContent\u003E\n        \u003CItemFooter\u003E\n            \u003Cspan class=\u0022text-sm text-muted-foreground\u0022\u003EUpdated 5 minutes ago\u003C/span\u003E\n        \u003C/ItemFooter\u003E\n    \u003C/Item\u003E\n    \u003CItem Variant=\u0022ItemVariant.Outline\u0022\u003E\n        \u003CItemHeader\u003E\n            \u003Cspan class=\u0022text-sm font-medium\u0022\u003EClient Work\u003C/span\u003E\n        \u003C/ItemHeader\u003E\n        \u003CItemContent\u003E\n            \u003CItemTitle\u003EMobile App Development\u003C/ItemTitle\u003E\n            \u003CItemDescription\u003E\n                Building a cross-platform mobile application for iOS and Android with React Native.\n            \u003C/ItemDescription\u003E\n        \u003C/ItemContent\u003E\n        \u003CItemFooter\u003E\n            \u003Cspan class=\u0022text-sm text-muted-foreground\u0022\u003EStatus: In Progress\u003C/span\u003E\n        \u003C/ItemFooter\u003E\n    \u003C/Item\u003E\n    \u003CItem Variant=\u0022ItemVariant.Muted\u0022\u003E\n        \u003CItemHeader\u003E\n            \u003Cspan class=\u0022text-sm font-medium\u0022\u003EDocumentation\u003C/span\u003E\n        \u003C/ItemHeader\u003E\n        \u003CItemContent\u003E\n            \u003CItemTitle\u003EAPI Integration Guide\u003C/ItemTitle\u003E\n            \u003CItemDescription\u003E\n                Step-by-step instructions for integrating third-party APIs with authentication and error handling.\n            \u003C/ItemDescription\u003E\n        \u003C/ItemContent\u003E\n        \u003CItemFooter\u003E\n            \u003Cspan class=\u0022text-sm text-muted-foreground\u0022\u003ECategory: Technical \u2022 3 attachments\u003C/span\u003E\n        \u003C/ItemFooter\u003E\n    \u003C/Item\u003E\n\u003C/div\u003E"
     },
     {
       "page": "LayoutDocs",
@@ -36184,7 +38407,7 @@
     {
       "page": "LayoutDocs",
       "title": "With Kbd",
-      "code": "\u003CFieldGroup Class=\u0022w-full max-w-md\u0022\u003E\n    \u003CField\u003E\n        \u003CFieldLabel For=\u0022input-kbd-22\u0022\u003EInput Group with Kbd\u003C/FieldLabel\u003E\n        \u003CInputGroup\u003E\n            \u003CInputGroupInput id=\u0022input-kbd-22\u0022 /\u003E\n            \u003CInputGroupAddon\u003E\n                \u003CKbd\u003E\u0432\u040A\u0098K\u003C/Kbd\u003E\n            \u003C/InputGroupAddon\u003E\n        \u003C/InputGroup\u003E\n        \u003CInputGroup\u003E\n            \u003CInputGroupInput id=\u0022input-kbd-23\u0022 /\u003E\n            \u003CInputGroupAddon Align=\u0022InputGroupAlign.InlineEnd\u0022\u003E\n                \u003CKbd\u003E\u0432\u040A\u0098K\u003C/Kbd\u003E\n            \u003C/InputGroupAddon\u003E\n        \u003C/InputGroup\u003E\n        \u003CInputGroup\u003E\n            \u003CInputGroupInput id=\u0022input-search-apps-24\u0022 Placeholder=\u0022Search for Apps...\u0022 /\u003E\n            \u003CInputGroupAddon Align=\u0022InputGroupAlign.InlineEnd\u0022\u003EAsk AI\u003C/InputGroupAddon\u003E\n            \u003CInputGroupAddon Align=\u0022InputGroupAlign.InlineEnd\u0022\u003E\n                \u003CKbd\u003ETab\u003C/Kbd\u003E\n            \u003C/InputGroupAddon\u003E\n        \u003C/InputGroup\u003E\n        \u003CInputGroup\u003E\n            \u003CInputGroupInput id=\u0022input-search-type-25\u0022 Placeholder=\u0022Type to search...\u0022 /\u003E\n            \u003CInputGroupAddon Align=\u0022InputGroupAlign.InlineStart\u0022\u003E\n                \u003CLucideIcon Name=\u0022Sparkles\u0022 /\u003E\n            \u003C/InputGroupAddon\u003E\n            \u003CInputGroupAddon Align=\u0022InputGroupAlign.InlineEnd\u0022\u003E\n                \u003CKbdGroup\u003E\n                    \u003CKbd\u003ECtrl\u003C/Kbd\u003E\n                    \u003CKbd\u003EC\u003C/Kbd\u003E\n                \u003C/KbdGroup\u003E\n            \u003C/InputGroupAddon\u003E\n        \u003C/InputGroup\u003E\n    \u003C/Field\u003E\n    \u003CField\u003E\n        \u003CFieldLabel For=\u0022input-username-26\u0022\u003EUsername\u003C/FieldLabel\u003E\n        \u003CInputGroup\u003E\n            \u003CInputGroupInput id=\u0022input-username-26\u0022 Value=\u0022shadcn\u0022 /\u003E\n            \u003CInputGroupAddon Align=\u0022InputGroupAlign.InlineEnd\u0022\u003E\n                \u003Cdiv class=\u0022flex size-4 items-center justify-center rounded-full bg-green-500 dark:bg-green-800\u0022\u003E\n                    \u003CLucideIcon Name=\u0022Check\u0022 Class=\u0022size-3 text-white\u0022 /\u003E\n                \u003C/div\u003E\n            \u003C/InputGroupAddon\u003E\n        \u003C/InputGroup\u003E\n        \u003CFieldDescription Class=\u0022text-green-700\u0022\u003EThis username is available.\u003C/FieldDescription\u003E\n    \u003C/Field\u003E\n    \u003CInputGroup\u003E\n        \u003CInputGroupInput id=\u0022input-search-docs-27\u0022 Placeholder=\u0022Search documentation...\u0022 /\u003E\n        \u003CInputGroupAddon\u003E\n            \u003CLucideIcon Name=\u0022Search\u0022 /\u003E\n        \u003C/InputGroupAddon\u003E\n        \u003CInputGroupAddon Align=\u0022InputGroupAlign.InlineEnd\u0022\u003E12 results\u003C/InputGroupAddon\u003E\n    \u003C/InputGroup\u003E\n    \u003CInputGroup data-disabled=\u0022true\u0022\u003E\n        \u003CInputGroupInput id=\u0022input-search-disabled-28\u0022 Placeholder=\u0022Search documentation...\u0022 Disabled=\u0022true\u0022 /\u003E\n        \u003CInputGroupAddon\u003E\n            \u003CLucideIcon Name=\u0022Search\u0022 /\u003E\n        \u003C/InputGroupAddon\u003E\n        \u003CInputGroupAddon Align=\u0022InputGroupAlign.InlineEnd\u0022\u003EDisabled\u003C/InputGroupAddon\u003E\n    \u003C/InputGroup\u003E\n    \u003CFieldGroup Class=\u0022grid grid-cols-2 gap-4\u0022\u003E\n        \u003CField\u003E\n            \u003CFieldLabel For=\u0022input-group-11\u0022\u003EFirst Name\u003C/FieldLabel\u003E\n            \u003CInputGroup\u003E\n                \u003CInputGroupInput id=\u0022input-group-11\u0022 Placeholder=\u0022First Name\u0022 /\u003E\n                \u003CInputGroupAddon Align=\u0022InputGroupAlign.InlineEnd\u0022\u003E\n                    \u003CLucideIcon Name=\u0022Info\u0022 /\u003E\n                \u003C/InputGroupAddon\u003E\n            \u003C/InputGroup\u003E\n        \u003C/Field\u003E\n        \u003CField\u003E\n            \u003CFieldLabel For=\u0022input-group-12\u0022\u003ELast Name\u003C/FieldLabel\u003E\n            \u003CInputGroup\u003E\n                \u003CInputGroupInput id=\u0022input-group-12\u0022 Placeholder=\u0022Last Name\u0022 /\u003E\n                \u003CInputGroupAddon Align=\u0022InputGroupAlign.InlineEnd\u0022\u003E\n                    \u003CLucideIcon Name=\u0022Info\u0022 /\u003E\n                \u003C/InputGroupAddon\u003E\n            \u003C/InputGroup\u003E\n        \u003C/Field\u003E\n    \u003C/FieldGroup\u003E\n    \u003CField data-disabled=\u0022true\u0022\u003E\n        \u003CFieldLabel For=\u0022input-group-29\u0022\u003ELoading (\u0022data-disabled=\u0022true\u0022)\u003C/FieldLabel\u003E\n        \u003CInputGroup\u003E\n            \u003CInputGroupInput id=\u0022input-group-29\u0022 Disabled=\u0022true\u0022 Value=\u0022shadcn\u0022 /\u003E\n            \u003CInputGroupAddon Align=\u0022InputGroupAlign.InlineEnd\u0022\u003E\n                \u003CSpinner /\u003E\n            \u003C/InputGroupAddon\u003E\n        \u003C/InputGroup\u003E\n        \u003CFieldDescription\u003EThis is a description of the input group.\u003C/FieldDescription\u003E\n    \u003C/Field\u003E\n\u003C/FieldGroup\u003E"
+      "code": "\u003CFieldGroup Class=\u0022w-full max-w-md\u0022\u003E\n    \u003CField\u003E\n        \u003CFieldLabel For=\u0022input-kbd-22\u0022\u003EInput Group with Kbd\u003C/FieldLabel\u003E\n        \u003CInputGroup\u003E\n            \u003CInputGroupInput id=\u0022input-kbd-22\u0022 /\u003E\n            \u003CInputGroupAddon\u003E\n                \u003CKbd\u003E\u2318K\u003C/Kbd\u003E\n            \u003C/InputGroupAddon\u003E\n        \u003C/InputGroup\u003E\n        \u003CInputGroup\u003E\n            \u003CInputGroupInput id=\u0022input-kbd-23\u0022 /\u003E\n            \u003CInputGroupAddon Align=\u0022InputGroupAlign.InlineEnd\u0022\u003E\n                \u003CKbd\u003E\u2318K\u003C/Kbd\u003E\n            \u003C/InputGroupAddon\u003E\n        \u003C/InputGroup\u003E\n        \u003CInputGroup\u003E\n            \u003CInputGroupInput id=\u0022input-search-apps-24\u0022 Placeholder=\u0022Search for Apps...\u0022 /\u003E\n            \u003CInputGroupAddon Align=\u0022InputGroupAlign.InlineEnd\u0022\u003EAsk AI\u003C/InputGroupAddon\u003E\n            \u003CInputGroupAddon Align=\u0022InputGroupAlign.InlineEnd\u0022\u003E\n                \u003CKbd\u003ETab\u003C/Kbd\u003E\n            \u003C/InputGroupAddon\u003E\n        \u003C/InputGroup\u003E\n        \u003CInputGroup\u003E\n            \u003CInputGroupInput id=\u0022input-search-type-25\u0022 Placeholder=\u0022Type to search...\u0022 /\u003E\n            \u003CInputGroupAddon Align=\u0022InputGroupAlign.InlineStart\u0022\u003E\n                \u003CLucideIcon Name=\u0022Sparkles\u0022 /\u003E\n            \u003C/InputGroupAddon\u003E\n            \u003CInputGroupAddon Align=\u0022InputGroupAlign.InlineEnd\u0022\u003E\n                \u003CKbdGroup\u003E\n                    \u003CKbd\u003ECtrl\u003C/Kbd\u003E\n                    \u003CKbd\u003EC\u003C/Kbd\u003E\n                \u003C/KbdGroup\u003E\n            \u003C/InputGroupAddon\u003E\n        \u003C/InputGroup\u003E\n    \u003C/Field\u003E\n    \u003CField\u003E\n        \u003CFieldLabel For=\u0022input-username-26\u0022\u003EUsername\u003C/FieldLabel\u003E\n        \u003CInputGroup\u003E\n            \u003CInputGroupInput id=\u0022input-username-26\u0022 Value=\u0022shadcn\u0022 /\u003E\n            \u003CInputGroupAddon Align=\u0022InputGroupAlign.InlineEnd\u0022\u003E\n                \u003Cdiv class=\u0022flex size-4 items-center justify-center rounded-full bg-green-500 dark:bg-green-800\u0022\u003E\n                    \u003CLucideIcon Name=\u0022Check\u0022 Class=\u0022size-3 text-white\u0022 /\u003E\n                \u003C/div\u003E\n            \u003C/InputGroupAddon\u003E\n        \u003C/InputGroup\u003E\n        \u003CFieldDescription Class=\u0022text-green-700\u0022\u003EThis username is available.\u003C/FieldDescription\u003E\n    \u003C/Field\u003E\n    \u003CInputGroup\u003E\n        \u003CInputGroupInput id=\u0022input-search-docs-27\u0022 Placeholder=\u0022Search documentation...\u0022 /\u003E\n        \u003CInputGroupAddon\u003E\n            \u003CLucideIcon Name=\u0022Search\u0022 /\u003E\n        \u003C/InputGroupAddon\u003E\n        \u003CInputGroupAddon Align=\u0022InputGroupAlign.InlineEnd\u0022\u003E12 results\u003C/InputGroupAddon\u003E\n    \u003C/InputGroup\u003E\n    \u003CInputGroup data-disabled=\u0022true\u0022\u003E\n        \u003CInputGroupInput id=\u0022input-search-disabled-28\u0022 Placeholder=\u0022Search documentation...\u0022 Disabled=\u0022true\u0022 /\u003E\n        \u003CInputGroupAddon\u003E\n            \u003CLucideIcon Name=\u0022Search\u0022 /\u003E\n        \u003C/InputGroupAddon\u003E\n        \u003CInputGroupAddon Align=\u0022InputGroupAlign.InlineEnd\u0022\u003EDisabled\u003C/InputGroupAddon\u003E\n    \u003C/InputGroup\u003E\n    \u003CFieldGroup Class=\u0022grid grid-cols-2 gap-4\u0022\u003E\n        \u003CField\u003E\n            \u003CFieldLabel For=\u0022input-group-11\u0022\u003EFirst Name\u003C/FieldLabel\u003E\n            \u003CInputGroup\u003E\n                \u003CInputGroupInput id=\u0022input-group-11\u0022 Placeholder=\u0022First Name\u0022 /\u003E\n                \u003CInputGroupAddon Align=\u0022InputGroupAlign.InlineEnd\u0022\u003E\n                    \u003CLucideIcon Name=\u0022Info\u0022 /\u003E\n                \u003C/InputGroupAddon\u003E\n            \u003C/InputGroup\u003E\n        \u003C/Field\u003E\n        \u003CField\u003E\n            \u003CFieldLabel For=\u0022input-group-12\u0022\u003ELast Name\u003C/FieldLabel\u003E\n            \u003CInputGroup\u003E\n                \u003CInputGroupInput id=\u0022input-group-12\u0022 Placeholder=\u0022Last Name\u0022 /\u003E\n                \u003CInputGroupAddon Align=\u0022InputGroupAlign.InlineEnd\u0022\u003E\n                    \u003CLucideIcon Name=\u0022Info\u0022 /\u003E\n                \u003C/InputGroupAddon\u003E\n            \u003C/InputGroup\u003E\n        \u003C/Field\u003E\n    \u003C/FieldGroup\u003E\n    \u003CField data-disabled=\u0022true\u0022\u003E\n        \u003CFieldLabel For=\u0022input-group-29\u0022\u003ELoading (\u0022data-disabled=\u0022true\u0022)\u003C/FieldLabel\u003E\n        \u003CInputGroup\u003E\n            \u003CInputGroupInput id=\u0022input-group-29\u0022 Disabled=\u0022true\u0022 Value=\u0022shadcn\u0022 /\u003E\n            \u003CInputGroupAddon Align=\u0022InputGroupAlign.InlineEnd\u0022\u003E\n                \u003CSpinner /\u003E\n            \u003C/InputGroupAddon\u003E\n        \u003C/InputGroup\u003E\n        \u003CFieldDescription\u003EThis is a description of the input group.\u003C/FieldDescription\u003E\n    \u003C/Field\u003E\n\u003C/FieldGroup\u003E"
     },
     {
       "page": "LayoutDocs",
@@ -36949,7 +39172,7 @@
     {
       "page": "P1ThemeServiceDocs",
       "title": "One preset instead of the all-in-one bundle",
-      "code": "\u003Cp class=\u0022text-sm\u0022\u003E\n    Load the shared \u003Ccode\u003Epresets/base.css\u003C/code\u003E once, then the selected\n    \u003Ccode\u003Epresets/theme-\u0026lt;name\u0026gt;.css\u003C/code\u003E; switching presets does not\n    re-download the base. \u003Ccode\u003Epresets/\u0026lt;name\u0026gt;.css\u003C/code\u003E remains a\n    compatibility entry that imports both, and\n    \u003Ccode\u003Edp-shadcn.css\u003C/code\u003E is the legacy all-in-one bundle.\n\u003C/p\u003E"
+      "code": "\u003Cp class=\u0022text-sm\u0022\u003E\n    Load the shared \u003Ccode\u003Epresets/base.css\u003C/code\u003E once, then the selected\n    \u003Ccode\u003Epresets/theme-\u0026lt;name\u0026gt;.css\u003C/code\u003E; switching presets does not\n    re-download the base. \u003Ccode\u003Epresets/\u0026lt;name\u0026gt;.css\u003C/code\u003E remains a\n    compatibility entry that imports both, and\n    \u003Ccode\u003Edp-shadcn.css\u003C/code\u003E is the all-in-one bundle.\n\u003C/p\u003E"
     },
     {
       "page": "P1ThemeServiceDocs",

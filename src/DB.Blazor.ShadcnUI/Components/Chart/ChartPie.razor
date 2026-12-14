@@ -1,10 +1,16 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @inherits ShadcnComponent
 
+@{
+    // The drawing is one role="img": an explicit AriaLabel wins, otherwise the slice labels name it
+    // so the image is never unnamed.
+    var accessibleLabel = AriaLabel ?? ChartText.DerivedName(LegendItems.Select(item => item.Label));
+}
+
 <div data-slot="chart-pie" class="@RootClasses" style="@Style"
      @onmouseenter="Engage" @onmouseleave="Deactivate" @attributes="AdditionalAttributes">
     <div class="relative mx-auto aspect-square max-h-full min-h-0 max-w-full flex-1 self-center">
-        <svg data-slot="chart-pie-svg" role="img" aria-label="@AriaLabel" viewBox="0 0 200 200"
+        <svg data-slot="chart-pie-svg" role="img" aria-label="@accessibleLabel" viewBox="0 0 200 200"
              class="h-full w-full overflow-visible">
             @{
                 var slices = Slices;

@@ -1,7 +1,8 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @inherits ShadcnPart
 
-<div data-slot="message" data-align="@Align.ToDataValue()" class="@Classes" style="@Style"
+<div data-slot="message" data-align="@Align.ToDataValue()" data-status="@StatusName"
+     aria-busy="@(EffectiveStatus.IsBusy() ? "true" : null)" class="@Classes" style="@Style"
      @attributes="AdditionalAttributes">
     @ChildContent
 </div>

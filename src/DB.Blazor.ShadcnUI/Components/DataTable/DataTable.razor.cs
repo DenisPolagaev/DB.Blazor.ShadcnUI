@@ -164,6 +164,20 @@ public partial class DataTable<TItem> : ShadcnComponent
     [Parameter]
     public EventCallback<IReadOnlySet<string>> SelectedIdsChanged { get; set; }
 
+    /// <summary>
+    /// Custom content of the selection action bar, placed next to the count; it receives the number
+    /// of selected rows. When <c>null</c> the bar shows the localized "{0} selected" text.
+    /// </summary>
+    [Parameter]
+    public RenderFragment<int>? SelectionBarContent { get; set; }
+
+    /// <summary>
+    /// Renders the selection action bar above the toolbar and the table while at least one row is
+    /// selected. Defaults to <c>true</c>; the bar is never rendered without a selection.
+    /// </summary>
+    [Parameter]
+    public bool ShowSelectionBar { get; set; } = true;
+
     /// <summary>Shows the toolbar (global filter, column filters, "Reset" and the "View" dropdown).</summary>
     [Parameter]
     public bool ShowToolbar { get; set; } = true;
@@ -326,6 +340,22 @@ public partial class DataTable<TItem> : ShadcnComponent
     /// </summary>
     [Parameter]
     public DataTableFilterMode FilterConditionMode { get; set; } = DataTableFilterMode.Advanced;
+
+    /// <summary>
+    /// Adds the <see cref="DataTableFilterMenu{TItem}"/> — a single "Filter" button with the active
+    /// filter count, a searchable column list and a "Clear all" action — next to the toolbar filter
+    /// controls. Off by default, so <see cref="DataTableFilterBar{TItem}"/> stays the default and
+    /// compact path.
+    /// </summary>
+    /// <remarks>
+    /// Both surfaces are controlled by the same table state (<see cref="SnapshotColumnFilters"/> in,
+    /// <see cref="OnFilterBarChangedAsync"/> out), so enabling the menu never duplicates a filter:
+    /// editing in one surface immediately shows in the other, and one change raises
+    /// <see cref="ColumnFiltersChanged"/> once. The menu's editor is the bar's editor, so
+    /// <see cref="FilterMode"/> and <see cref="FilterConditionMode"/> apply to both.
+    /// </remarks>
+    [Parameter]
+    public bool ShowFilterMenu { get; set; }
 
     /// <summary>
     /// The complete table state (sorting, filters, page, visibility, order, widths, global filter,
@@ -658,8 +688,12 @@ public partial class DataTable<TItem> : ShadcnComponent
         }
     }
 
+    /// <summary>
+    /// The number of cells a spanning row occupies. It counts <see cref="RenderedColumns"/>, so a
+    /// virtualized column window keeps every <c>colspan</c> exactly one rendered table wide.
+    /// </summary>
     private int ColumnCount =>
-        VisibleColumns.Count + (CanSelectCheckBox ? 1 : 0) + (CanExpand ? 1 : 0) + (CanRowEdit ? 1 : 0);
+        RenderedColumns.Count + (CanSelectCheckBox ? 1 : 0) + (CanExpand ? 1 : 0) + (CanRowEdit ? 1 : 0);
 
     private string PageSizeValue => _pageSize.ToString(CultureInfo.InvariantCulture);
 
@@ -742,6 +776,7 @@ public partial class DataTable<TItem> : ShadcnComponent
         }
 
         NormalizeColumnOrder();
+        TrackColumnWindow();
 
         if (State is null && _pageSizeParameter != PageSize)
         {
@@ -1569,8 +1604,8 @@ public partial class DataTable<TItem> : ShadcnComponent
 
     private string? PinnedClass(DataTableColumn<TItem> column) => column.Pinning switch
     {
-        DataTableColumnPinning.Start => "sticky left-0 z-10 bg-background",
-        DataTableColumnPinning.End => "sticky right-0 z-10 bg-background",
+        DataTableColumnPinning.Start => "sticky start-0 z-10 bg-background",
+        DataTableColumnPinning.End => "sticky end-0 z-10 bg-background",
         _ => null,
     };
 
@@ -1699,6 +1734,27 @@ public partial class DataTable<TItem> : ShadcnComponent
         {
             await CellContextMenu.InvokeAsync(new DataTableCellEventArgs<TItem>(leaf.Item, column, args));
         }
+    }
+
+    /// <summary>
+    /// Clears the complete selection and raises <see cref="SelectedIdsChanged"/> with an empty set
+    /// (the same source of truth the row and header checkboxes use). The selection action bar of
+    /// <see cref="ShowSelectionBar"/> hides on the next render.
+    /// </summary>
+    /// <returns>A task that completes after the callback and <see cref="StateChanged"/> ran.</returns>
+    public async Task ClearSelectionAsync()
+    {
+        if (_selected.Count == 0)
+        {
+            return;
+        }
+
+        _selected.Clear();
+        _selectionAnchorId = null;
+        Invalidate();
+        StateHasChanged();
+        await SelectedIdsChanged.InvokeAsync(new HashSet<string>(StringComparer.Ordinal));
+        await RaiseStateChangedAsync();
     }
 
     /// <summary>

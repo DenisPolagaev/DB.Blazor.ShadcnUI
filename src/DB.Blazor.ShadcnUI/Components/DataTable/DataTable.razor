@@ -12,8 +12,15 @@
 <div data-slot="data-table" data-density="@DensityName" class="@Classes" style="@Style" @ref="_rootElement" @attributes="AdditionalAttributes"
      data-responsive="@(Responsive ? "true" : null)"
      data-responsive-breakpoint="@(Responsive ? EffectiveResponsiveBreakpoint.ToString(CultureInfo.InvariantCulture) : null)"
-     data-column-virtualization="@(AllowColumnVirtualization ? "limited" : null)"
+     data-columns-virtualized="@(IsColumnWindowed ? "true" : null)"
+     data-column-window-start="@ColumnWindowStartMarker"
+     data-column-window-size="@ColumnWindowSizeMarker"
      aria-busy="@(IsLoading ? "true" : null)">
+    @if (ShowSelectionBar && _selected.Count > 0)
+    {
+        <DataTableSelectionBar SelectedCount="@_selected.Count" OnClear="ClearSelectionAsync"
+                               ChildContent="@SelectionBarContent" />
+    }
     @if (ShowToolbar)
     {
         <div data-slot="data-table-toolbar" class="flex items-center justify-between gap-2 py-4">
@@ -31,6 +38,17 @@
                                     FacetCount="FacetCount"
                                     Mode="FilterMode"
                                     ConditionMode="FilterConditionMode" />
+                @if (ShowFilterMenu)
+                {
+                    <DataTableFilterMenu TItem="TItem" Columns="OrderedColumns"
+                                         Selected="SnapshotColumnFilters()"
+                                         SelectedChanged="OnFilterBarChangedAsync"
+                                         OnReset="ResetColumnFiltersAsync"
+                                         FacetOptions="FacetOptions"
+                                         FacetCount="FacetCount"
+                                         Mode="FilterMode"
+                                         ConditionMode="FilterConditionMode" />
+                }
             </div>
             <div class="flex items-center gap-2">
                 @if (CanExpand && ShowExpandAll)
@@ -104,7 +122,7 @@
                     {
                         <col class="w-8" />
                     }
-                    @foreach (var column in VisibleColumns)
+                    @foreach (var column in RenderedColumns)
                     {
                         <col @key="column.Id" data-col-id="@column.Id" style="@ColumnStyle(column)" />
                     }
@@ -132,7 +150,7 @@
                                       aria-label="@ShadcnLocalizer.Get("SelectAll")" />
                         </TableHead>
                     }
-                    @foreach (var column in VisibleColumns)
+                    @foreach (var column in RenderedColumns)
                     {
                         <TableHead @key="column.Id" scope="col"
                                    Class="@Cx(HeaderClasses(column), ShowResizeHandle(column) && column.Pinning == DataTableColumnPinning.None ? "relative" : null)"
@@ -160,7 +178,10 @@
                                       data-min-width="@ResizeMinWidth(column).ToString(CultureInfo.InvariantCulture)"
                                       data-max-width="@(column.MaxWidth is { } maxWidth ? maxWidth.ToString(CultureInfo.InvariantCulture) : null)"
                                       aria-label="@ShadcnLocalizer.Format("Resize {0}", column.Header)"
-                                      class="absolute inset-y-0 right-0 z-20 flex w-2 cursor-col-resize select-none items-center justify-center"
+                                      aria-valuenow="@((EffectiveColumnWidth(column) ?? ResizeMinWidth(column)).ToString(CultureInfo.InvariantCulture))"
+                                      aria-valuemin="@ResizeMinWidth(column).ToString(CultureInfo.InvariantCulture)"
+                                      aria-valuemax="@((column.MaxWidth ?? 1000).ToString(CultureInfo.InvariantCulture))"
+                                      class="absolute inset-y-0 end-0 z-20 flex w-2 cursor-col-resize select-none items-center justify-center"
                                       style="cursor: col-resize; touch-action: none;"></span>
                             }
                         </TableHead>
@@ -236,7 +257,7 @@
                             {
                                 <TableCell data-slot="data-table-footer-cell" />
                             }
-                            @foreach (var column in VisibleColumns)
+                            @foreach (var column in RenderedColumns)
                             {
                                 <TableCell @key="column.Id" data-slot="data-table-footer-cell"
                                            Class="@Cx(CellClasses(column), "font-medium")"
@@ -477,18 +498,18 @@
             }
             @if (ChildRowTemplate is not null)
             {
-                <TableCell colspan="@(VisibleColumns.Count + (CanRowEdit ? 1 : 0))">
+                <TableCell colspan="@(RenderedColumns.Count + (CanRowEdit ? 1 : 0))">
                     @ChildRowTemplate(row.Item)
                 </TableCell>
             }
             else
             {
-                @foreach (var column in VisibleColumns)
+                @foreach (var column in RenderedColumns)
                 {
                     <TableCell @key="column.Id" Class="@CellClasses(column)"
                                data-column-id="@(ShowColumnGroup ? column.Id : null)"
                                data-pinned="@PinnedPosition(column)"
-                               style="@(column == VisibleColumns[0] ? CombineStyles(CellStyle(column), ChildIndentStyle(row.Depth)) : CellStyle(column))">
+                               style="@(column == RenderedColumns[0] ? CombineStyles(CellStyle(column), ChildIndentStyle(row.Depth)) : CellStyle(column))">
                         @CellContent(column, row.Item)
                     </TableCell>
                 }
@@ -567,7 +588,7 @@
                 {
                     <TableCell data-slot="data-table-footer-cell" />
                 }
-                @foreach (var column in VisibleColumns)
+                @foreach (var column in RenderedColumns)
                 {
                     <TableCell @key="column.Id" data-slot="data-table-footer-cell"
                                Class="@Cx(CellClasses(column), "bg-muted/30 font-medium")"
@@ -639,13 +660,13 @@
                     }
                     @if (RowRender is not null)
                     {
-                        <TableCell colspan="@VisibleColumns.Count" Class="min-w-0">
+                        <TableCell colspan="@RenderedColumns.Count" Class="min-w-0">
                             @RowRender(item)
                         </TableCell>
                     }
                     else
                     {
-                        @foreach (var column in VisibleColumns)
+                        @foreach (var column in RenderedColumns)
                         {
                             var editable = CanEditColumn(column);
                             var editing = IsEditingCell(leaf, column);

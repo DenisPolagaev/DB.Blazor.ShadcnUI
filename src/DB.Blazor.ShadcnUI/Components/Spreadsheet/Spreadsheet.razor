@@ -5,10 +5,9 @@
 @* The grid is a semantic table with a roving tabindex: only the active cell is in the tab order,
    while the click/keyboard handlers move the selection. The formula bar is the same entry point as
    a spreadsheet application's name box + fx field. *@
-<div data-slot="spreadsheet" data-readonly="@(ReadOnly ? "true" : null)"
+<div data-slot="spreadsheet" role="region" data-readonly="@(ReadOnly ? "true" : null)"
      data-editing="@(_editing ? "true" : null)" aria-label="@EffectiveAriaLabel"
-     aria-readonly="@(ReadOnly ? "true" : "false")" class="@Classes" style="@Style"
-     @attributes="AdditionalAttributes">
+     class="@Classes" style="@Style" @attributes="AdditionalAttributes">
     @if (ShowToolbar)
     {
         <div data-slot="spreadsheet-toolbar" role="toolbar" aria-label="Spreadsheet toolbar" class="@ToolbarClasses">
@@ -34,8 +33,9 @@
                     disabled="@ReadOnly" @onclick="() => SetAlignmentAsync(SpreadsheetAlignment.Right)">⯈</button>
             <span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
             <button type="button" data-slot="spreadsheet-number-format" class="@ToolbarButtonClasses"
-                    title="Cycle number format" aria-label="Cycle number format" disabled="@ReadOnly"
-                    @onclick="CycleNumberFormatAsync">@(ActiveFormat.NumberFormat ?? "General")</button>
+                    title="Cycle number format" disabled="@ReadOnly" @onclick="CycleNumberFormatAsync">
+                <span class="sr-only">Cycle number format</span>@(ActiveFormat.NumberFormat ?? "General")
+            </button>
             <button type="button" data-slot="spreadsheet-clear" class="@ToolbarButtonClasses" title="Clear"
                     aria-label="Clear selection" disabled="@ReadOnly" @onclick="ClearSelectionAsync">⌫</button>
         </div>
@@ -59,7 +59,7 @@
     <div data-slot="spreadsheet-viewport" class="@ViewportClasses" style="max-height: 26rem">
         <table data-slot="spreadsheet-grid" role="grid" aria-label="@EffectiveAriaLabel"
                aria-rowcount="@(RowCount + 1)" aria-colcount="@(ColumnCount + 1)" aria-multiselectable="true"
-               class="@TableClasses">
+               aria-readonly="@(ReadOnly ? "true" : "false")" class="@TableClasses">
             <colgroup>
                 <col style="width: 3rem" />
                 @for (var column = 0; column < ColumnCount; column++)
@@ -70,12 +70,12 @@
             <thead>
                 <tr role="row">
                     <th data-slot="spreadsheet-corner" scope="col" aria-hidden="true"
-                        class="sticky left-0 top-0 z-30 border-r border-b border-border bg-muted px-2 py-1"></th>
+                        class="sticky start-0 top-0 z-30 border-e border-b border-border bg-muted px-2 py-1"></th>
                     @for (var column = 0; column < ColumnCount; column++)
                     {
                         <th data-slot="spreadsheet-column-header" data-column="@column" scope="col"
                             role="columnheader" aria-colindex="@(column + 1)"
-                            class="sticky top-0 z-20 border-r border-b border-border bg-muted px-2 py-1 text-center text-xs font-medium text-muted-foreground">
+                            class="sticky top-0 z-20 border-e border-b border-border bg-muted px-2 py-1 text-center text-xs font-medium text-muted-foreground">
                             @SpreadsheetReference.ToColumnName(column)
                         </th>
                     }
@@ -87,7 +87,7 @@
                     <tr role="row" data-row="@row" aria-rowindex="@(row + 2)">
                         <th data-slot="spreadsheet-row-header" data-row="@row" scope="row" role="rowheader"
                             aria-rowindex="@(row + 2)"
-                            class="sticky left-0 z-10 border-r border-b border-border bg-muted px-2 py-1 text-center text-xs font-medium tabular-nums text-muted-foreground">
+                            class="sticky start-0 z-10 border-e border-b border-border bg-muted px-2 py-1 text-center text-xs font-medium tabular-nums text-foreground">
                             @(row + 1)
                         </th>
                         @for (var column = 0; column < ColumnCount; column++)
@@ -104,7 +104,7 @@
                                 data-active="@(active ? "true" : null)" data-selected="@(selected ? "true" : null)"
                                 data-formula="@cell?.Formula" data-editing="@(editing ? "true" : null)"
                                 aria-colindex="@(columnIndex + 1)" aria-rowindex="@(rowIndex + 2)"
-                                aria-label="@reference" aria-selected="@(selected ? "true" : "false")"
+                                aria-selected="@(selected ? "true" : "false")"
                                 aria-readonly="@(ReadOnly || cell?.ReadOnly == true ? "true" : "false")"
                                 tabindex="@(active ? "0" : "-1")" class="@CellClasses(rowIndex, columnIndex, cell)"
                                 style="@CellStyle(cell)"

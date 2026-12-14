@@ -677,3 +677,43 @@ public sealed record ChartTooltipPayload
 /// <param name="Color">The resolved series color.</param>
 /// <param name="Icon">An optional icon rendered instead of the color swatch.</param>
 public sealed record ChartLegendItem(string Key, string Label, string Color, RenderFragment? Icon = null);
+
+/// <summary>
+/// The text helpers shared by the chart engine, the <see cref="ChartDataTable"/> and the accessible
+/// names of the SVG images.
+/// </summary>
+/// <remarks>
+/// The tooltip, the hidden data table and the per-band <c>aria-label</c>s must read the same
+/// numbers and names, so the value format and the derived image name live here instead of in each
+/// renderer. Internal: this is an implementation detail of the chart family, not public API.
+/// </remarks>
+internal static class ChartText
+{
+    /// <summary>
+    /// Formats a value the way the built-in tooltip does: up to three decimals with grouped
+    /// thousands in the current UI culture, so both ratios (<c>0.034</c>) and counts
+    /// (<c>12,486</c>) read correctly.
+    /// </summary>
+    /// <param name="value">The value to format; expected to be finite.</param>
+    internal static string FormatValue(double value) =>
+        value.ToString("#,##0.###", ShadcnLocalizer.CurrentCulture);
+
+    /// <summary>
+    /// Derives the accessible name of a chart whose consumer passed neither a title nor an
+    /// <c>AriaLabel</c>, for example <c>"Sales, Revenue chart"</c>, so a <c>role="img"</c> SVG is
+    /// never unnamed.
+    /// </summary>
+    /// <param name="labels">The resolved series or slice labels; blank names are ignored.</param>
+    internal static string DerivedName(IEnumerable<string?> labels)
+    {
+        var names = labels
+            .Where(label => !string.IsNullOrWhiteSpace(label))
+            .Select(label => label!.Trim())
+            .Distinct(StringComparer.Ordinal)
+            .ToArray();
+
+        return names.Length == 0
+            ? ShadcnLocalizer.Get("Chart")
+            : ShadcnLocalizer.Format("{0} chart", string.Join(", ", names));
+    }
+}

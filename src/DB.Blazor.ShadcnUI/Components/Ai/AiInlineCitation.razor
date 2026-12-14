@@ -1,0 +1,8 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnPart
+
+@* A source in the sentence it supports: a small anchor with the citation number. The accessible
+   name comes from the source title (or the number), so a screen reader never announces just "1". *@
+<a href="@Href" data-slot="ai-inline-citation" data-number="@Number"
+   target="@Target" rel="@Rel" aria-label="@EffectiveLabel"
+   class="@Classes" style="@Style" @attributes="AdditionalAttributes">@Number</a>

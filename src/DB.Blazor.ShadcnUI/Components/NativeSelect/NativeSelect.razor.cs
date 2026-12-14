@@ -32,6 +32,9 @@ public partial class NativeSelect : ShadcnValueBase<string>
     /// <summary>True when the bound field currently has validation messages.</summary>
     internal bool IsInvalid => EditContextBridge.IsInvalid(CurrentEditContext, ValueExpression);
 
+    /// <summary>True when the control is invalid, whether from the <c>EditForm</c> or the enclosing <c>Field</c>.</summary>
+    private bool Invalid => IsInvalid || FieldInvalid;
+
     /// <summary>True when the given option value is selected.</summary>
     internal bool IsSelected(string? value) => string.Equals(Value, value, StringComparison.Ordinal);
 
@@ -69,7 +72,7 @@ public partial class NativeSelect : ShadcnValueBase<string>
 
     private IReadOnlyDictionary<string, object>? Attributes => ShadcnSplat.Resolve(
         AdditionalAttributes,
-        ("id", Id),
+        ("id", EffectiveId),
         ("required", Required),
         ("multiple", Multiple),
         ("aria-label", AriaLabel),

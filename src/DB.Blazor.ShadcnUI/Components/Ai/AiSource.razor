@@ -1,0 +1,20 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnPart
+
+@* One source link. The title is the accessible name; the external-link hint is screen-reader only,
+   because the arrow would be noise for a sighted reader inside a list of links. *@
+
+<a href="@Url" data-slot="ai-source" data-external="@(External ? "true" : null)"
+   target="@(External ? "_blank" : null)" rel="@(External ? "noreferrer" : null)"
+   class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    <span data-slot="ai-source-title" class="min-w-0 truncate font-medium">@TitleText</span>
+    @if (!string.IsNullOrEmpty(Description))
+    {
+        <span data-slot="ai-source-description" class="min-w-0 truncate text-muted-foreground">@Description</span>
+    }
+    @if (External)
+    {
+        <span class="sr-only">@ShadcnLocalizer.Get("(opens in a new tab)")</span>
+    }
+    @ChildContent
+</a>

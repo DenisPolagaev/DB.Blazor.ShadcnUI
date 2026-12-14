@@ -19,12 +19,15 @@ public partial class Combobox<TItem> : ShadcnFloatingFieldRoot, IComboboxContext
 {
     private readonly List<ComboboxItem<TItem>> _items = [];
     private readonly List<TItem> _providedItems = [];
+    private int? _providedTotalCount;
     private readonly List<TItem> _uncontrolledValues = [];
     private readonly List<TItem> _lastValues = [];
     private CancellationTokenSource? _filterCts;
     private int _filterVersion;
     private bool _isLoading;
     private bool _wasOpen;
+    private string? _lastDescribedBy;
+    private bool _lastFieldInvalid;
     private readonly EditContextValidationWatcher _validationWatcher;
     private TItem? _uncontrolledValue;
     private TItem? _lastValue;
@@ -53,7 +56,10 @@ public partial class Combobox<TItem> : ShadcnFloatingFieldRoot, IComboboxContext
         remove => Changed -= value;
     }
 
-    /// <summary>Raised when the value or the visible item set changes; items re-render from it.</summary>
+    /// <summary>
+    /// Raised when the value, the visible item set or the enclosing field's description/invalid
+    /// state changes; items re-render from it.
+    /// </summary>
     internal event Action? Changed;
 
     /// <summary>Notifies the shell parts after an open/close that bypassed their own path.</summary>
@@ -104,6 +110,14 @@ public partial class Combobox<TItem> : ShadcnFloatingFieldRoot, IComboboxContext
     /// <summary>The ambient form context; <c>null</c> outside an <c>EditForm</c>.</summary>
     [CascadingParameter]
     private EditContext? CurrentEditContext { get; set; }
+
+    /// <summary>
+    /// The enclosing <c>Field</c> context, or <c>null</c> when the combobox is used standalone. The
+    /// input reuses its control id and description ids, so a composition needs no hand-wired
+    /// <c>Id</c>/<c>For</c>.
+    /// </summary>
+    [CascadingParameter]
+    private FieldContext? FieldScope { get; set; }
 
     /// <summary>Initial values of an uncontrolled multiple combobox.</summary>
     [Parameter]
@@ -315,6 +329,27 @@ public partial class Combobox<TItem> : ShadcnFloatingFieldRoot, IComboboxContext
     /// <summary>True when the bound field currently has validation messages.</summary>
     public bool IsInvalid => EditContextBridge.IsInvalid(CurrentEditContext, BoundExpression);
 
+    /// <summary>
+    /// The id of the input that receives focus: an explicit <see cref="ShadcnFloatingFieldRoot.Id"/>
+    /// wins over the enclosing field's <see cref="FieldContext.ControlId"/>; <c>null</c> leaves the
+    /// input without an id, because the positioned wrapper already renders the generated
+    /// <see cref="ShadcnOpenRoot.TriggerId"/> and a duplicate id would be invalid markup.
+    /// </summary>
+    public string? ControlId => Id ?? FieldScope?.ControlId;
+
+    /// <summary>
+    /// The ids the enclosing <c>Field</c> registered for its description and error, or
+    /// <c>null</c> when the combobox is standalone or the field has neither part — the value the
+    /// input writes to <c>aria-describedby</c>.
+    /// </summary>
+    public string? DescribedBy => FieldScope?.DescribedBy;
+
+    /// <summary>
+    /// True when the combobox is invalid: the bound field has validation messages or the enclosing
+    /// <c>Field</c> is invalid. Drives <c>aria-invalid</c> and <c>data-invalid</c> on the input.
+    /// </summary>
+    public bool EffectiveInvalid => IsInvalid || FieldScope?.Invalid == true;
+
     /// <summary>The expression the value notification uses, matching the single/multiple mode.</summary>
     private System.Linq.Expressions.Expression? BoundExpression =>
         Multiple
@@ -474,19 +509,40 @@ public partial class Combobox<TItem> : ShadcnFloatingFieldRoot, IComboboxContext
 
         if (Virtualize && !IsServerMode && Items is not null && items.Count > 0)
         {
+            // The virtualizer hands the template one item at a time, so the total is captured once
+            // and the position is looked up per rendered item instead of materializing an index for
+            // the whole list on every render.
+            var total = items.Count;
             builder.OpenComponent<Microsoft.AspNetCore.Components.Web.Virtualization.Virtualize<TItem>>(0);
             builder.AddAttribute(1, "Items", items as ICollection<TItem> ?? items.ToList());
             builder.AddAttribute(2, "ItemSize", VirtualizeItemSize);
             builder.AddAttribute(3, "OverscanCount", 3);
             builder.AddAttribute(4, "ChildContent", (RenderFragment<TItem>)(item =>
-                content => AddItem(content, 0, item)));
+                content => AddItem(content, 0, item, total, PositionOf(items, item))));
             builder.CloseComponent();
         }
         else
         {
-            foreach (var item in items)
+            // The list keeps every generated option mounted and hides the non-matching ones
+            // (ComboboxItem.Visible), so the reported size and position must follow the visible
+            // subset: a client filter narrows it, a provider page is it, and a provider that also
+            // reports a total gives the real set size.
+            var visible = IsServerMode || IsManualMode ? items : ClientFilteredItems;
+            var setSize = IsServerMode ? _providedTotalCount ?? 0 : visible.Count;
+
+            // ClientFilteredItems filters Items without reordering it, so the visible subset is a
+            // subsequence of the rendered one and one forward cursor yields every position in O(n).
+            var cursor = 0;
+            for (var index = 0; index < items.Count; index++)
             {
-                AddItem(builder, sequence, item);
+                var position = 0;
+                if (cursor < visible.Count
+                    && EqualityComparer<TItem>.Default.Equals(visible[cursor], items[index]))
+                {
+                    position = ++cursor;
+                }
+
+                AddItem(builder, sequence, items[index], setSize, position);
                 sequence += 10;
             }
         }
@@ -562,14 +618,31 @@ public partial class Combobox<TItem> : ShadcnFloatingFieldRoot, IComboboxContext
         await InvokeAsync(StateHasChanged);
     }
 
-    private void AddItem(RenderTreeBuilder builder, int sequence, TItem item)
+    private void AddItem(RenderTreeBuilder builder, int sequence, TItem item, int setSize, int position)
     {
         builder.OpenComponent<ComboboxItem<TItem>>(sequence);
         builder.AddAttribute(sequence + 1, "Value", item);
         builder.AddAttribute(sequence + 2, "Text", TextOf(item));
         builder.AddAttribute(sequence + 3, "Disabled", ItemDisabled?.Invoke(item) ?? false);
         builder.AddAttribute(sequence + 4, "ChildContent", RenderItemContent(item));
+        builder.AddAttribute(sequence + 5, nameof(ComboboxItem<TItem>.AriaSetSize), setSize);
+        builder.AddAttribute(sequence + 6, nameof(ComboboxItem<TItem>.AriaPosInSet), position);
         builder.CloseComponent();
+    }
+
+    /// <summary>The 1-based position of <paramref name="item"/> in the rendered list; 0 when it is absent.</summary>
+    private static int PositionOf(IReadOnlyList<TItem> items, TItem item)
+    {
+        var comparer = EqualityComparer<TItem>.Default;
+        for (var index = 0; index < items.Count; index++)
+        {
+            if (comparer.Equals(items[index], item))
+            {
+                return index + 1;
+            }
+        }
+
+        return 0;
     }
 
     private RenderFragment RenderItemContent(TItem item) =>
@@ -701,6 +774,7 @@ public partial class Combobox<TItem> : ShadcnFloatingFieldRoot, IComboboxContext
     private void CancelProviderRequest()
     {
         _filterVersion++;
+        _providedTotalCount = null;
         _filterCts?.Cancel();
         _filterCts?.Dispose();
         _filterCts = null;
@@ -744,6 +818,7 @@ public partial class Combobox<TItem> : ShadcnFloatingFieldRoot, IComboboxContext
 
             _providedItems.Clear();
             _providedItems.AddRange(result.Items);
+            _providedTotalCount = result.TotalCount;
             _isLoading = false;
             _loadError = null;
             if (AutoHighlight)
@@ -1226,6 +1301,7 @@ public partial class Combobox<TItem> : ShadcnFloatingFieldRoot, IComboboxContext
     {
         base.OnParametersSet();
         _validationWatcher.Attach(CurrentEditContext);
+        NotifyFieldChange();
         var changed = false;
 
         var search = SearchValue;
@@ -1256,6 +1332,27 @@ public partial class Combobox<TItem> : ShadcnFloatingFieldRoot, IComboboxContext
         {
             Changed?.Invoke();
         }
+    }
+
+    /// <summary>
+    /// Re-renders the parts when the enclosing field's description or invalid state changed. A part
+    /// whose own parameters are unchanged (the input of the default shell) is skipped by the
+    /// renderer, so it would otherwise keep the previous <c>aria-describedby</c>/<c>aria-invalid</c>
+    /// after a <c>FieldDescription</c> registered or the field became invalid.
+    /// </summary>
+    private void NotifyFieldChange()
+    {
+        var describedBy = DescribedBy;
+        var fieldInvalid = FieldScope?.Invalid == true;
+        if (string.Equals(_lastDescribedBy, describedBy, StringComparison.Ordinal)
+            && _lastFieldInvalid == fieldInvalid)
+        {
+            return;
+        }
+
+        _lastDescribedBy = describedBy;
+        _lastFieldInvalid = fieldInvalid;
+        Changed?.Invoke();
     }
 
     private bool ValuesEqual(IReadOnlyList<TItem> left, IReadOnlyList<TItem> right)

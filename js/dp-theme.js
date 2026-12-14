@@ -128,7 +128,7 @@ function parse(raw) {
   }
 }
 
-function legacyState() {
+function storedState() {
   const style = readLocal("dp-style");
   const dark = readLocal("dp-dark");
   if (!style && dark === null) {
@@ -181,11 +181,11 @@ function ensureMediaListener() {
 }
 
 /**
- * Reads the persisted theme, falling back to the demo's legacy `dp-style` / `dp-dark` keys.
+ * Reads the persisted theme, falling back to the demo's `dp-style` / `dp-dark` keys.
  * Returns `{ preset, mode, contrast }` with `null` fields when nothing is stored.
  */
 export function readTheme() {
-  const stored = parse(readCookie()) ?? parse(readLocal(STORAGE_KEY)) ?? legacyState();
+  const stored = parse(readCookie()) ?? parse(readLocal(STORAGE_KEY)) ?? storedState();
   return stored ?? { preset: null, mode: null, contrast: null };
 }
 

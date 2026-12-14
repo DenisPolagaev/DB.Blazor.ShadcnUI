@@ -1,0 +1,34 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnPart
+
+@* How much of the model's context window the conversation used: a Button with the percentage that
+   opens a Hover Card with a Progress bar and the per-kind token rows. *@
+<div data-slot="ai-context" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    <HoverCard OpenDelay="10" CloseDelay="100">
+        <HoverCardTrigger>
+            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm"
+                    aria-label="@ShadcnLocalizer.Format("{0}% context", Percent)">
+                @ShadcnLocalizer.Format("{0}% context", Percent)
+            </Button>
+        </HoverCardTrigger>
+        <HoverCardContent Class="flex w-64 flex-col gap-3">
+            <div class="flex items-center justify-between gap-3 text-sm">
+                <span class="font-medium">@LabelText</span>
+                <span class="text-muted-foreground">@FormatTokens(UsedTokensValue) / @FormatTokens(Limit)</span>
+            </div>
+            <Progress Value="@Percent" AriaLabel="@LabelText" />
+            @if (Items is { Count: > 0 })
+            {
+                <div data-slot="ai-context-items" class="flex flex-col gap-1 text-sm">
+                    @foreach (var item in Items)
+                    {
+                        <div class="flex justify-between gap-3">
+                            <span class="text-muted-foreground">@item.Label</span>
+                            <span>@FormatTokens(item.Tokens)</span>
+                        </div>
+                    }
+                </div>
+            }
+        </HoverCardContent>
+    </HoverCard>
+</div>

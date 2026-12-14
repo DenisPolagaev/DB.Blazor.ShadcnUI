@@ -13,15 +13,16 @@
     <Popover @ref="_popover" Open="Open" OpenChanged="HandleOpenChangedAsync" Disabled="Disabled">
         <div class="relative flex w-full min-w-0 items-center">
             <input data-slot="date-picker-input" type="text" value="@RenderedText"
-                   id="@Id" required="@Required" placeholder="@EffectivePlaceholder" name="@Name" class="@InputClasses"
+                   id="@EffectiveId" required="@Required" placeholder="@EffectivePlaceholder" name="@Name" class="@InputClasses"
                    autocomplete="@(AutoComplete ?? "off")" inputmode="@InputMode" spellcheck="false"
                    disabled="@Disabled" readonly="@InputReadOnly"
                    aria-label="@(AriaLabel ?? ShadcnLocalizer.Get("Date range"))"
+                   aria-describedby="@FieldDescribedBy"
                    aria-haspopup="dialog" aria-expanded="@(Open ? "true" : "false")"
                    aria-controls="@(_popover?.ContentId)"
                    aria-keyshortcuts="Alt+ArrowDown"
                    aria-required="@(Required ? "true" : null)"
-                   aria-invalid="@(IsInvalid ? "true" : null)" data-invalid="@(IsInvalid ? "true" : null)"
+                   aria-invalid="@(Invalid ? "true" : null)" data-invalid="@(Invalid ? "true" : null)"
                    @oninput="HandleInputAsync" @onblur="HandleBlurAsync" @onkeydown="HandleKeyDownAsync" />
 
             <span class="absolute end-1 top-1/2 flex -translate-y-1/2 items-center gap-0.5">
@@ -72,7 +73,7 @@
                             <span class="text-muted-foreground text-xs select-none">
                                 @ShadcnLocalizer.Get("Start time")
                             </span>
-                            <TimePicker Value="SelectedStartTime" ValueChanged="HandleStartTimeChangedAsync"
+                            <TimePicker Id="@StartTimeId" Value="SelectedStartTime" ValueChanged="HandleStartTimeChangedAsync"
                                         ShowSeconds="ShowSeconds" Use24Hour="Use24Hour"
                                         MinuteStep="@EffectiveMinuteStep" Disabled="Disabled" ReadOnly="ReadOnly"
                                         Class="w-36" AriaLabel="@ShadcnLocalizer.Get("Start time")" />
@@ -81,7 +82,7 @@
                             <span class="text-muted-foreground text-xs select-none">
                                 @ShadcnLocalizer.Get("End time")
                             </span>
-                            <TimePicker Value="SelectedEndTime" ValueChanged="HandleEndTimeChangedAsync"
+                            <TimePicker Id="@EndTimeId" Value="SelectedEndTime" ValueChanged="HandleEndTimeChangedAsync"
                                         ShowSeconds="ShowSeconds" Use24Hour="Use24Hour"
                                         MinuteStep="@EffectiveMinuteStep" Disabled="Disabled" ReadOnly="ReadOnly"
                                         Class="w-36" AriaLabel="@ShadcnLocalizer.Get("End time")" />

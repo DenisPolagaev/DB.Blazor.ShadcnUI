@@ -1,0 +1,51 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnPart
+
+@* The thread layout: a header, the messages and the composer. It only lays the slots out; the
+   consumer puts a MessageScroller or a list of Message components in the messages slot — or lets a
+   runtime fill it through RuntimeContent. *@
+<div data-slot="ai-chat" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    @if (Header is not null)
+    {
+        <div data-slot="ai-chat-header" class="@HeaderClasses">@Header</div>
+    }
+    else if (Title is not null || Description is not null || HeaderActions is not null)
+    {
+        <div data-slot="ai-chat-header" class="@HeaderClasses">
+            <div class="flex flex-col gap-1">
+                @if (Title is not null)
+                {
+                    <div class="font-medium">@Title</div>
+                }
+                @if (Description is not null)
+                {
+                    <div class="text-sm text-muted-foreground">@Description</div>
+                }
+            </div>
+            @if (HeaderActions is not null)
+            {
+                <div data-slot="ai-chat-actions" class="flex shrink-0 items-center gap-2">@HeaderActions</div>
+            }
+        </div>
+    }
+
+    <div data-slot="ai-chat-messages" class="min-h-0 flex-1 overflow-hidden">
+        @if (RuntimeContent is { } runtimeContent && Runtime is { } runtime)
+        {
+            @runtimeContent(runtime)
+        }
+        else if (ChildContent is not null)
+        {
+            @ChildContent
+        }
+        else if (EmptyContent is not null)
+        {
+            @EmptyContent
+        }
+    </div>
+
+    @if (Composer is not null)
+    {
+        <div data-slot="ai-chat-composer" class="shrink-0 p-4 pt-0">@Composer</div>
+    }
+</div>

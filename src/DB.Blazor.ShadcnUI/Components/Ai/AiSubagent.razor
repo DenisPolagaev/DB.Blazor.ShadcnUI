@@ -1,0 +1,46 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnPart
+
+@* Work handed to a subagent: the run is the title, opening it shows the model and tools the
+   subagent had, the task it was given and the trace it produced. *@
+<div data-slot="ai-subagent" data-status="@Status.ToDataValue()"
+     aria-busy="@(Status == AiPartStatus.Running ? "true" : null)"
+     class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    <Trace>
+        <TraceCollapsible DefaultOpen="@DefaultOpen">
+            <TraceCollapsibleTrigger>
+                <TraceLine Status="@Status.ToTraceStatus()">
+                    <TraceIcon>@AiExtraStatus.Glyph(Status)</TraceIcon>
+                    <TraceTitle>@Name</TraceTitle>
+                    @if (!string.IsNullOrWhiteSpace(Duration))
+                    {
+                        <TraceDescription>@Duration</TraceDescription>
+                    }
+                </TraceLine>
+            </TraceCollapsibleTrigger>
+            <TraceCollapsibleContent Class="flex flex-col gap-3">
+                @if (!string.IsNullOrWhiteSpace(Model) || Tools is { Count: > 0 })
+                {
+                    <div data-slot="ai-subagent-meta" class="flex flex-wrap gap-1.5">
+                        @if (!string.IsNullOrWhiteSpace(Model))
+                        {
+                            <Badge Variant="BadgeVariant.Secondary">@Model</Badge>
+                        }
+                        @foreach (var tool in Tools ?? [])
+                        {
+                            <Badge Variant="BadgeVariant.Outline" Class="font-mono">@tool</Badge>
+                        }
+                    </div>
+                }
+                @if (!string.IsNullOrWhiteSpace(Description))
+                {
+                    <p data-slot="ai-subagent-description" class="text-sm text-muted-foreground">@Description</p>
+                }
+                @if (ChildContent is not null)
+                {
+                    @ChildContent
+                }
+            </TraceCollapsibleContent>
+        </TraceCollapsible>
+    </Trace>
+</div>

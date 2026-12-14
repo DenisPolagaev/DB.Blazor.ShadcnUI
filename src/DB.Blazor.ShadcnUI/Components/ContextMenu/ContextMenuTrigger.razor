@@ -1,10 +1,13 @@
 @namespace DB.Blazor.ShadcnUI.Components
-@inherits ShadcnPart
 
-<span id="@Root?.TriggerId" data-slot="context-menu-trigger" class="cn-context-menu-trigger contents select-none"
+@inherits ShadcnPart
+@implements IAsyncDisposable
+
+<span @ref="_host" id="@Root?.TriggerId" data-slot="context-menu-trigger" class="cn-context-menu-trigger contents select-none"
       aria-haspopup="menu" aria-expanded="@(Root?.IsOpen == true ? "true" : "false")"
       aria-disabled="@(Root?.Disabled == true ? "true" : null)"
       data-disabled="@(Root?.Disabled == true ? "true" : null)"
       aria-controls="@Root?.ContentId"
       @oncontextmenu="HandleContextMenuAsync" @oncontextmenu:preventDefault="@(Root?.Disabled != true)"
+      @onkeydown="HandleKeyDownAsync"
       @attributes="AdditionalAttributes">@ChildContent</span>

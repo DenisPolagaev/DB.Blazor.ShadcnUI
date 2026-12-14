@@ -42,7 +42,11 @@ public partial class ComboboxInput : ShadcnPart
     /// <summary>Native <c>name</c> of the search input.</summary>
     [Parameter] public string? Name { get; set; }
 
-    /// <summary>Explicit id of the search input; needed by a <c>FieldLabel For</c>.</summary>
+    /// <summary>
+    /// The id of the search input; the default shell passes the root's control id — an explicit
+    /// combobox <c>Id</c> or the enclosing <c>Field</c>'s control id — so a <c>FieldLabel For</c>
+    /// needs no explicit value.
+    /// </summary>
     [Parameter] public string? Id { get; set; }
 
     /// <summary>Marks the input and the native form value required.</summary>

@@ -1,6 +1,7 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @inherits ShadcnPart
+@implements IDisposable
 
-<p data-slot="field-description" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+<p id="@_descriptionId" data-slot="field-description" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
     @ChildContent
 </p>

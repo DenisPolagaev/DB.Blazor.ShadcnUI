@@ -1,0 +1,3059 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "db-shadcn-blazor",
+  "homepage": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI",
+  "items": [
+    {
+      "name": "accordion",
+      "type": "registry:ui",
+      "title": "Accordion",
+      "description": "A vertically stacked set of interactive headings that each reveal a section of content.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/accordion",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Accordion/Accordion.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Accordion/Accordion.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Accordion/AccordionContent.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Accordion/AccordionContent.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Accordion/AccordionItem.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Accordion/AccordionItem.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Accordion/AccordionTrigger.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Accordion/AccordionTrigger.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Accordion/IAccordionItemContext.cs"
+      ]
+    },
+    {
+      "name": "action-bar",
+      "type": "registry:ui",
+      "title": "Action Bar",
+      "description": "A floating toolbar for the current text selection or an explicit selection mode.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/action-bar",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/ActionBar/ActionBar.razor",
+        "src/DB.Blazor.ShadcnUI/Components/ActionBar/ActionBar.razor.cs"
+      ]
+    },
+    {
+      "name": "ai",
+      "type": "registry:ui",
+      "title": "AI Elements",
+      "description": "Typed conversation primitives for AI agents: tool calls, reasoning, sources, plans, queues, confirmations and chat.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/ai",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Ai/AiChainOfThought.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Ai/AiChainOfThought.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Ai/AiChat.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Ai/AiChat.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Ai/AiChatRuntime.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Ai/AiCheckpoint.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Ai/AiCheckpoint.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Ai/AiConfirmation.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Ai/AiConfirmation.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Ai/AiContext.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Ai/AiContext.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Ai/AiExtraModels.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Ai/AiFileTree.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Ai/AiFileTree.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Ai/AiInlineCitation.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Ai/AiInlineCitation.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Ai/AiMessageActions.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Ai/AiMessageActions.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Ai/AiModelSelector.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Ai/AiModelSelector.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Ai/AiModels.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Ai/AiPlan.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Ai/AiPlan.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Ai/AiQueue.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Ai/AiQueue.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Ai/AiReasoning.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Ai/AiReasoning.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Ai/AiSource.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Ai/AiSource.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Ai/AiSources.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Ai/AiSources.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Ai/AiStackTrace.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Ai/AiStackTrace.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Ai/AiSubagent.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Ai/AiSubagent.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Ai/AiSuggestion.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Ai/AiSuggestion.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Ai/AiTask.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Ai/AiTask.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Ai/AiTerminal.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Ai/AiTerminal.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Ai/AiTestResults.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Ai/AiTestResults.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Ai/AiTool.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Ai/AiTool.razor.cs"
+      ]
+    },
+    {
+      "name": "alert",
+      "type": "registry:ui",
+      "title": "Alert",
+      "description": "Displays a callout for user attention.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/alert",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Alert/Alert.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Alert/Alert.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Alert/AlertAction.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Alert/AlertAction.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Alert/AlertDescription.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Alert/AlertDescription.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Alert/AlertTitle.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Alert/AlertTitle.razor.cs"
+      ]
+    },
+    {
+      "name": "alert-dialog",
+      "type": "registry:ui",
+      "title": "Alert Dialog",
+      "description": "A modal dialog that interrupts the user with important content and expects a response.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/alert-dialog",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/AlertDialog/AlertDialog.razor",
+        "src/DB.Blazor.ShadcnUI/Components/AlertDialog/AlertDialog.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/AlertDialog/AlertDialogAction.razor",
+        "src/DB.Blazor.ShadcnUI/Components/AlertDialog/AlertDialogAction.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/AlertDialog/AlertDialogCancel.razor",
+        "src/DB.Blazor.ShadcnUI/Components/AlertDialog/AlertDialogCancel.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/AlertDialog/AlertDialogContent.razor",
+        "src/DB.Blazor.ShadcnUI/Components/AlertDialog/AlertDialogContent.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/AlertDialog/AlertDialogDescription.razor",
+        "src/DB.Blazor.ShadcnUI/Components/AlertDialog/AlertDialogDescription.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/AlertDialog/AlertDialogFooter.razor",
+        "src/DB.Blazor.ShadcnUI/Components/AlertDialog/AlertDialogFooter.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/AlertDialog/AlertDialogHeader.razor",
+        "src/DB.Blazor.ShadcnUI/Components/AlertDialog/AlertDialogHeader.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/AlertDialog/AlertDialogMedia.razor",
+        "src/DB.Blazor.ShadcnUI/Components/AlertDialog/AlertDialogMedia.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/AlertDialog/AlertDialogTitle.razor",
+        "src/DB.Blazor.ShadcnUI/Components/AlertDialog/AlertDialogTitle.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/AlertDialog/AlertDialogTrigger.razor",
+        "src/DB.Blazor.ShadcnUI/Components/AlertDialog/AlertDialogTrigger.razor.cs"
+      ]
+    },
+    {
+      "name": "aspect-ratio",
+      "type": "registry:ui",
+      "title": "Aspect Ratio",
+      "description": "Displays content within a desired ratio.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/aspect-ratio",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/AspectRatio/AspectRatio.razor",
+        "src/DB.Blazor.ShadcnUI/Components/AspectRatio/AspectRatio.razor.cs"
+      ]
+    },
+    {
+      "name": "attachment",
+      "type": "registry:ui",
+      "title": "Attachment",
+      "description": "Displays a file or image attachment with media, metadata, upload state, and actions.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/attachment",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Attachment/Attachment.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Attachment/Attachment.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Attachment/AttachmentAction.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Attachment/AttachmentAction.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Attachment/AttachmentActions.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Attachment/AttachmentActions.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Attachment/AttachmentContent.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Attachment/AttachmentContent.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Attachment/AttachmentDescription.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Attachment/AttachmentDescription.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Attachment/AttachmentGroup.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Attachment/AttachmentGroup.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Attachment/AttachmentMedia.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Attachment/AttachmentMedia.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Attachment/AttachmentTitle.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Attachment/AttachmentTitle.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Attachment/AttachmentTrigger.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Attachment/AttachmentTrigger.razor.cs"
+      ]
+    },
+    {
+      "name": "avatar",
+      "type": "registry:ui",
+      "title": "Avatar",
+      "description": "An image element with a fallback for representing the user.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/avatar",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Avatar/Avatar.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Avatar/Avatar.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Avatar/AvatarBadge.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Avatar/AvatarBadge.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Avatar/AvatarFallback.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Avatar/AvatarFallback.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Avatar/AvatarGroup.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Avatar/AvatarGroup.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Avatar/AvatarGroupCount.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Avatar/AvatarGroupCount.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Avatar/AvatarImage.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Avatar/AvatarImage.razor.cs"
+      ]
+    },
+    {
+      "name": "background-pattern",
+      "type": "registry:ui",
+      "title": "Background Pattern",
+      "description": "Grid, dots, retro-grid, meteor and gradient backgrounds.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/background-pattern",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/BackgroundPattern/BackgroundPattern.razor",
+        "src/DB.Blazor.ShadcnUI/Components/BackgroundPattern/BackgroundPattern.razor.cs"
+      ]
+    },
+    {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge",
+      "description": "Displays a badge or a component that looks like a badge.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/badge",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Badge/Badge.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Badge/Badge.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Badge/BadgeOverflow.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Badge/BadgeOverflow.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Badge/BadgeStatus.cs"
+      ]
+    },
+    {
+      "name": "barcode",
+      "type": "registry:ui",
+      "title": "Barcode",
+      "description": "Renders 1D barcodes as SVG — Code 128, EAN, UPC, Code 39 and more.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/barcode",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Barcode/Barcode.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Barcode/Barcode.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Barcode/BarcodeEncoder.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Barcode/BarcodeMatrixGeometry.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Barcode/BarcodeType.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Barcode/QrEncoder.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Barcode/QrErrorCorrection.cs"
+      ]
+    },
+    {
+      "name": "breadcrumb",
+      "type": "registry:ui",
+      "title": "Breadcrumb",
+      "description": "Displays the path to the current resource using a hierarchy of links.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/breadcrumb",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Breadcrumb/Breadcrumb.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Breadcrumb/Breadcrumb.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Breadcrumb/BreadcrumbEllipsis.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Breadcrumb/BreadcrumbEllipsis.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Breadcrumb/BreadcrumbItem.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Breadcrumb/BreadcrumbItem.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Breadcrumb/BreadcrumbLink.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Breadcrumb/BreadcrumbLink.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Breadcrumb/BreadcrumbList.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Breadcrumb/BreadcrumbList.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Breadcrumb/BreadcrumbPage.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Breadcrumb/BreadcrumbPage.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Breadcrumb/BreadcrumbSeparator.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Breadcrumb/BreadcrumbSeparator.razor.cs"
+      ]
+    },
+    {
+      "name": "bubble",
+      "type": "registry:ui",
+      "title": "Bubble",
+      "description": "Displays conversational content in a message bubble. Supports variants, alignment, grouping, reactions, and collapsible content.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/bubble",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Bubble/Bubble.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Bubble/Bubble.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Bubble/BubbleContent.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Bubble/BubbleContent.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Bubble/BubbleGroup.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Bubble/BubbleGroup.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Bubble/BubbleReactions.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Bubble/BubbleReactions.razor.cs"
+      ]
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "Displays a button or a component that looks like a button.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/button",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Button/Button.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Button/Button.razor.cs"
+      ]
+    },
+    {
+      "name": "button-group",
+      "type": "registry:ui",
+      "title": "Button Group",
+      "description": "A container that groups related buttons together with consistent styling.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/button-group",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/ButtonGroup/ButtonGroup.razor",
+        "src/DB.Blazor.ShadcnUI/Components/ButtonGroup/ButtonGroup.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/ButtonGroup/ButtonGroupSeparator.razor",
+        "src/DB.Blazor.ShadcnUI/Components/ButtonGroup/ButtonGroupSeparator.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/ButtonGroup/ButtonGroupText.razor",
+        "src/DB.Blazor.ShadcnUI/Components/ButtonGroup/ButtonGroupText.razor.cs"
+      ]
+    },
+    {
+      "name": "calendar",
+      "type": "registry:ui",
+      "title": "Calendar",
+      "description": "A calendar component that allows users to select a date or a range of dates.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/calendar",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Calendar/Calendar.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Calendar/Calendar.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Calendar/CalendarModels.cs"
+      ]
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "title": "Card",
+      "description": "Displays a card with header, content, and footer.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/card",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Card/Card.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Card/Card.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Card/CardAction.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Card/CardAction.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Card/CardContent.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Card/CardContent.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Card/CardDescription.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Card/CardDescription.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Card/CardFooter.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Card/CardFooter.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Card/CardHeader.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Card/CardHeader.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Card/CardTitle.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Card/CardTitle.razor.cs"
+      ]
+    },
+    {
+      "name": "carousel",
+      "type": "registry:ui",
+      "title": "Carousel",
+      "description": "A carousel with motion and swipe built using CSS scroll snap.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/carousel",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Carousel/Carousel.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Carousel/Carousel.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Carousel/CarouselContent.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Carousel/CarouselContent.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Carousel/CarouselItem.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Carousel/CarouselItem.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Carousel/CarouselNext.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Carousel/CarouselNext.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Carousel/CarouselPrevious.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Carousel/CarouselPrevious.razor.cs"
+      ]
+    },
+    {
+      "name": "cascader",
+      "type": "registry:ui",
+      "title": "Cascader",
+      "description": "A hierarchical picker with drill-down columns, search and asynchronous levels.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/cascader",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Cascader/Cascader.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Cascader/Cascader.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Cascader/CascaderOption.cs"
+      ]
+    },
+    {
+      "name": "chart",
+      "type": "registry:ui",
+      "title": "Chart",
+      "description": "Beautiful charts built with SVG, without a charting library.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/chart",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Chart/Chart.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Chart/Chart.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Chart/ChartContainer.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Chart/ChartContainer.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Chart/ChartContext.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Chart/ChartDataTable.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Chart/ChartDataTable.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Chart/ChartGeometry.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Chart/ChartLegend.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Chart/ChartLegend.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Chart/ChartLegendContent.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Chart/ChartLegendContent.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Chart/ChartPie.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Chart/ChartPie.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Chart/ChartRadar.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Chart/ChartRadar.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Chart/ChartRadial.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Chart/ChartRadial.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Chart/ChartTooltip.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Chart/ChartTooltip.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Chart/ChartTooltipContent.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Chart/ChartTooltipContent.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Chart/ChartTooltipHost.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Chart/ChartTooltipHost.razor.cs"
+      ]
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "A control that allows the user to toggle between checked and not checked.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/checkbox",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Checkbox/Checkbox.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Checkbox/Checkbox.razor.cs"
+      ]
+    },
+    {
+      "name": "code-block",
+      "type": "registry:ui",
+      "title": "Code Block",
+      "description": "Displays code with optional syntax highlighting, line numbers, diffs and actions.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/code-block",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/CodeBlock/CodeBlock.razor",
+        "src/DB.Blazor.ShadcnUI/Components/CodeBlock/CodeBlock.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/CodeBlock/CodeBlockActions.razor",
+        "src/DB.Blazor.ShadcnUI/Components/CodeBlock/CodeBlockActions.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/CodeBlock/CodeBlockContent.razor",
+        "src/DB.Blazor.ShadcnUI/Components/CodeBlock/CodeBlockContent.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/CodeBlock/CodeBlockContext.cs",
+        "src/DB.Blazor.ShadcnUI/Components/CodeBlock/CodeBlockCopyButton.razor",
+        "src/DB.Blazor.ShadcnUI/Components/CodeBlock/CodeBlockCopyButton.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/CodeBlock/CodeBlockFooter.razor",
+        "src/DB.Blazor.ShadcnUI/Components/CodeBlock/CodeBlockFooter.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/CodeBlock/CodeBlockHeader.razor",
+        "src/DB.Blazor.ShadcnUI/Components/CodeBlock/CodeBlockHeader.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/CodeBlock/CodeBlockLine.razor",
+        "src/DB.Blazor.ShadcnUI/Components/CodeBlock/CodeBlockLine.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/CodeBlock/CodeBlockTitle.razor",
+        "src/DB.Blazor.ShadcnUI/Components/CodeBlock/CodeBlockTitle.razor.cs"
+      ]
+    },
+    {
+      "name": "collapsible",
+      "type": "registry:ui",
+      "title": "Collapsible",
+      "description": "An interactive component which expands/collapses a panel.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/collapsible",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Collapsible/Collapsible.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Collapsible/Collapsible.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Collapsible/CollapsibleContent.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Collapsible/CollapsibleContent.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Collapsible/CollapsibleTrigger.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Collapsible/CollapsibleTrigger.razor.cs"
+      ]
+    },
+    {
+      "name": "color-picker",
+      "type": "registry:ui",
+      "title": "Color Picker",
+      "description": "A popover color picker with hex, RGB, HSL and OKLCH values.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/color-picker",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/ColorPicker/ColorPicker.razor",
+        "src/DB.Blazor.ShadcnUI/Components/ColorPicker/ColorPicker.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/ColorPicker/ColorValue.cs"
+      ]
+    },
+    {
+      "name": "combobox",
+      "type": "registry:ui",
+      "title": "Combobox",
+      "description": "Autocomplete input and command palette with a list of suggestions.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/combobox",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Combobox/Combobox.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Combobox/Combobox.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Combobox/ComboboxChip.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Combobox/ComboboxChip.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Combobox/ComboboxChips.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Combobox/ComboboxChips.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Combobox/ComboboxChipsInput.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Combobox/ComboboxChipsInput.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Combobox/ComboboxClear.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Combobox/ComboboxClear.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Combobox/ComboboxCollection.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Combobox/ComboboxCollection.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Combobox/ComboboxContent.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Combobox/ComboboxContent.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Combobox/ComboboxEmpty.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Combobox/ComboboxEmpty.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Combobox/ComboboxGroup.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Combobox/ComboboxGroup.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Combobox/ComboboxInput.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Combobox/ComboboxInput.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Combobox/ComboboxItem.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Combobox/ComboboxItem.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Combobox/ComboboxLabel.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Combobox/ComboboxLabel.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Combobox/ComboboxList.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Combobox/ComboboxList.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Combobox/ComboboxLoading.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Combobox/ComboboxLoading.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Combobox/ComboboxSeparator.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Combobox/ComboboxTrigger.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Combobox/ComboboxTrigger.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Combobox/ComboboxValue.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Combobox/ComboboxValue.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Combobox/IComboboxContext.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Combobox/IComboboxItem.cs"
+      ]
+    },
+    {
+      "name": "command",
+      "type": "registry:ui",
+      "title": "Command",
+      "description": "Fast, composable, unstyled command menu for building command palettes.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/command",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Command/Command.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Command/Command.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Command/CommandDialog.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Command/CommandDialog.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Command/CommandEmpty.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Command/CommandEmpty.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Command/CommandGroup.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Command/CommandGroup.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Command/CommandInput.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Command/CommandInput.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Command/CommandItem.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Command/CommandItem.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Command/CommandList.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Command/CommandList.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Command/CommandPage.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Command/CommandPage.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Command/CommandSeparator.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Command/CommandSeparator.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Command/CommandShortcut.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Command/CommandShortcut.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Command/CommandStack.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Command/CommandStack.razor.cs"
+      ]
+    },
+    {
+      "name": "compare-slider",
+      "type": "registry:ui",
+      "title": "Compare Slider",
+      "description": "A before/after image comparison slider with keyboard control.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/compare-slider",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/CompareSlider/CompareSlider.razor",
+        "src/DB.Blazor.ShadcnUI/Components/CompareSlider/CompareSlider.razor.cs"
+      ]
+    },
+    {
+      "name": "confetti",
+      "type": "registry:ui",
+      "title": "Confetti",
+      "description": "A canvas confetti burst for celebrations.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/confetti",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Confetti/Confetti.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Confetti/Confetti.razor.cs"
+      ]
+    },
+    {
+      "name": "context-menu",
+      "type": "registry:ui",
+      "title": "Context Menu",
+      "description": "Displays a menu to the user — triggered by a right click.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/context-menu",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/ContextMenu/ContextMenu.razor",
+        "src/DB.Blazor.ShadcnUI/Components/ContextMenu/ContextMenu.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/ContextMenu/ContextMenuCheckboxItem.razor",
+        "src/DB.Blazor.ShadcnUI/Components/ContextMenu/ContextMenuCheckboxItem.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/ContextMenu/ContextMenuContent.razor",
+        "src/DB.Blazor.ShadcnUI/Components/ContextMenu/ContextMenuContent.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/ContextMenu/ContextMenuGroup.razor",
+        "src/DB.Blazor.ShadcnUI/Components/ContextMenu/ContextMenuGroup.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/ContextMenu/ContextMenuHost.razor",
+        "src/DB.Blazor.ShadcnUI/Components/ContextMenu/ContextMenuHost.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/ContextMenu/ContextMenuItem.razor",
+        "src/DB.Blazor.ShadcnUI/Components/ContextMenu/ContextMenuItem.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/ContextMenu/ContextMenuLabel.razor",
+        "src/DB.Blazor.ShadcnUI/Components/ContextMenu/ContextMenuLabel.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/ContextMenu/ContextMenuPortal.razor",
+        "src/DB.Blazor.ShadcnUI/Components/ContextMenu/ContextMenuPortal.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/ContextMenu/ContextMenuRadioGroup.razor",
+        "src/DB.Blazor.ShadcnUI/Components/ContextMenu/ContextMenuRadioGroup.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/ContextMenu/ContextMenuRadioItem.razor",
+        "src/DB.Blazor.ShadcnUI/Components/ContextMenu/ContextMenuRadioItem.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/ContextMenu/ContextMenuSeparator.razor",
+        "src/DB.Blazor.ShadcnUI/Components/ContextMenu/ContextMenuSeparator.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/ContextMenu/ContextMenuService.cs",
+        "src/DB.Blazor.ShadcnUI/Components/ContextMenu/ContextMenuServiceCollectionExtensions.cs",
+        "src/DB.Blazor.ShadcnUI/Components/ContextMenu/ContextMenuShortcut.razor",
+        "src/DB.Blazor.ShadcnUI/Components/ContextMenu/ContextMenuShortcut.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/ContextMenu/ContextMenuSub.razor",
+        "src/DB.Blazor.ShadcnUI/Components/ContextMenu/ContextMenuSub.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/ContextMenu/ContextMenuSubContent.razor",
+        "src/DB.Blazor.ShadcnUI/Components/ContextMenu/ContextMenuSubContent.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/ContextMenu/ContextMenuSubTrigger.razor",
+        "src/DB.Blazor.ShadcnUI/Components/ContextMenu/ContextMenuSubTrigger.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/ContextMenu/ContextMenuTrigger.razor",
+        "src/DB.Blazor.ShadcnUI/Components/ContextMenu/ContextMenuTrigger.razor.cs"
+      ]
+    },
+    {
+      "name": "contribution-graph",
+      "type": "registry:ui",
+      "title": "Contribution Graph",
+      "description": "A GitHub-style contribution calendar with levels and tooltips.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/contribution-graph",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/ContributionGraph/ContributionGraph.razor",
+        "src/DB.Blazor.ShadcnUI/Components/ContributionGraph/ContributionGraph.razor.cs"
+      ]
+    },
+    {
+      "name": "credit-card-input",
+      "type": "registry:ui",
+      "title": "Credit Card Input",
+      "description": "Card number, expiry and CVC with brand detection and Luhn validation.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/credit-card-input",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/CreditCard/CreditCardBrand.cs",
+        "src/DB.Blazor.ShadcnUI/Components/CreditCard/CreditCardInput.razor",
+        "src/DB.Blazor.ShadcnUI/Components/CreditCard/CreditCardInput.razor.cs"
+      ]
+    },
+    {
+      "name": "cropper",
+      "type": "registry:ui",
+      "title": "Cropper",
+      "description": "An image cropper with pan, zoom, rotation, aspect ratio and shaped crop areas.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/cropper",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Cropper/Cropper.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Cropper/Cropper.razor.cs"
+      ]
+    },
+    {
+      "name": "data-table",
+      "type": "registry:ui",
+      "title": "Data Table",
+      "description": "Powerful table and datagrids built using the Table components.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/data-table",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTable.Advanced.cs",
+        "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTable.Columns.cs",
+        "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTable.Expand.cs",
+        "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTable.Export.cs",
+        "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTable.Filters.cs",
+        "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTable.Footer.cs",
+        "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTable.Interactions.cs",
+        "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTable.LoadData.cs",
+        "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTable.RowEdit.cs",
+        "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTable.razor",
+        "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTable.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTableFilterBar.razor",
+        "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTableFilterBar.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTableFilterColumnEditor.razor",
+        "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTableFilterColumnEditor.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTableFilterColumnState.cs",
+        "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTableFilterMenu.razor",
+        "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTableFilterMenu.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTableQuery.cs",
+        "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTableSelectionBar.razor",
+        "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTableSelectionBar.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTableSelectionMode.cs"
+      ]
+    },
+    {
+      "name": "date-picker",
+      "type": "registry:ui",
+      "title": "Date Picker",
+      "description": "A date picker component with range and presets.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/date-picker",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/DatePicker/DateInputFormat.cs",
+        "src/DB.Blazor.ShadcnUI/Components/DatePicker/DatePicker.razor",
+        "src/DB.Blazor.ShadcnUI/Components/DatePicker/DatePicker.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/DatePicker/DateRange.cs",
+        "src/DB.Blazor.ShadcnUI/Components/DatePicker/DateRangePicker.razor",
+        "src/DB.Blazor.ShadcnUI/Components/DatePicker/DateRangePicker.razor.cs"
+      ]
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "Dialog",
+      "description": "A window overlaid on either the primary window or another dialog window.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/dialog",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Dialog/ConfirmDialog.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Dialog/ConfirmDialog.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Dialog/Dialog.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Dialog/Dialog.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Dialog/DialogClose.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Dialog/DialogClose.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Dialog/DialogContent.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Dialog/DialogContent.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Dialog/DialogDescription.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Dialog/DialogDescription.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Dialog/DialogEntryHost.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Dialog/DialogEntryHost.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Dialog/DialogFooter.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Dialog/DialogFooter.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Dialog/DialogHeader.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Dialog/DialogHeader.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Dialog/DialogHost.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Dialog/DialogHost.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Dialog/DialogInstance.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Dialog/DialogOptions.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Dialog/DialogRequest.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Dialog/DialogTitle.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Dialog/DialogTitle.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Dialog/DialogTrigger.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Dialog/DialogTrigger.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Dialog/IShadcnDialogService.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Dialog/PromptDialog.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Dialog/PromptDialog.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Dialog/ResponsiveDialog.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Dialog/ResponsiveDialog.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Dialog/ServiceCollectionExtensions.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Dialog/ShadcnDialogService.cs"
+      ]
+    },
+    {
+      "name": "direction",
+      "type": "registry:ui",
+      "title": "Direction",
+      "description": "A provider component that sets the text direction for your application.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/direction",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Direction/DirectionProvider.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Direction/DirectionProvider.razor.cs"
+      ]
+    },
+    {
+      "name": "dock",
+      "type": "registry:ui",
+      "title": "Dock",
+      "description": "A macOS-style magnifying dock for navigation and actions.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/dock",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Dock/Dock.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Dock/Dock.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Dock/DockIcon.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Dock/DockIcon.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Dock/DockItemView.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Dock/DockItemView.razor.cs"
+      ]
+    },
+    {
+      "name": "drawer",
+      "type": "registry:ui",
+      "title": "Drawer",
+      "description": "A drawer component for React.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/drawer",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Drawer/Drawer.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Drawer/Drawer.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Drawer/DrawerClose.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Drawer/DrawerClose.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Drawer/DrawerContent.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Drawer/DrawerContent.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Drawer/DrawerDescription.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Drawer/DrawerDescription.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Drawer/DrawerFooter.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Drawer/DrawerFooter.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Drawer/DrawerHeader.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Drawer/DrawerHeader.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Drawer/DrawerTitle.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Drawer/DrawerTitle.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Drawer/DrawerTrigger.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Drawer/DrawerTrigger.razor.cs"
+      ]
+    },
+    {
+      "name": "dropdown-menu",
+      "type": "registry:ui",
+      "title": "Dropdown Menu",
+      "description": "Displays a menu to the user — such as a set of actions or functions — triggered by a button.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/dropdown-menu",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/DropdownMenu/DropdownMenu.razor",
+        "src/DB.Blazor.ShadcnUI/Components/DropdownMenu/DropdownMenu.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/DropdownMenu/DropdownMenuCheckboxItem.razor",
+        "src/DB.Blazor.ShadcnUI/Components/DropdownMenu/DropdownMenuCheckboxItem.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/DropdownMenu/DropdownMenuContent.razor",
+        "src/DB.Blazor.ShadcnUI/Components/DropdownMenu/DropdownMenuContent.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/DropdownMenu/DropdownMenuGroup.razor",
+        "src/DB.Blazor.ShadcnUI/Components/DropdownMenu/DropdownMenuGroup.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/DropdownMenu/DropdownMenuItem.razor",
+        "src/DB.Blazor.ShadcnUI/Components/DropdownMenu/DropdownMenuItem.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/DropdownMenu/DropdownMenuLabel.razor",
+        "src/DB.Blazor.ShadcnUI/Components/DropdownMenu/DropdownMenuLabel.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/DropdownMenu/DropdownMenuRadioGroup.razor",
+        "src/DB.Blazor.ShadcnUI/Components/DropdownMenu/DropdownMenuRadioGroup.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/DropdownMenu/DropdownMenuRadioItem.razor",
+        "src/DB.Blazor.ShadcnUI/Components/DropdownMenu/DropdownMenuRadioItem.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/DropdownMenu/DropdownMenuSeparator.razor",
+        "src/DB.Blazor.ShadcnUI/Components/DropdownMenu/DropdownMenuSeparator.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/DropdownMenu/DropdownMenuShortcut.razor",
+        "src/DB.Blazor.ShadcnUI/Components/DropdownMenu/DropdownMenuShortcut.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/DropdownMenu/DropdownMenuSub.razor",
+        "src/DB.Blazor.ShadcnUI/Components/DropdownMenu/DropdownMenuSub.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/DropdownMenu/DropdownMenuSubContent.razor",
+        "src/DB.Blazor.ShadcnUI/Components/DropdownMenu/DropdownMenuSubContent.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/DropdownMenu/DropdownMenuSubTrigger.razor",
+        "src/DB.Blazor.ShadcnUI/Components/DropdownMenu/DropdownMenuSubTrigger.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/DropdownMenu/DropdownMenuTrigger.razor",
+        "src/DB.Blazor.ShadcnUI/Components/DropdownMenu/DropdownMenuTrigger.razor.cs"
+      ]
+    },
+    {
+      "name": "duration-picker",
+      "type": "registry:ui",
+      "title": "Duration Picker",
+      "description": "A TimeSpan picker for days, hours, minutes and seconds.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/duration-picker",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/DurationPicker/DurationPicker.razor",
+        "src/DB.Blazor.ShadcnUI/Components/DurationPicker/DurationPicker.razor.cs"
+      ]
+    },
+    {
+      "name": "emoji-picker",
+      "type": "registry:ui",
+      "title": "Emoji Picker",
+      "description": "A searchable emoji picker with categories, shortcodes, skin tones and virtualization.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/emoji-picker",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/EmojiPicker/EmojiData.cs",
+        "src/DB.Blazor.ShadcnUI/Components/EmojiPicker/EmojiPicker.razor",
+        "src/DB.Blazor.ShadcnUI/Components/EmojiPicker/EmojiPicker.razor.cs"
+      ]
+    },
+    {
+      "name": "empty",
+      "type": "registry:ui",
+      "title": "Empty",
+      "description": "Use the Empty component to display an empty state.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/empty",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Empty/Empty.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Empty/Empty.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Empty/EmptyContent.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Empty/EmptyContent.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Empty/EmptyDescription.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Empty/EmptyDescription.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Empty/EmptyHeader.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Empty/EmptyHeader.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Empty/EmptyMedia.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Empty/EmptyMedia.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Empty/EmptyTitle.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Empty/EmptyTitle.razor.cs"
+      ]
+    },
+    {
+      "name": "event-calendar",
+      "type": "registry:ui",
+      "title": "Event Calendar",
+      "description": "Month, week, day, agenda and year views with drag, resize and server data.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/event-calendar",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/EventCalendar/EventCalendar.razor",
+        "src/DB.Blazor.ShadcnUI/Components/EventCalendar/EventCalendar.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/EventCalendar/EventCalendarModels.cs"
+      ]
+    },
+    {
+      "name": "field",
+      "type": "registry:ui",
+      "title": "Field",
+      "description": "Combine labels, controls, and help text to compose accessible form fields.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/field",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Field/Field.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Field/Field.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Field/FieldContent.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Field/FieldContent.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Field/FieldDescription.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Field/FieldDescription.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Field/FieldError.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Field/FieldError.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Field/FieldGroup.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Field/FieldGroup.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Field/FieldLabel.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Field/FieldLabel.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Field/FieldLegend.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Field/FieldLegend.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Field/FieldSeparator.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Field/FieldSeparator.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Field/FieldSet.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Field/FieldSet.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Field/FieldTitle.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Field/FieldTitle.razor.cs"
+      ]
+    },
+    {
+      "name": "file-upload",
+      "type": "registry:ui",
+      "title": "File Upload",
+      "description": "A dropzone and queue for selecting, validating and uploading files.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/file-upload",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/FileUpload/FileUpload.razor",
+        "src/DB.Blazor.ShadcnUI/Components/FileUpload/FileUpload.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/FileUpload/FileUploadModels.cs"
+      ]
+    },
+    {
+      "name": "gantt",
+      "type": "registry:ui",
+      "title": "Gantt",
+      "description": "An interactive Gantt timeline with dependencies, milestones, drag and resize.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/gantt",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Gantt/Gantt.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Gantt/Gantt.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Gantt/GanttModels.cs"
+      ]
+    },
+    {
+      "name": "graph",
+      "type": "registry:ui",
+      "title": "Graph",
+      "description": "The Graph component family.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Graph/Graph.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/Graph.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphActivity.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphActivity.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphArrow.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphArrow.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphBars.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphBars.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphBoard.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphBoard.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphBullet.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphBullet.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphCalendar.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphCalendar.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphCells.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphCells.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphCheck.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphCheck.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphCheckRow.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphCheckRow.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphCompare.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphCompare.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphComponentBase.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphCountdown.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphCountdown.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphDiff.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphDiff.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphFlow.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphFlow.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphFunnel.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphFunnel.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphGantt.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphGantt.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphHeatmap.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphHeatmap.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphInvoice.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphInvoice.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphKpi.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphKpi.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphMatrix.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphMatrix.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphMeter.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphMeter.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphMiniBars.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphMiniBars.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphModels.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphPlot.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphPlot.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphPrimitives.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphProse.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphProse.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphRank.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphRank.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphRule.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphRule.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphRuleY.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphRuleY.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphScore.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphScore.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphSheet.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphSheet.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphSlope.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphSlope.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphSpark.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphSpark.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphSpec.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphSpec.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphStack.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphStack.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphStat.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphStat.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphTable.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphTable.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphTick.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphTick.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphTimeline.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphTimeline.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphTimer.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphTimer.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphTrack.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphTrack.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphTree.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphTree.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphUptime.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphUptime.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphWaffle.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphWaffle.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphWaterfall.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Graph/GraphWaterfall.razor.cs"
+      ]
+    },
+    {
+      "name": "hover-card",
+      "type": "registry:ui",
+      "title": "Hover Card",
+      "description": "For sighted users to preview content available behind a link.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/hover-card",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/HoverCard/HoverCard.razor",
+        "src/DB.Blazor.ShadcnUI/Components/HoverCard/HoverCard.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/HoverCard/HoverCardContent.razor",
+        "src/DB.Blazor.ShadcnUI/Components/HoverCard/HoverCardContent.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/HoverCard/HoverCardTrigger.razor",
+        "src/DB.Blazor.ShadcnUI/Components/HoverCard/HoverCardTrigger.razor.cs"
+      ]
+    },
+    {
+      "name": "icons",
+      "type": "registry:ui",
+      "title": "Icons",
+      "description": "Switch the glyph set of every component for Lucide, Tabler, Hugeicons, Phosphor or Remixicon.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/icons",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Icons/ArrowDownIcon.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Icons/ArrowDownIcon.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Icons/ArrowUpDownIcon.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Icons/ArrowUpDownIcon.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Icons/CheckIcon.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Icons/CheckIcon.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Icons/ChevronDownIcon.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Icons/ChevronDownIcon.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Icons/ChevronLeftIcon.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Icons/ChevronLeftIcon.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Icons/ChevronRightIcon.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Icons/ChevronRightIcon.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Icons/ChevronUpIcon.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Icons/ChevronUpIcon.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Icons/CircleCheckIcon.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Icons/CircleCheckIcon.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Icons/CircleIcon.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Icons/CircleIcon.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Icons/CopyIcon.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Icons/CopyIcon.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Icons/IconLibraryProvider.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Icons/IconLibraryProvider.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Icons/InfoIcon.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Icons/InfoIcon.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Icons/LoaderIcon.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Icons/LoaderIcon.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Icons/MinusIcon.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Icons/MinusIcon.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Icons/MoreHorizontalIcon.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Icons/MoreHorizontalIcon.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Icons/OctagonXIcon.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Icons/OctagonXIcon.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Icons/PanelLeftIcon.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Icons/PanelLeftIcon.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Icons/PlusIcon.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Icons/PlusIcon.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Icons/SearchIcon.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Icons/SearchIcon.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Icons/ShadcnIcon.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Icons/TriangleAlertIcon.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Icons/TriangleAlertIcon.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Icons/XIcon.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Icons/XIcon.razor.cs"
+      ]
+    },
+    {
+      "name": "input",
+      "type": "registry:ui",
+      "title": "Input",
+      "description": "Displays a form input field or a component that looks like an input field.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/input",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Input/Input.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Input/Input.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Input/ShadcnSplat.cs"
+      ]
+    },
+    {
+      "name": "input-group",
+      "type": "registry:ui",
+      "title": "Input Group",
+      "description": "A set of composable input components for building rich form controls.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/input-group",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/InputGroup/InputGroup.razor",
+        "src/DB.Blazor.ShadcnUI/Components/InputGroup/InputGroup.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/InputGroup/InputGroupAddon.razor",
+        "src/DB.Blazor.ShadcnUI/Components/InputGroup/InputGroupAddon.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/InputGroup/InputGroupButton.razor",
+        "src/DB.Blazor.ShadcnUI/Components/InputGroup/InputGroupButton.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/InputGroup/InputGroupInput.razor",
+        "src/DB.Blazor.ShadcnUI/Components/InputGroup/InputGroupInput.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/InputGroup/InputGroupText.razor",
+        "src/DB.Blazor.ShadcnUI/Components/InputGroup/InputGroupText.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/InputGroup/InputGroupTextarea.razor",
+        "src/DB.Blazor.ShadcnUI/Components/InputGroup/InputGroupTextarea.razor.cs"
+      ]
+    },
+    {
+      "name": "input-otp",
+      "type": "registry:ui",
+      "title": "Input OTP",
+      "description": "Accessible one-time password component with copy paste functionality.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/input-otp",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/InputOTP/InputOTP.razor",
+        "src/DB.Blazor.ShadcnUI/Components/InputOTP/InputOTP.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/InputOTP/InputOTPGroup.razor",
+        "src/DB.Blazor.ShadcnUI/Components/InputOTP/InputOTPGroup.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/InputOTP/InputOTPSeparator.razor",
+        "src/DB.Blazor.ShadcnUI/Components/InputOTP/InputOTPSlot.razor",
+        "src/DB.Blazor.ShadcnUI/Components/InputOTP/InputOTPSlot.razor.cs"
+      ]
+    },
+    {
+      "name": "item",
+      "type": "registry:ui",
+      "title": "Item",
+      "description": "A flexible component for displaying an item in a container.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/item",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Item/Item.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Item/Item.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Item/ItemActions.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Item/ItemActions.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Item/ItemContent.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Item/ItemContent.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Item/ItemDescription.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Item/ItemDescription.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Item/ItemFooter.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Item/ItemFooter.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Item/ItemGroup.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Item/ItemGroup.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Item/ItemHeader.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Item/ItemHeader.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Item/ItemMedia.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Item/ItemMedia.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Item/ItemSeparator.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Item/ItemTitle.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Item/ItemTitle.razor.cs"
+      ]
+    },
+    {
+      "name": "kanban",
+      "type": "registry:ui",
+      "title": "Kanban",
+      "description": "A drag-and-drop board with columns, cards, WIP limits and keyboard moves.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/kanban",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Kanban/Kanban.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Kanban/Kanban.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Kanban/KanbanModels.cs"
+      ]
+    },
+    {
+      "name": "kbd",
+      "type": "registry:ui",
+      "title": "Kbd",
+      "description": "Used to display keyboard keys or shortcuts.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/kbd",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Kbd/Kbd.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Kbd/Kbd.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Kbd/KbdGroup.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Kbd/KbdGroup.razor.cs"
+      ]
+    },
+    {
+      "name": "label",
+      "type": "registry:ui",
+      "title": "Label",
+      "description": "Renders an accessible label associated with controls.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/label",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Label/Label.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Label/Label.razor.cs"
+      ]
+    },
+    {
+      "name": "live-region",
+      "type": "registry:ui",
+      "title": "Live Region",
+      "description": "An ARIA live announcer for asynchronous status and validation messages.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/live-region",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/LiveRegion/LiveRegion.razor",
+        "src/DB.Blazor.ShadcnUI/Components/LiveRegion/LiveRegion.razor.cs"
+      ]
+    },
+    {
+      "name": "live-waveform",
+      "type": "registry:ui",
+      "title": "Live Waveform",
+      "description": "A microphone level visualizer for recording and voice activity.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/live-waveform",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/LiveWaveform/LiveWaveform.razor",
+        "src/DB.Blazor.ShadcnUI/Components/LiveWaveform/LiveWaveform.razor.cs"
+      ]
+    },
+    {
+      "name": "markdown",
+      "type": "registry:ui",
+      "title": "Markdown",
+      "description": "Renders Markdown, GFM tables and task lists, code blocks and streamed content.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/markdown",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Markdown/Markdown.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Markdown/Markdown.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Markdown/MarkdownRendering.cs"
+      ]
+    },
+    {
+      "name": "markdown-editor",
+      "type": "registry:ui",
+      "title": "Markdown Editor",
+      "description": "Markdown editing with toolbar, split preview and source mode.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/markdown-editor",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/MarkdownEditor/MarkdownEditor.razor",
+        "src/DB.Blazor.ShadcnUI/Components/MarkdownEditor/MarkdownEditor.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/MarkdownEditor/MarkdownEditorCommands.cs",
+        "src/DB.Blazor.ShadcnUI/Components/MarkdownEditor/MarkdownEditorViewMode.cs",
+        "src/DB.Blazor.ShadcnUI/Components/MarkdownEditor/MarkdownTextEditing.cs"
+      ]
+    },
+    {
+      "name": "marker",
+      "type": "registry:ui",
+      "title": "Marker",
+      "description": "Displays an inline status, system note, bordered row, or labeled separator in a conversation.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/marker",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Marker/Marker.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Marker/Marker.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Marker/MarkerContent.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Marker/MarkerContent.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Marker/MarkerIcon.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Marker/MarkerIcon.razor.cs"
+      ]
+    },
+    {
+      "name": "marquee",
+      "type": "registry:ui",
+      "title": "Marquee",
+      "description": "An infinite scrolling marquee for logos, cards or testimonials.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/marquee",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Marquee/Marquee.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Marquee/Marquee.razor.cs"
+      ]
+    },
+    {
+      "name": "media-player",
+      "type": "registry:ui",
+      "title": "Media Player",
+      "description": "An audio/video player with a playlist, progress, volume and fullscreen.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/media-player",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/MediaPlayer/MediaPlayer.razor",
+        "src/DB.Blazor.ShadcnUI/Components/MediaPlayer/MediaPlayer.razor.cs"
+      ]
+    },
+    {
+      "name": "mention",
+      "type": "registry:ui",
+      "title": "Mention",
+      "description": "Textarea mentions with an @ trigger, async suggestions and keyboard navigation.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/mention",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Mention/Mention.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Mention/Mention.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Mention/MentionItem.cs"
+      ]
+    },
+    {
+      "name": "menubar",
+      "type": "registry:ui",
+      "title": "Menubar",
+      "description": "A visually persistent menu common in desktop applications.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/menubar",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Menubar/Menubar.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Menubar/Menubar.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Menubar/MenubarCheckboxItem.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Menubar/MenubarCheckboxItem.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Menubar/MenubarContent.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Menubar/MenubarContent.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Menubar/MenubarGroup.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Menubar/MenubarGroup.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Menubar/MenubarItem.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Menubar/MenubarItem.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Menubar/MenubarLabel.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Menubar/MenubarLabel.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Menubar/MenubarMenu.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Menubar/MenubarMenu.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Menubar/MenubarPortal.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Menubar/MenubarPortal.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Menubar/MenubarRadioGroup.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Menubar/MenubarRadioGroup.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Menubar/MenubarRadioItem.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Menubar/MenubarRadioItem.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Menubar/MenubarSeparator.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Menubar/MenubarSeparator.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Menubar/MenubarShortcut.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Menubar/MenubarShortcut.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Menubar/MenubarSub.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Menubar/MenubarSub.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Menubar/MenubarSubContent.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Menubar/MenubarSubContent.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Menubar/MenubarSubTrigger.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Menubar/MenubarSubTrigger.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Menubar/MenubarTrigger.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Menubar/MenubarTrigger.razor.cs"
+      ]
+    },
+    {
+      "name": "message",
+      "type": "registry:ui",
+      "title": "Message",
+      "description": "Displays a message in a conversation, with optional avatar, header, footer, and alignment.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/message",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Message/Message.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Message/Message.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Message/MessageAvatar.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Message/MessageAvatar.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Message/MessageContent.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Message/MessageContent.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Message/MessageFooter.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Message/MessageFooter.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Message/MessageGroup.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Message/MessageGroup.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Message/MessageHeader.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Message/MessageHeader.razor.cs"
+      ]
+    },
+    {
+      "name": "message-scroller",
+      "type": "registry:ui",
+      "title": "Message Scroller",
+      "description": "A chat scroll container that anchors turns, opens saved transcripts, follows streamed responses, loads history without jumping, and jumps to any message.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/message-scroller",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/MessageScroller/MessageScroller.razor",
+        "src/DB.Blazor.ShadcnUI/Components/MessageScroller/MessageScroller.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/MessageScroller/MessageScrollerButton.razor",
+        "src/DB.Blazor.ShadcnUI/Components/MessageScroller/MessageScrollerButton.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/MessageScroller/MessageScrollerContent.razor",
+        "src/DB.Blazor.ShadcnUI/Components/MessageScroller/MessageScrollerContent.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/MessageScroller/MessageScrollerItem.razor",
+        "src/DB.Blazor.ShadcnUI/Components/MessageScroller/MessageScrollerItem.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/MessageScroller/MessageScrollerProvider.razor",
+        "src/DB.Blazor.ShadcnUI/Components/MessageScroller/MessageScrollerProvider.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/MessageScroller/MessageScrollerViewport.razor",
+        "src/DB.Blazor.ShadcnUI/Components/MessageScroller/MessageScrollerViewport.razor.cs"
+      ]
+    },
+    {
+      "name": "native-select",
+      "type": "registry:ui",
+      "title": "Native Select",
+      "description": "A native select element with a custom chevron and consistent styling.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/native-select",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/NativeSelect/NativeSelect.razor",
+        "src/DB.Blazor.ShadcnUI/Components/NativeSelect/NativeSelect.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/NativeSelect/NativeSelectOptGroup.razor",
+        "src/DB.Blazor.ShadcnUI/Components/NativeSelect/NativeSelectOptGroup.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/NativeSelect/NativeSelectOption.razor",
+        "src/DB.Blazor.ShadcnUI/Components/NativeSelect/NativeSelectOption.razor.cs"
+      ]
+    },
+    {
+      "name": "navigation-menu",
+      "type": "registry:ui",
+      "title": "Navigation Menu",
+      "description": "A collection of links for navigating websites.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/navigation-menu",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/NavigationMenu/INavigationMenuContentContext.cs",
+        "src/DB.Blazor.ShadcnUI/Components/NavigationMenu/INavigationMenuContext.cs",
+        "src/DB.Blazor.ShadcnUI/Components/NavigationMenu/INavigationMenuItemContext.cs",
+        "src/DB.Blazor.ShadcnUI/Components/NavigationMenu/NavigationMenu.razor",
+        "src/DB.Blazor.ShadcnUI/Components/NavigationMenu/NavigationMenu.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/NavigationMenu/NavigationMenuContent.razor",
+        "src/DB.Blazor.ShadcnUI/Components/NavigationMenu/NavigationMenuContent.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/NavigationMenu/NavigationMenuIndicator.razor",
+        "src/DB.Blazor.ShadcnUI/Components/NavigationMenu/NavigationMenuIndicator.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/NavigationMenu/NavigationMenuItem.razor",
+        "src/DB.Blazor.ShadcnUI/Components/NavigationMenu/NavigationMenuItem.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/NavigationMenu/NavigationMenuLink.razor",
+        "src/DB.Blazor.ShadcnUI/Components/NavigationMenu/NavigationMenuLink.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/NavigationMenu/NavigationMenuList.razor",
+        "src/DB.Blazor.ShadcnUI/Components/NavigationMenu/NavigationMenuList.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/NavigationMenu/NavigationMenuTrigger.razor",
+        "src/DB.Blazor.ShadcnUI/Components/NavigationMenu/NavigationMenuTrigger.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/NavigationMenu/NavigationMenuViewport.razor",
+        "src/DB.Blazor.ShadcnUI/Components/NavigationMenu/NavigationMenuViewport.razor.cs"
+      ]
+    },
+    {
+      "name": "number-field",
+      "type": "registry:ui",
+      "title": "Number Field",
+      "description": "A number input with formatted values, steppers, clamping and precision.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/number-field",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/NumberField/NumberField.razor",
+        "src/DB.Blazor.ShadcnUI/Components/NumberField/NumberField.razor.cs"
+      ]
+    },
+    {
+      "name": "number-ticker",
+      "type": "registry:ui",
+      "title": "Number Ticker",
+      "description": "An animated number counter with formatting and easing.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/number-ticker",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/NumberTicker/NumberTicker.razor",
+        "src/DB.Blazor.ShadcnUI/Components/NumberTicker/NumberTicker.razor.cs"
+      ]
+    },
+    {
+      "name": "pagination",
+      "type": "registry:ui",
+      "title": "Pagination",
+      "description": "Pagination with page navigation, next and previous links.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/pagination",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Pagination/Pagination.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Pagination/Pagination.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Pagination/PaginationContent.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Pagination/PaginationContent.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Pagination/PaginationEllipsis.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Pagination/PaginationEllipsis.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Pagination/PaginationItem.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Pagination/PaginationItem.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Pagination/PaginationLink.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Pagination/PaginationLink.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Pagination/PaginationNext.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Pagination/PaginationNext.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Pagination/PaginationPrevious.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Pagination/PaginationPrevious.razor.cs"
+      ]
+    },
+    {
+      "name": "pdf-document",
+      "type": "registry:ui",
+      "title": "PDF Document",
+      "description": "Printable A4/Letter documents, invoices, reports and tables.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/pdf-document",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Pdf/PdfAddressBlock.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Pdf/PdfAddressBlock.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Pdf/PdfDocument.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Pdf/PdfDocument.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Pdf/PdfFooter.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Pdf/PdfFooter.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Pdf/PdfHeader.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Pdf/PdfHeader.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Pdf/PdfInvoice.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Pdf/PdfInvoice.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Pdf/PdfPage.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Pdf/PdfPage.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Pdf/PdfSection.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Pdf/PdfSection.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Pdf/PdfTable.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Pdf/PdfTable.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Pdf/PdfTotals.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Pdf/PdfTotals.razor.cs"
+      ]
+    },
+    {
+      "name": "phone-input",
+      "type": "registry:ui",
+      "title": "Phone Input",
+      "description": "A phone number field with country selection, formatting and validation.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/phone-input",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/PhoneInput/PhoneCountries.cs",
+        "src/DB.Blazor.ShadcnUI/Components/PhoneInput/PhoneCountry.cs",
+        "src/DB.Blazor.ShadcnUI/Components/PhoneInput/PhoneInput.razor",
+        "src/DB.Blazor.ShadcnUI/Components/PhoneInput/PhoneInput.razor.cs"
+      ]
+    },
+    {
+      "name": "pivot-table",
+      "type": "registry:ui",
+      "title": "Pivot Table",
+      "description": "A data-driven pivot table with nested headers, aggregates and totals.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/pivot-table",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/PivotTable/PivotTable.razor",
+        "src/DB.Blazor.ShadcnUI/Components/PivotTable/PivotTable.razor.cs"
+      ]
+    },
+    {
+      "name": "popover",
+      "type": "registry:ui",
+      "title": "Popover",
+      "description": "Displays rich content in a portal, triggered by a button.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/popover",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Popover/Popover.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Popover/Popover.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Popover/PopoverAnchor.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Popover/PopoverAnchor.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Popover/PopoverContent.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Popover/PopoverContent.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Popover/PopoverDescription.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Popover/PopoverDescription.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Popover/PopoverHeader.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Popover/PopoverHeader.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Popover/PopoverTitle.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Popover/PopoverTitle.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Popover/PopoverTrigger.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Popover/PopoverTrigger.razor.cs"
+      ]
+    },
+    {
+      "name": "progress",
+      "type": "registry:ui",
+      "title": "Progress",
+      "description": "Displays an indicator showing the completion progress of a task.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/progress",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Progress/Progress.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Progress/Progress.razor.cs"
+      ]
+    },
+    {
+      "name": "prompt-input",
+      "type": "registry:ui",
+      "title": "Prompt Input",
+      "description": "A message composer with attachments, auto-grow, submit and stop.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/prompt-input",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/PromptInput/PromptInput.razor",
+        "src/DB.Blazor.ShadcnUI/Components/PromptInput/PromptInput.razor.cs"
+      ]
+    },
+    {
+      "name": "query-builder",
+      "type": "registry:ui",
+      "title": "Query Builder",
+      "description": "Nested AND/OR rules with typed values and SQL preview.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/query-builder",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/QueryBuilder/QueryBuilder.razor",
+        "src/DB.Blazor.ShadcnUI/Components/QueryBuilder/QueryBuilderBase.cs",
+        "src/DB.Blazor.ShadcnUI/Components/QueryBuilder/QueryBuilderGroupView.razor",
+        "src/DB.Blazor.ShadcnUI/Components/QueryBuilder/QueryBuilderGroupView.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/QueryBuilder/QueryBuilderModels.cs",
+        "src/DB.Blazor.ShadcnUI/Components/QueryBuilder/QueryBuilderRuleView.razor",
+        "src/DB.Blazor.ShadcnUI/Components/QueryBuilder/QueryBuilderRuleView.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/QueryBuilder/QueryBuilderSql.cs"
+      ]
+    },
+    {
+      "name": "questionnaire",
+      "type": "registry:ui",
+      "title": "Questionnaire",
+      "description": "A multi-step questionnaire with choices, freeform input and validation.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/questionnaire",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Questionnaire/Questionnaire.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Questionnaire/Questionnaire.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Questionnaire/QuestionnaireActions.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Questionnaire/QuestionnaireActions.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Questionnaire/QuestionnaireChoice.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Questionnaire/QuestionnaireChoice.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Questionnaire/QuestionnaireChoiceDescription.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Questionnaire/QuestionnaireChoiceDescription.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Questionnaire/QuestionnaireChoiceInput.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Questionnaire/QuestionnaireChoiceInput.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Questionnaire/QuestionnaireChoiceLabel.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Questionnaire/QuestionnaireChoiceLabel.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Questionnaire/QuestionnaireChoiceShortcut.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Questionnaire/QuestionnaireChoiceShortcut.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Questionnaire/QuestionnaireChoices.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Questionnaire/QuestionnaireChoices.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Questionnaire/QuestionnaireDescription.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Questionnaire/QuestionnaireDescription.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Questionnaire/QuestionnaireError.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Questionnaire/QuestionnaireError.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Questionnaire/QuestionnaireInput.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Questionnaire/QuestionnaireInput.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Questionnaire/QuestionnaireItem.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Questionnaire/QuestionnaireItem.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Questionnaire/QuestionnaireNavigationButton.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Questionnaire/QuestionnaireNext.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Questionnaire/QuestionnaireNext.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Questionnaire/QuestionnairePrevious.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Questionnaire/QuestionnairePrevious.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Questionnaire/QuestionnaireProgress.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Questionnaire/QuestionnaireProgress.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Questionnaire/QuestionnaireSkip.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Questionnaire/QuestionnaireSkip.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Questionnaire/QuestionnaireSubmit.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Questionnaire/QuestionnaireSubmit.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Questionnaire/QuestionnaireTitle.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Questionnaire/QuestionnaireTitle.razor.cs"
+      ]
+    },
+    {
+      "name": "radio-group",
+      "type": "registry:ui",
+      "title": "Radio Group",
+      "description": "A set of checkable buttons — known as radio buttons — where no more than one can be checked at a time.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/radio-group",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/RadioGroup/RadioGroup.razor",
+        "src/DB.Blazor.ShadcnUI/Components/RadioGroup/RadioGroup.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/RadioGroup/RadioGroupItem.razor",
+        "src/DB.Blazor.ShadcnUI/Components/RadioGroup/RadioGroupItem.razor.cs"
+      ]
+    },
+    {
+      "name": "rating",
+      "type": "registry:ui",
+      "title": "Rating",
+      "description": "A star rating with hover preview, half precision and keyboard support.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/rating",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Rating/Rating.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Rating/Rating.razor.cs"
+      ]
+    },
+    {
+      "name": "relative-time",
+      "type": "registry:ui",
+      "title": "Relative Time",
+      "description": "A live-updating relative timestamp with an absolute tooltip.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/relative-time",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/RelativeTime/RelativeTime.razor",
+        "src/DB.Blazor.ShadcnUI/Components/RelativeTime/RelativeTime.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/RelativeTime/RelativeTimeFormatting.cs"
+      ]
+    },
+    {
+      "name": "resizable",
+      "type": "registry:ui",
+      "title": "Resizable",
+      "description": "Accessible resizable panel groups and layouts with keyboard support.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/resizable",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Resizable/ResizableHandle.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Resizable/ResizableHandle.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Resizable/ResizablePanel.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Resizable/ResizablePanel.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Resizable/ResizablePanelGroup.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Resizable/ResizablePanelGroup.razor.cs"
+      ]
+    },
+    {
+      "name": "response-stream",
+      "type": "registry:ui",
+      "title": "Response Stream",
+      "description": "Reveals streamed text character by character with a cursor.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/response-stream",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/ResponseStream/ResponseStream.razor",
+        "src/DB.Blazor.ShadcnUI/Components/ResponseStream/ResponseStream.razor.cs"
+      ]
+    },
+    {
+      "name": "rich-text-editor",
+      "type": "registry:ui",
+      "title": "Rich Text Editor",
+      "description": "A contenteditable editor with formatting, tables, source mode and undo/redo.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/rich-text-editor",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/RichTextEditor/RichTextEditor.razor",
+        "src/DB.Blazor.ShadcnUI/Components/RichTextEditor/RichTextEditor.razor.cs"
+      ]
+    },
+    {
+      "name": "scroll-area",
+      "type": "registry:ui",
+      "title": "Scroll Area",
+      "description": "Augments native scroll functionality for custom, cross-browser styling.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/scroll-area",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/ScrollArea/ScrollArea.razor",
+        "src/DB.Blazor.ShadcnUI/Components/ScrollArea/ScrollArea.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/ScrollArea/ScrollBar.razor",
+        "src/DB.Blazor.ShadcnUI/Components/ScrollArea/ScrollBar.razor.cs"
+      ]
+    },
+    {
+      "name": "scroll-spy",
+      "type": "registry:ui",
+      "title": "Scroll Spy",
+      "description": "Highlights the section currently in view and scrolls to anchors.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/scroll-spy",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/ScrollSpy/ScrollSpy.razor",
+        "src/DB.Blazor.ShadcnUI/Components/ScrollSpy/ScrollSpy.razor.cs"
+      ]
+    },
+    {
+      "name": "select",
+      "type": "registry:ui",
+      "title": "Select",
+      "description": "Displays a list of options for the user to pick from, triggered by a button.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/select",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Select/FormAttributeSplat.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Select/ISelectContext.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Select/Select.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Select/Select.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Select/SelectChipRemove.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Select/SelectChipRemove.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Select/SelectContent.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Select/SelectContent.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Select/SelectGroup.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Select/SelectGroup.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Select/SelectItem.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Select/SelectItem.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Select/SelectItemsProvider.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Select/SelectLabel.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Select/SelectLabel.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Select/SelectScrollDownButton.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Select/SelectScrollDownButton.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Select/SelectScrollUpButton.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Select/SelectScrollUpButton.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Select/SelectSeparator.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Select/SelectSeparator.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Select/SelectTrigger.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Select/SelectTrigger.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Select/SelectValue.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Select/SelectValue.razor.cs"
+      ]
+    },
+    {
+      "name": "separator",
+      "type": "registry:ui",
+      "title": "Separator",
+      "description": "Visually or semantically separates content.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/separator",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Separator/Separator.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Separator/Separator.razor.cs"
+      ]
+    },
+    {
+      "name": "sheet",
+      "type": "registry:ui",
+      "title": "Sheet",
+      "description": "Extends the Dialog component to display content that complements the main content of the screen.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/sheet",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Sheet/Sheet.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Sheet/Sheet.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Sheet/SheetClose.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Sheet/SheetClose.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Sheet/SheetContent.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Sheet/SheetContent.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Sheet/SheetDescription.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Sheet/SheetDescription.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Sheet/SheetFooter.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Sheet/SheetFooter.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Sheet/SheetHeader.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Sheet/SheetHeader.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Sheet/SheetTitle.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Sheet/SheetTitle.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Sheet/SheetTrigger.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Sheet/SheetTrigger.razor.cs"
+      ]
+    },
+    {
+      "name": "sidebar",
+      "type": "registry:ui",
+      "title": "Sidebar",
+      "description": "A composable, themeable and customizable sidebar component.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/sidebar",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/Sidebar.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/Sidebar.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarContent.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarContent.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarFooter.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarFooter.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarGroup.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarGroup.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarGroupAction.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarGroupAction.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarGroupContent.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarGroupContent.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarGroupLabel.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarGroupLabel.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarHeader.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarHeader.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarInput.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarInput.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarInset.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarInset.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarMenu.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarMenu.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarMenuAction.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarMenuAction.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarMenuBadge.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarMenuBadge.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarMenuButton.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarMenuButton.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarMenuItem.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarMenuItem.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarMenuSkeleton.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarMenuSkeleton.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarMenuSub.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarMenuSub.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarMenuSubButton.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarMenuSubButton.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarMenuSubItem.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarMenuSubItem.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarProvider.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarProvider.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarRail.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarRail.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarSeparator.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarSeparator.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarTrigger.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarTrigger.razor.cs"
+      ]
+    },
+    {
+      "name": "signature-pad",
+      "type": "registry:ui",
+      "title": "Signature Pad",
+      "description": "A canvas signature pad with undo, clear and PNG export.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/signature-pad",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/SignaturePad/SignaturePad.razor",
+        "src/DB.Blazor.ShadcnUI/Components/SignaturePad/SignaturePad.razor.cs"
+      ]
+    },
+    {
+      "name": "skeleton",
+      "type": "registry:ui",
+      "title": "Skeleton",
+      "description": "Use to show a placeholder while content is loading.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/skeleton",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Skeleton/Skeleton.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Skeleton/Skeleton.razor.cs"
+      ]
+    },
+    {
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "Slider",
+      "description": "An input where the user selects a value from within a given range.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/slider",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Slider/Slider.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Slider/Slider.razor.cs"
+      ]
+    },
+    {
+      "name": "sortable",
+      "type": "registry:ui",
+      "title": "Sortable",
+      "description": "A drag-and-drop list with pointer and keyboard reordering.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/sortable",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Sortable/Sortable.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Sortable/Sortable.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Sortable/SortableItem.cs"
+      ]
+    },
+    {
+      "name": "spinner",
+      "type": "registry:ui",
+      "title": "Spinner",
+      "description": "An indicator that can be used to show a loading state.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/spinner",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Spinner/Spinner.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Spinner/Spinner.razor.cs"
+      ]
+    },
+    {
+      "name": "spreadsheet",
+      "type": "registry:ui",
+      "title": "Spreadsheet",
+      "description": "A spreadsheet grid with formulas, CSV and XLSX import/export.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/spreadsheet",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Spreadsheet/Spreadsheet.Csv.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Spreadsheet/Spreadsheet.Xlsx.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Spreadsheet/Spreadsheet.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Spreadsheet/Spreadsheet.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Spreadsheet/SpreadsheetFormulaEngine.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Spreadsheet/SpreadsheetModels.cs"
+      ]
+    },
+    {
+      "name": "stepper",
+      "type": "registry:ui",
+      "title": "Stepper",
+      "description": "A sequence of steps that shows progress through a task.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/stepper",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Stepper/Stepper.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Stepper/Stepper.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Stepper/StepperContext.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Stepper/StepperItem.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Stepper/StepperItem.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Stepper/StepperItemState.cs"
+      ]
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "description": "A control that allows the user to toggle between checked and not checked.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/switch",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Switch/Switch.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Switch/Switch.razor.cs"
+      ]
+    },
+    {
+      "name": "table",
+      "type": "registry:ui",
+      "title": "Table",
+      "description": "A responsive table component.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/table",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Table/Table.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Table/Table.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Table/TableBody.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Table/TableBody.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Table/TableCaption.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Table/TableCaption.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Table/TableCell.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Table/TableCell.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Table/TableFooter.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Table/TableFooter.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Table/TableHead.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Table/TableHead.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Table/TableHeader.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Table/TableHeader.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Table/TableRow.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Table/TableRow.razor.cs"
+      ]
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs",
+      "description": "A set of layered sections of content — known as tab panels — that are displayed one at a time.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/tabs",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Tabs/ITabsContext.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Tabs/Tabs.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Tabs/Tabs.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Tabs/TabsContent.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Tabs/TabsContent.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Tabs/TabsList.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Tabs/TabsList.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Tabs/TabsSupport.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Tabs/TabsTrigger.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Tabs/TabsTrigger.razor.cs"
+      ]
+    },
+    {
+      "name": "text-animate",
+      "type": "registry:ui",
+      "title": "Text Animate",
+      "description": "Typing, rotate, morph and per-character text animations.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/text-animate",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/TextAnimate/TextAnimate.cs"
+      ]
+    },
+    {
+      "name": "textarea",
+      "type": "registry:ui",
+      "title": "Textarea",
+      "description": "Displays a form textarea or a component that looks like a textarea.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/textarea",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Textarea/Textarea.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Textarea/Textarea.razor.cs"
+      ]
+    },
+    {
+      "name": "theme-service",
+      "type": "registry:ui",
+      "title": "Theme Service",
+      "description": "Preset, dark-mode and WCAG persistence with cookie and query-string support.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/theme-service",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Theme/ShadcnTheme.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Theme/ShadcnThemeProvider.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Theme/ShadcnThemeProvider.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Theme/ShadcnThemeService.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Theme/ThemeServiceCollectionExtensions.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Theme/ThemeToggle.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Theme/ThemeToggle.razor.cs"
+      ]
+    },
+    {
+      "name": "time-picker",
+      "type": "registry:ui",
+      "title": "Time Picker",
+      "description": "A time field with an editable input and hour, minute and second columns.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/time-picker",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/TimePicker/TimePicker.razor",
+        "src/DB.Blazor.ShadcnUI/Components/TimePicker/TimePicker.razor.cs"
+      ]
+    },
+    {
+      "name": "timeline",
+      "type": "registry:ui",
+      "title": "Timeline",
+      "description": "A vertical or horizontal timeline of events with states and rich content.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/timeline",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Timeline/Timeline.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Timeline/Timeline.razor.cs"
+      ]
+    },
+    {
+      "name": "toast",
+      "type": "registry:ui",
+      "title": "Toast",
+      "description": "A succinct message that is displayed temporarily.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/toast",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Sonner/ToastMessage.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Sonner/ToastOptions.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Sonner/ToastService.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Sonner/Toaster.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Sonner/Toaster.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Sonner/ToasterPosition.cs"
+      ]
+    },
+    {
+      "name": "toggle",
+      "type": "registry:ui",
+      "title": "Toggle",
+      "description": "A two-state button that can be either on or off.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/toggle",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Toggle/Toggle.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Toggle/Toggle.razor.cs"
+      ]
+    },
+    {
+      "name": "toggle-group",
+      "type": "registry:ui",
+      "title": "Toggle Group",
+      "description": "A set of two-state buttons that can be toggled on or off.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/toggle-group",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/ToggleGroup/ToggleGroup.razor",
+        "src/DB.Blazor.ShadcnUI/Components/ToggleGroup/ToggleGroup.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/ToggleGroup/ToggleGroupItem.razor",
+        "src/DB.Blazor.ShadcnUI/Components/ToggleGroup/ToggleGroupItem.razor.cs"
+      ]
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "title": "Tooltip",
+      "description": "A popup that displays information related to an element when the element receives keyboard focus or the mouse hovers over it.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/tooltip",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Tooltip/Tooltip.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Tooltip/Tooltip.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Tooltip/TooltipContent.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Tooltip/TooltipContent.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Tooltip/TooltipHost.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Tooltip/TooltipHost.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Tooltip/TooltipProvider.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Tooltip/TooltipProvider.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Tooltip/TooltipService.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Tooltip/TooltipServiceCollectionExtensions.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Tooltip/TooltipTrigger.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Tooltip/TooltipTrigger.razor.cs"
+      ]
+    },
+    {
+      "name": "tour",
+      "type": "registry:ui",
+      "title": "Tour",
+      "description": "A guided overlay that walks through targets with steps, progress and keyboard control.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/tour",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Tour/Tour.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Tour/Tour.razor.cs"
+      ]
+    },
+    {
+      "name": "trace",
+      "type": "registry:ui",
+      "title": "Trace",
+      "description": "The building block for reasoning, tool calls, sources and more.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/trace",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Trace/Trace.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Trace/Trace.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Trace/TraceCollapsible.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Trace/TraceCollapsible.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Trace/TraceCollapsibleContent.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Trace/TraceCollapsibleContent.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Trace/TraceCollapsibleTrigger.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Trace/TraceCollapsibleTrigger.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Trace/TraceDescription.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Trace/TraceDescription.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Trace/TraceIcon.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Trace/TraceIcon.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Trace/TraceLine.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Trace/TraceLine.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Trace/TraceTitle.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Trace/TraceTitle.razor.cs"
+      ]
+    },
+    {
+      "name": "transcript-viewer",
+      "type": "registry:ui",
+      "title": "Transcript Viewer",
+      "description": "Transcript segments with timestamps, active playback and seek.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/transcript-viewer",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/TranscriptViewer/TranscriptViewer.razor",
+        "src/DB.Blazor.ShadcnUI/Components/TranscriptViewer/TranscriptViewer.razor.cs"
+      ]
+    },
+    {
+      "name": "tree",
+      "type": "registry:ui",
+      "title": "Tree",
+      "description": "A hierarchical list with expansion, selection and tri-state checking.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/tree",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Tree/Tree.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Tree/Tree.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Tree/TreeItem.cs"
+      ]
+    },
+    {
+      "name": "validation",
+      "type": "registry:ui",
+      "title": "Validation",
+      "description": "Renderless required, length, range, regex, compare and custom validators for the ambient EditForm.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/validation",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Validation/ShadcnCompareValidator.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Validation/ShadcnCompareValidator.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Validation/ShadcnCustomValidator.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Validation/ShadcnCustomValidator.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Validation/ShadcnDataAnnotationsValidator.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Validation/ShadcnDataAnnotationsValidator.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Validation/ShadcnLengthValidator.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Validation/ShadcnLengthValidator.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Validation/ShadcnRangeValidator.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Validation/ShadcnRangeValidator.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Validation/ShadcnRegexValidator.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Validation/ShadcnRegexValidator.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Validation/ShadcnRequiredValidator.razor",
+        "src/DB.Blazor.ShadcnUI/Components/Validation/ShadcnRequiredValidator.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Validation/ShadcnValidatorBase.cs"
+      ]
+    },
+    {
+      "name": "virtual-keyboard",
+      "type": "registry:ui",
+      "title": "Virtual Keyboard",
+      "description": "An on-screen keyboard for kiosks, terminals and accessibility.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/virtual-keyboard",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/VirtualKeyboard/VirtualKeyboard.razor",
+        "src/DB.Blazor.ShadcnUI/Components/VirtualKeyboard/VirtualKeyboard.razor.cs"
+      ]
+    },
+    {
+      "name": "voice-input",
+      "type": "registry:ui",
+      "title": "Voice Input",
+      "description": "Speech-to-text dictation with interim transcripts and microphone selection.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/voice-input",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/VoiceInput/VoiceInput.razor",
+        "src/DB.Blazor.ShadcnUI/Components/VoiceInput/VoiceInput.razor.cs"
+      ]
+    },
+    {
+      "name": "voice-picker",
+      "type": "registry:ui",
+      "title": "Voice Picker",
+      "description": "A voice list with language metadata and speech preview.",
+      "docs": "https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/voice-picker",
+      "dependencies": [
+        "DB.Blazor.ShadcnUI"
+      ],
+      "requires": [
+        "_content/DB.Blazor.ShadcnUI/presets/base.css",
+        "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
+      ],
+      "files": [
+        "src/DB.Blazor.ShadcnUI/Components/VoicePicker/VoicePicker.razor",
+        "src/DB.Blazor.ShadcnUI/Components/VoicePicker/VoicePicker.razor.cs"
+      ]
+    }
+  ]
+}

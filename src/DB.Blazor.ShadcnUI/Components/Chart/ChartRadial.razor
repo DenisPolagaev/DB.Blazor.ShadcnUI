@@ -3,9 +3,16 @@
 
 @* The port's replacement for a Recharts RadialBarChart: a circular grid, one background and one
    value arc per ring, optional labels along the rings and the centered label. *@
+
+@{
+    // The drawing is one role="img": an explicit AriaLabel wins, otherwise the ring labels name it
+    // so the image is never unnamed.
+    var accessibleLabel = AriaLabel ?? ChartText.DerivedName(Rings.Select(ring => ring.Label));
+}
+
 <div data-slot="chart-radial" class="@RootClasses" style="@Style" @attributes="AdditionalAttributes">
     <div class="relative mx-auto aspect-square max-h-full min-h-0 max-w-full flex-1 self-center">
-        <svg data-slot="chart-radial-svg" role="img" aria-label="@AriaLabel" viewBox="0 0 200 200"
+        <svg data-slot="chart-radial-svg" role="img" aria-label="@accessibleLabel" viewBox="0 0 200 200"
              class="h-full w-full">
             @if (ShowGrid)
             {

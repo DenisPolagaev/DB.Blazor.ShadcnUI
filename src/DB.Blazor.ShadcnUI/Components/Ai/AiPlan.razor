@@ -1,0 +1,44 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnPart
+
+@* A plan the agent decided on before it started: a Trace line that counts the finished steps
+   ("2 of 4 done") and opens into the whole checklist, pending steps included. *@
+
+<div data-slot="ai-plan" data-status="@EffectiveStatus.ToDataValue()" data-completed="@CompletedCount"
+     data-total="@Steps.Count" aria-busy="@(EffectiveStatus.IsBusy() ? "true" : null)" class="@Classes"
+     style="@Style" @attributes="AdditionalAttributes">
+    <Trace>
+        <TraceCollapsible DefaultOpen="@DefaultOpen" Open="@Open" OpenChanged="@OpenChanged" Disabled="@Disabled">
+            <TraceCollapsibleTrigger>
+                <TraceLine Status="@EffectiveStatus.ToTraceStatus()">
+                    <TraceIcon>@AiTask.StatusIcon(EffectiveStatus)</TraceIcon>
+                    <TraceTitle>@TitleText</TraceTitle>
+                    @if (ProgressText is not null)
+                    {
+                        <TraceDescription>@ProgressText</TraceDescription>
+                    }
+                </TraceLine>
+            </TraceCollapsibleTrigger>
+            <TraceCollapsibleContent Class="flex flex-col gap-2 pt-1">
+                @if (!string.IsNullOrEmpty(Description))
+                {
+                    <p data-slot="ai-plan-description" class="text-sm text-muted-foreground">@Description</p>
+                }
+                <Trace>
+                    @foreach (var step in Steps)
+                    {
+                        <TraceLine @key="step" Status="@step.Status.ToTraceStatus()">
+                            <TraceIcon>@AiTask.StatusIcon(step.Status)</TraceIcon>
+                            <TraceTitle>@step.Title</TraceTitle>
+                            @if (!string.IsNullOrEmpty(step.Description))
+                            {
+                                <TraceDescription>@step.Description</TraceDescription>
+                            }
+                        </TraceLine>
+                    }
+                </Trace>
+                @ChildContent
+            </TraceCollapsibleContent>
+        </TraceCollapsible>
+    </Trace>
+</div>

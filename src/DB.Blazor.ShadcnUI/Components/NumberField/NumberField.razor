@@ -4,13 +4,25 @@
 
 @* ReUI's NumberField is a Base UI field: a bordered group with a decrement button, a centred
    numeric input and an increment button, plus a scrub area. The port keeps the group geometry and
-   the stepper contract, drops the scrub area (it needs pointer capture and a custom cursor), and
-   does the parsing/formatting in C# instead of a JS locale formatter. The input is a text input
-   with `inputmode="decimal"`: `type="number"` rejects `"1 234,56"` before the component can see
-   it, which is the exact reason this component exists. *@
-<div data-slot="number-field" data-disabled="@(Disabled ? "true" : null)" data-invalid="@(IsInvalid ? "true" : null)"
+   the stepper contract, adds the optional scrub grip (`Scrub`) and wheel stepping (`Wheel`) as
+   siblings of the input rather than as overlays, and does the parsing/formatting in C# instead of a
+   JS locale formatter. The input is a text input with `inputmode="decimal"`: `type="number"` rejects
+   `"1 234,56"` before the component can see it, which is the exact reason this component exists. *@
+<div data-slot="number-field" data-disabled="@(Disabled ? "true" : null)" data-invalid="@(Invalid ? "true" : null)"
      class="@Classes" style="@Styles" @attributes="Attributes">
     <InputGroup Class="@GroupClasses">
+        @if (Scrub)
+        {
+            @* A narrow flex child at the inline start of the group — never an overlay — so a click
+               on the input still places the caret and text selection keeps working. `tabindex="-1"`
+               keeps the grip out of the tab order (the input and the steppers are the keyboard
+               path), and `aria-disabled` explains why it does nothing on a disabled field. *@
+            <div @ref="_scrub" data-slot="number-field-scrub" class="@ScrubClasses" tabindex="-1"
+                 aria-label="@ScrubLabel" aria-disabled="@(ScrubEnabled ? null : "true")">
+                <span aria-hidden="true" class="h-4 w-0.5 rounded-full bg-current opacity-60"></span>
+            </div>
+        }
+
         @if (ShowSteppers)
         {
             <Button Type="button" Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs" DataSlot="number-field-decrement"
@@ -21,15 +33,17 @@
         }
 
         <input data-slot="input-group-control" data-number-field-input type="text" value="@RenderedText"
-               id="@Id" required="@Required" placeholder="@Placeholder" name="@Name"
+               id="@EffectiveId" required="@Required" placeholder="@Placeholder" name="@Name"
                inputmode="@(InputMode ?? "decimal")" autocomplete="@(AutoComplete ?? "off")" spellcheck="false"
-               role="spinbutton" aria-label="@AriaLabel" aria-invalid="@(IsInvalid ? "true" : null)"
+               role="spinbutton" aria-label="@AriaLabel" aria-describedby="@FieldDescribedBy"
+               aria-invalid="@(Invalid ? "true" : null)"
                aria-valuemin="@(EffectiveMin?.ToString(CultureInfo.InvariantCulture))"
                aria-valuemax="@(EffectiveMax?.ToString(CultureInfo.InvariantCulture))"
                aria-valuenow="@(Value?.ToString(CultureInfo.InvariantCulture))"
                disabled="@Disabled" readonly="@ReadOnly" class="@InputClasses"
                @oninput="HandleInputAsync" @onfocus="HandleFocusAsync" @onblur="HandleBlurAsync"
-               @onkeydown="HandleKeyDownAsync" />
+               @onkeydown="HandleKeyDownAsync"
+               @onwheel="HandleWheelAsync" @onwheel:preventDefault="@WheelEnabled" />
 
         @if (ShowSteppers)
         {

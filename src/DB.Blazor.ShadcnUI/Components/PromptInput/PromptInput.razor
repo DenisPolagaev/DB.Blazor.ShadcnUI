@@ -10,6 +10,7 @@
 
 <div data-slot="prompt-input" data-disabled="@(Disabled ? "true" : null)"
      data-streaming="@(IsStreaming ? "true" : null)" data-dragging="@(_isDragging ? "true" : null)"
+     data-status="@StatusName" aria-busy="@(EffectiveStatus.IsBusy() ? "true" : null)"
      class="@Classes" style="@Style" @onclick="HandleFrameClickAsync" @attributes="AdditionalAttributes"
      @ondragenter="HandleDragEnter" @ondragenter:preventDefault
      @ondragover="HandleDragOver" @ondragover:preventDefault

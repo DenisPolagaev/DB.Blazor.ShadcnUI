@@ -9,7 +9,7 @@
         {
             @foreach (var item in Items)
             {
-                <AccordionItem TItem="TItem" Value="@item" Disabled="@(ItemDisabled?.Invoke(item) ?? false)">
+                <AccordionItem @key="item" TItem="TItem" Value="@item" Disabled="@(ItemDisabled?.Invoke(item) ?? false)">
                     <AccordionTrigger>@RenderItemContent(item)</AccordionTrigger>
                     <AccordionContent>@RenderContent(item)</AccordionContent>
                 </AccordionItem>

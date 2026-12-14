@@ -15,12 +15,19 @@ public partial class TooltipTrigger : ShadcnPart
     private DotNetObjectReference<TooltipTrigger>? _self;
     private IJSObjectReference? _module;
     private bool? _lastVisible;
+    private bool _adopted;
 
     private CancellationTokenSource? _pending;
 
     /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (!_adopted)
+        {
+            // The wrapper is renderless: the ARIA state belongs on the control the consumer passed.
+            _adopted = await TriggerA11y.AdoptAsync(Js, _trigger);
+        }
+
         var visible = Root?.IsVisible == true;
         if (!firstRender && visible == _lastVisible)
         {
@@ -136,6 +143,7 @@ public partial class TooltipTrigger : ShadcnPart
             }
         }
 
+        await TriggerA11y.ReleaseAsync(Js, _trigger);
         _self?.Dispose();
     }
 

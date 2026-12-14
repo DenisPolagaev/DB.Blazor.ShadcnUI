@@ -129,6 +129,8 @@ public class DocsApiTests : BunitContext
         var cut = Render<ApiReference>(parameters => parameters.Add(component => component.Slug, "rating"));
 
         Assert.Contains("id=\"api-reference\"", cut.Markup);
+        Assert.Contains("id=\"a11y-heading\"", cut.Markup);
+        Assert.Contains("id=\"anatomy\"", cut.Markup);
         Assert.Contains("AllowClear", cut.Markup);
         Assert.Contains("EventCallback&lt;double&gt;", cut.Markup);
         Assert.Contains("Clicking the current value clears it", cut.Markup);
@@ -136,6 +138,16 @@ public class DocsApiTests : BunitContext
 
         var table = cut.FindAll("table.docs-api-table");
         Assert.NotEmpty(table);
+    }
+
+    [Fact]
+    public void ApiReference_RendersKeyboardForADialog()
+    {
+        var cut = Render<ApiReference>(parameters => parameters.Add(component => component.Slug, "dialog"));
+
+        Assert.Contains("id=\"keyboard\"", cut.Markup);
+        Assert.Contains("Escape", cut.Markup);
+        Assert.Contains("id=\"a11y-guidance\"", cut.Markup);
     }
 
     [Fact]
@@ -173,7 +185,7 @@ public class DocsApiTests : BunitContext
             Assert.True(
                 root.StartsWith(expected, StringComparison.OrdinalIgnoreCase)
                 || expected.StartsWith(root.Replace("`1", string.Empty, StringComparison.Ordinal), StringComparison.OrdinalIgnoreCase)
-                || entry.Slug is "pdf-document" or "credit-card-input" or "theme-service" or "toast" or "icons" or "validation" or "sonner",
+                || entry.Slug is "pdf-document" or "credit-card-input" or "theme-service" or "toast" or "icons" or "validation" or "sonner" or "ai",
                 $"{entry.Slug}: root is {root}, expected {expected}");
         }
     }

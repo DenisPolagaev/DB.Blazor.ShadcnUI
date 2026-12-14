@@ -381,29 +381,6 @@ public class DataTableAdvancedTests : BunitContext
     }
 
     [Fact]
-    public void DataTable_ColumnVirtualizationIsADocumentedLimitedMode()
-    {
-        var baseline = RenderTable();
-        var virtualized = RenderTable(parameters => parameters
-            .Add(table => table.AllowColumnVirtualization, true)
-            .Add(table => table.ColumnVirtualizationOverscanCount, 2));
-
-        var expected = baseline.FindAll("[data-slot='table-head']")
-            .Select(head => head.GetAttribute("data-column-id"))
-            .ToArray();
-        var actual = virtualized.FindAll("[data-slot='table-head']")
-            .Select(head => head.GetAttribute("data-column-id"))
-            .ToArray();
-
-        // The limited mode renders every column and preserves order/pinning.
-        Assert.Equal(expected, actual);
-        Assert.Equal("limited", virtualized.Find("[data-slot='data-table']")
-            .GetAttribute("data-column-virtualization"));
-        Assert.Null(baseline.Find("[data-slot='data-table']")
-            .GetAttribute("data-column-virtualization"));
-    }
-
-    [Fact]
     public void DataTable_LoadChildDataStillRendersChildRows()
     {
         var cut = RenderTable(parameters => parameters

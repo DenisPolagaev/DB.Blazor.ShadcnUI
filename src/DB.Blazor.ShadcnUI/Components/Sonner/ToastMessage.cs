@@ -60,29 +60,4 @@ public sealed record ToastMessage
     {
     }
 
-    /// <summary>
-    /// Creates a toast using the legacy positional shape, where <paramref name="action"/> is the
-    /// action button label rather than the callback.
-    /// </summary>
-    /// <param name="id">The identity of the toast.</param>
-    /// <param name="title">The heading of the toast.</param>
-    /// <param name="description">Optional supporting text.</param>
-    /// <param name="action">The action button label.</param>
-    /// <param name="createdAt">When the toast entered the queue.</param>
-    /// <param name="type">The variant of the toast.</param>
-    public ToastMessage(
-        Guid id,
-        string title,
-        string? description,
-        string? action,
-        DateTimeOffset createdAt,
-        ToastType type = ToastType.Default)
-    {
-        Id = id;
-        Title = title;
-        Description = description;
-        ActionLabel = action;
-        CreatedAt = createdAt;
-        Type = type;
-    }
 }

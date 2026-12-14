@@ -38,6 +38,49 @@
                 </details>
             }
         }
+
+        <section class="docs-api-a11y" aria-labelledby="a11y-heading">
+            <h2 class="docs-h2" id="a11y-heading">Accessibility</h2>
+
+            <h3 class="docs-api-type" id="anatomy">Anatomy</h3>
+            <p class="docs-section-text">
+                The family is composed from these parts, root first. Every part keeps its own
+                <code>data-slot</code>, so styling and tests can target it without matching classes.
+            </p>
+            <ul class="docs-section-text docs-a11y-anatomy">
+                @foreach (var part in Anatomy)
+                {
+                    <li><code>@part</code></li>
+                }
+            </ul>
+
+            @if (Keyboard.Count > 0)
+            {
+                <h3 class="docs-api-type" id="keyboard">Keyboard</h3>
+                <div class="docs-table-wrap">
+                    <table class="docs-table docs-api-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Keys</th>
+                                <th scope="col">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var binding in Keyboard)
+                            {
+                                <tr>
+                                    <td><kbd>@binding.Keys</kbd></td>
+                                    <td>@binding.Action</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+
+            <h3 class="docs-api-type" id="a11y-guidance">Guidance</h3>
+            <div class="docs-prose">@((MarkupString)Guidance)</div>
+        </section>
     </article>
 }
 
@@ -49,6 +92,12 @@
     [Parameter] public IReadOnlyList<Type>? Items { get; set; }
 
     private IReadOnlyList<Type> Types => Items ?? ComponentFamilies.Resolve(Slug);
+
+    private IReadOnlyList<string> Anatomy => ComponentA11y.Anatomy(Types);
+
+    private IReadOnlyList<ComponentA11y.KeyBinding> Keyboard => ComponentA11y.Keyboard(Slug);
+
+    private string Guidance => ComponentA11y.Accessibility(Slug);
 
     private static RenderFragment RenderType(ApiType api, bool showTitle = true) => builder =>
     {

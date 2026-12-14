@@ -1,8 +1,9 @@
 @namespace DB.Blazor.ShadcnUI.Components
 
 @inherits ShadcnPart
+@implements IAsyncDisposable
 
-<span id="@Root?.TriggerId" data-slot="dropdown-menu-trigger" class="contents"
+<span @ref="_host" id="@Root?.TriggerId" data-slot="dropdown-menu-trigger" class="contents"
       aria-haspopup="menu" aria-expanded="@(Root?.IsOpen == true ? "true" : "false")"
       aria-disabled="@(Root?.Disabled == true ? "true" : null)"
       data-disabled="@(Root?.Disabled == true ? "true" : null)"

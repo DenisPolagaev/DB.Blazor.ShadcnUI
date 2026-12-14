@@ -1,0 +1,101 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@typeparam TItem
+@inherits ShadcnComponent
+
+@*
+    A Linear-style filter menu: one outline "Filter" button with the active-filter count, a popover
+    that searches the filterable columns, the editor of the chosen column (the same
+    DataTableFilterColumnEditor the toolbar bar renders) and a "Clear all" action.
+
+    The component is controlled like the bar: Selected is the source of truth and every change is
+    reported through SelectedChanged, so a table can render the menu and the bar at the same time
+    without a second copy of the filter state.
+*@
+@if (FilterColumns.Count > 0)
+{
+    <div data-slot="data-table-filter-menu" class="@Classes">
+        <Popover AriaLabel="@EffectiveLabel">
+            <PopoverTrigger>
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="h-8"
+                        data-filter-menu-trigger aria-label="@EffectiveLabel">
+                    @EffectiveLabel
+                    @if (ActiveFilterCount > 0)
+                    {
+                        <Badge Variant="BadgeVariant.Secondary" Class="ml-1 rounded-sm px-1 font-normal"
+                               data-filter-menu-count>@ActiveFilterCount</Badge>
+                    }
+                </Button>
+            </PopoverTrigger>
+            <PopoverContent Class="w-[320px] p-0" Align="start">
+                <div data-slot="data-table-filter-menu-panel" class="flex flex-col">
+                    @if (SelectedColumn is { } column)
+                    {
+                        <div class="flex items-center gap-1 border-b p-2">
+                            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs"
+                                    data-filter-menu-back
+                                    aria-label="@ShadcnLocalizer.Get("Back to filters")"
+                                    OnClick="@(_ => ShowColumnList())">
+                                <ChevronLeftIcon Class="size-4" />
+                            </Button>
+                            <span class="truncate text-sm font-medium" data-filter-menu-title>@column.Header</span>
+                        </div>
+                        <div data-slot="data-table-filter-menu-editor" class="max-h-72 overflow-y-auto p-2">
+                            <DataTableFilterColumnEditor TItem="TItem" Column="column"
+                                                         Selected="Selected"
+                                                         SelectedChanged="SelectedChanged"
+                                                         FacetOptions="FacetOptions"
+                                                         FacetCount="FacetCount"
+                                                         Mode="Mode"
+                                                         ConditionMode="ConditionMode" />
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="border-b p-2">
+                            <Input Value="@_search" ValueChanged="OnSearchChangedAsync"
+                                   Placeholder="@EffectiveSearchPlaceholder" Class="h-8"
+                                   aria-label="@EffectiveSearchPlaceholder" data-filter-menu-search />
+                        </div>
+                        <div data-slot="data-table-filter-menu-list" class="max-h-72 overflow-y-auto p-1">
+                            @if (MatchingColumns.Count == 0)
+                            {
+                                <p data-slot="data-table-filter-menu-empty" class="p-2 text-sm text-muted-foreground">
+                                    @ShadcnLocalizer.Get("No filters found.")
+                                </p>
+                            }
+                            else
+                            {
+                                @foreach (var item in MatchingColumns)
+                                {
+                                    var badge = BadgeFor(item);
+                                    <Button @key="item.Id" Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
+                                            Class="w-full justify-start" data-filter-menu-column="@item.Id"
+                                            OnClick="@(_ => ShowEditor(item))">
+                                        <span class="truncate">@item.Header</span>
+                                        @if (badge > 0)
+                                        {
+                                            <Badge Variant="BadgeVariant.Secondary"
+                                                   Class="ml-auto rounded-sm px-1 font-normal">@badge</Badge>
+                                        }
+                                    </Button>
+                                }
+                            }
+                        </div>
+                    }
+                    @if (ActiveFilterCount > 0)
+                    {
+                        <div class="border-t p-1">
+                            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="w-full justify-center"
+                                    data-filter-menu-clear-all
+                                    aria-label="@ShadcnLocalizer.Get("Clear all filters")"
+                                    OnClick="@(_ => ClearAllAsync())">
+                                @ShadcnLocalizer.Get("Clear all")
+                                <XIcon />
+                            </Button>
+                        </div>
+                    }
+                </div>
+            </PopoverContent>
+        </Popover>
+    </div>
+}

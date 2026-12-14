@@ -5,7 +5,7 @@
 <div @ref="_panel" role="listbox" tabindex="-1" id="@Root?.ContentId"
      aria-multiselectable="@(Root?.Multiple == true ? "true" : null)"
      data-slot="select-content" data-position="@(Position == SelectPosition.Popper ? "popper" : "item-aligned")" data-align-trigger="@(Position == SelectPosition.ItemAligned ? "true" : null)" data-state="@(Root?.IsOpen == true ? "open" : "closed")"
-     aria-labelledby="@Root?.TriggerId" hidden="@(Root?.IsVisible != true)" class="@Classes"
+     aria-labelledby="@Root?.ControlId" hidden="@(Root?.IsVisible != true)" class="@Classes"
      style="@Styles" @oncontextmenu:preventDefault="true" @attributes="AdditionalAttributes">
     <SelectScrollUpButton />
     @if (Root is { } filterRoot && filterRoot.CanFilter)

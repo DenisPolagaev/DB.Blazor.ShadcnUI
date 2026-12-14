@@ -4,8 +4,9 @@
 @implements IDisposable
 
 <Button id="@Root?.TriggerId" DataSlot="combobox-trigger" Variant="@Variant" Size="@Size"
-        aria-invalid="@(Root?.IsInvalid == true ? "true" : null)"
-        data-invalid="@(Root?.IsInvalid == true ? "true" : null)"
+        aria-describedby="@Root?.DescribedBy"
+        aria-invalid="@(Root?.EffectiveInvalid == true ? "true" : null)"
+        data-invalid="@(Root?.EffectiveInvalid == true ? "true" : null)"
         Class="@Cn.Merge("cn-combobox-trigger", Class)" OnClick="ToggleAsync" @attributes="AdditionalAttributes">
     @ChildContent
     <ChevronDownIcon Class="cn-combobox-trigger-icon pointer-events-none" />

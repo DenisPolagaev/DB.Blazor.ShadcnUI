@@ -1,0 +1,14 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnPart
+
+@* A row of prompts the person can send without typing. Each suggestion is a Button; the row keeps
+   one line and scrolls sideways when the labels do not fit. *@
+<div data-slot="ai-suggestion" role="group" aria-label="@EffectiveLabel"
+     class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    @foreach (var suggestion in Suggestions ?? [])
+    {
+        <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm"
+                Class="shrink-0" Disabled="@Disabled"
+                OnClick="@(() => SelectAsync(suggestion))">@suggestion</Button>
+    }
+</div>

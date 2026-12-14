@@ -27,6 +27,7 @@ public static class DocCatalog
     public static readonly IReadOnlyList<DocEntry> Components =
     [
         new("action-bar", "Action Bar", "A floating toolbar for the current text selection or an explicit selection mode."),
+        new("ai", "AI Elements", "Typed conversation primitives for AI agents: tool calls, reasoning, sources, plans, queues, confirmations and chat."),
         new("aspect-ratio", "Aspect Ratio", "Displays content within a desired ratio."),
         new("accordion", "Accordion", "A vertically stacked set of interactive headings that each reveal a section of content."),
         new("alert", "Alert", "Displays a callout for user attention."),

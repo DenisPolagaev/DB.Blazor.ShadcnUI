@@ -57,6 +57,14 @@ public partial class ResponseStream : ShadcnComponent, IDisposable
     [Parameter]
     public bool Streaming { get; set; }
 
+    /// <summary>
+    /// Lifecycle of the response: renders <c>data-status</c> and <c>aria-busy="true"</c> while
+    /// <see cref="AiPartStatus.Running"/>. <see cref="Streaming"/> implies
+    /// <see cref="AiPartStatus.Running"/> when this is <see langword="null"/>.
+    /// </summary>
+    [Parameter]
+    public AiPartStatus? Status { get; set; }
+
     /// <summary>The reveal style, <see cref="StreamMode.Typing"/> by default.</summary>
     [Parameter]
     public StreamMode Mode { get; set; } = StreamMode.Typing;
@@ -137,6 +145,10 @@ public partial class ResponseStream : ShadcnComponent, IDisposable
         StreamMode.Slide => "slide",
         _ => "typing",
     };
+
+    private AiPartStatus? EffectiveStatus => Status ?? (Streaming ? AiPartStatus.Running : null);
+
+    private string? StatusName => EffectiveStatus?.ToDataValue();
 
     private string? Classes => MergeClass(Cn.Join(
         "cn-response-stream min-w-0 text-sm leading-relaxed text-foreground",

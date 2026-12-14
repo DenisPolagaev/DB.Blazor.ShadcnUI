@@ -46,14 +46,38 @@ public interface ISelectContext
     /// <summary>Marks the trigger as required.</summary>
     bool Required { get; }
 
-    /// <summary>Accessible name of the trigger; <c>null</c> uses the consumer's own label wiring.</summary>
+    /// <summary>Accessible name of the trigger; <c>null</c> uses the placeholder or label wiring.</summary>
     string? AriaLabel => null;
+
+    /// <summary>The placeholder, used as the trigger's accessible name when no explicit one is set.</summary>
+    string? Placeholder => null;
 
     /// <summary>Shows a clear control on the trigger when something is selected.</summary>
     bool Clearable => false;
 
     /// <summary>True when the bound field has validation messages (drives <c>aria-invalid</c>).</summary>
     bool IsInvalid { get; }
+
+    /// <summary>
+    /// True when the select is invalid — the bound field has validation messages, or the enclosing
+    /// <c>Field</c> is invalid. The value the trigger writes to <c>aria-invalid</c> and
+    /// <c>data-invalid</c>.
+    /// </summary>
+    bool EffectiveInvalid => IsInvalid;
+
+    /// <summary>
+    /// The ids the enclosing <c>Field</c> registered for its description and error, or
+    /// <c>null</c> when the select is standalone or the field has neither part — the value the
+    /// trigger writes to <c>aria-describedby</c>.
+    /// </summary>
+    string? DescribedBy => null;
+
+    /// <summary>
+    /// The id of the element that receives focus: an explicit <c>Id</c> or the enclosing
+    /// <c>Field</c>'s control id wins over the generated <see cref="TriggerId"/>, which stays the
+    /// fallback.
+    /// </summary>
+    string ControlId => TriggerId;
 
     /// <summary>The id of the trigger element.</summary>
     string TriggerId { get; }

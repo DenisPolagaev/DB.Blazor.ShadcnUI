@@ -117,7 +117,7 @@
                     <tbody>
                         @foreach (var week in Weeks(month))
                         {
-                            <tr class="@WeekClasses">
+                            <tr @key="week.Start" class="@WeekClasses">
                                 @if (ShowWeekNumber)
                                 {
                                     <td class="@WeekNumberClasses">
@@ -135,7 +135,7 @@
                                 }
                                 @foreach (var day in week.Days)
                                 {
-                                    <td class="@DayClasses(day)" style="@DayStyle(day)"
+                                    <td @key="day.Date" class="@DayClasses(day)" style="@DayStyle(day)"
                                         @attributes="DayCellAttributes(day)"
                                         role="gridcell" aria-selected="@BoolText(day.Selected)"
                                         data-selected="@BoolText(day.Selected)"

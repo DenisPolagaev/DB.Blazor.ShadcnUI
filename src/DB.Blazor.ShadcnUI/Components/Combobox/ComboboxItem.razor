@@ -9,6 +9,7 @@
 {
     <div role="option" data-slot="combobox-item" data-highlighted="@(IsHighlighted ? "true" : null)"
          data-disabled="@(Disabled ? "true" : null)" aria-selected="@(Selected ? "true" : "false")"
+         aria-setsize="@SetSizeText" aria-posinset="@PositionInSetText"
          aria-disabled="@(Disabled ? "true" : null)" tabindex="-1"
          class="@Classes" style="@Style" @onclick="SelectAsync" @onkeydown="HandleKeyDownAsync"
          @attributes="AdditionalAttributes">

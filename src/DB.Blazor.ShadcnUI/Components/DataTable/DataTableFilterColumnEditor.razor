@@ -1,0 +1,136 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@typeparam TItem
+@inherits ComponentBase
+
+@*
+    The editor of one column filter. It is the single markup home of the advanced condition rows
+    and the compact text/facet controls: DataTableFilterBar and DataTableFilterMenu both render it,
+    so the operator, condition and facet behaviour exists once (DataTableFilterColumnState).
+
+    The component renders no root element on purpose: the bar keeps its own PopoverContent padding
+    and the menu keeps its own panel padding, exactly as if they rendered the controls themselves.
+*@
+@{
+    var state = State;
+}
+
+@if (state.IsAdvanced)
+{
+    var conditions = state.Conditions;
+    @for (var index = 0; index < conditions.Count; index++)
+    {
+        var conditionIndex = index;
+        var condition = conditions[index];
+        var op = condition.Operator ?? state.DefaultOperator;
+        @if (conditionIndex > 0)
+        {
+            <div class="flex items-center gap-2">
+                <span class="text-xs text-muted-foreground">@ShadcnLocalizer.Get("Combine")</span>
+                <NativeSelect Value="@state.LogicalValue"
+                              ValueChanged="@(value => state.SetLogicalOperatorAsync(value))"
+                              Class="w-24" data-filter-logical="@Column.Id"
+                              aria-label="@ShadcnLocalizer.Format("Combine filters for {0}", Column.Header)">
+                    <NativeSelectOption Value="And">AND</NativeSelectOption>
+                    <NativeSelectOption Value="Or">OR</NativeSelectOption>
+                </NativeSelect>
+            </div>
+        }
+        <div class="flex items-center gap-2" data-filter-condition="@conditionIndex">
+            <NativeSelect Value="@state.OperatorValue(condition)"
+                          ValueChanged="@(value => state.SetConditionOperatorAsync(conditionIndex, value))"
+                          Class="w-36" data-filter-operator="@Column.Id"
+                          data-filter-condition="@conditionIndex"
+                          aria-label="@ShadcnLocalizer.Format("Operator for {0}", Column.Header)">
+                @foreach (var option in state.Operators)
+                {
+                    <NativeSelectOption Value="@option.ToString()">@state.OperatorLabelFor(option)</NativeSelectOption>
+                }
+            </NativeSelect>
+            @if (!state.IsNullCheck(op))
+            {
+                @if (Column.FilterLookup is { Count: > 0 } lookup)
+                {
+                    <NativeSelect Value="@state.ConditionValueText(condition, op)"
+                                  ValueChanged="@(value => state.SetConditionValueAsync(conditionIndex, value))"
+                                  Class="flex-1" data-filter-value="@Column.Id"
+                                  data-filter-condition="@conditionIndex"
+                                  aria-label="@ShadcnLocalizer.Format("Value for {0}", Column.Header)">
+                        <NativeSelectOption Value="">@ShadcnLocalizer.Get("Any")</NativeSelectOption>
+                        @foreach (var option in lookup)
+                        {
+                            <NativeSelectOption Value="@option.Value">@option.DisplayLabel</NativeSelectOption>
+                        }
+                    </NativeSelect>
+                }
+                else
+                {
+                    <Input Value="@state.ConditionValueText(condition, op)"
+                           ValueChanged="@(value => state.SetConditionValueAsync(conditionIndex, value))"
+                           Placeholder="@(op is DataTableFilterOperator.In or DataTableFilterOperator.NotIn ? "a, b, c" : ShadcnLocalizer.Get("Value"))"
+                           Class="flex-1" data-filter-value="@Column.Id"
+                           data-filter-condition="@conditionIndex"
+                           aria-label="@ShadcnLocalizer.Format("Value for {0}", Column.Header)" />
+                }
+            }
+        </div>
+    }
+    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="w-full justify-center"
+            OnClick="@(_ => state.ClearAsync())" data-filter-clear="@Column.Id"
+            aria-label="@ShadcnLocalizer.Format("Clear filter for {0}", Column.Header)">
+        @ShadcnLocalizer.Get("Clear")
+        <XIcon />
+    </Button>
+}
+else if (state.HasTextFilter)
+{
+    <Input Value="@state.TextValue"
+           ValueChanged="@(value => state.SetTextAsync(value))"
+           Placeholder="@state.Placeholder" Class="max-w-sm"
+           aria-label="@ShadcnLocalizer.Format("Filter {0}", Column.Header)" />
+}
+else if (state.HasFacetedFilter)
+{
+    var selectedFacetValues = state.SelectedFacetValues;
+    <DB.Blazor.ShadcnUI.Components.Command>
+        <CommandInput Placeholder="@Column.Header" />
+        <CommandList>
+            <CommandEmpty>@ShadcnLocalizer.Get("No results found.")</CommandEmpty>
+            <CommandGroup>
+                @foreach (var option in state.Options(FacetOptions))
+                {
+                    var isSelected = selectedFacetValues.Contains(option.Value);
+                    var count = state.CountFor(FacetCount, option.Value);
+                    <CommandItem @key="option.Value" Value="@option.Value" data-facet-value="@option.Value"
+                                 OnSelect="@(() => state.ToggleFacetAsync(option.Value))">
+                        <div class="@(isSelected
+                                          ? "flex size-4 items-center justify-center rounded-[4px] border border-primary bg-primary text-primary-foreground"
+                                          : "flex size-4 items-center justify-center rounded-[4px] border border-input [&_svg]:invisible")">
+                            <CheckIcon Class="size-3.5 text-primary-foreground" />
+                        </div>
+                        @if (option.Icon is not null)
+                        {
+                            @option.Icon
+                        }
+                        <span>@option.DisplayLabel</span>
+                        @if (count > 0)
+                        {
+                            <span class="ml-auto flex size-4 items-center justify-center font-mono text-xs text-muted-foreground">
+                                @count
+                            </span>
+                        }
+                    </CommandItem>
+                }
+            </CommandGroup>
+            @if (selectedFacetValues.Count > 0)
+            {
+                <CommandSeparator />
+                <CommandGroup>
+                    <CommandItem Class="justify-center text-center"
+                                 OnSelect="@(() => state.ClearFacetAsync())">
+                        @ShadcnLocalizer.Get("Clear filters")
+                    </CommandItem>
+                </CommandGroup>
+            }
+        </CommandList>
+    </DB.Blazor.ShadcnUI.Components.Command>
+}

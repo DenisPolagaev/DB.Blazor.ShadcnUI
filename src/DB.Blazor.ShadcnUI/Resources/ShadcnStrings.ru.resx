@@ -1261,4 +1261,103 @@
   <data name="Kanban board" xml:space="preserve">
     <value>Канбан-доска</value>
   </data>
+  <data name="Queue" xml:space="preserve">
+    <value>Очередь</value>
+  </data>
+  <data name="{0} of {1} completed" xml:space="preserve">
+    <value>Выполнено {0} из {1}</value>
+  </data>
+  <data name="Pending" xml:space="preserve">
+    <value>В ожидании</value>
+  </data>
+  <data name="Running" xml:space="preserve">
+    <value>Выполняется</value>
+  </data>
+  <data name="Success" xml:space="preserve">
+    <value>Успешно</value>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>Ошибка</value>
+  </data>
+  <data name="Confirmation" xml:space="preserve">
+    <value>Подтверждение</value>
+  </data>
+  <data name="Approve" xml:space="preserve">
+    <value>Одобрить</value>
+  </data>
+  <data name="Deny" xml:space="preserve">
+    <value>Отклонить</value>
+  </data>
+  <data name="Approve {0}" xml:space="preserve">
+    <value>Одобрить: {0}</value>
+  </data>
+  <data name="Deny {0}" xml:space="preserve">
+    <value>Отклонить: {0}</value>
+  </data>
+  <data name="Restore" xml:space="preserve">
+    <value>Восстановить</value>
+  </data>
+  <data name="Restore to {0}" xml:space="preserve">
+    <value>Восстановить до {0}</value>
+  </data>
+  <data name="Failed: {0}" xml:space="preserve">
+    <value>Ошибка: {0}</value>
+  </data>
+  <data name="{0} framework frames" xml:space="preserve">
+    <value>Системных кадров: {0}</value>
+  </data>
+  <data name="Suggestions" xml:space="preserve">
+    <value>Подсказки</value>
+  </data>
+  <data name="Ran {0}" xml:space="preserve">
+    <value>Выполнено: {0}</value>
+  </data>
+  <data name="Running {0}" xml:space="preserve">
+    <value>Выполняется: {0}</value>
+  </data>
+  <data name="{0} exited with code {1}" xml:space="preserve">
+    <value>{0} завершилось с кодом {1}</value>
+  </data>
+  <data name="Ran {0} tests" xml:space="preserve">
+    <value>Выполнено тестов: {0}</value>
+  </data>
+  <data name="{0} passed" xml:space="preserve">
+    <value>Пройдено: {0}</value>
+  </data>
+  <data name="{0} failed" xml:space="preserve">
+    <value>Провалено: {0}</value>
+  </data>
+  <data name="{0} skipped" xml:space="preserve">
+    <value>Пропущено: {0}</value>
+  </data>
+  <data name="Skipped" xml:space="preserve">
+    <value>Пропущен</value>
+  </data>
+  <data name="Model" xml:space="preserve">
+    <value>Модель</value>
+  </data>
+  <data name="Model: {0}" xml:space="preserve">
+    <value>Модель: {0}</value>
+  </data>
+  <data name="{0}% context" xml:space="preserve">
+    <value>Контекст: {0}%</value>
+  </data>
+  <data name="File tree" xml:space="preserve">
+    <value>Дерево файлов</value>
+  </data>
+  <data name="Context" xml:space="preserve">
+    <value>Контекст</value>
+  </data>
+  <data name="Source {0}" xml:space="preserve">
+    <value>Источник {0}</value>
+  </data>
+  <data name="{0} (opens in a new tab)" xml:space="preserve">
+    <value>{0} (открывается в новой вкладке)</value>
+  </data>
+  <data name="Reasoning in {0} steps" xml:space="preserve">
+    <value>Рассуждение из {0} шагов</value>
+  </data>
+  <data name="Drag to change value" xml:space="preserve">
+    <value>Перетащите, чтобы изменить значение</value>
+  </data>
 </root>

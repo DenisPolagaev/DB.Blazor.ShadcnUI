@@ -10,7 +10,7 @@
              @onclick="CloseAsync"></div>
         <div @ref="_panel" role="dialog" aria-modal="true" tabindex="-1" data-slot="@DataSlot"
              data-state="@(Root.IsOpen ? "open" : "closed")" data-side="@Side.ToDataValue()" id="@Root.ContentId"
-             aria-labelledby="@(string.IsNullOrWhiteSpace(AriaLabel) ? Root.TitleId : null)" aria-describedby="@Root.DescriptionId"
+             aria-labelledby="@LabelledBy" aria-describedby="@DescribedBy"
              aria-label="@AriaLabel" dir="@Dir"
              class="@Classes" style="@Style" @attributes="AdditionalAttributes">
             @ChildContent
@@ -23,4 +23,41 @@
             }
         </div>
     </div>
+}
+
+@code {
+    /// <summary>
+    /// The title id for <c>aria-labelledby</c>, or <see langword="null"/> when the consumer set an
+    /// explicit <c>aria-label</c> or no title part is mounted: an IDREF to an element that was
+    /// never rendered is an <c>aria-valid-attr-value</c> failure.
+    /// </summary>
+    private string? LabelledBy
+    {
+        get
+        {
+            if (!string.IsNullOrWhiteSpace(AriaLabel) || Root is not { HasTitle: true })
+            {
+                return null;
+            }
+
+            return Root.TitleId;
+        }
+    }
+
+    /// <summary>
+    /// The description id for <c>aria-describedby</c>, or <see langword="null"/> when no description
+    /// part is mounted.
+    /// </summary>
+    private string? DescribedBy
+    {
+        get
+        {
+            if (Root is not { HasDescription: true })
+            {
+                return null;
+            }
+
+            return Root.DescriptionId;
+        }
+    }
 }

@@ -59,7 +59,7 @@ public partial class SelectContent : ShadcnDismissableBase
         if (Root is not null)
         {
             ConfigurePosition(
-                Root.TriggerId,
+                Root.ControlId,
                 "bottom",
                 Align,
                 SideOffset,

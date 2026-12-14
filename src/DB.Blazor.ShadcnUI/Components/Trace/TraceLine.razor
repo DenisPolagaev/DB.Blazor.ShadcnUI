@@ -1,5 +1,6 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @inherits ShadcnPart
 
-<span data-slot="trace-line" data-status="@StatusName" class="@Classes" style="@Style"
+<span data-slot="trace-line" data-status="@StatusName"
+      aria-busy="@(EffectiveStatus == TraceStatus.Running ? "true" : null)" class="@Classes" style="@Style"
       @attributes="AdditionalAttributes">@ChildContent</span>

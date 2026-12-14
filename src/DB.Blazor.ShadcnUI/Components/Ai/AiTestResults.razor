@@ -1,0 +1,76 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnPart
+
+@* A test run by the agent: the summary counts what passed, failed and was skipped, and the content
+   lists every test. A failure opens into the runner output. *@
+<div data-slot="ai-test-results" data-state="@(FailedCount > 0 ? "failed" : "passed")"
+     data-status="@(FailedCount > 0 ? "error" : "success")"
+     class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    <Trace>
+        <TraceCollapsible DefaultOpen="@DefaultOpen">
+            <TraceCollapsibleTrigger>
+                <TraceLine Status="@(FailedCount > 0 ? TraceStatus.Error : (TraceStatus?)null)">
+                    <TraceIcon>
+                        @if (FailedCount > 0)
+                        {
+                            <XIcon Class="size-4" />
+                        }
+                        else
+                        {
+                            <CircleCheckIcon Class="size-4" />
+                        }
+                    </TraceIcon>
+                    <TraceTitle>@Summary</TraceTitle>
+                </TraceLine>
+            </TraceCollapsibleTrigger>
+            <TraceCollapsibleContent Class="flex flex-col gap-2">
+                <div data-slot="ai-test-results-counts" class="flex flex-wrap gap-1.5">
+                    <Badge Variant="BadgeVariant.Secondary">@PassedText</Badge>
+                    <Badge Variant="@(FailedCount > 0 ? BadgeVariant.Destructive : BadgeVariant.Secondary)">
+                        @FailedText
+                    </Badge>
+                    <Badge Variant="BadgeVariant.Outline">@SkippedText</Badge>
+                </div>
+                <Trace>
+                    @foreach (var result in Results ?? [])
+                    {
+                        @if (result.Status == AiTestStatus.Failed)
+                        {
+                            <TraceCollapsible DefaultOpen>
+                                <TraceCollapsibleTrigger>
+                                    <TraceLine Status="TraceStatus.Error" data-test-status="failed">
+                                        <TraceIcon><XIcon Class="size-4" /></TraceIcon>
+                                        <TraceTitle>@result.Name</TraceTitle>
+                                    </TraceLine>
+                                </TraceCollapsibleTrigger>
+                                <TraceCollapsibleContent>
+                                    @if (!string.IsNullOrEmpty(result.Error))
+                                    {
+                                        <CodeBlock Size="CodeBlockSize.Sm">
+                                            <CodeBlockContent Code="@result.Error" Wrap Class="max-h-64" />
+                                        </CodeBlock>
+                                    }
+                                </TraceCollapsibleContent>
+                            </TraceCollapsible>
+                        }
+                        else if (result.Status == AiTestStatus.Skipped)
+                        {
+                            <TraceLine data-test-status="skipped">
+                                <TraceIcon><CircleIcon Class="size-4" /></TraceIcon>
+                                <TraceTitle>@result.Name</TraceTitle>
+                                <span class="sr-only">@ShadcnLocalizer.Get("Skipped")</span>
+                            </TraceLine>
+                        }
+                        else
+                        {
+                            <TraceLine data-test-status="passed">
+                                <TraceIcon><CheckIcon Class="size-4" /></TraceIcon>
+                                <TraceTitle>@result.Name</TraceTitle>
+                            </TraceLine>
+                        }
+                    }
+                </Trace>
+            </TraceCollapsibleContent>
+        </TraceCollapsible>
+    </Trace>
+</div>

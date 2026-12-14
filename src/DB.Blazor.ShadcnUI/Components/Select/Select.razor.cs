@@ -26,6 +26,7 @@ public partial class Select<TItem> : ShadcnFloatingFieldRoot, ISelectContext, ID
     private readonly List<TItem> _uncontrolledValues = [];
     private readonly List<TItem> _lastValues = [];
     private readonly List<TItem> _providedItems = [];
+    private int? _providedTotalCount;
     private readonly EditContextValidationWatcher _validationWatcher;
     private TItem? _uncontrolledValue;
     private bool _hasUncontrolledValue;
@@ -34,6 +35,8 @@ public partial class Select<TItem> : ShadcnFloatingFieldRoot, ISelectContext, ID
     private int _filterVersion;
     private bool _isLoading;
     private bool _wasOpen;
+    private string? _lastDescribedBy;
+    private bool _lastFieldInvalid;
     private string? _filter;
     private Exception? _loadError;
 
@@ -54,9 +57,10 @@ public partial class Select<TItem> : ShadcnFloatingFieldRoot, ISelectContext, ID
     }
 
     /// <summary>
-    /// Raised when the selection or the item registry changes. Nested descendants
-    /// (<c>SelectValue</c>, <c>SelectItem</c>) re-render from it: Blazor does not
-    /// automatically refresh a component that is nested inside another component's render fragment.
+    /// Raised when the selection, the item registry or the enclosing field's description/invalid
+    /// state changes. Nested descendants (<c>SelectValue</c>, <c>SelectItem</c>) re-render from it:
+    /// Blazor does not automatically refresh a component that is nested inside another component's
+    /// render fragment.
     /// </summary>
     internal event Action? Changed;
 
@@ -163,6 +167,14 @@ public partial class Select<TItem> : ShadcnFloatingFieldRoot, ISelectContext, ID
     [CascadingParameter]
     private EditContext? CurrentEditContext { get; set; }
 
+    /// <summary>
+    /// The enclosing <c>Field</c> context, or <c>null</c> when the select is used standalone. The
+    /// trigger reuses its control id and description ids, so a composition needs no hand-wired
+    /// <c>Id</c>/<c>For</c>.
+    /// </summary>
+    [CascadingParameter]
+    private FieldContext? FieldScope { get; set; }
+
     /// <summary>Initial value of an uncontrolled select.</summary>
     [Parameter]
     public TItem? DefaultValue { get; set; }
@@ -237,6 +249,26 @@ public partial class Select<TItem> : ShadcnFloatingFieldRoot, ISelectContext, ID
 
     /// <summary>True when the bound field currently has validation messages.</summary>
     public bool IsInvalid => EditContextBridge.IsInvalid(CurrentEditContext, BoundExpression);
+
+    /// <summary>
+    /// The id of the element that receives focus: an explicit <see cref="ShadcnFloatingFieldRoot.Id"/>
+    /// wins over the enclosing field's <see cref="FieldContext.ControlId"/>, and the generated
+    /// <see cref="ShadcnOpenRoot.TriggerId"/> remains the fallback for a standalone select.
+    /// </summary>
+    public string ControlId => Id ?? FieldScope?.ControlId ?? TriggerId;
+
+    /// <summary>
+    /// The ids the enclosing <c>Field</c> registered for its description and error, or
+    /// <c>null</c> when the select is standalone or the field has neither part — the value the
+    /// trigger writes to <c>aria-describedby</c>.
+    /// </summary>
+    public string? DescribedBy => FieldScope?.DescribedBy;
+
+    /// <summary>
+    /// True when the select is invalid: the bound field has validation messages or the enclosing
+    /// <c>Field</c> is invalid. Drives <c>aria-invalid</c> and <c>data-invalid</c> on the trigger.
+    /// </summary>
+    public bool EffectiveInvalid => IsInvalid || FieldScope?.Invalid == true;
 
     /// <summary>The expression the value notification uses, matching the single/multiple mode.</summary>
     private Expression? BoundExpression =>
@@ -422,10 +454,13 @@ public partial class Select<TItem> : ShadcnFloatingFieldRoot, ISelectContext, ID
         }
         else
         {
+            // A provider returns one page: the total is only known when the provider reports it, and
+            // a made-up total would make a screen reader announce a wrong "n of N".
+            var setSize = ItemsProvider is null ? items.Count : _providedTotalCount ?? 0;
             var sequence = 0;
-            foreach (var item in items)
+            for (var index = 0; index < items.Count; index++)
             {
-                AddItem(builder, sequence, item);
+                AddItem(builder, sequence, items[index], setSize, index + 1);
                 sequence += 10;
             }
         }
@@ -442,22 +477,43 @@ public partial class Select<TItem> : ShadcnFloatingFieldRoot, ISelectContext, ID
 
     private void BuildVirtualizedItems(RenderTreeBuilder builder, IReadOnlyList<TItem> items)
     {
+        // The virtualizer hands the template one item at a time, so the total is captured once and
+        // the position is looked up per rendered item instead of materializing an index for the
+        // whole list on every render.
+        var total = items.Count;
         builder.OpenComponent<Microsoft.AspNetCore.Components.Web.Virtualization.Virtualize<TItem>>(0);
         builder.AddAttribute(1, "Items", items as ICollection<TItem> ?? items.ToList());
         builder.AddAttribute(2, "ItemSize", VirtualizeItemSize);
         builder.AddAttribute(3, "OverscanCount", 3);
         builder.AddAttribute(4, "ChildContent", (RenderFragment<TItem>)(item =>
-            content => AddItem(content, 0, item)));
+            content => AddItem(content, 0, item, total, PositionOf(items, item))));
         builder.CloseComponent();
     }
 
-    private void AddItem(RenderTreeBuilder builder, int sequence, TItem item)
+    /// <summary>The 1-based position of <paramref name="item"/> in the rendered list; 0 when it is absent.</summary>
+    private static int PositionOf(IReadOnlyList<TItem> items, TItem item)
+    {
+        var comparer = EqualityComparer<TItem>.Default;
+        for (var index = 0; index < items.Count; index++)
+        {
+            if (comparer.Equals(items[index], item))
+            {
+                return index + 1;
+            }
+        }
+
+        return 0;
+    }
+
+    private void AddItem(RenderTreeBuilder builder, int sequence, TItem item, int setSize, int position)
     {
         builder.OpenComponent<SelectItem<TItem>>(sequence);
         builder.AddAttribute(sequence + 1, "Value", item);
         builder.AddAttribute(sequence + 2, "TextValue", TextOf(item));
         builder.AddAttribute(sequence + 3, "Disabled", ItemDisabled?.Invoke(item) ?? false);
         builder.AddAttribute(sequence + 4, "ChildContent", RenderItemContent(item));
+        builder.AddAttribute(sequence + 5, nameof(SelectItem<TItem>.AriaSetSize), setSize);
+        builder.AddAttribute(sequence + 6, nameof(SelectItem<TItem>.AriaPosInSet), position);
         builder.CloseComponent();
     }
 
@@ -489,6 +545,7 @@ public partial class Select<TItem> : ShadcnFloatingFieldRoot, ISelectContext, ID
     protected override void OnParametersSet()
     {
         _validationWatcher.Attach(CurrentEditContext);
+        NotifyFieldChange();
 
         if (Multiple)
         {
@@ -508,6 +565,27 @@ public partial class Select<TItem> : ShadcnFloatingFieldRoot, ISelectContext, ID
             _notifiedValue = SelectedValue;
             Changed?.Invoke();
         }
+    }
+
+    /// <summary>
+    /// Re-renders the parts when the enclosing field's description or invalid state changed. A part
+    /// whose own parameters are unchanged is skipped by the renderer, so the trigger would otherwise
+    /// keep the previous <c>aria-describedby</c>/<c>aria-invalid</c> after a <c>FieldDescription</c>
+    /// registered or the field became invalid.
+    /// </summary>
+    private void NotifyFieldChange()
+    {
+        var describedBy = DescribedBy;
+        var fieldInvalid = FieldScope?.Invalid == true;
+        if (string.Equals(_lastDescribedBy, describedBy, StringComparison.Ordinal)
+            && _lastFieldInvalid == fieldInvalid)
+        {
+            return;
+        }
+
+        _lastDescribedBy = describedBy;
+        _lastFieldInvalid = fieldInvalid;
+        Changed?.Invoke();
     }
 
     private bool ValuesEqual(IReadOnlyList<TItem> left, IReadOnlyList<TItem> right)
@@ -762,6 +840,7 @@ public partial class Select<TItem> : ShadcnFloatingFieldRoot, ISelectContext, ID
 
             _providedItems.Clear();
             _providedItems.AddRange(result.Items);
+            _providedTotalCount = result.TotalCount;
             _isLoading = false;
             _loadError = null;
             Changed?.Invoke();
@@ -788,6 +867,7 @@ public partial class Select<TItem> : ShadcnFloatingFieldRoot, ISelectContext, ID
     private void CancelProviderRequest()
     {
         _filterVersion++;
+        _providedTotalCount = null;
         _filterCts?.Cancel();
         _filterCts?.Dispose();
         _filterCts = null;

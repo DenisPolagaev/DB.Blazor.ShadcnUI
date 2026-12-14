@@ -32,8 +32,9 @@ public partial class SelectTrigger : ShadcnPart
     [Parameter] public bool Disabled { get; set; }
 
     /// <summary>
-    /// Explicit element id of the trigger; the root's generated id is used when omitted. A
-    /// <c>FieldLabel For</c> needs this, because the generated id is not known to the consumer.
+    /// Explicit element id of the trigger; when omitted the root's control id is used — an explicit
+    /// select <c>Id</c>, the enclosing <c>Field</c>'s control id, or the generated trigger id. A
+    /// <c>FieldLabel For</c> needs no explicit value because the field supplies the id.
     /// </summary>
     [Parameter] public string? Id { get; set; }
 
@@ -45,16 +46,22 @@ public partial class SelectTrigger : ShadcnPart
 
     /// <summary>
     /// The splatted attributes with the component-owned keys removed: the explicit <c>Id</c>,
-    /// <c>Class</c>, <c>Style</c> and <c>aria-label</c> parameters win over a duplicate.
+    /// <c>Class</c>, <c>Style</c>, <c>aria-label</c> and the field-derived
+    /// <c>aria-describedby</c> parameters win over a duplicate.
     /// </summary>
     private IReadOnlyDictionary<string, object>? TriggerAttributes
     {
         get
         {
             var attributes = FormAttributeSplat.Without(AdditionalAttributes, "class", "style");
-            if (Id is not null || Root?.TriggerId is not null)
+            if (Id is not null || Root?.ControlId is not null)
             {
                 attributes = FormAttributeSplat.Without(attributes, "id");
+            }
+
+            if (Root?.DescribedBy is not null)
+            {
+                attributes = FormAttributeSplat.Without(attributes, "aria-describedby");
             }
 
             return Root?.AriaLabel is null

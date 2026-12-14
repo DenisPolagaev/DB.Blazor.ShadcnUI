@@ -257,6 +257,12 @@ public partial class DatePicker : ShadcnTextInputBase<DateTime?>, IDisposable
     /// <summary>Placeholder shown while the value is empty.</summary>
     private string? EffectivePlaceholder => Placeholder ?? ShadcnLocalizer.Get("Pick a date");
 
+    /// <summary>
+    /// The id of the optional time row: derived from the control id so the nested <c>TimePicker</c>
+    /// never duplicates the date input's id inside the same field.
+    /// </summary>
+    private string? NestedTimeId => EffectiveId is { } id ? string.Concat(id, "-time") : null;
+
     /// <summary>True when the bound field currently has validation messages.</summary>
     private bool IsInvalid
     {
@@ -278,11 +284,14 @@ public partial class DatePicker : ShadcnTextInputBase<DateTime?>, IDisposable
         }
     }
 
+    /// <summary>True when the field is invalid, whether from the <c>EditForm</c> or the enclosing <c>Field</c>.</summary>
+    private bool Invalid => IsInvalid || FieldInvalid;
+
     /// <summary>The root <c>aria-invalid</c>, unless the consumer already splatted one.</summary>
-    private string? RootAriaInvalid => IsInvalid && !HasAdditionalAttribute("aria-invalid") ? "true" : null;
+    private string? RootAriaInvalid => Invalid && !HasAdditionalAttribute("aria-invalid") ? "true" : null;
 
     /// <summary>The root <c>data-invalid</c>, unless the consumer already splatted one.</summary>
-    private string? RootDataInvalid => IsInvalid && !HasAdditionalAttribute("data-invalid") ? "true" : null;
+    private string? RootDataInvalid => Invalid && !HasAdditionalAttribute("data-invalid") ? "true" : null;
 
     /// <summary>The cache key that tells the text to reformat when an option changes.</summary>
     private string FormatKey => $"{EffectiveCulture.Name}|{Format}|{ShowTime}|{ShowSeconds}|{Use24Hour}";
@@ -754,7 +763,6 @@ public partial class DatePicker : ShadcnTextInputBase<DateTime?>, IDisposable
 
     private IReadOnlyDictionary<string, object>? Attributes => ShadcnSplat.Resolve(
         AdditionalAttributes,
-        ("id", Id),
         ("class", Classes),
         ("style", Styles));
 
@@ -764,7 +772,7 @@ public partial class DatePicker : ShadcnTextInputBase<DateTime?>, IDisposable
             "text-base tabular-nums shadow-xs outline-none transition-[color,box-shadow] " +
             "placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 " +
             "read-only:cursor-default md:text-sm",
-            IsInvalid ? "border-destructive ring-destructive/20" : null);
+            Invalid ? "border-destructive ring-destructive/20" : null);
 
     /// <inheritdoc />
     public void Dispose()

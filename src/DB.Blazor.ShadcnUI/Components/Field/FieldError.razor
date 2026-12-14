@@ -4,21 +4,21 @@
 @inherits ShadcnPart
 @implements IDisposable
 
-@if (ChildContent is not null || Messages.Count > 0)
+@if (ChildContent is not null || _messages.Count > 0)
 {
-    <div role="alert" data-slot="field-error" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    <div role="alert" id="@_errorId" data-slot="field-error" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
         @if (ChildContent is not null)
         {
             @ChildContent
         }
-        else if (Messages.Count == 1)
+        else if (_messages.Count == 1)
         {
-            @Messages[0]
+            @_messages[0]
         }
         else
         {
             <ul class="ml-4 flex list-disc flex-col gap-1">
-                @foreach (var message in Messages)
+                @foreach (var message in _messages)
                 {
                     <li>@message</li>
                 }

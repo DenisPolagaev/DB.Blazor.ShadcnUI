@@ -1,0 +1,44 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnPart
+
+@* The files the agent changed, as folders you can open. A folder is a Collapsible around a ghost
+   Button, a file is a ghost Button; the selected file keeps the accent background and
+   aria-current. *@
+<div data-slot="ai-file-tree" role="group" aria-label="@EffectiveLabel"
+     class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    @RenderNodes(Items ?? [])
+</div>
+
+@code {
+    private RenderFragment RenderNodes(IReadOnlyList<AiFileTreeNode> nodes) => @<text>
+        @foreach (var node in nodes)
+        {
+            @if (node.IsDirectory)
+            {
+                <Collapsible @key="NodeKey(node)" DefaultOpen>
+                    <CollapsibleTrigger>
+                        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
+                                Class="w-full justify-start font-normal">
+                            <ChevronRightIcon Class="size-4 transition-transform in-data-[state=open]:rotate-90" />
+                            @node.Name
+                        </Button>
+                    </CollapsibleTrigger>
+                    <CollapsibleContent>
+                        <div class="ml-4 flex flex-col">
+                            @RenderNodes(node.Children!)
+                        </div>
+                    </CollapsibleContent>
+                </Collapsible>
+            }
+            else
+            {
+                <Button @key="NodeKey(node)" Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
+                        Class="@FileClasses(node)"
+                        aria-current="@(IsSelected(node) ? "true" : null)"
+                        OnClick="@(() => SelectAsync(node))">@node.Name</Button>
+            }
+        }
+    </text>;
+
+    private static string NodeKey(AiFileTreeNode node) => node.Path ?? node.Name;
+}

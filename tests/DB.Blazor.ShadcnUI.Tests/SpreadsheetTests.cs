@@ -67,7 +67,7 @@ public class SpreadsheetTests : BunitContext
 
         var root = cut.Find("[data-slot='spreadsheet']");
         Assert.Equal("Spreadsheet", root.GetAttribute("aria-label"));
-        Assert.Equal("false", root.GetAttribute("aria-readonly"));
+        Assert.Equal("false", cut.Find("[data-slot='spreadsheet-grid']").GetAttribute("aria-readonly"));
 
         Assert.NotNull(cut.Find("[data-slot='spreadsheet-toolbar']"));
         Assert.NotNull(cut.Find("[data-slot='spreadsheet-formula-bar']"));
@@ -245,7 +245,7 @@ public class SpreadsheetTests : BunitContext
         var cut = RenderSpreadsheet(Sheet(new object?[] { "1" }), configure: parameters =>
             parameters.Add(spreadsheet => spreadsheet.ReadOnly, true));
 
-        Assert.Equal("true", cut.Find("[data-slot='spreadsheet']").GetAttribute("aria-readonly"));
+        Assert.Equal("true", cut.Find("[data-slot='spreadsheet-grid']").GetAttribute("aria-readonly"));
         cut.Find("[data-reference='A1']").TriggerEvent("ondblclick", new MouseEventArgs());
         Assert.Empty(cut.FindAll("[data-slot='spreadsheet-cell-editor']"));
 

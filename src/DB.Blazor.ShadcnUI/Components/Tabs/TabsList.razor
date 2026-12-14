@@ -3,9 +3,14 @@
 @implements IDisposable
 @inherits ShadcnPart
 
-<div role="tablist" data-slot="tabs-list" data-variant="@Variant.ToDataValue()" aria-orientation="@OrientationValue"
-     data-overflow="@Owner?.OverflowDataValue" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
-    @(ChildContent ?? Owner?.TriggersContent)
+@* The overflow menu is deliberately outside the `role="tablist"` element: a tablist may contain
+   only tabs, and a button/menu trigger inside it is both an invalid child and a nested interactive
+   control. The shell is `contents` in the plain case, so it does not change the layout. *@
+<div data-slot="tabs-list-shell" class="@ShellClasses">
+    <div role="tablist" data-slot="tabs-list" data-variant="@Variant.ToDataValue()" aria-orientation="@OrientationValue"
+         data-overflow="@Owner?.OverflowDataValue" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+        @(ChildContent ?? Owner?.TriggersContent)
+    </div>
     @if (Owner is { HasOverflow: true })
     {
         <DropdownMenu @ref="_moreMenu">

@@ -1,0 +1,29 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnComponent
+
+@*
+    The action bar of a row selection. DataTable renders it above its toolbar while at least one
+    row is selected; standalone it is controlled: SelectedCount and OnClear are the whole contract,
+    and ChildContent replaces the default "{0} selected" label while receiving the same count.
+
+    Only the count is a live region. The clear button keeps its own accessible name, so a screen
+    reader announces "N selected" and does not repeat the action label on every render.
+*@
+<div data-slot="data-table-selection-bar" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    <span data-slot="data-table-selection-bar-count" role="status" aria-live="polite" class="font-medium">
+        @if (ChildContent is null)
+        {
+            @ShadcnLocalizer.Format("{0} selected", SelectedCount)
+        }
+        else
+        {
+            @ChildContent(SelectedCount)
+        }
+    </span>
+    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="ms-auto"
+            data-slot="data-table-selection-bar-clear"
+            OnClick="@(_ => OnClear.InvokeAsync())">
+        @(ClearLabel ?? ShadcnLocalizer.Get("Clear"))
+        <XIcon />
+    </Button>
+</div>

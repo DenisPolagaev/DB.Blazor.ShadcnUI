@@ -1,0 +1,61 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@inherits ShadcnPart
+
+@* A failed tool call: the error is the line, the frames are its content. The consumer's own frames
+   come first and can link to a file; framework frames are muted and folded away. *@
+<div data-slot="ai-stack-trace" data-status="error" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+    <Trace>
+        <TraceCollapsible DefaultOpen="@DefaultOpen">
+            <TraceCollapsibleTrigger>
+                <TraceLine Status="TraceStatus.Error">
+                    <TraceIcon><OctagonXIcon Class="size-4" /></TraceIcon>
+                    <TraceTitle>@Summary</TraceTitle>
+                </TraceLine>
+            </TraceCollapsibleTrigger>
+            <TraceCollapsibleContent Class="flex flex-col gap-2">
+                <p data-slot="ai-stack-trace-error" class="font-mono text-xs text-destructive">@Error</p>
+                <Trace>
+                    @foreach (var frame in AppFrames)
+                    {
+                        @if (frame.Href is { Length: > 0 } href)
+                        {
+                            <a href="@href">
+                                <TraceLine>
+                                    <TraceIcon><CircleIcon Class="size-4" /></TraceIcon>
+                                    <TraceTitle>@frame.Title</TraceTitle>
+                                </TraceLine>
+                            </a>
+                        }
+                        else
+                        {
+                            <TraceLine>
+                                <TraceIcon><CircleIcon Class="size-4" /></TraceIcon>
+                                <TraceTitle>@frame.Title</TraceTitle>
+                            </TraceLine>
+                        }
+                    }
+                    @if (FrameworkFrames.Count > 0)
+                    {
+                        <TraceCollapsible>
+                            <TraceCollapsibleTrigger>
+                                <TraceLine>
+                                    <TraceIcon><InfoIcon Class="size-4" /></TraceIcon>
+                                    <TraceTitle>@FrameworkSummary</TraceTitle>
+                                </TraceLine>
+                            </TraceCollapsibleTrigger>
+                            <TraceCollapsibleContent>
+                                <ol data-slot="ai-stack-trace-frames"
+                                    class="flex flex-col gap-1 overflow-x-auto rounded-md bg-muted p-3 font-mono text-xs">
+                                    @foreach (var frame in FrameworkFrames)
+                                    {
+                                        <li class="whitespace-nowrap text-muted-foreground">@frame.Title</li>
+                                    }
+                                </ol>
+                            </TraceCollapsibleContent>
+                        </TraceCollapsible>
+                    }
+                </Trace>
+            </TraceCollapsibleContent>
+        </TraceCollapsible>
+    </Trace>
+</div>

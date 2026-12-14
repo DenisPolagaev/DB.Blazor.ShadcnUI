@@ -9,7 +9,8 @@
 <style>@((MarkupString)Css)</style>
 
 <div data-slot="response-stream" data-mode="@ModeName" data-streaming="@(IsStreaming ? "true" : "false")"
-     data-complete="@(IsComplete ? "true" : "false")" data-revealed="@RevealedCharacters"
+     data-complete="@(IsComplete ? "true" : "false")" data-status="@StatusName"
+     aria-busy="@(EffectiveStatus.IsBusy() ? "true" : null)" data-revealed="@RevealedCharacters"
      data-content-length="@_content.Length" class="@Classes" style="@RootStyle"
      @attributes="AdditionalAttributes">
     <div data-slot="response-stream-text" aria-live="@AriaLive" aria-atomic="true"

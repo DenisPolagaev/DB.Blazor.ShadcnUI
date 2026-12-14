@@ -28,7 +28,7 @@
         }
         @foreach (var item in _items)
         {
-            <option value="@ValueText(item.Value)" selected="@IsSelected(item.Value)" disabled="@item.Disabled">@(item.TextValue ?? ValueText(item.Value))</option>
+            <option @key="item" value="@ValueText(item.Value)" selected="@IsSelected(item.Value)" disabled="@item.Disabled">@(item.TextValue ?? ValueText(item.Value))</option>
         }
     </select>
 }

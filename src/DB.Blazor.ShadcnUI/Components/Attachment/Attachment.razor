@@ -2,4 +2,5 @@
 @inherits ShadcnPart
 
 <div data-slot="attachment" data-state="@StateName" data-size="@SizeName" data-orientation="@Orientation.ToDataValue()"
-     class="@Classes" style="@Style" @attributes="AdditionalAttributes">@ChildContent</div>
+     data-status="@Status?.ToDataValue()" aria-busy="@(Status.IsBusy() ? "true" : null)" class="@Classes" style="@Style"
+     @attributes="AdditionalAttributes">@ChildContent</div>

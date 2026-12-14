@@ -1,0 +1,80 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@* The family page of the typed AI primitives. The individual element pages stay under
+   /docs/ai-elements/*; this page is the API home the docs family map points at. *@
+
+@if (Slug == "ai")
+{
+    <article class="docs-article">
+        <h1 class="docs-title">AI Elements</h1>
+        <p class="docs-description">
+            Typed conversation primitives for AI agents: tool calls, reasoning, sources, plans,
+            queues, confirmations and the chat thread itself. They compose the existing
+            <code>Message</code>, <code>Trace</code>, <code>CodeBlock</code> and
+            <code>Collapsible</code> parts and add the part state the agent UI needs.
+        </p>
+
+        <div class="docs-toolbar">
+            <span class="docs-section-text">
+                Every part carries <code>data-status</code> (<code>pending</code>,
+                <code>running</code>, <code>success</code>, <code>error</code>) and
+                <code>aria-busy</code> while it runs. The <code>AiToolCall</code> record drives the
+                tool card, so a server can send the same shape it stores.
+            </span>
+        </div>
+
+        <div class="docs-preview-block">
+            <div class="flex w-full max-w-xl flex-col gap-4 py-4 text-sm">
+                <Message Align="MessageAlign.End">
+                    <MessageContent>
+                        <Bubble Align="BubbleAlign.End" Variant="BubbleVariant.Muted">
+                            <BubbleContent>Which package managers are installed?</BubbleContent>
+                        </Bubble>
+                    </MessageContent>
+                </Message>
+                <Message>
+                    <MessageContent Class="gap-3">
+                        <AiTool Call="_tool" DefaultOpen="true" />
+                        <AiMessageActions Copy="CopyAsync" Retry="RetryAsync" />
+                    </MessageContent>
+                </Message>
+            </div>
+        </div>
+
+        <h2 class="docs-h2" id="components">Components</h2>
+        <p class="docs-section-text">
+            Each element has its own page with a preview and the full API table. The typed models
+            (<code>AiToolCall</code>, <code>AiTaskStep</code>, <code>AiSourceItem</code>,
+            <code>AiQueueItem</code>, ...) live in <code>DB.Blazor.ShadcnUI.Components</code> next
+            to the components.
+        </p>
+
+        <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            @foreach (var entry in DocCatalog.AiElements)
+            {
+                <a class="docs-api-part-summary" href="@($"docs/ai-elements/{entry.Slug}")">
+                    <span class="docs-api-part-name">@entry.Name</span>
+                    <span class="docs-api-part-meta">@entry.Description</span>
+                </a>
+            }
+        </div>
+    </article>
+}
+
+@code {
+    /// <summary>The slug of the docs page this section renders on.</summary>
+    [Parameter]
+    public string? Slug { get; set; }
+
+    /// <summary>Sample tool call used by the preview.</summary>
+    private static readonly AiToolCall _tool = new(
+        "run_command",
+        "Ran node --version",
+        AiPartStatus.Success,
+        Input: "node --version",
+        Output: "v24.18.0");
+
+    private Task CopyAsync() => Task.CompletedTask;
+
+    private Task RetryAsync() => Task.CompletedTask;
+}

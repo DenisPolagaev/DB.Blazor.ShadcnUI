@@ -1,7 +1,8 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @inherits ShadcnPart
 
-<div data-slot="bubble" data-variant="@Variant.ToDataValue()" data-align="@Align.ToDataValue()" class="@Classes"
+<div data-slot="bubble" data-variant="@Variant.ToDataValue()" data-align="@Align.ToDataValue()"
+     data-status="@Status?.ToDataValue()" aria-busy="@(Status.IsBusy() ? "true" : null)" class="@Classes"
      style="@Style" @attributes="AdditionalAttributes">
     @ChildContent
 </div>

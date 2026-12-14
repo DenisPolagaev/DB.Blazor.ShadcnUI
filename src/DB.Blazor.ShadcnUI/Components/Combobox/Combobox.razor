@@ -6,7 +6,7 @@
 <CascadingValue Value="this" IsFixed="true">
     @if (ChildContent is null && (Items is not null || ItemsProvider is not null))
     {
-        <ComboboxInput Placeholder="@Placeholder" Id="@Id" Name="@Name"
+        <ComboboxInput Placeholder="@Placeholder" Id="@ControlId" Name="@Name"
                        Required="@Required" AriaLabel="@AriaLabel" />
         <ComboboxContent />
     }

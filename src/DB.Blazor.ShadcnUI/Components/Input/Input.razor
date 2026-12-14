@@ -7,14 +7,16 @@
     <div data-slot="input-wrapper" class="@WrapperClasses">
         <div data-slot="input-control" class="relative w-full">
             <input data-slot="@DataSlot" type="@Type" value="@DisplayValue" placeholder="@EffectivePlaceholder" disabled="@Disabled"
-                   readonly="@ReadOnly" name="@Name" id="@Id" required="@Required" class="@Classes" style="@Styles"
+                   readonly="@ReadOnly" name="@Name" id="@EffectiveId" required="@Required" class="@Classes" style="@Styles"
                    inputmode="@EffectiveInputMode" pattern="@EffectivePattern" maxlength="@EffectiveMaxLength"
                    minlength="@MinLengthText" autocomplete="@AutoComplete" spellcheck="@SpellCheckText" autofocus="@AutoFocus"
-                   aria-label="@AriaLabel" @ref="_input" @oninput="HandleInputAsync" @attributes="Attributes" />
+                   aria-label="@AriaLabel" aria-describedby="@FieldDescribedBy" aria-invalid="@FieldInvalidText"
+                   data-invalid="@FieldInvalidText" @ref="_input" @oninput="HandleInputAsync"
+                   @onfocus="FocusHandler" @onblur="BlurHandler" @onkeydown="KeyDownHandler" @attributes="Attributes" />
             @if (ShowClearButton)
             {
                 <button type="button" data-slot="input-clear" aria-label="@EffectiveClearLabel"
-                        class="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 absolute inset-y-0 right-0 flex items-center pr-2.5 focus-visible:ring-3 focus-visible:outline-none"
+                        class="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 absolute inset-y-0 end-0 flex items-center pe-2.5 focus-visible:ring-3 focus-visible:outline-none"
                         @onclick="ClearAsync">
                     <XIcon Class="size-3.5" />
                 </button>
@@ -29,8 +31,10 @@
 else
 {
     <input data-slot="@DataSlot" type="@Type" value="@DisplayValue" placeholder="@EffectivePlaceholder" disabled="@Disabled"
-           readonly="@ReadOnly" name="@Name" id="@Id" required="@Required" class="@Classes" style="@Styles"
+           readonly="@ReadOnly" name="@Name" id="@EffectiveId" required="@Required" class="@Classes" style="@Styles"
            inputmode="@EffectiveInputMode" pattern="@EffectivePattern" maxlength="@EffectiveMaxLength"
            minlength="@MinLengthText" autocomplete="@AutoComplete" spellcheck="@SpellCheckText" autofocus="@AutoFocus"
-           aria-label="@AriaLabel" @ref="_input" @oninput="HandleInputAsync" @attributes="Attributes" />
+           aria-label="@AriaLabel" aria-describedby="@FieldDescribedBy" aria-invalid="@FieldInvalidText"
+           data-invalid="@FieldInvalidText" @ref="_input" @oninput="HandleInputAsync"
+           @onfocus="FocusHandler" @onblur="BlurHandler" @onkeydown="KeyDownHandler" @attributes="Attributes" />
 }

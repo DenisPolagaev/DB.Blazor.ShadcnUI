@@ -9,10 +9,46 @@
              class="cn-alert-dialog-overlay fixed inset-0 z-50"></div>
         <div @ref="_panel" role="alertdialog" aria-modal="true" tabindex="-1" data-slot="alert-dialog-content"
              data-state="@(Root.IsOpen ? "open" : "closed")" data-size="@SizeValue" id="@Root.ContentId"
-             aria-labelledby="@(string.IsNullOrWhiteSpace(AriaLabel) ? Root.TitleId : null)"
-             aria-describedby="@Root.DescriptionId" aria-label="@AriaLabel" dir="@Dir"
+             aria-labelledby="@LabelledBy" aria-describedby="@DescribedBy" aria-label="@AriaLabel" dir="@Dir"
              class="@Classes" style="@Style" @attributes="AdditionalAttributes">
             @ChildContent
         </div>
     </div>
+}
+
+@code {
+    /// <summary>
+    /// The title id for <c>aria-labelledby</c>, or <see langword="null"/> when the consumer set an
+    /// explicit <c>aria-label</c> or no title part is mounted: an IDREF to an element that was
+    /// never rendered is an <c>aria-valid-attr-value</c> failure.
+    /// </summary>
+    private string? LabelledBy
+    {
+        get
+        {
+            if (!string.IsNullOrWhiteSpace(AriaLabel) || Root is not { HasTitle: true })
+            {
+                return null;
+            }
+
+            return Root.TitleId;
+        }
+    }
+
+    /// <summary>
+    /// The description id for <c>aria-describedby</c>, or <see langword="null"/> when no description
+    /// part is mounted.
+    /// </summary>
+    private string? DescribedBy
+    {
+        get
+        {
+            if (Root is not { HasDescription: true })
+            {
+                return null;
+            }
+
+            return Root.DescriptionId;
+        }
+    }
 }

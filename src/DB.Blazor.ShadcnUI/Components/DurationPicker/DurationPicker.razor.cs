@@ -93,6 +93,9 @@ public partial class DurationPicker : ShadcnTextInputBase<TimeSpan?>
 
     private bool IsInvalid => EditContextBridge.IsInvalid(CurrentEditContext, ValueExpression);
 
+    /// <summary>True when the field is invalid, whether from the <c>EditForm</c> or the enclosing <c>Field</c>.</summary>
+    private bool Invalid => IsInvalid || FieldInvalid;
+
     private string EffectiveAriaLabel => AriaLabel ?? ShadcnLocalizer.Get("Duration");
 
     private static string UnitActionLabel(string action, string unit) =>
@@ -115,7 +118,6 @@ public partial class DurationPicker : ShadcnTextInputBase<TimeSpan?>
 
     private IReadOnlyDictionary<string, object>? Attributes => ShadcnSplat.Resolve(
         AdditionalAttributes,
-        ("id", Id),
         ("aria-required", Required ? "true" : null),
         ("class", Classes),
         ("style", Styles));
@@ -124,7 +126,7 @@ public partial class DurationPicker : ShadcnTextInputBase<TimeSpan?>
         "cn-input h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 pr-10 text-base tabular-nums shadow-xs " +
         "outline-none transition-[color,box-shadow] placeholder:text-muted-foreground " +
         "disabled:cursor-not-allowed disabled:opacity-50 read-only:cursor-default md:text-sm",
-        IsInvalid ? "border-destructive ring-destructive/20" : null);
+        Invalid ? "border-destructive ring-destructive/20" : null);
 
     private static string PanelClasses =>
         "cn-duration-picker-panel flex w-full flex-col gap-2";

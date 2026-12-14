@@ -1261,4 +1261,103 @@
   <data name="Kanban board" xml:space="preserve">
     <value>Kanban board</value>
   </data>
+  <data name="Queue" xml:space="preserve">
+    <value>Queue</value>
+  </data>
+  <data name="{0} of {1} completed" xml:space="preserve">
+    <value>{0} of {1} completed</value>
+  </data>
+  <data name="Pending" xml:space="preserve">
+    <value>Pending</value>
+  </data>
+  <data name="Running" xml:space="preserve">
+    <value>Running</value>
+  </data>
+  <data name="Success" xml:space="preserve">
+    <value>Success</value>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="Confirmation" xml:space="preserve">
+    <value>Confirmation</value>
+  </data>
+  <data name="Approve" xml:space="preserve">
+    <value>Approve</value>
+  </data>
+  <data name="Deny" xml:space="preserve">
+    <value>Deny</value>
+  </data>
+  <data name="Approve {0}" xml:space="preserve">
+    <value>Approve {0}</value>
+  </data>
+  <data name="Deny {0}" xml:space="preserve">
+    <value>Deny {0}</value>
+  </data>
+  <data name="Restore" xml:space="preserve">
+    <value>Restore</value>
+  </data>
+  <data name="Restore to {0}" xml:space="preserve">
+    <value>Restore to {0}</value>
+  </data>
+  <data name="Failed: {0}" xml:space="preserve">
+    <value>Failed: {0}</value>
+  </data>
+  <data name="{0} framework frames" xml:space="preserve">
+    <value>{0} framework frames</value>
+  </data>
+  <data name="Suggestions" xml:space="preserve">
+    <value>Suggestions</value>
+  </data>
+  <data name="Ran {0}" xml:space="preserve">
+    <value>Ran {0}</value>
+  </data>
+  <data name="Running {0}" xml:space="preserve">
+    <value>Running {0}</value>
+  </data>
+  <data name="{0} exited with code {1}" xml:space="preserve">
+    <value>{0} exited with code {1}</value>
+  </data>
+  <data name="Ran {0} tests" xml:space="preserve">
+    <value>Ran {0} tests</value>
+  </data>
+  <data name="{0} passed" xml:space="preserve">
+    <value>{0} passed</value>
+  </data>
+  <data name="{0} failed" xml:space="preserve">
+    <value>{0} failed</value>
+  </data>
+  <data name="{0} skipped" xml:space="preserve">
+    <value>{0} skipped</value>
+  </data>
+  <data name="Skipped" xml:space="preserve">
+    <value>Skipped</value>
+  </data>
+  <data name="Model" xml:space="preserve">
+    <value>Model</value>
+  </data>
+  <data name="Model: {0}" xml:space="preserve">
+    <value>Model: {0}</value>
+  </data>
+  <data name="{0}% context" xml:space="preserve">
+    <value>{0}% context</value>
+  </data>
+  <data name="File tree" xml:space="preserve">
+    <value>File tree</value>
+  </data>
+  <data name="Context" xml:space="preserve">
+    <value>Context</value>
+  </data>
+  <data name="Source {0}" xml:space="preserve">
+    <value>Source {0}</value>
+  </data>
+  <data name="{0} (opens in a new tab)" xml:space="preserve">
+    <value>{0} (opens in a new tab)</value>
+  </data>
+  <data name="Reasoning in {0} steps" xml:space="preserve">
+    <value>Reasoning in {0} steps</value>
+  </data>
+  <data name="Drag to change value" xml:space="preserve">
+    <value>Drag to change value</value>
+  </data>
 </root>

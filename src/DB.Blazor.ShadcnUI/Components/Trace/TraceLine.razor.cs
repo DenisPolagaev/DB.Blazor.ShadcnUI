@@ -4,10 +4,18 @@ namespace DB.Blazor.ShadcnUI.Components;
 
 public partial class TraceLine : ShadcnPart
 {
-    /// <summary><c>running</c>, <c>error</c> or <c>pending</c>; when unset no <c>data-status</c> is rendered.</summary>
+    /// <summary>
+    /// <c>running</c>, <c>error</c> or <c>pending</c>; when unset no <c>data-status</c> is rendered.
+    /// A running line also gets <c>aria-busy="true"</c>.
+    /// </summary>
     [Parameter] public TraceStatus? Status { get; set; }
 
-    private string? StatusName => Status?.ToDataValue();
+    /// <summary>Marks the line as <see cref="TraceStatus.Running"/> without setting <see cref="Status"/>.</summary>
+    [Parameter] public bool Streaming { get; set; }
+
+    private TraceStatus? EffectiveStatus => Status ?? (Streaming ? TraceStatus.Running : null);
+
+    private string? StatusName => EffectiveStatus?.ToDataValue();
 
     private string? Classes => MergeClass(
         "cn-trace-line flex w-fit max-w-full min-w-0 items-center text-muted-foreground transition-colors " +

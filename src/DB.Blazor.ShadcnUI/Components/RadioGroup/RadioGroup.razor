@@ -12,7 +12,7 @@
         {
             @foreach (var item in Items)
             {
-                <RadioGroupItem TItem="TItem" Value="@item" Disabled="@(ItemDisabled?.Invoke(item) ?? false)">
+                <RadioGroupItem @key="item" TItem="TItem" Value="@item" Disabled="@(ItemDisabled?.Invoke(item) ?? false)">
                     @RenderItemContent(item)
                 </RadioGroupItem>
             }

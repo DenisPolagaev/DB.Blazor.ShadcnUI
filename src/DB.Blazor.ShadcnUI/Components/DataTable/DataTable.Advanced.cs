@@ -60,23 +60,6 @@ public partial class DataTable<TItem>
     [Parameter]
     public RenderFragment<TItem>? CardTemplate { get; set; }
 
-    /// <summary>
-    /// Opt-in horizontal column virtualization. The parameters are reserved for the JS-assisted
-    /// windowing mode: without a scroll-position signal the table cannot know which columns are
-    /// visible, so the current implementation renders every visible column (a documented limited
-    /// mode) and preserves column order and pinning exactly. Off by default.
-    /// </summary>
-    [Parameter]
-    public bool AllowColumnVirtualization { get; set; }
-
-    /// <summary>
-    /// Extra columns the future <see cref="AllowColumnVirtualization"/> window would render on each
-    /// side of the viewport. Defaults to <c>1</c>; it has no effect in the current limited mode,
-    /// which always renders the full column set.
-    /// </summary>
-    [Parameter]
-    public int ColumnVirtualizationOverscanCount { get; set; } = 1;
-
     /// <summary>The sanitized breakpoint used by <see cref="ResponsiveCss"/>.</summary>
     private int EffectiveResponsiveBreakpoint => Math.Max(1, ResponsiveBreakpoint);
 
