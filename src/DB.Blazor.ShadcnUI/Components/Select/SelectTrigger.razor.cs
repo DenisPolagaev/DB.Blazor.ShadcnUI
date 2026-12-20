@@ -38,6 +38,14 @@ public partial class SelectTrigger : ShadcnPart
     /// </summary>
     [Parameter] public string? Id { get; set; }
 
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        // The floating panel anchors to the trigger's DOM id; with an explicit trigger id the
+        // root's control id belongs to another (or a non-existent) element, so publish it here.
+        Root?.RegisterTriggerElementId(Id);
+    }
+
     private bool IsDisabled => Disabled || (Root?.Disabled ?? false);
 
     private Task ToggleAsync() => IsDisabled ? Task.CompletedTask : Root?.ToggleAsync() ?? Task.CompletedTask;

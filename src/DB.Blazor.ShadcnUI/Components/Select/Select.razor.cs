@@ -268,6 +268,23 @@ public partial class Select<TItem> : ShadcnFloatingFieldRoot, ISelectContext, ID
     /// </summary>
     public string ControlId => Id ?? (IgnoreFieldContext ? null : FieldScope?.ControlId) ?? TriggerId;
 
+    private string? _triggerElementId;
+
+    /// <summary>The DOM id of the trigger actually rendered, including an explicit trigger id.</summary>
+    public string TriggerElementId => _triggerElementId ?? ControlId;
+
+    /// <summary>Records the explicit trigger element id rendered by <c>SelectTrigger</c>.</summary>
+    public void RegisterTriggerElementId(string? id)
+    {
+        if (string.Equals(_triggerElementId, id, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        _triggerElementId = id;
+        Changed?.Invoke();
+    }
+
     /// <summary>
     /// The ids the enclosing <c>Field</c> registered for its description and error, or
     /// <c>null</c> when the select is standalone, ignores the field context or the field has neither

@@ -79,6 +79,16 @@ public interface ISelectContext
     /// </summary>
     string ControlId => TriggerId;
 
+    /// <summary>
+    /// The DOM id of the trigger actually rendered: an explicit <c>SelectTrigger.Id</c> wins over
+    /// <see cref="ControlId"/>, because a floating panel anchored to <see cref="ControlId"/> when
+    /// the trigger carries another id cannot find its anchor and stays hidden.
+    /// </summary>
+    string TriggerElementId => ControlId;
+
+    /// <summary>Records the explicit trigger element id rendered by <c>SelectTrigger</c>.</summary>
+    void RegisterTriggerElementId(string? id) { }
+
     /// <summary>The id of the trigger element.</summary>
     string TriggerId { get; }
 
