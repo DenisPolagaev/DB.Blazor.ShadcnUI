@@ -39,7 +39,8 @@
     }
     else
     {
-        <Drawer Open="IsOpen" OpenChanged="OnInnerOpenChanged" Direction="@DrawerDirection">
+        <Drawer Open="IsOpen" OpenChanged="OnInnerOpenChanged" Direction="@DrawerDirection"
+                Container="@Container">
             <DrawerContent Class="@Class" Style="@Style"
                            RestoreFocus="RestoreFocus" TrapFocus="TrapFocus" AriaLabel="@AriaLabel" Dir="@Dir">
                 @if (HasHeader)

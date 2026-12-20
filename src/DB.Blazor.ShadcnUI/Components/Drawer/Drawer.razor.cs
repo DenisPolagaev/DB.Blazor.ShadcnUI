@@ -9,6 +9,9 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// </summary>
 public partial class Drawer : ShadcnModalRoot
 {
+    /// <summary>The drawer is portalled by default, matching vaul.</summary>
+    protected override bool PortalByDefault => true;
+
     /// <summary>Edge the drawer slides from (bottom by default).</summary>
     [Parameter]
     public DrawerDirection Direction { get; set; } = DrawerDirection.Bottom;

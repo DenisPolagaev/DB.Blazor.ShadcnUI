@@ -20,6 +20,11 @@ const SPRING = { mass: 0.1, stiffness: 150, damping: 12 };
 const SETTLE_DISTANCE = 0.0005;
 const SETTLE_VELOCITY = 0.01;
 const MAX_FRAME_SECONDS = 0.064;
+// Explicit integration of Magic UI's spring is unstable once the step exceeds 2 * mass / damping
+// (1/60 s here). Normal 60 Hz frame timestamps sit right on that boundary, which made hovering
+// blow the scale and translation up instead of settling. Substep every frame to stay stable
+// without changing the spring constants that define the feel.
+const MAX_STEP_SECONDS = 1 / 240;
 
 function finite(value, fallback) {
   const number = Number(value);
@@ -59,9 +64,17 @@ function resetEntry(entry) {
 }
 
 function stepSpring(value, velocity, target, delta) {
-  const acceleration = (-SPRING.stiffness * (value - target) - SPRING.damping * velocity) / SPRING.mass;
-  const nextVelocity = velocity + acceleration * delta;
-  const nextValue = value + nextVelocity * delta;
+  let nextValue = value;
+  let nextVelocity = velocity;
+  let remaining = delta;
+
+  while (remaining > 0) {
+    const step = Math.min(remaining, MAX_STEP_SECONDS);
+    const acceleration = (-SPRING.stiffness * (nextValue - target) - SPRING.damping * nextVelocity) / SPRING.mass;
+    nextVelocity += acceleration * step;
+    nextValue += nextVelocity * step;
+    remaining -= step;
+  }
 
   if (Math.abs(nextValue - target) < SETTLE_DISTANCE && Math.abs(nextVelocity) < SETTLE_VELOCITY) {
     return { value: target, velocity: 0, moving: false };
