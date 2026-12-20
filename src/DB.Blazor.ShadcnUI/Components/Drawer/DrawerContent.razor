@@ -1,31 +1,37 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @inherits ShadcnOverlayBase
 
-@if (Root is { IsVisible: true })
-{
-    <div data-slot="drawer-portal" class="contents">
-        <div data-slot="drawer-overlay" data-state="@(Root.IsOpen ? "open" : "closed")"
-             data-snap-points="@(Root.HasSnapPoints ? "" : null)"
-             class="cn-drawer-overlay fixed inset-0 z-50 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0"
-             @onclick="CloseAsync"></div>
-        <div @ref="_panel" role="dialog" aria-modal="true" tabindex="-1" data-slot="drawer-content"
-             data-state="@(Root.IsOpen ? "open" : "closed")" data-vaul-drawer-direction="@Root.DirectionValue"
-             data-swipe-direction="@Root.SwipeDirectionValue" data-swipe-axis="@Root.SwipeAxisValue"
-             data-snap-points="@(Root.HasSnapPoints ? "" : null)"
-             id="@Root.ContentId" aria-labelledby="@LabelledBy" aria-describedby="@DescribedBy"
-             aria-label="@AriaLabel" dir="@Dir"
-             class="@Classes" style="@Style" @attributes="AdditionalAttributes">
-            @if (Root.ShowSwipeHandle)
-            {
-                <div data-slot="drawer-swipe-handle" aria-hidden="true"
-                     class="cn-drawer-swipe-handle relative z-10 flex shrink-0 cursor-grab touch-none select-none group-data-[swipe-direction=left]/drawer-popup:order-last group-data-[swipe-direction=up]/drawer-popup:order-last active:cursor-grabbing"></div>
-            }
-            <div data-slot="drawer-body" class="flex min-h-0 flex-1 flex-col overflow-hidden overscroll-contain rounded-[inherit]">
-                @ChildContent
+@* A stable host wraps the conditional portal: with the default portal the host itself is moved
+   into document.body (or Container), so a transformed, filtered or clipped ancestor cannot become
+   the containing block of the fixed overlay/panel. The host is display: contents, so opting out
+   keeps the in-place layout unchanged. *@
+<div @ref="_portalHost" data-slot="drawer-portal-host" style="display: contents">
+    @if (Root is { IsVisible: true })
+    {
+        <div data-slot="drawer-portal" class="contents">
+            <div data-slot="drawer-overlay" data-state="@(Root.IsOpen ? "open" : "closed")"
+                 data-snap-points="@(Root.HasSnapPoints ? "" : null)"
+                 class="cn-drawer-overlay fixed inset-0 z-50 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0"
+                 @onclick="CloseAsync"></div>
+            <div @ref="_panel" role="dialog" aria-modal="true" tabindex="-1" data-slot="drawer-content"
+                 data-state="@(Root.IsOpen ? "open" : "closed")" data-vaul-drawer-direction="@Root.DirectionValue"
+                 data-swipe-direction="@Root.SwipeDirectionValue" data-swipe-axis="@Root.SwipeAxisValue"
+                 data-snap-points="@(Root.HasSnapPoints ? "" : null)"
+                 id="@Root.ContentId" aria-labelledby="@LabelledBy" aria-describedby="@DescribedBy"
+                 aria-label="@AriaLabel" dir="@Dir"
+                 class="@Classes" style="@Style" @attributes="AdditionalAttributes">
+                @if (Root.ShowSwipeHandle)
+                {
+                    <div data-slot="drawer-swipe-handle" aria-hidden="true"
+                         class="cn-drawer-swipe-handle relative z-10 flex shrink-0 cursor-grab touch-none select-none group-data-[swipe-direction=left]/drawer-popup:order-last group-data-[swipe-direction=up]/drawer-popup:order-last active:cursor-grabbing"></div>
+                }
+                <div data-slot="drawer-body" class="flex min-h-0 flex-1 flex-col overflow-hidden overscroll-contain rounded-[inherit]">
+                    @ChildContent
+                </div>
             </div>
         </div>
-    </div>
-}
+    }
+</div>
 
 @code {
     /// <summary>

@@ -150,8 +150,9 @@ public partial class ResponsiveDialog : ShadcnPart, IAsyncDisposable
 
     /// <summary>
     /// Moves the desktop panel into <see cref="Container"/> (or <c>document.body</c>) after render;
-    /// <see langword="false"/> by default, keeping the in-place markup. The mobile drawer is not
-    /// portalled by this flag.
+    /// <see langword="false"/> by default, keeping the in-place markup. The mobile drawer is always
+    /// portalled into <see cref="Container"/> (or <c>document.body</c>) so a transformed ancestor
+    /// cannot capture its fixed positioning.
     /// </summary>
     [Parameter]
     public bool Portal { get; set; }

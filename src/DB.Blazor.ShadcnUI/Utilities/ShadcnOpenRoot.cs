@@ -25,6 +25,7 @@ public abstract class ShadcnOpenRoot : ShadcnComponent, IDisposable
     private bool _internalOpen;
     private bool _closing;
     private bool _wasOpen;
+    private bool _portalSpecified;
     private bool _disposed;
     private CancellationTokenSource? _closeCancellation;
 
@@ -42,7 +43,9 @@ public abstract class ShadcnOpenRoot : ShadcnComponent, IDisposable
 
     /// <summary>
     /// Moves the rendered panel into <see cref="Container"/> (or <c>document.body</c>) after it
-    /// renders; <see langword="false"/> by default, which keeps the in-place markup.
+    /// renders; <see langword="false"/> by default, which keeps the in-place markup. A root whose
+    /// <see cref="PortalByDefault"/> is <see langword="true"/> portals unless this is explicitly
+    /// <see langword="false"/>.
     /// </summary>
     /// <remarks>
     /// Opt-in and best-effort: only a panel whose content component calls the shared
@@ -51,6 +54,18 @@ public abstract class ShadcnOpenRoot : ShadcnComponent, IDisposable
     /// </remarks>
     [Parameter]
     public bool Portal { get; set; }
+
+    /// <summary>
+    /// Whether this root portals its panel when the consumer did not specify <see cref="Portal"/>.
+    /// Most roots stay in place; a drawer, like vaul, portals by default.
+    /// </summary>
+    protected virtual bool PortalByDefault => false;
+
+    /// <summary>
+    /// True when the panel should be moved to <see cref="Container"/> (or <c>document.body</c>):
+    /// the explicit <see cref="Portal"/> value when supplied, otherwise <see cref="PortalByDefault"/>.
+    /// </summary>
+    public bool ShouldPortal => _portalSpecified ? Portal : PortalByDefault;
 
     /// <summary>
     /// CSS selector of the portal target; <see langword="null"/> (the default) uses
@@ -91,6 +106,17 @@ public abstract class ShadcnOpenRoot : ShadcnComponent, IDisposable
         _internalOpen = DefaultOpen;
         TriggerId = $"{ElementId}-trigger";
         ContentId = $"{ElementId}-content";
+    }
+
+    /// <inheritdoc />
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        if (parameters.TryGetValue<bool>(nameof(Portal), out _))
+        {
+            _portalSpecified = true;
+        }
+
+        return base.SetParametersAsync(parameters);
     }
 
     /// <inheritdoc />

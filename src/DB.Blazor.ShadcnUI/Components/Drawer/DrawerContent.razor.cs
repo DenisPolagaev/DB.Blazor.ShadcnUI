@@ -12,6 +12,7 @@ public partial class DrawerContent : ShadcnOverlayBase
     /// <summary>Razor-class-library asset path of the swipe bridge; resolved against the host's base href.</summary>
     private const string ModulePath = "./_content/DB.Blazor.ShadcnUI/dp-drawer.js";
 
+    private ElementReference _portalHost;
     private ElementReference _panel;
     private IJSObjectReference? _swipeModule;
     private DotNetObjectReference<DrawerContent>? _swipeSelf;
@@ -52,6 +53,8 @@ public partial class DrawerContent : ShadcnOverlayBase
     /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        await SyncPortalAsync(_portalHost, Root?.ShouldPortal == true, Root?.Container);
+
         var open = Root?.IsOpen == true;
         // `IsVisible` also covers the two-phase close: the modal stack stays attached while the
         // exit animation plays, but the swipe gesture must not start on a closing panel.

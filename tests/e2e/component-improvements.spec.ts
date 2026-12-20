@@ -273,11 +273,13 @@ test.describe("component improvements", () => {
     await expect(card.locator("[data-slot='dialog-content']")).toBeVisible();
     await expect(card.locator("[data-slot='dialog-content']")).toContainText("Responsive");
 
-    // Crossing the breakpoint re-renders the same open state as a drawer.
+    // Crossing the breakpoint re-renders the same open state as a drawer. The drawer is portalled
+    // to document.body, so it is located on the page rather than under the example card.
     await page.setViewportSize({ width: 600, height: 800 });
-    await expect(card.locator("[data-slot='drawer-content']")).toBeVisible();
+    const drawer = page.locator("[data-slot='drawer-content']");
+    await expect(drawer).toBeVisible();
     await expect(card.locator("[data-slot='dialog-content']")).toHaveCount(0);
-    await expect(card.locator("[data-slot='drawer-content']")).toContainText("Responsive");
+    await expect(drawer).toContainText("Responsive");
   });
 
   test("command stack pushes a page and the back button returns to the root", async ({ page }) => {
