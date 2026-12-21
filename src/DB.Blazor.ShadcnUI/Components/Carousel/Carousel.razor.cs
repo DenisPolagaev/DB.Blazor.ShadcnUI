@@ -178,6 +178,18 @@ public partial class Carousel : ShadcnPart, IAsyncDisposable
     [Parameter]
     public EventCallback<int> SelectedIndexChanged { get; set; }
 
+    /// <summary>Raised when scrolling comes to rest with the final real slide index (the embla <c>settle</c> event).</summary>
+    [Parameter]
+    public EventCallback<int> Settled { get; set; }
+
+    /// <summary>Raised when a pointer drag starts over the carousel (the embla <c>pointerDown</c> event).</summary>
+    [Parameter]
+    public EventCallback DragStarted { get; set; }
+
+    /// <summary>Raised when a pointer drag ends or is cancelled (the embla <c>pointerUp</c> event).</summary>
+    [Parameter]
+    public EventCallback DragEnded { get; set; }
+
     /// <summary>
     /// Accessible name of the carousel region. When <c>null</c> (the default) no <c>aria-label</c>
     /// is rendered and the region is described by its <c>aria-roledescription</c>.
@@ -264,6 +276,19 @@ public partial class Carousel : ShadcnPart, IAsyncDisposable
             await SelectedIndexChanged.InvokeAsync(_selectedIndex);
         }
     }
+
+    /// <summary>Called by the carousel module when a scroll settles; forwards the real slide index.</summary>
+    /// <param name="index">The settled slide index (inside the real set, never a loop clone).</param>
+    [JSInvokable]
+    public Task OnSettled(int index) => Settled.InvokeAsync(Math.Max(0, index));
+
+    /// <summary>Called by the carousel module when a pointer drag begins.</summary>
+    [JSInvokable]
+    public Task OnDragStart() => DragStarted.InvokeAsync();
+
+    /// <summary>Called by the carousel module when a pointer drag ends or is cancelled.</summary>
+    [JSInvokable]
+    public Task OnDragEnd() => DragEnded.InvokeAsync();
 
     /// <summary>Called by the carousel module when the trimmed snap list changed.</summary>
     /// <param name="snaps">The snap indices, one per reachable rest position (or per slide for <see cref="CarouselContainScroll.KeepSnaps"/>).</param>

@@ -66,9 +66,12 @@ public partial class ToggleGroup<TItem> : ShadcnPartValueBase<TItem>, IDisposabl
     [Parameter]
     public ToggleSize Size { get; set; } = ToggleSize.Default;
 
-    /// <summary>Gap between the items (Radix's <c>spacing</c>, 0 by default).</summary>
+    /// <summary>
+    /// Gap between the items (shadcn/ui's <c>spacing</c>, 2 by default since the 2026-05-17 preset
+    /// change). Pass <c>0</c> for connected items with shared borders.
+    /// </summary>
     [Parameter]
-    public int Spacing { get; set; }
+    public int Spacing { get; set; } = 2;
 
     /// <summary>Layout direction (Radix's <c>orientation</c>, horizontal by default).</summary>
     [Parameter]

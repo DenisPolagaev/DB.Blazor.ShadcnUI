@@ -25,6 +25,11 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// chunk is never lost. <see cref="ToHtml"/> is the same pipeline without a component, for tests
 /// and server-side previews.
 /// </para>
+/// <para>
+/// Set <see cref="Typeset"/> to render the HTML inside the shipped <c>typeset</c> layer
+/// (<c>wwwroot/typeset.css</c>) instead of the inline Tailwind class list, so blog, docs and chat
+/// surfaces share one rhythm controlled by <c>--typeset-size</c>/<c>--typeset-leading</c>/<c>--typeset-flow</c>.
+/// </para>
 /// </remarks>
 public partial class Markdown : ShadcnComponent, IDisposable
 {
@@ -72,6 +77,15 @@ public partial class Markdown : ShadcnComponent, IDisposable
     [Parameter]
     public string? AriaLabel { get; set; }
 
+    /// <summary>
+    /// Styles the rendered HTML with the shipped <c>typeset</c> layer
+    /// (<c>_content/DB.Blazor.ShadcnUI/typeset.css</c>) instead of the built-in Tailwind class
+    /// list. Combine with <c>typeset-scroll</c> around wide blocks; components inside remain
+    /// untouched thanks to the layer's <c>[data-slot]</c> exclusion.
+    /// </summary>
+    [Parameter]
+    public bool Typeset { get; set; }
+
     /// <summary>Replaces the built-in code-block component; receives the code text.</summary>
     [Parameter]
     public RenderFragment<string>? CodeBlockRenderer { get; set; }
@@ -88,8 +102,9 @@ public partial class Markdown : ShadcnComponent, IDisposable
 
     private MarkdownOptions Options => new(AllowHtml, Gfm, AutoLinks, Sanitize);
 
-    private string? Classes =>
-        MergeClass("cn-markdown min-w-0 space-y-3 text-sm leading-relaxed [&_a]:underline [&_a]:underline-offset-4 [&_blockquote]:border-l-2 [&_blockquote]:pl-3 [&_blockquote]:text-muted-foreground [&_code]:font-mono [&_h1]:text-2xl [&_h1]:font-semibold [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:text-base [&_h3]:font-semibold [&_hr]:border-border [&_li]:my-0.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:leading-7 [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:border [&_pre]:bg-muted [&_pre]:p-3 [&_ul]:list-disc [&_ul]:pl-5");
+    private string? Classes => MergeClass(Typeset
+        ? "typeset min-w-0"
+        : "cn-markdown min-w-0 space-y-3 text-sm leading-relaxed [&_a]:underline [&_a]:underline-offset-4 [&_blockquote]:border-l-2 [&_blockquote]:pl-3 [&_blockquote]:text-muted-foreground [&_code]:font-mono [&_h1]:text-2xl [&_h1]:font-semibold [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:text-base [&_h3]:font-semibold [&_hr]:border-border [&_li]:my-0.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:leading-7 [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:border [&_pre]:bg-muted [&_pre]:p-3 [&_ul]:list-disc [&_ul]:pl-5");
 
     /// <inheritdoc />
     protected override void OnParametersSet()

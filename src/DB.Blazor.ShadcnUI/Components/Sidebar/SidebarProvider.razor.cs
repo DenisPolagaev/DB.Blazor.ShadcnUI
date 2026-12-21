@@ -53,6 +53,9 @@ public partial class SidebarProvider : ShadcnPart, IAsyncDisposable
     /// <summary>True when the mobile sheet is open.</summary>
     public bool OpenMobile => _openMobile;
 
+    /// <summary>Notifies the sidebar parts that the provider's state or viewport changed.</summary>
+    internal event Action? StateChanged;
+
     /// <inheritdoc />
     protected override void OnInitialized() => _open = DefaultOpen;
 
@@ -75,6 +78,7 @@ public partial class SidebarProvider : ShadcnPart, IAsyncDisposable
 
         await OpenChanged.InvokeAsync(value);
         await SetCookieAsync(value);
+        StateChanged?.Invoke();
         await InvokeAsync(StateHasChanged);
     }
 
@@ -87,6 +91,7 @@ public partial class SidebarProvider : ShadcnPart, IAsyncDisposable
         }
 
         _openMobile = value;
+        StateChanged?.Invoke();
         await InvokeAsync(StateHasChanged);
     }
 
@@ -109,6 +114,7 @@ public partial class SidebarProvider : ShadcnPart, IAsyncDisposable
         }
 
         _isMobile = isMobile;
+        StateChanged?.Invoke();
         await InvokeAsync(StateHasChanged);
     }
 

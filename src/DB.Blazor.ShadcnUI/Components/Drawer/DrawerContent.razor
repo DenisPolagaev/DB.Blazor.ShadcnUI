@@ -20,10 +20,16 @@
                  id="@Root.ContentId" aria-labelledby="@LabelledBy" aria-describedby="@DescribedBy"
                  aria-label="@AriaLabel" dir="@Dir"
                  class="@Classes" style="@Style" @attributes="AdditionalAttributes">
-                @if (Root.ShowSwipeHandle)
+                @if (Root.ShowSwipeHandle && Root.Direction == DrawerDirection.Bottom)
                 {
+                    @* Upstream vaul renders the handle on every direction and hides it unless the
+                       drawer opens from the bottom. The preset cn-drawer-handle token paints a 4px
+                       bar; this element keeps a wider 12px invisible hit area (the old swipe handle
+                       geometry) so pointer/touch dragging stays comfortable, while the visible bar
+                       still comes from the token's after: pseudo. The data-slot stays
+                       drawer-swipe-handle because dp-drawer.js binds the pointer gesture to it. *@
                     <div data-slot="drawer-swipe-handle" aria-hidden="true"
-                         class="cn-drawer-swipe-handle relative z-10 flex shrink-0 cursor-grab touch-none select-none group-data-[swipe-direction=left]/drawer-popup:order-last group-data-[swipe-direction=up]/drawer-popup:order-last active:cursor-grabbing"></div>
+                         class="cn-drawer-handle relative z-10 mx-auto flex h-3 w-full shrink-0 cursor-grab touch-none select-none items-center justify-center rounded-none bg-transparent after:block after:h-1 after:w-[100px] after:shrink-0 after:rounded-full after:bg-muted after:content-['']"></div>
                 }
                 <div data-slot="drawer-body" class="flex min-h-0 flex-1 flex-col overflow-hidden overscroll-contain rounded-[inherit]">
                     @ChildContent

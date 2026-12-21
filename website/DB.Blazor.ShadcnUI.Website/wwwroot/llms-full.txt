@@ -488,7 +488,7 @@ A modal confirmation dialog — the blocking counterpart of Dialog, for an actio
 - `Container` (string): CSS selector of the portal target; `null` (the default) uses `document.body`. Ignored unless `Portal` is `true`; an unknown selector falls back to `document.body`.
 - `DefaultOpen` (bool): Initial state of an uncontrolled root.
 - `Open` (bool): Controlled open state (`@bind-Open`).
-- `Portal` (bool): Moves the rendered panel into `Container` (or `document.body`) after it renders; `false` by default, which keeps the in-place markup.
+- `Portal` (bool): Moves the rendered panel into `Container` (or `document.body`) after it renders; `false` by default, which keeps the in-place markup. A root whose `PortalByDefault` is `true` portals unless this is explicitly `false`.
 - `Style` (string): Inline style for the root element.
 - event `OpenChanged` (EventCallback<bool>): Open change callback; when absent the root is uncontrolled.
 
@@ -1048,6 +1048,7 @@ shadcn/ui `Calendar` for the `nova` style, ported without React DayPicker and wi
 
 - `AriaLabel` (string): Optional accessible name of every month grid. When `null` (the default) no `aria-label` is rendered; with `Label` the grid is already named by its visible caption through `aria-labelledby`.
 - `ButtonVariant` (ButtonVariant, default Ghost): Variant of the previous/next buttons (DayPicker&#39;s `buttonVariant`); `ghost` by default.
+- `CalendarSystem` (CalendarSystem, default Gregorian): Calendar system used to lay out month boundaries, numbering and captions: Gregorian (default), Persian/Jalali or Hijri. Selected and range values remain Gregorian `DateOnly` instances; `FormatCaption`, `MonthDropdownFormat` and the other date callbacks receive the Gregorian first day of the displayed calendar month.
 - `CaptionLayout` (CalendarCaptionLayout, default Label): `label` (default) or `dropdown` (month and year selects).
 - `Chevron` (RenderFragment<CalendarChevronOrientation>): DayPicker&#39;s `components.Chevron`: replaces the previous/next/dropdown icons. The fragment receives which chevron is being drawn.
 - `Culture` (CultureInfo, default ru-RU): The culture used for month, weekday and day formatting; the current culture by default.
@@ -1057,6 +1058,7 @@ shadcn/ui `Calendar` for the `nova` style, ported without React DayPicker and wi
 - `DefaultSelected` (DateOnly?): Initial selection of an uncontrolled `Single` calendar.
 - `DefaultSelectedDates` (IReadOnlyList<DateOnly>): Initial selection of an uncontrolled `Multiple` calendar.
 - `DefaultSelectedRange` (CalendarRange, default CalendarRange { From = , To = , IsEmpty =…): Initial range of an uncontrolled `Range` calendar.
+- `Dir` (string): Text direction (`ltr` or `rtl`) of the calendar root (DayPicker&#39;s `dir`). In RTL the arrow keys follow the visual grid: ArrowLeft moves to the next day and ArrowRight to the previous one.
 - `DisabledDays` (Func<DateOnly, bool>): DayPicker&#39;s `disabled` matcher: a day for which this returns `true` cannot be selected or focused.
 - `FixedWeeks` (bool): Renders six week rows instead of the minimum the month needs (DayPicker&#39;s `fixedWeeks`).
 - `FormatCaption` (Func<DateOnly, string>): DayPicker&#39;s `formatters.formatCaption`: the month caption; `MMMM yyyy` by default.
@@ -1066,12 +1068,14 @@ shadcn/ui `Calendar` for the `nova` style, ported without React DayPicker and wi
 - `FormatWeekdayName` (Func<DayOfWeek, string>): DayPicker&#39;s `formatters.formatWeekdayName`: the culture&#39;s abbreviated day name by default.
 - `FormatYearDropdown` (Func<int, string>): DayPicker&#39;s `formatters.formatYearDropdown`: the invariant year number by default.
 - `FromDate` (DateOnly?): Earliest selectable day; also the lower bound of the previous arrow and the year dropdown.
+- `HideWeekdays` (bool): Hides the weekday names row visually while keeping it in the accessibility tree (DayPicker&#39;s `hideWeekdays`).
 - `Mode` (CalendarMode, default Single): The selection model: `single` (default), `multiple` or `range`.
 - `Modifiers` (IReadOnlyList<CalendarModifier>): DayPicker&#39;s `modifiers` (with `modifiersClassNames`/`modifiersStyles` folded in): named matchers whose active days get extra classes, an inline style and any `DataAttributes` on the day cell. The names are also reported in `Modifiers` for custom day templates.
 - `Month` (DateOnly?): The first visible month; only the year/month of the value is used.
 - `MonthCaption` (RenderFragment<CalendarMonth>): DayPicker&#39;s `components.MonthCaption`: replaces the caption row content (the label or the month/year dropdowns) for every rendered month.
 - `MonthDropdownFormat` (Func<DateOnly, string>): Formats the month name in a `Dropdown` caption — the port of DayPicker&#39;s `formatters.formatMonthDropdown`. Short month names by default.
 - `NumberOfMonths` (int, default 1): How many month grids sit side by side (`md:flex-row`); values below 1 render one month.
+- `ReverseMonths` (bool): Renders multiple months in reverse chronological order (DayPicker&#39;s `reverseMonths`): with `NumberOfMonths` = 3 the window is March, February, January. Caption dropdowns still keep the picked month in its column.
 - `Role` (string, default "grid"): ARIA role of the month table, `grid` by default. The day cells keep `role=&quot;gridcell&quot;` and their `aria-selected`/`aria-disabled`/`aria-current` contract; set `application` only when the host implements the full application-style keyboard model around the grid.
 - `Selected` (DateOnly?): The selected date for `Single` (DayPicker&#39;s `selected`).
 - `SelectedDates` (IReadOnlyList<DateOnly>): The selected dates for `Multiple`.
@@ -1187,7 +1191,10 @@ shadcn/ui `Carousel` root. It keeps the exact markup and the public surface of t
 - `ChildContent` (RenderFragment): The content rendered inside the part.
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
 - `Style` (string): Inline style for the root element.
+- event `DragEnded` (EventCallback): Raised when a pointer drag ends or is cancelled (the embla `pointerUp` event).
+- event `DragStarted` (EventCallback): Raised when a pointer drag starts over the carousel (the embla `pointerDown` event).
 - event `SelectedIndexChanged` (EventCallback<int>): Raised when the selected slide changes (the embla `select` event).
+- event `Settled` (EventCallback<int>): Raised when scrolling comes to rest with the final real slide index (the embla `settle` event).
 
 ### CarouselContent
 
@@ -1576,7 +1583,7 @@ The code region of a CodeBlock.
 - `ChildContent` (RenderFragment): Manual content (usually `CodeBlockLine` items); wins over `Code`.
 - `Code` (string): Code as plain text. When set, the content is split into the upstream line spans.
 - `Highlight` (bool, default true): Enables the optional shiki bridge; without a provider the plain text stays.
-- `Language` (string): Language passed to the optional highlighter (shiki).
+- `Language` (string): Language passed to the optional highlighter (shiki). `ansi` is built into the reader module and colours terminal output from ANSI SGR escapes without any external provider.
 - `LineNumbers` (bool): Renders the upstream line-number grid (`data-numbered`).
 - `LineVariants` (IReadOnlyList<CodeBlockLineVariant>): Per-line diff/highlight variants, in order.
 - `Prompt` (string): Prompt prefixed to every terminal line; `null` hides it. When left unset, the prompt of the surrounding `CodeBlock` is inherited (or `$`).
@@ -1765,7 +1772,7 @@ shadcn/ui `Combobox`: an input with a filtered listbox. Controlled or uncontroll
 - `Id` (string): The element id, used by a `FieldLabel For` and by the trigger.
 - `Name` (string): The native `name` the control contributes to a form post.
 - `Open` (bool): Controlled open state (`@bind-Open`).
-- `Portal` (bool): Moves the rendered panel into `Container` (or `document.body`) after it renders; `false` by default, which keeps the in-place markup.
+- `Portal` (bool): Moves the rendered panel into `Container` (or `document.body`) after it renders; `false` by default, which keeps the in-place markup. A root whose `PortalByDefault` is `true` portals unless this is explicitly `false`.
 - `Required` (bool): Marks the field required for native and ARIA validation.
 - `Style` (string): Inline style for the root element.
 - event `InputValueChanged` (EventCallback<string>): Search text change callback.
@@ -2157,7 +2164,7 @@ Radix&#39;s `ContextMenu`: a menu opened at the pointer position on right click.
 - `Container` (string): CSS selector of the portal target; `null` (the default) uses `document.body`. Ignored unless `Portal` is `true`; an unknown selector falls back to `document.body`.
 - `DefaultOpen` (bool): Initial state of an uncontrolled root.
 - `Open` (bool): Controlled open state (`@bind-Open`).
-- `Portal` (bool): Moves the rendered panel into `Container` (or `document.body`) after it renders; `false` by default, which keeps the in-place markup.
+- `Portal` (bool): Moves the rendered panel into `Container` (or `document.body`) after it renders; `false` by default, which keeps the in-place markup. A root whose `PortalByDefault` is `true` portals unless this is explicitly `false`.
 - `Style` (string): Inline style for the root element.
 - event `OpenChanged` (EventCallback<bool>): Open change callback; when absent the root is uncontrolled.
 
@@ -2629,15 +2636,23 @@ shadcn/ui-style `DateRangePicker`: the `DatePicker` field for a `DateRange` valu
 - `AllowManualInput` (bool, default true): Allows typing a value; when `false` the input is read-only and only the calendar is used.
 - `Clearable` (bool, default true): Shows the clear button while a value is set; `true` by default.
 - `Culture` (CultureInfo): Culture used for display and parsing; `null` follows `CurrentCulture`.
+- `DateRender` (RenderFragment<DateOnly>): Customises a day cell: the fragment is appended to the day button content and receives the cell&#39;s date.
+- `DisabledDays` (Func<DateOnly, bool>): Extra day matcher forwarded to `DisabledDays`: a day for which this returns `true` cannot be picked. `Disabled` and `ReadOnly` still disable every day regardless of this predicate.
+- `FooterTemplate` (RenderFragment): Optional content rendered below the calendar/time panel as the popover footer.
 - `Format` (string): Standard or custom .NET date format used for display and, when possible, for parsing. When `null` the culture&#39;s short date pattern is used (plus the time segment in `ShowTime` mode).
+- `InitialViewDate` (DateOnly?): The month the calendar opens on, independent of the selected value. When `null` the calendar anchors on the range start or today.
+- `Inline` (bool): Renders the calendar (and the optional time rows/footer) in place instead of inside a popover. No trigger is rendered and no floating panel is created; the field still works as a typable range input above the inline panel.
 - `Max` (DateTime?): Latest selectable date/time, inclusive.
 - `Min` (DateTime?): Earliest selectable date/time, inclusive.
 - `MinuteStep` (int, default 1): Minute grid and arrow-key step of the time rows; values below one are treated as one.
 - `NumberOfMonths` (int, default 2): How many month grids the calendar shows side by side; `2` by default.
 - `Open` (bool): Controlled open state of the popover (`@bind-Open`).
+- `ParseInput` (Func<string, DateRange>): Overrides how typed range text is parsed. Return the parsed range or `null` to reject the draft. The returned value is still normalized and clamped to `Min`/`Max`.
+- `SecondsStep` (int, default 1): Second grid of the time rows, forwarded to `SecondStep`; below one is treated as one.
 - `ShowSeconds` (bool): Adds seconds to the time rows and to the text format.
 - `ShowTime` (bool): Adds the time part to both ends, the text format and the popover.
 - `Use24Hour` (bool, default true): Uses a 24-hour clock by default; set to `false` for AM/PM.
+- `YearRange` (CalendarYearRange?): Explicit bounds of the calendar&#39;s year dropdown. When set, the calendar caption switches to the month/year dropdown so the range is visible and selectable.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `AriaLabel` (string): The accessible name; when omitted the consumer&#39;s own label wiring is used.
 - `AutoComplete` (string): Native `autocomplete` hint (for example `email`, `one-time-code` or `off`).
@@ -2670,7 +2685,7 @@ A modal window over the page: focus-trapped content that must be dismissed.
 - `Container` (string): CSS selector of the portal target; `null` (the default) uses `document.body`. Ignored unless `Portal` is `true`; an unknown selector falls back to `document.body`.
 - `DefaultOpen` (bool): Initial state of an uncontrolled root.
 - `Open` (bool): Controlled open state (`@bind-Open`).
-- `Portal` (bool): Moves the rendered panel into `Container` (or `document.body`) after it renders; `false` by default, which keeps the in-place markup.
+- `Portal` (bool): Moves the rendered panel into `Container` (or `document.body`) after it renders; `false` by default, which keeps the in-place markup. A root whose `PortalByDefault` is `true` portals unless this is explicitly `false`.
 - `Style` (string): Inline style for the root element.
 - event `OpenChanged` (EventCallback<bool>): Open change callback; when absent the root is uncontrolled.
 
@@ -2811,7 +2826,7 @@ shadcn/ui `ResponsiveDialog`: the desktop `Dialog` and the mobile `Drawer` behin
 - `MinWidth` (string): Minimum panel width as a CSS length.
 - `Modal` (bool, default true): Applies the modal focus trap, scroll lock and Escape handling; `true` by default.
 - `Open` (bool): Controlled open state (`@bind-Open`).
-- `Portal` (bool): Moves the desktop panel into `Container` (or `document.body`) after render; `false` by default, keeping the in-place markup. The mobile drawer is not portalled by this flag.
+- `Portal` (bool): Moves the desktop panel into `Container` (or `document.body`) after render; `false` by default, keeping the in-place markup. The mobile drawer is always portalled into `Container` (or `document.body`) so a transformed ancestor cannot capture its fixed positioning.
 - `Resizable` (bool): Enables pointer resizing of the desktop panel.
 - `RestoreFocus` (bool, default true): Returns focus to the opener on close; `true` by default.
 - `ShowCloseButton` (bool, default true): Renders the built-in close button of the desktop panel; `true` by default.
@@ -2915,7 +2930,7 @@ shadcn/ui `Drawer` root: a modal panel docked to an edge. The Blazor port reuses
 - `Container` (string): CSS selector of the portal target; `null` (the default) uses `document.body`. Ignored unless `Portal` is `true`; an unknown selector falls back to `document.body`.
 - `DefaultOpen` (bool): Initial state of an uncontrolled root.
 - `Open` (bool): Controlled open state (`@bind-Open`).
-- `Portal` (bool): Moves the rendered panel into `Container` (or `document.body`) after it renders; `false` by default, which keeps the in-place markup.
+- `Portal` (bool): Moves the rendered panel into `Container` (or `document.body`) after it renders; `false` by default, which keeps the in-place markup. A root whose `PortalByDefault` is `true` portals unless this is explicitly `false`.
 - `Style` (string): Inline style for the root element.
 - event `SnapPointChanged` (EventCallback<double?>): Raised when a drag settles on a different snap point.
 - event `OpenChanged` (EventCallback<bool>): Open change callback; when absent the root is uncontrolled.
@@ -3009,7 +3024,7 @@ shadcn/ui `DropdownMenu` root. It owns the open state and the options shared by 
 - `Container` (string): CSS selector of the portal target; `null` (the default) uses `document.body`. Ignored unless `Portal` is `true`; an unknown selector falls back to `document.body`.
 - `DefaultOpen` (bool): Initial state of an uncontrolled root.
 - `Open` (bool): Controlled open state (`@bind-Open`).
-- `Portal` (bool): Moves the rendered panel into `Container` (or `document.body`) after it renders; `false` by default, which keeps the in-place markup.
+- `Portal` (bool): Moves the rendered panel into `Container` (or `document.body`) after it renders; `false` by default, which keeps the in-place markup. A root whose `PortalByDefault` is `true` portals unless this is explicitly `false`.
 - `Style` (string): Inline style for the root element.
 - event `OpenChanged` (EventCallback<bool>): Open change callback; when absent the root is uncontrolled.
 
@@ -3470,7 +3485,7 @@ Docs: https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/gantt
 
 A data-driven gantt chart with a task list, a day/week/month timeline, dependency arrows, progress fills, milestones and pointer/keyboard move and resize.
 
-- `Anchor` (DateOnly, default 12/14/2026): The anchor date (the day, the week containing it or the month containing it).
+- `Anchor` (DateOnly, default 12/21/2026): The anchor date (the day, the week containing it or the month containing it).
 - `AriaLabel` (string): Accessible name of the chart; `Gantt chart` by default.
 - `Culture` (CultureInfo): The culture used for titles, weekday and month labels; the localizer culture by default.
 - `Editable` (bool): Enables dragging a bar to another day.
@@ -3511,7 +3526,7 @@ Radix&#39;s `HoverCard`: a floating card shown on hover/focus with an open and a
 - `Container` (string): CSS selector of the portal target; `null` (the default) uses `document.body`. Ignored unless `Portal` is `true`; an unknown selector falls back to `document.body`.
 - `DefaultOpen` (bool): Initial state of an uncontrolled root.
 - `Open` (bool): Controlled open state (`@bind-Open`).
-- `Portal` (bool): Moves the rendered panel into `Container` (or `document.body`) after it renders; `false` by default, which keeps the in-place markup.
+- `Portal` (bool): Moves the rendered panel into `Container` (or `document.body`) after it renders; `false` by default, which keeps the in-place markup. A root whose `PortalByDefault` is `true` portals unless this is explicitly `false`.
 - `Style` (string): Inline style for the root element.
 - event `OpenChanged` (EventCallback<bool>): Open change callback; when absent the root is uncontrolled.
 
@@ -3987,6 +4002,7 @@ shadcn/ui-style `Markdown`: renders Markdown with Markdig into the shadcn markup
 - `Sanitize` (bool, default true): Removes hazardous URLs (`javascript:`, `vbscript:`, `data:`) and inline event handlers from the rendered HTML.
 - `Streaming` (bool): Throttles re-renders while tokens arrive; turn it off when the whole document is known and the final value must appear in the same render.
 - `StreamingIntervalMs` (int, default 50): The minimum time between two streaming renders, in milliseconds.
+- `Typeset` (bool): Styles the rendered HTML with the shipped `typeset` layer (`_content/DB.Blazor.ShadcnUI/typeset.css`) instead of the built-in Tailwind class list. Combine with `typeset-scroll` around wide blocks; components inside remain untouched thanks to the layer&#39;s `[data-slot]` exclusion.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
 - `Style` (string): Inline style for the root element.
@@ -4237,7 +4253,7 @@ Radix&#39;s `MenubarMenu`: one menu of the bar, sharing the bar&#39;s single ope
 - `Container` (string): CSS selector of the portal target; `null` (the default) uses `document.body`. Ignored unless `Portal` is `true`; an unknown selector falls back to `document.body`.
 - `DefaultOpen` (bool): Initial state of an uncontrolled root.
 - `Open` (bool): Controlled open state (`@bind-Open`).
-- `Portal` (bool): Moves the rendered panel into `Container` (or `document.body`) after it renders; `false` by default, which keeps the in-place markup.
+- `Portal` (bool): Moves the rendered panel into `Container` (or `document.body`) after it renders; `false` by default, which keeps the in-place markup. A root whose `PortalByDefault` is `true` portals unless this is explicitly `false`.
 - `Style` (string): Inline style for the root element.
 - event `OpenChanged` (EventCallback<bool>): Open change callback; when absent the root is uncontrolled.
 
@@ -4977,7 +4993,7 @@ shadcn/ui `Popover` root. It owns the open state and the panel options shared by
 - `Container` (string): CSS selector of the portal target; `null` (the default) uses `document.body`. Ignored unless `Portal` is `true`; an unknown selector falls back to `document.body`.
 - `DefaultOpen` (bool): Initial state of an uncontrolled root.
 - `Open` (bool): Controlled open state (`@bind-Open`).
-- `Portal` (bool): Moves the rendered panel into `Container` (or `document.body`) after it renders; `false` by default, which keeps the in-place markup.
+- `Portal` (bool): Moves the rendered panel into `Container` (or `document.body`) after it renders; `false` by default, which keeps the in-place markup. A root whose `PortalByDefault` is `true` portals unless this is explicitly `false`.
 - `Style` (string): Inline style for the root element.
 - event `OpenChanged` (EventCallback<bool>): Open change callback; when absent the root is uncontrolled.
 
@@ -5642,7 +5658,7 @@ shadcn/ui `Select` root: the cascading context of a listbox select. It holds the
 - `Id` (string): The element id, used by a `FieldLabel For` and by the trigger.
 - `Name` (string): The native `name` the control contributes to a form post.
 - `Open` (bool): Controlled open state (`@bind-Open`).
-- `Portal` (bool): Moves the rendered panel into `Container` (or `document.body`) after it renders; `false` by default, which keeps the in-place markup.
+- `Portal` (bool): Moves the rendered panel into `Container` (or `document.body`) after it renders; `false` by default, which keeps the in-place markup. A root whose `PortalByDefault` is `true` portals unless this is explicitly `false`.
 - `Required` (bool): Marks the field required for native and ARIA validation.
 - `Style` (string): Inline style for the root element.
 - event `ValueChanged` (EventCallback<TItem>): Value change callback; when absent the select is uncontrolled.
@@ -5783,7 +5799,7 @@ A panel that slides in from an edge of the screen.
 - `Container` (string): CSS selector of the portal target; `null` (the default) uses `document.body`. Ignored unless `Portal` is `true`; an unknown selector falls back to `document.body`.
 - `DefaultOpen` (bool): Initial state of an uncontrolled root.
 - `Open` (bool): Controlled open state (`@bind-Open`).
-- `Portal` (bool): Moves the rendered panel into `Container` (or `document.body`) after it renders; `false` by default, which keeps the in-place markup.
+- `Portal` (bool): Moves the rendered panel into `Container` (or `document.body`) after it renders; `false` by default, which keeps the in-place markup. A root whose `PortalByDefault` is `true` portals unless this is explicitly `false`.
 - `Style` (string): Inline style for the root element.
 - event `OpenChanged` (EventCallback<bool>): Open change callback; when absent the root is uncontrolled.
 
@@ -5869,6 +5885,7 @@ A composable application sidebar: groups, menus, a collapsible rail and a mobile
 
 - `AriaLabel` (string): Accessible name of the sidebar landmark. When `null` (the default) the localized &quot;Sidebar&quot; string is used.
 - `Collapsible` (SidebarCollapsible, default Offcanvas): `offcanvas`, `icon` or `none`.
+- `Dir` (string): Text direction (`ltr` or `rtl`) of the sidebar and, most importantly, of the portalled mobile sheet. Since the sheet is moved to `document.body` it escapes a parent `DirectionProvider` wrapper; pass the same value here to keep the mobile sidebar RTL, matching `<Sidebar dir=&quot;rtl&quot; side=&quot;right&quot;>` upstream.
 - `Role` (string, default "navigation"): ARIA role of the sidebar root, `navigation` by default.
 - `Side` (SidebarSide, default Left): Which side the sidebar sits on, `left` by default.
 - `Variant` (SidebarVariant, default Sidebar): `sidebar`, `floating` or `inset`.
@@ -6184,6 +6201,7 @@ The toast host: renders and dismisses the toasts raised through the toast servic
 - `MaxToasts` (int?): Maximum number of toasts rendered at once, keeping the newest. `null` or a non-positive value renders every queued toast.
 - `Offset` (string): CSS length added as the stack padding, overriding the preset `p-4` when set.
 - `Position` (ToasterPosition, default BottomRight): Where the stack sits on screen; bottom-right by default (Sonner&#39;s default).
+- `SwipeToDismiss` (bool, default true): Enables pointer/touch swipe-to-dismiss on dismissible toasts (`true` by default, matching Sonner). A toast with `Dismissible` false never swipes away; interactive children (buttons, links, fields) keep their own pointer gestures.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
 - `Style` (string): Inline style for the root element.
@@ -6612,6 +6630,7 @@ The toast host: renders and dismisses the toasts raised through the toast servic
 - `MaxToasts` (int?): Maximum number of toasts rendered at once, keeping the newest. `null` or a non-positive value renders every queued toast.
 - `Offset` (string): CSS length added as the stack padding, overriding the preset `p-4` when set.
 - `Position` (ToasterPosition, default BottomRight): Where the stack sits on screen; bottom-right by default (Sonner&#39;s default).
+- `SwipeToDismiss` (bool, default true): Enables pointer/touch swipe-to-dismiss on dismissible toasts (`true` by default, matching Sonner). A toast with `Dismissible` false never swipes away; interactive children (buttons, links, fields) keep their own pointer gestures.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
 - `Style` (string): Inline style for the root element.
@@ -6655,7 +6674,7 @@ Radix&#39;s `ToggleGroup type`: `single` keeps one value, `multiple` a list.
 - `Items` (IEnumerable<TItem>): Declarative items: when set, the group is generated from this collection instead of the `ToggleGroupItem` children. The manual children remain supported by leaving this `null`.
 - `Orientation` (ShadcnOrientation): Layout direction (Radix&#39;s `orientation`, horizontal by default).
 - `Size` (ToggleSize): Item size, inherited by the items.
-- `Spacing` (int): Gap between the items (Radix&#39;s `spacing`, 0 by default).
+- `Spacing` (int): Gap between the items (shadcn/ui&#39;s `spacing`, 2 by default since the 2026-05-17 preset change). Pass `0` for connected items with shared borders.
 - `ToStringFunc` (Func<TItem, string>): Converts an item to text for the default item content.
 - `Type` (ToggleGroupType): `single` (default) or `multiple`.
 - `Values` (IReadOnlyList<TItem>): Controlled values for a multiple group.
@@ -6700,7 +6719,7 @@ shadcn/ui `Tooltip`. Radix keeps a tooltip open while the pointer is over the tr
 - `Container` (string): CSS selector of the portal target; `null` (the default) uses `document.body`. Ignored unless `Portal` is `true`; an unknown selector falls back to `document.body`.
 - `DefaultOpen` (bool): Initial state of an uncontrolled root.
 - `Open` (bool): Controlled open state (`@bind-Open`).
-- `Portal` (bool): Moves the rendered panel into `Container` (or `document.body`) after it renders; `false` by default, which keeps the in-place markup.
+- `Portal` (bool): Moves the rendered panel into `Container` (or `document.body`) after it renders; `false` by default, which keeps the in-place markup. A root whose `PortalByDefault` is `true` portals unless this is explicitly `false`.
 - `Style` (string): Inline style for the root element.
 - event `OpenChanged` (EventCallback<bool>): Open change callback; when absent the root is uncontrolled.
 

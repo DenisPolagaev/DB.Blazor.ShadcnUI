@@ -155,6 +155,37 @@ public class CarouselTests : BunitContext
     }
 
     [Fact]
+    public async Task Carousel_ForwardsSettleAndDragCallbacks()
+    {
+        var settled = new List<int>();
+        var dragStarts = 0;
+        var dragEnds = 0;
+        var cut = Render<Carousel>(parameters => parameters
+            .Add(p => p.Settled, (int index) => settled.Add(index))
+            .Add(p => p.DragStarted, () => dragStarts++)
+            .Add(p => p.DragEnded, () => dragEnds++)
+            .AddChildContent(builder =>
+            {
+                builder.OpenComponent<CarouselContent>(0);
+                builder.AddAttribute(1, "ChildContent", (RenderFragment)(content =>
+                {
+                    content.OpenComponent<CarouselItem>(0);
+                    content.AddAttribute(1, "ChildContent", (RenderFragment)(item => item.AddContent(0, "One")));
+                    content.CloseComponent();
+                }));
+                builder.CloseComponent();
+            }));
+
+        await cut.InvokeAsync(() => cut.Instance.OnDragStart());
+        await cut.InvokeAsync(() => cut.Instance.OnDragEnd());
+        await cut.InvokeAsync(() => cut.Instance.OnSettled(2));
+
+        Assert.Equal(1, dragStarts);
+        Assert.Equal(1, dragEnds);
+        Assert.Equal(new[] { 2 }, settled.ToArray());
+    }
+
+    [Fact]
     public void Carousel_ImportsTheModuleAndBindsTheViewport()
     {
         var module = JSInterop.SetupModule(CarouselModulePath);

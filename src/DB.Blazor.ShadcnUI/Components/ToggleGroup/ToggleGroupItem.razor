@@ -4,7 +4,7 @@
 
 <button type="button" data-slot="toggle-group-item" data-state="@(Pressed ? "on" : "off")"
         aria-pressed="@(Pressed ? "true" : "false")" data-variant="@VariantValue" data-size="@SizeValue"
-        data-spacing="@(Group?.Spacing ?? 0)" disabled="@(Disabled || (Group?.Disabled ?? false))"
+        data-spacing="@(Group?.Spacing ?? 2)" disabled="@(Disabled || (Group?.Disabled ?? false))"
         class="@Classes" style="@Style" @onclick="HandleClickAsync" @attributes="AdditionalAttributes">
     @ChildContent
 </button>

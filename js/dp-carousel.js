@@ -796,6 +796,19 @@ function scheduleSettle(binding) {
   }, 120);
 }
 
+/** Calls a void .NET callback on the bound component; a disconnected circuit is ignored. */
+function notify(binding, method, ...args) {
+  if (!isLive(binding)) {
+    return;
+  }
+  try {
+    const promise = binding.dotnet?.invokeMethodAsync?.(method, ...args);
+    promise?.catch?.(() => {});
+  } catch {
+    // Same as report(): nothing to do when the circuit is gone.
+  }
+}
+
 /** Rest position reached: recentre the loop seam, refresh geometry and publish. */
 function settle(binding) {
   clearSettle(binding);
@@ -807,6 +820,7 @@ function settle(binding) {
   recenterLoop(binding);
   report(binding);
   reportSnaps(binding);
+  notify(binding, "OnSettled", currentRealIndex(binding));
 }
 
 /** Clears the autoplay timer. */
@@ -955,6 +969,23 @@ export function bindCarousel(viewport, dotnet, options = {}) {
       stopAutoPlay(binding);
     }
   };
+  binding.onPointerDown = (event) => {
+    if (event.button !== undefined && event.button !== 0) {
+      return;
+    }
+    if (binding.dragging) {
+      return;
+    }
+    binding.dragging = true;
+    notify(binding, "OnDragStart");
+  };
+  binding.onPointerUp = () => {
+    if (!binding.dragging) {
+      return;
+    }
+    binding.dragging = false;
+    notify(binding, "OnDragEnd");
+  };
   binding.onKeyDown = (event) => {
     if (event.key === "ArrowLeft" || event.key === "ArrowRight" || event.key === "ArrowUp" || event.key === "ArrowDown" || event.key === "Home" || event.key === "End") {
       binding.onGesture();
@@ -986,6 +1017,9 @@ export function bindCarousel(viewport, dotnet, options = {}) {
 
   const gestureEvents = [
     ["pointerdown", binding.onGesture],
+    ["pointerdown", binding.onPointerDown],
+    ["pointerup", binding.onPointerUp],
+    ["pointercancel", binding.onPointerUp],
     ["touchstart", binding.onGesture],
     ["wheel", binding.onGesture],
     ["keydown", binding.onKeyDown],

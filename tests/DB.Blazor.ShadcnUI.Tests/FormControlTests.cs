@@ -307,6 +307,31 @@ public class FormControlTests : BunitContext
     }
 
     [Fact]
+    public void ToggleGroup_DefaultsToTheUpstreamSpacingOfTwo()
+    {
+        var cut = Render<ToggleGroup<string>>(parameters => parameters
+            .AddChildContent(builder => AddToggleGroupItem(builder, 0, "a", "A")));
+
+        var root = cut.Find("[data-slot='toggle-group']");
+        Assert.Equal("2", root.GetAttribute("data-spacing"));
+        Assert.Contains("--gap: 2", root.GetAttribute("style"));
+
+        var item = cut.Find("[data-slot='toggle-group-item']");
+        Assert.Equal("2", item.GetAttribute("data-spacing"));
+    }
+
+    [Fact]
+    public void ToggleGroup_ExplicitZeroSpacingStillRendersConnectedItems()
+    {
+        var cut = Render<ToggleGroup<string>>(parameters => parameters
+            .Add(p => p.Spacing, 0)
+            .AddChildContent(builder => AddToggleGroupItem(builder, 0, "a", "A")));
+
+        Assert.Equal("0", cut.Find("[data-slot='toggle-group']").GetAttribute("data-spacing"));
+        Assert.Equal("0", cut.Find("[data-slot='toggle-group-item']").GetAttribute("data-spacing"));
+    }
+
+    [Fact]
     public void NativeSelect_RendersTheSelectedOptionAndBindsChange()
     {
         string? value = null;

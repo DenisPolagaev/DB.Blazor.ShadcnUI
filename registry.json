@@ -499,7 +499,8 @@
       "files": [
         "src/DB.Blazor.ShadcnUI/Components/Calendar/Calendar.razor",
         "src/DB.Blazor.ShadcnUI/Components/Calendar/Calendar.razor.cs",
-        "src/DB.Blazor.ShadcnUI/Components/Calendar/CalendarModels.cs"
+        "src/DB.Blazor.ShadcnUI/Components/Calendar/CalendarModels.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Calendar/CalendarSystems.cs"
       ]
     },
     {

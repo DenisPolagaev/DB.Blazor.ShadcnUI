@@ -44,6 +44,19 @@ public class MarkdownTests : BunitContext
     }
 
     [Fact]
+    public void Markdown_TypesetSwitchesToTheShippedTypographyLayer()
+    {
+        var cut = RenderMarkdown(parameters => parameters
+            .Add(p => p.Typeset, true)
+            .Add(p => p.Content, "# Title"));
+
+        var root = cut.Find("[data-slot='markdown']");
+        Assert.Contains("typeset", root.ClassName!.Split(' '));
+        Assert.DoesNotContain("[&_h1]:text-2xl", root.ClassName);
+        Assert.Equal("Title", cut.Find("h1").TextContent.Trim());
+    }
+
+    [Fact]
     public void Markdown_RendersPipeTablesWithTheSlot()
     {
         var cut = RenderMarkdown(parameters => parameters.Add(p => p.Content,

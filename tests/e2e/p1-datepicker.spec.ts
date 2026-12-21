@@ -15,7 +15,7 @@ test.describe("p1 date picker", () => {
     const input = body.locator("input[data-slot='date-picker-input']").first();
 
     await body.locator("[data-slot='date-picker-trigger']").first().click();
-    const content = page.locator("[data-slot='date-picker-content']").first();
+    const content = body.locator("[data-slot='date-picker-content']").first();
     await expect(content).toBeVisible();
 
     const day = content.locator("button[data-day]:not([disabled])").first();
@@ -24,7 +24,9 @@ test.describe("p1 date picker", () => {
     await day.click();
 
     await expect(input).toHaveValue(label!);
-    await expect(page.locator("[data-slot='date-picker-content']")).toHaveCount(0);
+    // Scope to the preview: the Inline Range example below renders a permanent
+    // data-slot="date-picker-content" panel without a popover.
+    await expect(body.locator("[data-slot='date-picker-content']")).toHaveCount(0);
 
     expect(errors).toEqual([]);
   });

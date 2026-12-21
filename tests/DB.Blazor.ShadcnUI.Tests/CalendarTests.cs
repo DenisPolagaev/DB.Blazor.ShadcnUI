@@ -423,6 +423,74 @@ public class CalendarTests : BunitContext
     }
 
     [Fact]
+    public void Calendar_HideWeekdaysVisuallyHidesTheHeaderButKeepsTheColumnNames()
+    {
+        var cut = RenderJanuary(parameters => parameters.Add(calendar => calendar.HideWeekdays, true));
+
+        Assert.Equal("true", cut.Find("div[data-slot='calendar']").GetAttribute("data-hide-weekdays"));
+        var header = cut.Find("thead");
+        Assert.Contains("sr-only", header.ClassName);
+        Assert.Equal(7, header.QuerySelectorAll("th[scope='col']").Length);
+        Assert.Equal(35, cut.FindAll("td.rdp-day").Count);
+    }
+
+    [Fact]
+    public void Calendar_ReverseMonthsOrdersTheWindowDescendingAndKeepsDropdownPicksInTheirColumn()
+    {
+        var months = new List<DateOnly>();
+        var cut = RenderJanuary(parameters => parameters
+            .Add(calendar => calendar.NumberOfMonths, 3)
+            .Add(calendar => calendar.ReverseMonths, true)
+            .Add(calendar => calendar.CaptionLayout, CalendarCaptionLayout.Dropdown)
+            .Add(calendar => calendar.MonthChanged, (DateOnly? value) => months.Add(value.GetValueOrDefault())));
+
+        Assert.Equal("true", cut.Find("div[data-slot='calendar']").GetAttribute("data-reverse-months"));
+        var captionLabels = cut.FindAll(".cn-calendar-caption-label").Select(label => label.TextContent.Trim()).ToArray();
+        Assert.Equal(new[] { "Mar", "2025", "Feb", "2025", "Jan", "2025" }, captionLabels);
+
+        // Picking May in the first (latest) column keeps May in that column: the anchor becomes March.
+        cut.FindAll("select")[0].TriggerEvent("onchange", new ChangeEventArgs { Value = "4" });
+
+        Assert.Equal(new DateOnly(2025, 3, 1), months[0]);
+        var updated = cut.FindAll(".cn-calendar-caption-label").Select(label => label.TextContent.Trim()).ToArray();
+        Assert.Equal(new[] { "May", "2025", "Apr", "2025", "Mar", "2025" }, updated);
+    }
+
+    [Fact]
+    public void Calendar_DirRtlMirrorsTheArrowKeys()
+    {
+        var cut = RenderJanuary(parameters => parameters
+            .Add(calendar => calendar.Dir, "rtl")
+            .Add(calendar => calendar.Selected, new DateOnly(2025, 1, 15)));
+
+        Assert.Equal("rtl", cut.Find("div[data-slot='calendar']").GetAttribute("dir"));
+        Assert.Equal("0", cut.Find("button[data-day='1/15/2025']").GetAttribute("tabindex"));
+
+        cut.Find("button[data-day='1/15/2025']").TriggerEvent("onkeydown", new KeyboardEventArgs { Key = "ArrowLeft" });
+        Assert.Equal("0", cut.Find("button[data-day='1/16/2025']").GetAttribute("tabindex"));
+
+        cut.Find("button[data-day='1/16/2025']").TriggerEvent("onkeydown", new KeyboardEventArgs { Key = "ArrowRight" });
+        Assert.Equal("0", cut.Find("button[data-day='1/15/2025']").GetAttribute("tabindex"));
+    }
+
+    [Fact]
+    public void Calendar_PersianSystemUsesJalaliMonthsAndDayNumbers()
+    {
+        // 2025-03-21 is 1 Farvardin 1404 (Nowruz).
+        var cut = Render<Calendar>(parameters => parameters
+            .Add(calendar => calendar.Culture, EnUs)
+            .Add(calendar => calendar.Month, new DateOnly(2025, 3, 21))
+            .Add(calendar => calendar.CalendarSystem, CalendarSystem.Persian));
+
+        Assert.Equal("persian", cut.Find("div[data-slot='calendar']").GetAttribute("data-calendar-system"));
+        Assert.Equal("فروردین 1404", cut.Find(".cn-calendar-caption").TextContent.Trim());
+        Assert.Contains("1", cut.Find("button[data-date='2025-03-21']").TextContent);
+        Assert.Contains("rdp-outside", cut.Find("button[data-date='2025-03-20']").ParentElement!.ClassName);
+        Assert.Contains("31", cut.Find("button[data-date='2025-04-20']").TextContent);
+        Assert.Contains("rdp-outside", cut.Find("button[data-date='2025-04-21']").ParentElement!.ClassName);
+    }
+
+    [Fact]
     public void Calendar_DayContentAppendsCustomMarkupToEveryDay()
     {
         var cut = RenderJanuary(parameters => parameters.Add(

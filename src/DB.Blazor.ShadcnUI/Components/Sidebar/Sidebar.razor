@@ -4,7 +4,7 @@
 
 @if (Collapsible == SidebarCollapsible.None)
 {
-    <div data-slot="sidebar" role="@Role" aria-label="@EffectiveAriaLabel"
+    <div data-slot="sidebar" role="@Role" aria-label="@EffectiveAriaLabel" dir="@Dir"
          class="@Cn.Merge("flex h-full w-(--sidebar-width) flex-col bg-sidebar text-sidebar-foreground", Class)"
          style="@Style" @attributes="AdditionalAttributes">
         @ChildContent
@@ -14,6 +14,7 @@ else if (Root?.IsMobile == true)
 {
     <Sheet Open="@(Root.OpenMobile)" OpenChanged="@(value => Root.SetOpenMobileAsync(value))">
         <SheetContent Side="@(Side == SidebarSide.Right ? SheetSide.Right : SheetSide.Left)"
+                      Dir="@Dir"
                       DataSlot="sidebar" data-sidebar="sidebar" data-mobile="true"
                       Class="@Cn.Merge("w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden", Class)"
                       Style="@StyleWith("--sidebar-width: 18rem")"
@@ -28,7 +29,7 @@ else if (Root?.IsMobile == true)
 }
 else
 {
-    <div class="group peer hidden text-sidebar-foreground md:block" data-state="@Root?.State"
+    <div class="group peer hidden text-sidebar-foreground md:block" data-state="@Root?.State" dir="@Dir"
          data-collapsible="@(Root?.State == "collapsed" ? CollapsibleValue : "")"
          data-variant="@VariantValue" data-side="@SideValue" data-slot="sidebar">
         <div data-slot="sidebar-gap" class="@GapClasses"></div>

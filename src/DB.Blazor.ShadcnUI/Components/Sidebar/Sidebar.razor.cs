@@ -2,9 +2,31 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class Sidebar : ShadcnPart
+public partial class Sidebar : ShadcnPart, IDisposable
 {
     [CascadingParameter] private SidebarProvider? Root { get; set; }
+
+    /// <summary>Subscribes to the provider so open/mobile transitions re-render the sidebar.</summary>
+    protected override void OnInitialized()
+    {
+        if (Root is not null)
+        {
+            Root.StateChanged += OnProviderChanged;
+        }
+    }
+
+    private void OnProviderChanged() => _ = InvokeAsync(StateHasChanged);
+
+    /// <summary>Unsubscribes from the provider.</summary>
+    public void Dispose()
+    {
+        if (Root is not null)
+        {
+            Root.StateChanged -= OnProviderChanged;
+        }
+
+        GC.SuppressFinalize(this);
+    }
 
     /// <summary>Which side the sidebar sits on, <c>left</c> by default.</summary>
     [Parameter] public SidebarSide Side { get; set; } = SidebarSide.Left;
@@ -23,6 +45,14 @@ public partial class Sidebar : ShadcnPart
 
     /// <summary>ARIA role of the sidebar root, <c>navigation</c> by default.</summary>
     [Parameter] public string Role { get; set; } = "navigation";
+
+    /// <summary>
+    /// Text direction (<c>ltr</c> or <c>rtl</c>) of the sidebar and, most importantly, of the
+    /// portalled mobile sheet. Since the sheet is moved to <c>document.body</c> it escapes a
+    /// parent <see cref="DirectionProvider"/> wrapper; pass the same value here to keep the
+    /// mobile sidebar RTL, matching <c>&lt;Sidebar dir="rtl" side="right"&gt;</c> upstream.
+    /// </summary>
+    [Parameter] public string? Dir { get; set; }
 
     private string EffectiveAriaLabel => AriaLabel ?? ShadcnLocalizer.Get("Sidebar");
 

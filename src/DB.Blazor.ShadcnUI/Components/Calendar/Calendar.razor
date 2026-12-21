@@ -4,9 +4,12 @@
 
 @* The DayPicker DOM the tsx styles, rendered without react-day-picker: one nav for every month, a
    caption row (label or dropdowns) per month and a role="grid" table per month. *@
-<div @ref="_root" data-slot="calendar" data-mode="@Mode.ToDataValue()"
+<div @ref="_root" data-slot="calendar" data-mode="@Mode.ToDataValue()" dir="@Dir"
      data-multiple-months="@(MonthsCount > 1 ? "true" : null)"
      data-week-numbers="@(ShowWeekNumber ? "true" : null)"
+     data-hide-weekdays="@(HideWeekdays ? "true" : null)"
+     data-reverse-months="@(ReverseMonths ? "true" : null)"
+     data-calendar-system="@CalendarSystem.ToDataValue()"
      aria-invalid="@(IsInvalid ? "true" : null)" data-invalid="@(IsInvalid ? "true" : null)"
      lang="@EffectiveCulture.Name" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
     <div class="@MonthsClasses">
@@ -66,7 +69,7 @@
                                         @onchange="@(args => ChangeMonthAsync(month, displayIndex, args))">
                                     @for (var index = 1; index <= 12; index++)
                                     {
-                                        <option value="@(index - 1)" selected="@(index == month.Month)">@MonthDropdownLabel(month.Year, index)</option>
+                                        <option value="@(index - 1)" selected="@(index == MonthOf(month))">@MonthDropdownLabel(month, index)</option>
                                     }
                                 </select>
                             </span>
@@ -86,7 +89,7 @@
                                         @onchange="@(args => ChangeYearAsync(month, displayIndex, args))">
                                     @foreach (var year in YearOptions(month))
                                     {
-                                        <option value="@year" selected="@(year == month.Year)">@YearText(year)</option>
+                                        <option value="@year" selected="@(year == YearOf(month))">@YearText(year)</option>
                                     }
                                 </select>
                             </span>
@@ -103,7 +106,7 @@
                        aria-labelledby="@(CaptionLayout == CalendarCaptionLayout.Label ? CaptionId(month) : null)"
                        aria-multiselectable="@(Mode == CalendarMode.Single ? null : "true")"
                        @onmouseleave="ClearHoverPreview">
-                    <thead>
+                    <thead class="@(HideWeekdays ? "sr-only" : null)">
                         <tr class="@WeekdaysClasses">
                             @if (ShowWeekNumber)
                             {

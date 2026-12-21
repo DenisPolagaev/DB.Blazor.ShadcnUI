@@ -227,7 +227,20 @@ public class OverlayComponentTests : BunitContext
         Assert.Equal(swipeAxis, content.GetAttribute("data-swipe-axis"));
         Assert.Contains("duration-200", content.ClassName);
         Assert.Contains($"data-[vaul-drawer-direction={value}]:data-open:slide-in-from-", content.ClassName);
-        Assert.NotNull(content.QuerySelector(".cn-drawer-swipe-handle"));
+        // The handle uses the upstream cn-drawer-handle token and is only rendered for a bottom
+        // drawer (upstream hides it for the other directions). The data-slot stays
+        // drawer-swipe-handle for dp-drawer.js.
+        var handle = content.QuerySelector(".cn-drawer-handle");
+        if (direction == DrawerDirection.Bottom)
+        {
+            Assert.NotNull(handle);
+            Assert.Equal("drawer-swipe-handle", handle!.GetAttribute("data-slot"));
+            Assert.Contains("after:bg-muted", handle.ClassName);
+        }
+        else
+        {
+            Assert.Null(handle);
+        }
     }
 
     [Fact]
@@ -242,7 +255,8 @@ public class OverlayComponentTests : BunitContext
                 builder.CloseComponent();
             }));
 
-        Assert.Empty(cut.FindAll(".cn-drawer-swipe-handle"));
+        Assert.Empty(cut.FindAll(".cn-drawer-handle"));
+        Assert.Empty(cut.FindAll("[data-slot='drawer-swipe-handle']"));
     }
 
     [Theory]

@@ -55,12 +55,36 @@ function resolveLanguage(language, aliases) {
   return aliases[name] ?? name;
 }
 
+// Small bounded memo: re-renders and replaying the same snippet (a docs page with several
+// identical examples, a tab switch) skip the Shiki pass. Streaming snippets are unique keys, so
+// old entries are evicted oldest-first to keep the cache bounded.
+const resultCache = new Map();
+const RESULT_CACHE_LIMIT = 64;
+
+function remember(key, result) {
+  if (resultCache.has(key)) {
+    resultCache.delete(key);
+  }
+  resultCache.set(key, result);
+  while (resultCache.size > RESULT_CACHE_LIMIT) {
+    resultCache.delete(resultCache.keys().next().value);
+  }
+}
+
 export async function highlight(code, language) {
   const { core, languages, aliases } = await getHighlighter();
   const lang = resolveLanguage(language, aliases);
   const loader = languages[lang];
   if (!loader) {
     return null;
+  }
+  const cacheKey = `${lang}\u0000${code ?? ""}`;
+  const cached = resultCache.get(cacheKey);
+  if (cached) {
+    // Refresh LRU position.
+    resultCache.delete(cacheKey);
+    resultCache.set(cacheKey, cached);
+    return cached;
   }
   if (!core.getLoadedLanguages().includes(lang)) {
     const mod = await loader();
@@ -94,7 +118,7 @@ export async function highlight(code, language) {
     return "";
   };
 
-  return {
+  const result = {
     lines: tokens.map((line) =>
       line
         .map((token) => {
@@ -104,6 +128,8 @@ export async function highlight(code, language) {
         .join(""),
     ),
   };
+  remember(cacheKey, result);
+  return result;
 }
 
 window.DPShadcnCodeBlockHighlighter = highlight;

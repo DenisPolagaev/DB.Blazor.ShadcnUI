@@ -81,6 +81,22 @@ public partial class Calendar : ShadcnComponent, IDisposable
     private CalendarRange _lastRangeParameter;
     private WeekInputs? _weekInputs;
     private ElementReference _root;
+    private CalendarSystemAdapter? _adapter;
+    private CalendarSystem _adapterSystem;
+
+    private CalendarSystemAdapter Adapter
+    {
+        get
+        {
+            if (_adapter is null || _adapterSystem != CalendarSystem)
+            {
+                _adapter = CalendarSystemAdapter.For(CalendarSystem);
+                _adapterSystem = CalendarSystem;
+            }
+
+            return _adapter;
+        }
+    }
 
     /// <summary>The JavaScript runtime used to move focus with the roving tab stop.</summary>
     [Inject]
@@ -172,6 +188,29 @@ public partial class Calendar : ShadcnComponent, IDisposable
     [Parameter]
     public bool ShowOutsideDays { get; set; } = true;
 
+    /// <summary>
+    /// Hides the weekday names row visually while keeping it in the accessibility tree
+    /// (DayPicker's <c>hideWeekdays</c>).
+    /// </summary>
+    [Parameter]
+    public bool HideWeekdays { get; set; }
+
+    /// <summary>
+    /// Renders multiple months in reverse chronological order (DayPicker's <c>reverseMonths</c>):
+    /// with <see cref="NumberOfMonths"/> = 3 the window is March, February, January. Caption
+    /// dropdowns still keep the picked month in its column.
+    /// </summary>
+    [Parameter]
+    public bool ReverseMonths { get; set; }
+
+    /// <summary>
+    /// Text direction (<c>ltr</c> or <c>rtl</c>) of the calendar root (DayPicker's <c>dir</c>).
+    /// In RTL the arrow keys follow the visual grid: ArrowLeft moves to the next day and
+    /// ArrowRight to the previous one.
+    /// </summary>
+    [Parameter]
+    public string? Dir { get; set; }
+
     /// <summary><c>label</c> (default) or <c>dropdown</c> (month and year selects).</summary>
     [Parameter]
     public CalendarCaptionLayout CaptionLayout { get; set; } = CalendarCaptionLayout.Label;
@@ -190,6 +229,16 @@ public partial class Calendar : ShadcnComponent, IDisposable
     /// <summary>The culture used for month, weekday and day formatting; the current culture by default.</summary>
     [Parameter]
     public CultureInfo Culture { get; set; } = CultureInfo.CurrentCulture;
+
+    /// <summary>
+    /// Calendar system used to lay out month boundaries, numbering and captions: Gregorian
+    /// (default), Persian/Jalali or Hijri. Selected and range values remain Gregorian
+    /// <see cref="DateOnly"/> instances; <see cref="FormatCaption"/>,
+    /// <see cref="MonthDropdownFormat"/> and the other date callbacks receive the Gregorian first
+    /// day of the displayed calendar month.
+    /// </summary>
+    [Parameter]
+    public CalendarSystem CalendarSystem { get; set; } = CalendarSystem.Gregorian;
 
     /// <summary>
     /// Extra content appended to every day button — the port of DayPicker's custom <c>DayButton</c>
@@ -390,7 +439,8 @@ public partial class Calendar : ShadcnComponent, IDisposable
             ToDate,
             _selected,
             _range,
-            _lastDatesParameter);
+            _lastDatesParameter,
+            CalendarSystem);
 
         // Most parent renders do not change the calendar grid. Keep the existing week/cell snapshot
         // in that case; predicate-based modifiers are always invalidated because they may close over
@@ -436,14 +486,26 @@ public partial class Calendar : ShadcnComponent, IDisposable
         get
         {
             var months = new List<DateOnly>(MonthsCount);
-            for (var offset = 0; offset < MonthsCount; offset++)
+            if (ReverseMonths)
             {
-                months.Add(CurrentMonth.AddMonths(offset));
+                for (var offset = MonthsCount - 1; offset >= 0; offset--)
+                {
+                    months.Add(Adapter.AddMonths(CurrentMonth, offset));
+                }
+            }
+            else
+            {
+                for (var offset = 0; offset < MonthsCount; offset++)
+                {
+                    months.Add(Adapter.AddMonths(CurrentMonth, offset));
+                }
             }
 
             return months;
         }
     }
+
+    private bool IsRightToLeft => string.Equals(Dir, "rtl", StringComparison.OrdinalIgnoreCase);
 
     private DateOnly VisibleStart => GridStart(CurrentMonth);
 
@@ -451,7 +513,7 @@ public partial class Calendar : ShadcnComponent, IDisposable
     {
         get
         {
-            var last = CurrentMonth.AddMonths(MonthsCount - 1);
+            var last = Adapter.AddMonths(CurrentMonth, MonthsCount - 1);
             return GridStart(last).AddDays(WeeksIn(last) * 7);
         }
     }
@@ -520,8 +582,8 @@ public partial class Calendar : ShadcnComponent, IDisposable
     {
         for (var offset = 0; offset < MonthsCount; offset++)
         {
-            var month = CurrentMonth.AddMonths(offset);
-            if (month.Year == date.Year && month.Month == date.Month)
+            var month = Adapter.AddMonths(CurrentMonth, offset);
+            if (Adapter.GetMonthStart(month) == Adapter.GetMonthStart(date))
             {
                 return true;
             }
@@ -560,7 +622,7 @@ public partial class Calendar : ShadcnComponent, IDisposable
                 return true;
             }
 
-            return CurrentMonth.AddMonths(1) <= FirstDayOf(to);
+            return Adapter.AddMonths(CurrentMonth, 1) <= FirstDayOf(to);
         }
     }
 
@@ -623,7 +685,7 @@ public partial class Calendar : ShadcnComponent, IDisposable
             {
                 var date = weekStart.AddDays(index);
                 var (selected, rangeStart, rangeMiddle, rangeEnd) = SelectionOf(date);
-                var outside = date.Year != first.Year || date.Month != first.Month;
+                var outside = Adapter.GetMonthStart(date) != first;
                 var disabled = IsDisabled(date);
                 var hidden = outside && !ShowOutsideDays;
                 days[index] = new DayCell(
@@ -775,10 +837,10 @@ public partial class Calendar : ShadcnComponent, IDisposable
         switch (args.Key)
         {
             case "ArrowLeft":
-                await MoveFocusAsync(origin.AddDays(-1), -1, args.ShiftKey);
+                await MoveFocusAsync(origin.AddDays(IsRightToLeft ? 1 : -1), IsRightToLeft ? 1 : -1, args.ShiftKey);
                 break;
             case "ArrowRight":
-                await MoveFocusAsync(origin.AddDays(1), 1, args.ShiftKey);
+                await MoveFocusAsync(origin.AddDays(IsRightToLeft ? -1 : 1), IsRightToLeft ? -1 : 1, args.ShiftKey);
                 break;
             case "ArrowUp":
                 await MoveFocusAsync(origin.AddDays(-7), -7, args.ShiftKey);
@@ -793,10 +855,10 @@ public partial class Calendar : ShadcnComponent, IDisposable
                 await MoveFocusAsync(origin.AddDays(6 - WeekOffset(origin)), 6 - WeekOffset(origin), args.ShiftKey);
                 break;
             case "PageUp":
-                await MoveFocusAsync(origin.AddMonths(-1), -1, extend: false);
+                await MoveFocusAsync(Adapter.AddMonthsClamped(origin, -1), -1, extend: false);
                 break;
             case "PageDown":
-                await MoveFocusAsync(origin.AddMonths(1), 1, extend: false);
+                await MoveFocusAsync(Adapter.AddMonthsClamped(origin, 1), 1, extend: false);
                 break;
         }
     }
@@ -933,10 +995,10 @@ public partial class Calendar : ShadcnComponent, IDisposable
     }
 
     private Task PreviousMonthAsync() =>
-        CanGoPrevious ? SetMonthAsync(CurrentMonth.AddMonths(-1)) : Task.CompletedTask;
+        CanGoPrevious ? SetMonthAsync(Adapter.AddMonths(CurrentMonth, -1)) : Task.CompletedTask;
 
     private Task NextMonthAsync() =>
-        CanGoNext ? SetMonthAsync(CurrentMonth.AddMonths(1)) : Task.CompletedTask;
+        CanGoNext ? SetMonthAsync(Adapter.AddMonths(CurrentMonth, 1)) : Task.CompletedTask;
 
     private async Task SetMonthAsync(DateOnly month)
     {
@@ -975,7 +1037,7 @@ public partial class Calendar : ShadcnComponent, IDisposable
             return;
         }
 
-        await ChangeDisplayedMonthAsync(new DateOnly(month.Year, index + 1, 1), displayIndex);
+        await ChangeDisplayedMonthAsync(Adapter.GetMonthStart(Adapter.GetYear(month), index + 1), displayIndex);
     }
 
     private async Task ChangeYearAsync(DateOnly month, int displayIndex, ChangeEventArgs args)
@@ -986,7 +1048,14 @@ public partial class Calendar : ShadcnComponent, IDisposable
             return;
         }
 
-        await ChangeDisplayedMonthAsync(new DateOnly(year, month.Month, 1), displayIndex);
+        try
+        {
+            await ChangeDisplayedMonthAsync(Adapter.GetMonthStart(year, Adapter.GetMonth(month)), displayIndex);
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            // The picked calendar year is outside the range the .NET calendar accepts.
+        }
     }
 
     /// <summary>
@@ -995,22 +1064,30 @@ public partial class Calendar : ShadcnComponent, IDisposable
     /// </summary>
     private Task ChangeDisplayedMonthAsync(DateOnly selectedMonth, int displayIndex)
     {
-        var offset = Math.Max(0, displayIndex);
-        var totalMonths = ((selectedMonth.Year - 1) * 12) + (selectedMonth.Month - 1);
-        if (offset > 0 && totalMonths < offset)
+        var column = Math.Clamp(displayIndex, 0, MonthsCount - 1);
+        var offset = ReverseMonths ? MonthsCount - 1 - column : column;
+        DateOnly next;
+        try
+        {
+            next = offset > 0 ? Adapter.AddMonths(selectedMonth, -offset) : selectedMonth;
+        }
+        catch (ArgumentOutOfRangeException)
         {
             return Task.CompletedTask;
         }
 
-        return SetMonthAsync(selectedMonth.AddMonths(-offset));
+        return SetMonthAsync(next);
     }
 
     private IEnumerable<int> YearOptions(DateOnly month)
     {
-        var first = YearRange?.Start ?? FromDate?.Year ?? month.Year - 100;
-        var last = YearRange?.End ?? ToDate?.Year ?? month.Year + 100;
-        first = Math.Clamp(Math.Min(first, month.Year), 1, 9999);
-        last = Math.Clamp(Math.Max(last, month.Year), 1, 9999);
+        var currentYear = Adapter.GetYear(month);
+        var first = YearRange?.Start
+            ?? (FromDate is { } from ? Adapter.GetYear(from) : currentYear - 100);
+        var last = YearRange?.End
+            ?? (ToDate is { } to ? Adapter.GetYear(to) : currentYear + 100);
+        first = Math.Clamp(Math.Min(first, currentYear), Adapter.MinYear, Adapter.MaxYear);
+        last = Math.Clamp(Math.Max(last, currentYear), Adapter.MinYear, Adapter.MaxYear);
 
         for (var year = first; year <= last; year++)
         {
@@ -1024,7 +1101,7 @@ public partial class Calendar : ShadcnComponent, IDisposable
         var attributes = new Dictionary<string, object>(11, StringComparer.Ordinal)
         {
             ["tabindex"] = day.Focused ? 0 : -1,
-            ["aria-label"] = day.Date.ToString("D", EffectiveCulture),
+            ["aria-label"] = Adapter.DayLabel(day.Date, EffectiveCulture),
             ["data-day"] = day.Date.ToString("d", EffectiveCulture),
             ["data-date"] = day.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
             ["data-selected-single"] = BoolText(day.Selected && !day.RangeStart && !day.RangeEnd && !day.RangeMiddle),
@@ -1272,18 +1349,22 @@ public partial class Calendar : ShadcnComponent, IDisposable
         ElementId + "-caption-" + month.ToString("yyyy-MM", CultureInfo.InvariantCulture);
 
     private string CaptionText(DateOnly month) =>
-        FormatCaption?.Invoke(month) ?? month.ToString("MMMM yyyy", EffectiveCulture);
+        FormatCaption?.Invoke(month) ?? Adapter.Caption(month, EffectiveCulture);
 
     private string MonthShortName(DateOnly month) =>
-        FormatMonthDropdown?.Invoke(month) ?? month.ToString("MMM", EffectiveCulture);
+        FormatMonthDropdown?.Invoke(month) ?? Adapter.ShortMonthName(Adapter.GetMonth(month), EffectiveCulture);
 
-    private string YearText(DateOnly month) => YearText(month.Year);
+    private string YearText(DateOnly month) => YearText(Adapter.GetYear(month));
 
     private string YearText(int year) =>
         FormatYearDropdown?.Invoke(year) ?? year.ToString(CultureInfo.InvariantCulture);
 
     private string DayText(DateOnly date) =>
-        FormatDay?.Invoke(date) ?? date.Day.ToString(EffectiveCulture);
+        FormatDay?.Invoke(date) ?? Adapter.GetDay(date).ToString(EffectiveCulture);
+
+    private int MonthOf(DateOnly month) => Adapter.GetMonth(month);
+
+    private int YearOf(DateOnly month) => Adapter.GetYear(month);
 
     private string WeekNumberText(int number) =>
         FormatWeekNumber?.Invoke(number) ?? number.ToString(CultureInfo.InvariantCulture);
@@ -1301,16 +1382,31 @@ public partial class Calendar : ShadcnComponent, IDisposable
         new(week.Number, week.Start, WeekNumberText(week.Number));
 
     private string MonthDropdownLabel(DateOnly month) =>
-        (MonthDropdownFormat ?? FormatMonthDropdown)?.Invoke(month) ?? month.ToString("MMM", EffectiveCulture);
+        (MonthDropdownFormat ?? FormatMonthDropdown)?.Invoke(month) ?? Adapter.ShortMonthName(Adapter.GetMonth(month), EffectiveCulture);
 
-    private string MonthDropdownLabel(int year, int month) =>
-        MonthDropdownLabel(new DateOnly(year, month, 1));
+    private string MonthDropdownLabel(int year, int month)
+    {
+        DateOnly date;
+        try
+        {
+            date = Adapter.GetMonthStart(year, month);
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            return string.Empty;
+        }
+
+        return MonthDropdownLabel(date);
+    }
+
+    private string MonthDropdownLabel(DateOnly month, int monthNumber) =>
+        MonthDropdownLabel(Adapter.GetYear(month), monthNumber);
 
     private static string BoolText(bool value) => value ? "true" : "false";
 
-    private static DateOnly FirstDayOf(DateOnly date) => new(date.Year, date.Month, 1);
+    private DateOnly FirstDayOf(DateOnly date) => Adapter.GetMonthStart(date);
 
-    private static DateOnly? FirstDayOf(DateOnly? date) => date is { } value ? FirstDayOf(value) : null;
+    private DateOnly? FirstDayOf(DateOnly? date) => date is { } value ? FirstDayOf(value) : null;
 
     private int WeekOffset(DateOnly date) =>
         ((int)date.DayOfWeek - (int)EffectiveWeekStartsOn + 7) % 7;
@@ -1322,7 +1418,7 @@ public partial class Calendar : ShadcnComponent, IDisposable
             return 6;
         }
 
-        var days = DateTime.DaysInMonth(month.Year, month.Month);
+        var days = Adapter.GetDaysInMonth(FirstDayOf(month));
         return (WeekOffset(FirstDayOf(month)) + days + 6) / 7;
     }
 
@@ -1357,7 +1453,8 @@ public partial class Calendar : ShadcnComponent, IDisposable
         DateOnly? ToDate,
         DateOnly? Selected,
         CalendarRange Range,
-        IReadOnlyList<DateOnly>? SelectedDates);
+        IReadOnlyList<DateOnly>? SelectedDates,
+        CalendarSystem System);
 
     /// <inheritdoc />
     public void Dispose()

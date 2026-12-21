@@ -2522,7 +2522,7 @@
             {
               "name": "Portal",
               "type": "bool",
-              "summary": "Moves the rendered panel into \u003Ccode\u003EContainer\u003C/code\u003E (or \u003Ccode\u003Edocument.body\u003C/code\u003E) after it renders; \u003Ccode\u003Efalse\u003C/code\u003E by default, which keeps the in-place markup.",
+              "summary": "Moves the rendered panel into \u003Ccode\u003EContainer\u003C/code\u003E (or \u003Ccode\u003Edocument.body\u003C/code\u003E) after it renders; \u003Ccode\u003Efalse\u003C/code\u003E by default, which keeps the in-place markup. A root whose \u003Ccode\u003EPortalByDefault\u003C/code\u003E is \u003Ccode\u003Etrue\u003C/code\u003E portals unless this is explicitly \u003Ccode\u003Efalse\u003C/code\u003E.",
               "required": false,
               "inherited": true
             },
@@ -5183,6 +5183,14 @@
               "inherited": false
             },
             {
+              "name": "CalendarSystem",
+              "type": "CalendarSystem",
+              "default": "Gregorian",
+              "summary": "Calendar system used to lay out month boundaries, numbering and captions: Gregorian (default), Persian/Jalali or Hijri. Selected and range values remain Gregorian \u003Ccode\u003EDateOnly\u003C/code\u003E instances; \u003Ccode\u003EFormatCaption\u003C/code\u003E, \u003Ccode\u003EMonthDropdownFormat\u003C/code\u003E and the other date callbacks receive the Gregorian first day of the displayed calendar month.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "CaptionLayout",
               "type": "CalendarCaptionLayout",
               "default": "Label",
@@ -5245,6 +5253,13 @@
               "type": "CalendarRange",
               "default": "CalendarRange { From = , To = , IsEmpty =\u2026",
               "summary": "Initial range of an uncontrolled \u003Ccode\u003ERange\u003C/code\u003E calendar.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Dir",
+              "type": "string",
+              "summary": "Text direction (\u003Ccode\u003Eltr\u003C/code\u003E or \u003Ccode\u003Ertl\u003C/code\u003E) of the calendar root (DayPicker\u0026#39;s \u003Ccode\u003Edir\u003C/code\u003E). In RTL the arrow keys follow the visual grid: ArrowLeft moves to the next day and ArrowRight to the previous one.",
               "required": false,
               "inherited": false
             },
@@ -5312,6 +5327,13 @@
               "inherited": false
             },
             {
+              "name": "HideWeekdays",
+              "type": "bool",
+              "summary": "Hides the weekday names row visually while keeping it in the accessibility tree (DayPicker\u0026#39;s \u003Ccode\u003EhideWeekdays\u003C/code\u003E).",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "Mode",
               "type": "CalendarMode",
               "default": "Single",
@@ -5352,6 +5374,13 @@
               "type": "int",
               "default": "1",
               "summary": "How many month grids sit side by side (\u003Ccode\u003Emd:flex-row\u003C/code\u003E); values below 1 render one month.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "ReverseMonths",
+              "type": "bool",
+              "summary": "Renders multiple months in reverse chronological order (DayPicker\u0026#39;s \u003Ccode\u003EreverseMonths\u003C/code\u003E): with \u003Ccode\u003ENumberOfMonths\u003C/code\u003E = 3 the window is March, February, January. Caption dropdowns still keep the picked month in its column.",
               "required": false,
               "inherited": false
             },
@@ -5959,10 +5988,32 @@
           ],
           "events": [
             {
+              "name": "DragEnded",
+              "type": "EventCallback",
+              "summary": "Raised when a pointer drag ends or is cancelled (the embla \u003Ccode\u003EpointerUp\u003C/code\u003E event).",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "DragStarted",
+              "type": "EventCallback",
+              "summary": "Raised when a pointer drag starts over the carousel (the embla \u003Ccode\u003EpointerDown\u003C/code\u003E event).",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "SelectedIndexChanged",
               "type": "EventCallback\u003Cint\u003E",
               "default": "Microsoft.AspNetCore.Components.EventCall\u2026",
               "summary": "Raised when the selected slide changes (the embla \u003Ccode\u003Eselect\u003C/code\u003E event).",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Settled",
+              "type": "EventCallback\u003Cint\u003E",
+              "default": "Microsoft.AspNetCore.Components.EventCall\u2026",
+              "summary": "Raised when scrolling comes to rest with the final real slide index (the embla \u003Ccode\u003Esettle\u003C/code\u003E event).",
               "required": false,
               "inherited": false
             }
@@ -8214,7 +8265,7 @@
             {
               "name": "Language",
               "type": "string",
-              "summary": "Language passed to the optional highlighter (shiki).",
+              "summary": "Language passed to the optional highlighter (shiki). \u003Ccode\u003Eansi\u003C/code\u003E is built into the reader module and colours terminal output from ANSI SGR escapes without any external provider.",
               "required": false,
               "inherited": false
             },
@@ -9245,7 +9296,7 @@
             {
               "name": "Portal",
               "type": "bool",
-              "summary": "Moves the rendered panel into \u003Ccode\u003EContainer\u003C/code\u003E (or \u003Ccode\u003Edocument.body\u003C/code\u003E) after it renders; \u003Ccode\u003Efalse\u003C/code\u003E by default, which keeps the in-place markup.",
+              "summary": "Moves the rendered panel into \u003Ccode\u003EContainer\u003C/code\u003E (or \u003Ccode\u003Edocument.body\u003C/code\u003E) after it renders; \u003Ccode\u003Efalse\u003C/code\u003E by default, which keeps the in-place markup. A root whose \u003Ccode\u003EPortalByDefault\u003C/code\u003E is \u003Ccode\u003Etrue\u003C/code\u003E portals unless this is explicitly \u003Ccode\u003Efalse\u003C/code\u003E.",
               "required": false,
               "inherited": true
             },
@@ -11265,7 +11316,7 @@
             {
               "name": "Portal",
               "type": "bool",
-              "summary": "Moves the rendered panel into \u003Ccode\u003EContainer\u003C/code\u003E (or \u003Ccode\u003Edocument.body\u003C/code\u003E) after it renders; \u003Ccode\u003Efalse\u003C/code\u003E by default, which keeps the in-place markup.",
+              "summary": "Moves the rendered panel into \u003Ccode\u003EContainer\u003C/code\u003E (or \u003Ccode\u003Edocument.body\u003C/code\u003E) after it renders; \u003Ccode\u003Efalse\u003C/code\u003E by default, which keeps the in-place markup. A root whose \u003Ccode\u003EPortalByDefault\u003C/code\u003E is \u003Ccode\u003Etrue\u003C/code\u003E portals unless this is explicitly \u003Ccode\u003Efalse\u003C/code\u003E.",
               "required": false,
               "inherited": true
             },
@@ -13926,9 +13977,44 @@
               "inherited": false
             },
             {
+              "name": "DateRender",
+              "type": "RenderFragment\u003CDateOnly\u003E",
+              "summary": "Customises a day cell: the fragment is appended to the day button content and receives the cell\u0026#39;s date.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "DisabledDays",
+              "type": "Func\u003CDateOnly, bool\u003E",
+              "summary": "Extra day matcher forwarded to \u003Ccode\u003EDisabledDays\u003C/code\u003E: a day for which this returns \u003Ccode\u003Etrue\u003C/code\u003E cannot be picked. \u003Ccode\u003EDisabled\u003C/code\u003E and \u003Ccode\u003EReadOnly\u003C/code\u003E still disable every day regardless of this predicate.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "FooterTemplate",
+              "type": "RenderFragment",
+              "summary": "Optional content rendered below the calendar/time panel as the popover footer.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "Format",
               "type": "string",
               "summary": "Standard or custom .NET date format used for display and, when possible, for parsing. When \u003Ccode\u003Enull\u003C/code\u003E the culture\u0026#39;s short date pattern is used (plus the time segment in \u003Ccode\u003EShowTime\u003C/code\u003E mode).",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "InitialViewDate",
+              "type": "DateOnly?",
+              "summary": "The month the calendar opens on, independent of the selected value. When \u003Ccode\u003Enull\u003C/code\u003E the calendar anchors on the range start or today.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Inline",
+              "type": "bool",
+              "summary": "Renders the calendar (and the optional time rows/footer) in place instead of inside a popover. No trigger is rendered and no floating panel is created; the field still works as a typable range input above the inline panel.",
               "required": false,
               "inherited": false
             },
@@ -13970,6 +14056,21 @@
               "inherited": false
             },
             {
+              "name": "ParseInput",
+              "type": "Func\u003Cstring, DateRange\u003E",
+              "summary": "Overrides how typed range text is parsed. Return the parsed range or \u003Ccode\u003Enull\u003C/code\u003E to reject the draft. The returned value is still normalized and clamped to \u003Ccode\u003EMin\u003C/code\u003E/\u003Ccode\u003EMax\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "SecondsStep",
+              "type": "int",
+              "default": "1",
+              "summary": "Second grid of the time rows, forwarded to \u003Ccode\u003ESecondStep\u003C/code\u003E; below one is treated as one.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "ShowSeconds",
               "type": "bool",
               "summary": "Adds seconds to the time rows and to the text format.",
@@ -13988,6 +14089,13 @@
               "type": "bool",
               "default": "true",
               "summary": "Uses a 24-hour clock by default; set to \u003Ccode\u003Efalse\u003C/code\u003E for AM/PM.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "YearRange",
+              "type": "CalendarYearRange?",
+              "summary": "Explicit bounds of the calendar\u0026#39;s year dropdown. When set, the calendar caption switches to the month/year dropdown so the range is visible and selectable.",
               "required": false,
               "inherited": false
             },
@@ -14184,7 +14292,7 @@
             {
               "name": "Portal",
               "type": "bool",
-              "summary": "Moves the rendered panel into \u003Ccode\u003EContainer\u003C/code\u003E (or \u003Ccode\u003Edocument.body\u003C/code\u003E) after it renders; \u003Ccode\u003Efalse\u003C/code\u003E by default, which keeps the in-place markup.",
+              "summary": "Moves the rendered panel into \u003Ccode\u003EContainer\u003C/code\u003E (or \u003Ccode\u003Edocument.body\u003C/code\u003E) after it renders; \u003Ccode\u003Efalse\u003C/code\u003E by default, which keeps the in-place markup. A root whose \u003Ccode\u003EPortalByDefault\u003C/code\u003E is \u003Ccode\u003Etrue\u003C/code\u003E portals unless this is explicitly \u003Ccode\u003Efalse\u003C/code\u003E.",
               "required": false,
               "inherited": true
             },
@@ -14919,7 +15027,7 @@
             {
               "name": "Portal",
               "type": "bool",
-              "summary": "Moves the desktop panel into \u003Ccode\u003EContainer\u003C/code\u003E (or \u003Ccode\u003Edocument.body\u003C/code\u003E) after render; \u003Ccode\u003Efalse\u003C/code\u003E by default, keeping the in-place markup. The mobile drawer is not portalled by this flag.",
+              "summary": "Moves the desktop panel into \u003Ccode\u003EContainer\u003C/code\u003E (or \u003Ccode\u003Edocument.body\u003C/code\u003E) after render; \u003Ccode\u003Efalse\u003C/code\u003E by default, keeping the in-place markup. The mobile drawer is always portalled into \u003Ccode\u003EContainer\u003C/code\u003E (or \u003Ccode\u003Edocument.body\u003C/code\u003E) so a transformed ancestor cannot capture its fixed positioning.",
               "required": false,
               "inherited": false
             },
@@ -15475,7 +15583,7 @@
             {
               "name": "Portal",
               "type": "bool",
-              "summary": "Moves the rendered panel into \u003Ccode\u003EContainer\u003C/code\u003E (or \u003Ccode\u003Edocument.body\u003C/code\u003E) after it renders; \u003Ccode\u003Efalse\u003C/code\u003E by default, which keeps the in-place markup.",
+              "summary": "Moves the rendered panel into \u003Ccode\u003EContainer\u003C/code\u003E (or \u003Ccode\u003Edocument.body\u003C/code\u003E) after it renders; \u003Ccode\u003Efalse\u003C/code\u003E by default, which keeps the in-place markup. A root whose \u003Ccode\u003EPortalByDefault\u003C/code\u003E is \u003Ccode\u003Etrue\u003C/code\u003E portals unless this is explicitly \u003Ccode\u003Efalse\u003C/code\u003E.",
               "required": false,
               "inherited": true
             },
@@ -15937,7 +16045,7 @@
             {
               "name": "Portal",
               "type": "bool",
-              "summary": "Moves the rendered panel into \u003Ccode\u003EContainer\u003C/code\u003E (or \u003Ccode\u003Edocument.body\u003C/code\u003E) after it renders; \u003Ccode\u003Efalse\u003C/code\u003E by default, which keeps the in-place markup.",
+              "summary": "Moves the rendered panel into \u003Ccode\u003EContainer\u003C/code\u003E (or \u003Ccode\u003Edocument.body\u003C/code\u003E) after it renders; \u003Ccode\u003Efalse\u003C/code\u003E by default, which keeps the in-place markup. A root whose \u003Ccode\u003EPortalByDefault\u003C/code\u003E is \u003Ccode\u003Etrue\u003C/code\u003E portals unless this is explicitly \u003Ccode\u003Efalse\u003C/code\u003E.",
               "required": false,
               "inherited": true
             },
@@ -18272,7 +18380,7 @@
             {
               "name": "Anchor",
               "type": "DateOnly",
-              "default": "12/14/2026",
+              "default": "12/21/2026",
               "summary": "The anchor date (the day, the week containing it or the month containing it).",
               "required": false,
               "inherited": false
@@ -18522,7 +18630,7 @@
             {
               "name": "Portal",
               "type": "bool",
-              "summary": "Moves the rendered panel into \u003Ccode\u003EContainer\u003C/code\u003E (or \u003Ccode\u003Edocument.body\u003C/code\u003E) after it renders; \u003Ccode\u003Efalse\u003C/code\u003E by default, which keeps the in-place markup.",
+              "summary": "Moves the rendered panel into \u003Ccode\u003EContainer\u003C/code\u003E (or \u003Ccode\u003Edocument.body\u003C/code\u003E) after it renders; \u003Ccode\u003Efalse\u003C/code\u003E by default, which keeps the in-place markup. A root whose \u003Ccode\u003EPortalByDefault\u003C/code\u003E is \u003Ccode\u003Etrue\u003C/code\u003E portals unless this is explicitly \u003Ccode\u003Efalse\u003C/code\u003E.",
               "required": false,
               "inherited": true
             },
@@ -20810,7 +20918,7 @@
           "displayName": "Markdown",
           "fullName": "DB.Blazor.ShadcnUI.Components.Markdown",
           "summary": "shadcn/ui-style \u003Ccode\u003EMarkdown\u003C/code\u003E: renders Markdown with Markdig into the shadcn markup the chat components expect - headings, lists, tables, task lists, autolinks and code blocks with a copy button - and throttles re-renders while a token stream is arriving.",
-          "remarks": "\u003Cp\u003E The upstream component (\u003Ccode\u003Ecomponents/prompt-kit/markdown.tsx\u003C/code\u003E) parses with \u003Ccode\u003Emarked\u003C/code\u003E, renders with \u003Ccode\u003Ereact-markdown\u003C/code\u003E \u002B \u003Ccode\u003Eremark-gfm\u003C/code\u003E and memoizes one block at a time. Here Markdig does the parsing and \u003Ccode\u003EMarkdownSegmenter\u003C/code\u003E splits the document into top-level HTML runs and code blocks, so a code block can still be a real \u003Ccode\u003ECodeBlock\u003C/code\u003E with a \u003Ccode\u003ECodeBlockCopyButton\u003C/code\u003E (a component cannot be hosted inside a raw HTML table cell or list item, so nested code blocks stay HTML). \u003C/p\u003E\u003Cp\u003E\u003Ccode\u003EAllowHtml\u003C/code\u003E is off by default: Markdig\u0026#39;s \u003Ccode\u003EDisableHtml\u003C/code\u003E turns raw HTML into escaped text, and \u003Ccode\u003ESanitize\u003C/code\u003E additionally drops hazardous URLs and inline handlers from the generated markup. With \u003Ccode\u003EStreaming\u003C/code\u003E on, \u003Ccode\u003EContent\u003C/code\u003E changes are coalesced to one render per \u003Ccode\u003EStreamingIntervalMs\u003C/code\u003E; switching \u003Ccode\u003EStreaming\u003C/code\u003E off (or disabling it) renders the final value immediately, so the last chunk is never lost. \u003Ccode\u003EToHtml\u003C/code\u003E is the same pipeline without a component, for tests and server-side previews. \u003C/p\u003E",
+          "remarks": "\u003Cp\u003E The upstream component (\u003Ccode\u003Ecomponents/prompt-kit/markdown.tsx\u003C/code\u003E) parses with \u003Ccode\u003Emarked\u003C/code\u003E, renders with \u003Ccode\u003Ereact-markdown\u003C/code\u003E \u002B \u003Ccode\u003Eremark-gfm\u003C/code\u003E and memoizes one block at a time. Here Markdig does the parsing and \u003Ccode\u003EMarkdownSegmenter\u003C/code\u003E splits the document into top-level HTML runs and code blocks, so a code block can still be a real \u003Ccode\u003ECodeBlock\u003C/code\u003E with a \u003Ccode\u003ECodeBlockCopyButton\u003C/code\u003E (a component cannot be hosted inside a raw HTML table cell or list item, so nested code blocks stay HTML). \u003C/p\u003E\u003Cp\u003E\u003Ccode\u003EAllowHtml\u003C/code\u003E is off by default: Markdig\u0026#39;s \u003Ccode\u003EDisableHtml\u003C/code\u003E turns raw HTML into escaped text, and \u003Ccode\u003ESanitize\u003C/code\u003E additionally drops hazardous URLs and inline handlers from the generated markup. With \u003Ccode\u003EStreaming\u003C/code\u003E on, \u003Ccode\u003EContent\u003C/code\u003E changes are coalesced to one render per \u003Ccode\u003EStreamingIntervalMs\u003C/code\u003E; switching \u003Ccode\u003EStreaming\u003C/code\u003E off (or disabling it) renders the final value immediately, so the last chunk is never lost. \u003Ccode\u003EToHtml\u003C/code\u003E is the same pipeline without a component, for tests and server-side previews. \u003C/p\u003E\u003Cp\u003E Set \u003Ccode\u003ETypeset\u003C/code\u003E to render the HTML inside the shipped \u003Ccode\u003Etypeset\u003C/code\u003E layer (\u003Ccode\u003Ewwwroot/typeset.css\u003C/code\u003E) instead of the inline Tailwind class list, so blog, docs and chat surfaces share one rhythm controlled by \u003Ccode\u003E--typeset-size\u003C/code\u003E/\u003Ccode\u003E--typeset-leading\u003C/code\u003E/\u003Ccode\u003E--typeset-flow\u003C/code\u003E. \u003C/p\u003E",
           "isComponent": true,
           "parameters": [
             {
@@ -20877,6 +20985,13 @@
               "type": "int",
               "default": "50",
               "summary": "The minimum time between two streaming renders, in milliseconds.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Typeset",
+              "type": "bool",
+              "summary": "Styles the rendered HTML with the shipped \u003Ccode\u003Etypeset\u003C/code\u003E layer (\u003Ccode\u003E_content/DB.Blazor.ShadcnUI/typeset.css\u003C/code\u003E) instead of the built-in Tailwind class list. Combine with \u003Ccode\u003Etypeset-scroll\u003C/code\u003E around wide blocks; components inside remain untouched thanks to the layer\u0026#39;s \u003Ccode\u003E[data-slot]\u003C/code\u003E exclusion.",
               "required": false,
               "inherited": false
             },
@@ -22188,7 +22303,7 @@
             {
               "name": "Portal",
               "type": "bool",
-              "summary": "Moves the rendered panel into \u003Ccode\u003EContainer\u003C/code\u003E (or \u003Ccode\u003Edocument.body\u003C/code\u003E) after it renders; \u003Ccode\u003Efalse\u003C/code\u003E by default, which keeps the in-place markup.",
+              "summary": "Moves the rendered panel into \u003Ccode\u003EContainer\u003C/code\u003E (or \u003Ccode\u003Edocument.body\u003C/code\u003E) after it renders; \u003Ccode\u003Efalse\u003C/code\u003E by default, which keeps the in-place markup. A root whose \u003Ccode\u003EPortalByDefault\u003C/code\u003E is \u003Ccode\u003Etrue\u003C/code\u003E portals unless this is explicitly \u003Ccode\u003Efalse\u003C/code\u003E.",
               "required": false,
               "inherited": true
             },
@@ -25931,7 +26046,7 @@
             {
               "name": "Portal",
               "type": "bool",
-              "summary": "Moves the rendered panel into \u003Ccode\u003EContainer\u003C/code\u003E (or \u003Ccode\u003Edocument.body\u003C/code\u003E) after it renders; \u003Ccode\u003Efalse\u003C/code\u003E by default, which keeps the in-place markup.",
+              "summary": "Moves the rendered panel into \u003Ccode\u003EContainer\u003C/code\u003E (or \u003Ccode\u003Edocument.body\u003C/code\u003E) after it renders; \u003Ccode\u003Efalse\u003C/code\u003E by default, which keeps the in-place markup. A root whose \u003Ccode\u003EPortalByDefault\u003C/code\u003E is \u003Ccode\u003Etrue\u003C/code\u003E portals unless this is explicitly \u003Ccode\u003Efalse\u003C/code\u003E.",
               "required": false,
               "inherited": true
             },
@@ -29368,7 +29483,7 @@
             {
               "name": "Portal",
               "type": "bool",
-              "summary": "Moves the rendered panel into \u003Ccode\u003EContainer\u003C/code\u003E (or \u003Ccode\u003Edocument.body\u003C/code\u003E) after it renders; \u003Ccode\u003Efalse\u003C/code\u003E by default, which keeps the in-place markup.",
+              "summary": "Moves the rendered panel into \u003Ccode\u003EContainer\u003C/code\u003E (or \u003Ccode\u003Edocument.body\u003C/code\u003E) after it renders; \u003Ccode\u003Efalse\u003C/code\u003E by default, which keeps the in-place markup. A root whose \u003Ccode\u003EPortalByDefault\u003C/code\u003E is \u003Ccode\u003Etrue\u003C/code\u003E portals unless this is explicitly \u003Ccode\u003Efalse\u003C/code\u003E.",
               "required": false,
               "inherited": true
             },
@@ -30058,7 +30173,7 @@
             {
               "name": "Portal",
               "type": "bool",
-              "summary": "Moves the rendered panel into \u003Ccode\u003EContainer\u003C/code\u003E (or \u003Ccode\u003Edocument.body\u003C/code\u003E) after it renders; \u003Ccode\u003Efalse\u003C/code\u003E by default, which keeps the in-place markup.",
+              "summary": "Moves the rendered panel into \u003Ccode\u003EContainer\u003C/code\u003E (or \u003Ccode\u003Edocument.body\u003C/code\u003E) after it renders; \u003Ccode\u003Efalse\u003C/code\u003E by default, which keeps the in-place markup. A root whose \u003Ccode\u003EPortalByDefault\u003C/code\u003E is \u003Ccode\u003Etrue\u003C/code\u003E portals unless this is explicitly \u003Ccode\u003Efalse\u003C/code\u003E.",
               "required": false,
               "inherited": true
             },
@@ -30460,6 +30575,13 @@
               "type": "SidebarCollapsible",
               "default": "Offcanvas",
               "summary": "\u003Ccode\u003Eoffcanvas\u003C/code\u003E, \u003Ccode\u003Eicon\u003C/code\u003E or \u003Ccode\u003Enone\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Dir",
+              "type": "string",
+              "summary": "Text direction (\u003Ccode\u003Eltr\u003C/code\u003E or \u003Ccode\u003Ertl\u003C/code\u003E) of the sidebar and, most importantly, of the portalled mobile sheet. Since the sheet is moved to \u003Ccode\u003Edocument.body\u003C/code\u003E it escapes a parent \u003Ccode\u003EDirectionProvider\u003C/code\u003E wrapper; pass the same value here to keep the mobile sidebar RTL, matching \u003Ccode\u003E\u0026lt;Sidebar dir=\u0026quot;rtl\u0026quot; side=\u0026quot;right\u0026quot;\u0026gt;\u003C/code\u003E upstream.",
               "required": false,
               "inherited": false
             },
@@ -32010,6 +32132,14 @@
               "type": "ToasterPosition",
               "default": "BottomRight",
               "summary": "Where the stack sits on screen; bottom-right by default (Sonner\u0026#39;s default).",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "SwipeToDismiss",
+              "type": "bool",
+              "default": "true",
+              "summary": "Enables pointer/touch swipe-to-dismiss on dismissible toasts (\u003Ccode\u003Etrue\u003C/code\u003E by default, matching Sonner). A toast with \u003Ccode\u003EDismissible\u003C/code\u003E false never swipes away; interactive children (buttons, links, fields) keep their own pointer gestures.",
               "required": false,
               "inherited": false
             },
@@ -34223,6 +34353,14 @@
               "inherited": false
             },
             {
+              "name": "SwipeToDismiss",
+              "type": "bool",
+              "default": "true",
+              "summary": "Enables pointer/touch swipe-to-dismiss on dismissible toasts (\u003Ccode\u003Etrue\u003C/code\u003E by default, matching Sonner). A toast with \u003Ccode\u003EDismissible\u003C/code\u003E false never swipes away; interactive children (buttons, links, fields) keep their own pointer gestures.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "AdditionalAttributes",
               "type": "IReadOnlyDictionary\u003Cstring, object\u003E",
               "summary": "Any unmatched attribute is splatted onto the root element (\u003Ccode\u003Earia-*\u003C/code\u003E, \u003Ccode\u003Edata-*\u003C/code\u003E, \u003Ccode\u003Eid\u003C/code\u003E, \u003Ccode\u003E@onclick\u003C/code\u003E, \u2026).",
@@ -34430,7 +34568,7 @@
             {
               "name": "Spacing",
               "type": "int",
-              "summary": "Gap between the items (Radix\u0026#39;s \u003Ccode\u003Espacing\u003C/code\u003E, 0 by default).",
+              "summary": "Gap between the items (shadcn/ui\u0026#39;s \u003Ccode\u003Espacing\u003C/code\u003E, 2 by default since the 2026-05-17 preset change). Pass \u003Ccode\u003E0\u003C/code\u003E for connected items with shared borders.",
               "required": false,
               "inherited": false
             },
@@ -34676,7 +34814,7 @@
             {
               "name": "Portal",
               "type": "bool",
-              "summary": "Moves the rendered panel into \u003Ccode\u003EContainer\u003C/code\u003E (or \u003Ccode\u003Edocument.body\u003C/code\u003E) after it renders; \u003Ccode\u003Efalse\u003C/code\u003E by default, which keeps the in-place markup.",
+              "summary": "Moves the rendered panel into \u003Ccode\u003EContainer\u003C/code\u003E (or \u003Ccode\u003Edocument.body\u003C/code\u003E) after it renders; \u003Ccode\u003Efalse\u003C/code\u003E by default, which keeps the in-place markup. A root whose \u003Ccode\u003EPortalByDefault\u003C/code\u003E is \u003Ccode\u003Etrue\u003C/code\u003E portals unless this is explicitly \u003Ccode\u003Efalse\u003C/code\u003E.",
               "required": false,
               "inherited": true
             },

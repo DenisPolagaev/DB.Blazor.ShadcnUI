@@ -7,8 +7,9 @@
 @* shadcn's `sonner` is a thin wrapper around the Sonner package; the port reproduces its layout
    (bottom-right stack, status icon, title + description, dismiss button) on the shadcn tokens, with
    the same slide/fade utilities and a per-toast auto-dismiss timer. *@
-<section data-slot="toaster" aria-label="@(AriaLabel ?? ShadcnLocalizer.Get("Notifications"))" aria-live="polite"
+<section @ref="_root" data-slot="toaster" aria-label="@(AriaLabel ?? ShadcnLocalizer.Get("Notifications"))" aria-live="polite"
          data-position="@PositionValue" data-expanded="@(Expand ? "true" : "false")"
+         data-swipe-to-dismiss="@(SwipeToDismiss ? "true" : "false")"
          class="@Classes" style="@StyleWith(OffsetStyle)" @attributes="AdditionalAttributes">
     @{ var index = 0; }
     @foreach (var toast in VisibleToasts)
@@ -17,6 +18,7 @@
         var handlers = HandlerFor(toast.Id);
         var stackClass = !Expand && index++ > 0 ? "-mt-3" : null;
         <div @key="toast.Id" data-slot="sonner-toast" data-type="@TypeName(toast.Type)"
+             data-toast-id="@toast.Id"
              data-state="@(_closing.Contains(toast.Id) ? "closed" : "open")"
              data-dismissible="@(toast.Dismissible ? "true" : "false")"
              role="@(assertive ? "alert" : "status")"

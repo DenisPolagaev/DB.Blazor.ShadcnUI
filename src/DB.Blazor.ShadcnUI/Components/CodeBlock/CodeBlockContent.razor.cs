@@ -31,7 +31,10 @@ public partial class CodeBlockContent : ShadcnComponent
     /// <summary>Code as plain text. When set, the content is split into the upstream line spans.</summary>
     [Parameter] public string? Code { get; set; }
 
-    /// <summary>Language passed to the optional highlighter (shiki).</summary>
+    /// <summary>
+    /// Language passed to the optional highlighter (shiki). <c>ansi</c> is built into the reader
+    /// module and colours terminal output from ANSI SGR escapes without any external provider.
+    /// </summary>
     [Parameter] public string? Language { get; set; }
 
     /// <summary>Wraps long lines (<c>data-wrap</c>).</summary>

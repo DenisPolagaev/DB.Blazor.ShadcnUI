@@ -13694,6 +13694,26 @@ public static class ExampleCode
         </div>
         """,
 
+        ["P1DatePickerDocs|Range with Time and Disabled Days"] =
+            """
+        <div class="flex w-full max-w-xl flex-col gap-2">
+            <DateRangePicker @bind-Value="_rangeTime" ShowTime="true" SecondsStep="15"
+                             MinuteStep="15" DisabledDays="@IsWeekend"
+                             AriaLabel="Stay with time" Class="w-full max-w-md" />
+            <p class="text-muted-foreground text-sm">Value: @Format(_rangeTime)</p>
+        </div>
+        """,
+
+        ["P1DatePickerDocs|Inline Range"] =
+            """
+        <div class="flex w-full flex-col gap-2">
+            <DateRangePicker @bind-Value="_rangeInline" Inline="true" InitialViewDate="_inlineView"
+                             YearRange="_years" DisabledDays="@IsWeekend"
+                             AriaLabel="Inline stay range" />
+            <p class="text-muted-foreground text-sm">Value: @Format(_rangeInline)</p>
+        </div>
+        """,
+
         ["P1EmojiPickerDocs|Basic"] =
             """
         <div class="flex w-full max-w-xl flex-col gap-3">

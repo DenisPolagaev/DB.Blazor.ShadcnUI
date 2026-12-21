@@ -2,6 +2,7 @@ using Bunit;
 using DB.Blazor.ShadcnUI.Components;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.JSInterop;
 using Xunit;
 
 namespace DB.Blazor.ShadcnUI.Tests;
@@ -204,6 +205,74 @@ public class FeedbackSidebarTests : BunitContext
 
         Assert.True(cut.Instance.IsMobile);
         Assert.True(cut.Instance.OpenMobile);
+    }
+
+    [Fact]
+    public async Task Sidebar_DesktopAndMobileSheetInheritTheDirParameter()
+    {
+        var cut = Render<SidebarProvider>(parameters => parameters
+            .Add(p => p.DefaultOpen, true)
+            .AddChildContent(builder =>
+            {
+                builder.OpenComponent<Sidebar>(0);
+                builder.AddAttribute(1, "Dir", "rtl");
+                builder.AddAttribute(2, "Side", SidebarSide.Right);
+                builder.AddAttribute(3, "ChildContent", (RenderFragment)(content => content.AddContent(0, "RTL body")));
+                builder.CloseComponent();
+            }));
+
+        var desktop = cut.Find("[data-slot='sidebar']");
+        Assert.Equal("rtl", desktop.GetAttribute("dir"));
+
+        await cut.InvokeAsync(() => cut.Instance.SetMobileFromJs(true));
+        await cut.InvokeAsync(() => cut.Instance.SetOpenMobileAsync(true));
+
+        cut.WaitForAssertion(() =>
+        {
+            var sheet = cut.Find("[data-slot='sidebar'][data-mobile='true']");
+            Assert.Equal("rtl", sheet.GetAttribute("dir"));
+            Assert.Equal("sidebar", sheet.GetAttribute("data-sidebar"));
+        });
+    }
+
+    [Fact]
+    public void Toaster_BindsSwipeToDismissAndExposesStableToastIds()
+    {
+        var module = JSInterop.SetupModule("./_content/DB.Blazor.ShadcnUI/dp-toast.js");
+        module.SetupVoid("bindToaster");
+
+        var cut = Render<Toaster>();
+        var service = Services.GetRequiredService<ToastService>();
+        service.Show("Swipe me");
+
+        cut.WaitForAssertion(() => Assert.Single(cut.FindAll("[data-slot='sonner-toast']")));
+        var root = cut.Find("[data-slot='toaster']");
+        Assert.Equal("true", root.GetAttribute("data-swipe-to-dismiss"));
+        var toast = cut.Find("[data-slot='sonner-toast']");
+        Assert.Equal(service.Toasts[0].Id.ToString(), toast.GetAttribute("data-toast-id"));
+
+        cut.WaitForAssertion(() => Assert.NotEmpty(module.Invocations["bindToaster"]));
+        var call = module.Invocations["bindToaster"][^1];
+        Assert.IsType<ElementReference>(call.Arguments[0]);
+        Assert.IsType<DotNetObjectReference<Toaster>>(call.Arguments[1]);
+        var options = call.Arguments[2]!;
+        Assert.True((bool)options.GetType().GetProperty("swipeToDismiss")!.GetValue(options)!);
+    }
+
+    [Fact]
+    public async Task Toaster_SwipedToastIsDismissedThroughTheJsCallback()
+    {
+        var cut = Render<Toaster>();
+        var service = Services.GetRequiredService<ToastService>();
+        var id = service.Show("Swipe me");
+
+        cut.WaitForAssertion(() => Assert.Single(cut.FindAll("[data-slot='sonner-toast']")));
+        await cut.InvokeAsync(() => cut.Instance.OnToastSwiped(id.ToString()));
+
+        cut.WaitForAssertion(
+            () => Assert.Empty(cut.FindAll("[data-slot='sonner-toast']")),
+            TimeSpan.FromSeconds(2));
+        Assert.Empty(service.Toasts);
     }
 
     [Fact]

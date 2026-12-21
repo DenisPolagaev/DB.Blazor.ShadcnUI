@@ -139,6 +139,22 @@ public class CodeBlockTests : BunitContext
     }
 
     [Fact]
+    public void CodeBlockContent_AnsiLanguageIsHandledByTheBridgeWithoutAShikiProvider()
+    {
+        var module = JSInterop.SetupModule(CodeBlockModulePath);
+        module.SetupVoid("bindCodeBlockContent");
+
+        var cut = Render<CodeBlockContent>(parameters => parameters
+            .Add(p => p.Code, "\u001b[32mok\u001b[0m\nplain")
+            .Add(p => p.Language, "ansi"));
+
+        Assert.Equal(2, cut.FindAll("[data-slot='code-block-line']").Count);
+        cut.WaitForAssertion(() => Assert.Single(module.Invocations["bindCodeBlockContent"]));
+        var call = module.Invocations["bindCodeBlockContent"][0];
+        Assert.Equal("ansi", call.Arguments[2]);
+    }
+
+    [Fact]
     public void CodeBlockContent_DoesNotCallTheHighlighterWithoutLanguage()
     {
         var module = JSInterop.SetupModule(CodeBlockModulePath);

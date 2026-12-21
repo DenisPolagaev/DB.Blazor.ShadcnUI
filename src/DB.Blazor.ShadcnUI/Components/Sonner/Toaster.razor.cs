@@ -1,10 +1,17 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.JSInterop;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
-public partial class Toaster : ShadcnComponent
+public partial class Toaster : ShadcnComponent, IAsyncDisposable
 {
+    private const string ModulePath = "./_content/DB.Blazor.ShadcnUI/dp-toast.js";
+
+    private ElementReference _root;
+    private IJSObjectReference? _module;
+    private DotNetObjectReference<Toaster>? _self;
+    private bool _swipeBound;
     /// <summary>How long a toast that does not set its own duration stays on screen.</summary>
     [Parameter] public int DurationMilliseconds { get; set; } = 4000;
 
@@ -36,6 +43,13 @@ public partial class Toaster : ShadcnComponent
     /// <summary>Accessible name of the notification region; defaults to the localized "Notifications".</summary>
     [Parameter] public string? AriaLabel { get; set; }
 
+    /// <summary>
+    /// Enables pointer/touch swipe-to-dismiss on dismissible toasts (<see langword="true"/> by
+    /// default, matching Sonner). A toast with <see cref="ToastOptions.Dismissible"/> false never
+    /// swipes away; interactive children (buttons, links, fields) keep their own pointer gestures.
+    /// </summary>
+    [Parameter] public bool SwipeToDismiss { get; set; } = true;
+
     private const int CloseAnimationMilliseconds = 200;
 
     private readonly HashSet<Guid> _closing = new();
@@ -44,6 +58,9 @@ public partial class Toaster : ShadcnComponent
     private readonly Dictionary<Guid, ToastHandlers> _handlers = new();
 
     private bool _disposed;
+
+    /// <summary>Injected JS runtime.</summary>
+    [Inject] private IJSRuntime Js { get; set; } = default!;
 
     /// <summary>The newest toasts, capped by <see cref="MaxToasts"/>.</summary>
     private IEnumerable<ToastMessage> VisibleToasts =>
@@ -82,6 +99,68 @@ public partial class Toaster : ShadcnComponent
     protected override void OnInitialized() => Toasts.Changed += HandleChanged;
 
     protected override void OnParametersSet() => ReconcileTimers();
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        try
+        {
+            _module ??= await ShadcnJs.ImportAsync(Js, ModulePath);
+            if (_module is null)
+            {
+                return;
+            }
+
+            _self ??= DotNetObjectReference.Create(this);
+            await ShadcnJs.InvokeVoidAsync(
+                _module,
+                "bindToaster",
+                _root,
+                _self,
+                new { swipeToDismiss = SwipeToDismiss });
+            _swipeBound = true;
+        }
+        catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException)
+        {
+            // Prerender / disconnected circuit: the queue still works without pointer gestures.
+            _swipeBound = false;
+        }
+    }
+
+    /// <summary>Called by <c>dp-toast.js</c> when a toast was dragged past the dismiss threshold.</summary>
+    /// <param name="id">The <c>ToastMessage.Id</c> of the swiped toast.</param>
+    [JSInvokable]
+    public Task OnToastSwiped(string? id)
+    {
+        if (_disposed || !Guid.TryParse(id, out var toastId) || FindToast(toastId) is null)
+        {
+            return Task.CompletedTask;
+        }
+
+        return DismissAnimatedAsync(toastId);
+    }
+
+    private async Task UnbindAsync()
+    {
+        if (!_swipeBound || _module is null)
+        {
+            return;
+        }
+
+        _swipeBound = false;
+        try
+        {
+            await ShadcnJs.InvokeVoidAsync(_module, "unbindToaster", _root);
+        }
+        catch (Exception exception) when (exception is JSException or InvalidOperationException or JSDisconnectedException or ObjectDisposedException)
+        {
+        }
+    }
 
     /// <summary>Re-renders the stack and reconciles the per-toast countdowns with the queue.</summary>
     private void HandleChanged() => _ = InvokeAsync(() =>
@@ -368,6 +447,19 @@ public partial class Toaster : ShadcnComponent
     /// <inheritdoc />
     public void Dispose()
     {
+        _ = UnbindAsync();
+        Cleanup();
+    }
+
+    /// <inheritdoc />
+    public async ValueTask DisposeAsync()
+    {
+        await UnbindAsync();
+        Cleanup();
+    }
+
+    private void Cleanup()
+    {
         if (_disposed)
         {
             return;
@@ -384,6 +476,8 @@ public partial class Toaster : ShadcnComponent
         _closing.Clear();
         _focusPaused.Clear();
         _handlers.Clear();
+        _self?.Dispose();
+        _self = null;
     }
 
     /// <summary>
