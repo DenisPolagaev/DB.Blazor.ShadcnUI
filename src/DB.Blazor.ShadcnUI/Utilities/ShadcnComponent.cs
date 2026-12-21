@@ -80,34 +80,6 @@ public abstract class ShadcnComponent : ComponentBase
     /// </remarks>
     protected string? MergeClass(string? baseClasses) => Cn.Merge(baseClasses, Class);
 
-    /// <summary>
-    /// Builds the attribute dictionary of a root element from the component's own attributes,
-    /// followed by <see cref="AdditionalAttributes"/> so unmatched consumer attributes still pass
-    /// through. <see langword="null"/> values are skipped, so conditional attributes disappear from
-    /// the markup exactly like a conditional Razor attribute.
-    /// </summary>
-    protected IReadOnlyDictionary<string, object> BuildRootAttributes(params (string Name, object? Value)[] attributes)
-    {
-        var result = new Dictionary<string, object>(attributes.Length, StringComparer.Ordinal);
-        foreach (var (name, value) in attributes)
-        {
-            if (value is not null)
-            {
-                result[name] = value;
-            }
-        }
-
-        if (AdditionalAttributes is not null)
-        {
-            foreach (var pair in AdditionalAttributes)
-            {
-                result[pair.Key] = pair.Value;
-            }
-        }
-
-        return result;
-    }
-
     /// <summary>Joins the consumer's <see cref="Style"/> with component-computed declarations.</summary>
     /// <remarks>
     /// Runs on every render, so it appends straight into a <see cref="System.Text.StringBuilder"/>

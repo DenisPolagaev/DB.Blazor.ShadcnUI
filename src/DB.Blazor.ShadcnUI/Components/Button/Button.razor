@@ -11,21 +11,31 @@
 }
 else if (Href is null)
 {
-    <button type="@Type" disabled="@Blocked" @onclick="HandleClickAsync" @attributes="RootAttributes(link: false)">
+    <button type="@Type" data-slot="@DataSlot" data-variant="@Variant.ToDataValue()" data-size="@Size.ToDataValue()"
+            data-loading="@(Loading ? "true" : null)" aria-busy="@(Loading ? "true" : null)"
+            class="@Classes" style="@Style" disabled="@Blocked" @onclick="HandleClickAsync"
+            @attributes="AdditionalAttributes">
         @Content
     </button>
 }
 else if (NavLink)
 {
     <NavLink href="@Href" target="@Target" rel="@Rel" Match="@Match" ActiveClass="@ActiveClass"
-             @onclick="HandleClickAsync" @attributes="RootAttributes(link: true)">
+             data-slot="@DataSlot" data-variant="@Variant.ToDataValue()" data-size="@Size.ToDataValue()"
+             data-loading="@(Loading ? "true" : null)" aria-busy="@(Loading ? "true" : null)"
+             aria-disabled="@(Blocked ? "true" : null)" tabindex="@(Blocked ? "-1" : null)"
+             class="@Classes" style="@Style" @onclick="HandleClickAsync"
+             @attributes="AdditionalAttributes">
         @Content
     </NavLink>
 }
 else
 {
-    <a href="@Href" target="@Target" rel="@Rel" @onclick="HandleClickAsync"
-       @onclick:preventDefault="@Blocked" @attributes="RootAttributes(link: true)">
+    <a href="@Href" target="@Target" rel="@Rel" data-slot="@DataSlot" data-variant="@Variant.ToDataValue()"
+       data-size="@Size.ToDataValue()" data-loading="@(Loading ? "true" : null)"
+       aria-busy="@(Loading ? "true" : null)" aria-disabled="@(Blocked ? "true" : null)"
+       tabindex="@(Blocked ? "-1" : null)" class="@Classes" style="@Style" @onclick="HandleClickAsync"
+       @onclick:preventDefault="@Blocked" @attributes="AdditionalAttributes">
         @Content
     </a>
 }

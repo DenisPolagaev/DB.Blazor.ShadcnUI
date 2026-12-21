@@ -33,13 +33,4 @@ public partial class Marker : ShadcnPart
         Href);
 
     private string? Classes => MergeClass(MarkerVariants.Get(Variant));
-
-    private IReadOnlyDictionary<string, object> RootAttributes =>
-        BuildRootAttributes(
-            ("data-slot", "marker"),
-            ("data-variant", Variant.ToDataValue()),
-            ("data-status", Status?.ToDataValue()),
-            ("aria-busy", Status.IsBusy() ? "true" : null),
-            ("class", Classes),
-            ("style", Style));
 }

@@ -17,10 +17,4 @@ public partial class BubbleContent : ShadcnPart
 
     private string? Classes => MergeClass(
         "cn-bubble-content w-fit max-w-full min-w-0 overflow-hidden wrap-break-word [button]:text-left [button,a]:transition-colors");
-
-    private IReadOnlyDictionary<string, object> RootAttributes =>
-        BuildRootAttributes(
-            ("data-slot", "bubble-content"),
-            ("class", Classes),
-            ("style", Style));
 }

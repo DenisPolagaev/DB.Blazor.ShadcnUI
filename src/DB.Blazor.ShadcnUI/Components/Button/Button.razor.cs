@@ -155,16 +155,4 @@ public partial class Button : ShadcnPart
         disabled: Blocked);
 
     private string? Classes => MergeClass(ButtonVariants.Get(Variant, Size));
-
-    private IReadOnlyDictionary<string, object> RootAttributes(bool link) =>
-        BuildRootAttributes(
-            ("data-slot", DataSlot),
-            ("data-variant", Variant.ToDataValue()),
-            ("data-size", Size.ToDataValue()),
-            ("data-loading", Loading ? "true" : null),
-            ("aria-busy", Loading ? "true" : null),
-            ("aria-disabled", link && Blocked ? "true" : null),
-            ("tabindex", link && Blocked ? "-1" : null),
-            ("class", Classes),
-            ("style", Style));
 }
