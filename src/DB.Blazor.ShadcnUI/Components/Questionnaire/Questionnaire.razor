@@ -3,6 +3,7 @@
 @inherits ShadcnPart
 
 <form data-slot="questionnaire" data-shortcuts="@ShortcutsValue" novalidate class="@Classes" style="@Style"
+      data-unstyled="@(Unstyled ? "true" : null)"
       data-current="@Current" data-total="@Total"
       data-first="@(First ? "" : null)" data-last="@(Last ? "" : null)"
       @onsubmit="HandleSubmitAsync" @onsubmit:preventDefault

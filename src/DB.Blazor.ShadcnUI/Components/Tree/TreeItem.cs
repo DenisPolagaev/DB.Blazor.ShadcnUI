@@ -2,6 +2,29 @@ using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
+/// <summary>Where a dragged tree node is dropped relative to the target node.</summary>
+public enum TreeDropPosition
+{
+    /// <summary>Insert before the target node (same parent).</summary>
+    Before,
+
+    /// <summary>Drop inside the target node as its last child (expands the branch).</summary>
+    Inside,
+
+    /// <summary>Insert after the target node (same parent).</summary>
+    After,
+}
+
+/// <summary>The payload of a tree drag-and-drop operation.</summary>
+/// <typeparam name="TValue">The value type reported by selection.</typeparam>
+/// <param name="DraggedItem">The item being dragged.</param>
+/// <param name="TargetItem">The item under the pointer when the drop happened.</param>
+/// <param name="Position">Where relative to the target the item was dropped.</param>
+public sealed record TreeDropEventArgs<TValue>(
+    TreeItem<TValue> DraggedItem,
+    TreeItem<TValue> TargetItem,
+    TreeDropPosition Position);
+
 /// <summary>How many tree nodes the user may select at once.</summary>
 public enum TreeSelectionMode
 {

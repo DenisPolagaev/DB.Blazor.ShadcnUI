@@ -157,6 +157,27 @@ public sealed class ChartDatum
     public string? Text(string key) => Texts.TryGetValue(key, out var value) ? value : null;
 }
 
+/// <summary>The scale of the value axis of a <see cref="Chart"/>.</summary>
+public enum ChartScale
+{
+    /// <summary>Linear scale (the default).</summary>
+    Linear,
+
+    /// <summary>Base-10 logarithmic scale; non-positive values are clamped to the smallest positive tick.</summary>
+    Log,
+}
+
+/// <summary>One directed link of a <see cref="ChartSeriesType.Sankey"/> diagram.</summary>
+/// <param name="Source">The source node name.</param>
+/// <param name="Target">The target node name.</param>
+/// <param name="Value">The flow value (width of the link).</param>
+public sealed record ChartSankeyLink(string Source, string Target, double Value);
+
+/// <summary>The data returned by a <see cref="Chart.LoadData"/> callback.</summary>
+/// <param name="Data">The categories of the chart.</param>
+/// <param name="Series">The series drawn over the categories.</param>
+public sealed record ChartLoadResult(IReadOnlyList<ChartDatum> Data, IReadOnlyList<ChartSeries> Series);
+
 /// <summary>The kind of mark a <see cref="ChartSeries"/> draws.</summary>
 public enum ChartSeriesType
 {
@@ -168,6 +189,33 @@ public enum ChartSeriesType
 
     /// <summary>A filled path down to the zero baseline.</summary>
     Area,
+
+    /// <summary>A point cloud at the category/value position.</summary>
+    Scatter,
+
+    /// <summary>Like <see cref="Scatter"/> with a radius read from <see cref="ChartSeries.SizeKey"/>.</summary>
+    Bubble,
+
+    /// <summary>Running-total bars from the previous cumulative value to the next one.</summary>
+    Waterfall,
+
+    /// <summary>Open/high/low/close candles read from the series keys.</summary>
+    Candlestick,
+
+    /// <summary>Centered horizontal bars whose width is proportional to the value.</summary>
+    Funnel,
+
+    /// <summary>A grid of colored cells, one row per heatmap series and one column per datum.</summary>
+    Heatmap,
+
+    /// <summary>Proportional tiles across the plot width.</summary>
+    Treemap,
+
+    /// <summary>Sankey links/nodes driven by <see cref="Chart.SankeyLinks"/>.</summary>
+    Sankey,
+
+    /// <summary>Five-number box-and-whisker plots read from the box keys.</summary>
+    BoxPlot,
 }
 
 /// <summary>
@@ -287,6 +335,30 @@ public sealed class ChartSeries
 
     /// <summary>The fill opacity of a radar vertex dot, <c>1</c> by default.</summary>
     public double DotFillOpacity { get; init; } = 1;
+
+    /// <summary>Data key read as the bubble size by a <see cref="ChartSeriesType.Bubble"/> series.</summary>
+    public string? SizeKey { get; init; }
+
+    /// <summary>Data key read as the open value of a candlestick; defaults to <c>open</c>.</summary>
+    public string? OpenKey { get; init; }
+
+    /// <summary>Data key read as the high value of a candlestick/box plot; defaults to <c>high</c>.</summary>
+    public string? HighKey { get; init; }
+
+    /// <summary>Data key read as the low value of a candlestick/box plot; defaults to <c>low</c>.</summary>
+    public string? LowKey { get; init; }
+
+    /// <summary>Data key read as the close value of a candlestick; defaults to <see cref="DataKey"/>.</summary>
+    public string? CloseKey { get; init; }
+
+    /// <summary>Data key read as the first quartile of a box plot; defaults to <c>q1</c>.</summary>
+    public string? Q1Key { get; init; }
+
+    /// <summary>Data key read as the median of a box plot; defaults to <c>median</c>.</summary>
+    public string? MedianKey { get; init; }
+
+    /// <summary>Data key read as the third quartile of a box plot; defaults to <c>q3</c>.</summary>
+    public string? Q3Key { get; init; }
 }
 
 /// <summary>The interpolation of a line or area: Recharts' <c>type</c>.</summary>

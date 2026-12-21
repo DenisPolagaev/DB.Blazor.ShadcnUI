@@ -14,6 +14,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 public partial class SelectContent : ShadcnDismissableBase
 {
     private ElementReference _panel;
+    private ElementReference _portalHost;
 
     /// <summary>The select root this content belongs to.</summary>
     [CascadingParameter]
@@ -59,7 +60,7 @@ public partial class SelectContent : ShadcnDismissableBase
         if (Root is not null)
         {
             ConfigurePosition(
-                Root.TriggerElementId,
+                Root.AnchorSelector ?? Root.TriggerElementId,
                 "bottom",
                 Align,
                 SideOffset,
@@ -68,12 +69,17 @@ public partial class SelectContent : ShadcnDismissableBase
                 focus: "first",
                 contentId: Root.ContentId,
                 listbox: true,
-                itemAligned: Position == SelectPosition.ItemAligned);
+                itemAligned: Position == SelectPosition.ItemAligned,
+                anchorSelector: Root.AnchorSelector ?? Root.TriggerElementId);
         }
     }
 
     /// <inheritdoc />
-    protected override Task OnAfterRenderAsync(bool firstRender) => SyncAsync(_panel, Root?.IsVisible == true);
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await SyncPortalAsync(_portalHost, Portal || Root?.ShouldPortal == true, Root?.Container ?? Container);
+        await SyncAsync(_panel, Root?.IsVisible == true);
+    }
 
     /// <inheritdoc />
     protected override Task RequestDismissAsync() => Root?.CloseAsync() ?? Task.CompletedTask;

@@ -19,8 +19,44 @@ public partial class Command : ShadcnPart
     /// <summary>Wraps the selection at the ends (cmdk's <c>loop</c>).</summary>
     [Parameter] public bool Loop { get; set; }
 
+    /// <summary>Data-driven items rendered instead of <see cref="ShadcnPart.ChildContent"/>: the root generates the input, list, empty state, groups and items.</summary>
+    [Parameter] public IReadOnlyList<CommandEntry>? Items { get; set; }
+
+    /// <summary>Replaces the default label/shortcut content of each <see cref="Items"/> entry.</summary>
+    [Parameter] public RenderFragment<CommandEntry>? ItemTemplate { get; set; }
+
+    /// <summary>Raised with the selected entry before the entry's own <see cref="CommandEntry.OnSelect"/> callback runs.</summary>
+    [Parameter] public EventCallback<CommandEntry> OnSelect { get; set; }
+
+    /// <summary>Renders the search input in the data-driven mode; <see langword="true"/> by default.</summary>
+    [Parameter] public bool ShowInput { get; set; } = true;
+
+    /// <summary>Placeholder of the generated search input.</summary>
+    [Parameter] public string? Placeholder { get; set; }
+
+    /// <summary>Text of the empty state in the data-driven mode; localizes to "No results found" by default.</summary>
+    [Parameter] public string? EmptyText { get; set; }
+
+    /// <summary>The generated entries grouped by <see cref="CommandEntry.Group"/>, preserving declaration order.</summary>
+    internal IReadOnlyList<(string? Key, IReadOnlyList<CommandEntry> Items)> GroupedItems =>
+        Items?.GroupBy(entry => entry.Group)
+            .Select(group => (group.Key, (IReadOnlyList<CommandEntry>)group.ToList()))
+            .ToList() ?? [];
+
     /// <summary>The id of the list, used by the input's <c>aria-controls</c>.</summary>
     public string ListId => $"{ElementId}-list";
+
+    /// <summary>Runs the root and entry callbacks of a generated item.</summary>
+    /// <param name="entry">The selected entry.</param>
+    public async Task HandleItemSelectedAsync(CommandEntry entry)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        await OnSelect.InvokeAsync(entry);
+        if (entry.OnSelect is { } callback)
+        {
+            await callback(entry);
+        }
+    }
 
     /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool firstRender)

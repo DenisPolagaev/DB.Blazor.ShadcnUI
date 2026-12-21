@@ -125,6 +125,15 @@ public partial class FileUpload : ShadcnFieldBase, IDisposable
 
     private string EffectiveAriaLabel => AriaLabel ?? ShadcnLocalizer.Get("DropFilesHere");
 
+    /// <summary>Maps the upload lifecycle onto the <see cref="Attachment"/> part state.</summary>
+    private static AttachmentState AttachmentStateFor(FileUploadItem item) => item.Status switch
+    {
+        FileUploadStatus.Uploading => AttachmentState.Uploading,
+        FileUploadStatus.Error => AttachmentState.Error,
+        FileUploadStatus.Complete => AttachmentState.Done,
+        _ => AttachmentState.Idle,
+    };
+
     private string? Classes => MergeClass("cn-file-upload flex w-full flex-col gap-3");
 
     /// <summary>

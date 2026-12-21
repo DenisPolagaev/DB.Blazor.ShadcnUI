@@ -2,6 +2,7 @@
 
 @inherits ShadcnOverlayBase
 
+<div @ref="_portalHost" data-slot="alert-dialog-portal-host" style="display: contents">
 @if (Root is { IsVisible: true })
 {
     <div data-slot="alert-dialog-portal" class="contents">
@@ -9,12 +10,13 @@
              class="cn-alert-dialog-overlay fixed inset-0 z-50"></div>
         <div @ref="_panel" role="alertdialog" aria-modal="true" tabindex="-1" data-slot="alert-dialog-content"
              data-state="@(Root.IsOpen ? "open" : "closed")" data-size="@SizeValue" id="@Root.ContentId"
-             aria-labelledby="@LabelledBy" aria-describedby="@DescribedBy" aria-label="@AriaLabel" dir="@Dir"
+             aria-labelledby="@LabelledBy" aria-describedby="@DescribedBy" aria-label="@AriaLabel" dir="@(Dir ?? DirectionAttribute)"
              class="@Classes" style="@Style" @attributes="AdditionalAttributes">
             @ChildContent
         </div>
     </div>
 }
+</div>
 
 @code {
     /// <summary>

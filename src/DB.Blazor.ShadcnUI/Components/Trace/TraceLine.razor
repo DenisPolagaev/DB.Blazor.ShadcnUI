@@ -3,4 +3,4 @@
 
 <span data-slot="trace-line" data-status="@StatusName"
       aria-busy="@(EffectiveStatus == TraceStatus.Running ? "true" : null)" class="@Classes" style="@Style"
-      @attributes="AdditionalAttributes">@ChildContent</span>
+      @onclick="OnClick" @attributes="AdditionalAttributes">@ChildContent</span>

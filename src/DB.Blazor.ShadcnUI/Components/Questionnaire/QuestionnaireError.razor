@@ -6,5 +6,5 @@
 @if (Item?.IsInvalid == true)
 {
     <p data-slot="questionnaire-error" id="@ElementId" role="alert" class="@Classes" style="@Style"
-       @attributes="AdditionalAttributes">@Content</p>
+       @attributes="AdditionalAttributes">@if (Item?.ErrorMessage is { Length: > 0 } asyncMessage && ChildContent is null) { @asyncMessage } else { @Content }</p>
 }

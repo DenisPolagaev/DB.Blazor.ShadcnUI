@@ -19,6 +19,7 @@
     @if (ShowAttachments && VisibleAttachments.Count > 0)
     {
         <div data-slot="prompt-input-attachments" class="flex min-w-0 flex-wrap items-center gap-1.5 px-1 pt-1">
+            <AttachmentGroup>
             @foreach (var attachment in VisibleAttachments)
             {
                 <Attachment Size="AttachmentSize.Sm" data-id="@attachment.Id">
@@ -53,6 +54,7 @@
                     </AttachmentActions>
                 </Attachment>
             }
+            </AttachmentGroup>
         </div>
     }
 

@@ -6,6 +6,50 @@
      data-should-filter="@(ShouldFilter ? "true" : "false")" data-loop="@(Loop ? "true" : "false")"
      class="@Classes" style="@Style" @attributes="AdditionalAttributes">
     <CascadingValue Value="this" IsFixed="true">
-        @ChildContent
+        @if (Items is not null)
+        {
+            @if (ShowInput)
+            {
+                <CommandInput Placeholder="@Placeholder" />
+            }
+            <CommandList>
+                <CommandEmpty>@(EmptyText ?? ShadcnLocalizer.Get("No results found"))</CommandEmpty>
+                @{ var groupIndex = 0; }
+                @foreach (var group in GroupedItems)
+                {
+                    var currentGroup = group;
+                    var groupPosition = groupIndex++;
+                    <CommandGroup @key="groupPosition" Heading="@currentGroup.Key">
+                        @{ var itemIndex = 0; }
+                        @foreach (var item in currentGroup.Items)
+                        {
+                            var currentItem = item;
+                            var itemPosition = itemIndex++;
+                            var key = item.Key ?? "item-" + groupPosition + "-" + itemPosition;
+                            <CommandItem @key="key" Value="@(item.Value ?? item.Label)"
+                                         Keywords="@item.Keywords" Disabled="@item.Disabled"
+                                         OnSelect="@(() => HandleItemSelectedAsync(currentItem))">
+                                @if (ItemTemplate is not null)
+                                {
+                                    @ItemTemplate(item)
+                                }
+                                else
+                                {
+                                    <span>@(item.Label ?? item.Value)</span>
+                                    @if (!string.IsNullOrWhiteSpace(item.Shortcut))
+                                    {
+                                        <CommandShortcut>@item.Shortcut</CommandShortcut>
+                                    }
+                                }
+                            </CommandItem>
+                        }
+                    </CommandGroup>
+                }
+            </CommandList>
+        }
+        else
+        {
+            @ChildContent
+        }
     </CascadingValue>
 </div>

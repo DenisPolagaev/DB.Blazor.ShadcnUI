@@ -64,6 +64,14 @@ public partial class Stepper : ShadcnPart
     [Parameter]
     public string Role { get; set; } = "tablist";
 
+    /// <summary>Data-driven steps rendered instead of <see cref="ShadcnPart.ChildContent"/>.</summary>
+    [Parameter]
+    public IReadOnlyList<StepperStepDefinition>? Items { get; set; }
+
+    /// <summary>Optional custom content rendered inside every generated <see cref="StepperItem"/>.</summary>
+    [Parameter]
+    public RenderFragment<StepperStepDefinition>? ItemTemplate { get; set; }
+
     /// <summary>Expression for validation messages when the stepper is used inside an <c>EditForm</c>.</summary>
     [Parameter]
     public Expression<Func<int>>? ValueExpression { get; set; }
@@ -76,7 +84,7 @@ public partial class Stepper : ShadcnPart
     public int ActiveIndex => _active;
 
     /// <summary>The number of steps used for <c>aria-setsize</c>.</summary>
-    public int EffectiveStepCount => StepCount ?? _items.Count;
+    public int EffectiveStepCount => StepCount ?? Items?.Count ?? _items.Count;
 
     /// <summary>True when the registered items have been seen at least once.</summary>
     public bool IsInvalid =>

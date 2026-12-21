@@ -51,7 +51,11 @@
             </div>
 
             <div data-slot="tour-content" class="text-sm text-muted-foreground">
-                @if (step.Content is not null)
+                @if (ItemTemplate is not null)
+                {
+                    @ItemTemplate(step)
+                }
+                else if (step.Content is not null)
                 {
                     @step.Content
                 }

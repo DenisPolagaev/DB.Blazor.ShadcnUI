@@ -24,6 +24,7 @@ public partial class Questionnaire : ShadcnPart
     private readonly HashSet<string> _skipped = new(StringComparer.Ordinal);
     private readonly HashSet<string> _validated = new(StringComparer.Ordinal);
     private readonly HashSet<string> _touched = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, string?> _asyncErrors = new(StringComparer.Ordinal);
 
     private string? _uncontrolledItem;
     private QuestionnaireShortcutMode? _lastShortcuts;
@@ -76,12 +77,45 @@ public partial class Questionnaire : ShadcnPart
     [Parameter]
     public EventCallback<QuestionnaireAnswers> Submitted { get; set; }
 
+    /// <summary>
+    /// Drops the built-in visual classes from the questionnaire root and generated items so a
+    /// consumer can style the primitive from scratch; content components keep their semantic
+    /// <c>data-slot</c> markers. The parameter is additive and off by default.
+    /// </summary>
+    [Parameter]
+    public bool Unstyled { get; set; }
+
     /// <summary>The shortcut style, exposed to <see cref="QuestionnaireChoices"/> and the choices.</summary>
     internal QuestionnaireShortcutMode? ShortcutMode => Shortcuts;
 
     /// <summary>Registered items that take part in navigation (disabled items are excluded, like the primitive).</summary>
     internal IReadOnlyList<QuestionnaireItem> EnabledItems =>
-        _items.Where(item => !item.EffectiveDisabled && !string.IsNullOrEmpty(item.Name)).ToList();
+        _items.Where(item =>
+                !item.EffectiveDisabled &&
+                !string.IsNullOrEmpty(item.Name) &&
+                IsItemVisible(item))
+            .ToList();
+
+    /// <summary>True when <paramref name="item"/> is visible under its <c>VisibleWhen</c> and definition condition.</summary>
+    internal bool IsItemVisible(QuestionnaireItem item)
+    {
+        if (item.VisibleWhen is not { } predicate && DefinitionFor(item.Name)?.VisibleWhen is null)
+        {
+            return true;
+        }
+
+        var answers = BuildAnswers();
+        if (item.VisibleWhen is { } itemPredicate && !itemPredicate(answers))
+        {
+            return false;
+        }
+
+        return DefinitionFor(item.Name)?.VisibleWhen is not { } definitionPredicate || definitionPredicate(answers);
+    }
+
+    /// <summary>The current asynchronous validation message of <paramref name="name"/>, if any.</summary>
+    internal string? AsyncError(string name) =>
+        _asyncErrors.TryGetValue(name, out var message) && !string.IsNullOrWhiteSpace(message) ? message : null;
 
     /// <summary>
     /// True when the root was given a declarative <see cref="Items"/> collection. The collection
@@ -102,7 +136,10 @@ public partial class Questionnaire : ShadcnPart
     /// </summary>
     private IReadOnlyList<string> LogicalNames =>
         _collection is not null
-            ? _collection.EnabledItems.Select(definition => definition.Name).ToList()
+            ? _collection.EnabledItems
+                .Where(definition => definition.VisibleWhen is null || definition.VisibleWhen(BuildAnswers()))
+                .Select(definition => definition.Name)
+                .ToList()
             : EnabledItems.Select(item => item.Name).ToList();
 
     /// <summary>
@@ -238,6 +275,15 @@ public partial class Questionnaire : ShadcnPart
         if (_touched.Contains(name) || HasStoreAnswer(name))
         {
             return _inputs.TryGetValue(name, out var value) ? value : null;
+        }
+
+        var external = ExternalValues(name);
+        for (var index = external.Count - 1; index >= 0; index--)
+        {
+            if (!string.IsNullOrWhiteSpace(external[index]))
+            {
+                return external[index];
+            }
         }
 
         return null;
@@ -404,6 +450,53 @@ public partial class Questionnaire : ShadcnPart
         return item.IsValid;
     }
 
+    /// <summary>
+    /// Validates one item, awaiting its <see cref="QuestionnaireItem.ValidateAsync"/> callback (or
+    /// the matching definition callback) when present. A cancelled or failed validator leaves the
+    /// item invalid and stores its message for the error part.
+    /// </summary>
+    internal async Task<bool> ValidateItemAsync(QuestionnaireItem item, CancellationToken cancellationToken = default)
+    {
+        _validated.Add(item.Name);
+        if (!item.IsValid)
+        {
+            return false;
+        }
+
+        var validator = item.ValidateAsync ?? DefinitionFor(item.Name)?.ValidateAsync;
+        if (validator is null)
+        {
+            _asyncErrors.Remove(item.Name);
+            return true;
+        }
+
+        try
+        {
+            var message = await validator(BuildAnswers(), cancellationToken);
+            if (string.IsNullOrWhiteSpace(message))
+            {
+                _asyncErrors.Remove(item.Name);
+                return true;
+            }
+
+            _asyncErrors[item.Name] = message;
+            NotifyChanged();
+            return false;
+        }
+        catch (OperationCanceledException)
+        {
+            return false;
+        }
+        catch (Exception exception)
+        {
+            _asyncErrors[item.Name] = string.IsNullOrWhiteSpace(exception.Message)
+                ? ShadcnLocalizer.Get("InvalidValue")
+                : exception.Message;
+            NotifyChanged();
+            return false;
+        }
+    }
+
     /// <summary>Moves to the previous item (no validation, like the primitive).</summary>
     internal async Task GoPreviousAsync()
     {
@@ -429,7 +522,7 @@ public partial class Questionnaire : ShadcnPart
             return;
         }
 
-        if (!ValidateItem(active))
+        if (!await ValidateItemAsync(active))
         {
             NotifyChanged();
             return;
@@ -447,7 +540,7 @@ public partial class Questionnaire : ShadcnPart
             return;
         }
 
-        if (!ValidateItem(active))
+        if (!await ValidateItemAsync(active))
         {
             NotifyChanged();
             return;
@@ -502,9 +595,7 @@ public partial class Questionnaire : ShadcnPart
 
         foreach (var item in OrderedRegistrations())
         {
-            _validated.Add(item.Name);
-
-            if (!item.IsValid)
+            if (!await ValidateItemAsync(item))
             {
                 firstInvalid = item;
                 break;
@@ -735,6 +826,8 @@ public partial class Questionnaire : ShadcnPart
 
     private string? ShortcutsValue => Shortcuts is { } mode ? mode.ToDataValue() : null;
 
-    private string? Classes => MergeClass("cn-questionnaire flex w-full min-w-0 flex-col");
+    private string? Classes => Unstyled
+        ? Class
+        : MergeClass("cn-questionnaire flex w-full min-w-0 flex-col");
 
 }

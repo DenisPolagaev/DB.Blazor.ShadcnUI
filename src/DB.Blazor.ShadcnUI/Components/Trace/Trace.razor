@@ -3,5 +3,50 @@
 
 <div data-slot="trace" data-status="@Status?.ToDataValue()" aria-busy="@(Status.IsBusy() ? "true" : null)"
      class="@Classes" style="@Style" @attributes="AdditionalAttributes">
-    @ChildContent
+    @if (Items is not null)
+    {
+        @foreach (var item in Items)
+        {
+            var current = item;
+            var status = StatusOf(item.State);
+            var clickable = ItemClicked.HasDelegate;
+            <div @key="item.Id" data-slot="trace-item" data-timeline-id="@item.Id" data-state="@item.State.ToDataValue()">
+                <TraceLine Status="@status" role="@(clickable ? "button" : null)"
+                           tabindex="@(clickable ? "0" : null)"
+                           OnClick="@(() => ItemClicked.InvokeAsync(current))">
+                    @if (ItemTemplate is not null)
+                    {
+                        @ItemTemplate(item)
+                    }
+                    else
+                    {
+                        <TraceTitle>@item.Title</TraceTitle>
+                        @if (!string.IsNullOrWhiteSpace(item.Meta))
+                        {
+                            <TraceDescription>@item.Meta</TraceDescription>
+                        }
+                    }
+                </TraceLine>
+                @if (!string.IsNullOrWhiteSpace(item.Description) || item.Content is not null)
+                {
+                    <TraceCollapsible DefaultOpen="@(item.State == TimelineItemState.Active)">
+                        <TraceCollapsibleTrigger>
+                            <TraceTitle>@item.Title</TraceTitle>
+                        </TraceCollapsibleTrigger>
+                        <TraceCollapsibleContent>
+                            @if (!string.IsNullOrWhiteSpace(item.Description))
+                            {
+                                <p data-slot="trace-description">@item.Description</p>
+                            }
+                            @item.Content
+                        </TraceCollapsibleContent>
+                    </TraceCollapsible>
+                }
+            </div>
+        }
+    }
+    else
+    {
+        @ChildContent
+    }
 </div>

@@ -61,7 +61,9 @@ async function openOverlay(
   }
 
   await expect(page.locator(entry.content).first()).toBeVisible();
-  await page.waitForTimeout(80);
+  // Wait for the enter animation (200 ms on dialogs/sheets) before measuring geometry:
+  // a slide-in transform temporarily puts the panel a few pixels past the viewport edge.
+  await page.waitForTimeout(250);
 
   return { trigger, before };
 }

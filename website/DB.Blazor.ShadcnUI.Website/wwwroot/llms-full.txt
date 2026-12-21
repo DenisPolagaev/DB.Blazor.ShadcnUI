@@ -610,6 +610,8 @@ Docs: https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/attachm
 
 A file or image attachment: media, name, metadata and actions, with an upload state.
 
+- `DataSlot` (string, default "attachment"): The rendered `data-slot`, `attachment` by default (FileUpload renders its rows as attachment parts with `file-upload-item`).
+- `DataStatus` (string): Overrides the `data-status` value (FileUpload uses its own pending/uploading/complete/error names).
 - `Orientation` (ShadcnOrientation, default Horizontal): `horizontal` or `vertical`.
 - `Size` (AttachmentSize, default Default): `default`, `sm` or `xs`.
 - `State` (AttachmentState, default Done): `idle`, `uploading`, `processing`, `error` or `done`.
@@ -623,12 +625,15 @@ A file or image attachment: media, name, metadata and actions, with an upload st
 
 An action control of a Attachment.
 
+- `DataSlot` (string, default "attachment-action"): The rendered `data-slot`, `attachment-action` by default.
+- `Disabled` (bool): Disables the action button.
 - `Size` (ButtonSize, default IconXs): Button size, `icon-xs` by default like shadcn.
 - `Variant` (ButtonVariant, default Ghost): Button variant, `ghost` by default like shadcn.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `ChildContent` (RenderFragment): The content rendered inside the part.
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
 - `Style` (string): Inline style for the root element.
+- event `OnClick` (EventCallback<MouseEventArgs>): Click handler forwarded to the underlying button.
 
 ### AttachmentActions
 
@@ -661,6 +666,7 @@ The descriptive text of a Attachment.
 
 A group inside a Attachment.
 
+- `DataSlot` (string, default "attachment-group"): The rendered `data-slot`, `attachment-group` by default (FileUpload reuses the group as its queue).
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `ChildContent` (RenderFragment): The content rendered inside the part.
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
@@ -690,6 +696,7 @@ The title of a Attachment.
 The element that opens the Attachment.
 
 - `Href` (string): When set the trigger renders as a link (shadcn&#39;s `asChild`); `type` is then omitted.
+- `SlotTemplate` (RenderFragment<ShadcnSlotContext>): Replaces the default element with an arbitrary element or component.
 - `Type` (string, default "button"): Native `type` of the button branch; `button` by default.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `ChildContent` (RenderFragment): The content rendered inside the part.
@@ -866,7 +873,11 @@ Docs: https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/breadcr
 The path to the current page, as a list of links and separators.
 
 - `AriaLabel` (string): Accessible name of the navigation landmark. When `null` (the default) the localized &quot;Breadcrumb&quot; string is used.
+- `ItemTemplate` (RenderFragment<BreadcrumbEntry>): Replaces the default label rendering of each `Items` entry.
+- `Items` (IReadOnlyList<BreadcrumbEntry>): Data-driven entries rendered instead of `ChildContent`.
 - `Role` (string, default "navigation"): ARIA role of the landmark, `navigation` by default.
+- `SeparatorTemplate` (RenderFragment): Optional custom separator content used between `Items` entries.
+- `ShowSeparators` (bool, default true): Renders a separator between `Items` entries (`true` by default).
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `ChildContent` (RenderFragment): The content rendered inside the part.
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
@@ -893,7 +904,11 @@ One item of a Breadcrumb.
 
 A link inside a Breadcrumb.
 
+- `ActiveClass` (string, default "active"): The active class applied by `NavLink`; `&quot;active&quot;` by default.
 - `Href` (string): Link target.
+- `Match` (NavLinkMatch, default Prefix): How `NavLink` matches the current route; prefix matching by default.
+- `NavLink` (bool): Renders a Blazor `NavLink` for `Href`.
+- `SlotTemplate` (RenderFragment<ShadcnSlotContext>): Replaces the default anchor with an arbitrary element or component.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `ChildContent` (RenderFragment): The content rendered inside the part.
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
@@ -950,6 +965,7 @@ The text or markup inside a Bubble.
 
 - `Button` (bool): When set the content renders as a `<button type=&quot;button&quot;>` (shadcn&#39;s `asChild`).
 - `Href` (string): When set the content renders as a link (shadcn&#39;s `asChild`).
+- `SlotTemplate` (RenderFragment<ShadcnSlotContext>): Replaces the default element with an arbitrary element or component.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `ChildContent` (RenderFragment): The content rendered inside the part.
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
@@ -985,14 +1001,18 @@ Docs: https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/button
 
 shadcn/ui `Button`. Renders `<button data-slot=&quot;button&quot;>` with the shadcn variant/size class list, or an `<a>` with the same class list when `Href` is set.
 
+- `ActiveClass` (string, default "active"): The class `NavLink` adds while its route matches; `&quot;active&quot;` by default.
 - `DataSlot` (string, default "button"): The rendered `data-slot`, `button` by default (compositions override it).
 - `Disabled` (bool): Disables the native button (`disabled` + the shadcn disabled classes).
 - `Href` (string): Renders an `<a>` with the button class list instead of the `<button>` (React&#39;s `asChild` link, which the shadcn docs render by hand with `buttonVariants()`). `null` keeps the native button.
 - `Loading` (bool): Marks the button as busy: renders a `Spinner` before the content, disables the control and sets `aria-busy`. The action itself is the consumer&#39;s to run.
 - `LoadingIcon` (RenderFragment): Custom busy indicator rendered while `Loading` is on; `null` renders the default `Spinner`.
 - `LoadingText` (string): Text rendered while `Loading` is on, replacing `ChildContent` (for example &quot;Saving…&quot;). `null` keeps the original content next to the spinner.
+- `Match` (NavLinkMatch, default Prefix): How `NavLink` matches the current route; prefix matching by default.
+- `NavLink` (bool): Renders the link branch as a Blazor `NavLink` that applies `ActiveClass` on the current route.
 - `Rel` (string): Native `rel` of the link; rendered only when `Href` is set.
 - `Size` (ButtonSize, default Default): Control size, `default` out of the box.
+- `SlotTemplate` (RenderFragment<ShadcnSlotContext>): Replaces the component&#39;s own root element with an arbitrary element or component while keeping its classes, state attributes and event options available through the slot context.
 - `Target` (string): Native `target` of the link; rendered only when `Href` is set.
 - `Type` (string, default "button"): Native `type`; `button` by default so a form is never submitted by accident.
 - `Variant` (ButtonVariant, default Default): Visual variant, `default` out of the box.
@@ -1089,6 +1109,7 @@ shadcn/ui `Calendar` for the `nova` style, ported without React DayPicker and wi
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
 - `Style` (string): Inline style for the root element.
+- event `DayFocused` (EventCallback<DateOnly>): Raised when a day receives keyboard focus (the roving tab stop moves to it).
 - event `MonthChanged` (EventCallback<DateOnly?>): Raised when the arrows, the keyboard or a dropdown moves the visible month.
 - event `SelectedChanged` (EventCallback<DateOnly?>): Raised when the single selection changes; the callback value is `null` when cleared.
 - event `SelectedDatesChanged` (EventCallback<IReadOnlyList<DateOnly>>): Raised with the new set whenever a date is added to or removed from the selection.
@@ -1291,19 +1312,30 @@ Docs: https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/chart
 
 ### Chart
 
-The port&#39;s replacement for a Recharts chart (`BarChart`/`LineChart`/`AreaChart`): a real, static SVG chart with a band scale for categories, a nice linear value scale, grouped and stacked bars, lines, stacked areas, a hover band per category, and a tooltip/legend host.
+Interactive, scale and data-loading extensions of `Chart`: logarithmic value axes, wheel zoom/drag pan with an imperative API, RTL metadata, animation flags and an async `LoadData` source.
 
 - `Data` (IReadOnlyList<ChartDatum>, required, default DB.Blazor.ShadcnUI.Components.ChartDatum[]): The categories, in band order. A datum&#39;s `Label` becomes an X axis tick and the tooltip header.
 - `Series` (IReadOnlyList<ChartSeries>, required, default DB.Blazor.ShadcnUI.Components.ChartSeries…): The series drawn on top of one another. Bars with the same `StackId` share a slot in the category band and stack; areas with the same stack id stack their fills; every other series is grouped side by side.
+- `Animated` (bool, default true): Use the animated enter state hook on the root; on by default.
+- `AnimationDurationMs` (int, default 500): Duration of the enter animation in milliseconds (500 by default).
 - `AriaLabel` (string): The `aria-label` of the chart&#39;s `svg` (it always has `role=&quot;img&quot;`). When it is set it wins over `Title`; when it is missing the image is named by `Title` or, if that is missing too, by the `Series` labels, so the image is never unnamed.
 - `ChildContent` (RenderFragment): Optional slots rendered inside the chart: a `ChartTooltip` configures the tooltip (and may replace its content), a `ChartLegend` the legend.
 - `Description` (string): A longer description of the chart, rendered as the SVG `desc` element and wired to the image through `aria-describedby`.
+- `Dir` (string): Text direction; inherited from `DirectionProvider` when omitted.
+- `EnablePan` (bool): Allows dragging the plot to pan while zoomed.
+- `EnableZoom` (bool): Allows the mouse wheel to zoom the chart between `MinZoom` and `MaxZoom`.
 - `Height` (double, default 200): The height of the fallback coordinate system, `200` by default. A responsive `ChartContainer` replaces it with its measured (or aspect-derived) height.
 - `Layout` (ChartLayout, default Horizontal): Recharts&#39; `layout`: categories along X (the default) or along Y for a horizontal bar chart (`layout=&quot;vertical&quot;`).
+- `LoadData` (Func<CancellationToken, Task<ChartLoadResult>>): Loads the chart data asynchronously once after the first render. The result replaces `Data` and `Series` for this instance; errors are raised through `LoadError` and rendered as an accessible message when `LoadErrorText` is set.
+- `LoadErrorText` (string): Optional error text rendered when `LoadData` throws.
+- `LoadingText` (string): Accessible text rendered while `LoadData` is running; defaults to a localized &quot;Loading&quot;.
 - `MarginBottom` (double?): The bottom margin of the plot; `null` uses the engine default (`24`).
 - `MarginLeft` (double?): The left margin of the plot; `null` uses the engine default (`36`).
 - `MarginRight` (double?): The right margin of the plot; `null` uses the engine default (`8`).
 - `MarginTop` (double?): The top margin of the plot; `null` uses the engine default (`8`).
+- `MaxZoom` (double, default 8): Largest zoom factor (8 by default).
+- `MinZoom` (double, default 1): Smallest zoom factor (1 by default).
+- `SankeyLinks` (IReadOnlyList<ChartSankeyLink>): Directed flows of a `Sankey` diagram.
 - `ShowDataTable` (bool): Renders the visually hidden `ChartDataTable` with the data behind the drawing: the textual equivalent a screen reader reads instead of the SVG; `false` by default.
 - `ShowGrid` (bool, default true): Renders the horizontal grid lines; `true` by default.
 - `ShowGridVertical` (bool): Renders the vertical grid lines (Recharts&#39; `<CartesianGrid horizontal={false} />`); `false` by default.
@@ -1316,11 +1348,15 @@ The port&#39;s replacement for a Recharts chart (`BarChart`/`LineChart`/`AreaCha
 - `Width` (double, default 600): The width of the fallback coordinate system, `600` by default. A responsive `ChartContainer` replaces it with its measured width; outside a container this only controls the drawing&#39;s aspect ratio and resolution because the SVG scales through its `viewBox`.
 - `XAxisMinTickGap` (double, default 28): Recharts&#39; `minTickGap`: the minimum gap in pixels before category labels are skipped; `28` by default.
 - `XAxisTickFormatter` (Func<string, string>): Formats each X axis category before it is rendered (Recharts&#39; `tickFormatter`).
+- `YAxisScale` (ChartScale, default Linear): Scale of the value axis; linear by default.
 - `YAxisTickCount` (int?): Recharts&#39; `tickCount` of the value axis; `null` uses four intervals.
 - `YAxisTickFormatter` (Func<string, string>): Formats each Y axis category before it is rendered (Recharts&#39; `tickFormatter`).
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
 - `Style` (string): Inline style for the root element.
+- event `DataLoaded` (EventCallback<ChartLoadResult>): Raised after `LoadData` returned a non-null result and the chart adopted it.
+- event `LoadError` (EventCallback<Exception>): Raised when `LoadData` throws.
+- event `ZoomChanged` (EventCallback<double>): Raised with the new zoom factor after wheel or imperative zooming.
 
 ### ChartContainer
 
@@ -1763,11 +1799,13 @@ shadcn/ui `Combobox`: an input with a filtered listbox. Controlled or uncontroll
 - `VirtualizeItemSize` (float): Estimated item height in pixels used by `Virtualize` before measuring (40 by default).
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `AnchorId` (string): The id of an explicit anchor element (`PopoverAnchor`). When set the panel is positioned against it instead of the trigger, like Radix&#39;s `Popover.Anchor`.
+- `AnchorSelector` (string): CSS selector of an explicit anchor element (for example `#composer` or `[data-anchor]`). Takes precedence over `AnchorId` and the trigger, which allows a panel to be positioned against an arbitrary element on the page.
 - `AriaLabel` (string): The accessible name; when omitted the consumer&#39;s own label wiring is used.
 - `ChildContent` (RenderFragment): Trigger + content.
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
 - `Container` (string): CSS selector of the portal target; `null` (the default) uses `document.body`. Ignored unless `Portal` is `true`; an unknown selector falls back to `document.body`.
 - `DefaultOpen` (bool): Initial state of an uncontrolled root.
+- `Dir` (string): Text direction of the panel (`ltr` or `rtl`). When omitted the nearest `DirectionProvider` supplies it; the panel writes `dir` on its own root so a portalled panel keeps the direction after it leaves the provider&#39;s DOM subtree.
 - `Disabled` (bool): Disables the control: it cannot receive focus, change its value or post one.
 - `Id` (string): The element id, used by a `FieldLabel For` and by the trigger.
 - `Name` (string): The native `name` the control contributes to a form post.
@@ -1835,12 +1873,15 @@ shadcn/ui `ComboboxContent`: the positioned popup of the filtered list.
 - `AlignOffset` (double): Alignment offset, 0 by default.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `Align` (string, default "start"): Alignment against the trigger: `start`, `center` or `end`.
+- `AvoidCollisions` (bool, default true): Flips the panel to the opposite side and shifts it along the cross axis when the preferred placement would leave the viewport; `true` by default.
 - `ChildContent` (RenderFragment): The content rendered inside the part.
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
+- `CollisionPadding` (double, default 8): Minimum distance in pixels kept between the panel and the viewport edge (8 by default).
 - `Container` (string): CSS selector of the portal target; `null` (the default) uses `document.body`. Ignored unless `Portal` is `true`; an unknown selector falls back to `document.body`.
 - `Portal` (bool): Moves the panel&#39;s host element into `Container` (or `document.body`) after it renders; `false` by default, which keeps the in-place markup.
 - `Side` (string, default "bottom"): Preferred side: `top`, `right`, `bottom` or `left`.
 - `SideOffset` (double, default 6): Gap in pixels between the trigger and the panel.
+- `Sticky` (bool): Keeps the panel pinned inside the viewport with `CollisionPadding` when the anchor scrolls away instead of letting it leave the screen (off by default).
 - `Style` (string): Inline style for the root element.
 
 ### ComboboxEmpty
@@ -1958,13 +1999,19 @@ Docs: https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/command
 
 A command palette: a filterable list of actions with keyboard navigation.
 
+- `EmptyText` (string): Text of the empty state in the data-driven mode; localizes to &quot;No results found&quot; by default.
+- `ItemTemplate` (RenderFragment<CommandEntry>): Replaces the default label/shortcut content of each `Items` entry.
+- `Items` (IReadOnlyList<CommandEntry>): Data-driven items rendered instead of `ChildContent`: the root generates the input, list, empty state, groups and items.
 - `Label` (string): The accessible name of the listbox.
 - `Loop` (bool): Wraps the selection at the ends (cmdk&#39;s `loop`).
+- `Placeholder` (string): Placeholder of the generated search input.
 - `ShouldFilter` (bool, default true): Filters the items by the input value (cmdk&#39;s `shouldFilter`, on by default).
+- `ShowInput` (bool, default true): Renders the search input in the data-driven mode; `true` by default.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `ChildContent` (RenderFragment): The content rendered inside the part.
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
 - `Style` (string): Inline style for the root element.
+- event `OnSelect` (EventCallback<CommandEntry>): Raised with the selected entry before the entry&#39;s own `OnSelect` callback runs.
 
 ### CommandDialog
 
@@ -2152,17 +2199,18 @@ Docs: https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/context
 Radix&#39;s `ContextMenu`: a menu opened at the pointer position on right click. The panel is placed from the click coordinates (no JS), so it works inside any container.
 
 - `AriaLabel` (string): Accessible name of the menu panel, rendered as `aria-label`.
-- `Dir` (string): Text direction of the panel: `ltr`, `rtl` or `null` for the document default.
 - `Disabled` (bool): Prevents the trigger from opening the menu.
 - `Loop` (bool, default true): Wraps arrow-key navigation from the last item to the first and back; `true` by default, matching Radix and the previous behaviour.
 - `Modal` (bool): Treats the panel as modal: the page scroll is locked while it is open. Off by default, matching Radix&#39;s context menu.
 - `Offset` (double): Panel offset from the pointer, Radix&#39;s `sideOffset` (0 by default).
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `AnchorId` (string): The id of an explicit anchor element (`PopoverAnchor`). When set the panel is positioned against it instead of the trigger, like Radix&#39;s `Popover.Anchor`.
+- `AnchorSelector` (string): CSS selector of an explicit anchor element (for example `#composer` or `[data-anchor]`). Takes precedence over `AnchorId` and the trigger, which allows a panel to be positioned against an arbitrary element on the page.
 - `ChildContent` (RenderFragment): Trigger + content.
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
 - `Container` (string): CSS selector of the portal target; `null` (the default) uses `document.body`. Ignored unless `Portal` is `true`; an unknown selector falls back to `document.body`.
 - `DefaultOpen` (bool): Initial state of an uncontrolled root.
+- `Dir` (string): Text direction of the panel (`ltr` or `rtl`). When omitted the nearest `DirectionProvider` supplies it; the panel writes `dir` on its own root so a portalled panel keeps the direction after it leaves the provider&#39;s DOM subtree.
 - `Open` (bool): Controlled open state (`@bind-Open`).
 - `Portal` (bool): Moves the rendered panel into `Container` (or `document.body`) after it renders; `false` by default, which keeps the in-place markup. A root whose `PortalByDefault` is `true` portals unless this is explicitly `false`.
 - `Style` (string): Inline style for the root element.
@@ -2211,6 +2259,7 @@ One action or option in a ContextMenu.
 
 - `Disabled` (bool): Disables the item.
 - `Inset` (bool): Indents the item to line up with items that have an indicator.
+- `SlotTemplate` (RenderFragment<ShadcnSlotContext>): Replaces the default menu item element with an arbitrary element or component.
 - `Variant` (DropdownMenuItemVariant, default Default): `default` or `destructive`.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `ChildContent` (RenderFragment): The content rendered inside the part.
@@ -2480,6 +2529,7 @@ The deep-data-table additions: persisted settings, shift/range selection, typed-
 - `ShowToolbar` (bool): Shows the toolbar (global filter, column filters, &quot;Reset&quot; and the &quot;View&quot; dropdown). The container is skipped when nothing would render inside it — every filter surface is off and no action (expand all, add row, column picker) is available.
 - `State` (DataTableState): The complete table state (sorting, filters, page, visibility, order, widths, global filter, grouping and selection). When supplied it wins over the individual parameters; the table applies it on every new value and keeps it in sync through `StateChanged`.
 - `TotalCount` (int?): The total number of rows matching the current server-side filter, used to derive the footer page count (`ceil(TotalCount / PageSize)`) in `LoadData` mode. When omitted, the current page is kept as the last page until a handler sets `TotalCount`.
+- `UseEditForm` (bool): Uses an `EditForm` with `DataAnnotationsValidator` for the default row editor. The generated editors write the matching CLR property (see `PropertyName`, defaulting to `Id`) on the row item, so `[Required]`/`[Range]`/`[EmailAddress]` rules block saving until the model is valid. Cancel restores the captured property values; a validation summary renders inside the form.
 - `Virtualize` (bool): Renders only the rows inside the scroll viewport (`Virtualize` instead of a plain `foreach`). Off by default: it changes the DOM (spacer `tr` elements) and requires a scrolling ancestor, so it is opt-in for tables that opt out of paging.
 - `VirtualizeColumns` (bool): Renders a bounded window of the visible columns instead of all of them. Off by default, so a table that does not set it renders exactly as before.
 - `VirtualizeItemSize` (float): Estimated row height in pixels used by `Virtualize` before measuring.
@@ -2504,6 +2554,7 @@ The deep-data-table additions: persisted settings, shift/range selection, typed-
 - event `RowCreate` (EventCallback<TItem>): Raised by `AddRowAsync()` with a new/default item, before its form opens. Use `RowFactory` when `TItem` has no parameterless constructor.
 - event `RowDoubleClick` (EventCallback<TItem>): Raised with the row item after a double click on a body row.
 - event `RowEdit` (EventCallback<TItem>): Raised when an existing row enters edit mode (the edit button or `StartRowEditAsync`). The argument is the row item being edited; a create raises `RowCreate` instead.
+- event `RowEditValidated` (EventCallback<bool>): Raised after the `EditForm` of a row was validated; the argument is `true` when the item is valid and was saved. Only fires when `UseEditForm` is on.
 - event `RowOrderChanged` (EventCallback<IReadOnlyList<string>>): Raised after a row drop with every displayed item id, in the new order.
 - event `RowUpdate` (EventCallback<TItem>): Raised when a row edit or a create is saved, with the finished item: the original item after `RowUpdateValue` applied every value, the item passed to `SaveRowEditAsync`, or the original item when no mapper is configured. The table never mutates `Items`; the consumer applies the result.
 - event `SelectedIdsChanged` (EventCallback<IReadOnlySet<string>>): Raised with the complete selection after a row or the page header checkbox toggles.
@@ -2604,8 +2655,11 @@ shadcn/ui-style `DatePicker`: a typable date field plus a popover with the libra
 - `Min` (DateTime?): Earliest selectable date/time, inclusive.
 - `MinuteStep` (int, default 1): Minute grid and arrow-key step of the time row; values below one are treated as one.
 - `Multiple` (bool): Switches the picker to multiple selection: the calendar becomes `Multiple` and reports through `Values` / `ValuesChanged` instead of `Value`. The text field is read-only in this mode (it shows the formatted list). `Value` still drives the default single mode.
+- `NaturalLanguageInput` (bool): Recognises relative date phrases in the typed input (&quot;today&quot;, &quot;tomorrow&quot;, &quot;in 3 days&quot;, &quot;next monday&quot; and their Russian equivalents) in addition to the culture formats and `ParseInput`. Off by default; when `ParseInput` is supplied it is tried first and the natural-language parser is used as a fallback.
 - `Open` (bool): Controlled open state of the popover (`@bind-Open`).
 - `ParseInput` (Func<string, DateTime?>): Overrides how typed text is parsed. Return the parsed value or `null` to reject the draft (which reverts to the committed value). When `null` the built-in culture/common/ISO parser is used. The returned value is still clamped to `Min`/`Max`.
+- `PresetTemplate` (RenderFragment<DatePickerPreset>): Replaces the default preset button label with arbitrary content.
+- `Presets` (IReadOnlyList<DatePickerPreset>): Quick-action presets rendered above the calendar (for example &quot;Today&quot;, &quot;Tomorrow&quot;, &quot;In 7 days&quot;, or a clearing preset). Ignored by `Multiple` only for clearing: selecting a preset toggles that date in the multiple selection.
 - `SecondsStep` (int, default 1): Second grid of the time row, forwarded to `SecondStep`; below one is treated as one.
 - `ShowSeconds` (bool): Adds seconds to the time row and to the text format.
 - `ShowTime` (bool): Adds the time part to the value, the text format and the popover.
@@ -3013,16 +3067,17 @@ Docs: https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/dropdow
 shadcn/ui `DropdownMenu` root. It owns the open state and the options shared by the trigger and the panel.
 
 - `AriaLabel` (string): Accessible name of the menu panel, rendered as `aria-label`.
-- `Dir` (string): Text direction of the panel: `ltr`, `rtl` or `null` for the document default.
 - `Disabled` (bool): Prevents the trigger from opening the menu.
 - `Loop` (bool, default true): Wraps arrow-key navigation from the last item to the first and back; `true` by default, matching Radix and the previous behaviour.
 - `Modal` (bool): Treats the panel as modal: the page scroll is locked while it is open. Off by default, matching Radix&#39;s dropdown menu.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `AnchorId` (string): The id of an explicit anchor element (`PopoverAnchor`). When set the panel is positioned against it instead of the trigger, like Radix&#39;s `Popover.Anchor`.
+- `AnchorSelector` (string): CSS selector of an explicit anchor element (for example `#composer` or `[data-anchor]`). Takes precedence over `AnchorId` and the trigger, which allows a panel to be positioned against an arbitrary element on the page.
 - `ChildContent` (RenderFragment): Trigger + content.
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
 - `Container` (string): CSS selector of the portal target; `null` (the default) uses `document.body`. Ignored unless `Portal` is `true`; an unknown selector falls back to `document.body`.
 - `DefaultOpen` (bool): Initial state of an uncontrolled root.
+- `Dir` (string): Text direction of the panel (`ltr` or `rtl`). When omitted the nearest `DirectionProvider` supplies it; the panel writes `dir` on its own root so a portalled panel keeps the direction after it leaves the provider&#39;s DOM subtree.
 - `Open` (bool): Controlled open state (`@bind-Open`).
 - `Portal` (bool): Moves the rendered panel into `Container` (or `document.body`) after it renders; `false` by default, which keeps the in-place markup. A root whose `PortalByDefault` is `true` portals unless this is explicitly `false`.
 - `Style` (string): Inline style for the root element.
@@ -3046,12 +3101,15 @@ shadcn/ui `DropdownMenuContent`: a dismissable menu panel with roving arrow-key 
 
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `Align` (string, default "center"): Alignment against the trigger: `start`, `center` or `end`.
+- `AvoidCollisions` (bool, default true): Flips the panel to the opposite side and shifts it along the cross axis when the preferred placement would leave the viewport; `true` by default.
 - `ChildContent` (RenderFragment): The content rendered inside the part.
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
+- `CollisionPadding` (double, default 8): Minimum distance in pixels kept between the panel and the viewport edge (8 by default).
 - `Container` (string): CSS selector of the portal target; `null` (the default) uses `document.body`. Ignored unless `Portal` is `true`; an unknown selector falls back to `document.body`.
 - `Portal` (bool): Moves the panel&#39;s host element into `Container` (or `document.body`) after it renders; `false` by default, which keeps the in-place markup.
 - `Side` (string, default "bottom"): Preferred side: `top`, `right`, `bottom` or `left`.
 - `SideOffset` (double, default 4): Gap in pixels between the trigger and the panel.
+- `Sticky` (bool): Keeps the panel pinned inside the viewport with `CollisionPadding` when the anchor scrolls away instead of letting it leave the screen (off by default).
 - `Style` (string): Inline style for the root element.
 
 ### DropdownMenuGroup
@@ -3069,6 +3127,7 @@ One action or option in a DropdownMenu.
 
 - `Disabled` (bool): Disables the item.
 - `Inset` (bool): Indents the item to line up with items that have an indicator.
+- `SlotTemplate` (RenderFragment<ShadcnSlotContext>): Replaces the default menu item element with an arbitrary element or component.
 - `Variant` (DropdownMenuItemVariant, default Default): `default` or `destructive`.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `ChildContent` (RenderFragment): The content rendered inside the part.
@@ -3521,10 +3580,12 @@ Radix&#39;s `HoverCard`: a floating card shown on hover/focus with an open and a
 - `OpenDelay` (int, default 700): Delay before the card appears (Radix default 700 ms).
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `AnchorId` (string): The id of an explicit anchor element (`PopoverAnchor`). When set the panel is positioned against it instead of the trigger, like Radix&#39;s `Popover.Anchor`.
+- `AnchorSelector` (string): CSS selector of an explicit anchor element (for example `#composer` or `[data-anchor]`). Takes precedence over `AnchorId` and the trigger, which allows a panel to be positioned against an arbitrary element on the page.
 - `ChildContent` (RenderFragment): Trigger + content.
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
 - `Container` (string): CSS selector of the portal target; `null` (the default) uses `document.body`. Ignored unless `Portal` is `true`; an unknown selector falls back to `document.body`.
 - `DefaultOpen` (bool): Initial state of an uncontrolled root.
+- `Dir` (string): Text direction of the panel (`ltr` or `rtl`). When omitted the nearest `DirectionProvider` supplies it; the panel writes `dir` on its own root so a portalled panel keeps the direction after it leaves the provider&#39;s DOM subtree.
 - `Open` (bool): Controlled open state (`@bind-Open`).
 - `Portal` (bool): Moves the rendered panel into `Container` (or `document.body`) after it renders; `false` by default, which keeps the in-place markup. A root whose `PortalByDefault` is `true` portals unless this is explicitly `false`.
 - `Style` (string): Inline style for the root element.
@@ -3536,12 +3597,15 @@ shadcn/ui `HoverCardContent`: a dismissable card shown next to its trigger.
 
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `Align` (string, default "center"): Alignment against the trigger: `start`, `center` or `end`.
+- `AvoidCollisions` (bool, default true): Flips the panel to the opposite side and shifts it along the cross axis when the preferred placement would leave the viewport; `true` by default.
 - `ChildContent` (RenderFragment): The content rendered inside the part.
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
+- `CollisionPadding` (double, default 8): Minimum distance in pixels kept between the panel and the viewport edge (8 by default).
 - `Container` (string): CSS selector of the portal target; `null` (the default) uses `document.body`. Ignored unless `Portal` is `true`; an unknown selector falls back to `document.body`.
 - `Portal` (bool): Moves the panel&#39;s host element into `Container` (or `document.body`) after it renders; `false` by default, which keeps the in-place markup.
 - `Side` (string, default "bottom"): Preferred side: `top`, `right`, `bottom` or `left`.
 - `SideOffset` (double, default 4): Gap in pixels between the trigger and the panel.
+- `Sticky` (bool): Keeps the panel pinned inside the viewport with `CollisionPadding` when the anchor scrolls away instead of letting it leave the screen (off by default).
 - `Style` (string): Inline style for the root element.
 
 ### HoverCardTrigger
@@ -3781,6 +3845,7 @@ Docs: https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/item
 One row in a list or card: media, content, actions and a footer.
 
 - `Size` (ItemSize, default Default): `default` or `sm`.
+- `SlotTemplate` (RenderFragment<ShadcnSlotContext>): Replaces the default `div` with an arbitrary element or component.
 - `Variant` (ItemVariant, default Default): `default`, `outline` or `muted`.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `ChildContent` (RenderFragment): The content rendered inside the part.
@@ -3996,10 +4061,12 @@ shadcn/ui-style `Markdown`: renders Markdown with Markdig into the shadcn markup
 - `AllowHtml` (bool): Renders raw HTML from the source. Off by default: raw HTML arrives as escaped text.
 - `AriaLabel` (string): Accessible name of the rendered document.
 - `AutoLinks` (bool, default true): Turns bare URLs into links.
+- `CodeBlockActions` (RenderFragment<MarkdownCodeBlock>): Extra actions appended after the built-in copy button of every code block.
 - `CodeBlockRenderer` (RenderFragment<string>): Replaces the built-in code-block component; receives the code text.
 - `Content` (string): The Markdown source.
 - `Gfm` (bool, default true): Enables GitHub-flavoured Markdown: pipe tables, task lists, extra emphasis.
 - `Sanitize` (bool, default true): Removes hazardous URLs (`javascript:`, `vbscript:`, `data:`) and inline event handlers from the rendered HTML.
+- `ShowCodeBlockCopy` (bool, default true): Renders the built-in copy button in code-block headers; `true` by default.
 - `Streaming` (bool): Throttles re-renders while tokens arrive; turn it off when the whole document is known and the final value must appear in the same render.
 - `StreamingIntervalMs` (int, default 50): The minimum time between two streaming renders, in milliseconds.
 - `Typeset` (bool): Styles the rendered HTML with the shipped `typeset` layer (`_content/DB.Blazor.ShadcnUI/typeset.css`) instead of the built-in Tailwind class list. Combine with `typeset-scroll` around wide blocks; components inside remain untouched thanks to the layer&#39;s `[data-slot]` exclusion.
@@ -4046,6 +4113,7 @@ An inline status, system note or labelled separator in a conversation.
 
 - `Button` (bool): When set the marker renders as a `<button type=&quot;button&quot;>` (shadcn&#39;s `asChild`).
 - `Href` (string): When set the marker renders as a link (shadcn&#39;s `asChild`).
+- `SlotTemplate` (RenderFragment<ShadcnSlotContext>): Replaces the default element with an arbitrary element or component.
 - `Status` (AiPartStatus?): Lifecycle of the marker: renders `data-status` and `aria-busy=&quot;true&quot;` while `Running`. `null` (the default) renders neither.
 - `Variant` (MarkerVariant, default Default): `default`, `separator` or `border`.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
@@ -4202,12 +4270,15 @@ shadcn/ui `MenubarContent`: the panel of one menubar menu.
 
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `Align` (string, default "start"): Alignment against the trigger: `start`, `center` or `end`.
+- `AvoidCollisions` (bool, default true): Flips the panel to the opposite side and shifts it along the cross axis when the preferred placement would leave the viewport; `true` by default.
 - `ChildContent` (RenderFragment): The content rendered inside the part.
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
+- `CollisionPadding` (double, default 8): Minimum distance in pixels kept between the panel and the viewport edge (8 by default).
 - `Container` (string): CSS selector of the portal target; `null` (the default) uses `document.body`. Ignored unless `Portal` is `true`; an unknown selector falls back to `document.body`.
 - `Portal` (bool): Moves the panel&#39;s host element into `Container` (or `document.body`) after it renders; `false` by default, which keeps the in-place markup.
 - `Side` (string, default "bottom"): Preferred side: `top`, `right`, `bottom` or `left`.
 - `SideOffset` (double, default 4): Gap in pixels between the trigger and the panel.
+- `Sticky` (bool): Keeps the panel pinned inside the viewport with `CollisionPadding` when the anchor scrolls away instead of letting it leave the screen (off by default).
 - `Style` (string): Inline style for the root element.
 
 ### MenubarGroup
@@ -4225,6 +4296,7 @@ One action or option in a Menubar menu.
 
 - `Disabled` (bool): Disables the item.
 - `Inset` (bool): Indents the item like an item with an indicator.
+- `SlotTemplate` (RenderFragment<ShadcnSlotContext>): Replaces the default menu item element with an arbitrary element or component.
 - `Variant` (DropdownMenuItemVariant, default Default): `default` or `destructive`.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `ChildContent` (RenderFragment): The content rendered inside the part.
@@ -4248,10 +4320,12 @@ Radix&#39;s `MenubarMenu`: one menu of the bar, sharing the bar&#39;s single ope
 
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `AnchorId` (string): The id of an explicit anchor element (`PopoverAnchor`). When set the panel is positioned against it instead of the trigger, like Radix&#39;s `Popover.Anchor`.
+- `AnchorSelector` (string): CSS selector of an explicit anchor element (for example `#composer` or `[data-anchor]`). Takes precedence over `AnchorId` and the trigger, which allows a panel to be positioned against an arbitrary element on the page.
 - `ChildContent` (RenderFragment): Trigger + content.
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
 - `Container` (string): CSS selector of the portal target; `null` (the default) uses `document.body`. Ignored unless `Portal` is `true`; an unknown selector falls back to `document.body`.
 - `DefaultOpen` (bool): Initial state of an uncontrolled root.
+- `Dir` (string): Text direction of the panel (`ltr` or `rtl`). When omitted the nearest `DirectionProvider` supplies it; the panel writes `dir` on its own root so a portalled panel keeps the direction after it leaves the provider&#39;s DOM subtree.
 - `Open` (bool): Controlled open state (`@bind-Open`).
 - `Portal` (bool): Moves the rendered panel into `Container` (or `document.body`) after it renders; `false` by default, which keeps the in-place markup. A root whose `PortalByDefault` is `true` portals unless this is explicitly `false`.
 - `Style` (string): Inline style for the root element.
@@ -4430,6 +4504,7 @@ shadcn/ui `MessageScroller`: the styled frame that owns the scroll state of a ch
 - `ChildContent` (RenderFragment): The content rendered inside the part.
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
 - `Style` (string): Inline style for the root element.
+- event `ScrollStateChanged` (EventCallback<MessageScrollerState>): Raised with the new `MessageScrollerState` whenever the scroll flags change, so external controls can bind without subscribing to internal events.
 - event `VisibilityChanged` (EventCallback<MessageScrollerVisibility>): Raised with the primitive&#39;s visibility snapshot (`useMessageScrollerVisibility`): the visible `MessageId`s and the current anchor. Tracking starts only while this callback has a delegate, exactly like the lazy store subscription upstream.
 
 ### MessageScrollerButton
@@ -4605,7 +4680,11 @@ One top-level item of a NavigationMenu.
 A link inside a NavigationMenu panel.
 
 - `Active` (bool): Marks the current page (Radix `active`): `data-active=&quot;&quot;` + `aria-current=&quot;page&quot;`.
+- `ActiveClass` (string, default "active"): The active class applied by `NavLink`; `&quot;active&quot;` by default.
 - `Href` (string): Link target.
+- `Match` (NavLinkMatch, default Prefix): How `NavLink` matches the current route; prefix matching by default.
+- `NavLink` (bool): Renders a Blazor `NavLink` for `Href` and applies `ActiveClass` on the current route.
+- `SlotTemplate` (RenderFragment<ShadcnSlotContext>): Replaces the default anchor with an arbitrary element or component.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `ChildContent` (RenderFragment): The content rendered inside the part.
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
@@ -4713,11 +4792,14 @@ Docs: https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/paginat
 Page navigation with previous, next and numbered page links.
 
 - `AriaLabel` (string): Accessible name of the pagination landmark. When `null` (the default) the localized &quot;pagination&quot; string is used.
+- `ItemTemplate` (RenderFragment<PaginationEntry>): Replaces the default link rendering of each `Items` entry.
+- `Items` (IReadOnlyList<PaginationEntry>): Data-driven entries rendered instead of `ChildContent`.
 - `Role` (string, default "navigation"): ARIA role of the landmark, `navigation` by default.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `ChildContent` (RenderFragment): The content rendered inside the part.
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
 - `Style` (string): Inline style for the root element.
+- event `PageChanged` (EventCallback<int>): Raised with the `Page` of a clicked entry that has a page number.
 
 ### PaginationContent
 
@@ -4749,9 +4831,14 @@ One item in the pagination row.
 
 One numbered page link.
 
+- `ActiveClass` (string, default "active"): The active class applied by `NavLink`; `&quot;active&quot;` by default.
+- `Disabled` (bool): Disables the link: it is removed from the tab order and its click callback is ignored.
 - `Href` (string): Anchor target.
 - `IsActive` (bool): Marks the current page (`aria-current=&quot;page&quot;` + the outline variant).
+- `Match` (NavLinkMatch, default Prefix): How `NavLink` matches the current route; prefix matching by default.
+- `NavLink` (bool): Renders the link as a Blazor `NavLink` for `Href`.
 - `Size` (ButtonSize, default Icon): Button size, `icon` like shadcn&#39;s `PaginationLink`.
+- `SlotTemplate` (RenderFragment<ShadcnSlotContext>): Replaces the default link/button/span with an arbitrary element or component.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `ChildContent` (RenderFragment): The content rendered inside the part.
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
@@ -4988,10 +5075,12 @@ shadcn/ui `Popover` root. It owns the open state and the panel options shared by
 - `ZIndex` (int, default 50): Inline `z-index` of the panel; 50 by default (the preset&#39;s `z-50`).
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `AnchorId` (string): The id of an explicit anchor element (`PopoverAnchor`). When set the panel is positioned against it instead of the trigger, like Radix&#39;s `Popover.Anchor`.
+- `AnchorSelector` (string): CSS selector of an explicit anchor element (for example `#composer` or `[data-anchor]`). Takes precedence over `AnchorId` and the trigger, which allows a panel to be positioned against an arbitrary element on the page.
 - `ChildContent` (RenderFragment): Trigger + content.
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
 - `Container` (string): CSS selector of the portal target; `null` (the default) uses `document.body`. Ignored unless `Portal` is `true`; an unknown selector falls back to `document.body`.
 - `DefaultOpen` (bool): Initial state of an uncontrolled root.
+- `Dir` (string): Text direction of the panel (`ltr` or `rtl`). When omitted the nearest `DirectionProvider` supplies it; the panel writes `dir` on its own root so a portalled panel keeps the direction after it leaves the provider&#39;s DOM subtree.
 - `Open` (bool): Controlled open state (`@bind-Open`).
 - `Portal` (bool): Moves the rendered panel into `Container` (or `document.body`) after it renders; `false` by default, which keeps the in-place markup. A root whose `PortalByDefault` is `true` portals unless this is explicitly `false`.
 - `Style` (string): Inline style for the root element.
@@ -5012,12 +5101,15 @@ shadcn/ui `PopoverContent`: a dismissable floating panel anchored to its trigger
 
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `Align` (string, default "center"): Alignment against the trigger: `start`, `center` or `end`.
+- `AvoidCollisions` (bool, default true): Flips the panel to the opposite side and shifts it along the cross axis when the preferred placement would leave the viewport; `true` by default.
 - `ChildContent` (RenderFragment): The content rendered inside the part.
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
+- `CollisionPadding` (double, default 8): Minimum distance in pixels kept between the panel and the viewport edge (8 by default).
 - `Container` (string): CSS selector of the portal target; `null` (the default) uses `document.body`. Ignored unless `Portal` is `true`; an unknown selector falls back to `document.body`.
 - `Portal` (bool): Moves the panel&#39;s host element into `Container` (or `document.body`) after it renders; `false` by default, which keeps the in-place markup.
 - `Side` (string, default "bottom"): Preferred side: `top`, `right`, `bottom` or `left`.
 - `SideOffset` (double, default 4): Gap in pixels between the trigger and the panel.
+- `Sticky` (bool): Keeps the panel pinned inside the viewport with `CollisionPadding` when the anchor scrolls away instead of letting it leave the screen (off by default).
 - `Style` (string): Inline style for the root element.
 
 ### PopoverDescription
@@ -5172,6 +5264,7 @@ shadcn/ui `Questionnaire` root. Renders a native `<form data-slot=&quot;question
 - `Item` (string): Controlled active item name. When set, navigation reports `ItemChanged` but the host decides which item becomes active; when `null` the root tracks it itself.
 - `Items` (IReadOnlyList<QuestionnaireItemDefinition>): The declarative collection of the questionnaire - the C# port of the primitive&#39;s `items` prop. It supplies the enabled items, their order and their `required`/`disabled`/`choices` metadata; progress, navigation, validation order and shortcuts follow it. The `QuestionnaireItem` children render the parts and remain the answer store, so this is additive to the existing child-content API.
 - `Shortcuts` (QuestionnaireShortcutMode?): Keyboard shortcut style; `null` (the default) disables shortcuts.
+- `Unstyled` (bool): Drops the built-in visual classes from the questionnaire root and generated items so a consumer can style the primitive from scratch; content components keep their semantic `data-slot` markers. The parameter is additive and off by default.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `ChildContent` (RenderFragment): The content rendered inside the part.
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
@@ -5294,6 +5387,8 @@ shadcn/ui `Questionnaire.Item`: one step of the questionnaire. Renders a `<field
 - `Multiple` (bool): Allows more than one fixed choice (checkboxes instead of radios).
 - `Name` (string): The answer-store key of the item; required.
 - `Required` (bool): Marks the question as required, which also hides `QuestionnaireSkip`.
+- `ValidateAsync` (Func<QuestionnaireAnswers, CancellationToken, Task<string>>): Optional asynchronous validator for the item&#39;s answer. Returning a non-empty message keeps the item invalid and shows the message in `QuestionnaireError`; navigation and submit await it.
+- `VisibleWhen` (Func<QuestionnaireAnswers, bool>): Optional condition over the current answers. When it returns `false` the item is hidden and excluded from progress, navigation and validation.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `ChildContent` (RenderFragment): The content rendered inside the part.
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
@@ -5500,8 +5595,12 @@ shadcn/ui `ResizablePanel` (react-resizable-panels `Panel`): one region of a `Re
 shadcn/ui `ResizablePanelGroup` (react-resizable-panels `Group`): owns the panels, the effective percentages and the pointer-drag coordination with `dp-resizable.js`.
 
 - `AriaLabel` (string): Optional accessible name of the panel group. When `null` (the default) no `aria-label` is rendered.
+- `DefaultLayout` (IReadOnlyDictionary<string, double>): Initial layout used once by an uncontrolled group instead of the panels&#39; default sizes.
+- `Layout` (IReadOnlyDictionary<string, double>): Controlled layout: panel id to percentage. When set it overrides the panels&#39; default sizes and the internal distribution; the consumer updates it from `LayoutChanged`.
+- `LoadLayout` (Func<Task<IReadOnlyDictionary<string, double>>>): Loads a persisted layout once after the first render (for example from local storage or a preference API). Ignored when `Layout` is supplied.
 - `Orientation` (ShadcnOrientation, default Horizontal): Resize axis; `horizontal` (the default) puts the panels side by side.
 - `Role` (string, default "group"): ARIA role of the panel group, `group` by default.
+- `SaveLayout` (Func<IReadOnlyDictionary<string, double>, Task>): Persists the effective layout after every user resize, keyboard resize or reset.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `ChildContent` (RenderFragment): The content rendered inside the part.
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
@@ -5649,11 +5748,13 @@ shadcn/ui `Select` root: the cascading context of a listbox select. It holds the
 - `VirtualizeItemSize` (float): Estimated item height in pixels used by `Virtualize` before measuring (32 by default).
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `AnchorId` (string): The id of an explicit anchor element (`PopoverAnchor`). When set the panel is positioned against it instead of the trigger, like Radix&#39;s `Popover.Anchor`.
+- `AnchorSelector` (string): CSS selector of an explicit anchor element (for example `#composer` or `[data-anchor]`). Takes precedence over `AnchorId` and the trigger, which allows a panel to be positioned against an arbitrary element on the page.
 - `AriaLabel` (string): The accessible name; when omitted the consumer&#39;s own label wiring is used.
 - `ChildContent` (RenderFragment): Trigger + content.
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
 - `Container` (string): CSS selector of the portal target; `null` (the default) uses `document.body`. Ignored unless `Portal` is `true`; an unknown selector falls back to `document.body`.
 - `DefaultOpen` (bool): Initial state of an uncontrolled root.
+- `Dir` (string): Text direction of the panel (`ltr` or `rtl`). When omitted the nearest `DirectionProvider` supplies it; the panel writes `dir` on its own root so a portalled panel keeps the direction after it leaves the provider&#39;s DOM subtree.
 - `Disabled` (bool): Disables the control: it cannot receive focus, change its value or post one.
 - `Id` (string): The element id, used by a `FieldLabel For` and by the trigger.
 - `Name` (string): The native `name` the control contributes to a form post.
@@ -5987,6 +6088,9 @@ The main content frame next to a Sidebar.
 
 A list of Sidebar menu items.
 
+- `ItemTemplate` (RenderFragment<SidebarMenuEntry>): Replaces the default menu-button rendering of each `Items` entry.
+- `Items` (IEnumerable<SidebarMenuEntry>): Data-driven entries rendered instead of `ChildContent`.
+- `SubItemTemplate` (RenderFragment<SidebarMenuEntry>): Template forwarded to nested `SidebarMenuSub` children; defaults to `ItemTemplate`.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `ChildContent` (RenderFragment): The content rendered inside the part.
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
@@ -6016,9 +6120,14 @@ The notification badge at the end of a Sidebar menu item.
 
 One link or button in a Sidebar menu.
 
+- `ActiveClass` (string, default "active"): The active class applied by `NavLink`; `&quot;active&quot;` by default.
+- `Disabled` (bool): Disables the button and ignores its click.
 - `Href` (string): When set the button renders as a link (shadcn&#39;s `asChild`).
 - `IsActive` (bool): Marks the active menu item.
+- `Match` (NavLinkMatch, default Prefix): How `NavLink` matches the current route; prefix matching by default.
+- `NavLink` (bool): Renders the link as a Blazor `NavLink` for `Href`.
 - `Size` (SidebarMenuButtonSize, default Default): `default`, `sm` or `lg`.
+- `SlotTemplate` (RenderFragment<ShadcnSlotContext>): Replaces the default link/button with an arbitrary element or component.
 - `Tooltip` (string): Tooltip text shown when the sidebar is collapsed on desktop.
 - `Variant` (SidebarMenuButtonVariant, default Default): `default` or `outline`.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
@@ -6049,6 +6158,8 @@ The loading placeholder for Sidebar menu rows.
 
 A nested list of Sidebar menu items.
 
+- `ItemTemplate` (RenderFragment<SidebarMenuEntry>): Replaces the default sub-button rendering of each `Items` entry.
+- `Items` (IEnumerable<SidebarMenuEntry>): Data-driven sub-entries rendered instead of `ChildContent`.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `ChildContent` (RenderFragment): The content rendered inside the part.
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
@@ -6058,6 +6169,7 @@ A nested list of Sidebar menu items.
 
 One link or button in a nested Sidebar menu.
 
+- `Disabled` (bool): Disables the sub-item and ignores its click.
 - `Href` (string): Link target (shadcn&#39;s `asChild` use case).
 - `IsActive` (bool): Marks the active sub-item.
 - `Size` (SidebarMenuSubButtonSize, default Md): `md` (default) or `sm`.
@@ -6065,6 +6177,7 @@ One link or button in a nested Sidebar menu.
 - `ChildContent` (RenderFragment): The content rendered inside the part.
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
 - `Style` (string): Inline style for the root element.
+- event `OnClick` (EventCallback<MouseEventArgs>): Click handler (the button branch, or a click on the link).
 
 ### SidebarMenuSubItem
 
@@ -6088,6 +6201,7 @@ shadcn/ui `SidebarProvider`: owns the desktop open state, the mobile sheet state
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
 - `Style` (string): Inline style for the root element.
 - event `OpenChanged` (EventCallback<bool>): Open change callback; when absent the provider is uncontrolled.
+- event `OpenMobileChanged` (EventCallback<bool>): Raised whenever the mobile sidebar sheet opens or closes.
 
 ### SidebarRail
 
@@ -6289,6 +6403,8 @@ A stepper/wizard root: a tab list of `StepperItem` children that tracks the acti
 
 - `AriaLabel` (string): Accessible name of the step list. When `null` (the default) the localized &quot;Steps&quot; string is used.
 - `Clickable` (bool, default true): When false the stepper is read-only: clicks and arrow keys do not change the step.
+- `ItemTemplate` (RenderFragment<StepperStepDefinition>): Optional custom content rendered inside every generated `StepperItem`.
+- `Items` (IReadOnlyList<StepperStepDefinition>): Data-driven steps rendered instead of `ChildContent`.
 - `Linear` (bool): When true a step can only be reached after the previous one was visited.
 - `Orientation` (ShadcnOrientation, default Horizontal): Layout direction.
 - `Role` (string, default "tablist"): ARIA role of the step list, `tablist` by default.
@@ -6714,10 +6830,12 @@ shadcn/ui `Tooltip`. Radix keeps a tooltip open while the pointer is over the tr
 - `Interactive` (bool, default true): Keeps the tooltip open while the pointer travels to the content. When `false`, leaving the trigger closes it at once.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `AnchorId` (string): The id of an explicit anchor element (`PopoverAnchor`). When set the panel is positioned against it instead of the trigger, like Radix&#39;s `Popover.Anchor`.
+- `AnchorSelector` (string): CSS selector of an explicit anchor element (for example `#composer` or `[data-anchor]`). Takes precedence over `AnchorId` and the trigger, which allows a panel to be positioned against an arbitrary element on the page.
 - `ChildContent` (RenderFragment): Trigger + content.
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
 - `Container` (string): CSS selector of the portal target; `null` (the default) uses `document.body`. Ignored unless `Portal` is `true`; an unknown selector falls back to `document.body`.
 - `DefaultOpen` (bool): Initial state of an uncontrolled root.
+- `Dir` (string): Text direction of the panel (`ltr` or `rtl`). When omitted the nearest `DirectionProvider` supplies it; the panel writes `dir` on its own root so a portalled panel keeps the direction after it leaves the provider&#39;s DOM subtree.
 - `Open` (bool): Controlled open state (`@bind-Open`).
 - `Portal` (bool): Moves the rendered panel into `Container` (or `document.body`) after it renders; `false` by default, which keeps the in-place markup. A root whose `PortalByDefault` is `true` portals unless this is explicitly `false`.
 - `Style` (string): Inline style for the root element.
@@ -6729,12 +6847,15 @@ shadcn/ui `TooltipContent`: a non-interactive label placed above the trigger.
 
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `Align` (string, default "center"): Alignment against the trigger: `start`, `center` or `end`.
+- `AvoidCollisions` (bool, default true): Flips the panel to the opposite side and shifts it along the cross axis when the preferred placement would leave the viewport; `true` by default.
 - `ChildContent` (RenderFragment): The content rendered inside the part.
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
+- `CollisionPadding` (double, default 8): Minimum distance in pixels kept between the panel and the viewport edge (8 by default).
 - `Container` (string): CSS selector of the portal target; `null` (the default) uses `document.body`. Ignored unless `Portal` is `true`; an unknown selector falls back to `document.body`.
 - `Portal` (bool): Moves the panel&#39;s host element into `Container` (or `document.body`) after it renders; `false` by default, which keeps the in-place markup.
 - `Side` (string, default "top"): Preferred side: `top`, `right`, `bottom` or `left`.
 - `SideOffset` (double): Gap in pixels between the trigger and the panel.
+- `Sticky` (bool): Keeps the panel pinned inside the viewport with `CollisionPadding` when the anchor scrolls away instead of letting it leave the screen (off by default).
 - `Style` (string): Inline style for the root element.
 
 ### TooltipHost
@@ -6775,6 +6896,7 @@ shadcn/ui `Tour` (DiceUI): a step-by-step onboarding overlay that highlights one
 - `AriaLabel` (string): Accessible name of the tour region; localizes to &quot;Product tour&quot; by default.
 - `Dismissible` (bool, default true): Shows the close button, the skip button and allows Escape/outside clicks to close.
 - `DoneText` (string): Label of the forward button on the last step.
+- `ItemTemplate` (RenderFragment<TourStep>): Replaces the body of every step with arbitrary content for the current `TourStep`.
 - `NextText` (string): Label of the forward button on every step except the last.
 - `Open` (bool): Controlled open state; pair it with `OpenChanged` to control the tour.
 - `Placement` (TourPlacement, default Auto): The side used by steps left on `Auto`; `auto` by default.
@@ -6803,11 +6925,14 @@ Docs: https://denispolagaev.github.io/DB.Blazor.ShadcnUI/docs/components/trace
 
 The container for the steps of an agent turn: reasoning, tool calls, sources and results.
 
+- `ItemTemplate` (RenderFragment<TimelineItem>): Replaces the default title/meta of every generated `TraceLine`.
+- `Items` (IReadOnlyList<TimelineItem>): Data-driven trace lines built from `TimelineItem` entries: each item becomes a `TraceLine` whose status follows `State`, with an optional `TraceCollapsible` for the description/content. When omitted, the manual `ChildContent` is rendered instead.
 - `Status` (AiPartStatus?): Lifecycle of the whole trace: renders `data-status` and `aria-busy=&quot;true&quot;` while `Running`. `null` (the default) renders neither.
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `ChildContent` (RenderFragment): The content rendered inside the part.
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
 - `Style` (string): Inline style for the root element.
+- event `ItemClicked` (EventCallback<TimelineItem>): Raised when a generated trace line is clicked.
 
 ### TraceCollapsible
 
@@ -6868,6 +6993,7 @@ One line of a Trace step: icon, title and description.
 - `ChildContent` (RenderFragment): The content rendered inside the part.
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
 - `Style` (string): Inline style for the root element.
+- event `OnClick` (EventCallback<MouseEventArgs>): Optional click handler for a clickable trace line.
 
 ### TraceTitle
 
@@ -6913,8 +7039,11 @@ shadcn/ui `Tree` (ReUI): a data-driven, ARIA tree with roving focus, single or m
 
 - `AllowCheckChildren` (bool): Checking a branch also checks every descendant.
 - `AllowCheckParents` (bool): Checking every child also checks the ancestors (a partially checked parent is mixed).
+- `AllowDragDrop` (bool): Enables HTML5 drag-and-drop of nodes and raises `ItemDrop` with the target and position.
 - `AriaLabel` (string): Accessible name of the tree root; localizes to &quot;Tree&quot; by default.
 - `AutoExpandMatches` (bool): Expands every branch that contains a match while a search is active. Defaults to `true`. The search never changes the underlying expanded set and never calls `ExpandAsync`, so matches inside children that are not loaded yet only appear after the branch is expanded manually.
+- `CanDragItem` (Func<TreeItem<TValue>, bool>): Optional predicate controlling whether a node can be dragged.
+- `CanDropItem` (Func<TreeItem<TValue>, TreeDropPosition, bool>): Optional predicate controlling whether a drop on a target/position is accepted.
 - `Checkable` (bool): Shows a tri-state checkbox in front of every checkable node.
 - `CheckedIds` (IReadOnlySet<string>): Controlled set of checked node ids. Use `@bind-CheckedIds`.
 - `ChildLoadErrorText` (string): Text of the inline error row shown when `ExpandAsync` throws. Defaults to the localized &quot;Could not load child rows.&quot;.
@@ -6922,6 +7051,7 @@ shadcn/ui `Tree` (ReUI): a data-driven, ARIA tree with roving focus, single or m
 - `ExpandAsync` (Func<TreeItem<TValue>, Task<IReadOnlyList<TreeItem<TValue>>>>): Loads the children of a node on first expansion. The node must have `HasChildren` set; the returned list is cached and the callback is not invoked again for that node. A failed load stays retryable and raises `LoadError`.
 - `ExpandedIds` (IReadOnlySet<string>): Controlled set of expanded node ids. Use `@bind-ExpandedIds`.
 - `Filter` (Func<TreeItem<TValue>, string, bool>): Custom matcher: receives the node and the trimmed query and returns `true` to keep it. Defaults to a case-insensitive label &quot;contains&quot;. Branches are kept when a descendant matches, so an override usually targets the leaf content only.
+- `Height` (string): CSS height of the virtualized scroll viewport (24rem by default).
 - `ItemTemplate` (RenderFragment<TreeItem<TValue>>): Replaces the default label content. The toggle, icon and checkbox stay in place; the template renders the node&#39;s own content.
 - `Items` (IReadOnlyList<TreeItem<TValue>>): The root nodes of the tree.
 - `NoResultsText` (string): Text of the row shown when the search matches nothing; defaults to the localized &quot;No results.&quot;.
@@ -6936,6 +7066,9 @@ shadcn/ui `Tree` (ReUI): a data-driven, ARIA tree with roving focus, single or m
 - `ShowLines` (bool): Draws a connector line beside the nested groups.
 - `SingleExpand` (bool): Only one branch stays open: expanding a node collapses its siblings.
 - `TreeItemView` (RenderFragment<TreeItem<TValue>>): Alias of `ItemTemplate` for the upstream `TreeItemView` name.
+- `Virtualize` (bool): Virtualizes the visible rows in a fixed-height scroll viewport. Nested groups are flattened for rendering (indentation and `aria-level` keep the hierarchy) so large trees mount only the rows near the viewport.
+- `VirtualizeItemSize` (float): Estimated row height in pixels used by `Virtualize` (32 by default).
+- `VirtualizeOverscanCount` (int): Rows rendered beyond the visible window when `Virtualize` is on (6 by default).
 - `AdditionalAttributes` (IReadOnlyDictionary<string, object>): Any unmatched attribute is splatted onto the root element (`aria-*`, `data-*`, `id`, `@onclick`, …).
 - `Class` (string): Extra classes, merged with the component&#39;s own class list through `Merge`.
 - `Style` (string): Inline style for the root element.
@@ -6943,6 +7076,7 @@ shadcn/ui `Tree` (ReUI): a data-driven, ARIA tree with roving focus, single or m
 - event `ExpandedIdsChanged` (EventCallback<IReadOnlySet<string>>): Raised with the expanded ids after an expand or collapse.
 - event `ItemClick` (EventCallback<TreeItem<TValue>>): Raised with the item after a click on an enabled node. Disabled nodes never raise it.
 - event `ItemContextMenu` (EventCallback<TreeItem<TValue>>): Raised with the item when an enabled node is right-clicked. The browser context menu is suppressed while a handler is attached. Disabled nodes never raise it.
+- event `ItemDrop` (EventCallback<TreeDropEventArgs<TValue>>): Raised when a dragged node is dropped on a target; the tree itself never mutates `Items`.
 - event `LoadError` (EventCallback<Exception>): Raised when `ExpandAsync` throws. The node is not marked as loaded, so expanding it again (or clicking its inline retry button) calls the callback once more.
 - event `SearchTextChanged` (EventCallback<string>): Raised with the new search text on every keystroke and when the clear button is used.
 - event `SelectedValueChanged` (EventCallback<TValue>): Raised when a single selection changes.
@@ -6972,8 +7106,11 @@ Compares the field&#39;s value with another expression, for example a password c
 
 Adapts an arbitrary rule to the validator contract, either as a boolean predicate (`IsValid`) or as a callback that returns the error text (`Validate`).
 
+- `DebounceMilliseconds` (int): Debounce in milliseconds before an asynchronous validation starts; 0 validates immediately.
 - `IsValid` (Func<object, bool>): A predicate that returns `true` when the value is valid.
+- `IsValidAsync` (Func<object, CancellationToken, Task<bool>>): Asynchronous predicate that returns `true` when the value is valid.
 - `Validate` (Func<object, string>): A callback that returns the message when the value is invalid, or `null` when valid.
+- `ValidateAsync` (Func<object, CancellationToken, Task<string>>): Asynchronous validator returning the error message, or `null` when valid. Cancelled when the field changes again, the validator is disposed or another validation supersedes it.
 - `Message` (string): The message shown while the field is invalid. When empty, the validator&#39;s localised default (`DefaultMessage`) is used.
 - `ValidateOnFieldChanged` (bool, default true): When `true` (the default) the field is validated as soon as it changes. When `false` the validator only runs on `EditForm` submission.
 

@@ -4,6 +4,12 @@ namespace DB.Blazor.ShadcnUI.Components;
 
 public partial class Attachment : ShadcnPart
 {
+    /// <summary>The rendered <c>data-slot</c>, <c>attachment</c> by default (FileUpload renders its rows as attachment parts with <c>file-upload-item</c>).</summary>
+    [Parameter] public string DataSlot { get; set; } = "attachment";
+
+    /// <summary>Overrides the <c>data-status</c> value (FileUpload uses its own pending/uploading/complete/error names).</summary>
+    [Parameter] public string? DataStatus { get; set; }
+
     /// <summary><c>idle</c>, <c>uploading</c>, <c>processing</c>, <c>error</c> or <c>done</c>.</summary>
     [Parameter] public AttachmentState State { get; set; } = AttachmentState.Done;
 

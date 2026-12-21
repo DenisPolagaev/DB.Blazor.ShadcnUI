@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Routing;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
@@ -57,6 +58,25 @@ public partial class Button : ShadcnPart
     /// </summary>
     [Parameter]
     public string? Href { get; set; }
+
+    /// <summary>Renders the link branch as a Blazor <c>NavLink</c> that applies <see cref="ActiveClass"/> on the current route.</summary>
+    [Parameter]
+    public bool NavLink { get; set; }
+
+    /// <summary>The class <c>NavLink</c> adds while its route matches; <c>"active"</c> by default.</summary>
+    [Parameter]
+    public string? ActiveClass { get; set; } = "active";
+
+    /// <summary>How <c>NavLink</c> matches the current route; prefix matching by default.</summary>
+    [Parameter]
+    public NavLinkMatch Match { get; set; } = NavLinkMatch.Prefix;
+
+    /// <summary>
+    /// Replaces the component's own root element with an arbitrary element or component while
+    /// keeping its classes, state attributes and event options available through the slot context.
+    /// </summary>
+    [Parameter]
+    public RenderFragment<ShadcnSlotContext>? SlotTemplate { get; set; }
 
     /// <summary>Native <c>target</c> of the link; rendered only when <see cref="Href"/> is set.</summary>
     [Parameter]
@@ -118,6 +138,22 @@ public partial class Button : ShadcnPart
         builder.OpenComponent<Spinner>(0);
         builder.CloseComponent();
     };
+
+    private ShadcnSlotContext Slot => new(
+        Classes,
+        Style,
+        DataSlot,
+        new Dictionary<string, object>(StringComparer.Ordinal)
+        {
+            ["data-variant"] = Variant.ToDataValue(),
+            ["data-size"] = Size.ToDataValue(),
+            ["data-loading"] = Loading ? "true" : "false",
+            ["type"] = Type,
+        },
+        Href,
+        Target,
+        Rel,
+        disabled: Blocked);
 
     private string? Classes => MergeClass(ButtonVariants.Get(Variant, Size));
 }

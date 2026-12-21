@@ -1,7 +1,11 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @inherits ShadcnPart
 
-@if (Href is not null)
+@if (SlotTemplate is not null)
+{
+    @SlotTemplate(Slot)
+}
+else if (Href is not null)
 {
     <a href="@Href" data-slot="marker" data-variant="@Variant.ToDataValue()" data-status="@Status?.ToDataValue()"
        aria-busy="@(Status.IsBusy() ? "true" : null)" class="@Classes" style="@Style"

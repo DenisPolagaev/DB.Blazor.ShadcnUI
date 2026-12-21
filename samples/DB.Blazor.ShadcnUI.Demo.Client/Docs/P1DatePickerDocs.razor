@@ -69,6 +69,15 @@
                     <p class="text-muted-foreground text-sm">Value: @Format(_rangeInline)</p>
                 </div>
             </DocExample>
+
+            <h3 class="docs-example-title">Presets and Natural Language</h3>
+            <DocExample Page="P1DatePickerDocs" Title="Presets and Natural Language" BodyClass="docs-preview-body">
+                <div class="flex w-full max-w-sm flex-col gap-2">
+                    <DatePicker @bind-Value="_presetDate" Inline="true" NaturalLanguageInput="true"
+                                Presets="_presets" AriaLabel="Date with presets" Class="w-full" />
+                    <p class="text-muted-foreground text-sm">Value: @Format(_presetDate)</p>
+                </div>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -92,6 +101,14 @@
     private readonly DateTime _max = new(2026, 11, 30);
     private readonly DateOnly _inlineView = new(2026, 11, 1);
     private readonly CalendarYearRange _years = new(2024, 2032);
+    private DateTime? _presetDate;
+    private readonly DatePickerPreset[] _presets =
+    [
+        DatePickerPreset.Today("Today"),
+        DatePickerPreset.Tomorrow("Tomorrow"),
+        DatePickerPreset.InDays(7, "In a week"),
+        DatePickerPreset.ClearValue(),
+    ];
 
     private static bool IsWeekend(DateOnly day) =>
         day.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday;
@@ -122,5 +139,7 @@
         <DateRangePicker @bind-Value="range" />
 
         <DatePicker Format="dd.MM.yyyy" Min="min" Max="max" @bind-Value="date" />
+
+        <DatePicker @bind-Value="date" NaturalLanguageInput="true" Presets="presets" />
         """;
 }

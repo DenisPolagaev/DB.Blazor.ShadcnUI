@@ -3,4 +3,38 @@
 @inherits ShadcnPart
 
 <ul data-slot="sidebar-menu" data-sidebar="menu" class="@Cn.Merge("cn-sidebar-menu flex w-full min-w-0 flex-col", Class)"
-    style="@Style" @attributes="AdditionalAttributes">@ChildContent</ul>
+    style="@Style" @attributes="AdditionalAttributes">
+    @if (Items is not null)
+    {
+        @foreach (var entry in Items)
+        {
+            var current = entry;
+            <SidebarMenuItem @key="entry.Key ?? entry.Label">
+                @if (ItemTemplate is not null)
+                {
+                    @ItemTemplate(entry)
+                }
+                else
+                {
+                    <SidebarMenuButton Href="@entry.Href" IsActive="@entry.IsActive" Disabled="@entry.Disabled"
+                                       Tooltip="@entry.Tooltip" OnClick="@(args => HandleEntryClickAsync(current))">
+                        @entry.Icon
+                        <span>@entry.Label</span>
+                    </SidebarMenuButton>
+                    @if (!string.IsNullOrWhiteSpace(entry.Badge))
+                    {
+                        <SidebarMenuBadge>@entry.Badge</SidebarMenuBadge>
+                    }
+                    @if (entry.Children is { Count: > 0 })
+                    {
+                        <SidebarMenuSub Items="@entry.Children" ItemTemplate="@ResolvedSubItemTemplate" />
+                    }
+                }
+            </SidebarMenuItem>
+        }
+    }
+    else
+    {
+        @ChildContent
+    }
+</ul>

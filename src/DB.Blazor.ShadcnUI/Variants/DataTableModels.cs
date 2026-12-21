@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Forms;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
@@ -525,6 +526,26 @@ public sealed class DataTableColumn<TItem>
     /// </summary>
     public DataTableColumnType? Type { get; init; }
 
+    /// <summary>
+    /// Optional CLR property name used by the typed <c>UseEditForm</c> row editor to read/write the
+    /// model member; defaults to <see cref="Id"/> (matched case-insensitively).
+    /// </summary>
+    public string? PropertyName { get; init; }
+
+    /// <summary>
+    /// Optional number of columns the body cell spans (<c>colspan</c>). Values are clamped to the
+    /// remaining rendered columns; cells covered by a span are omitted from the row. Ignored by
+    /// <c>RowRender</c> and virtualized columns when the span crosses the window.
+    /// </summary>
+    public Func<TItem, int>? ColSpan { get; init; }
+
+    /// <summary>
+    /// Optional number of item rows the body cell spans (<c>rowspan</c>). Values are clamped to the
+    /// remaining rows on the page; spans stop at group/detail rows. Cells covered by a previous
+    /// row's span are omitted and their <see cref="Cell"/> is not rendered.
+    /// </summary>
+    public Func<TItem, int>? RowSpan { get; init; }
+
     /// <summary>What kind of column filter the toolbar renders for this column.</summary>
     public DataTableColumnFilterKind FilterKind { get; init; } = DataTableColumnFilterKind.None;
 
@@ -705,6 +726,16 @@ public sealed class DataTableRowEdit<TItem>
 
     /// <summary>Whether the form creates a row through <c>AddRowAsync</c>.</summary>
     public bool IsNew { get; internal set; }
+
+    /// <summary>
+    /// The <see cref="EditContext"/> created for the typed <c>UseEditForm</c> row editor, or
+    /// <see langword="null"/> when the table uses text values only. Data annotation validation
+    /// messages live on this context.
+    /// </summary>
+    public EditContext? EditContext { get; internal set; }
+
+    /// <summary>True when the typed edit form has no validation messages (always true without <see cref="EditContext"/>).</summary>
+    public bool IsValid => EditContext is null || EditContext.Validate();
 
     /// <summary>The current text values, keyed by <see cref="DataTableColumn{TItem}.Id"/>.</summary>
     public IReadOnlyDictionary<string, string?> Values => _values;

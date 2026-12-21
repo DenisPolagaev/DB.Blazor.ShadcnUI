@@ -1,5 +1,12 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @inherits ShadcnPart
 
-<div data-slot="item" data-variant="@VariantName" data-size="@SizeName" class="@Classes" style="@Style"
-     @attributes="AdditionalAttributes">@ChildContent</div>
+@if (SlotTemplate is not null)
+{
+    @SlotTemplate(Slot)
+}
+else
+{
+    <div data-slot="item" data-variant="@VariantName" data-size="@SizeName" class="@Classes" style="@Style"
+         @attributes="AdditionalAttributes">@ChildContent</div>
+}

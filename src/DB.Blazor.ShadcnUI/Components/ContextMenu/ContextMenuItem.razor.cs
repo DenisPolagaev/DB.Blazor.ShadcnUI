@@ -36,5 +36,18 @@ public partial class ContextMenuItem : ShadcnPart
     private Task HandleKeyDownAsync(KeyboardEventArgs args) =>
         args.Key is "Enter" or " " ? HandleClickAsync() : Task.CompletedTask;
 
+    /// <summary>Replaces the default menu item element with an arbitrary element or component.</summary>
+    [Parameter] public RenderFragment<ShadcnSlotContext>? SlotTemplate { get; set; }
+
+    private ShadcnSlotContext Slot => new(Classes, Style, "context-menu-item",
+        new Dictionary<string, object>(StringComparer.Ordinal)
+        {
+            ["role"] = "menuitem",
+            ["data-inset"] = Inset ? "true" : "false",
+            ["data-variant"] = Variant == DropdownMenuItemVariant.Destructive ? "destructive" : "default",
+            ["data-disabled"] = Disabled ? "true" : "false",
+            ["tabindex"] = "-1",
+        }, disabled: Disabled);
+
     private string? Classes => MergeClass("cn-context-menu-item group/context-menu-item relative flex cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0");
 }

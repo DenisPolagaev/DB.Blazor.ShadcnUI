@@ -14,16 +14,21 @@ public static class ButtonGroupVariants
     /// <c>asChild</c> merges the props into the child). The extra <c>[&amp;&gt;.contents…]</c>
     /// selectors apply the same adjacency rules to the control inside that box.
     /// </remarks>
+    /// <remarks>
+    /// The right/bottom edge rule only looks at a following real segment: closed floating content
+    /// renders its stable portal host as a trailing sibling (of every menu/popover/select content)
+    /// and that empty host must not make the last trigger look like a middle segment.
+    /// </remarks>
     public static string Orientation(ShadcnOrientation orientation) =>
         orientation == ShadcnOrientation.Vertical
             ? "cn-button-group-orientation-vertical flex-col [&>*:not(:first-child)]:rounded-t-none " +
               "[&>*:not(:first-child)]:border-t-0 [&>*:not(:last-child)]:rounded-b-none " +
               "[&>.contents:not(:first-child)>*]:rounded-t-none [&>.contents:not(:first-child)>*]:border-t-0 " +
-              "[&>.contents:not(:last-child)>*]:rounded-b-none"
+              "[&>.contents:has(~[data-slot]:not([data-slot$='portal-host']))>*]:rounded-b-none"
             : "cn-button-group-orientation-horizontal [&>*:not(:first-child)]:rounded-l-none " +
               "[&>*:not(:first-child)]:border-l-0 [&>*:not(:last-child)]:rounded-r-none " +
               "[&>.contents:not(:first-child)>*]:rounded-l-none [&>.contents:not(:first-child)>*]:border-l-0 " +
-              "[&>.contents:not(:last-child)>*]:rounded-r-none";
+              "[&>.contents:has(~[data-slot]:not([data-slot$='portal-host']))>*]:rounded-r-none";
 
     /// <summary><c>buttonGroupVariants({ orientation })</c>.</summary>
     /// <remarks>The class lists are precomputed; the property is read on every render.</remarks>

@@ -22,9 +22,6 @@ public partial class DropdownMenu : ShadcnFloatingRoot
     [Parameter]
     public bool Loop { get; set; } = true;
 
-    /// <summary>Text direction of the panel: <c>ltr</c>, <c>rtl</c> or <see langword="null"/> for the document default.</summary>
-    [Parameter]
-    public string? Dir { get; set; }
 
     /// <summary>Prevents the trigger from opening the menu.</summary>
     [Parameter]

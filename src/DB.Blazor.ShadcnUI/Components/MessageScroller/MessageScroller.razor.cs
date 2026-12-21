@@ -20,6 +20,17 @@ public sealed record MessageScrollerSettings(
     double ScrollPreviousItemPeek = 64,
     double ScrollMargin = 0);
 
+/// <summary>The observable snapshot of a <see cref="MessageScroller"/>: the scroll flags and visibility state.</summary>
+/// <param name="IsScrollable">True when the transcript overflows the viewport.</param>
+/// <param name="IsAtStart">True when the oldest visible content is the first row.</param>
+/// <param name="IsAtEnd">True when the newest visible content is the last row.</param>
+/// <param name="Visibility">The visible message ids and current anchor.</param>
+public sealed record MessageScrollerState(
+    bool IsScrollable,
+    bool IsAtStart,
+    bool IsAtEnd,
+    MessageScrollerVisibility Visibility);
+
 /// <summary>
 /// shadcn/ui <c>MessageScroller</c>: the styled frame that owns the scroll state of a chat
 /// transcript and lays out the viewport, content and controls.
@@ -101,6 +112,22 @@ public partial class MessageScroller : ShadcnPart, IAsyncDisposable
     /// <summary>The latest visibility snapshot, <see cref="MessageScrollerVisibility.Empty"/> until tracked.</summary>
     public MessageScrollerVisibility Visibility => _visibility;
 
+    /// <summary>The complete public scroll state snapshot, safe to read from external controls.</summary>
+    public MessageScrollerState State => new(_scrollable, _atStart, _atEnd, _visibility);
+
+    /// <summary>True when the transcript can be scrolled toward the first message.</summary>
+    public bool CanScrollToStart => !_atStart;
+
+    /// <summary>True when the transcript can be scrolled toward the latest message.</summary>
+    public bool CanScrollToEnd => !_atEnd;
+
+    /// <summary>
+    /// Raised with the new <see cref="MessageScrollerState"/> whenever the scroll flags change, so
+    /// external controls can bind without subscribing to internal events.
+    /// </summary>
+    [Parameter]
+    public EventCallback<MessageScrollerState> ScrollStateChanged { get; set; }
+
     /// <summary>True until the opening position has been applied by the module.</summary>
     internal bool PendingScroll => _pendingScroll;
 
@@ -125,6 +152,10 @@ public partial class MessageScroller : ShadcnPart, IAsyncDisposable
     /// <summary>True when the viewport has something to scroll toward <paramref name="direction"/>.</summary>
     internal bool IsDirectionActive(MessageScrollerDirection direction) =>
         direction == MessageScrollerDirection.Start ? !_atStart : !_atEnd;
+
+    /// <summary>True when scrolling toward <paramref name="direction"/> has somewhere to go.</summary>
+    /// <param name="direction">The target edge.</param>
+    public bool CanScroll(MessageScrollerDirection direction) => IsDirectionActive(direction);
 
     /// <inheritdoc />
     protected override void OnInitialized() =>
@@ -176,13 +207,16 @@ public partial class MessageScroller : ShadcnPart, IAsyncDisposable
     /// <param name="atStart">True when the viewport is at the first row.</param>
     /// <param name="atEnd">True when the viewport is at the latest message.</param>
     [JSInvokable]
-    public Task OnScrollState(bool scrollable, bool atStart, bool atEnd)
+    public async Task OnScrollState(bool scrollable, bool atStart, bool atEnd)
     {
         _scrollable = scrollable;
         _atStart = atStart;
         _atEnd = atEnd;
         StateChanged?.Invoke();
-        return Task.CompletedTask;
+        if (ScrollStateChanged.HasDelegate)
+        {
+            await ScrollStateChanged.InvokeAsync(State);
+        }
     }
 
     /// <summary>

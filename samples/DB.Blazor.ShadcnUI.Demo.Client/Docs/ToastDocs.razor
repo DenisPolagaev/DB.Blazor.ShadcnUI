@@ -19,6 +19,12 @@
             The toast component has been deprecated. Use the
             <a href="docs/components/sonner">sonner</a> component instead.
         </p>
+        <p class="docs-section-text">
+            There is deliberately one implementation of toasts in the library: the composable
+            <code>Toaster</code> host plus the scoped <code>ToastService</code> (the Sonner port).
+            The old <code>Toast</code> name remains a documented service alias rather than a second
+            component family, so both spellings share the same queue, timers and swipe-to-dismiss.
+        </p>
 
         <h2 class="docs-h2" id="per-toast-options">Per-toast options</h2>
         <p class="docs-section-text">

@@ -1,19 +1,30 @@
 @namespace DB.Blazor.ShadcnUI.Components
+@using Microsoft.AspNetCore.Components.Routing
 @inherits ShadcnPart
 
-@if (Href is not null)
+@if (SlotTemplate is not null)
 {
-    <a href="@Href" aria-current="@(IsActive ? "page" : null)" data-slot="pagination-link"
+    @SlotTemplate(Slot)
+}
+else if (Href is not null && NavLink)
+{
+    <NavLink href="@Href" Match="@Match" ActiveClass="@ActiveClass" aria-current="@(IsActive ? "page" : null)"
+             data-slot="pagination-link" data-active="@(IsActive ? "true" : "false")" class="@Classes"
+             style="@Style" @onclick="OnClick" @attributes="AdditionalAttributes">@ChildContent</NavLink>
+}
+else if (Href is not null)
+{
+    <a href="@Href" aria-current="@(IsActive ? "page" : null)" aria-disabled="@(Disabled ? "true" : null)" tabindex="@(Disabled ? "-1" : null)" data-slot="pagination-link"
        data-active="@(IsActive ? "true" : "false")" class="@Classes" style="@Style"
-       @onclick="OnClick" @attributes="AdditionalAttributes">@ChildContent</a>
+       @onclick="HandleClickAsync" @onclick:preventDefault="@Disabled" @attributes="AdditionalAttributes">@ChildContent</a>
 }
 else if (OnClick.HasDelegate)
 {
     @* Without an href an <a> is not focusable and does not fire on Enter, so a callback-driven
        page link has to be a real button. *@
-    <button type="button" aria-current="@(IsActive ? "page" : null)" data-slot="pagination-link"
+    <button type="button" aria-current="@(IsActive ? "page" : null)" disabled="@Disabled" data-slot="pagination-link"
             data-active="@(IsActive ? "true" : "false")" class="@Classes" style="@Style"
-            @onclick="OnClick" @attributes="AdditionalAttributes">@ChildContent</button>
+            @onclick="HandleClickAsync" @attributes="AdditionalAttributes">@ChildContent</button>
 }
 else
 {

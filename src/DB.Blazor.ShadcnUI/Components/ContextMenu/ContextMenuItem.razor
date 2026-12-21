@@ -1,10 +1,17 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @inherits ShadcnPart
 
-<div role="menuitem" data-slot="context-menu-item" data-inset="@(Inset ? "true" : null)"
-     data-variant="@(Variant == DropdownMenuItemVariant.Destructive ? "destructive" : "default")"
-     data-disabled="@(Disabled ? "true" : null)" aria-disabled="@(Disabled ? "true" : null)" tabindex="-1"
-     class="@Classes" style="@Style" @onclick="HandleClickAsync" @keydown="HandleKeyDownAsync"
-     @attributes="AdditionalAttributes">
-    @ChildContent
-</div>
+@if (SlotTemplate is not null)
+{
+    @SlotTemplate(Slot)
+}
+else
+{
+    <div role="menuitem" data-slot="context-menu-item" data-inset="@(Inset ? "true" : null)"
+         data-variant="@(Variant == DropdownMenuItemVariant.Destructive ? "destructive" : "default")"
+         data-disabled="@(Disabled ? "true" : null)" aria-disabled="@(Disabled ? "true" : null)" tabindex="-1"
+         class="@Classes" style="@Style" @onclick="HandleClickAsync" @keydown="HandleKeyDownAsync"
+         @attributes="AdditionalAttributes">
+        @ChildContent
+    </div>
+}

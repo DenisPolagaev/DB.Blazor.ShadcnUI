@@ -3088,6 +3088,21 @@
           "isComponent": true,
           "parameters": [
             {
+              "name": "DataSlot",
+              "type": "string",
+              "default": "\u0022attachment\u0022",
+              "summary": "The rendered \u003Ccode\u003Edata-slot\u003C/code\u003E, \u003Ccode\u003Eattachment\u003C/code\u003E by default (FileUpload renders its rows as attachment parts with \u003Ccode\u003Efile-upload-item\u003C/code\u003E).",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "DataStatus",
+              "type": "string",
+              "summary": "Overrides the \u003Ccode\u003Edata-status\u003C/code\u003E value (FileUpload uses its own pending/uploading/complete/error names).",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "Orientation",
               "type": "ShadcnOrientation",
               "default": "Horizontal",
@@ -3159,6 +3174,21 @@
           "isComponent": true,
           "parameters": [
             {
+              "name": "DataSlot",
+              "type": "string",
+              "default": "\u0022attachment-action\u0022",
+              "summary": "The rendered \u003Ccode\u003Edata-slot\u003C/code\u003E, \u003Ccode\u003Eattachment-action\u003C/code\u003E by default.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Disabled",
+              "type": "bool",
+              "summary": "Disables the action button.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "Size",
               "type": "ButtonSize",
               "default": "IconXs",
@@ -3203,7 +3233,16 @@
               "inherited": true
             }
           ],
-          "events": [],
+          "events": [
+            {
+              "name": "OnClick",
+              "type": "EventCallback\u003CMouseEventArgs\u003E",
+              "default": "Microsoft.AspNetCore.Components.EventCall\u2026",
+              "summary": "Click handler forwarded to the underlying button.",
+              "required": false,
+              "inherited": false
+            }
+          ],
           "properties": [],
           "methods": []
         },
@@ -3334,6 +3373,14 @@
           "summary": "A group inside a Attachment.",
           "isComponent": true,
           "parameters": [
+            {
+              "name": "DataSlot",
+              "type": "string",
+              "default": "\u0022attachment-group\u0022",
+              "summary": "The rendered \u003Ccode\u003Edata-slot\u003C/code\u003E, \u003Ccode\u003Eattachment-group\u003C/code\u003E by default (FileUpload reuses the group as its queue).",
+              "required": false,
+              "inherited": false
+            },
             {
               "name": "AdditionalAttributes",
               "type": "IReadOnlyDictionary\u003Cstring, object\u003E",
@@ -3466,6 +3513,13 @@
               "name": "Href",
               "type": "string",
               "summary": "When set the trigger renders as a link (shadcn\u0026#39;s \u003Ccode\u003EasChild\u003C/code\u003E); \u003Ccode\u003Etype\u003C/code\u003E is then omitted.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "SlotTemplate",
+              "type": "RenderFragment\u003CShadcnSlotContext\u003E",
+              "summary": "Replaces the default element with an arbitrary element or component.",
               "required": false,
               "inherited": false
             },
@@ -4347,10 +4401,39 @@
               "inherited": false
             },
             {
+              "name": "ItemTemplate",
+              "type": "RenderFragment\u003CBreadcrumbEntry\u003E",
+              "summary": "Replaces the default label rendering of each \u003Ccode\u003EItems\u003C/code\u003E entry.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Items",
+              "type": "IReadOnlyList\u003CBreadcrumbEntry\u003E",
+              "summary": "Data-driven entries rendered instead of \u003Ccode\u003EChildContent\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "Role",
               "type": "string",
               "default": "\u0022navigation\u0022",
               "summary": "ARIA role of the landmark, \u003Ccode\u003Enavigation\u003C/code\u003E by default.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "SeparatorTemplate",
+              "type": "RenderFragment",
+              "summary": "Optional custom separator content used between \u003Ccode\u003EItems\u003C/code\u003E entries.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "ShowSeparators",
+              "type": "bool",
+              "default": "true",
+              "summary": "Renders a separator between \u003Ccode\u003EItems\u003C/code\u003E entries (\u003Ccode\u003Etrue\u003C/code\u003E by default).",
               "required": false,
               "inherited": false
             },
@@ -4468,9 +4551,39 @@
           "isComponent": true,
           "parameters": [
             {
+              "name": "ActiveClass",
+              "type": "string",
+              "default": "\u0022active\u0022",
+              "summary": "The active class applied by \u003Ccode\u003ENavLink\u003C/code\u003E; \u003Ccode\u003E\u0026quot;active\u0026quot;\u003C/code\u003E by default.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "Href",
               "type": "string",
               "summary": "Link target.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Match",
+              "type": "NavLinkMatch",
+              "default": "Prefix",
+              "summary": "How \u003Ccode\u003ENavLink\u003C/code\u003E matches the current route; prefix matching by default.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "NavLink",
+              "type": "bool",
+              "summary": "Renders a Blazor \u003Ccode\u003ENavLink\u003C/code\u003E for \u003Ccode\u003EHref\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "SlotTemplate",
+              "type": "RenderFragment\u003CShadcnSlotContext\u003E",
+              "summary": "Replaces the default anchor with an arbitrary element or component.",
               "required": false,
               "inherited": false
             },
@@ -4727,6 +4840,13 @@
               "inherited": false
             },
             {
+              "name": "SlotTemplate",
+              "type": "RenderFragment\u003CShadcnSlotContext\u003E",
+              "summary": "Replaces the default element with an arbitrary element or component.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "AdditionalAttributes",
               "type": "IReadOnlyDictionary\u003Cstring, object\u003E",
               "summary": "Any unmatched attribute is splatted onto the root element (\u003Ccode\u003Earia-*\u003C/code\u003E, \u003Ccode\u003Edata-*\u003C/code\u003E, \u003Ccode\u003Eid\u003C/code\u003E, \u003Ccode\u003E@onclick\u003C/code\u003E, \u2026).",
@@ -4878,6 +4998,14 @@
           "isComponent": true,
           "parameters": [
             {
+              "name": "ActiveClass",
+              "type": "string",
+              "default": "\u0022active\u0022",
+              "summary": "The class \u003Ccode\u003ENavLink\u003C/code\u003E adds while its route matches; \u003Ccode\u003E\u0026quot;active\u0026quot;\u003C/code\u003E by default.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "DataSlot",
               "type": "string",
               "default": "\u0022button\u0022",
@@ -4921,6 +5049,21 @@
               "inherited": false
             },
             {
+              "name": "Match",
+              "type": "NavLinkMatch",
+              "default": "Prefix",
+              "summary": "How \u003Ccode\u003ENavLink\u003C/code\u003E matches the current route; prefix matching by default.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "NavLink",
+              "type": "bool",
+              "summary": "Renders the link branch as a Blazor \u003Ccode\u003ENavLink\u003C/code\u003E that applies \u003Ccode\u003EActiveClass\u003C/code\u003E on the current route.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "Rel",
               "type": "string",
               "summary": "Native \u003Ccode\u003Erel\u003C/code\u003E of the link; rendered only when \u003Ccode\u003EHref\u003C/code\u003E is set.",
@@ -4932,6 +5075,13 @@
               "type": "ButtonSize",
               "default": "Default",
               "summary": "Control size, \u003Ccode\u003Edefault\u003C/code\u003E out of the box.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "SlotTemplate",
+              "type": "RenderFragment\u003CShadcnSlotContext\u003E",
+              "summary": "Replaces the component\u0026#39;s own root element with an arbitrary element or component while keeping its classes, state attributes and event options available through the slot context.",
               "required": false,
               "inherited": false
             },
@@ -5480,6 +5630,14 @@
             }
           ],
           "events": [
+            {
+              "name": "DayFocused",
+              "type": "EventCallback\u003CDateOnly\u003E",
+              "default": "Microsoft.AspNetCore.Components.EventCall\u2026",
+              "summary": "Raised when a day receives keyboard focus (the roving tab stop moves to it).",
+              "required": false,
+              "inherited": false
+            },
             {
               "name": "MonthChanged",
               "type": "EventCallback\u003CDateOnly?\u003E",
@@ -6539,7 +6697,7 @@
           "name": "Chart",
           "displayName": "Chart",
           "fullName": "DB.Blazor.ShadcnUI.Components.Chart",
-          "summary": "The port\u0026#39;s replacement for a Recharts chart (\u003Ccode\u003EBarChart\u003C/code\u003E/\u003Ccode\u003ELineChart\u003C/code\u003E/\u003Ccode\u003EAreaChart\u003C/code\u003E): a real, static SVG chart with a band scale for categories, a nice linear value scale, grouped and stacked bars, lines, stacked areas, a hover band per category, and a tooltip/legend host.",
+          "summary": "Interactive, scale and data-loading extensions of \u003Ccode\u003EChart\u003C/code\u003E: logarithmic value axes, wheel zoom/drag pan with an imperative API, RTL metadata, animation flags and an async \u003Ccode\u003ELoadData\u003C/code\u003E source.",
           "remarks": "Recharts wraps its chart in a \u003Ccode\u003EResponsiveContainer\u003C/code\u003E that measures the parent and re-lays out on resize. The port does the same: \u003Ccode\u003EChartContainer\u003C/code\u003E reports its measured box through \u003Ccode\u003Edp-chart.js\u003C/code\u003E (a \u003Ccode\u003EResizeObserver\u003C/code\u003E) and the chart redraws in that box. Before the first measurement \u2014 and whenever the container is not \u003Ccode\u003EResponsive\u003C/code\u003E \u2014 the SVG falls back to the static coordinate system (\u003Ccode\u003EWidth\u003C/code\u003E \u0026#215; \u003Ccode\u003EHeight\u003C/code\u003E). The drawing always scales through its \u003Ccode\u003EviewBox\u003C/code\u003E, so it never stretches.",
           "isComponent": true,
           "parameters": [
@@ -6557,6 +6715,22 @@
               "default": "DB.Blazor.ShadcnUI.Components.ChartSeries\u2026",
               "summary": "The series drawn on top of one another. Bars with the same \u003Ccode\u003EStackId\u003C/code\u003E share a slot in the category band and stack; areas with the same stack id stack their fills; every other series is grouped side by side.",
               "required": true,
+              "inherited": false
+            },
+            {
+              "name": "Animated",
+              "type": "bool",
+              "default": "true",
+              "summary": "Use the animated enter state hook on the root; on by default.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "AnimationDurationMs",
+              "type": "int",
+              "default": "500",
+              "summary": "Duration of the enter animation in milliseconds (500 by default).",
+              "required": false,
               "inherited": false
             },
             {
@@ -6581,6 +6755,27 @@
               "inherited": false
             },
             {
+              "name": "Dir",
+              "type": "string",
+              "summary": "Text direction; inherited from \u003Ccode\u003EDirectionProvider\u003C/code\u003E when omitted.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "EnablePan",
+              "type": "bool",
+              "summary": "Allows dragging the plot to pan while zoomed.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "EnableZoom",
+              "type": "bool",
+              "summary": "Allows the mouse wheel to zoom the chart between \u003Ccode\u003EMinZoom\u003C/code\u003E and \u003Ccode\u003EMaxZoom\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "Height",
               "type": "double",
               "default": "200",
@@ -6593,6 +6788,27 @@
               "type": "ChartLayout",
               "default": "Horizontal",
               "summary": "Recharts\u0026#39; \u003Ccode\u003Elayout\u003C/code\u003E: categories along X (the default) or along Y for a horizontal bar chart (\u003Ccode\u003Elayout=\u0026quot;vertical\u0026quot;\u003C/code\u003E).",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "LoadData",
+              "type": "Func\u003CCancellationToken, Task\u003CChartLoadResult\u003E\u003E",
+              "summary": "Loads the chart data asynchronously once after the first render. The result replaces \u003Ccode\u003EData\u003C/code\u003E and \u003Ccode\u003ESeries\u003C/code\u003E for this instance; errors are raised through \u003Ccode\u003ELoadError\u003C/code\u003E and rendered as an accessible message when \u003Ccode\u003ELoadErrorText\u003C/code\u003E is set.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "LoadErrorText",
+              "type": "string",
+              "summary": "Optional error text rendered when \u003Ccode\u003ELoadData\u003C/code\u003E throws.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "LoadingText",
+              "type": "string",
+              "summary": "Accessible text rendered while \u003Ccode\u003ELoadData\u003C/code\u003E is running; defaults to a localized \u0026quot;Loading\u0026quot;.",
               "required": false,
               "inherited": false
             },
@@ -6621,6 +6837,29 @@
               "name": "MarginTop",
               "type": "double?",
               "summary": "The top margin of the plot; \u003Ccode\u003Enull\u003C/code\u003E uses the engine default (\u003Ccode\u003E8\u003C/code\u003E).",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "MaxZoom",
+              "type": "double",
+              "default": "8",
+              "summary": "Largest zoom factor (8 by default).",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "MinZoom",
+              "type": "double",
+              "default": "1",
+              "summary": "Smallest zoom factor (1 by default).",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "SankeyLinks",
+              "type": "IReadOnlyList\u003CChartSankeyLink\u003E",
+              "summary": "Directed flows of a \u003Ccode\u003ESankey\u003C/code\u003E diagram.",
               "required": false,
               "inherited": false
             },
@@ -6716,6 +6955,14 @@
               "inherited": false
             },
             {
+              "name": "YAxisScale",
+              "type": "ChartScale",
+              "default": "Linear",
+              "summary": "Scale of the value axis; linear by default.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "YAxisTickCount",
               "type": "int?",
               "summary": "Recharts\u0026#39; \u003Ccode\u003EtickCount\u003C/code\u003E of the value axis; \u003Ccode\u003Enull\u003C/code\u003E uses four intervals.",
@@ -6751,7 +6998,32 @@
               "inherited": true
             }
           ],
-          "events": [],
+          "events": [
+            {
+              "name": "DataLoaded",
+              "type": "EventCallback\u003CChartLoadResult\u003E",
+              "default": "Microsoft.AspNetCore.Components.EventCall\u2026",
+              "summary": "Raised after \u003Ccode\u003ELoadData\u003C/code\u003E returned a non-null result and the chart adopted it.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "LoadError",
+              "type": "EventCallback\u003CException\u003E",
+              "default": "Microsoft.AspNetCore.Components.EventCall\u2026",
+              "summary": "Raised when \u003Ccode\u003ELoadData\u003C/code\u003E throws.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "ZoomChanged",
+              "type": "EventCallback\u003Cdouble\u003E",
+              "default": "Microsoft.AspNetCore.Components.EventCall\u2026",
+              "summary": "Raised with the new zoom factor after wheel or imperative zooming.",
+              "required": false,
+              "inherited": false
+            }
+          ],
           "properties": [],
           "methods": []
         },
@@ -9231,6 +9503,13 @@
               "inherited": true
             },
             {
+              "name": "AnchorSelector",
+              "type": "string",
+              "summary": "CSS selector of an explicit anchor element (for example \u003Ccode\u003E#composer\u003C/code\u003E or \u003Ccode\u003E[data-anchor]\u003C/code\u003E). Takes precedence over \u003Ccode\u003EAnchorId\u003C/code\u003E and the trigger, which allows a panel to be positioned against an arbitrary element on the page.",
+              "required": false,
+              "inherited": true
+            },
+            {
               "name": "AriaLabel",
               "type": "string",
               "summary": "The accessible name; when omitted the consumer\u0026#39;s own label wiring is used.",
@@ -9262,6 +9541,13 @@
               "name": "DefaultOpen",
               "type": "bool",
               "summary": "Initial state of an uncontrolled root.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Dir",
+              "type": "string",
+              "summary": "Text direction of the panel (\u003Ccode\u003Eltr\u003C/code\u003E or \u003Ccode\u003Ertl\u003C/code\u003E). When omitted the nearest \u003Ccode\u003EDirectionProvider\u003C/code\u003E supplies it; the panel writes \u003Ccode\u003Edir\u003C/code\u003E on its own root so a portalled panel keeps the direction after it leaves the provider\u0026#39;s DOM subtree.",
               "required": false,
               "inherited": true
             },
@@ -9600,6 +9886,14 @@
               "inherited": true
             },
             {
+              "name": "AvoidCollisions",
+              "type": "bool",
+              "default": "true",
+              "summary": "Flips the panel to the opposite side and shifts it along the cross axis when the preferred placement would leave the viewport; \u003Ccode\u003Etrue\u003C/code\u003E by default.",
+              "required": false,
+              "inherited": true
+            },
+            {
               "name": "ChildContent",
               "type": "RenderFragment",
               "summary": "The content rendered inside the part.",
@@ -9610,6 +9904,14 @@
               "name": "Class",
               "type": "string",
               "summary": "Extra classes, merged with the component\u0026#39;s own class list through \u003Ccode\u003EMerge\u003C/code\u003E.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "CollisionPadding",
+              "type": "double",
+              "default": "8",
+              "summary": "Minimum distance in pixels kept between the panel and the viewport edge (8 by default).",
               "required": false,
               "inherited": true
             },
@@ -9640,6 +9942,13 @@
               "type": "double",
               "default": "6",
               "summary": "Gap in pixels between the trigger and the panel.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Sticky",
+              "type": "bool",
+              "summary": "Keeps the panel pinned inside the viewport with \u003Ccode\u003ECollisionPadding\u003C/code\u003E when the anchor scrolls away instead of letting it leave the screen (off by default).",
               "required": false,
               "inherited": true
             },
@@ -10199,6 +10508,27 @@
           "isComponent": true,
           "parameters": [
             {
+              "name": "EmptyText",
+              "type": "string",
+              "summary": "Text of the empty state in the data-driven mode; localizes to \u0026quot;No results found\u0026quot; by default.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "ItemTemplate",
+              "type": "RenderFragment\u003CCommandEntry\u003E",
+              "summary": "Replaces the default label/shortcut content of each \u003Ccode\u003EItems\u003C/code\u003E entry.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Items",
+              "type": "IReadOnlyList\u003CCommandEntry\u003E",
+              "summary": "Data-driven items rendered instead of \u003Ccode\u003EChildContent\u003C/code\u003E: the root generates the input, list, empty state, groups and items.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "Label",
               "type": "string",
               "summary": "The accessible name of the listbox.",
@@ -10213,10 +10543,25 @@
               "inherited": false
             },
             {
+              "name": "Placeholder",
+              "type": "string",
+              "summary": "Placeholder of the generated search input.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "ShouldFilter",
               "type": "bool",
               "default": "true",
               "summary": "Filters the items by the input value (cmdk\u0026#39;s \u003Ccode\u003EshouldFilter\u003C/code\u003E, on by default).",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "ShowInput",
+              "type": "bool",
+              "default": "true",
+              "summary": "Renders the search input in the data-driven mode; \u003Ccode\u003Etrue\u003C/code\u003E by default.",
               "required": false,
               "inherited": false
             },
@@ -10249,7 +10594,16 @@
               "inherited": true
             }
           ],
-          "events": [],
+          "events": [
+            {
+              "name": "OnSelect",
+              "type": "EventCallback\u003CCommandEntry\u003E",
+              "default": "Microsoft.AspNetCore.Components.EventCall\u2026",
+              "summary": "Raised with the selected entry before the entry\u0026#39;s own \u003Ccode\u003EOnSelect\u003C/code\u003E callback runs.",
+              "required": false,
+              "inherited": false
+            }
+          ],
           "properties": [],
           "methods": []
         },
@@ -11229,13 +11583,6 @@
               "inherited": false
             },
             {
-              "name": "Dir",
-              "type": "string",
-              "summary": "Text direction of the panel: \u003Ccode\u003Eltr\u003C/code\u003E, \u003Ccode\u003Ertl\u003C/code\u003E or \u003Ccode\u003Enull\u003C/code\u003E for the document default.",
-              "required": false,
-              "inherited": false
-            },
-            {
               "name": "Disabled",
               "type": "bool",
               "summary": "Prevents the trigger from opening the menu.",
@@ -11279,6 +11626,13 @@
               "inherited": true
             },
             {
+              "name": "AnchorSelector",
+              "type": "string",
+              "summary": "CSS selector of an explicit anchor element (for example \u003Ccode\u003E#composer\u003C/code\u003E or \u003Ccode\u003E[data-anchor]\u003C/code\u003E). Takes precedence over \u003Ccode\u003EAnchorId\u003C/code\u003E and the trigger, which allows a panel to be positioned against an arbitrary element on the page.",
+              "required": false,
+              "inherited": true
+            },
+            {
               "name": "ChildContent",
               "type": "RenderFragment",
               "summary": "Trigger \u002B content.",
@@ -11303,6 +11657,13 @@
               "name": "DefaultOpen",
               "type": "bool",
               "summary": "Initial state of an uncontrolled root.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Dir",
+              "type": "string",
+              "summary": "Text direction of the panel (\u003Ccode\u003Eltr\u003C/code\u003E or \u003Ccode\u003Ertl\u003C/code\u003E). When omitted the nearest \u003Ccode\u003EDirectionProvider\u003C/code\u003E supplies it; the panel writes \u003Ccode\u003Edir\u003C/code\u003E on its own root so a portalled panel keeps the direction after it leaves the provider\u0026#39;s DOM subtree.",
               "required": false,
               "inherited": true
             },
@@ -11527,6 +11888,13 @@
               "name": "Inset",
               "type": "bool",
               "summary": "Indents the item to line up with items that have an indicator.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "SlotTemplate",
+              "type": "RenderFragment\u003CShadcnSlotContext\u003E",
+              "summary": "Replaces the default menu item element with an arbitrary element or component.",
               "required": false,
               "inherited": false
             },
@@ -13036,6 +13404,13 @@
               "inherited": false
             },
             {
+              "name": "UseEditForm",
+              "type": "bool",
+              "summary": "Uses an \u003Ccode\u003EEditForm\u003C/code\u003E with \u003Ccode\u003EDataAnnotationsValidator\u003C/code\u003E for the default row editor. The generated editors write the matching CLR property (see \u003Ccode\u003EPropertyName\u003C/code\u003E, defaulting to \u003Ccode\u003EId\u003C/code\u003E) on the row item, so \u003Ccode\u003E[Required]\u003C/code\u003E/\u003Ccode\u003E[Range]\u003C/code\u003E/\u003Ccode\u003E[EmailAddress]\u003C/code\u003E rules block saving until the model is valid. Cancel restores the captured property values; a validation summary renders inside the form.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "Virtualize",
               "type": "bool",
               "summary": "Renders only the rows inside the scroll viewport (\u003Ccode\u003EVirtualize\u003C/code\u003E instead of a plain \u003Ccode\u003Eforeach\u003C/code\u003E). Off by default: it changes the DOM (spacer \u003Ccode\u003Etr\u003C/code\u003E elements) and requires a scrolling ancestor, so it is opt-in for tables that opt out of paging.",
@@ -13202,6 +13577,13 @@
               "name": "RowEdit",
               "type": "EventCallback\u003CTItem\u003E",
               "summary": "Raised when an existing row enters edit mode (the edit button or \u003Ccode\u003EStartRowEditAsync\u003C/code\u003E). The argument is the row item being edited; a create raises \u003Ccode\u003ERowCreate\u003C/code\u003E instead.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "RowEditValidated",
+              "type": "EventCallback\u003Cbool\u003E",
+              "summary": "Raised after the \u003Ccode\u003EEditForm\u003C/code\u003E of a row was validated; the argument is \u003Ccode\u003Etrue\u003C/code\u003E when the item is valid and was saved. Only fires when \u003Ccode\u003EUseEditForm\u003C/code\u003E is on.",
               "required": false,
               "inherited": false
             },
@@ -13767,6 +14149,13 @@
               "inherited": false
             },
             {
+              "name": "NaturalLanguageInput",
+              "type": "bool",
+              "summary": "Recognises relative date phrases in the typed input (\u0026quot;today\u0026quot;, \u0026quot;tomorrow\u0026quot;, \u0026quot;in 3 days\u0026quot;, \u0026quot;next monday\u0026quot; and their Russian equivalents) in addition to the culture formats and \u003Ccode\u003EParseInput\u003C/code\u003E. Off by default; when \u003Ccode\u003EParseInput\u003C/code\u003E is supplied it is tried first and the natural-language parser is used as a fallback.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "Open",
               "type": "bool",
               "summary": "Controlled open state of the popover (\u003Ccode\u003E@bind-Open\u003C/code\u003E).",
@@ -13777,6 +14166,20 @@
               "name": "ParseInput",
               "type": "Func\u003Cstring, DateTime?\u003E",
               "summary": "Overrides how typed text is parsed. Return the parsed value or \u003Ccode\u003Enull\u003C/code\u003E to reject the draft (which reverts to the committed value). When \u003Ccode\u003Enull\u003C/code\u003E the built-in culture/common/ISO parser is used. The returned value is still clamped to \u003Ccode\u003EMin\u003C/code\u003E/\u003Ccode\u003EMax\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "PresetTemplate",
+              "type": "RenderFragment\u003CDatePickerPreset\u003E",
+              "summary": "Replaces the default preset button label with arbitrary content.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Presets",
+              "type": "IReadOnlyList\u003CDatePickerPreset\u003E",
+              "summary": "Quick-action presets rendered above the calendar (for example \u0026quot;Today\u0026quot;, \u0026quot;Tomorrow\u0026quot;, \u0026quot;In 7 days\u0026quot;, or a clearing preset). Ignored by \u003Ccode\u003EMultiple\u003C/code\u003E only for clearing: selecting a preset toggles that date in the multiple selection.",
               "required": false,
               "inherited": false
             },
@@ -15965,13 +16368,6 @@
               "inherited": false
             },
             {
-              "name": "Dir",
-              "type": "string",
-              "summary": "Text direction of the panel: \u003Ccode\u003Eltr\u003C/code\u003E, \u003Ccode\u003Ertl\u003C/code\u003E or \u003Ccode\u003Enull\u003C/code\u003E for the document default.",
-              "required": false,
-              "inherited": false
-            },
-            {
               "name": "Disabled",
               "type": "bool",
               "summary": "Prevents the trigger from opening the menu.",
@@ -16008,6 +16404,13 @@
               "inherited": true
             },
             {
+              "name": "AnchorSelector",
+              "type": "string",
+              "summary": "CSS selector of an explicit anchor element (for example \u003Ccode\u003E#composer\u003C/code\u003E or \u003Ccode\u003E[data-anchor]\u003C/code\u003E). Takes precedence over \u003Ccode\u003EAnchorId\u003C/code\u003E and the trigger, which allows a panel to be positioned against an arbitrary element on the page.",
+              "required": false,
+              "inherited": true
+            },
+            {
               "name": "ChildContent",
               "type": "RenderFragment",
               "summary": "Trigger \u002B content.",
@@ -16032,6 +16435,13 @@
               "name": "DefaultOpen",
               "type": "bool",
               "summary": "Initial state of an uncontrolled root.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Dir",
+              "type": "string",
+              "summary": "Text direction of the panel (\u003Ccode\u003Eltr\u003C/code\u003E or \u003Ccode\u003Ertl\u003C/code\u003E). When omitted the nearest \u003Ccode\u003EDirectionProvider\u003C/code\u003E supplies it; the panel writes \u003Ccode\u003Edir\u003C/code\u003E on its own root so a portalled panel keeps the direction after it leaves the provider\u0026#39;s DOM subtree.",
               "required": false,
               "inherited": true
             },
@@ -16156,6 +16566,14 @@
               "inherited": true
             },
             {
+              "name": "AvoidCollisions",
+              "type": "bool",
+              "default": "true",
+              "summary": "Flips the panel to the opposite side and shifts it along the cross axis when the preferred placement would leave the viewport; \u003Ccode\u003Etrue\u003C/code\u003E by default.",
+              "required": false,
+              "inherited": true
+            },
+            {
               "name": "ChildContent",
               "type": "RenderFragment",
               "summary": "The content rendered inside the part.",
@@ -16166,6 +16584,14 @@
               "name": "Class",
               "type": "string",
               "summary": "Extra classes, merged with the component\u0026#39;s own class list through \u003Ccode\u003EMerge\u003C/code\u003E.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "CollisionPadding",
+              "type": "double",
+              "default": "8",
+              "summary": "Minimum distance in pixels kept between the panel and the viewport edge (8 by default).",
               "required": false,
               "inherited": true
             },
@@ -16196,6 +16622,13 @@
               "type": "double",
               "default": "4",
               "summary": "Gap in pixels between the trigger and the panel.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Sticky",
+              "type": "bool",
+              "summary": "Keeps the panel pinned inside the viewport with \u003Ccode\u003ECollisionPadding\u003C/code\u003E when the anchor scrolls away instead of letting it leave the screen (off by default).",
               "required": false,
               "inherited": true
             },
@@ -16269,6 +16702,13 @@
               "name": "Inset",
               "type": "bool",
               "summary": "Indents the item to line up with items that have an indicator.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "SlotTemplate",
+              "type": "RenderFragment\u003CShadcnSlotContext\u003E",
+              "summary": "Replaces the default menu item element with an arbitrary element or component.",
               "required": false,
               "inherited": false
             },
@@ -18593,6 +19033,13 @@
               "inherited": true
             },
             {
+              "name": "AnchorSelector",
+              "type": "string",
+              "summary": "CSS selector of an explicit anchor element (for example \u003Ccode\u003E#composer\u003C/code\u003E or \u003Ccode\u003E[data-anchor]\u003C/code\u003E). Takes precedence over \u003Ccode\u003EAnchorId\u003C/code\u003E and the trigger, which allows a panel to be positioned against an arbitrary element on the page.",
+              "required": false,
+              "inherited": true
+            },
+            {
               "name": "ChildContent",
               "type": "RenderFragment",
               "summary": "Trigger \u002B content.",
@@ -18617,6 +19064,13 @@
               "name": "DefaultOpen",
               "type": "bool",
               "summary": "Initial state of an uncontrolled root.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Dir",
+              "type": "string",
+              "summary": "Text direction of the panel (\u003Ccode\u003Eltr\u003C/code\u003E or \u003Ccode\u003Ertl\u003C/code\u003E). When omitted the nearest \u003Ccode\u003EDirectionProvider\u003C/code\u003E supplies it; the panel writes \u003Ccode\u003Edir\u003C/code\u003E on its own root so a portalled panel keeps the direction after it leaves the provider\u0026#39;s DOM subtree.",
               "required": false,
               "inherited": true
             },
@@ -18678,6 +19132,14 @@
               "inherited": true
             },
             {
+              "name": "AvoidCollisions",
+              "type": "bool",
+              "default": "true",
+              "summary": "Flips the panel to the opposite side and shifts it along the cross axis when the preferred placement would leave the viewport; \u003Ccode\u003Etrue\u003C/code\u003E by default.",
+              "required": false,
+              "inherited": true
+            },
+            {
               "name": "ChildContent",
               "type": "RenderFragment",
               "summary": "The content rendered inside the part.",
@@ -18688,6 +19150,14 @@
               "name": "Class",
               "type": "string",
               "summary": "Extra classes, merged with the component\u0026#39;s own class list through \u003Ccode\u003EMerge\u003C/code\u003E.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "CollisionPadding",
+              "type": "double",
+              "default": "8",
+              "summary": "Minimum distance in pixels kept between the panel and the viewport edge (8 by default).",
               "required": false,
               "inherited": true
             },
@@ -18718,6 +19188,13 @@
               "type": "double",
               "default": "4",
               "summary": "Gap in pixels between the trigger and the panel.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Sticky",
+              "type": "bool",
+              "summary": "Keeps the panel pinned inside the viewport with \u003Ccode\u003ECollisionPadding\u003C/code\u003E when the anchor scrolls away instead of letting it leave the screen (off by default).",
               "required": false,
               "inherited": true
             },
@@ -19945,6 +20422,13 @@
               "inherited": false
             },
             {
+              "name": "SlotTemplate",
+              "type": "RenderFragment\u003CShadcnSlotContext\u003E",
+              "summary": "Replaces the default \u003Ccode\u003Ediv\u003C/code\u003E with an arbitrary element or component.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "Variant",
               "type": "ItemVariant",
               "default": "Default",
@@ -20944,6 +21428,13 @@
               "inherited": false
             },
             {
+              "name": "CodeBlockActions",
+              "type": "RenderFragment\u003CMarkdownCodeBlock\u003E",
+              "summary": "Extra actions appended after the built-in copy button of every code block.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "CodeBlockRenderer",
               "type": "RenderFragment\u003Cstring\u003E",
               "summary": "Replaces the built-in code-block component; receives the code text.",
@@ -20970,6 +21461,14 @@
               "type": "bool",
               "default": "true",
               "summary": "Removes hazardous URLs (\u003Ccode\u003Ejavascript:\u003C/code\u003E, \u003Ccode\u003Evbscript:\u003C/code\u003E, \u003Ccode\u003Edata:\u003C/code\u003E) and inline event handlers from the rendered HTML.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "ShowCodeBlockCopy",
+              "type": "bool",
+              "default": "true",
+              "summary": "Renders the built-in copy button in code-block headers; \u003Ccode\u003Etrue\u003C/code\u003E by default.",
               "required": false,
               "inherited": false
             },
@@ -21202,6 +21701,13 @@
               "name": "Href",
               "type": "string",
               "summary": "When set the marker renders as a link (shadcn\u0026#39;s \u003Ccode\u003EasChild\u003C/code\u003E).",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "SlotTemplate",
+              "type": "RenderFragment\u003CShadcnSlotContext\u003E",
+              "summary": "Replaces the default element with an arbitrary element or component.",
               "required": false,
               "inherited": false
             },
@@ -22032,6 +22538,14 @@
               "inherited": true
             },
             {
+              "name": "AvoidCollisions",
+              "type": "bool",
+              "default": "true",
+              "summary": "Flips the panel to the opposite side and shifts it along the cross axis when the preferred placement would leave the viewport; \u003Ccode\u003Etrue\u003C/code\u003E by default.",
+              "required": false,
+              "inherited": true
+            },
+            {
               "name": "ChildContent",
               "type": "RenderFragment",
               "summary": "The content rendered inside the part.",
@@ -22042,6 +22556,14 @@
               "name": "Class",
               "type": "string",
               "summary": "Extra classes, merged with the component\u0026#39;s own class list through \u003Ccode\u003EMerge\u003C/code\u003E.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "CollisionPadding",
+              "type": "double",
+              "default": "8",
+              "summary": "Minimum distance in pixels kept between the panel and the viewport edge (8 by default).",
               "required": false,
               "inherited": true
             },
@@ -22072,6 +22594,13 @@
               "type": "double",
               "default": "4",
               "summary": "Gap in pixels between the trigger and the panel.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Sticky",
+              "type": "bool",
+              "summary": "Keeps the panel pinned inside the viewport with \u003Ccode\u003ECollisionPadding\u003C/code\u003E when the anchor scrolls away instead of letting it leave the screen (off by default).",
               "required": false,
               "inherited": true
             },
@@ -22145,6 +22674,13 @@
               "name": "Inset",
               "type": "bool",
               "summary": "Indents the item like an item with an indicator.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "SlotTemplate",
+              "type": "RenderFragment\u003CShadcnSlotContext\u003E",
+              "summary": "Replaces the default menu item element with an arbitrary element or component.",
               "required": false,
               "inherited": false
             },
@@ -22266,6 +22802,13 @@
               "inherited": true
             },
             {
+              "name": "AnchorSelector",
+              "type": "string",
+              "summary": "CSS selector of an explicit anchor element (for example \u003Ccode\u003E#composer\u003C/code\u003E or \u003Ccode\u003E[data-anchor]\u003C/code\u003E). Takes precedence over \u003Ccode\u003EAnchorId\u003C/code\u003E and the trigger, which allows a panel to be positioned against an arbitrary element on the page.",
+              "required": false,
+              "inherited": true
+            },
+            {
               "name": "ChildContent",
               "type": "RenderFragment",
               "summary": "Trigger \u002B content.",
@@ -22290,6 +22833,13 @@
               "name": "DefaultOpen",
               "type": "bool",
               "summary": "Initial state of an uncontrolled root.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Dir",
+              "type": "string",
+              "summary": "Text direction of the panel (\u003Ccode\u003Eltr\u003C/code\u003E or \u003Ccode\u003Ertl\u003C/code\u003E). When omitted the nearest \u003Ccode\u003EDirectionProvider\u003C/code\u003E supplies it; the panel writes \u003Ccode\u003Edir\u003C/code\u003E on its own root so a portalled panel keeps the direction after it leaves the provider\u0026#39;s DOM subtree.",
               "required": false,
               "inherited": true
             },
@@ -23137,6 +23687,14 @@
             }
           ],
           "events": [
+            {
+              "name": "ScrollStateChanged",
+              "type": "EventCallback\u003CMessageScrollerState\u003E",
+              "default": "Microsoft.AspNetCore.Components.EventCall\u2026",
+              "summary": "Raised with the new \u003Ccode\u003EMessageScrollerState\u003C/code\u003E whenever the scroll flags change, so external controls can bind without subscribing to internal events.",
+              "required": false,
+              "inherited": false
+            },
             {
               "name": "VisibilityChanged",
               "type": "EventCallback\u003CMessageScrollerVisibility\u003E",
@@ -24029,9 +24587,39 @@
               "inherited": false
             },
             {
+              "name": "ActiveClass",
+              "type": "string",
+              "default": "\u0022active\u0022",
+              "summary": "The active class applied by \u003Ccode\u003ENavLink\u003C/code\u003E; \u003Ccode\u003E\u0026quot;active\u0026quot;\u003C/code\u003E by default.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "Href",
               "type": "string",
               "summary": "Link target.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Match",
+              "type": "NavLinkMatch",
+              "default": "Prefix",
+              "summary": "How \u003Ccode\u003ENavLink\u003C/code\u003E matches the current route; prefix matching by default.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "NavLink",
+              "type": "bool",
+              "summary": "Renders a Blazor \u003Ccode\u003ENavLink\u003C/code\u003E for \u003Ccode\u003EHref\u003C/code\u003E and applies \u003Ccode\u003EActiveClass\u003C/code\u003E on the current route.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "SlotTemplate",
+              "type": "RenderFragment\u003CShadcnSlotContext\u003E",
+              "summary": "Replaces the default anchor with an arbitrary element or component.",
               "required": false,
               "inherited": false
             },
@@ -24579,6 +25167,20 @@
               "inherited": false
             },
             {
+              "name": "ItemTemplate",
+              "type": "RenderFragment\u003CPaginationEntry\u003E",
+              "summary": "Replaces the default link rendering of each \u003Ccode\u003EItems\u003C/code\u003E entry.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Items",
+              "type": "IReadOnlyList\u003CPaginationEntry\u003E",
+              "summary": "Data-driven entries rendered instead of \u003Ccode\u003EChildContent\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "Role",
               "type": "string",
               "default": "\u0022navigation\u0022",
@@ -24615,7 +25217,16 @@
               "inherited": true
             }
           ],
-          "events": [],
+          "events": [
+            {
+              "name": "PageChanged",
+              "type": "EventCallback\u003Cint\u003E",
+              "default": "Microsoft.AspNetCore.Components.EventCall\u2026",
+              "summary": "Raised with the \u003Ccode\u003EPage\u003C/code\u003E of a clicked entry that has a page number.",
+              "required": false,
+              "inherited": false
+            }
+          ],
           "properties": [],
           "methods": []
         },
@@ -24740,6 +25351,21 @@
           "isComponent": true,
           "parameters": [
             {
+              "name": "ActiveClass",
+              "type": "string",
+              "default": "\u0022active\u0022",
+              "summary": "The active class applied by \u003Ccode\u003ENavLink\u003C/code\u003E; \u003Ccode\u003E\u0026quot;active\u0026quot;\u003C/code\u003E by default.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Disabled",
+              "type": "bool",
+              "summary": "Disables the link: it is removed from the tab order and its click callback is ignored.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "Href",
               "type": "string",
               "summary": "Anchor target.",
@@ -24754,10 +25380,32 @@
               "inherited": false
             },
             {
+              "name": "Match",
+              "type": "NavLinkMatch",
+              "default": "Prefix",
+              "summary": "How \u003Ccode\u003ENavLink\u003C/code\u003E matches the current route; prefix matching by default.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "NavLink",
+              "type": "bool",
+              "summary": "Renders the link as a Blazor \u003Ccode\u003ENavLink\u003C/code\u003E for \u003Ccode\u003EHref\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "Size",
               "type": "ButtonSize",
               "default": "Icon",
               "summary": "Button size, \u003Ccode\u003Eicon\u003C/code\u003E like shadcn\u0026#39;s \u003Ccode\u003EPaginationLink\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "SlotTemplate",
+              "type": "RenderFragment\u003CShadcnSlotContext\u003E",
+              "summary": "Replaces the default link/button/span with an arbitrary element or component.",
               "required": false,
               "inherited": false
             },
@@ -26009,6 +26657,13 @@
               "inherited": true
             },
             {
+              "name": "AnchorSelector",
+              "type": "string",
+              "summary": "CSS selector of an explicit anchor element (for example \u003Ccode\u003E#composer\u003C/code\u003E or \u003Ccode\u003E[data-anchor]\u003C/code\u003E). Takes precedence over \u003Ccode\u003EAnchorId\u003C/code\u003E and the trigger, which allows a panel to be positioned against an arbitrary element on the page.",
+              "required": false,
+              "inherited": true
+            },
+            {
               "name": "ChildContent",
               "type": "RenderFragment",
               "summary": "Trigger \u002B content.",
@@ -26033,6 +26688,13 @@
               "name": "DefaultOpen",
               "type": "bool",
               "summary": "Initial state of an uncontrolled root.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Dir",
+              "type": "string",
+              "summary": "Text direction of the panel (\u003Ccode\u003Eltr\u003C/code\u003E or \u003Ccode\u003Ertl\u003C/code\u003E). When omitted the nearest \u003Ccode\u003EDirectionProvider\u003C/code\u003E supplies it; the panel writes \u003Ccode\u003Edir\u003C/code\u003E on its own root so a portalled panel keeps the direction after it leaves the provider\u0026#39;s DOM subtree.",
               "required": false,
               "inherited": true
             },
@@ -26134,6 +26796,14 @@
               "inherited": true
             },
             {
+              "name": "AvoidCollisions",
+              "type": "bool",
+              "default": "true",
+              "summary": "Flips the panel to the opposite side and shifts it along the cross axis when the preferred placement would leave the viewport; \u003Ccode\u003Etrue\u003C/code\u003E by default.",
+              "required": false,
+              "inherited": true
+            },
+            {
               "name": "ChildContent",
               "type": "RenderFragment",
               "summary": "The content rendered inside the part.",
@@ -26144,6 +26814,14 @@
               "name": "Class",
               "type": "string",
               "summary": "Extra classes, merged with the component\u0026#39;s own class list through \u003Ccode\u003EMerge\u003C/code\u003E.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "CollisionPadding",
+              "type": "double",
+              "default": "8",
+              "summary": "Minimum distance in pixels kept between the panel and the viewport edge (8 by default).",
               "required": false,
               "inherited": true
             },
@@ -26174,6 +26852,13 @@
               "type": "double",
               "default": "4",
               "summary": "Gap in pixels between the trigger and the panel.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Sticky",
+              "type": "bool",
+              "summary": "Keeps the panel pinned inside the viewport with \u003Ccode\u003ECollisionPadding\u003C/code\u003E when the anchor scrolls away instead of letting it leave the screen (off by default).",
               "required": false,
               "inherited": true
             },
@@ -26942,6 +27627,13 @@
               "inherited": false
             },
             {
+              "name": "Unstyled",
+              "type": "bool",
+              "summary": "Drops the built-in visual classes from the questionnaire root and generated items so a consumer can style the primitive from scratch; content components keep their semantic \u003Ccode\u003Edata-slot\u003C/code\u003E markers. The parameter is additive and off by default.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "AdditionalAttributes",
               "type": "IReadOnlyDictionary\u003Cstring, object\u003E",
               "summary": "Any unmatched attribute is splatted onto the root element (\u003Ccode\u003Earia-*\u003C/code\u003E, \u003Ccode\u003Edata-*\u003C/code\u003E, \u003Ccode\u003Eid\u003C/code\u003E, \u003Ccode\u003E@onclick\u003C/code\u003E, \u2026).",
@@ -27549,6 +28241,20 @@
               "name": "Required",
               "type": "bool",
               "summary": "Marks the question as required, which also hides \u003Ccode\u003EQuestionnaireSkip\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "ValidateAsync",
+              "type": "Func\u003CQuestionnaireAnswers, CancellationToken, Task\u003Cstring\u003E\u003E",
+              "summary": "Optional asynchronous validator for the item\u0026#39;s answer. Returning a non-empty message keeps the item invalid and shows the message in \u003Ccode\u003EQuestionnaireError\u003C/code\u003E; navigation and submit await it.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "VisibleWhen",
+              "type": "Func\u003CQuestionnaireAnswers, bool\u003E",
+              "summary": "Optional condition over the current answers. When it returns \u003Ccode\u003Efalse\u003C/code\u003E the item is hidden and excluded from progress, navigation and validation.",
               "required": false,
               "inherited": false
             },
@@ -28620,6 +29326,27 @@
               "inherited": false
             },
             {
+              "name": "DefaultLayout",
+              "type": "IReadOnlyDictionary\u003Cstring, double\u003E",
+              "summary": "Initial layout used once by an uncontrolled group instead of the panels\u0026#39; default sizes.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Layout",
+              "type": "IReadOnlyDictionary\u003Cstring, double\u003E",
+              "summary": "Controlled layout: panel id to percentage. When set it overrides the panels\u0026#39; default sizes and the internal distribution; the consumer updates it from \u003Ccode\u003ELayoutChanged\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "LoadLayout",
+              "type": "Func\u003CTask\u003CIReadOnlyDictionary\u003Cstring, double\u003E\u003E\u003E",
+              "summary": "Loads a persisted layout once after the first render (for example from local storage or a preference API). Ignored when \u003Ccode\u003ELayout\u003C/code\u003E is supplied.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "Orientation",
               "type": "ShadcnOrientation",
               "default": "Horizontal",
@@ -28632,6 +29359,13 @@
               "type": "string",
               "default": "\u0022group\u0022",
               "summary": "ARIA role of the panel group, \u003Ccode\u003Egroup\u003C/code\u003E by default.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "SaveLayout",
+              "type": "Func\u003CIReadOnlyDictionary\u003Cstring, double\u003E, Task\u003E",
+              "summary": "Persists the effective layout after every user resize, keyboard resize or reset.",
               "required": false,
               "inherited": false
             },
@@ -29418,6 +30152,13 @@
               "inherited": true
             },
             {
+              "name": "AnchorSelector",
+              "type": "string",
+              "summary": "CSS selector of an explicit anchor element (for example \u003Ccode\u003E#composer\u003C/code\u003E or \u003Ccode\u003E[data-anchor]\u003C/code\u003E). Takes precedence over \u003Ccode\u003EAnchorId\u003C/code\u003E and the trigger, which allows a panel to be positioned against an arbitrary element on the page.",
+              "required": false,
+              "inherited": true
+            },
+            {
               "name": "AriaLabel",
               "type": "string",
               "summary": "The accessible name; when omitted the consumer\u0026#39;s own label wiring is used.",
@@ -29449,6 +30190,13 @@
               "name": "DefaultOpen",
               "type": "bool",
               "summary": "Initial state of an uncontrolled root.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Dir",
+              "type": "string",
+              "summary": "Text direction of the panel (\u003Ccode\u003Eltr\u003C/code\u003E or \u003Ccode\u003Ertl\u003C/code\u003E). When omitted the nearest \u003Ccode\u003EDirectionProvider\u003C/code\u003E supplies it; the panel writes \u003Ccode\u003Edir\u003C/code\u003E on its own root so a portalled panel keeps the direction after it leaves the provider\u0026#39;s DOM subtree.",
               "required": false,
               "inherited": true
             },
@@ -31069,6 +31817,27 @@
           "isComponent": true,
           "parameters": [
             {
+              "name": "ItemTemplate",
+              "type": "RenderFragment\u003CSidebarMenuEntry\u003E",
+              "summary": "Replaces the default menu-button rendering of each \u003Ccode\u003EItems\u003C/code\u003E entry.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Items",
+              "type": "IEnumerable\u003CSidebarMenuEntry\u003E",
+              "summary": "Data-driven entries rendered instead of \u003Ccode\u003EChildContent\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "SubItemTemplate",
+              "type": "RenderFragment\u003CSidebarMenuEntry\u003E",
+              "summary": "Template forwarded to nested \u003Ccode\u003ESidebarMenuSub\u003C/code\u003E children; defaults to \u003Ccode\u003EItemTemplate\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "AdditionalAttributes",
               "type": "IReadOnlyDictionary\u003Cstring, object\u003E",
               "summary": "Any unmatched attribute is splatted onto the root element (\u003Ccode\u003Earia-*\u003C/code\u003E, \u003Ccode\u003Edata-*\u003C/code\u003E, \u003Ccode\u003Eid\u003C/code\u003E, \u003Ccode\u003E@onclick\u003C/code\u003E, \u2026).",
@@ -31203,6 +31972,21 @@
           "isComponent": true,
           "parameters": [
             {
+              "name": "ActiveClass",
+              "type": "string",
+              "default": "\u0022active\u0022",
+              "summary": "The active class applied by \u003Ccode\u003ENavLink\u003C/code\u003E; \u003Ccode\u003E\u0026quot;active\u0026quot;\u003C/code\u003E by default.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Disabled",
+              "type": "bool",
+              "summary": "Disables the button and ignores its click.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "Href",
               "type": "string",
               "summary": "When set the button renders as a link (shadcn\u0026#39;s \u003Ccode\u003EasChild\u003C/code\u003E).",
@@ -31217,10 +32001,32 @@
               "inherited": false
             },
             {
+              "name": "Match",
+              "type": "NavLinkMatch",
+              "default": "Prefix",
+              "summary": "How \u003Ccode\u003ENavLink\u003C/code\u003E matches the current route; prefix matching by default.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "NavLink",
+              "type": "bool",
+              "summary": "Renders the link as a Blazor \u003Ccode\u003ENavLink\u003C/code\u003E for \u003Ccode\u003EHref\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "Size",
               "type": "SidebarMenuButtonSize",
               "default": "Default",
               "summary": "\u003Ccode\u003Edefault\u003C/code\u003E, \u003Ccode\u003Esm\u003C/code\u003E or \u003Ccode\u003Elg\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "SlotTemplate",
+              "type": "RenderFragment\u003CShadcnSlotContext\u003E",
+              "summary": "Replaces the default link/button with an arbitrary element or component.",
               "required": false,
               "inherited": false
             },
@@ -31369,6 +32175,20 @@
           "isComponent": true,
           "parameters": [
             {
+              "name": "ItemTemplate",
+              "type": "RenderFragment\u003CSidebarMenuEntry\u003E",
+              "summary": "Replaces the default sub-button rendering of each \u003Ccode\u003EItems\u003C/code\u003E entry.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Items",
+              "type": "IEnumerable\u003CSidebarMenuEntry\u003E",
+              "summary": "Data-driven sub-entries rendered instead of \u003Ccode\u003EChildContent\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "AdditionalAttributes",
               "type": "IReadOnlyDictionary\u003Cstring, object\u003E",
               "summary": "Any unmatched attribute is splatted onto the root element (\u003Ccode\u003Earia-*\u003C/code\u003E, \u003Ccode\u003Edata-*\u003C/code\u003E, \u003Ccode\u003Eid\u003C/code\u003E, \u003Ccode\u003E@onclick\u003C/code\u003E, \u2026).",
@@ -31408,6 +32228,13 @@
           "summary": "One link or button in a nested Sidebar menu.",
           "isComponent": true,
           "parameters": [
+            {
+              "name": "Disabled",
+              "type": "bool",
+              "summary": "Disables the sub-item and ignores its click.",
+              "required": false,
+              "inherited": false
+            },
             {
               "name": "Href",
               "type": "string",
@@ -31459,7 +32286,16 @@
               "inherited": true
             }
           ],
-          "events": [],
+          "events": [
+            {
+              "name": "OnClick",
+              "type": "EventCallback\u003CMouseEventArgs\u003E",
+              "default": "Microsoft.AspNetCore.Components.EventCall\u2026",
+              "summary": "Click handler (the button branch, or a click on the link).",
+              "required": false,
+              "inherited": false
+            }
+          ],
           "properties": [],
           "methods": []
         },
@@ -31576,6 +32412,14 @@
               "type": "EventCallback\u003Cbool\u003E",
               "default": "Microsoft.AspNetCore.Components.EventCall\u2026",
               "summary": "Open change callback; when absent the provider is uncontrolled.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "OpenMobileChanged",
+              "type": "EventCallback\u003Cbool\u003E",
+              "default": "Microsoft.AspNetCore.Components.EventCall\u2026",
+              "summary": "Raised whenever the mobile sidebar sheet opens or closes.",
               "required": false,
               "inherited": false
             }
@@ -32581,6 +33425,20 @@
               "type": "bool",
               "default": "true",
               "summary": "When false the stepper is read-only: clicks and arrow keys do not change the step.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "ItemTemplate",
+              "type": "RenderFragment\u003CStepperStepDefinition\u003E",
+              "summary": "Optional custom content rendered inside every generated \u003Ccode\u003EStepperItem\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Items",
+              "type": "IReadOnlyList\u003CStepperStepDefinition\u003E",
+              "summary": "Data-driven steps rendered instead of \u003Ccode\u003EChildContent\u003C/code\u003E.",
               "required": false,
               "inherited": false
             },
@@ -34777,6 +35635,13 @@
               "inherited": true
             },
             {
+              "name": "AnchorSelector",
+              "type": "string",
+              "summary": "CSS selector of an explicit anchor element (for example \u003Ccode\u003E#composer\u003C/code\u003E or \u003Ccode\u003E[data-anchor]\u003C/code\u003E). Takes precedence over \u003Ccode\u003EAnchorId\u003C/code\u003E and the trigger, which allows a panel to be positioned against an arbitrary element on the page.",
+              "required": false,
+              "inherited": true
+            },
+            {
               "name": "ChildContent",
               "type": "RenderFragment",
               "summary": "Trigger \u002B content.",
@@ -34801,6 +35666,13 @@
               "name": "DefaultOpen",
               "type": "bool",
               "summary": "Initial state of an uncontrolled root.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Dir",
+              "type": "string",
+              "summary": "Text direction of the panel (\u003Ccode\u003Eltr\u003C/code\u003E or \u003Ccode\u003Ertl\u003C/code\u003E). When omitted the nearest \u003Ccode\u003EDirectionProvider\u003C/code\u003E supplies it; the panel writes \u003Ccode\u003Edir\u003C/code\u003E on its own root so a portalled panel keeps the direction after it leaves the provider\u0026#39;s DOM subtree.",
               "required": false,
               "inherited": true
             },
@@ -34862,6 +35734,14 @@
               "inherited": true
             },
             {
+              "name": "AvoidCollisions",
+              "type": "bool",
+              "default": "true",
+              "summary": "Flips the panel to the opposite side and shifts it along the cross axis when the preferred placement would leave the viewport; \u003Ccode\u003Etrue\u003C/code\u003E by default.",
+              "required": false,
+              "inherited": true
+            },
+            {
               "name": "ChildContent",
               "type": "RenderFragment",
               "summary": "The content rendered inside the part.",
@@ -34872,6 +35752,14 @@
               "name": "Class",
               "type": "string",
               "summary": "Extra classes, merged with the component\u0026#39;s own class list through \u003Ccode\u003EMerge\u003C/code\u003E.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "CollisionPadding",
+              "type": "double",
+              "default": "8",
+              "summary": "Minimum distance in pixels kept between the panel and the viewport edge (8 by default).",
               "required": false,
               "inherited": true
             },
@@ -34901,6 +35789,13 @@
               "name": "SideOffset",
               "type": "double",
               "summary": "Gap in pixels between the trigger and the panel.",
+              "required": false,
+              "inherited": true
+            },
+            {
+              "name": "Sticky",
+              "type": "bool",
+              "summary": "Keeps the panel pinned inside the viewport with \u003Ccode\u003ECollisionPadding\u003C/code\u003E when the anchor scrolls away instead of letting it leave the screen (off by default).",
               "required": false,
               "inherited": true
             },
@@ -35077,6 +35972,13 @@
               "inherited": false
             },
             {
+              "name": "ItemTemplate",
+              "type": "RenderFragment\u003CTourStep\u003E",
+              "summary": "Replaces the body of every step with arbitrary content for the current \u003Ccode\u003ETourStep\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "NextText",
               "type": "string",
               "summary": "Label of the forward button on every step except the last.",
@@ -35231,6 +36133,20 @@
           "isComponent": true,
           "parameters": [
             {
+              "name": "ItemTemplate",
+              "type": "RenderFragment\u003CTimelineItem\u003E",
+              "summary": "Replaces the default title/meta of every generated \u003Ccode\u003ETraceLine\u003C/code\u003E.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Items",
+              "type": "IReadOnlyList\u003CTimelineItem\u003E",
+              "summary": "Data-driven trace lines built from \u003Ccode\u003ETimelineItem\u003C/code\u003E entries: each item becomes a \u003Ccode\u003ETraceLine\u003C/code\u003E whose status follows \u003Ccode\u003EState\u003C/code\u003E, with an optional \u003Ccode\u003ETraceCollapsible\u003C/code\u003E for the description/content. When omitted, the manual \u003Ccode\u003EChildContent\u003C/code\u003E is rendered instead.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "Status",
               "type": "AiPartStatus?",
               "summary": "Lifecycle of the whole trace: renders \u003Ccode\u003Edata-status\u003C/code\u003E and \u003Ccode\u003Earia-busy=\u0026quot;true\u0026quot;\u003C/code\u003E while \u003Ccode\u003ERunning\u003C/code\u003E. \u003Ccode\u003Enull\u003C/code\u003E (the default) renders neither.",
@@ -35266,7 +36182,16 @@
               "inherited": true
             }
           ],
-          "events": [],
+          "events": [
+            {
+              "name": "ItemClicked",
+              "type": "EventCallback\u003CTimelineItem\u003E",
+              "default": "Microsoft.AspNetCore.Components.EventCall\u2026",
+              "summary": "Raised when a generated trace line is clicked.",
+              "required": false,
+              "inherited": false
+            }
+          ],
           "properties": [],
           "methods": []
         },
@@ -35550,7 +36475,16 @@
               "inherited": true
             }
           ],
-          "events": [],
+          "events": [
+            {
+              "name": "OnClick",
+              "type": "EventCallback\u003CMouseEventArgs\u003E",
+              "default": "Microsoft.AspNetCore.Components.EventCall\u2026",
+              "summary": "Optional click handler for a clickable trace line.",
+              "required": false,
+              "inherited": false
+            }
+          ],
           "properties": [],
           "methods": []
         },
@@ -35752,6 +36686,13 @@
               "inherited": false
             },
             {
+              "name": "AllowDragDrop",
+              "type": "bool",
+              "summary": "Enables HTML5 drag-and-drop of nodes and raises \u003Ccode\u003EItemDrop\u003C/code\u003E with the target and position.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "AriaLabel",
               "type": "string",
               "summary": "Accessible name of the tree root; localizes to \u0026quot;Tree\u0026quot; by default.",
@@ -35762,6 +36703,20 @@
               "name": "AutoExpandMatches",
               "type": "bool",
               "summary": "Expands every branch that contains a match while a search is active. Defaults to \u003Ccode\u003Etrue\u003C/code\u003E. The search never changes the underlying expanded set and never calls \u003Ccode\u003EExpandAsync\u003C/code\u003E, so matches inside children that are not loaded yet only appear after the branch is expanded manually.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "CanDragItem",
+              "type": "Func\u003CTreeItem\u003CTValue\u003E, bool\u003E",
+              "summary": "Optional predicate controlling whether a node can be dragged.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "CanDropItem",
+              "type": "Func\u003CTreeItem\u003CTValue\u003E, TreeDropPosition, bool\u003E",
+              "summary": "Optional predicate controlling whether a drop on a target/position is accepted.",
               "required": false,
               "inherited": false
             },
@@ -35811,6 +36766,13 @@
               "name": "Filter",
               "type": "Func\u003CTreeItem\u003CTValue\u003E, string, bool\u003E",
               "summary": "Custom matcher: receives the node and the trimmed query and returns \u003Ccode\u003Etrue\u003C/code\u003E to keep it. Defaults to a case-insensitive label \u0026quot;contains\u0026quot;. Branches are kept when a descendant matches, so an override usually targets the leaf content only.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "Height",
+              "type": "string",
+              "summary": "CSS height of the virtualized scroll viewport (24rem by default).",
               "required": false,
               "inherited": false
             },
@@ -35913,6 +36875,27 @@
               "inherited": false
             },
             {
+              "name": "Virtualize",
+              "type": "bool",
+              "summary": "Virtualizes the visible rows in a fixed-height scroll viewport. Nested groups are flattened for rendering (indentation and \u003Ccode\u003Earia-level\u003C/code\u003E keep the hierarchy) so large trees mount only the rows near the viewport.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "VirtualizeItemSize",
+              "type": "float",
+              "summary": "Estimated row height in pixels used by \u003Ccode\u003EVirtualize\u003C/code\u003E (32 by default).",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "VirtualizeOverscanCount",
+              "type": "int",
+              "summary": "Rows rendered beyond the visible window when \u003Ccode\u003EVirtualize\u003C/code\u003E is on (6 by default).",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "AdditionalAttributes",
               "type": "IReadOnlyDictionary\u003Cstring, object\u003E",
               "summary": "Any unmatched attribute is splatted onto the root element (\u003Ccode\u003Earia-*\u003C/code\u003E, \u003Ccode\u003Edata-*\u003C/code\u003E, \u003Ccode\u003Eid\u003C/code\u003E, \u003Ccode\u003E@onclick\u003C/code\u003E, \u2026).",
@@ -35960,6 +36943,13 @@
               "name": "ItemContextMenu",
               "type": "EventCallback\u003CTreeItem\u003CTValue\u003E\u003E",
               "summary": "Raised with the item when an enabled node is right-clicked. The browser context menu is suppressed while a handler is attached. Disabled nodes never raise it.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "ItemDrop",
+              "type": "EventCallback\u003CTreeDropEventArgs\u003CTValue\u003E\u003E",
+              "summary": "Raised when a dragged node is dropped on a target; the tree itself never mutates \u003Ccode\u003EItems\u003C/code\u003E.",
               "required": false,
               "inherited": false
             },
@@ -36082,6 +37072,13 @@
           "isComponent": true,
           "parameters": [
             {
+              "name": "DebounceMilliseconds",
+              "type": "int",
+              "summary": "Debounce in milliseconds before an asynchronous validation starts; 0 validates immediately.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "IsValid",
               "type": "Func\u003Cobject, bool\u003E",
               "summary": "A predicate that returns \u003Ccode\u003Etrue\u003C/code\u003E when the value is valid.",
@@ -36089,9 +37086,23 @@
               "inherited": false
             },
             {
+              "name": "IsValidAsync",
+              "type": "Func\u003Cobject, CancellationToken, Task\u003Cbool\u003E\u003E",
+              "summary": "Asynchronous predicate that returns \u003Ccode\u003Etrue\u003C/code\u003E when the value is valid.",
+              "required": false,
+              "inherited": false
+            },
+            {
               "name": "Validate",
               "type": "Func\u003Cobject, string\u003E",
               "summary": "A callback that returns the message when the value is invalid, or \u003Ccode\u003Enull\u003C/code\u003E when valid.",
+              "required": false,
+              "inherited": false
+            },
+            {
+              "name": "ValidateAsync",
+              "type": "Func\u003Cobject, CancellationToken, Task\u003Cstring\u003E\u003E",
+              "summary": "Asynchronous validator returning the error message, or \u003Ccode\u003Enull\u003C/code\u003E when valid. Cancelled when the field changes again, the validator is disposed or another validation supersedes it.",
               "required": false,
               "inherited": false
             },
@@ -40320,13 +41331,28 @@
     },
     {
       "page": "P1DatePickerDocs",
+      "title": "Inline Range",
+      "code": "\u003Cdiv class=\u0022flex w-full flex-col gap-2\u0022\u003E\n    \u003CDateRangePicker @bind-Value=\u0022_rangeInline\u0022 Inline=\u0022true\u0022 InitialViewDate=\u0022_inlineView\u0022\n                     YearRange=\u0022_years\u0022 DisabledDays=\u0022@IsWeekend\u0022\n                     AriaLabel=\u0022Inline stay range\u0022 /\u003E\n    \u003Cp class=\u0022text-muted-foreground text-sm\u0022\u003EValue: @Format(_rangeInline)\u003C/p\u003E\n\u003C/div\u003E"
+    },
+    {
+      "page": "P1DatePickerDocs",
       "title": "Manual Input and Bounds",
       "code": "\u003Cdiv class=\u0022flex w-full max-w-sm flex-col gap-2\u0022\u003E\n    \u003CDatePicker @bind-Value=\u0022_manual\u0022 Format=\u0022dd.MM.yyyy\u0022 Min=\u0022_min\u0022 Max=\u0022_max\u0022\n                Placeholder=\u0022dd.MM.yyyy\u0022 AriaLabel=\u0022Bounded date\u0022 Class=\u0022w-full\u0022 /\u003E\n    \u003Cp class=\u0022text-muted-foreground text-sm\u0022\u003E\n        Value: @Format(_manual) \u00B7 allowed 01.11.2026\u201330.11.2026\n    \u003C/p\u003E\n\u003C/div\u003E"
     },
     {
       "page": "P1DatePickerDocs",
+      "title": "Presets and Natural Language",
+      "code": "\u003Cdiv class=\u0022flex w-full max-w-sm flex-col gap-2\u0022\u003E\n    \u003CDatePicker @bind-Value=\u0022_presetDate\u0022 Inline=\u0022true\u0022 NaturalLanguageInput=\u0022true\u0022\n                Presets=\u0022_presets\u0022 AriaLabel=\u0022Date with presets\u0022 Class=\u0022w-full\u0022 /\u003E\n    \u003Cp class=\u0022text-muted-foreground text-sm\u0022\u003EValue: @Format(_presetDate)\u003C/p\u003E\n\u003C/div\u003E"
+    },
+    {
+      "page": "P1DatePickerDocs",
       "title": "Range",
       "code": "\u003Cdiv class=\u0022flex w-full max-w-xl flex-col gap-2\u0022\u003E\n    \u003CDateRangePicker @bind-Value=\u0022_range\u0022 AriaLabel=\u0022Stay\u0022 Class=\u0022w-full max-w-md\u0022 /\u003E\n    \u003Cp class=\u0022text-muted-foreground text-sm\u0022\u003EValue: @Format(_range)\u003C/p\u003E\n\u003C/div\u003E"
+    },
+    {
+      "page": "P1DatePickerDocs",
+      "title": "Range with Time and Disabled Days",
+      "code": "\u003Cdiv class=\u0022flex w-full max-w-xl flex-col gap-2\u0022\u003E\n    \u003CDateRangePicker @bind-Value=\u0022_rangeTime\u0022 ShowTime=\u0022true\u0022 SecondsStep=\u002215\u0022\n                     MinuteStep=\u002215\u0022 DisabledDays=\u0022@IsWeekend\u0022\n                     AriaLabel=\u0022Stay with time\u0022 Class=\u0022w-full max-w-md\u0022 /\u003E\n    \u003Cp class=\u0022text-muted-foreground text-sm\u0022\u003EValue: @Format(_rangeTime)\u003C/p\u003E\n\u003C/div\u003E"
     },
     {
       "page": "P1EmojiPickerDocs",

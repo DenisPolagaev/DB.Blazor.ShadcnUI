@@ -20,4 +20,22 @@ public abstract class ShadcnFloatingContentBase : ShadcnDismissableBase
     /// <summary>Gap in pixels between the trigger and the panel.</summary>
     [Parameter]
     public double SideOffset { get; set; } = 4;
+
+    /// <summary>
+    /// Flips the panel to the opposite side and shifts it along the cross axis when the preferred
+    /// placement would leave the viewport; <see langword="true"/> by default.
+    /// </summary>
+    [Parameter]
+    public bool AvoidCollisions { get; set; } = true;
+
+    /// <summary>Minimum distance in pixels kept between the panel and the viewport edge (8 by default).</summary>
+    [Parameter]
+    public double CollisionPadding { get; set; } = 8;
+
+    /// <summary>
+    /// Keeps the panel pinned inside the viewport with <see cref="CollisionPadding"/> when the
+    /// anchor scrolls away instead of letting it leave the screen (off by default).
+    /// </summary>
+    [Parameter]
+    public bool Sticky { get; set; }
 }

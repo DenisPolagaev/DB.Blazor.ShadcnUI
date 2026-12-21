@@ -37,6 +37,11 @@ public partial class ResizablePanelGroup : ShadcnPart, IAsyncDisposable
     private ElementReference _element;
     private bool _bound;
     private bool _disposed;
+    private bool _defaultLayoutApplied;
+    private bool _loadLayoutApplied;
+    private bool _suppressLayoutEvents;
+    private IReadOnlyDictionary<string, double>? _layoutSnapshot;
+    private IReadOnlyDictionary<string, double>? _loadedLayout;
 
     /// <summary>Injected JS runtime.</summary>
     [Inject]
@@ -53,6 +58,30 @@ public partial class ResizablePanelGroup : ShadcnPart, IAsyncDisposable
     /// <summary>ARIA role of the panel group, <c>group</c> by default.</summary>
     [Parameter]
     public string Role { get; set; } = "group";
+
+    /// <summary>
+    /// Controlled layout: panel id to percentage. When set it overrides the panels' default sizes
+    /// and the internal distribution; the consumer updates it from <see cref="LayoutChanged"/>.
+    /// </summary>
+    [Parameter]
+    public IReadOnlyDictionary<string, double>? Layout { get; set; }
+
+    /// <summary>
+    /// Initial layout used once by an uncontrolled group instead of the panels' default sizes.
+    /// </summary>
+    [Parameter]
+    public IReadOnlyDictionary<string, double>? DefaultLayout { get; set; }
+
+    /// <summary>
+    /// Loads a persisted layout once after the first render (for example from local storage or a
+    /// preference API). Ignored when <see cref="Layout"/> is supplied.
+    /// </summary>
+    [Parameter]
+    public Func<Task<IReadOnlyDictionary<string, double>?>>? LoadLayout { get; set; }
+
+    /// <summary>Persists the effective layout after every user resize, keyboard resize or reset.</summary>
+    [Parameter]
+    public Func<IReadOnlyDictionary<string, double>, Task>? SaveLayout { get; set; }
 
     /// <summary>The effective percentages, one per panel, in visual order.</summary>
     public IReadOnlyList<double> Sizes => _sizes;
@@ -252,11 +281,53 @@ public partial class ResizablePanelGroup : ShadcnPart, IAsyncDisposable
     }
 
     /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        if (!ReferenceEquals(_layoutSnapshot, Layout))
+        {
+            _layoutSnapshot = Layout;
+            if (Layout is not null)
+            {
+                _appliedSignature = null;
+            }
+        }
+    }
+
+    /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (_disposed)
         {
             return;
+        }
+
+        if (firstRender && !_loadLayoutApplied && Layout is null && LoadLayout is not null && _panels.Count > 0)
+        {
+            _loadLayoutApplied = true;
+            try
+            {
+                var saved = await LoadLayout();
+                if (saved is not null && TryLayoutValues(saved, out var loaded))
+                {
+                    _loadedLayout = saved;
+                    _suppressLayoutEvents = true;
+                    try
+                    {
+                        await ApplySizesAsync(loaded);
+                    }
+                    finally
+                    {
+                        _suppressLayoutEvents = false;
+                    }
+
+                    return;
+                }
+            }
+            finally
+            {
+                _loadLayoutApplied = true;
+            }
         }
 
         var signature = BuildSignature();
@@ -356,6 +427,17 @@ public partial class ResizablePanelGroup : ShadcnPart, IAsyncDisposable
         }
     }
 
+    /// <summary>Applies a layout dictionary programmatically (keyed by panel id).</summary>
+    /// <param name="layout">The percentages to apply; panels missing from the dictionary divide the remainder.</param>
+    public async Task SetLayoutAsync(IReadOnlyDictionary<string, double> layout)
+    {
+        ArgumentNullException.ThrowIfNull(layout);
+        if (TryLayoutValues(layout, out var values))
+        {
+            await ApplySizesAsync(values);
+        }
+    }
+
     private async Task ApplySizesAsync(double[] sizes)
     {
         if (_panels.Count == 0 || sizes.Length != _panels.Count)
@@ -377,7 +459,67 @@ public partial class ResizablePanelGroup : ShadcnPart, IAsyncDisposable
             layout[_panels[index].PanelId] = _sizes[index];
         }
 
+        if (_suppressLayoutEvents)
+        {
+            return;
+        }
+
         await LayoutChanged.InvokeAsync(layout);
+        if (SaveLayout is { } save)
+        {
+            await save(layout);
+        }
+    }
+
+    private bool TryLayoutValues(IReadOnlyDictionary<string, double> layout, out double[] values)
+    {
+        var count = _panels.Count;
+        values = new double[count];
+        if (count == 0)
+        {
+            return false;
+        }
+
+        var specified = 0d;
+        var missing = 0;
+        var found = false;
+        for (var index = 0; index < count; index++)
+        {
+            if (layout.TryGetValue(_panels[index].PanelId, out var value) && double.IsFinite(value))
+            {
+                values[index] = Math.Max(0d, value);
+                specified += values[index];
+                found = true;
+            }
+            else
+            {
+                missing++;
+            }
+        }
+
+        if (!found)
+        {
+            return false;
+        }
+
+        var remainder = missing == 0 ? 0d : Math.Max(0d, 100d - specified) / missing;
+        for (var index = 0; index < count; index++)
+        {
+            if (!layout.ContainsKey(_panels[index].PanelId) || !double.IsFinite(values[index]))
+            {
+                values[index] = remainder;
+            }
+
+            values[index] = ClampToBounds(_panels[index], values[index]);
+        }
+
+        if (values.Sum() <= 0d)
+        {
+            return false;
+        }
+
+        values = Normalize(values);
+        return true;
     }
 
     private double[] CurrentSizes()
@@ -404,6 +546,26 @@ public partial class ResizablePanelGroup : ShadcnPart, IAsyncDisposable
             return;
         }
 
+        if (Layout is { } controlled && TryLayoutValues(controlled, out var controlledValues))
+        {
+            _sizes = controlledValues;
+            return;
+        }
+
+        if (_loadedLayout is { } loadedLayout && TryLayoutValues(loadedLayout, out var loadedValues))
+        {
+            _sizes = loadedValues;
+            return;
+        }
+
+        if (!_defaultLayoutApplied && DefaultLayout is { } defaults && TryLayoutValues(defaults, out var defaultValues))
+        {
+            _defaultLayoutApplied = true;
+            _sizes = defaultValues;
+            return;
+        }
+
+        _defaultLayoutApplied = true;
         var values = new double[count];
         var specified = 0d;
         var missing = 0;

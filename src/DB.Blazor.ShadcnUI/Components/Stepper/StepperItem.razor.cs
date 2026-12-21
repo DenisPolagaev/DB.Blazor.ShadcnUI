@@ -92,11 +92,19 @@ public partial class StepperItem : ShadcnPart, IDisposable
     /// <summary>True when the trigger is disabled.</summary>
     public bool IsDisabled => Disabled;
 
-    private bool IsLast =>
-        Context is not null &&
-        Context.StepCount is int count &&
-        count > 0 &&
-        EffectiveIndex >= count - 1;
+    private bool IsLast
+    {
+        get
+        {
+            if (Context is null)
+            {
+                return false;
+            }
+
+            var count = Context.StepCount ?? Context.EffectiveStepCount;
+            return count > 0 && EffectiveIndex >= count - 1;
+        }
+    }
 
     private string StateValue => Status.ToDataValue();
 

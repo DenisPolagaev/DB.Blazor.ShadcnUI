@@ -3,5 +3,39 @@
 @inherits ShadcnPart
 
 <nav role="@Role" aria-label="@EffectiveAriaLabel" data-slot="breadcrumb" class="@Cn.Merge("cn-breadcrumb", Class)" style="@Style" @attributes="AdditionalAttributes">
-    @ChildContent
+    @if (Items is not null)
+    {
+        var entries = Items.ToList();
+        <BreadcrumbList>
+            @for (var index = 0; index < entries.Count; index++)
+            {
+                var entry = entries[index];
+                var isLast = index == entries.Count - 1;
+                var current = entry.IsCurrent || (isLast && entry.Href is null);
+                var key = entry.Key ?? entry.Label + "-" + index;
+                <BreadcrumbItem @key="key">
+                    @if (ItemTemplate is not null)
+                    {
+                        @ItemTemplate(entry)
+                    }
+                    else if (current)
+                    {
+                        <BreadcrumbPage>@if (entry.Icon is not null) { @entry.Icon }@entry.Label</BreadcrumbPage>
+                    }
+                    else
+                    {
+                        <BreadcrumbLink Href="@entry.Href">@if (entry.Icon is not null) { @entry.Icon }@entry.Label</BreadcrumbLink>
+                    }
+                </BreadcrumbItem>
+                @if (ShowSeparators && !isLast)
+                {
+                    <BreadcrumbSeparator @key="@("sep-" + index)">@SeparatorTemplate</BreadcrumbSeparator>
+                }
+            }
+        </BreadcrumbList>
+    }
+    else
+    {
+        @ChildContent
+    }
 </nav>

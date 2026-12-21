@@ -10,6 +10,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 public partial class DropdownMenuContent : ShadcnFloatingContentBase
 {
     private ElementReference _panel;
+    private ElementReference _portalHost;
 
     /// <summary>The dropdown root this content belongs to.</summary>
     [CascadingParameter]
@@ -21,7 +22,7 @@ public partial class DropdownMenuContent : ShadcnFloatingContentBase
         if (Root is not null)
         {
             ConfigurePosition(
-                Root.TriggerId,
+                Root.AnchorSelector ?? Root.AnchorId ?? Root.TriggerId,
                 Side,
                 Align,
                 SideOffset,
@@ -30,12 +31,17 @@ public partial class DropdownMenuContent : ShadcnFloatingContentBase
                 focus: "first",
                 contentId: Root.ContentId,
                 loop: Root.Loop,
-                modal: Root.Modal);
+                modal: Root.Modal,
+                anchorSelector: Root.AnchorSelector ?? Root.AnchorId ?? Root.TriggerId);
         }
     }
 
     /// <inheritdoc />
-    protected override Task OnAfterRenderAsync(bool firstRender) => SyncAsync(_panel, Root?.IsVisible == true);
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await SyncPortalAsync(_portalHost, Portal || Root?.ShouldPortal == true, Root?.Container ?? Container);
+        await SyncAsync(_panel, Root?.IsVisible == true);
+    }
 
     /// <inheritdoc />
     protected override Task RequestDismissAsync() => Root?.CloseAsync() ?? Task.CompletedTask;

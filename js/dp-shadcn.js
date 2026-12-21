@@ -27,6 +27,32 @@ const FOCUSABLE = [
 
 const modalStack = [];
 const dismissables = new Set();
+// One ordered stack of every open overlay layer (modal and non-modal). Escape, outside pointer
+// presses and Tab focus trapping consult only the top layer, so a popover opened inside a dialog
+// closes first and the dialog stays open.
+const layerStack = [];
+
+function pushLayer(layer) {
+  const existing = layerStack.indexOf(layer);
+  if (existing >= 0) {
+    layerStack.splice(existing, 1);
+  }
+  layerStack.push(layer);
+}
+
+function removeLayer(layer) {
+  const index = layerStack.indexOf(layer);
+  if (index >= 0) {
+    layerStack.splice(index, 1);
+  }
+}
+
+function topLayer() {
+  while (layerStack.length > 0 && !layerStack[layerStack.length - 1].el?.isConnected) {
+    layerStack.pop();
+  }
+  return layerStack.length > 0 ? layerStack[layerStack.length - 1] : null;
+}
 const portalStates = new WeakMap();
 let scrollLocks = 0;
 let previousOverflow = "";
@@ -76,13 +102,14 @@ function onModalKeyDown(event) {
     return;
   }
 
-  if (event.key === "Escape") {
-    // A menu/popover/tooltip layered above the modal owns Escape: its own document listener
-    // closes the innermost panel, and the dialog stays open (Radix closes one layer per press).
-    if (dismissables.size > 0) {
-      return;
-    }
+  // Only the innermost layer handles keys. A menu/popover/tooltip above the modal owns Escape and
+  // Tab; a modal opened above another modal owns them itself.
+  const layer = topLayer();
+  if (layer && (layer.kind !== "modal" || layer.entry !== modal)) {
+    return;
+  }
 
+  if (event.key === "Escape") {
     event.preventDefault();
     notifyDotNet(modal, "DismissAsync");
     return;
@@ -134,6 +161,7 @@ function removeModalEntry(entry) {
   }
 
   modalStack.splice(index, 1);
+  removeLayer(entry.layer);
   unlockScroll();
   if (modalStack.length === 0) {
     document.removeEventListener("keydown", onModalKeyDown, true);
@@ -161,7 +189,10 @@ export function openModal(el, dotnet, options = {}) {
     return;
   }
 
-  modalStack.push({ el, dotnet, previous: document.activeElement, trapFocus, restoreFocus });
+  const entry = { el, dotnet, previous: document.activeElement, trapFocus, restoreFocus };
+  entry.layer = { kind: "modal", el, entry };
+  modalStack.push(entry);
+  pushLayer(entry.layer);
   lockScroll();
   document.addEventListener("keydown", onModalKeyDown, true);
   requestAnimationFrame(() => focusFirst(el));
@@ -254,8 +285,7 @@ export function restorePortal(element) {
   parent.insertBefore(element, before);
 }
 
-function triggerElement(triggerId) {
-  const trigger = triggerId ? document.getElementById(triggerId) : null;
+function unwrapTrigger(trigger) {
   if (!trigger) {
     return null;
   }
@@ -267,13 +297,35 @@ function triggerElement(triggerId) {
   return trigger;
 }
 
+function triggerElement(triggerId, anchorSelector) {
+  let trigger = null;
+  if (anchorSelector) {
+    try {
+      trigger = document.querySelector(anchorSelector);
+    } catch {
+      trigger = null;
+    }
+  }
+  if (!trigger && triggerId) {
+    trigger = document.getElementById(triggerId);
+    if (!trigger && /^[#.[]/.test(triggerId)) {
+      try {
+        trigger = document.querySelector(triggerId);
+      } catch {
+        trigger = null;
+      }
+    }
+  }
+  return unwrapTrigger(trigger);
+}
+
 /**
  * Places the tooltip arrow on the resolved side. The style presets render a square
  * `[data-slot=tooltip-arrow]` (Radix's Arrow is positioned by the popper); the presets only carry
  * the size and rotation, so the side-dependent offset lives here. The inline `translate`/`rotate`
  * reset is required because Tailwind v4 emits those as the individual transform properties.
  */
-function placeArrow(panel, side) {
+function placeArrow(panel, side, geometry) {
   const arrow = panel.querySelector?.('[data-slot="tooltip-arrow"]');
   if (!arrow) {
     return;
@@ -288,22 +340,39 @@ function placeArrow(panel, side) {
   arrow.style.rotate = "none";
 
   const half = (arrow.offsetWidth || 10) / 2;
-  if (side === "top") {
-    arrow.style.bottom = `${-half}px`;
-    arrow.style.left = "50%";
-    arrow.style.transform = "translateX(-50%) rotate(45deg)";
-  } else if (side === "bottom") {
-    arrow.style.top = `${-half}px`;
-    arrow.style.left = "50%";
-    arrow.style.transform = "translateX(-50%) rotate(45deg)";
-  } else if (side === "left") {
-    arrow.style.right = `${-half}px`;
-    arrow.style.top = "50%";
-    arrow.style.transform = "translateY(-50%) rotate(45deg)";
-  } else if (side === "right") {
-    arrow.style.left = `${-half}px`;
-    arrow.style.top = "50%";
-    arrow.style.transform = "translateY(-50%) rotate(45deg)";
+  const margin = 8;
+  if (side === "top" || side === "bottom") {
+    let left = 50;
+    if (geometry?.anchorRect && geometry.width > 0) {
+      const anchorCenter = geometry.anchorRect.left + geometry.anchorRect.width / 2;
+      left = Math.max(margin, Math.min(geometry.width - margin, anchorCenter - geometry.left));
+      arrow.style.left = `${Math.round(left)}px`;
+      arrow.style.transform = "translateX(-50%) rotate(45deg)";
+    } else {
+      arrow.style.left = "50%";
+      arrow.style.transform = "translateX(-50%) rotate(45deg)";
+    }
+    if (side === "top") {
+      arrow.style.bottom = `${-half}px`;
+    } else {
+      arrow.style.top = `${-half}px`;
+    }
+  } else {
+    let top = 50;
+    if (geometry?.anchorRect && geometry.height > 0) {
+      const anchorCenter = geometry.anchorRect.top + geometry.anchorRect.height / 2;
+      top = Math.max(margin, Math.min(geometry.height - margin, anchorCenter - geometry.top));
+      arrow.style.top = `${Math.round(top)}px`;
+      arrow.style.transform = "translateY(-50%) rotate(45deg)";
+    } else {
+      arrow.style.top = "50%";
+      arrow.style.transform = "translateY(-50%) rotate(45deg)";
+    }
+    if (side === "left") {
+      arrow.style.right = `${-half}px`;
+    } else {
+      arrow.style.left = `${-half}px`;
+    }
   }
 }
 
@@ -313,7 +382,7 @@ function placeArrow(panel, side) {
  * `--radix-popover-content-transform-origin`), so `origin-(--radix-…)` keeps working.
  */
 export function positionFloating(triggerId, panel, options = {}) {
-  const anchor = triggerElement(triggerId);
+  const anchor = triggerElement(triggerId, options.anchor);
   if (!anchor || !panel) {
     return;
   }
@@ -322,7 +391,11 @@ export function positionFloating(triggerId, panel, options = {}) {
   const align = options.align ?? "center";
   const sideOffset = options.sideOffset ?? 4;
   const alignOffset = options.alignOffset ?? 0;
-  const padding = 8;
+  const avoidCollisions = options.avoidCollisions !== false;
+  const sticky = options.sticky === true;
+  const padding = Number.isFinite(options.collisionPadding)
+    ? Math.max(0, options.collisionPadding)
+    : 8;
 
   // Only the first placement has to hide the panel: it is still at 0,0 from the render. A later
   // reposition (resize observer, window scroll) must move the visible panel in one step instead of
@@ -346,14 +419,16 @@ export function positionFloating(triggerId, panel, options = {}) {
   const spaceBottom = window.innerHeight - rect.bottom;
   const spaceLeft = rect.left;
   const spaceRight = window.innerWidth - rect.right;
-  if (side === "bottom" && spaceBottom < size.height + sideOffset + padding && spaceTop > spaceBottom) {
-    resolved = "top";
-  } else if (side === "top" && spaceTop < size.height + sideOffset + padding && spaceBottom > spaceTop) {
-    resolved = "bottom";
-  } else if (side === "right" && spaceRight < size.width + sideOffset + padding && spaceLeft > spaceRight) {
-    resolved = "left";
-  } else if (side === "left" && spaceLeft < size.width + sideOffset + padding && spaceRight > spaceLeft) {
-    resolved = "right";
+  if (avoidCollisions) {
+    if (side === "bottom" && spaceBottom < size.height + sideOffset + padding && spaceTop > spaceBottom) {
+      resolved = "top";
+    } else if (side === "top" && spaceTop < size.height + sideOffset + padding && spaceBottom > spaceTop) {
+      resolved = "bottom";
+    } else if (side === "right" && spaceRight < size.width + sideOffset + padding && spaceLeft > spaceRight) {
+      resolved = "left";
+    } else if (side === "left" && spaceLeft < size.width + sideOffset + padding && spaceRight > spaceLeft) {
+      resolved = "right";
+    }
   }
 
   let top;
@@ -379,15 +454,28 @@ export function positionFloating(triggerId, panel, options = {}) {
     }
   }
 
-  left = Math.min(Math.max(padding, left), window.innerWidth - size.width - padding);
-  top = Math.min(Math.max(padding, top), window.innerHeight - size.height - padding);
+  if (avoidCollisions || sticky) {
+    const maxLeft = Math.max(padding, window.innerWidth - size.width - padding);
+    const maxTop = Math.max(padding, window.innerHeight - size.height - padding);
+    left = Math.min(Math.max(padding, left), maxLeft);
+    top = Math.min(Math.max(padding, top), maxTop);
+  }
 
-  panel.style.left = `${Math.round(left)}px`;
-  panel.style.top = `${Math.round(top)}px`;
+  left = Math.round(left);
+  top = Math.round(top);
+  panel.style.left = `${left}px`;
+  panel.style.top = `${top}px`;
   panel.dataset.positioned = "true";
   panel.style.visibility = "";
   panel.dataset.side = resolved;
-  placeArrow(panel, resolved);
+  panel.dataset.align = align;
+  placeArrow(panel, resolved, {
+    anchorRect: rect,
+    left,
+    top,
+    width: size.width,
+    height: size.height,
+  });
 
   if (options.originVar) {
     const originX =
@@ -469,7 +557,7 @@ function clampFixedPanel(el) {
  * where the trigger is. Both expose the `--radix-select-*` variables the shadcn class list reads.
  */
 export function positionSelect(triggerId, panel, options = {}) {
-  const anchor = triggerElement(triggerId);
+  const anchor = triggerElement(triggerId, options.anchor);
   if (!anchor || !panel) {
     return;
   }
@@ -536,6 +624,10 @@ export function positionSelect(triggerId, panel, options = {}) {
       sideOffset: options.sideOffset ?? 4,
       originVar: "--radix-select-content-transform-origin",
       availableHeightVar: "--radix-select-content-available-height",
+      anchor: options.anchor,
+      avoidCollisions: options.avoidCollisions,
+      collisionPadding: options.collisionPadding,
+      sticky: options.sticky,
     });
   }
 
@@ -1070,23 +1162,40 @@ function closestDismissable(target) {
 }
 
 function onDismissablePointerDown(event) {
-  for (const entry of Array.from(dismissables)) {
-    if (entry.el.contains(event.target)) {
-      continue;
-    }
-
-    const trigger = entry.triggerId ? document.getElementById(entry.triggerId) : null;
-    if (trigger && trigger.contains(event.target)) {
-      continue;
-    }
-
-    if (entry.closeOnOverlayClick === false) {
-      continue;
-    }
-
-    entry.dismissedByPointer = true;
-    notifyDotNet(entry, "DismissAsync");
+  if (dismissables.size === 0) {
+    return;
   }
+
+  const layer = topLayer();
+  // A modal above the dismissables owns the pointer; clicking its overlay must not leak through
+  // and close a popover that sits underneath it.
+  if (!layer || layer.kind !== "dismissable") {
+    return;
+  }
+
+  const entry = layer.entry;
+  if (entry.el.contains(event.target)) {
+    return;
+  }
+
+  const trigger = entry.triggerId ? document.getElementById(entry.triggerId) : null;
+  if (trigger && trigger.contains(event.target)) {
+    return;
+  }
+
+  if (entry.closeOnOverlayClick === false) {
+    return;
+  }
+
+  const insideOther = Array.from(dismissables).some(
+    (candidate) => candidate !== entry && candidate.el.contains(event.target),
+  );
+  if (insideOther) {
+    return;
+  }
+
+  entry.dismissedByPointer = true;
+  notifyDotNet(entry, "DismissAsync");
 }
 
 /** Focuses the first item of a submenu once Blazor has rendered it (a frame or a SignalR hop). */
@@ -1178,8 +1287,12 @@ function onDismissableKeyDown(event) {
     return;
   }
 
-  const entries = Array.from(dismissables);
-  const entry = entries[entries.length - 1];
+  const layer = topLayer();
+  if (!layer || layer.kind !== "dismissable") {
+    return;
+  }
+
+  const entry = layer.entry;
   const panel = entry.el;
 
   if (event.key === "Escape") {
@@ -1305,6 +1418,10 @@ export function openDismissable(el, dotnet, options = {}) {
               itemAligned: options.itemAligned,
               align: options.align,
               sideOffset: options.sideOffset,
+              anchor: options.anchor,
+              avoidCollisions: options.avoidCollisions,
+              collisionPadding: options.collisionPadding,
+              sticky: options.sticky,
             })
           : positionFloating(options.triggerId, el, {
               side: options.side,
@@ -1315,8 +1432,14 @@ export function openDismissable(el, dotnet, options = {}) {
               availableHeightVar: options.availableHeightVar,
               anchorWidthVar: options.anchorWidthVar,
               availableWidthVar: options.availableWidthVar,
+              anchor: options.anchor,
+              avoidCollisions: options.avoidCollisions,
+              collisionPadding: options.collisionPadding,
+              sticky: options.sticky,
             }),
   };
+  entry.layer = { kind: "dismissable", el, entry };
+  pushLayer(entry.layer);
 
   if (listbox) {
     entry.onScroll = () => syncSelectScrollButtons(el);
@@ -1419,6 +1542,7 @@ export function openDismissable(el, dotnet, options = {}) {
 /** Releases one panel: listeners, observers, timers and (optionally) the focus return. */
 function teardownDismissable(entry, restoreFocus) {
   dismissables.delete(entry);
+  removeLayer(entry.layer);
   if (entry.modal) {
     unlockScroll();
   }

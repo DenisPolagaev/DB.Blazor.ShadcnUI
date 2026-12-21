@@ -6,6 +6,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 public partial class PopoverContent : ShadcnFloatingContentBase
 {
     private ElementReference _panel;
+    private ElementReference _portalHost;
 
     /// <summary>The popover root this content belongs to.</summary>
     [CascadingParameter]
@@ -17,7 +18,7 @@ public partial class PopoverContent : ShadcnFloatingContentBase
         if (Root is not null)
         {
             ConfigurePosition(
-                Root.AnchorId ?? Root.TriggerId,
+                Root.AnchorSelector ?? Root.AnchorId ?? Root.TriggerId,
                 Side,
                 Align,
                 SideOffset,
@@ -27,12 +28,17 @@ public partial class PopoverContent : ShadcnFloatingContentBase
                 modal: Root.Modal,
                 closeOnEscape: Root.CloseOnEscape,
                 closeOnOverlayClick: Root.CloseOnOverlayClick,
-                autoFocus: Root.AutoFocus);
+                autoFocus: Root.AutoFocus,
+                anchorSelector: Root.AnchorSelector ?? Root.AnchorId ?? Root.TriggerId);
         }
     }
 
     /// <inheritdoc />
-    protected override Task OnAfterRenderAsync(bool firstRender) => SyncAsync(_panel, Root?.IsVisible == true);
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await SyncPortalAsync(_portalHost, Portal || Root?.ShouldPortal == true, Root?.Container ?? Container);
+        await SyncAsync(_panel, Root?.IsVisible == true);
+    }
 
     /// <inheritdoc />
     protected override Task RequestDismissAsync() => Root?.CloseAsync() ?? Task.CompletedTask;

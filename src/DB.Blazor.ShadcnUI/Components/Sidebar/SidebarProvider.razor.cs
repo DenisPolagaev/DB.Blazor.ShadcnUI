@@ -16,6 +16,7 @@ public partial class SidebarProvider : ShadcnPart, IAsyncDisposable
     private bool _disposed;
     private IJSObjectReference? _module;
     private DotNetObjectReference<SidebarProvider>? _self;
+    private SidebarContext? _context;
 
     /// <summary>Injected JS runtime.</summary>
     [Inject]
@@ -32,6 +33,10 @@ public partial class SidebarProvider : ShadcnPart, IAsyncDisposable
     /// <summary>Open change callback; when absent the provider is uncontrolled.</summary>
     [Parameter]
     public EventCallback<bool> OpenChanged { get; set; }
+
+    /// <summary>Raised whenever the mobile sidebar sheet opens or closes.</summary>
+    [Parameter]
+    public EventCallback<bool> OpenMobileChanged { get; set; }
 
     /// <summary>The keyboard shortcut key (Ctrl/Cmd + key), <c>b</c> like shadcn.</summary>
     [Parameter]
@@ -52,6 +57,9 @@ public partial class SidebarProvider : ShadcnPart, IAsyncDisposable
 
     /// <summary>True when the mobile sheet is open.</summary>
     public bool OpenMobile => _openMobile;
+
+    /// <summary>The public context facade other controls can use to read or drive the sidebar.</summary>
+    public SidebarContext Context => _context ??= new SidebarContext(this);
 
     /// <summary>Notifies the sidebar parts that the provider's state or viewport changed.</summary>
     internal event Action? StateChanged;
@@ -92,6 +100,7 @@ public partial class SidebarProvider : ShadcnPart, IAsyncDisposable
 
         _openMobile = value;
         StateChanged?.Invoke();
+        await OpenMobileChanged.InvokeAsync(value);
         await InvokeAsync(StateHasChanged);
     }
 

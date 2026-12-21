@@ -3,4 +3,32 @@
 @inherits ShadcnPart
 
 <nav role="@Role" aria-label="@EffectiveAriaLabel" data-slot="pagination" class="@Classes" style="@Style"
-     @attributes="AdditionalAttributes">@ChildContent</nav>
+     @attributes="AdditionalAttributes">
+    @if (Items is not null)
+    {
+        <PaginationContent>
+            @{ var index = 0; }
+            @foreach (var entry in Items)
+            {
+                var current = entry;
+                var position = index++;
+                var key = entry.Key ?? entry.Page + "-" + entry.Label + "-" + position;
+                <PaginationItem @key="key">
+                    @if (ItemTemplate is not null)
+                    {
+                        @ItemTemplate(entry)
+                    }
+                    else
+                    {
+                        <PaginationLink Href="@entry.Href" IsActive="@entry.IsActive" Disabled="@entry.Disabled"
+                                        OnClick="@(args => HandleEntryClickAsync(current))">@entry.Label</PaginationLink>
+                    }
+                </PaginationItem>
+            }
+        </PaginationContent>
+    }
+    else
+    {
+        @ChildContent
+    }
+</nav>

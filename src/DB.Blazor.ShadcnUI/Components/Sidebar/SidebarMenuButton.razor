@@ -1,22 +1,35 @@
 @namespace DB.Blazor.ShadcnUI.Components
+@using Microsoft.AspNetCore.Components.Routing
 
 @inherits ShadcnPart
 
-@if (Tooltip is not null && Root?.State == "collapsed" && Root?.IsMobile != true)
+@if (SlotTemplate is not null)
+{
+    @SlotTemplate(Slot)
+}
+else if (Tooltip is not null && Root?.State == "collapsed" && Root?.IsMobile != true)
 {
     <Tooltip>
         <TooltipTrigger>
-            @if (Href is not null)
+            @if (Href is not null && NavLink)
+            {
+                <NavLink href="@Href" Match="@Match" ActiveClass="@ActiveClass" data-slot="sidebar-menu-button" data-sidebar="menu-button"
+                         data-size="@SidebarVariants.SizeValue(Size)" data-active="@(IsActive ? "true" : "false")"
+                         aria-disabled="@(Disabled ? "true" : null)" tabindex="@(Disabled ? "-1" : null)"
+                         class="@Classes" style="@Style" @onclick="HandleClickAsync" @attributes="AdditionalAttributes">@ChildContent</NavLink>
+            }
+            else if (Href is not null)
             {
                 <a href="@Href" data-slot="sidebar-menu-button" data-sidebar="menu-button"
                    data-size="@SidebarVariants.SizeValue(Size)" data-active="@(IsActive ? "true" : "false")"
-                   class="@Classes" style="@Style" @onclick="OnClick" @attributes="AdditionalAttributes">@ChildContent</a>
+                   aria-disabled="@(Disabled ? "true" : null)" tabindex="@(Disabled ? "-1" : null)"
+                   class="@Classes" style="@Style" @onclick="HandleClickAsync" @onclick:preventDefault="@Disabled" @attributes="AdditionalAttributes">@ChildContent</a>
             }
             else
             {
                 <button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button"
                         data-size="@SidebarVariants.SizeValue(Size)" data-active="@(IsActive ? "true" : "false")"
-                        class="@Classes" style="@Style" @onclick="OnClick" @attributes="AdditionalAttributes">@ChildContent</button>
+                        disabled="@Disabled" class="@Classes" style="@Style" @onclick="HandleClickAsync" @attributes="AdditionalAttributes">@ChildContent</button>
             }
         </TooltipTrigger>
         <TooltipContent Side="right">@Tooltip</TooltipContent>
@@ -24,16 +37,23 @@
 }
 else
 {
-    @if (Href is not null)
+    @if (Href is not null && NavLink)
+    {
+        <NavLink href="@Href" Match="@Match" ActiveClass="@ActiveClass" data-slot="sidebar-menu-button" data-sidebar="menu-button"
+                 data-size="@SidebarVariants.SizeValue(Size)" data-active="@(IsActive ? "true" : "false")"
+                 class="@Classes" style="@Style" @onclick="OnClick" @attributes="AdditionalAttributes">@ChildContent</NavLink>
+    }
+    else if (Href is not null)
     {
         <a href="@Href" data-slot="sidebar-menu-button" data-sidebar="menu-button"
            data-size="@SidebarVariants.SizeValue(Size)" data-active="@(IsActive ? "true" : "false")"
-           class="@Classes" style="@Style" @onclick="OnClick" @attributes="AdditionalAttributes">@ChildContent</a>
+           aria-disabled="@(Disabled ? "true" : null)" tabindex="@(Disabled ? "-1" : null)"
+           class="@Classes" style="@Style" @onclick="HandleClickAsync" @onclick:preventDefault="@Disabled" @attributes="AdditionalAttributes">@ChildContent</a>
     }
     else
     {
         <button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button"
                 data-size="@SidebarVariants.SizeValue(Size)" data-active="@(IsActive ? "true" : "false")"
-                class="@Classes" style="@Style" @onclick="OnClick" @attributes="AdditionalAttributes">@ChildContent</button>
+                disabled="@Disabled" class="@Classes" style="@Style" @onclick="HandleClickAsync" @attributes="AdditionalAttributes">@ChildContent</button>
     }
 }

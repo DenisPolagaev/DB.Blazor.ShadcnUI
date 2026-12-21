@@ -19,5 +19,25 @@ public partial class Marker : ShadcnPart
     /// </summary>
     [Parameter] public AiPartStatus? Status { get; set; }
 
+    /// <summary>Replaces the default element with an arbitrary element or component.</summary>
+    [Parameter] public RenderFragment<ShadcnSlotContext>? SlotTemplate { get; set; }
+
+    private ShadcnSlotContext Slot
+    {
+        get
+        {
+            var attributes = new Dictionary<string, object>(StringComparer.Ordinal)
+            {
+                ["data-variant"] = Variant.ToDataValue(),
+            };
+            if (Status is not null)
+            {
+                attributes["data-status"] = Status.Value.ToDataValue();
+            }
+
+            return new ShadcnSlotContext(Classes, Style, "marker", attributes, Href);
+        }
+    }
+
     private string? Classes => MergeClass(MarkerVariants.Get(Variant));
 }

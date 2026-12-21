@@ -6,6 +6,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 public partial class SheetContent : ShadcnOverlayBase
 {
     private ElementReference _panel;
+    private ElementReference _portalHost;
 
     /// <summary>The sheet root this content belongs to.</summary>
     [CascadingParameter]
@@ -37,8 +38,11 @@ public partial class SheetContent : ShadcnOverlayBase
     public string? Dir { get; set; }
 
     /// <inheritdoc />
-    protected override Task OnAfterRenderAsync(bool firstRender) =>
-        SyncAsync(_panel, Root?.ContentId, Root?.IsVisible == true, TrapFocus, RestoreFocus);
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await SyncPortalAsync(_portalHost, Root?.ShouldPortal == true, Root?.Container);
+        await SyncAsync(_panel, Root?.ContentId, Root?.IsVisible == true, TrapFocus, RestoreFocus);
+    }
 
     /// <inheritdoc />
     protected override Task RequestDismissAsync() => Root?.CloseAsync() ?? Task.CompletedTask;

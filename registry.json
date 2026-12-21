@@ -612,6 +612,8 @@
         "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
       ],
       "files": [
+        "src/DB.Blazor.ShadcnUI/Components/Chart/Chart.Advanced.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Chart/Chart.Extra.cs",
         "src/DB.Blazor.ShadcnUI/Components/Chart/Chart.razor",
         "src/DB.Blazor.ShadcnUI/Components/Chart/Chart.razor.cs",
         "src/DB.Blazor.ShadcnUI/Components/Chart/ChartContainer.razor",
@@ -1048,6 +1050,7 @@
         "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTable.Interactions.cs",
         "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTable.LoadData.cs",
         "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTable.RowEdit.cs",
+        "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTable.Spans.cs",
         "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTable.razor",
         "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTable.razor.cs",
         "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTableFilterBar.razor",
@@ -1939,6 +1942,7 @@
       "files": [
         "src/DB.Blazor.ShadcnUI/Components/Markdown/Markdown.razor",
         "src/DB.Blazor.ShadcnUI/Components/Markdown/Markdown.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Markdown/MarkdownCodeBlock.cs",
         "src/DB.Blazor.ShadcnUI/Components/Markdown/MarkdownRendering.cs"
       ]
     },
@@ -2909,6 +2913,7 @@
         "src/DB.Blazor.ShadcnUI/Components/Sidebar/Sidebar.razor.cs",
         "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarContent.razor",
         "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarContent.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarContext.cs",
         "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarFooter.razor",
         "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarFooter.razor.cs",
         "src/DB.Blazor.ShadcnUI/Components/Sidebar/SidebarGroup.razor",

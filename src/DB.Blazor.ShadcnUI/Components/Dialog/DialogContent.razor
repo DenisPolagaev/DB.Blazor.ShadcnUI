@@ -15,7 +15,7 @@
         <div @ref="_panel" role="dialog" aria-modal="@(Modal ? "true" : "false")" tabindex="-1" data-slot="dialog-content"
              data-state="@(Root.IsOpen ? "open" : "closed")" data-side="@SideValue" id="@Root.ContentId"
              aria-labelledby="@LabelledBy" aria-describedby="@DescribedBy"
-             aria-label="@AriaLabel" dir="@Dir"
+             aria-label="@AriaLabel" dir="@(Dir ?? DirectionAttribute)"
              class="@Classes" style="@PanelStyle" @attributes="AdditionalAttributes">
             @if (Draggable)
             {

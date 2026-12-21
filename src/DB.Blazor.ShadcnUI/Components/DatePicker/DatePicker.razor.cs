@@ -204,6 +204,27 @@ public partial class DatePicker : ShadcnTextInputBase<DateTime?>, IDisposable
     [Parameter]
     public Func<string, DateTime?>? ParseInput { get; set; }
 
+    /// <summary>
+    /// Recognises relative date phrases in the typed input ("today", "tomorrow", "in 3 days",
+    /// "next monday" and their Russian equivalents) in addition to the culture formats and
+    /// <see cref="ParseInput"/>. Off by default; when <see cref="ParseInput"/> is supplied it is
+    /// tried first and the natural-language parser is used as a fallback.
+    /// </summary>
+    [Parameter]
+    public bool NaturalLanguageInput { get; set; }
+
+    /// <summary>
+    /// Quick-action presets rendered above the calendar (for example "Today", "Tomorrow",
+    /// "In 7 days", or a clearing preset). Ignored by <see cref="Multiple"/> only for clearing:
+    /// selecting a preset toggles that date in the multiple selection.
+    /// </summary>
+    [Parameter]
+    public IReadOnlyList<DatePickerPreset>? Presets { get; set; }
+
+    /// <summary>Replaces the default preset button label with arbitrary content.</summary>
+    [Parameter]
+    public RenderFragment<DatePickerPreset>? PresetTemplate { get; set; }
+
     /// <summary>The culture used for formatting and parsing.</summary>
     private CultureInfo EffectiveCulture => Culture ?? ShadcnLocalizer.CurrentCulture;
 
@@ -505,13 +526,85 @@ public partial class DatePicker : ShadcnTextInputBase<DateTime?>, IDisposable
                 hasTime = parsed.TimeOfDay != TimeSpan.Zero;
                 return true;
             }
+        }
 
+        if (NaturalLanguageInput &&
+            DateNaturalLanguage.TryParse(text, DateTime.Today, EffectiveCulture, out var natural))
+        {
+            value = natural;
+            hasTime = false;
+            return true;
+        }
+
+        if (ParseInput is not null)
+        {
             value = default;
             hasTime = false;
             return false;
         }
 
         return DateInputFormat.TryParse(text, EffectiveCulture, Format, out value, out hasTime);
+    }
+
+    /// <summary>Applies a quick preset to the single or multiple selection.</summary>
+    private async Task ApplyPresetAsync(DatePickerPreset preset)
+    {
+        if (Disabled || ReadOnly)
+        {
+            return;
+        }
+
+        var date = preset.Evaluate(DateTime.Today);
+        if (Multiple)
+        {
+            if (date is null)
+            {
+                if (_dates.Count > 0)
+                {
+                    await SetValuesAsync(Array.Empty<DateOnly>());
+                }
+
+                return;
+            }
+
+            var day = DateOnly.FromDateTime(date.Value);
+            if (DisabledDays?.Invoke(day) == true ||
+                FromDate is { } from && day < from ||
+                ToDate is { } to && day > to)
+            {
+                return;
+            }
+
+            var next = new List<DateOnly>(_dates);
+            if (!next.Remove(day))
+            {
+                next.Add(day);
+            }
+
+            next.Sort();
+            await SetValuesAsync(next);
+            return;
+        }
+
+        if (date is null)
+        {
+            await SetValueAsync(null);
+        }
+        else
+        {
+            var next = Clamp(ShowTime ? date.Value : AtMidnight(date.Value));
+            if (DisabledDays?.Invoke(DateOnly.FromDateTime(next)) == true)
+            {
+                return;
+            }
+
+            await SetValueAsync(next);
+        }
+
+        if (!ShowTime)
+        {
+            await ClosePickerAsync();
+        }
     }
 
     /// <summary>Replaces the multiple selection and publishes it.</summary>

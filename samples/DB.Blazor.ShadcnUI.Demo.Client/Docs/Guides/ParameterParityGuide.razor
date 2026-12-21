@@ -107,6 +107,21 @@
         </div>
     </div>
 
+    <h2 class="docs-h2" id="extensions">Interaction and data extensions</h2>
+    <p class="docs-section-text">
+        The slot contract (<code>SlotTemplate</code>) lets any primitive render an arbitrary element
+        or Blazor component such as <code>NavLink</code> without an extra wrapper; floating panels
+        expose <code>AvoidCollisions</code>, <code>CollisionPadding</code>, <code>Sticky</code>,
+        <code>AnchorSelector</code> and opt-in <code>Portal</code>, and copy the cascading
+        <code>DirectionProvider</code> direction onto portalled roots.
+    </p>
+    <ul class="docs-section-text list-disc ps-5">
+        <li><strong>Data-driven lists:</strong> <code>Breadcrumb.Items</code>, <code>Pagination.Items</code>, <code>Stepper.Items</code>, <code>Tour.ItemTemplate</code>, <code>Command.Items</code> and <code>SidebarMenu.Items</code>/<code>SidebarMenuSub.Items</code> generate keyed children from records/classes while keeping the manual child-content API unchanged.</li>
+        <li><strong>Forms:</strong> <code>DatePicker</code> adds <code>Presets</code>, <code>PresetTemplate</code> and <code>NaturalLanguageInput</code> ("tomorrow", "in 3 days", "next monday", Russian phrases). <code>ShadcnCustomValidator</code> supports <code>ValidateAsync</code>/<code>IsValidAsync</code> with <code>DebounceMilliseconds</code> and cancellation. <code>DataTable</code> adds <code>UseEditForm</code> (EditForm + DataAnnotationsValidator), <code>RowEditValidated</code>, composite <code>ColSpan</code>/<code>RowSpan</code> cells and <code>ScrollToRowAsync</code>/<code>FocusCellAsync</code>.</li>
+        <li><strong>Content:</strong> <code>FileUpload</code> and <code>PromptInput</code> render attachments through <code>AttachmentGroup</code>/<code>Attachment</code>; <code>Markdown</code> adds per-block <code>CodeBlockActions</code>; <code>Trace</code> accepts data-driven <code>TimelineItem</code> entries; <code>QuestionnaireItem</code> supports <code>VisibleWhen</code> and async <code>ValidateAsync</code>, and <code>Questionnaire.Unstyled</code> drops the root/item styling.</li>
+        <li><strong>State APIs:</strong> <code>Calendar</code> adds navigation/selection/focus methods; <code>SidebarProvider</code> adds <code>OpenMobileChanged</code> and the public <code>SidebarContext</code>; <code>MessageScroller</code> exposes <code>State</code>, <code>ScrollStateChanged</code> and <code>CanScroll(...)</code>; <code>Chart</code> adds log scale, zoom/pan, <code>LoadData</code>, animation flags and RTL metadata; <code>ResizablePanelGroup</code> adds controlled <code>Layout</code>, <code>DefaultLayout</code>, <code>LoadLayout</code>/<code>SaveLayout</code> and <code>SetLayoutAsync</code>; <code>Tree</code> adds HTML5 drag-and-drop with <code>DropAsync</code>/<code>ItemDrop</code> and row virtualization.</li>
+    </ul>
+
     <h2 class="docs-h2" id="notes">Migration notes</h2>
     <ul class="docs-section-text list-disc ps-5">
         <li>Every addition is additive; no parameter, event or class name changed.</li>

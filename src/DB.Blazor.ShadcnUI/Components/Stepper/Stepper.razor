@@ -11,7 +11,28 @@
          data-invalid="@(Invalid ? "true" : null)" aria-invalid="@(Invalid ? "true" : null)"
          aria-orientation="@Orientation.ToDataValue()" aria-label="@EffectiveAriaLabel"
          class="@Classes" style="@Style" @attributes="AdditionalAttributes">
-        @ChildContent
+        @if (Items is not null)
+        {
+            var steps = Items.ToList();
+            @for (var index = 0; index < steps.Count; index++)
+            {
+                var step = steps[index];
+                var key = step.Key ?? step.Title + "-" + index;
+                <StepperItem @key="key" Index="@index" Title="@step.Title"
+                             Description="@step.Description" Optional="@step.Optional" Disabled="@step.Disabled"
+                             Completed="@step.Completed" Error="@step.Error">
+                    @step.Content
+                    @if (ItemTemplate is not null)
+                    {
+                        @ItemTemplate(step)
+                    }
+                </StepperItem>
+            }
+        }
+        else
+        {
+            @ChildContent
+        }
     </div>
     </CascadingValue>
 </CascadingValue>

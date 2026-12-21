@@ -1,5 +1,18 @@
 @namespace DB.Blazor.ShadcnUI.Components
+@using Microsoft.AspNetCore.Components.Routing
 
 @inherits ShadcnPart
 
-<a href="@Href" data-slot="breadcrumb-link" class="@Classes" style="@Style" @attributes="AdditionalAttributes">@ChildContent</a>
+@if (SlotTemplate is not null)
+{
+    @SlotTemplate(Slot)
+}
+else if (NavLink)
+{
+    <NavLink href="@Href" Match="@Match" ActiveClass="@ActiveClass" data-slot="breadcrumb-link"
+             class="@Classes" style="@Style" @attributes="AdditionalAttributes">@ChildContent</NavLink>
+}
+else
+{
+    <a href="@Href" data-slot="breadcrumb-link" class="@Classes" style="@Style" @attributes="AdditionalAttributes">@ChildContent</a>
+}

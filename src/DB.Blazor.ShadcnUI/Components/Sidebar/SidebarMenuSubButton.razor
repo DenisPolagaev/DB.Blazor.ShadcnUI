@@ -2,6 +2,18 @@
 
 @inherits ShadcnPart
 
-<a href="@Href" data-slot="sidebar-menu-sub-button" data-sidebar="menu-sub-button"
-   data-size="@SidebarVariants.SubSizeValue(Size)" data-active="@(IsActive ? "true" : "false")"
-   class="@Classes" style="@Style" @attributes="AdditionalAttributes">@ChildContent</a>
+@if (Href is null)
+{
+    <button type="button" data-slot="sidebar-menu-sub-button" data-sidebar="menu-sub-button"
+            data-size="@SidebarVariants.SubSizeValue(Size)" data-active="@(IsActive ? "true" : "false")"
+            disabled="@Disabled" class="@Classes" style="@Style" @onclick="HandleClickAsync"
+            @attributes="AdditionalAttributes">@ChildContent</button>
+}
+else
+{
+    <a href="@Href" data-slot="sidebar-menu-sub-button" data-sidebar="menu-sub-button"
+       data-size="@SidebarVariants.SubSizeValue(Size)" data-active="@(IsActive ? "true" : "false")"
+       aria-disabled="@(Disabled ? "true" : null)" tabindex="@(Disabled ? "-1" : null)"
+       class="@Classes" style="@Style" @onclick="HandleClickAsync" @onclick:preventDefault="@Disabled"
+       @attributes="AdditionalAttributes">@ChildContent</a>
+}

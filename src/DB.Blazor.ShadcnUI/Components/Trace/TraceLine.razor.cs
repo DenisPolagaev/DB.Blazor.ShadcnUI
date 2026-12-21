@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 
 namespace DB.Blazor.ShadcnUI.Components;
 
@@ -12,6 +13,9 @@ public partial class TraceLine : ShadcnPart
 
     /// <summary>Marks the line as <see cref="TraceStatus.Running"/> without setting <see cref="Status"/>.</summary>
     [Parameter] public bool Streaming { get; set; }
+
+    /// <summary>Optional click handler for a clickable trace line.</summary>
+    [Parameter] public EventCallback<MouseEventArgs> OnClick { get; set; }
 
     private TraceStatus? EffectiveStatus => Status ?? (Streaming ? TraceStatus.Running : null);
 

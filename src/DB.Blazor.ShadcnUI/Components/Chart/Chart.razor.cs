@@ -272,7 +272,7 @@ public partial class Chart : IChartSlotOwner, IAsyncDisposable
     /// <summary>The drawing height: measured, aspect-derived, or <see cref="Height"/>.</summary>
     private double LayoutHeight => Context?.Size is { Height: > 0 } size ? size.Height : Height;
 
-    private string ViewBox => $"0 0 {N(LayoutWidth)} {N(LayoutHeight)}";
+    private string ViewBox => ComputeViewBox();
 
     private double PlotLeft => Math.Max(0, MarginLeft ?? DefaultMarginLeft);
 
@@ -659,10 +659,10 @@ public partial class Chart : IChartSlotOwner, IAsyncDisposable
             max = 1;
         }
 
-        var axis = ChartGeometry.BuildAxis(min, max, YAxisTickCount);
+        var axis = BuildValueAxis(min, max);
         _ticks = axis.Ticks;
-        _niceMin = axis.NiceMin;
-        _niceMax = axis.NiceMax;
+        _niceMin = axis.Min;
+        _niceMax = axis.Max;
 
         if (_activeIndex is int active && (active < 0 || active >= Data.Count))
         {
@@ -678,7 +678,17 @@ public partial class Chart : IChartSlotOwner, IAsyncDisposable
     /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!firstRender || _disposed)
+        if (_disposed)
+        {
+            return;
+        }
+
+        if (firstRender)
+        {
+            await TryLoadDataAsync();
+        }
+
+        if (!firstRender)
         {
             return;
         }
@@ -1057,6 +1067,47 @@ public partial class Chart : IChartSlotOwner, IAsyncDisposable
                 {
                     min = value;
                 }
+
+                foreach (var extraKey in ExtraValueKeys(series))
+                {
+                    if (extraKey is { Length: > 0 } && datum[extraKey] is { } extra && double.IsFinite(extra))
+                    {
+                        if (extra > max)
+                        {
+                            max = extra;
+                        }
+
+                        if (extra < min)
+                        {
+                            min = extra;
+                        }
+                    }
+                }
+            }
+        }
+
+        // Waterfall bars reach a running total, so the axis has to fit the cumulative values too.
+        foreach (var series in Series.Where(series => series.Type == ChartSeriesType.Waterfall))
+        {
+            var running = 0d;
+            foreach (var datum in Data)
+            {
+                var value = datum[series.DataKey] ?? 0;
+                if (!double.IsFinite(value))
+                {
+                    continue;
+                }
+
+                running += value;
+                if (running > max)
+                {
+                    max = running;
+                }
+
+                if (running < min)
+                {
+                    min = running;
+                }
             }
         }
 
@@ -1126,7 +1177,11 @@ public partial class Chart : IChartSlotOwner, IAsyncDisposable
         }
 
         var clamped = value < _niceMin ? _niceMin : value > _niceMax ? _niceMax : value;
-        return PlotBottom - ((clamped - _niceMin) / range * PlotHeight);
+        var scaledMin = ScaleValue(_niceMin);
+        var scaledMax = ScaleValue(_niceMax);
+        var scaled = ScaleValue(clamped);
+        var scaledRange = scaledMax - scaledMin;
+        return scaledRange <= 0 ? PlotBottom : PlotBottom - ((scaled - scaledMin) / scaledRange * PlotHeight);
     }
 
     private double X(double value)
@@ -1138,7 +1193,11 @@ public partial class Chart : IChartSlotOwner, IAsyncDisposable
         }
 
         var clamped = value < _niceMin ? _niceMin : value > _niceMax ? _niceMax : value;
-        return PlotLeft + ((clamped - _niceMin) / range * PlotWidth);
+        var scaledMin = ScaleValue(_niceMin);
+        var scaledMax = ScaleValue(_niceMax);
+        var scaled = ScaleValue(clamped);
+        var scaledRange = scaledMax - scaledMin;
+        return scaledRange <= 0 ? PlotLeft : PlotLeft + ((scaled - scaledMin) / scaledRange * PlotWidth);
     }
 
     private string LabelFor(ChartSeries series) =>

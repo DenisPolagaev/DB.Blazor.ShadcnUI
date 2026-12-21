@@ -25,6 +25,22 @@ public abstract class ShadcnFloatingRoot : ShadcnOpenRoot
     public string? AnchorId { get; set; }
 
     /// <summary>
+    /// CSS selector of an explicit anchor element (for example <c>#composer</c> or
+    /// <c>[data-anchor]</c>). Takes precedence over <see cref="AnchorId"/> and the trigger, which
+    /// allows a panel to be positioned against an arbitrary element on the page.
+    /// </summary>
+    [Parameter]
+    public string? AnchorSelector { get; set; }
+
+    /// <summary>
+    /// Text direction of the panel (<c>ltr</c> or <c>rtl</c>). When omitted the nearest
+    /// <c>DirectionProvider</c> supplies it; the panel writes <c>dir</c> on its own root so a
+    /// portalled panel keeps the direction after it leaves the provider's DOM subtree.
+    /// </summary>
+    [Parameter]
+    public string? Dir { get; set; }
+
+    /// <summary>
     /// Sets the anchor from a part that owns the element (for example <c>PopoverAnchor</c> or a
     /// composition such as Cascader). Using a method keeps the parameter assignable from markup
     /// without BL0005 when a nested component updates it at runtime.

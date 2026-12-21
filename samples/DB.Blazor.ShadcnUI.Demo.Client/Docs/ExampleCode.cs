@@ -13714,6 +13714,15 @@ public static class ExampleCode
         </div>
         """,
 
+        ["P1DatePickerDocs|Presets and Natural Language"] =
+            """
+        <div class="flex w-full max-w-sm flex-col gap-2">
+            <DatePicker @bind-Value="_presetDate" Inline="true" NaturalLanguageInput="true"
+                        Presets="_presets" AriaLabel="Date with presets" Class="w-full" />
+            <p class="text-muted-foreground text-sm">Value: @Format(_presetDate)</p>
+        </div>
+        """,
+
         ["P1EmojiPickerDocs|Basic"] =
             """
         <div class="flex w-full max-w-xl flex-col gap-3">

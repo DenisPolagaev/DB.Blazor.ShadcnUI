@@ -22,6 +22,27 @@ public partial class ShadcnCustomValidator : ShadcnValidatorBase
     [Parameter]
     public Func<object?, string?>? Validate { get; set; }
 
+    /// <summary>
+    /// Asynchronous validator returning the error message, or <c>null</c> when valid. Cancelled when
+    /// the field changes again, the validator is disposed or another validation supersedes it.
+    /// </summary>
+    [Parameter]
+    public Func<object?, CancellationToken, Task<string?>>? ValidateAsync { get; set; }
+
+    /// <summary>Asynchronous predicate that returns <c>true</c> when the value is valid.</summary>
+    [Parameter]
+    public Func<object?, CancellationToken, Task<bool>>? IsValidAsync { get; set; }
+
+    /// <summary>Debounce in milliseconds before an asynchronous validation starts; 0 validates immediately.</summary>
+    [Parameter]
+    public int DebounceMilliseconds { get; set; }
+
+    /// <inheritdoc />
+    protected override bool HasAsyncValidation => ValidateAsync is not null || IsValidAsync is not null;
+
+    /// <inheritdoc />
+    protected override int ValidateDebounceMilliseconds => Math.Max(0, DebounceMilliseconds);
+
     /// <inheritdoc />
     protected override string? ValidateValue(object? value)
     {
@@ -37,5 +58,24 @@ public partial class ShadcnCustomValidator : ShadcnValidatorBase
         }
 
         return null;
+    }
+
+    /// <inheritdoc />
+    protected override async ValueTask<string?> ValidateValueAsync(object? value, CancellationToken cancellationToken)
+    {
+        if (ValidateAsync is not null)
+        {
+            var message = await ValidateAsync(value, cancellationToken).ConfigureAwait(false);
+            return string.IsNullOrWhiteSpace(message) ? null : message;
+        }
+
+        if (IsValidAsync is not null)
+        {
+            return await IsValidAsync(value, cancellationToken).ConfigureAwait(false)
+                ? null
+                : EffectiveMessage;
+        }
+
+        return ValidateValue(value);
     }
 }

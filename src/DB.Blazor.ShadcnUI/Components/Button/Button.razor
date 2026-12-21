@@ -1,10 +1,15 @@
 @namespace DB.Blazor.ShadcnUI.Components
+@using Microsoft.AspNetCore.Components.Routing
 @inherits ShadcnPart
 
 @* With `Href` the control is React's `asChild` link: the same class list and slots on an anchor.
    An anchor cannot be disabled, so the disabled/busy state is ARIA plus a cancelled click, and
    `tabindex="-1"` keeps the control out of the tab order exactly like the native button. *@
-@if (Href is null)
+@if (SlotTemplate is not null)
+{
+    @SlotTemplate(Slot)
+}
+else if (Href is null)
 {
     <button type="@Type" data-slot="@DataSlot" data-variant="@Variant.ToDataValue()" data-size="@Size.ToDataValue()"
             data-loading="@(Loading ? "true" : null)" aria-busy="@(Loading ? "true" : null)"
@@ -12,6 +17,17 @@
             @attributes="AdditionalAttributes">
         @Content
     </button>
+}
+else if (NavLink)
+{
+    <NavLink href="@Href" target="@Target" rel="@Rel" Match="@Match" ActiveClass="@ActiveClass"
+             data-slot="@DataSlot" data-variant="@Variant.ToDataValue()" data-size="@Size.ToDataValue()"
+             data-loading="@(Loading ? "true" : null)" aria-busy="@(Loading ? "true" : null)"
+             aria-disabled="@(Blocked ? "true" : null)" tabindex="@(Blocked ? "-1" : null)"
+             class="@Classes" style="@Style" @onclick="HandleClickAsync"
+             @attributes="AdditionalAttributes">
+        @Content
+    </NavLink>
 }
 else
 {

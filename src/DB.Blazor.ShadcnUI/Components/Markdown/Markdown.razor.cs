@@ -90,6 +90,14 @@ public partial class Markdown : ShadcnComponent, IDisposable
     [Parameter]
     public RenderFragment<string>? CodeBlockRenderer { get; set; }
 
+    /// <summary>Extra actions appended after the built-in copy button of every code block.</summary>
+    [Parameter]
+    public RenderFragment<MarkdownCodeBlock>? CodeBlockActions { get; set; }
+
+    /// <summary>Renders the built-in copy button in code-block headers; <see langword="true"/> by default.</summary>
+    [Parameter]
+    public bool ShowCodeBlockCopy { get; set; } = true;
+
     /// <summary>The minimum time between two streaming renders, in milliseconds.</summary>
     [Parameter]
     public int StreamingIntervalMs { get; set; } = 50;

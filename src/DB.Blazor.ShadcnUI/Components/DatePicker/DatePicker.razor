@@ -85,6 +85,26 @@
 
     private RenderFragment Panel => @<text>
         <div data-slot="date-picker-content" class="cn-date-picker-content flex w-fit flex-col">
+            @if (Presets is { Count: > 0 })
+            {
+                <div data-slot="date-picker-presets" class="flex flex-wrap gap-1 border-b p-2">
+                    @foreach (var preset in Presets)
+                    {
+                        var current = preset;
+                        <Button @key="current.Key ?? current.Label" Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
+                                DataSlot="date-picker-preset" OnClick="@(_ => ApplyPresetAsync(current))">
+                            @if (PresetTemplate is not null)
+                            {
+                                @PresetTemplate(current)
+                            }
+                            else
+                            {
+                                @current.Label
+                            }
+                        </Button>
+                    }
+                </div>
+            }
             <Calendar Mode="@CalendarSelectionMode"
                       Selected="CalendarDate" SelectedChanged="HandleDaySelectedAsync"
                       SelectedDates="CalendarDates" SelectedDatesChanged="HandleDatesChangedAsync"

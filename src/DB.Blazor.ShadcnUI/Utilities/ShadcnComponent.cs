@@ -1,4 +1,5 @@
 using System.Text;
+using DB.Blazor.ShadcnUI.Components;
 using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI;
@@ -17,6 +18,17 @@ namespace DB.Blazor.ShadcnUI;
 public abstract class ShadcnComponent : ComponentBase
 {
     private string? _generatedId;
+
+    /// <summary>
+    /// The nearest <see cref="DirectionProvider"/> direction. Portalled panels copy it
+    /// onto their own root as <c>dir</c>, because moving a node to <c>document.body</c> drops CSS
+    /// inheritance from the provider wrapper.
+    /// </summary>
+    [CascadingParameter]
+    protected ShadcnDirection? DirectionContext { get; set; }
+
+    /// <summary>The cascading direction as <c>ltr</c>/<c>rtl</c>, or <see langword="null"/> when none is set.</summary>
+    protected string? DirectionAttribute => DirectionContext?.ToDataValue();
 
     /// <summary>Extra classes, merged with the component's own class list through <see cref="Cn.Merge(string?, string?)"/>.</summary>
     [Parameter]

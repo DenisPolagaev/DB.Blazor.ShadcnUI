@@ -2,12 +2,15 @@
 
 @inherits ShadcnFloatingContentBase
 
+<div @ref="_portalHost" data-slot="popover-portal-host" style="display: contents">
 @if (Root is { IsVisible: true })
 {
     <div @ref="_panel" tabindex="-1" data-slot="popover-content" data-state="@(Root.IsOpen ? "open" : "closed")" id="@Root.ContentId"
          role="@(string.IsNullOrWhiteSpace(Root.AriaLabel) ? null : "dialog")"
          aria-label="@Root.AriaLabel" aria-modal="@(Root.Modal && !string.IsNullOrWhiteSpace(Root.AriaLabel) ? "true" : null)"
+         dir="@(Root.Dir ?? DirectionAttribute)"
          class="@Classes" style="@StyleWith("position: fixed", "left: 0", "top: 0", "visibility: hidden", $"z-index: {Root.ZIndex}")" @attributes="AdditionalAttributes">
         @ChildContent
     </div>
 }
+</div>

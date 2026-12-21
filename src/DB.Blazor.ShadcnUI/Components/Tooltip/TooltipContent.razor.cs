@@ -27,14 +27,15 @@ public partial class TooltipContent : ShadcnFloatingContentBase
             ConfigurePosition(
                 // A programmatic tooltip (TooltipService) anchors to an existing element instead of
                 // its own (absent) trigger.
-                Root.AnchorId ?? Root.TriggerId,
+                Root.AnchorSelector ?? Root.AnchorId ?? Root.TriggerId,
                 Side,
                 Align,
                 SideOffset,
                 originVar: "--radix-tooltip-content-transform-origin",
                 focus: "none",
                 contentId: Root.ContentId,
-                interactive: Root.Interactive);
+                interactive: Root.Interactive,
+                anchorSelector: Root.AnchorSelector ?? Root.AnchorId ?? Root.TriggerId);
         }
     }
 

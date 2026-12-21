@@ -18,7 +18,7 @@
                  data-swipe-direction="@Root.SwipeDirectionValue" data-swipe-axis="@Root.SwipeAxisValue"
                  data-snap-points="@(Root.HasSnapPoints ? "" : null)"
                  id="@Root.ContentId" aria-labelledby="@LabelledBy" aria-describedby="@DescribedBy"
-                 aria-label="@AriaLabel" dir="@Dir"
+                 aria-label="@AriaLabel" dir="@(Dir ?? DirectionAttribute)"
                  class="@Classes" style="@Style" @attributes="AdditionalAttributes">
                 @if (Root.ShowSwipeHandle && Root.Direction == DrawerDirection.Bottom)
                 {

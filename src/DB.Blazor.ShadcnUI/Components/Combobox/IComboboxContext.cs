@@ -60,6 +60,18 @@ public interface IComboboxContext
     /// </summary>
     string? ControlId => null;
 
+    /// <summary>Optional CSS selector of an explicit anchor element.</summary>
+    string? AnchorSelector => null;
+
+    /// <summary>Optional text direction of the panel (<c>ltr</c>/<c>rtl</c>).</summary>
+    string? Dir => null;
+
+    /// <summary>True when the root opted into portalling its panel.</summary>
+    bool ShouldPortal => false;
+
+    /// <summary>The portal target selector, or <c>null</c> for <c>document.body</c>.</summary>
+    string? Container => null;
+
     /// <summary>The id of the trigger element.</summary>
     string TriggerId { get; }
 

@@ -358,8 +358,116 @@ public partial class Calendar : ShadcnComponent, IDisposable
     [Parameter]
     public string Role { get; set; } = "grid";
 
+    /// <summary>Raised when a day receives keyboard focus (the roving tab stop moves to it).</summary>
+    [Parameter]
+    public EventCallback<DateOnly> DayFocused { get; set; }
+
     /// <summary>True when the bound field currently has validation messages.</summary>
     public bool IsInvalid => EditContextBridge.IsInvalid(CurrentEditContext, BoundExpression);
+
+    /// <summary>Navigates the displayed month by <paramref name="months"/> (negative goes back), respecting bounds.</summary>
+    /// <param name="months">Number of calendar months to move.</param>
+    public Task NavigateMonthAsync(int months)
+    {
+        if (months == 0)
+        {
+            return Task.CompletedTask;
+        }
+
+        var target = Adapter.AddMonthsClamped(CurrentMonth, months);
+        return SetMonthAsync(target);
+    }
+
+    /// <summary>Shows the month containing <paramref name="month"/> and raises <see cref="MonthChanged"/> when it changed.</summary>
+    /// <param name="month">Any date inside the month to show.</param>
+    public Task GoToMonthAsync(DateOnly month) => SetMonthAsync(FirstDayOf(month));
+
+    /// <summary>Shows the month containing today (or the nearest allowed month).</summary>
+    public Task GoToTodayAsync() => GoToMonthAsync(Today);
+
+    /// <summary>Selects a date through the picker's imperative API, bringing its month on screen first.</summary>
+    /// <param name="date">The date to select (or toggle/start a range in the active mode).</param>
+    public async Task SelectDateAsync(DateOnly date)
+    {
+        if (!IsSelectable(date))
+        {
+            return;
+        }
+
+        if (!IsOnScreen(date))
+        {
+            await SetMonthAsync(FirstDayOf(date));
+        }
+
+        await SelectAsync(date);
+        InvalidateWeeks();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    /// <summary>Moves keyboard focus to <paramref name="date"/>, bringing its month on screen when needed.</summary>
+    /// <param name="date">The day to focus; disabled days are ignored.</param>
+    public async Task FocusDateAsync(DateOnly date)
+    {
+        if (!IsSelectable(date))
+        {
+            return;
+        }
+
+        if (!IsOnScreen(date))
+        {
+            await SetMonthAsync(FirstDayOf(date));
+        }
+
+        _focusedDate = date;
+        InvalidateWeeks();
+        await InvokeAsync(StateHasChanged);
+        await FocusDayAsync(date);
+        if (DayFocused.HasDelegate)
+        {
+            await DayFocused.InvokeAsync(date);
+        }
+    }
+
+    /// <summary>Clears the current selection in the active mode and raises its change callback.</summary>
+    public async Task ClearSelectionAsync()
+    {
+        switch (Mode)
+        {
+            case CalendarMode.Multiple:
+                if (_dates.Count > 0)
+                {
+                    _dates.Clear();
+                    InvalidateWeeks();
+                    await SelectedDatesChanged.InvokeAsync(Array.Empty<DateOnly>());
+                    EditContextBridge.NotifyFieldChanged(CurrentEditContext, BoundExpression);
+                    await InvokeAsync(StateHasChanged);
+                }
+
+                break;
+            case CalendarMode.Range:
+                if (!_range.IsEmpty)
+                {
+                    _range = default;
+                    InvalidateWeeks();
+                    await SelectedRangeChanged.InvokeAsync(_range);
+                    EditContextBridge.NotifyFieldChanged(CurrentEditContext, BoundExpression);
+                    await InvokeAsync(StateHasChanged);
+                }
+
+                break;
+            default:
+                if (_selected is not null)
+                {
+                    _selected = null;
+                    InvalidateWeeks();
+                    await SelectedChanged.InvokeAsync(null);
+                    EditContextBridge.NotifyFieldChanged(CurrentEditContext, BoundExpression);
+                    await InvokeAsync(StateHasChanged);
+                }
+
+                break;
+        }
+    }
 
     /// <summary>The expression the selection notification uses, matching the selection mode.</summary>
     private System.Linq.Expressions.Expression? BoundExpression => Mode switch
@@ -959,6 +1067,7 @@ public partial class Calendar : ShadcnComponent, IDisposable
 
     private void HandleFocus(DateOnly date)
     {
+        _ = NotifyDayFocusedAsync(date);
         if (_focusedDate == date)
         {
             return;
@@ -999,6 +1108,9 @@ public partial class Calendar : ShadcnComponent, IDisposable
 
     private Task NextMonthAsync() =>
         CanGoNext ? SetMonthAsync(Adapter.AddMonths(CurrentMonth, 1)) : Task.CompletedTask;
+
+    private Task NotifyDayFocusedAsync(DateOnly date) =>
+        DayFocused.HasDelegate ? DayFocused.InvokeAsync(date) : Task.CompletedTask;
 
     private async Task SetMonthAsync(DateOnly month)
     {

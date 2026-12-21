@@ -1,6 +1,7 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @typeparam TItem
 @inherits ShadcnComponent
+@using Microsoft.AspNetCore.Components.Forms
 @using Microsoft.AspNetCore.Components.Web.Virtualization
 
 @*
@@ -488,6 +489,25 @@
                                                 data-row-id="@(item is null ? null : RowId?.Invoke(item))"
                                                 @onkeydown="@(args => OnRowEditKeyDownAsync(args))"
                                                 @onkeydown:stopPropagation>
+        @if (UseEditForm && RowEditTemplate is null && _rowEdit?.EditContext is { } editContext)
+        {
+            <EditForm EditContext="@editContext" OnValidSubmit="HandleRowEditValidSubmitAsync"
+                      OnInvalidSubmit="HandleRowEditInvalidSubmitAsync" data-slot="data-table-row-edit-edit-form">
+                <DataAnnotationsValidator />
+                @RowEditBody(item)
+                <ValidationSummary Class="text-sm text-destructive" />
+                @RowEditActions
+            </EditForm>
+        }
+        else
+        {
+            @RowEditBody(item)
+            @RowEditActions
+        }
+    </div>;
+
+    /// <summary>The inputs of the row form (custom template or the default editor grid).</summary>
+    private RenderFragment RowEditBody(TItem item) => @<text>
         @if (RowEditTemplate is not null)
         {
             @RowEditTemplate(item)
@@ -504,12 +524,14 @@
                 }
             </div>
         }
-        <div class="mt-2 flex items-center gap-2">
-            <Button Size="ButtonSize.Sm" data-row-edit-action="save"
-                    OnClick="@(_ => SaveRowEditAsync())">@ShadcnLocalizer.Get("Save")</Button>
-            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" data-row-edit-action="cancel"
-                    OnClick="@(_ => CancelRowEditAsync())">@ShadcnLocalizer.Get("Cancel")</Button>
-        </div>
+    </text>;
+
+    /// <summary>The save/cancel actions of the row form.</summary>
+    private RenderFragment RowEditActions => @<div class="mt-2 flex items-center gap-2">
+        <Button Size="ButtonSize.Sm" data-row-edit-action="save"
+                OnClick="@(_ => SaveRowEditAsync())">@ShadcnLocalizer.Get("Save")</Button>
+        <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" data-row-edit-action="cancel"
+                OnClick="@(_ => CancelRowEditAsync())">@ShadcnLocalizer.Get("Cancel")</Button>
     </div>;
 
     /// <summary>
@@ -549,7 +571,7 @@
                 @foreach (var column in RenderedColumns)
                 {
                     <TableCell @key="column.Id" Class="@CellClasses(column)"
-                               data-column-id="@(ShowColumnGroup ? column.Id : null)"
+                               data-column-id="@column.Id"
                                data-pinned="@PinnedPosition(column)"
                                style="@(column == RenderedColumns[0] ? CombineStyles(CellStyle(column), ChildIndentStyle(row.Depth)) : CellStyle(column))">
                         @CellContent(column, row.Item)
@@ -657,7 +679,7 @@
             var expandable = CanExpandRow(item);
             if (IsEditingRow(leaf))
             {
-                <TableRow @key="leaf.Key" data-state="editing" data-row-id="@leaf.RowId">
+                <TableRow @key="leaf.Key" data-state="editing" data-row-id="@leaf.RowId" data-editing-row="true">
                     <TableCell colspan="@ColumnCount" Class="bg-muted/40">@RowEditForm(item)</TableCell>
                 </TableRow>
             }
@@ -665,7 +687,7 @@
             {
                 <TableRow @key="leaf.Key" data-state="@(isSelected ? "selected" : null)"
                           data-expanded="@(expanded ? "true" : null)"
-                          data-row-id="@(CanReorderRows ? leaf.RowId : null)"
+                          data-row-id="@leaf.RowId"
                           data-table-row="@(CanReorderRows ? "true" : null)"
                           data-dragging="@(IsRowDragging(leaf) ? "true" : null)"
                           Class="@(IsRowClickable ? "cursor-pointer" : null)"
@@ -710,11 +732,19 @@
                     {
                         @foreach (var column in RenderedColumns)
                         {
+                            var span = CellSpanFor(leaf, column);
+                            if (span.Covered)
+                            {
+                                continue;
+                            }
+
                             var editable = CanEditColumn(column);
                             var editing = IsEditingCell(leaf, column);
                             <TableCell @key="column.Id" Class="@CellClasses(column)"
                                        style="@CellStyle(column)"
-                                       data-column-id="@(ShowColumnGroup ? column.Id : null)"
+                                       data-column-id="@column.Id"
+                                       colspan="@(span.ColSpan > 1 ? span.ColSpan : null)"
+                                       rowspan="@(span.RowSpan > 1 ? span.RowSpan : null)"
                                        data-pinned="@PinnedPosition(column)"
                                        data-editing="@(editing ? "true" : null)"
                                        tabindex="@(editable ? "0" : null)"

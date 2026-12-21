@@ -1,5 +1,5 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @inherits ShadcnPart
 
-<Button DataSlot="attachment-action" Variant="@Variant" Size="@Size" Class="@Classes"
+<Button DataSlot="@DataSlot" Variant="@Variant" Size="@Size" Disabled="@Disabled" OnClick="OnClick" Class="@Classes"
         @attributes="AdditionalAttributes">@ChildContent</Button>

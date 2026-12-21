@@ -273,3 +273,60 @@ export function unbindColumnResize(root) {
 
   bindings.delete(root);
 }
+
+
+/**
+ * Scrolls a DataTable row into view, optionally moving keyboard focus into it.
+ * The row is addressed by the data-row-id it renders from the table's RowId selector.
+ */
+export function scrollTableRow(root, rowId, focus = false) {
+  const row = findRow(root, rowId);
+  if (!row) {
+    return false;
+  }
+  row.scrollIntoView({ block: "nearest", inline: "nearest" });
+  if (focus) {
+    if (!row.hasAttribute("tabindex")) {
+      row.setAttribute("tabindex", "-1");
+    }
+    row.focus?.({ preventScroll: true });
+  }
+  return true;
+}
+
+/** Focuses a body cell of a DataTable row (adds a temporary tabindex when the cell has none). */
+export function focusTableCell(root, rowId, columnId) {
+  const row = findRow(root, rowId);
+  if (!row) {
+    return false;
+  }
+  const cell = byAttribute(row, "td[data-column-id]", "data-column-id", columnId);
+  if (!cell) {
+    return false;
+  }
+  cell.scrollIntoView({ block: "nearest", inline: "nearest" });
+  if (!cell.hasAttribute("tabindex")) {
+    cell.setAttribute("tabindex", "-1");
+  }
+  cell.focus?.({ preventScroll: true });
+  return true;
+}
+
+function findRow(root, rowId) {
+  if (!root || rowId === null || rowId === undefined) {
+    return null;
+  }
+  const rows = root.querySelectorAll("tr[data-row-id]");
+  for (let index = 0; index < rows.length; index += 1) {
+    if (rows[index].getAttribute("data-row-id") === String(rowId)) {
+      return rows[index];
+    }
+  }
+  const cards = root.querySelectorAll('[data-slot="data-table-card"][data-row-id]');
+  for (let index = 0; index < cards.length; index += 1) {
+    if (cards[index].getAttribute("data-row-id") === String(rowId)) {
+      return cards[index];
+    }
+  }
+  return null;
+}

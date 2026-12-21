@@ -2,6 +2,7 @@
 
 @inherits ShadcnOverlayBase
 
+<div @ref="_portalHost" data-slot="sheet-portal-host" style="display: contents">
 @if (Root is { IsVisible: true })
 {
     <div data-slot="sheet-portal" class="contents">
@@ -11,7 +12,7 @@
         <div @ref="_panel" role="dialog" aria-modal="true" tabindex="-1" data-slot="@DataSlot"
              data-state="@(Root.IsOpen ? "open" : "closed")" data-side="@Side.ToDataValue()" id="@Root.ContentId"
              aria-labelledby="@LabelledBy" aria-describedby="@DescribedBy"
-             aria-label="@AriaLabel" dir="@Dir"
+             aria-label="@AriaLabel" dir="@(Dir ?? DirectionAttribute)"
              class="@Classes" style="@Style" @attributes="AdditionalAttributes">
             @ChildContent
             @if (ShowCloseButton)
@@ -24,6 +25,7 @@
         </div>
     </div>
 }
+</div>
 
 @code {
     /// <summary>

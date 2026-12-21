@@ -2,7 +2,8 @@
 @inherits ShadcnDismissableBase
 @implements IDisposable
 
-<div @ref="_panel" role="listbox" tabindex="-1" id="@Root?.ContentId"
+<div @ref="_portalHost" data-slot="select-portal-host" style="display: contents">
+<div @ref="_panel" role="listbox" tabindex="-1" id="@Root?.ContentId" dir="@(Root?.Dir ?? DirectionAttribute)"
      aria-multiselectable="@(Root?.Multiple == true ? "true" : null)"
      data-slot="select-content" data-position="@(Position == SelectPosition.Popper ? "popper" : "item-aligned")" data-align-trigger="@(Position == SelectPosition.ItemAligned ? "true" : null)" data-state="@(Root?.IsOpen == true ? "open" : "closed")"
      aria-labelledby="@Root?.ControlId" hidden="@(Root?.IsVisible != true)" class="@Classes"
@@ -37,4 +38,5 @@
         @(Root?.ItemsContent ?? ChildContent)
     </div>
     <SelectScrollDownButton />
+</div>
 </div>

@@ -19,11 +19,19 @@
                 }
                 else
                 {
+                    var block = new MarkdownCodeBlock(segment.Code, segment.Language);
                     <CodeBlock>
                         <CodeBlockHeader>
                             <CodeBlockTitle>@(string.IsNullOrEmpty(segment.Language) ? "text" : segment.Language)</CodeBlockTitle>
                             <CodeBlockActions>
-                                <CodeBlockCopyButton Value="@segment.Code" />
+                                @if (ShowCodeBlockCopy)
+                                {
+                                    <CodeBlockCopyButton Value="@segment.Code" />
+                                }
+                                @if (CodeBlockActions is not null)
+                                {
+                                    @CodeBlockActions(block)
+                                }
                             </CodeBlockActions>
                         </CodeBlockHeader>
                         <CodeBlockContent Code="@segment.Code" Language="@segment.Language" />

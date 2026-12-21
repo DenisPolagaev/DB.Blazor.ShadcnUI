@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.AspNetCore.Components.Web.Virtualization;
 using Microsoft.JSInterop;
 
 namespace DB.Blazor.ShadcnUI.Components;
@@ -83,6 +84,9 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
     private bool _bound;
     private bool _disposed;
     private string? _renderedFocusKey;
+    private string? _draggedKey;
+    private string? _dropTargetKey;
+    private TreeDropPosition _dropPosition = TreeDropPosition.Inside;
 
     /// <summary>Injected JS runtime used by <c>dp-tree.js</c>.</summary>
     [Inject]
@@ -234,6 +238,42 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
     [Parameter]
     public EventCallback<TreeItem<TValue>> ItemContextMenu { get; set; }
 
+    /// <summary>Enables HTML5 drag-and-drop of nodes and raises <see cref="ItemDrop"/> with the target and position.</summary>
+    [Parameter]
+    public bool AllowDragDrop { get; set; }
+
+    /// <summary>Optional predicate controlling whether a node can be dragged.</summary>
+    [Parameter]
+    public Func<TreeItem<TValue>, bool>? CanDragItem { get; set; }
+
+    /// <summary>Optional predicate controlling whether a drop on a target/position is accepted.</summary>
+    [Parameter]
+    public Func<TreeItem<TValue>, TreeDropPosition, bool>? CanDropItem { get; set; }
+
+    /// <summary>Raised when a dragged node is dropped on a target; the tree itself never mutates <see cref="Items"/>.</summary>
+    [Parameter]
+    public EventCallback<TreeDropEventArgs<TValue>> ItemDrop { get; set; }
+
+    /// <summary>
+    /// Virtualizes the visible rows in a fixed-height scroll viewport. Nested groups are flattened
+    /// for rendering (indentation and <c>aria-level</c> keep the hierarchy) so large trees mount
+    /// only the rows near the viewport.
+    /// </summary>
+    [Parameter]
+    public bool Virtualize { get; set; }
+
+    /// <summary>Estimated row height in pixels used by <see cref="Virtualize"/> (32 by default).</summary>
+    [Parameter]
+    public float VirtualizeItemSize { get; set; } = 32f;
+
+    /// <summary>Rows rendered beyond the visible window when <see cref="Virtualize"/> is on (6 by default).</summary>
+    [Parameter]
+    public int VirtualizeOverscanCount { get; set; } = 6;
+
+    /// <summary>CSS height of the virtualized scroll viewport (24rem by default).</summary>
+    [Parameter]
+    public string Height { get; set; } = "24rem";
+
     /// <summary>Controlled set of expanded node ids. Use <c>@bind-ExpandedIds</c>.</summary>
     [Parameter]
     public IReadOnlySet<string>? ExpandedIds { get; set; }
@@ -383,9 +423,153 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
         _renderedFocusKey = FindRow(visible, _focusedKey) is { Item.Disabled: false } focused
             ? focused.Key
             : (visible.FirstOrDefault(row => !row.Item.Disabled) ?? visible.FirstOrDefault())?.Key;
-        RenderRows(builder, rows);
+        if (Virtualize && visible.Count > 0)
+        {
+            builder.OpenElement(0, "div");
+            builder.AddAttribute(1, "data-slot", "tree-virtual-viewport");
+            builder.AddAttribute(2, "class", "cn-tree-virtual-viewport min-h-0 w-full overflow-auto");
+            builder.AddAttribute(3, "style", $"height: {Height}; overflow-y: auto;");
+            builder.OpenComponent<Virtualize<TreeRow>>(4);
+            builder.AddAttribute(5, "Items", (ICollection<TreeRow>)visible);
+            builder.AddAttribute(6, "ItemSize", Math.Max(1f, VirtualizeItemSize));
+            builder.AddAttribute(7, "OverscanCount", Math.Max(0, VirtualizeOverscanCount));
+            builder.AddAttribute(8, "SpacerElement", "div");
+            builder.AddAttribute(9, "ChildContent", (RenderFragment<TreeRow>)(row => rowBuilder => RenderRow(rowBuilder, row, includeChildren: false)));
+            builder.CloseComponent();
+            builder.CloseElement();
+        }
+        else
+        {
+            RenderRows(builder, rows);
+        }
+
         _renderedFocusKey = null;
     };
+
+    /// <summary>
+    /// Applies a drag-and-drop operation imperatively (also used by the HTML5 drop handlers).
+    /// Descendant drops, disabled nodes and a <see cref="CanDragItem"/>/<see cref="CanDropItem"/>
+    /// rejection are ignored.
+    /// </summary>
+    /// <param name="draggedItem">The dragged node.</param>
+    /// <param name="targetItem">The target node.</param>
+    /// <param name="position">Where relative to the target the node is dropped.</param>
+    public async Task DropAsync(
+        TreeItem<TValue> draggedItem,
+        TreeItem<TValue> targetItem,
+        TreeDropPosition position = TreeDropPosition.Inside)
+    {
+        ArgumentNullException.ThrowIfNull(draggedItem);
+        ArgumentNullException.ThrowIfNull(targetItem);
+        if (!AllowDragDrop || Disabled || draggedItem.Disabled || targetItem.Disabled)
+        {
+            return;
+        }
+
+        var draggedKey = KeyOf(draggedItem);
+        var targetKey = KeyOf(targetItem);
+        if (string.Equals(draggedKey, targetKey, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        if (CanDragItem is { } canDrag && !canDrag(draggedItem))
+        {
+            return;
+        }
+
+        if (CanDropItem is { } canDrop && !canDrop(targetItem, position))
+        {
+            return;
+        }
+
+        var targetRow = FindRow(Rows, targetKey);
+        for (var cursor = targetRow; cursor is not null; cursor = cursor.Parent)
+        {
+            if (string.Equals(cursor.Key, draggedKey, StringComparison.Ordinal))
+            {
+                return;
+            }
+        }
+
+        _draggedKey = null;
+        _dropTargetKey = null;
+        InvalidateRows();
+        await ItemDrop.InvokeAsync(new TreeDropEventArgs<TValue>(draggedItem, targetItem, position));
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private bool CanDragRow(TreeRow row) =>
+        AllowDragDrop && !Disabled && !row.Item.Disabled && (CanDragItem?.Invoke(row.Item) ?? true);
+
+    private void HandleDragStart(TreeRow row)
+    {
+        if (!CanDragRow(row))
+        {
+            return;
+        }
+
+        _draggedKey = row.Key;
+        _dropTargetKey = null;
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private void HandleDragOver(TreeRow row, DragEventArgs args)
+    {
+        if (_draggedKey is null || string.Equals(_draggedKey, row.Key, StringComparison.Ordinal) || Disabled || row.Item.Disabled)
+        {
+            return;
+        }
+
+        var position = args.OffsetY <= 0
+            ? TreeDropPosition.Inside
+            : args.OffsetY < VirtualizeItemSize * 0.3f
+                ? TreeDropPosition.Before
+                : args.OffsetY > VirtualizeItemSize * 0.7f
+                    ? TreeDropPosition.After
+                    : TreeDropPosition.Inside;
+
+        if (CanDropItem is { } canDrop && !canDrop(row.Item, position))
+        {
+            return;
+        }
+
+        if (!string.Equals(_dropTargetKey, row.Key, StringComparison.Ordinal) || _dropPosition != position)
+        {
+            _dropTargetKey = row.Key;
+            _dropPosition = position;
+            _ = InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private async Task HandleDropAsync(TreeRow targetRow)
+    {
+        if (_draggedKey is null)
+        {
+            return;
+        }
+
+        var dragged = FindRow(Rows, _draggedKey);
+        var position = _dropPosition;
+        _draggedKey = null;
+        _dropTargetKey = null;
+        if (dragged is not null)
+        {
+            await DropAsync(dragged.Item, targetRow.Item, position);
+        }
+    }
+
+    private void HandleDragEnd()
+    {
+        if (_draggedKey is null && _dropTargetKey is null)
+        {
+            return;
+        }
+
+        _draggedKey = null;
+        _dropTargetKey = null;
+        _ = InvokeAsync(StateHasChanged);
+    }
 
     /// <inheritdoc />
     protected override void OnParametersSet()
@@ -1289,7 +1473,7 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
         }
     }
 
-    private void RenderRow(RenderTreeBuilder builder, TreeRow row)
+    private void RenderRow(RenderTreeBuilder builder, TreeRow row, bool includeChildren = true)
     {
         var sequence = 0;
         var tabindex = string.Equals(_renderedFocusKey, row.Key, StringComparison.Ordinal)
@@ -1330,6 +1514,43 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
 
         builder.AddAttribute(sequence++, "tabindex", tabindex.ToString(CultureInfo.InvariantCulture));
         builder.AddAttribute(sequence++, "class", "cn-tree-item flex w-full flex-col outline-none");
+        if (AllowDragDrop)
+        {
+            builder.AddAttribute(sequence++, "draggable", CanDragRow(row) ? "true" : "false");
+            if (string.Equals(_draggedKey, row.Key, StringComparison.Ordinal))
+            {
+                builder.AddAttribute(sequence++, "data-dragging", "true");
+            }
+
+            if (string.Equals(_dropTargetKey, row.Key, StringComparison.Ordinal))
+            {
+                builder.AddAttribute(sequence++, "data-drop-target", "true");
+                builder.AddAttribute(sequence++, "data-drop-position", _dropPosition switch
+                {
+                    TreeDropPosition.Before => "before",
+                    TreeDropPosition.After => "after",
+                    _ => "inside",
+                });
+            }
+
+            builder.AddAttribute(
+                sequence++,
+                "ondragstart",
+                EventCallback.Factory.Create<DragEventArgs>(this, _ => HandleDragStart(row)));
+            builder.AddAttribute(
+                sequence++,
+                "ondragover",
+                EventCallback.Factory.Create<DragEventArgs>(this, args => HandleDragOver(row, args)));
+            builder.AddEventPreventDefaultAttribute(sequence++, "ondragover", true);
+            builder.AddAttribute(
+                sequence++,
+                "ondrop",
+                EventCallback.Factory.Create<DragEventArgs>(this, _ => HandleDropAsync(row)));
+            builder.AddAttribute(
+                sequence++,
+                "ondragend",
+                EventCallback.Factory.Create<DragEventArgs>(this, _ => HandleDragEnd()));
+        }
         builder.AddAttribute(
             sequence++,
             "onclick",
@@ -1518,7 +1739,7 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
             builder.CloseElement();
         }
 
-        if (row.IsExpanded && row.Children.Count > 0)
+        if (includeChildren && row.IsExpanded && row.Children.Count > 0)
         {
             builder.OpenElement(sequence++, "div");
             builder.AddAttribute(sequence++, "role", "group");

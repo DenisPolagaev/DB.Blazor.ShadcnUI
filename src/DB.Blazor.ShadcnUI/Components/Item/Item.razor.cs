@@ -10,6 +10,16 @@ public partial class Item : ShadcnPart
     /// <summary><c>default</c> or <c>sm</c>.</summary>
     [Parameter] public ItemSize Size { get; set; } = ItemSize.Default;
 
+    /// <summary>Replaces the default <c>div</c> with an arbitrary element or component.</summary>
+    [Parameter] public RenderFragment<ShadcnSlotContext>? SlotTemplate { get; set; }
+
+    private ShadcnSlotContext Slot => new(Classes, Style, "item",
+        new Dictionary<string, object>(StringComparer.Ordinal)
+        {
+            ["data-variant"] = VariantName,
+            ["data-size"] = SizeName,
+        });
+
     private string VariantName => Variant switch
     {
         ItemVariant.Outline => "outline",

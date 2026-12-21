@@ -43,6 +43,21 @@ public partial class QuestionnaireItem : ShadcnPart, IDisposable
     [Parameter]
     public bool Disabled { get; set; }
 
+    /// <summary>
+    /// Optional condition over the current answers. When it returns <see langword="false"/> the item
+    /// is hidden and excluded from progress, navigation and validation.
+    /// </summary>
+    [Parameter]
+    public Func<QuestionnaireAnswers, bool>? VisibleWhen { get; set; }
+
+    /// <summary>
+    /// Optional asynchronous validator for the item's answer. Returning a non-empty message keeps
+    /// the item invalid and shows the message in <see cref="QuestionnaireError"/>; navigation and
+    /// submit await it.
+    /// </summary>
+    [Parameter]
+    public Func<QuestionnaireAnswers, CancellationToken, Task<string?>>? ValidateAsync { get; set; }
+
     /// <summary>Raised whenever the derived <see cref="Status"/> changes.</summary>
     [Parameter]
     public EventCallback<QuestionnaireItemStatus> StatusChanged { get; set; }
@@ -52,6 +67,12 @@ public partial class QuestionnaireItem : ShadcnPart, IDisposable
 
     /// <summary>The derived status: skipped, answered or unanswered.</summary>
     internal QuestionnaireItemStatus Status => Root?.StatusOf(Name) ?? QuestionnaireItemStatus.Unanswered;
+
+    /// <summary>True when the item's <see cref="VisibleWhen"/> condition allows it to take part.</summary>
+    internal bool IsVisible => Root?.IsItemVisible(this) ?? (VisibleWhen is null || VisibleWhen(new QuestionnaireAnswers()));
+
+    /// <summary>The current asynchronous validation message for this item, if any.</summary>
+    internal string? ErrorMessage => Root?.AsyncError(Name);
 
     /// <summary>True when this is the item the questionnaire currently shows.</summary>
     internal bool IsActive => Root is null || ReferenceEquals(Root.ActiveItem, this);
@@ -66,13 +87,13 @@ public partial class QuestionnaireItem : ShadcnPart, IDisposable
     internal bool IsValid =>
         EffectiveDisabled ||
         IsIntentionallySkipped ||
-        (!Invalid && Status == QuestionnaireItemStatus.Answered);
+        (!Invalid && ErrorMessage is null && Status == QuestionnaireItemStatus.Answered);
 
     /// <summary>The primitive's <c>invalid</c> derivation.</summary>
     internal bool IsInvalid =>
         !EffectiveDisabled &&
         !IsIntentionallySkipped &&
-        (Invalid || ((Root?.IsValidated(Name) ?? false) && !IsValid));
+        (Invalid || ErrorMessage is not null || ((Root?.IsValidated(Name) ?? false) && !IsValid));
 
     private bool IsIntentionallySkipped => Status == QuestionnaireItemStatus.Skipped && !Required;
 
@@ -374,7 +395,8 @@ public partial class QuestionnaireItem : ShadcnPart, IDisposable
     /// The native <c>hidden</c> attribute loses to the item's own display utility, so the inactive
     /// item is also hidden through the class list (upstream's primitive removes it from layout).
     /// </summary>
-    private string? Classes => MergeClass(
-        Cx("cn-questionnaire-item min-w-0 border-0 p-0 outline-none", IsActive ? null : "hidden"));
+    private string? Classes => Root?.Unstyled == true
+        ? Cx(Class, IsActive && IsVisible ? null : "hidden")
+        : MergeClass(Cx("cn-questionnaire-item min-w-0 border-0 p-0 outline-none", IsActive && IsVisible ? null : "hidden"));
 
 }

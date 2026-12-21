@@ -32,6 +32,8 @@ public abstract class ShadcnValidatorBase : ComponentBase, IDisposable
     private Expression<Func<object?>>? _accessorSource;
     private string? _lastMessage;
     private bool _disposed;
+    private CancellationTokenSource? _validationCancellation;
+    private int _validationSequence;
 
     /// <summary>The ambient form context; <c>null</c> outside an <c>EditForm</c>.</summary>
     [CascadingParameter]
@@ -75,6 +77,23 @@ public abstract class ShadcnValidatorBase : ComponentBase, IDisposable
     /// </summary>
     protected abstract string? ValidateValue(object? value);
 
+    /// <summary>
+    /// Asynchronous validation hook. The default bridges to <see cref="ValidateValue"/>;
+    /// asynchronous validators override it and return <see cref="HasAsyncValidation"/> as
+    /// <see langword="true"/>.
+    /// </summary>
+    /// <param name="value">The model value read through <see cref="For"/>.</param>
+    /// <param name="cancellationToken">Cancelled when the field changes again or the validator is disposed.</param>
+    /// <returns><see langword="null"/> when valid, otherwise the message to store.</returns>
+    protected virtual ValueTask<string?> ValidateValueAsync(object? value, CancellationToken cancellationToken) =>
+        new(ValidateValue(value));
+
+    /// <summary>True when the validator performs asynchronous work and must run through the cancellable pipeline.</summary>
+    protected virtual bool HasAsyncValidation => false;
+
+    /// <summary>Delay in milliseconds before validation runs; zero validates immediately.</summary>
+    protected virtual int ValidateDebounceMilliseconds => 0;
+
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
@@ -114,6 +133,7 @@ public abstract class ShadcnValidatorBase : ComponentBase, IDisposable
 
         if (!ReferenceEquals(_accessorSource, For))
         {
+            CancelPendingValidation();
             _accessorSource = For;
             _accessor = For.Compile();
         }
@@ -139,7 +159,69 @@ public abstract class ShadcnValidatorBase : ComponentBase, IDisposable
             return;
         }
 
-        var message = ValidateValue(_accessor());
+        var debounce = Math.Max(0, ValidateDebounceMilliseconds);
+        if (!HasAsyncValidation && debounce == 0)
+        {
+            ApplyMessage(ValidateValue(_accessor()));
+            return;
+        }
+
+        CancelPendingValidation();
+        var cancellation = new CancellationTokenSource();
+        _validationCancellation = cancellation;
+        var sequence = ++_validationSequence;
+        _ = RunValidationAsync(sequence, debounce, cancellation.Token);
+    }
+
+    private async Task RunValidationAsync(int sequence, int debounce, CancellationToken cancellationToken)
+    {
+        try
+        {
+            if (debounce > 0)
+            {
+                await Task.Delay(debounce, cancellationToken).ConfigureAwait(false);
+            }
+
+            if (cancellationToken.IsCancellationRequested || _disposed)
+            {
+                return;
+            }
+
+            var accessor = _accessor;
+            if (accessor is null)
+            {
+                return;
+            }
+
+            var message = await ValidateValueAsync(accessor(), cancellationToken).ConfigureAwait(false);
+            if (cancellationToken.IsCancellationRequested || _disposed || sequence != _validationSequence)
+            {
+                return;
+            }
+
+            await InvokeAsync(() =>
+            {
+                if (!cancellationToken.IsCancellationRequested && !_disposed && sequence == _validationSequence)
+                {
+                    ApplyMessage(message);
+                }
+            });
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (ObjectDisposedException)
+        {
+        }
+    }
+
+    private void ApplyMessage(string? message)
+    {
+        if (_context is null || _messages is null || _identifier is not { } identifier)
+        {
+            return;
+        }
+
         if (string.Equals(message, _lastMessage, StringComparison.Ordinal))
         {
             return;
@@ -155,8 +237,17 @@ public abstract class ShadcnValidatorBase : ComponentBase, IDisposable
         _context.NotifyValidationStateChanged();
     }
 
+    private void CancelPendingValidation()
+    {
+        _validationSequence++;
+        _validationCancellation?.Cancel();
+        _validationCancellation?.Dispose();
+        _validationCancellation = null;
+    }
+
     private void Detach()
     {
+        CancelPendingValidation();
         if (_context is not null)
         {
             _context.OnFieldChanged -= HandleFieldChanged;
@@ -184,6 +275,7 @@ public abstract class ShadcnValidatorBase : ComponentBase, IDisposable
         }
 
         _disposed = true;
+        CancelPendingValidation();
         Detach();
         GC.SuppressFinalize(this);
     }

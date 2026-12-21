@@ -1,6 +1,6 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @inherits ShadcnPart
 
-<div data-slot="attachment" data-state="@StateName" data-size="@SizeName" data-orientation="@Orientation.ToDataValue()"
-     data-status="@Status?.ToDataValue()" aria-busy="@(Status.IsBusy() ? "true" : null)" class="@Classes" style="@Style"
+<div data-slot="@DataSlot" data-state="@StateName" data-size="@SizeName" data-orientation="@Orientation.ToDataValue()"
+     data-status="@(DataStatus ?? Status?.ToDataValue())" aria-busy="@(Status.IsBusy() ? "true" : null)" class="@Classes" style="@Style"
      @attributes="AdditionalAttributes">@ChildContent</div>

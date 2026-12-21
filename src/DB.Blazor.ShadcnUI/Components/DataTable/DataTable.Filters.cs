@@ -59,6 +59,7 @@ public partial class DataTable<TItem>
         _facetOptions = null;
         _visibleColumns = null;
         _renderedColumns = null;
+        _cellSpans = null;
         _cellClasses = null;
         _headerClasses = null;
         _cellStyles = null;

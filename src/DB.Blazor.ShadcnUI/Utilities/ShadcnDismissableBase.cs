@@ -31,6 +31,10 @@ public abstract class ShadcnDismissableBase : ShadcnPart, IAsyncDisposable
     private string? _anchorWidthVar;
     private string? _availableWidthVar;
     private double _alignOffset;
+    private bool _avoidCollisions = true;
+    private double _collisionPadding = 8;
+    private bool _sticky;
+    private string? _anchorSelector;
     private string _focus = "first";
     private bool _listbox;
     private bool _itemAligned;
@@ -96,7 +100,11 @@ public abstract class ShadcnDismissableBase : ShadcnPart, IAsyncDisposable
         bool closeOnEscape = true,
         bool closeOnOverlayClick = true,
         bool autoFocus = true,
-        bool interactive = true)
+        bool interactive = true,
+        bool? avoidCollisions = null,
+        double? collisionPadding = null,
+        bool? sticky = null,
+        string? anchorSelector = null)
     {
         _triggerId = triggerId;
         _side = side;
@@ -118,6 +126,10 @@ public abstract class ShadcnDismissableBase : ShadcnPart, IAsyncDisposable
         _closeOnOverlayClick = closeOnOverlayClick;
         _autoFocus = autoFocus;
         _interactive = interactive;
+        _avoidCollisions = avoidCollisions ?? (this is ShadcnFloatingContentBase floating ? floating.AvoidCollisions : true);
+        _collisionPadding = collisionPadding ?? (this is ShadcnFloatingContentBase padded ? padded.CollisionPadding : 8);
+        _sticky = sticky ?? (this is ShadcnFloatingContentBase stickyBase && stickyBase.Sticky);
+        _anchorSelector = anchorSelector;
     }
 
     /// <summary>Attaches the panel while <paramref name="open"/> is true, detaches it otherwise.</summary>
@@ -157,6 +169,10 @@ public abstract class ShadcnDismissableBase : ShadcnPart, IAsyncDisposable
                 closeOnOverlayClick = _closeOnOverlayClick,
                 autoFocus = _autoFocus,
                 interactive = _interactive,
+                avoidCollisions = _avoidCollisions,
+                collisionPadding = _collisionPadding,
+                sticky = _sticky,
+                anchor = _anchorSelector,
             });
             // Only a completed open may short-circuit the next render: a failed interop (the
             // circuit is not ready yet, the module is still loading) must be retried, otherwise

@@ -65,6 +65,10 @@ public partial class Tour : ShadcnComponent, IAsyncDisposable
     [Parameter]
     public IReadOnlyList<TourStep> Steps { get; set; } = [];
 
+    /// <summary>Replaces the body of every step with arbitrary content for the current <see cref="TourStep"/>.</summary>
+    [Parameter]
+    public RenderFragment<TourStep>? ItemTemplate { get; set; }
+
     /// <summary>Controlled zero-based step; pair it with <see cref="StepIndexChanged"/>.</summary>
     [Parameter]
     public int StepIndex { get; set; }

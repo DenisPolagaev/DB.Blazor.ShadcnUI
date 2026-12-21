@@ -3,10 +3,12 @@
 @inherits ShadcnFloatingContentBase
 @implements IDisposable
 
+<div @ref="_portalHost" data-slot="combobox-portal-host" style="display: contents">
 @if (Root is { IsVisible: true })
 {
     <div @ref="_panel" data-slot="combobox-content" data-state="@(Root.IsOpen ? "open" : "closed")"
          data-chips="@(Root.Multiple ? "true" : null)" data-empty="@(Root.IsEmpty ? "true" : null)"
+         dir="@(Root.Dir ?? DirectionAttribute)"
          id="@Root.ContentId" class="@Classes" style="@StyleWith("position: fixed", "left: 0", "top: 0", "visibility: hidden")" @attributes="AdditionalAttributes">
         @if (Root.ShowSelectAll)
         {
@@ -26,3 +28,4 @@
         @(Root.ItemsContent ?? ChildContent)
     </div>
 }
+</div>

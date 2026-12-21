@@ -78,6 +78,12 @@ public sealed class QuestionnaireItemDefinition
 
     /// <summary>The fixed answers of the question, in the order shortcuts are assigned.</summary>
     public IReadOnlyList<QuestionnaireChoiceDefinition>? Choices { get; init; }
+
+    /// <summary>Optional condition over the current answers; the item is skipped by navigation and validation when it returns <see langword="false"/>.</summary>
+    public Func<QuestionnaireAnswers, bool>? VisibleWhen { get; init; }
+
+    /// <summary>Optional asynchronous validator returning an error message, or <see langword="null"/> when the answer is valid.</summary>
+    public Func<QuestionnaireAnswers, CancellationToken, Task<string?>>? ValidateAsync { get; init; }
 }
 
 /// <summary>Maps the Questionnaire enums onto the exact strings shadcn/ui renders into <c>data-*</c> attributes.</summary>
