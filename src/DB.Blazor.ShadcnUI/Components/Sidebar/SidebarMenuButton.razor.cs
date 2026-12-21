@@ -44,13 +44,18 @@ public partial class SidebarMenuButton : ShadcnPart
     /// <summary>Replaces the default link/button with an arbitrary element or component.</summary>
     [Parameter] public RenderFragment<ShadcnSlotContext>? SlotTemplate { get; set; }
 
-    private ShadcnSlotContext Slot => new(Classes, Style, "sidebar-menu-button",
-        new Dictionary<string, object>(StringComparer.Ordinal)
-        {
-            ["data-sidebar"] = "menu-button",
-            ["data-size"] = SidebarVariants.SizeValue(Size),
-            ["data-active"] = IsActive ? "true" : "false",
-        }, Href, disabled: Disabled, active: IsActive);
+    private ShadcnSlotContext Slot => ShadcnSlotContext.Create(
+        Classes,
+        Style,
+        "sidebar-menu-button",
+        [
+            ("data-sidebar", "menu-button"),
+            ("data-size", SidebarVariants.SizeValue(Size)),
+            ("data-active", IsActive ? "true" : "false"),
+        ],
+        Href,
+        disabled: Disabled,
+        active: IsActive);
 
     private string? Classes => MergeClass(SidebarVariants.MenuButton(Variant, Size));
 }

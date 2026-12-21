@@ -33,23 +33,48 @@ public partial class Chart
     /// <summary>A Sankey node.</summary>
     internal readonly record struct ExtraNode(double X, double Y, double Width, double Height, string Label, string Color);
 
-    private IReadOnlyList<ExtraPoint> ExtraPoints => BuildExtraPoints();
+    // Memoized like the core Chart geometry: only parameters (Data/Series/SankeyLinks) or the
+    // measured plot size invalidate these, while hover/focus re-renders reuse them.
+    private IReadOnlyList<ExtraPoint>? _extraPoints;
+    private IReadOnlyList<ExtraRect>? _waterfallBars;
+    private IReadOnlyList<ExtraRect>? _funnelBars;
+    private IReadOnlyList<ExtraCandle>? _candles;
+    private IReadOnlyList<ExtraBox>? _boxes;
+    private IReadOnlyList<ExtraRect>? _heatmapCells;
+    private IReadOnlyList<ExtraRect>? _treemapTiles;
+    private (IReadOnlyList<ExtraLink> Links, IReadOnlyList<ExtraNode> Nodes)? _sankey;
 
-    private IReadOnlyList<ExtraRect> WaterfallBars => BuildWaterfallBars();
+    private IReadOnlyList<ExtraPoint> ExtraPoints => _extraPoints ??= BuildExtraPoints();
 
-    private IReadOnlyList<ExtraRect> FunnelBars => BuildFunnelBars();
+    private IReadOnlyList<ExtraRect> WaterfallBars => _waterfallBars ??= BuildWaterfallBars();
 
-    private IReadOnlyList<ExtraCandle> Candles => BuildCandles();
+    private IReadOnlyList<ExtraRect> FunnelBars => _funnelBars ??= BuildFunnelBars();
 
-    private IReadOnlyList<ExtraBox> Boxes => BuildBoxes();
+    private IReadOnlyList<ExtraCandle> Candles => _candles ??= BuildCandles();
 
-    private IReadOnlyList<ExtraRect> HeatmapCells => BuildHeatmapCells();
+    private IReadOnlyList<ExtraBox> Boxes => _boxes ??= BuildBoxes();
 
-    private IReadOnlyList<ExtraRect> TreemapTiles => BuildTreemapTiles();
+    private IReadOnlyList<ExtraRect> HeatmapCells => _heatmapCells ??= BuildHeatmapCells();
 
-    private IReadOnlyList<ExtraLink> SankeyLinkMarks => BuildSankey().Links;
+    private IReadOnlyList<ExtraRect> TreemapTiles => _treemapTiles ??= BuildTreemapTiles();
 
-    private IReadOnlyList<ExtraNode> SankeyNodeMarks => BuildSankey().Nodes;
+    private (IReadOnlyList<ExtraLink> Links, IReadOnlyList<ExtraNode> Nodes) SankeyGeometry
+    {
+        get
+        {
+            if (_sankey is not { } sankey)
+            {
+                sankey = BuildSankey();
+                _sankey = sankey;
+            }
+
+            return sankey;
+        }
+    }
+
+    private IReadOnlyList<ExtraLink> SankeyLinkMarks => SankeyGeometry.Links;
+
+    private IReadOnlyList<ExtraNode> SankeyNodeMarks => SankeyGeometry.Nodes;
 
     internal static IEnumerable<string?> ExtraValueKeys(ChartSeries series)
     {

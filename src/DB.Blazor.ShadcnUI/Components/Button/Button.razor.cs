@@ -139,21 +139,32 @@ public partial class Button : ShadcnPart
         builder.CloseComponent();
     };
 
-    private ShadcnSlotContext Slot => new(
+    private ShadcnSlotContext Slot => ShadcnSlotContext.Create(
         Classes,
         Style,
         DataSlot,
-        new Dictionary<string, object>(StringComparer.Ordinal)
-        {
-            ["data-variant"] = Variant.ToDataValue(),
-            ["data-size"] = Size.ToDataValue(),
-            ["data-loading"] = Loading ? "true" : "false",
-            ["type"] = Type,
-        },
+        [
+            ("data-variant", Variant.ToDataValue()),
+            ("data-size", Size.ToDataValue()),
+            ("data-loading", Loading ? "true" : "false"),
+            ("type", Type),
+        ],
         Href,
         Target,
         Rel,
         disabled: Blocked);
 
     private string? Classes => MergeClass(ButtonVariants.Get(Variant, Size));
+
+    private IReadOnlyDictionary<string, object> RootAttributes(bool link) =>
+        BuildRootAttributes(
+            ("data-slot", DataSlot),
+            ("data-variant", Variant.ToDataValue()),
+            ("data-size", Size.ToDataValue()),
+            ("data-loading", Loading ? "true" : null),
+            ("aria-busy", Loading ? "true" : null),
+            ("aria-disabled", link && Blocked ? "true" : null),
+            ("tabindex", link && Blocked ? "-1" : null),
+            ("class", Classes),
+            ("style", Style));
 }

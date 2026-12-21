@@ -7,19 +7,13 @@
 }
 else if (Href is not null)
 {
-    <a href="@Href" data-slot="bubble-content" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
-        @ChildContent
-    </a>
+    <a href="@Href" @attributes="RootAttributes">@ChildContent</a>
 }
 else if (Button)
 {
-    <button type="button" data-slot="bubble-content" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
-        @ChildContent
-    </button>
+    <button type="button" @attributes="RootAttributes">@ChildContent</button>
 }
 else
 {
-    <div data-slot="bubble-content" class="@Classes" style="@Style" @attributes="AdditionalAttributes">
-        @ChildContent
-    </div>
+    <div @attributes="RootAttributes">@ChildContent</div>
 }

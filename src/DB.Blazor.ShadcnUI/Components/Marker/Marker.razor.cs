@@ -22,22 +22,24 @@ public partial class Marker : ShadcnPart
     /// <summary>Replaces the default element with an arbitrary element or component.</summary>
     [Parameter] public RenderFragment<ShadcnSlotContext>? SlotTemplate { get; set; }
 
-    private ShadcnSlotContext Slot
-    {
-        get
-        {
-            var attributes = new Dictionary<string, object>(StringComparer.Ordinal)
-            {
-                ["data-variant"] = Variant.ToDataValue(),
-            };
-            if (Status is not null)
-            {
-                attributes["data-status"] = Status.Value.ToDataValue();
-            }
-
-            return new ShadcnSlotContext(Classes, Style, "marker", attributes, Href);
-        }
-    }
+    private ShadcnSlotContext Slot => ShadcnSlotContext.Create(
+        Classes,
+        Style,
+        "marker",
+        [
+            ("data-variant", Variant.ToDataValue()),
+            ("data-status", Status?.ToDataValue()),
+        ],
+        Href);
 
     private string? Classes => MergeClass(MarkerVariants.Get(Variant));
+
+    private IReadOnlyDictionary<string, object> RootAttributes =>
+        BuildRootAttributes(
+            ("data-slot", "marker"),
+            ("data-variant", Variant.ToDataValue()),
+            ("data-status", Status?.ToDataValue()),
+            ("aria-busy", Status.IsBusy() ? "true" : null),
+            ("class", Classes),
+            ("style", Style));
 }

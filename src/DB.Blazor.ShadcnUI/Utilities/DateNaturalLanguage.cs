@@ -113,8 +113,7 @@ public static class DateNaturalLanguage
             var amount = int.Parse(englishRelative.Groups["amount"].Value, CultureInfo.InvariantCulture);
             var unit = englishRelative.Groups["unit"].Value.ToLowerInvariant();
             var sign = englishRelative.Groups["past"].Success ? -1 : 1;
-            value = AddUnits(reference, amount * sign, unit);
-            return true;
+            return TryAddUnits(reference, amount * sign, unit, out value);
         }
 
         var russianRelative = RelativeRussian.Match(input);
@@ -129,8 +128,7 @@ public static class DateNaturalLanguage
                 .ToLowerInvariant();
             var isPast = russianRelative.Groups["past"].Success || russianRelative.Groups["past2"].Success;
             var amount = int.Parse(amountText, CultureInfo.InvariantCulture);
-            value = AddUnits(reference, isPast ? -amount : amount, unit);
-            return true;
+            return TryAddUnits(reference, isPast ? -amount : amount, unit, out value);
         }
 
         if (TryParseWeekday(input, reference, culture, out value))
@@ -146,14 +144,12 @@ public static class DateNaturalLanguage
         value = default;
 
         string prefix = string.Empty;
-        string? dayToken = null;
         int? target = null;
 
         var english = WeekdayEnglish.Match(input);
         if (english.Success && EnglishDays.TryGetValue(english.Groups["day"].Value, out var englishDay))
         {
             prefix = english.Groups["prefix"].Value.ToLowerInvariant();
-            dayToken = english.Groups["day"].Value.ToLowerInvariant();
             target = englishDay;
         }
         else
@@ -169,7 +165,6 @@ public static class DateNaturalLanguage
                         : rawPrefix.StartsWith("эт", StringComparison.Ordinal)
                             ? "this"
                             : string.Empty;
-                dayToken = russian.Groups["day"].Value.ToLowerInvariant();
                 target = russianDay;
             }
         }
@@ -183,12 +178,11 @@ public static class DateNaturalLanguage
                     string.Equals(culture.DateTimeFormat.AbbreviatedDayNames[index], input, StringComparison.OrdinalIgnoreCase))
                 {
                     target = index;
-                    dayToken = input;
                 }
             }
         }
 
-        if (target is null || dayToken is null)
+        if (target is null)
         {
             return false;
         }
@@ -209,24 +203,34 @@ public static class DateNaturalLanguage
         return true;
     }
 
-    private static DateTime AddUnits(DateTime date, int amount, string unit)
+    private static bool TryAddUnits(DateTime date, int amount, string unit, out DateTime value)
     {
-        if (unit.StartsWith("day") || unit is "день" or "дня" or "дней")
+        if (unit.StartsWith("day", StringComparison.Ordinal) || unit is "день" or "дня" or "дней")
         {
-            return date.AddDays(amount);
+            value = date.AddDays(amount);
+            return true;
         }
 
-        if (unit.StartsWith("week") || unit.StartsWith("недел", StringComparison.Ordinal))
+        if (unit.StartsWith("week", StringComparison.Ordinal) || unit.StartsWith("недел", StringComparison.Ordinal))
         {
-            return date.AddDays(amount * 7);
+            value = date.AddDays(amount * 7);
+            return true;
         }
 
-        if (unit.StartsWith("month") || unit.StartsWith("месяц", StringComparison.Ordinal))
+        if (unit.StartsWith("month", StringComparison.Ordinal) || unit.StartsWith("месяц", StringComparison.Ordinal))
         {
-            return AddMonthsClamped(date, amount);
+            value = AddMonthsClamped(date, amount);
+            return true;
         }
 
-        return date.AddYears(amount);
+        if (unit.StartsWith("year", StringComparison.Ordinal) || unit is "год" or "года" or "лет")
+        {
+            value = date.AddYears(amount);
+            return true;
+        }
+
+        value = default;
+        return false;
     }
 
     private static DateTime AddMonthsClamped(DateTime date, int months)

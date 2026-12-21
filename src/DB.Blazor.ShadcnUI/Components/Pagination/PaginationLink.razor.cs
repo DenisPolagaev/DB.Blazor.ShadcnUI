@@ -36,11 +36,13 @@ public partial class PaginationLink : ShadcnPart
     private Task HandleClickAsync(Microsoft.AspNetCore.Components.Web.MouseEventArgs args) =>
         Disabled ? Task.CompletedTask : OnClick.InvokeAsync(args);
 
-    private ShadcnSlotContext Slot => new(Classes, Style, "pagination-link",
-        new Dictionary<string, object>(StringComparer.Ordinal)
-        {
-            ["data-active"] = IsActive ? "true" : "false",
-        }, Href, active: IsActive);
+    private ShadcnSlotContext Slot => ShadcnSlotContext.Create(
+        Classes,
+        Style,
+        "pagination-link",
+        [("data-active", IsActive ? "true" : "false")],
+        Href,
+        active: IsActive);
 
     private string? Classes => Cn.Merge(
         ButtonVariants.Get(IsActive ? ButtonVariant.Outline : ButtonVariant.Ghost, Size),

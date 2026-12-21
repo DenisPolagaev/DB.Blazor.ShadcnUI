@@ -171,10 +171,7 @@ public partial class Chart
             {
                 Data = result.Data;
                 Series = result.Series;
-                _gradients = null;
-                _bars = null;
-                _lines = null;
-                _areas = null;
+                InvalidateGeometry();
                 BuildBarGroups();
                 BuildBandLabels();
                 await DataLoaded.InvokeAsync(result);

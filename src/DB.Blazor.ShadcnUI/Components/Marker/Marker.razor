@@ -7,25 +7,13 @@
 }
 else if (Href is not null)
 {
-    <a href="@Href" data-slot="marker" data-variant="@Variant.ToDataValue()" data-status="@Status?.ToDataValue()"
-       aria-busy="@(Status.IsBusy() ? "true" : null)" class="@Classes" style="@Style"
-       @attributes="AdditionalAttributes">
-        @ChildContent
-    </a>
+    <a href="@Href" @attributes="RootAttributes">@ChildContent</a>
 }
 else if (Button)
 {
-    <button type="button" data-slot="marker" data-variant="@Variant.ToDataValue()" data-status="@Status?.ToDataValue()"
-            aria-busy="@(Status.IsBusy() ? "true" : null)" class="@Classes" style="@Style"
-            @attributes="AdditionalAttributes">
-        @ChildContent
-    </button>
+    <button type="button" @attributes="RootAttributes">@ChildContent</button>
 }
 else
 {
-    <div data-slot="marker" data-variant="@Variant.ToDataValue()" data-status="@Status?.ToDataValue()"
-         aria-busy="@(Status.IsBusy() ? "true" : null)" class="@Classes" style="@Style"
-         @attributes="AdditionalAttributes">
-        @ChildContent
-    </div>
+    <div @attributes="RootAttributes">@ChildContent</div>
 }

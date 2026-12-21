@@ -39,15 +39,18 @@ public partial class MenubarItem : ShadcnPart
     /// <summary>Replaces the default menu item element with an arbitrary element or component.</summary>
     [Parameter] public RenderFragment<ShadcnSlotContext>? SlotTemplate { get; set; }
 
-    private ShadcnSlotContext Slot => new(Classes, Style, "menubar-item",
-        new Dictionary<string, object>(StringComparer.Ordinal)
-        {
-            ["role"] = "menuitem",
-            ["data-inset"] = Inset ? "true" : "false",
-            ["data-variant"] = Variant == DropdownMenuItemVariant.Destructive ? "destructive" : "default",
-            ["data-disabled"] = Disabled ? "true" : "false",
-            ["tabindex"] = "-1",
-        }, disabled: Disabled);
+    private ShadcnSlotContext Slot => ShadcnSlotContext.Create(
+        Classes,
+        Style,
+        "menubar-item",
+        [
+            ("role", "menuitem"),
+            ("data-inset", Inset ? "true" : "false"),
+            ("data-variant", Variant == DropdownMenuItemVariant.Destructive ? "destructive" : "default"),
+            ("data-disabled", Disabled ? "true" : "false"),
+            ("tabindex", "-1"),
+        ],
+        disabled: Disabled);
 
     private string? Classes => MergeClass("cn-menubar-item group/menubar-item relative flex cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0");
 }

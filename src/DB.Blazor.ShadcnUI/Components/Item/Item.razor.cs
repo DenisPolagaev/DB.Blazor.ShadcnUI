@@ -13,12 +13,11 @@ public partial class Item : ShadcnPart
     /// <summary>Replaces the default <c>div</c> with an arbitrary element or component.</summary>
     [Parameter] public RenderFragment<ShadcnSlotContext>? SlotTemplate { get; set; }
 
-    private ShadcnSlotContext Slot => new(Classes, Style, "item",
-        new Dictionary<string, object>(StringComparer.Ordinal)
-        {
-            ["data-variant"] = VariantName,
-            ["data-size"] = SizeName,
-        });
+    private ShadcnSlotContext Slot => ShadcnSlotContext.Create(
+        Classes,
+        Style,
+        "item",
+        [("data-variant", VariantName), ("data-size", SizeName)]);
 
     private string VariantName => Variant switch
     {

@@ -82,6 +82,42 @@ public sealed class ShadcnSlotContext
         Attributes = values;
     }
 
+    /// <summary>
+    /// Builds a slot context from an inline attribute list. <see langword="null"/> values are
+    /// skipped, so conditional state attributes can be passed without a dictionary.
+    /// </summary>
+    internal static ShadcnSlotContext Create(
+        string? @class,
+        string? style,
+        string? dataSlot,
+        (string Name, object? Value)[] attributes,
+        string? href = null,
+        string? target = null,
+        string? rel = null,
+        bool disabled = false,
+        bool active = false)
+    {
+        var values = new Dictionary<string, object>(StringComparer.Ordinal);
+        foreach (var (name, value) in attributes)
+        {
+            if (value is not null)
+            {
+                values[name] = value;
+            }
+        }
+
+        return new ShadcnSlotContext(
+            @class,
+            style,
+            dataSlot,
+            values,
+            href,
+            target,
+            rel,
+            disabled: disabled,
+            active: active);
+    }
+
     /// <summary>The merged class list of the default root.</summary>
     public string? Class { get; }
 

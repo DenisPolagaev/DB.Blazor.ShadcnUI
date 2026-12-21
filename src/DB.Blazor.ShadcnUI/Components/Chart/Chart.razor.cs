@@ -643,10 +643,7 @@ public partial class Chart : IChartSlotOwner, IAsyncDisposable
     {
         // New parameters or a new container size invalidate the memoized SVG geometry; a hover
         // (StateHasChanged only) does not.
-        _gradients = null;
-        _bars = null;
-        _lines = null;
-        _areas = null;
+        InvalidateGeometry();
 
         BuildBarGroups();
         _derivedLabel = null;
@@ -1161,6 +1158,23 @@ public partial class Chart : IChartSlotOwner, IAsyncDisposable
         }
 
         return totals;
+    }
+
+    /// <summary>Forces every memoized SVG geometry list to be rebuilt on next render.</summary>
+    private void InvalidateGeometry()
+    {
+        _gradients = null;
+        _bars = null;
+        _lines = null;
+        _areas = null;
+        _extraPoints = null;
+        _waterfallBars = null;
+        _funnelBars = null;
+        _candles = null;
+        _boxes = null;
+        _heatmapCells = null;
+        _treemapTiles = null;
+        _sankey = null;
     }
 
     private double BandCenter(int index) =>

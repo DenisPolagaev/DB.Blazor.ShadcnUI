@@ -13,8 +13,7 @@ public partial class AttachmentTrigger : ShadcnPart
     /// <summary>Replaces the default element with an arbitrary element or component.</summary>
     [Parameter] public RenderFragment<ShadcnSlotContext>? SlotTemplate { get; set; }
 
-    private ShadcnSlotContext Slot => new(Classes, Style, "attachment-trigger", href: Href,
-        disabled: false, active: false);
+    private ShadcnSlotContext Slot => new(Classes, Style, "attachment-trigger", href: Href);
 
     private string? Classes => MergeClass("cn-attachment-trigger absolute inset-0 z-10 outline-none");
 }
