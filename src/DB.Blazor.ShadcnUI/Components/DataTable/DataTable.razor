@@ -347,7 +347,7 @@
                     {
                         <div @key="@("card:" + itemRow.Leaf.Key)" data-slot="data-table-card"
                              data-row-id="@itemRow.Leaf.RowId">
-                            @CardContent(itemRow.Leaf.Item)
+                            @CardContent(itemRow.Leaf)
                         </div>
                     }
                 }
@@ -435,7 +435,10 @@
     </text>;
 
     /// <summary>The responsive card body: <see cref="CardTemplate"/>, then <see cref="RowRender"/>, then a label/value list.</summary>
-    private RenderFragment CardContent(TItem item) => @<text>
+    private RenderFragment CardContent(DataTableLeaf leaf) => @<text>
+        @{
+            var item = leaf.Item;
+        }
         @if (CardTemplate is not null)
         {
             @CardTemplate(item)
@@ -451,7 +454,7 @@
                 {
                     <div class="flex items-center gap-2 pb-1">
                         <Checkbox Checked="@IsCardSelected(item)"
-                                  CheckedChanged="@(next => SetRowSelectedAsync(item, next))"
+                                  CheckedChanged="@RowSelectedHandler(leaf)"
                                   aria-label="@ShadcnLocalizer.Get("Select row")" />
                         <span class="text-sm font-medium">@ShadcnLocalizer.Get("Select row")</span>
                     </div>
@@ -472,7 +475,7 @@
         @if (IsSortable(column))
         {
             <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="-ml-2"
-                    aria-label="@SortLabel(column)" OnClick="@(args => ToggleSortAsync(column, args))">
+                    aria-label="@SortLabel(column)" OnClick="@SortHandler(column)">
                 @HeaderContent(column)
                 <ArrowUpDownIcon Class="ml-2 size-4" />
                 <ChevronDownIcon Class="@SortIndicatorClass(column)" />
@@ -631,7 +634,7 @@
                                 ? ShadcnLocalizer.Format("Expand group {0}", groupRow.Label)
                                 : ShadcnLocalizer.Format("Collapse group {0}", groupRow.Label))"
                             aria-expanded="@(groupRow.Collapsed ? "false" : "true")"
-                            OnClick="@(_ => ToggleGroup(groupRow.GroupKey))">
+                            OnClick="@GroupToggleHandler(groupRow.GroupKey)">
                         <ChevronRightIcon Class="@(groupRow.Collapsed ? "size-4" : "size-4 rotate-90")" />
                         @groupRow.Label
                     </Button>
@@ -693,13 +696,13 @@
                           Class="@(IsRowClickable ? "cursor-pointer" : null)"
                           tabindex="@(IsRowClickable ? "0" : null)"
                           draggable="@(IsRowDraggable(item) ? "true" : null)"
-                          @onclick="@(args => OnRowClickAsync(item, args))"
-                          @ondblclick="@(_ => OnRowDoubleClickAsync(item))"
-                          @onkeydown="@(args => OnRowKeyDownAsync(args, item))"
-                          @ondragstart="@(_ => OnRowDragStart(leaf))"
+                          @onclick="@RowClickHandler(leaf)"
+                          @ondblclick="@RowDoubleClickHandler(leaf)"
+                          @onkeydown="@RowKeyDownHandler(leaf)"
+                          @ondragstart="@RowDragStartHandler(leaf)"
                           @ondragover:preventDefault="@CanReorderRows"
-                          @ondrop="@(_ => MoveRowAsync(leaf))"
-                          @ondragend="@(_ => OnRowDragEnd())">
+                          @ondrop="@RowDropHandler(leaf)"
+                          @ondragend="@RowDragEndHandler">
                     @if (CanExpand)
                     {
                         <TableCell>
@@ -708,7 +711,7 @@
                                 <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs"
                                         aria-label="@(expanded ? ShadcnLocalizer.Get("Collapse row") : ShadcnLocalizer.Get("Expand row"))"
                                         aria-expanded="@(expanded ? "true" : "false")"
-                                        OnClick="@(_ => ToggleRowExpandedAsync(leaf))">
+                                        OnClick="@RowExpandHandler(leaf)">
                                     <ChevronRightIcon Class="@(expanded ? "size-4 rotate-90" : "size-4")" />
                                 </Button>
                             }
@@ -716,7 +719,7 @@
                     }
                     @if (CanSelectCheckBox)
                     {
-                        <TableCell @onclick="@(args => OnSelectionCellClickAsync(args, leaf))">
+                        <TableCell @onclick="@SelectionCellClickHandler(leaf)">
                             <Checkbox Checked="@isSelected"
                                       CheckedChanged="@(next => SetRowSelectedAsync(item, next))"
                                       aria-label="@ShadcnLocalizer.Get("Select row")" />
@@ -748,17 +751,17 @@
                                        data-pinned="@PinnedPosition(column)"
                                        data-editing="@(editing ? "true" : null)"
                                        tabindex="@(editable ? "0" : null)"
-                                       @onclick="@(args => OnCellClickAsync(leaf, column, args))"
-                                       @oncontextmenu="@(args => OnCellContextMenuAsync(leaf, column, args))"
+                                       @onclick="@CellClickHandler(leaf, column)"
+                                       @oncontextmenu="@CellContextMenuHandler(leaf, column)"
                                        PreventContextMenu="@CellContextMenu.HasDelegate"
-                                       @ondblclick="@(_ => OnCellDoubleClick(leaf, column))"
-                                       @onkeydown="@(args => OnCellKeyDownAsync(args, leaf, column))">
+                                       @ondblclick="@CellDoubleClickHandler(leaf, column)"
+                                       @onkeydown="@CellKeyDownHandler(leaf, column)">
                                 @if (editing)
                                 {
                                     <div data-editing="true" class="min-w-0"
-                                         @onkeydown="@(args => OnCellKeyDownAsync(args, leaf, column))"
+                                         @onkeydown="@CellKeyDownHandler(leaf, column)"
                                          @onkeydown:stopPropagation
-                                         @onfocusout="@(_ => CommitCellEditAsync(leaf, column))"
+                                         @onfocusout="@CellBlurHandler(leaf, column)"
                                          @oninput="OnCellEditorInput"
                                          @onchange="OnCellEditorInput">
                                         @(column.CellEditor!(leaf.Item))
@@ -776,7 +779,7 @@
                         <TableCell Class="text-right">
                             <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs"
                                     aria-label="@ShadcnLocalizer.Get("Edit row")" data-slot="data-table-row-edit"
-                                    OnClick="@(_ => StartRowEditAsync(item))">@ShadcnLocalizer.Get("Edit")</Button>
+                                    OnClick="@RowEditHandler(leaf)">@ShadcnLocalizer.Get("Edit")</Button>
                         </TableCell>
                     }
                 </TableRow>

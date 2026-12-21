@@ -403,6 +403,8 @@ public partial class Spreadsheet
         _editing = false;
         _formulaBarText = string.Empty;
         _engine?.Invalidate();
+        InvalidateCellCaches();
+        _cellReferences.Clear();
         _lastValueParameter = ActiveCellValue();
         Value = _lastValueParameter;
         SyncFormulaBar();

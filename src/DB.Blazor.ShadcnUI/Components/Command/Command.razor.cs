@@ -7,6 +7,8 @@ public partial class Command : ShadcnPart
 {
     private ElementReference _root;
     private IJSObjectReference? _module;
+    private IReadOnlyList<CommandEntry>? _groupedSource;
+    private IReadOnlyList<(string? Key, IReadOnlyList<CommandEntry> Items)>? _groupedItems;
 
     [Inject] private IJSRuntime Js { get; set; } = default!;
 
@@ -38,10 +40,22 @@ public partial class Command : ShadcnPart
     [Parameter] public string? EmptyText { get; set; }
 
     /// <summary>The generated entries grouped by <see cref="CommandEntry.Group"/>, preserving declaration order.</summary>
-    internal IReadOnlyList<(string? Key, IReadOnlyList<CommandEntry> Items)> GroupedItems =>
-        Items?.GroupBy(entry => entry.Group)
-            .Select(group => (group.Key, (IReadOnlyList<CommandEntry>)group.ToList()))
-            .ToList() ?? [];
+    internal IReadOnlyList<(string? Key, IReadOnlyList<CommandEntry> Items)> GroupedItems
+    {
+        get
+        {
+            if (ReferenceEquals(_groupedSource, Items) && _groupedItems is not null)
+            {
+                return _groupedItems;
+            }
+
+            _groupedSource = Items;
+            _groupedItems = Items?.GroupBy(entry => entry.Group)
+                .Select(group => (group.Key, (IReadOnlyList<CommandEntry>)group.ToList()))
+                .ToList() ?? [];
+            return _groupedItems;
+        }
+    }
 
     /// <summary>The id of the list, used by the input's <c>aria-controls</c>.</summary>
     public string ListId => $"{ElementId}-list";

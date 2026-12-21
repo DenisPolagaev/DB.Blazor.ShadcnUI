@@ -330,7 +330,10 @@ export function bindKanban(root, dotnet, options = {}) {
     document.body.style.userSelect = "none";
     announce(root, format(labels.grabbed, cardLabel(card), fromIndex + 1));
 
-    const onPointerMove = (moveEvent) => {
+    let moveFrame = 0;
+    let pendingMove = null;
+
+    const applyMove = (moveEvent) => {
       if (!drag) {
         return;
       }
@@ -366,14 +369,60 @@ export function bindKanban(root, dotnet, options = {}) {
           cards.length + 1,
         ),
       );
+    };
+
+    const flushMove = () => {
+      if (moveFrame && typeof cancelAnimationFrame === "function") {
+        cancelAnimationFrame(moveFrame);
+        moveFrame = 0;
+      }
+
+      const current = pendingMove;
+      pendingMove = null;
+      if (current && drag) {
+        applyMove(current);
+      }
+    };
+
+    const cancelMove = () => {
+      if (moveFrame && typeof cancelAnimationFrame === "function") {
+        cancelAnimationFrame(moveFrame);
+        moveFrame = 0;
+      }
+
+      pendingMove = null;
+    };
+
+    const onPointerMove = (moveEvent) => {
+      if (!drag) {
+        return;
+      }
 
       moveEvent.preventDefault?.();
+      pendingMove = moveEvent;
+      if (typeof requestAnimationFrame !== "function") {
+        flushMove();
+        return;
+      }
+
+      if (!moveFrame) {
+        moveFrame = requestAnimationFrame(() => {
+          moveFrame = 0;
+          const current = pendingMove;
+          pendingMove = null;
+          if (current && drag) {
+            applyMove(current);
+          }
+        });
+      }
     };
 
     const onPointerUp = (upEvent) => {
       if (!drag) {
         return;
       }
+
+      flushMove();
 
       const element = document.elementFromPoint?.(upEvent.clientX, upEvent.clientY);
       let targetColumn = columnOf(element);
@@ -409,6 +458,7 @@ export function bindKanban(root, dotnet, options = {}) {
     };
 
     const onPointerCancel = () => {
+      cancelMove();
       if (drag) {
         const { card, placeholder, fromColumn } = drag;
         const content = contentOf(fromColumn);
@@ -427,6 +477,7 @@ export function bindKanban(root, dotnet, options = {}) {
     window.addEventListener("pointerup", onPointerUp);
     window.addEventListener("pointercancel", onPointerCancel);
     cleanupWindow = () => {
+      cancelMove();
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
       window.removeEventListener("pointercancel", onPointerCancel);

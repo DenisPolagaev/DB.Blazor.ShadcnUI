@@ -53,10 +53,34 @@ export function bindColorPicker(area, dotnet) {
     area,
     dotnet: dotnet ?? null,
     pointerId: null,
+    frame: 0,
+    pendingEvent: null,
     onPointerDown: null,
     onPointerMove: null,
     onPointerUp: null,
     onPointerCancel: null,
+  };
+
+  const flushReport = () => {
+    if (binding.frame && typeof cancelAnimationFrame === "function") {
+      cancelAnimationFrame(binding.frame);
+      binding.frame = 0;
+    }
+
+    const event = binding.pendingEvent;
+    binding.pendingEvent = null;
+    if (event) {
+      report(binding, event);
+    }
+  };
+
+  const cancelReport = () => {
+    if (binding.frame && typeof cancelAnimationFrame === "function") {
+      cancelAnimationFrame(binding.frame);
+      binding.frame = 0;
+    }
+
+    binding.pendingEvent = null;
   };
 
   binding.onPointerDown = (event) => {
@@ -71,6 +95,7 @@ export function bindColorPicker(area, dotnet) {
       // A synthetic or already-cancelled pointer cannot be captured; the drag still works.
     }
 
+    cancelReport();
     event.preventDefault();
     report(binding, event);
   };
@@ -85,7 +110,22 @@ export function bindColorPicker(area, dotnet) {
     }
 
     event.preventDefault();
-    report(binding, event);
+    binding.pendingEvent = event;
+    if (typeof requestAnimationFrame !== "function") {
+      flushReport();
+      return;
+    }
+
+    if (!binding.frame) {
+      binding.frame = requestAnimationFrame(() => {
+        binding.frame = 0;
+        const pending = binding.pendingEvent;
+        binding.pendingEvent = null;
+        if (pending) {
+          report(binding, pending);
+        }
+      });
+    }
   };
 
   binding.onPointerUp = (event) => {
@@ -93,6 +133,7 @@ export function bindColorPicker(area, dotnet) {
       return;
     }
 
+    flushReport();
     binding.pointerId = null;
     try {
       area.releasePointerCapture?.(event.pointerId);
@@ -117,6 +158,11 @@ export function unbindColorPicker(area) {
   }
 
   bindings.delete(area);
+  if (binding.frame && typeof cancelAnimationFrame === "function") {
+    cancelAnimationFrame(binding.frame);
+    binding.frame = 0;
+  }
+  binding.pendingEvent = null;
   try {
     area.removeEventListener("pointerdown", binding.onPointerDown);
     area.removeEventListener("pointermove", binding.onPointerMove);

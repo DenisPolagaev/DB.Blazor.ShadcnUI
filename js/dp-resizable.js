@@ -224,6 +224,8 @@ export function bindResizableGroup(element, dotnet, options = {}) {
 
   let sizes = initialSizes(panels, defaults);
   let drag = null;
+  let frame = 0;
+  let pendingPosition = null;
 
   const pointerPosition = (event) => (orientation === "horizontal" ? event.clientX : event.clientY);
   const extentOf = (rect) => (orientation === "horizontal" ? rect.width : rect.height);
@@ -256,24 +258,36 @@ export function bindResizableGroup(element, dotnet, options = {}) {
 
     event.preventDefault();
     sizes = readSizes(panels, sizes);
-    drag = { index, handle, start: pointerPosition(event), rect, startSizes: sizes.slice() };
+    drag = {
+      index,
+      handle,
+      start: pointerPosition(event),
+      rect,
+      startSizes: sizes.slice(),
+      work: sizes.slice(),
+      pointerId: event.pointerId,
+    };
+    element.addEventListener("pointermove", onPointerMove);
 
     handle.setPointerCapture?.(event.pointerId);
     handle.dataset.resizing = "true";
     element.dataset.resizing = "true";
   };
 
-  const onPointerMove = (event) => {
-    if (!drag) {
+  const applyPendingMove = () => {
+    frame = 0;
+    if (!drag || pendingPosition === null) {
       return;
     }
 
+    const position = pendingPosition;
+    pendingPosition = null;
     const extent = extentOf(drag.rect);
     if (!(extent > 0)) {
       return;
     }
 
-    let delta = pointerPosition(event) - drag.start;
+    let delta = position - drag.start;
     if (orientation === "horizontal" && isRtl(element)) {
       delta = -delta;
     }
@@ -283,13 +297,50 @@ export function bindResizableGroup(element, dotnet, options = {}) {
       return;
     }
 
-    sizes = drag.startSizes.slice();
-    sizes[drag.index] = pair[0];
-    sizes[drag.index + 1] = pair[1];
+    const work = drag.work;
+    work[drag.index] = pair[0];
+    work[drag.index + 1] = pair[1];
+    sizes = work;
 
-    applySizes(panels, sizes);
-    syncHandle(drag.handle, limits?.[drag.index], sizes[drag.index]);
+    applySizes(panels, work);
+    syncHandle(drag.handle, limits?.[drag.index], work[drag.index]);
+  };
+
+  const onPointerMove = (event) => {
+    if (!drag || (event.pointerId !== undefined && event.pointerId !== drag.pointerId)) {
+      return;
+    }
+
     event.preventDefault();
+    pendingPosition = pointerPosition(event);
+    if (typeof requestAnimationFrame !== "function") {
+      applyPendingMove();
+      return;
+    }
+
+    if (!frame) {
+      frame = requestAnimationFrame(applyPendingMove);
+    }
+  };
+
+  const flushPendingMove = () => {
+    if (frame && typeof cancelAnimationFrame === "function") {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    }
+
+    if (pendingPosition !== null) {
+      applyPendingMove();
+    }
+  };
+
+  const cancelPendingMove = () => {
+    if (frame && typeof cancelAnimationFrame === "function") {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    }
+
+    pendingPosition = null;
   };
 
   const finishDrag = (event) => {
@@ -297,8 +348,10 @@ export function bindResizableGroup(element, dotnet, options = {}) {
       return;
     }
 
+    flushPendingMove();
     const { handle } = drag;
     drag = null;
+    element.removeEventListener("pointermove", onPointerMove);
 
     if (handle.hasPointerCapture?.(event.pointerId)) {
       handle.releasePointerCapture?.(event.pointerId);
@@ -342,12 +395,11 @@ export function bindResizableGroup(element, dotnet, options = {}) {
   syncHandles(handles, limits, sizes);
 
   element.addEventListener("pointerdown", onPointerDown);
-  element.addEventListener("pointermove", onPointerMove);
   element.addEventListener("pointerup", finishDrag);
   element.addEventListener("pointercancel", finishDrag);
   element.addEventListener("keydown", onKeyDown);
 
-  bindings.set(element, { onPointerDown, onPointerMove, finishDrag, onKeyDown, handles });
+  bindings.set(element, { onPointerDown, onPointerMove, finishDrag, onKeyDown, handles, cancelPendingMove });
 }
 
 /**
@@ -362,6 +414,7 @@ export function unbindResizableGroup(element) {
     return;
   }
 
+  binding.cancelPendingMove?.();
   element.removeEventListener("pointerdown", binding.onPointerDown);
   element.removeEventListener("pointermove", binding.onPointerMove);
   element.removeEventListener("pointerup", binding.finishDrag);

@@ -32,6 +32,11 @@ public partial class Questionnaire : ShadcnPart
     private string? _lastItem;
     private IReadOnlyList<QuestionnaireItemDefinition>? _lastItems;
     private ItemCollection? _collection;
+    private int _stateVersion;
+    private int _enabledCacheVersion = -1;
+    private IReadOnlyList<QuestionnaireItem>? _enabledCache;
+    private int _logicalCacheVersion = -1;
+    private IReadOnlyList<string>? _logicalCache;
 
     /// <summary>Raised after any state change so the item / choice / navigation children re-render.</summary>
     internal event Action? Changed;
@@ -89,12 +94,29 @@ public partial class Questionnaire : ShadcnPart
     internal QuestionnaireShortcutMode? ShortcutMode => Shortcuts;
 
     /// <summary>Registered items that take part in navigation (disabled items are excluded, like the primitive).</summary>
-    internal IReadOnlyList<QuestionnaireItem> EnabledItems =>
-        _items.Where(item =>
-                !item.EffectiveDisabled &&
-                !string.IsNullOrEmpty(item.Name) &&
-                IsItemVisible(item))
-            .ToList();
+    internal IReadOnlyList<QuestionnaireItem> EnabledItems
+    {
+        get
+        {
+            if (_enabledCache is not null && _enabledCacheVersion == _stateVersion)
+            {
+                return _enabledCache;
+            }
+
+            var enabled = new List<QuestionnaireItem>(_items.Count);
+            foreach (var item in _items)
+            {
+                if (!item.EffectiveDisabled && !string.IsNullOrEmpty(item.Name) && IsItemVisible(item))
+                {
+                    enabled.Add(item);
+                }
+            }
+
+            _enabledCache = enabled;
+            _enabledCacheVersion = _stateVersion;
+            return enabled;
+        }
+    }
 
     /// <summary>True when <paramref name="item"/> is visible under its <c>VisibleWhen</c> and definition condition.</summary>
     internal bool IsItemVisible(QuestionnaireItem item)
@@ -134,13 +156,45 @@ public partial class Questionnaire : ShadcnPart
     /// The names that drive progress and navigation: the enabled definitions when
     /// <see cref="Items"/> is set, otherwise the enabled rendered items in document order.
     /// </summary>
-    private IReadOnlyList<string> LogicalNames =>
-        _collection is not null
-            ? _collection.EnabledItems
-                .Where(definition => definition.VisibleWhen is null || definition.VisibleWhen(BuildAnswers()))
-                .Select(definition => definition.Name)
-                .ToList()
-            : EnabledItems.Select(item => item.Name).ToList();
+    private IReadOnlyList<string> LogicalNames
+    {
+        get
+        {
+            if (_logicalCache is not null && _logicalCacheVersion == _stateVersion)
+            {
+                return _logicalCache;
+            }
+
+            List<string> names;
+            if (_collection is not null)
+            {
+                names = new List<string>(_collection.EnabledItems.Count);
+                var answers = _collection.EnabledItems.Any(definition => definition.VisibleWhen is not null)
+                    ? BuildAnswers()
+                    : null;
+                foreach (var definition in _collection.EnabledItems)
+                {
+                    if (definition.VisibleWhen is null || definition.VisibleWhen(answers!))
+                    {
+                        names.Add(definition.Name);
+                    }
+                }
+            }
+            else
+            {
+                var enabled = EnabledItems;
+                names = new List<string>(enabled.Count);
+                foreach (var item in enabled)
+                {
+                    names.Add(item.Name);
+                }
+            }
+
+            _logicalCache = names;
+            _logicalCacheVersion = _stateVersion;
+            return names;
+        }
+    }
 
     /// <summary>
     /// The rendered item the questionnaire currently points at, or <c>null</c> when the active
@@ -228,6 +282,7 @@ public partial class Questionnaire : ShadcnPart
     /// <summary>Notifies every subscribed part that the root state changed.</summary>
     internal void NotifyChanged()
     {
+        _stateVersion++;
         Changed?.Invoke();
         _ = InvokeAsync(StateHasChanged);
     }
@@ -243,7 +298,13 @@ public partial class Questionnaire : ShadcnPart
         NotifyChanged();
     }
 
-    internal void UnregisterItem(QuestionnaireItem item) => _items.Remove(item);
+    internal void UnregisterItem(QuestionnaireItem item)
+    {
+        if (_items.Remove(item))
+        {
+            _stateVersion++;
+        }
+    }
 
     /// <summary>The status the primitive derives: skipped, answered (any answer control filled) or unanswered.</summary>
     internal QuestionnaireItemStatus StatusOf(string name)

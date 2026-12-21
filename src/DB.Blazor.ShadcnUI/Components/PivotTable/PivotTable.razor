@@ -43,7 +43,7 @@
                                         <button type="button" class="inline-flex items-center gap-1 font-medium"
                                                 aria-label="@SortLabel(rowField.Header)"
                                                 data-slot="pivot-sort" data-field="@rowField.Id"
-                                                @onclick="@(_ => ToggleRowSort(rowField))">
+                                                @onclick="RowSortHandler(rowField)">
                                             @rowField.Header
                                             @if (rowSort != PivotSortDirection.None)
                                             {
@@ -75,7 +75,7 @@
                                         <button type="button" class="inline-flex items-center gap-1 font-medium"
                                                 aria-label="@SortLabel(columnField.Header)"
                                                 data-slot="pivot-sort" data-field="@columnField.Id"
-                                                @onclick="@(_ => ToggleColumnSort(columnField))">
+                                                @onclick="ColumnSortHandler(columnField)">
                                             @group.Label
                                             @if (columnSort != PivotSortDirection.None)
                                             {
@@ -106,7 +106,7 @@
                                         <button type="button" class="inline-flex items-center gap-1 font-medium"
                                                 aria-label="@SortLabel(measure.Header)"
                                                 data-slot="pivot-sort" data-measure="@measure.Id"
-                                                @onclick="@(_ => ToggleValueSort(measure))">
+                                                @onclick="ValueSortHandler(measure)">
                                             @measure.Header
                                             @if (measureSort != PivotSortDirection.None)
                                             {
@@ -253,7 +253,7 @@
                                         aria-expanded="@(row.Expanded ? "true" : "false")"
                                         aria-label="@(row.Expanded ? CollapseLabel(node.Label) : ExpandLabel(node.Label))"
                                         class="inline-flex size-5 items-center justify-center rounded-sm hover:bg-muted focus-visible:outline-none"
-                                        @onclick="@(_ => ToggleRow(node))">
+                                        @onclick="RowToggleHandler(node)">
                                     <ChevronRightIcon Class="size-4"
                                                       Style="@(row.Expanded ? "transform: rotate(90deg); transition: transform 150ms ease;" : "transform: rotate(0deg); transition: transform 150ms ease;")" />
                                 </button>

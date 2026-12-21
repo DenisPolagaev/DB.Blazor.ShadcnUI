@@ -13,14 +13,14 @@
     <div data-slot="event-calendar-toolbar" class="@ToolbarClasses">
         <div class="flex flex-wrap items-center gap-2">
             <Button Variant="ButtonVariant.Outline" Size="ButtonSize.IconSm" aria-label="Previous period"
-                    Disabled="@(!CanGoPrevious)" OnClick="@(_ => NavigateAsync(-1))">
+                    Disabled="@(!CanGoPrevious)" OnClick="@PreviousClick">
                 <ChevronLeftIcon Class="cn-rtl-flip size-4" />
             </Button>
-            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" OnClick="@(_ => GoToTodayAsync())">
+            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" OnClick="@TodayClick">
                 Today
             </Button>
             <Button Variant="ButtonVariant.Outline" Size="ButtonSize.IconSm" aria-label="Next period"
-                    Disabled="@(!CanGoNext)" OnClick="@(_ => NavigateAsync(1))">
+                    Disabled="@(!CanGoNext)" OnClick="@NextClick">
                 <ChevronRightIcon Class="cn-rtl-flip size-4" />
             </Button>
             <div data-slot="event-calendar-title" class="px-2 text-sm font-medium" aria-live="polite">
@@ -41,7 +41,7 @@
                 <button type="button" data-view="@option.View.ToDataValue()"
                         aria-pressed="@(option.Active ? "true" : "false")"
                         class="@ViewButtonClasses(option.Active)"
-                        @onclick="() => SetViewAsync(option.View)">
+                        @onclick="ViewClickHandler(option.View)">
                     @option.Label
                 </button>
             }
@@ -68,7 +68,7 @@
                         <div data-slot="event-calendar-day" data-date="@DateIso(day.Date)"
                              data-outside="@(day.Outside ? "true" : null)" data-today="@(day.Today ? "true" : null)"
                              role="gridcell" aria-label="@day.Date.ToString("D", EffectiveCulture)"
-                             class="@DayClasses(day)" @onclick="() => SelectDateAsync(day.Date)">
+                             class="@DayClasses(day)" @onclick="DateClickHandler(day.Date)">
                             <div class="flex items-center justify-between gap-1">
                                 <span class="text-xs text-muted-foreground">@DayNumber(day.Date)</span>
                                 @if (day.More > 0)
@@ -89,7 +89,7 @@
                                             title="@appointment.Description"
                                             class="@AppointmentClasses(appointment, false)"
                                             style="@AppointmentStyle(appointment)"
-                                            @onclick="() => ClickAppointmentAsync(appointment)"
+                                            @onclick="AppointmentClickHandler(appointment)"
                                             @onclick:stopPropagation="true">
                                         @if (AppointmentTemplate is not null)
                                         {
@@ -118,7 +118,7 @@
                 {
                     <button type="button" data-slot="event-calendar-day-header" data-date="@DateIso(day)"
                             class="border-s border-border px-2 py-1 text-center text-xs"
-                            @onclick="() => SelectDateAsync(day)">
+                            @onclick="DateClickHandler(day)">
                         @if (HeaderTemplate is not null)
                         {
                             @(HeaderTemplate(new EventCalendarHeaderContext(
@@ -156,7 +156,7 @@
                                             aria-label="@AppointmentLabel(appointment)"
                                             class="@AppointmentClasses(appointment, false)"
                                             style="@AppointmentStyle(appointment)"
-                                            @onclick="() => ClickAppointmentAsync(appointment)"
+                                            @onclick="AppointmentClickHandler(appointment)"
                                             @onclick:stopPropagation="true">
                                         @if (AppointmentTemplate is not null)
                                         {
@@ -200,7 +200,7 @@
                     {
                         <div data-slot="event-calendar-day-column" data-date="@DateIso(day)"
                              class="relative border-s border-border"
-                             @onclick="() => SelectDateAsync(day)">
+                             @onclick="DateClickHandler(day)">
                             @for (var hour = 0; hour < 24; hour++)
                             {
                                 <div class="border-b border-border"
@@ -220,7 +220,7 @@
                                         title="@appointment.Description"
                                         class="@AppointmentClasses(appointment, true)"
                                         style="@AppointmentStyle(appointment, placement)"
-                                        @onclick="() => ClickAppointmentAsync(appointment)"
+                                        @onclick="AppointmentClickHandler(appointment)"
                                         @onclick:stopPropagation="true">
                                     @if (AppointmentTemplate is not null)
                                     {
@@ -285,7 +285,7 @@
                                         aria-label="@AppointmentLabel(appointment)"
                                         class="@AppointmentClasses(appointment, false)"
                                         style="@AppointmentStyle(appointment)"
-                                        @onclick="() => ClickAppointmentAsync(appointment)">
+                                        @onclick="AppointmentClickHandler(appointment)">
                                     @if (AppointmentTemplate is not null)
                                     {
                                         @AppointmentTemplate(appointment)
@@ -352,7 +352,7 @@
                                         data-date="@DateIso(date)" data-count="@count"
                                         aria-label="@date.ToString("D", EffectiveCulture)"
                                         class="relative rounded-sm p-1 text-center text-xs"
-                                        @onclick="() => SelectDateAsync(date)">
+                                        @onclick="DateClickHandler(date)">
                                     @DayNumber(date)
                                     @if (count > 0)
                                     {
@@ -394,7 +394,7 @@
                                     title="@date.ToString("d MMM", EffectiveCulture)"
                                     class="min-w-0 flex-1 rounded-sm p-1"
                                     style="height: 1.25rem"
-                                    @onclick="() => SelectDateAsync(date)">
+                                    @onclick="DateClickHandler(date)">
                                 @if (count > 0)
                                 {
                                     <span aria-hidden="true"
@@ -436,7 +436,7 @@
                                     title="@appointment.Title"
                                     class="absolute overflow-hidden rounded-sm border border-border bg-muted px-1 text-left text-xs"
                                     style="@YearBarStyle(appointment, month.First); top: 0.125rem; bottom: 0.125rem"
-                                    @onclick="() => ClickAppointmentAsync(appointment)"
+                                    @onclick="AppointmentClickHandler(appointment)"
                                     @onclick:stopPropagation="true">
                                 @if (AppointmentTemplate is not null)
                                 {

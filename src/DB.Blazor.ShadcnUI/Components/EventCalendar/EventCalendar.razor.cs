@@ -70,6 +70,44 @@ public partial class EventCalendar : ShadcnComponent, IAsyncDisposable
     private string? _boundSignature;
     private bool _bound;
     private bool _disposed;
+    private EventCalendarView _viewOptionsView;
+    private CultureInfo? _viewOptionsCulture;
+    private IReadOnlyList<(EventCalendarView View, string Label, bool Active)>? _viewOptionsCache;
+    private CultureInfo? _weekdayLabelsCulture;
+    private DayOfWeek _weekdayLabelsWeekStart;
+    private IReadOnlyList<string>? _weekdayLabelsCache;
+    private EventCalendarView _visibleDaysView;
+    private DateOnly _visibleDaysDate;
+    private DayOfWeek _visibleDaysWeekStart;
+    private IReadOnlyList<DateOnly>? _visibleDaysCache;
+    private int _yearMonthsYear = int.MinValue;
+    private IReadOnlyList<DateOnly>? _yearMonthsCache;
+    private DateOnly _monthWeeksDate;
+    private EventCalendarView _monthWeeksView;
+    private int _monthWeeksVersion = -1;
+    private bool _monthWeeksShowAllDay;
+    private DayOfWeek _monthWeeksWeekStart;
+    private DateOnly _monthWeeksToday;
+    private IReadOnlyList<MonthWeek>? _monthWeeksCache;
+    private EventCalendarView _agendaDaysView;
+    private DateOnly _agendaDaysDate;
+    private int _agendaDaysVersion = -1;
+    private bool _agendaDaysShowAllDay;
+    private IReadOnlyList<AgendaDay>? _agendaDaysCache;
+    private int _yearGridsYear = int.MinValue;
+    private DayOfWeek _yearGridsWeekStart;
+    private IReadOnlyList<YearMonth>? _yearGridsCache;
+    private int _yearAppointmentsVersion = -1;
+    private bool _yearAppointmentsShowAllDay;
+    private EventCalendarView _yearAppointmentsView;
+    private int _yearAppointmentsYear = int.MinValue;
+    private Dictionary<DateOnly, IReadOnlyList<CalendarAppointment>>? _yearAppointmentsCache;
+    private readonly KeyedHandlers<DateOnly, MouseEventArgs> _dateClickHandlers = new();
+    private readonly KeyedHandlers<CalendarAppointment, MouseEventArgs> _appointmentClickHandlers = new();
+    private readonly KeyedHandlers<EventCalendarView, MouseEventArgs> _viewClickHandlers = new();
+    private Func<DateOnly, MouseEventArgs, Task>? _dateClickDelegate;
+    private Func<CalendarAppointment, MouseEventArgs, Task>? _appointmentClickDelegate;
+    private Func<EventCalendarView, MouseEventArgs, Task>? _viewClickDelegate;
 
     /// <summary>The JS runtime used by <c>dp-event-calendar.js</c>.</summary>
     [Inject]
@@ -186,8 +224,24 @@ public partial class EventCalendar : ShadcnComponent, IAsyncDisposable
 
     private string EffectiveAriaLabel => AriaLabel ?? "Event calendar";
 
-    private IReadOnlyList<(EventCalendarView View, string Label, bool Active)> ViewOptions =>
-        ViewOrder.Select(view => (view, view.ToLabel(), view == _view)).ToArray();
+    private IReadOnlyList<(EventCalendarView View, string Label, bool Active)> ViewOptions
+    {
+        get
+        {
+            var culture = ShadcnLocalizer.CurrentCulture;
+            if (_viewOptionsCache is not null
+                && _viewOptionsView == _view
+                && ReferenceEquals(_viewOptionsCulture, culture))
+            {
+                return _viewOptionsCache;
+            }
+
+            _viewOptionsView = _view;
+            _viewOptionsCulture = culture;
+            _viewOptionsCache = ViewOrder.Select(view => (view, view.ToLabel(), view == _view)).ToArray();
+            return _viewOptionsCache;
+        }
+    }
 
     private CultureInfo EffectiveCulture => Culture ?? ShadcnLocalizer.CurrentCulture;
 
@@ -276,14 +330,26 @@ public partial class EventCalendar : ShadcnComponent, IAsyncDisposable
     {
         get
         {
-            var names = EffectiveCulture.DateTimeFormat.AbbreviatedDayNames;
+            var culture = EffectiveCulture;
+            var weekStart = EffectiveWeekStartsOn;
+            if (_weekdayLabelsCache is not null
+                && ReferenceEquals(_weekdayLabelsCulture, culture)
+                && _weekdayLabelsWeekStart == weekStart)
+            {
+                return _weekdayLabelsCache;
+            }
+
+            _weekdayLabelsCulture = culture;
+            _weekdayLabelsWeekStart = weekStart;
+            var names = culture.DateTimeFormat.AbbreviatedDayNames;
             var labels = new string[7];
             for (var index = 0; index < 7; index++)
             {
-                var weekday = (DayOfWeek)(((int)EffectiveWeekStartsOn + index) % 7);
+                var weekday = (DayOfWeek)(((int)weekStart + index) % 7);
                 labels[index] = names[(int)weekday];
             }
 
+            _weekdayLabelsCache = labels;
             return labels;
         }
     }
@@ -292,9 +358,22 @@ public partial class EventCalendar : ShadcnComponent, IAsyncDisposable
     {
         get
         {
+            var weekStart = EffectiveWeekStartsOn;
+            if (_visibleDaysCache is not null
+                && _visibleDaysView == _view
+                && _visibleDaysDate == _date
+                && _visibleDaysWeekStart == weekStart)
+            {
+                return _visibleDaysCache;
+            }
+
+            _visibleDaysView = _view;
+            _visibleDaysDate = _date;
+            _visibleDaysWeekStart = weekStart;
             if (_view == EventCalendarView.Day)
             {
-                return [_date];
+                _visibleDaysCache = [_date];
+                return _visibleDaysCache;
             }
 
             var start = _date.AddDays(-WeekOffset(_date));
@@ -304,6 +383,7 @@ public partial class EventCalendar : ShadcnComponent, IAsyncDisposable
                 days[index] = start.AddDays(index);
             }
 
+            _visibleDaysCache = days;
             return days;
         }
     }
@@ -312,12 +392,19 @@ public partial class EventCalendar : ShadcnComponent, IAsyncDisposable
     {
         get
         {
+            if (_yearMonthsCache is not null && _yearMonthsYear == _date.Year)
+            {
+                return _yearMonthsCache;
+            }
+
+            _yearMonthsYear = _date.Year;
             var months = new DateOnly[12];
             for (var month = 0; month < 12; month++)
             {
                 months[month] = new DateOnly(_date.Year, month + 1, 1);
             }
 
+            _yearMonthsCache = months;
             return months;
         }
     }
@@ -327,6 +414,25 @@ public partial class EventCalendar : ShadcnComponent, IAsyncDisposable
         get
         {
             var today = DateOnly.FromDateTime(DateTime.Today);
+            var weekStart = EffectiveWeekStartsOn;
+            if (_monthWeeksCache is not null
+                && _monthWeeksDate == _date
+                && _monthWeeksView == _view
+                && _monthWeeksVersion == _appointmentsVersion
+                && _monthWeeksShowAllDay == ShowAllDay
+                && _monthWeeksWeekStart == weekStart
+                && _monthWeeksToday == today)
+            {
+                return _monthWeeksCache;
+            }
+
+            _monthWeeksDate = _date;
+            _monthWeeksView = _view;
+            _monthWeeksVersion = _appointmentsVersion;
+            _monthWeeksShowAllDay = ShowAllDay;
+            _monthWeeksWeekStart = weekStart;
+            _monthWeeksToday = today;
+
             var weeks = new List<MonthWeek>(MonthWeekCount);
             var day = MonthGridStart;
             for (var week = 0; week < MonthWeekCount; week++)
@@ -348,6 +454,7 @@ public partial class EventCalendar : ShadcnComponent, IAsyncDisposable
                 day = day.AddDays(7);
             }
 
+            _monthWeeksCache = weeks;
             return weeks;
         }
     }
@@ -356,6 +463,20 @@ public partial class EventCalendar : ShadcnComponent, IAsyncDisposable
     {
         get
         {
+            if (_agendaDaysCache is not null
+                && _agendaDaysView == _view
+                && _agendaDaysDate == _date
+                && _agendaDaysVersion == _appointmentsVersion
+                && _agendaDaysShowAllDay == ShowAllDay)
+            {
+                return _agendaDaysCache;
+            }
+
+            _agendaDaysView = _view;
+            _agendaDaysDate = _date;
+            _agendaDaysVersion = _appointmentsVersion;
+            _agendaDaysShowAllDay = ShowAllDay;
+
             var days = new List<AgendaDay>();
             var end = RangeEnd;
             var day = _date;
@@ -374,6 +495,7 @@ public partial class EventCalendar : ShadcnComponent, IAsyncDisposable
                 }
             }
 
+            _agendaDaysCache = days;
             return days;
         }
     }
@@ -403,6 +525,7 @@ public partial class EventCalendar : ShadcnComponent, IAsyncDisposable
             _appointments.Clear();
             _appointments.AddRange(Appointments);
             _appointmentsVersion++;
+            _appointmentClickHandlers.Clear();
         }
 
         if (Date != _lastDateParameter)
@@ -757,6 +880,7 @@ public partial class EventCalendar : ShadcnComponent, IAsyncDisposable
 
             _loaded = loaded?.ToList() ?? [];
             _appointmentsVersion++;
+            _appointmentClickHandlers.Clear();
         }
         finally
         {
@@ -816,6 +940,7 @@ public partial class EventCalendar : ShadcnComponent, IAsyncDisposable
         {
             list[index] = updated;
             _appointmentsVersion++;
+            _appointmentClickHandlers.Clear();
         }
     }
 
@@ -992,16 +1117,51 @@ public partial class EventCalendar : ShadcnComponent, IAsyncDisposable
         }
     }
 
-    private IReadOnlyList<YearMonth> YearDayGrids =>
-        YearMonths.Select(first => new YearMonth(
-            first,
-            DateTime.DaysInMonth(first.Year, first.Month),
-            WeekOffset(first))).ToArray();
+    private IReadOnlyList<YearMonth> YearDayGrids
+    {
+        get
+        {
+            var weekStart = EffectiveWeekStartsOn;
+            if (_yearGridsCache is not null
+                && _yearGridsYear == _date.Year
+                && _yearGridsWeekStart == weekStart)
+            {
+                return _yearGridsCache;
+            }
+
+            _yearGridsYear = _date.Year;
+            _yearGridsWeekStart = weekStart;
+            _yearGridsCache = YearMonths.Select(first => new YearMonth(
+                first,
+                DateTime.DaysInMonth(first.Year, first.Month),
+                WeekOffset(first))).ToArray();
+            return _yearGridsCache;
+        }
+    }
 
     private IEnumerable<CalendarAppointment> YearAppointments(DateOnly month)
     {
+        if (_yearAppointmentsCache is null
+            || _yearAppointmentsVersion != _appointmentsVersion
+            || _yearAppointmentsShowAllDay != ShowAllDay
+            || _yearAppointmentsView != _view
+            || _yearAppointmentsYear != _date.Year)
+        {
+            _yearAppointmentsVersion = _appointmentsVersion;
+            _yearAppointmentsShowAllDay = ShowAllDay;
+            _yearAppointmentsView = _view;
+            _yearAppointmentsYear = _date.Year;
+            _yearAppointmentsCache = new Dictionary<DateOnly, IReadOnlyList<CalendarAppointment>>();
+        }
+
+        var monthFirst = new DateOnly(month.Year, month.Month, 1);
+        if (_yearAppointmentsCache.TryGetValue(monthFirst, out var cached))
+        {
+            return cached;
+        }
+
         var index = DayIndex();
-        var first = new DateOnly(month.Year, month.Month, 1);
+        var first = monthFirst;
         var end = first.AddMonths(1);
         var seen = new HashSet<CalendarAppointment>();
         var result = new List<CalendarAppointment>();
@@ -1022,6 +1182,7 @@ public partial class EventCalendar : ShadcnComponent, IAsyncDisposable
         }
 
         result.Sort(static (left, right) => left.Start.CompareTo(right.Start));
+        _yearAppointmentsCache[monthFirst] = result;
         return result;
     }
 
@@ -1099,6 +1260,37 @@ public partial class EventCalendar : ShadcnComponent, IAsyncDisposable
 
     private string TimeLabel(DateTimeOffset instant) =>
         instant.ToString("HH:mm", CultureInfo.InvariantCulture);
+
+    private EventCallback<MouseEventArgs>? _previousClick;
+    private EventCallback<MouseEventArgs>? _todayClick;
+    private EventCallback<MouseEventArgs>? _nextClick;
+
+    private EventCallback<MouseEventArgs> PreviousClick =>
+        _previousClick ??= EventCallback.Factory.Create<MouseEventArgs>(this, _ => NavigateAsync(-1));
+
+    private EventCallback<MouseEventArgs> TodayClick =>
+        _todayClick ??= EventCallback.Factory.Create<MouseEventArgs>(this, _ => GoToTodayAsync());
+
+    private EventCallback<MouseEventArgs> NextClick =>
+        _nextClick ??= EventCallback.Factory.Create<MouseEventArgs>(this, _ => NavigateAsync(1));
+
+    private Func<MouseEventArgs, Task> DateClickHandler(DateOnly date) =>
+        _dateClickHandlers.ForAsync(date, _dateClickDelegate ??= SelectDateHandlerAsync);
+
+    private Task SelectDateHandlerAsync(DateOnly date, MouseEventArgs args) => SelectDateAsync(date);
+
+    private Func<MouseEventArgs, Task> AppointmentClickHandler(CalendarAppointment appointment) =>
+        _appointmentClickHandlers.ForAsync(
+            appointment,
+            _appointmentClickDelegate ??= ClickAppointmentHandlerAsync);
+
+    private Task ClickAppointmentHandlerAsync(CalendarAppointment appointment, MouseEventArgs args) =>
+        ClickAppointmentAsync(appointment);
+
+    private Func<MouseEventArgs, Task> ViewClickHandler(EventCalendarView view) =>
+        _viewClickHandlers.ForAsync(view, _viewClickDelegate ??= SetViewHandlerAsync);
+
+    private Task SetViewHandlerAsync(EventCalendarView view, MouseEventArgs args) => SetViewAsync(view);
 
     private async Task SelectDateAsync(DateOnly date)
     {

@@ -191,6 +191,8 @@ export function bindSortable(root, dotnet, options = {}) {
 
   let drag = null;
   let keyboard = null;
+  let moveFrame = 0;
+  let pendingMove = null;
 
   const onPointerDown = (event) => {
     if (disabled() || (event.button !== undefined && event.button !== 0)) {
@@ -261,8 +263,8 @@ export function bindSortable(root, dotnet, options = {}) {
     }
   };
 
-  const onPointerMove = (event) => {
-    if (!drag || (event.pointerId !== undefined && event.pointerId !== drag.pointerId)) {
+  const applyMove = (event) => {
+    if (!drag) {
       return;
     }
 
@@ -304,8 +306,52 @@ export function bindSortable(root, dotnet, options = {}) {
         container.appendChild(drag.placeholder);
       }
     }
+  };
+
+  const flushMove = () => {
+    if (moveFrame && typeof cancelAnimationFrame === "function") {
+      cancelAnimationFrame(moveFrame);
+      moveFrame = 0;
+    }
+
+    const current = pendingMove;
+    pendingMove = null;
+    if (current && drag) {
+      applyMove(current);
+    }
+  };
+
+  const cancelPendingMove = () => {
+    if (moveFrame && typeof cancelAnimationFrame === "function") {
+      cancelAnimationFrame(moveFrame);
+      moveFrame = 0;
+    }
+
+    pendingMove = null;
+  };
+
+  const onPointerMove = (event) => {
+    if (!drag || (event.pointerId !== undefined && event.pointerId !== drag.pointerId)) {
+      return;
+    }
 
     event.preventDefault();
+    pendingMove = event;
+    if (typeof requestAnimationFrame !== "function") {
+      flushMove();
+      return;
+    }
+
+    if (!moveFrame) {
+      moveFrame = requestAnimationFrame(() => {
+        moveFrame = 0;
+        const current = pendingMove;
+        pendingMove = null;
+        if (current && drag) {
+          applyMove(current);
+        }
+      });
+    }
   };
 
   const finishPointer = (event) => {
@@ -313,6 +359,7 @@ export function bindSortable(root, dotnet, options = {}) {
       return;
     }
 
+    flushMove();
     const { item, placeholder, oldIndex, originalStyle, pointerId } = drag;
     const newIndex = positionOfPlaceholder(container, item, placeholder);
     const before = itemAfterPlaceholder(container, item, placeholder);
@@ -342,6 +389,7 @@ export function bindSortable(root, dotnet, options = {}) {
       return;
     }
 
+    cancelPendingMove();
     const { item, placeholder, originalStyle, pointerId } = drag;
     placeholder.remove();
     if (item.hasPointerCapture?.(pointerId)) {
@@ -476,6 +524,7 @@ export function bindSortable(root, dotnet, options = {}) {
     finishPointer,
     cancelPointer,
     onKeyDown,
+    cancelPendingMove,
   });
 }
 
@@ -491,6 +540,7 @@ export function unbindSortable(root) {
     return;
   }
 
+  binding.cancelPendingMove?.();
   root.removeEventListener("pointerdown", binding.onPointerDown);
   root.removeEventListener("pointermove", binding.onPointerMove);
   root.removeEventListener("pointerup", binding.finishPointer);

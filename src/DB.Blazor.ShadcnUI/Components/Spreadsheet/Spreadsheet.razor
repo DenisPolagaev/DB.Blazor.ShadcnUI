@@ -76,7 +76,7 @@
                         <th data-slot="spreadsheet-column-header" data-column="@column" scope="col"
                             role="columnheader" aria-colindex="@(column + 1)"
                             class="sticky top-0 z-20 border-e border-b border-border bg-muted px-2 py-1 text-center text-xs font-medium text-foreground">
-                            @SpreadsheetReference.ToColumnName(column)
+                            @ColumnName(column)
                         </th>
                     }
                 </tr>
@@ -94,8 +94,9 @@
                         {
                             var rowIndex = row;
                             var columnIndex = column;
-                            var reference = SpreadsheetReference.ToReference(rowIndex, columnIndex);
+                            var reference = CellReference(rowIndex, columnIndex);
                             var cell = FindCell(rowIndex, columnIndex);
+                            var render = cell is null ? default : GetCellRender(rowIndex, columnIndex, cell);
                             var active = rowIndex == _selection.FocusRow && columnIndex == _selection.FocusColumn;
                             var selected = _selection.Contains(rowIndex, columnIndex);
                             var editing = IsEditing(rowIndex, columnIndex);
@@ -108,9 +109,9 @@
                                 aria-readonly="@(ReadOnly || cell?.ReadOnly == true ? "true" : "false")"
                                 tabindex="@(active ? "0" : "-1")" class="@CellClasses(rowIndex, columnIndex, cell)"
                                 style="@CellStyle(cell)"
-                                @onclick="args => OnCellClickAsync(rowIndex, columnIndex, args)"
-                                @ondblclick="args => OnCellDoubleClickAsync(rowIndex, columnIndex, args)"
-                                @onkeydown="args => OnCellKeyDownAsync(rowIndex, columnIndex, args)">
+                                @onclick="CellClickHandler(rowIndex, columnIndex)"
+                                @ondblclick="CellDoubleClickHandler(rowIndex, columnIndex)"
+                                @onkeydown="CellKeyDownHandler(rowIndex, columnIndex)">
                                 @if (editing)
                                 {
                                     <input @ref="_editorReference" data-slot="spreadsheet-cell-editor"
@@ -126,7 +127,7 @@
                                 }
                                 else
                                 {
-                                    <span data-slot="spreadsheet-cell-value" class="@CellTextClasses(cell)">@(cell is null ? string.Empty : GetDisplayValue(cell))</span>
+                                    <span data-slot="spreadsheet-cell-value" class="@CellTextClasses(render.IsError)">@render.Display</span>
                                 }
                             </td>
                         }

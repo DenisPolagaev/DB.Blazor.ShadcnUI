@@ -86,16 +86,53 @@ public partial class PdfInvoice : ShadcnPart
 
     private string EffectiveTitle => Title ?? ShadcnLocalizer.Get("Invoice");
 
-    private decimal SubtotalValue => Subtotal ?? Items?.Sum(item => item.Amount) ?? 0;
+    private IReadOnlyList<PdfInvoiceLine>? _subtotalSource;
+    private decimal? _subtotalSourceValue;
+
+    private decimal SubtotalValue
+    {
+        get
+        {
+            if (Subtotal is { } subtotal)
+            {
+                return subtotal;
+            }
+
+            var items = Items;
+            if (ReferenceEquals(_subtotalSource, items) && _subtotalSourceValue is { } cached)
+            {
+                return cached;
+            }
+
+            var sum = items?.Sum(item => item.Amount) ?? 0;
+            _subtotalSource = items;
+            _subtotalSourceValue = sum;
+            return sum;
+        }
+    }
 
     private decimal TaxValue => Tax ?? 0;
 
     private decimal TotalValue => Total ?? SubtotalValue + TaxValue;
 
+    private string? _metaDate;
+    private string? _metaDueDate;
+    private CultureInfo? _metaCulture;
+    private IReadOnlyList<PdfMetaItem>? _metaCache;
+
     private IReadOnlyList<PdfMetaItem> MetaItems
     {
         get
         {
+            var culture = ShadcnLocalizer.CurrentCulture;
+            if (_metaCache is not null
+                && string.Equals(_metaDate, InvoiceDate, StringComparison.Ordinal)
+                && string.Equals(_metaDueDate, DueDate, StringComparison.Ordinal)
+                && ReferenceEquals(_metaCulture, culture))
+            {
+                return _metaCache;
+            }
+
             var items = new List<PdfMetaItem>(2);
             if (!string.IsNullOrWhiteSpace(InvoiceDate))
             {
@@ -107,6 +144,10 @@ public partial class PdfInvoice : ShadcnPart
                 items.Add(new PdfMetaItem(ShadcnLocalizer.Get("Due date"), DueDate));
             }
 
+            _metaDate = InvoiceDate;
+            _metaDueDate = DueDate;
+            _metaCulture = culture;
+            _metaCache = items;
             return items;
         }
     }
@@ -127,14 +168,55 @@ public partial class PdfInvoice : ShadcnPart
         PdfTableAlign.End,
     ];
 
-    private IReadOnlyList<IReadOnlyList<string?>> TableRows =>
-        (Items ?? []).Select(item => (IReadOnlyList<string?>)new string?[]
+    private IReadOnlyList<PdfInvoiceLine>? _rowsSource;
+    private CultureInfo? _rowsCulture;
+    private string? _rowsCurrency;
+    private IReadOnlyList<IReadOnlyList<string?>>? _rowsCache;
+
+    private IReadOnlyList<IReadOnlyList<string?>> TableRows
+    {
+        get
         {
-            item.Description,
-            item.Quantity.ToString("0.##", EffectiveCulture),
-            Money(item.UnitPrice),
-            Money(item.Amount),
-        }).ToList();
+            var items = Items;
+            var culture = EffectiveCulture;
+            var currency = CurrencySymbol;
+            if (_rowsCache is not null
+                && ReferenceEquals(_rowsSource, items)
+                && ReferenceEquals(_rowsCulture, culture)
+                && string.Equals(_rowsCurrency, currency, StringComparison.Ordinal))
+            {
+                return _rowsCache;
+            }
+
+            if (items is null || items.Count == 0)
+            {
+                _rowsSource = items;
+                _rowsCulture = culture;
+                _rowsCurrency = currency;
+                _rowsCache = [];
+                return _rowsCache;
+            }
+
+            var rows = new List<IReadOnlyList<string?>>(items.Count);
+            for (var index = 0; index < items.Count; index++)
+            {
+                var item = items[index];
+                rows.Add(new string?[]
+                {
+                    item.Description,
+                    item.Quantity.ToString("0.##", culture),
+                    Money(item.UnitPrice),
+                    Money(item.Amount),
+                });
+            }
+
+            _rowsSource = items;
+            _rowsCulture = culture;
+            _rowsCurrency = currency;
+            _rowsCache = rows;
+            return rows;
+        }
+    }
 
     private IReadOnlyList<PdfTotalItem> TotalsItems =>
     [

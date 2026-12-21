@@ -97,6 +97,8 @@ public partial class Spreadsheet
 
         sheet.Normalize();
         _engine?.Invalidate();
+        InvalidateCellCaches();
+        _cellReferences.Clear();
         _undo.Clear();
         _redo.Clear();
         _editing = false;

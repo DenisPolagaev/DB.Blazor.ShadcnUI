@@ -16,7 +16,7 @@
         <nav class="@NavClasses">
             <Button Variant="@ButtonVariant" Size="ButtonSize.Default" Class="@PreviousButtonClasses"
                     aria-label="@ShadcnLocalizer.Get("Go to the Previous Month")" aria-disabled="@(CanGoPrevious ? null : "true")"
-                    OnClick="@(_ => PreviousMonthAsync())">
+                    OnClick="@PreviousMonthClick">
                 @if (Chevron is { } chevronLeft)
                 {
                     @chevronLeft(CalendarChevronOrientation.Left)
@@ -28,7 +28,7 @@
             </Button>
             <Button Variant="@ButtonVariant" Size="ButtonSize.Default" Class="@NextButtonClasses"
                     aria-label="@ShadcnLocalizer.Get("Go to the Next Month")" aria-disabled="@(CanGoNext ? null : "true")"
-                    OnClick="@(_ => NextMonthAsync())">
+                    OnClick="@NextMonthClick">
                 @if (Chevron is { } chevronRight)
                 {
                     @chevronRight(CalendarChevronOrientation.Right)
@@ -153,7 +153,7 @@
                                         {
                                             <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Icon" Class="@DayButtonClasses"
                                                     Disabled="@(day.Disabled || day.Hidden)"
-                                                    OnClick="@(_ => SelectAsync(day.Date))"
+                                                    OnClick="@DayClickHandler(day.Date)"
                                                     @attributes="DayAttributes(day)">
                                                 @DayText(day.Date)
                                                 @if (DayContent is { } dayContent)

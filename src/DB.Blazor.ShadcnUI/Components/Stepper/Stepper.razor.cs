@@ -19,6 +19,9 @@ public partial class Stepper : ShadcnPart
 {
     private readonly Dictionary<int, ItemRegistration> _items = [];
     private readonly HashSet<int> _completed = [];
+    private int _itemsVersion;
+    private int _enabledIndicesVersion = -1;
+    private IReadOnlyList<int>? _enabledIndices;
 
     private StepperContext _context = null!;
     private int _active;
@@ -192,10 +195,27 @@ public partial class Stepper : ShadcnPart
             return index;
         }
 
-        var position = indices.ToList().IndexOf(index);
+        var position = -1;
+        for (var offset = 0; offset < indices.Count; offset++)
+        {
+            if (indices[offset] == index)
+            {
+                position = offset;
+                break;
+            }
+        }
+
         if (position < 0)
         {
-            return indices.FirstOrDefault(value => value > index, indices[^1]);
+            foreach (var candidate in indices)
+            {
+                if (candidate > index)
+                {
+                    return candidate;
+                }
+            }
+
+            return indices[^1];
         }
 
         return indices[((position + direction) % indices.Count + indices.Count) % indices.Count];
@@ -210,16 +230,45 @@ public partial class Stepper : ShadcnPart
     }
 
     /// <summary>The indices of the registered, enabled items in render order.</summary>
-    public IReadOnlyList<int> GetEnabledIndices() => _items
-        .Where(entry => !entry.Value.Disabled)
-        .Select(entry => entry.Key)
-        .OrderBy(value => value)
-        .ToList();
+    public IReadOnlyList<int> GetEnabledIndices()
+    {
+        if (_enabledIndices is not null && _enabledIndicesVersion == _itemsVersion)
+        {
+            return _enabledIndices;
+        }
 
-    internal void RegisterItem(int index, bool disabled, Func<ValueTask> focus) =>
+        var indices = new List<int>(_items.Count);
+        foreach (var (index, registration) in _items)
+        {
+            if (!registration.Disabled)
+            {
+                indices.Add(index);
+            }
+        }
+
+        indices.Sort();
+        _enabledIndices = indices;
+        _enabledIndicesVersion = _itemsVersion;
+        return indices;
+    }
+
+    internal void RegisterItem(int index, bool disabled, Func<ValueTask> focus)
+    {
+        if (!_items.TryGetValue(index, out var existing) || existing.Disabled != disabled)
+        {
+            _itemsVersion++;
+        }
+
         _items[index] = new ItemRegistration(disabled, focus);
+    }
 
-    internal void UnregisterItem(int index) => _items.Remove(index);
+    internal void UnregisterItem(int index)
+    {
+        if (_items.Remove(index))
+        {
+            _itemsVersion++;
+        }
+    }
 
     internal void SetCompleted(int index, bool completed)
     {

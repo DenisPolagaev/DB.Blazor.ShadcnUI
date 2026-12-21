@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.Web.Virtualization;
 
 namespace DB.Blazor.ShadcnUI.Components;
@@ -41,6 +42,15 @@ public partial class PivotTable<TItem> : ShadcnComponent
     private readonly Dictionary<string, PivotSortDirection> _columnSorts = new(StringComparer.Ordinal);
     private string? _valueSortMeasureId;
     private PivotSortDirection _valueSortDirection = PivotSortDirection.None;
+
+    private readonly KeyedHandlers<PivotField<TItem>, MouseEventArgs> _rowSortHandlers = new();
+    private readonly KeyedHandlers<PivotField<TItem>, MouseEventArgs> _columnSortHandlers = new();
+    private readonly KeyedHandlers<PivotMeasure<TItem>, MouseEventArgs> _valueSortHandlers = new();
+    private readonly KeyedHandlers<PivotRowNode, MouseEventArgs> _rowToggleHandlers = new();
+    private Action<PivotField<TItem>, MouseEventArgs>? _rowSortDelegate;
+    private Action<PivotField<TItem>, MouseEventArgs>? _columnSortDelegate;
+    private Action<PivotMeasure<TItem>, MouseEventArgs>? _valueSortDelegate;
+    private Action<PivotRowNode, MouseEventArgs>? _rowToggleDelegate;
 
     private PivotView? _view;
     private List<PivotVisibleRow>? _visibleRows;
@@ -193,8 +203,7 @@ public partial class PivotTable<TItem> : ShadcnComponent
     /// </summary>
     public void Refresh()
     {
-        _view = null;
-        _visibleRows = null;
+        InvalidateView();
         StateHasChanged();
     }
 
@@ -216,7 +225,7 @@ public partial class PivotTable<TItem> : ShadcnComponent
             _viewCellTemplate = CellTemplate;
             _viewDensity = Density;
             _viewAggregate = Aggregate;
-            _view = null;
+            InvalidateView();
         }
 
         // Expansion/expandable/default-depth live in dictionaries and parameters, so the visible
@@ -855,10 +864,34 @@ public partial class PivotTable<TItem> : ShadcnComponent
         InvalidateView();
     }
 
+    private Action<MouseEventArgs> RowSortHandler(PivotField<TItem> field) =>
+        _rowSortHandlers.ForAction(field, _rowSortDelegate ??= HandleRowSort);
+
+    private void HandleRowSort(PivotField<TItem> field, MouseEventArgs args) => ToggleRowSort(field);
+
+    private Action<MouseEventArgs> ColumnSortHandler(PivotField<TItem> field) =>
+        _columnSortHandlers.ForAction(field, _columnSortDelegate ??= HandleColumnSort);
+
+    private void HandleColumnSort(PivotField<TItem> field, MouseEventArgs args) => ToggleColumnSort(field);
+
+    private Action<MouseEventArgs> ValueSortHandler(PivotMeasure<TItem> measure) =>
+        _valueSortHandlers.ForAction(measure, _valueSortDelegate ??= HandleValueSort);
+
+    private void HandleValueSort(PivotMeasure<TItem> measure, MouseEventArgs args) => ToggleValueSort(measure);
+
+    private Action<MouseEventArgs> RowToggleHandler(PivotRowNode node) =>
+        _rowToggleHandlers.ForAction(node, _rowToggleDelegate ??= HandleRowToggle);
+
+    private void HandleRowToggle(PivotRowNode node, MouseEventArgs args) => ToggleRow(node);
+
     private void InvalidateView()
     {
         _view = null;
         _visibleRows = null;
+        _rowToggleHandlers.Clear();
+        _rowSortHandlers.Clear();
+        _columnSortHandlers.Clear();
+        _valueSortHandlers.Clear();
     }
 
     private static PivotSortDirection Next(PivotSortDirection direction) => direction switch

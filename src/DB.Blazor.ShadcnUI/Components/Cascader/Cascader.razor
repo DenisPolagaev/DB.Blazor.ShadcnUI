@@ -172,7 +172,7 @@
                             else if (Virtualize)
                             {
                                 <div data-slot="cascader-virtual" class="cn-cascader-virtual max-h-72 overflow-y-auto">
-                                    <Virtualize Items="results.ToList()" Context="option"
+                                    <Virtualize Items="AsVirtualItems(results)" Context="option"
                                                 ItemSize="VirtualizeItemSize" OverscanCount="3">
                                         @SearchResultRow(option)
                                     </Virtualize>
@@ -224,7 +224,7 @@
                                 else if (Virtualize)
                                 {
                                     <div data-slot="cascader-virtual" class="cn-cascader-virtual max-h-72 overflow-y-auto">
-                                        <Virtualize Items="column.Items.ToList()" Context="option"
+                                        <Virtualize Items="AsVirtualItems(column.Items)" Context="option"
                                                     ItemSize="VirtualizeItemSize" OverscanCount="3">
                                             @ColumnRow(option, depth, active)
                                         </Virtualize>

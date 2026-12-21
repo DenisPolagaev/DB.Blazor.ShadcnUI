@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Web;
@@ -31,6 +32,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 public partial class EmojiPicker : ShadcnEditableValueBase<string>, IAsyncDisposable
 {
     private readonly EditContextValidationWatcher _validationWatcher;
+    private static readonly ConditionalWeakTable<Emoji, EmojiSearchTerms> SearchTermsCache = new();
     private string? _internalValue;
     private string? _lastSeenValue;
     private EmojiSkinTone _internalTone;
@@ -490,10 +492,11 @@ public partial class EmojiPicker : ShadcnEditableValueBase<string>, IAsyncDispos
             return source;
         }
 
+        var normalizedQuery = Normalize(query);
         var ranked = new List<(Emoji Emoji, int Score, int Index)>();
         for (var index = 0; index < source.Count; index++)
         {
-            var score = ScoreSearch(source[index], terms, query);
+            var score = ScoreSearch(source[index], terms, query, normalizedQuery);
             if (score > 0)
             {
                 ranked.Add((source[index], score, index));
@@ -509,16 +512,17 @@ public partial class EmojiPicker : ShadcnEditableValueBase<string>, IAsyncDispos
         return ranked.Select(entry => entry.Emoji).ToArray();
     }
 
-    private static int ScoreSearch(Emoji emoji, string[] terms, string rawQuery)
+    private static int ScoreSearch(Emoji emoji, string[] terms, string rawQuery, string normalizedQuery)
     {
-        if (MatchesValue(emoji, rawQuery))
+        var search = GetSearchTerms(emoji);
+        if (MatchesNormalized(emoji, search, normalizedQuery, rawQuery))
         {
             return 1000;
         }
 
-        var name = emoji.Name.ToLowerInvariant();
-        var shortcode = (emoji.Shortcode ?? string.Empty).ToLowerInvariant();
-        var keywords = emoji.Keywords.Select(keyword => keyword.ToLowerInvariant()).ToArray();
+        var name = search.Name;
+        var shortcode = search.Shortcode;
+        var keywords = search.Keywords;
         var total = 0;
 
         foreach (var term in terms)
@@ -634,23 +638,44 @@ public partial class EmojiPicker : ShadcnEditableValueBase<string>, IAsyncDispos
     private bool IsSelected(Emoji emoji) =>
         !string.IsNullOrEmpty(CurrentValue) && MatchesValue(emoji, CurrentValue!);
 
-    private static bool MatchesValue(Emoji emoji, string value)
+    private static bool MatchesValue(Emoji emoji, string value) =>
+        MatchesNormalized(emoji, GetSearchTerms(emoji), Normalize(value), value);
+
+    private static bool MatchesNormalized(
+        Emoji emoji,
+        EmojiSearchTerms search,
+        string normalized,
+        string rawValue)
     {
-        var normalized = Normalize(value);
-        if (string.Equals(Normalize(emoji.Char), normalized, StringComparison.Ordinal))
+        if (string.Equals(search.NormalizedChar, normalized, StringComparison.Ordinal))
         {
             return true;
         }
 
-        if (emoji.SkinToneVariants is { } variants &&
-            variants.Any(variant => string.Equals(Normalize(variant), normalized, StringComparison.Ordinal)))
+        if (search.NormalizedVariants.Length > 0)
         {
-            return true;
+            foreach (var variant in search.NormalizedVariants)
+            {
+                if (string.Equals(variant, normalized, StringComparison.Ordinal))
+                {
+                    return true;
+                }
+            }
         }
 
-        return !string.IsNullOrEmpty(emoji.Shortcode) &&
-               string.Equals($":{emoji.Shortcode}:", value.Trim(), StringComparison.OrdinalIgnoreCase);
+        return search.Shortcode.Length > 0 &&
+               string.Equals($":{search.Shortcode}:", rawValue.Trim(), StringComparison.OrdinalIgnoreCase);
     }
+
+    private static EmojiSearchTerms GetSearchTerms(Emoji emoji) =>
+        SearchTermsCache.GetValue(emoji, static item => new EmojiSearchTerms(
+            item.Name.ToLowerInvariant(),
+            (item.Shortcode ?? string.Empty).ToLowerInvariant(),
+            item.Keywords.Select(keyword => keyword.ToLowerInvariant()).ToArray(),
+            Normalize(item.Char),
+            item.SkinToneVariants is { Count: > 0 } variants
+                ? variants.Select(Normalize).ToArray()
+                : Array.Empty<string>()));
 
     private static string Normalize(string value) => value.Replace("\uFE0F", string.Empty, StringComparison.Ordinal);
 
@@ -697,6 +722,13 @@ public partial class EmojiPicker : ShadcnEditableValueBase<string>, IAsyncDispos
     private string? ToneClasses(EmojiSkinTone tone) => Cx(
         "inline-flex size-6 items-center justify-center rounded-full border text-[10px] transition-colors",
         EffectiveTone == tone ? "border-ring bg-accent" : "border-transparent hover:bg-accent");
+
+    private sealed record EmojiSearchTerms(
+        string Name,
+        string Shortcode,
+        string[] Keywords,
+        string NormalizedChar,
+        string[] NormalizedVariants);
 
     /// <inheritdoc />
     public async ValueTask DisposeAsync()

@@ -4,5 +4,6 @@
 
 @* The SVG is produced by the C# encoder, not by Razor, so ToSvg() and the live DOM are the same
    bytes. The encoder is a faithful port of Radzen's MIT-licensed implementation; see
-   BarcodeEncoder.cs for the attribution header. *@
-@((MarkupString)ToSvg())
+   BarcodeEncoder.cs for the attribution header. The rendered markup is cached per parameter set so
+   a parent re-render does not re-encode the value. *@
+@((MarkupString)RenderedSvg)

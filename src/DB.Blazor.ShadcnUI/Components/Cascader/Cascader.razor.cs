@@ -54,6 +54,28 @@ public partial class Cascader<TItem> : ShadcnEditableValueBase<TItem>
     private IReadOnlyList<CascaderOption<TItem>>? _indexedOptions;
     private int _indexVersion;
     private int _indexedVersion = -1;
+    private int _pathVersion;
+    private int _selectionVersion;
+    private IReadOnlyList<CascaderOption<TItem>>? _columnsOptions;
+    private IReadOnlyList<CascaderOption<TItem>>? _selectedOptionsSource;
+    private IReadOnlyList<CascaderOption<TItem>>? _breadcrumbSource;
+    private IReadOnlyList<CascaderOption<TItem>>? _pathLabelSource;
+    private int _columnsIndexVersion = -1;
+    private int _columnsPathVersion = -1;
+    private IReadOnlyList<CascaderColumn>? _columnsCache;
+    private string? _searchCacheQuery;
+    private int _searchCacheMax = -1;
+    private int _searchCacheIndexVersion = -1;
+    private IReadOnlyList<CascaderOption<TItem>>? _searchCacheOptions;
+    private IReadOnlyList<CascaderOption<TItem>>? _searchCache;
+    private int _selectedOptionsIndexVersion = -1;
+    private int _selectedOptionsSelectionVersion = -1;
+    private IReadOnlyList<CascaderOption<TItem>>? _selectedOptionsCache;
+    private int _breadcrumbIndexVersion = -1;
+    private int _breadcrumbPathVersion = -1;
+    private IReadOnlyList<CascaderOption<TItem>>? _breadcrumbCache;
+    private int _pathLabelIndexVersion = -1;
+    private Dictionary<string, string>? _pathLabelCache;
     private Popover? _popover;
     private ElementReference _searchInput;
 
@@ -183,7 +205,20 @@ public partial class Cascader<TItem> : ShadcnEditableValueBase<TItem>
     public bool HasValue => _selectedKeys.Count > 0;
 
     /// <summary>The selected values, in selection order.</summary>
-    public IReadOnlyList<TItem?> SelectedValues => SelectedOptions.Select(option => option.Value).ToList();
+    public IReadOnlyList<TItem?> SelectedValues
+    {
+        get
+        {
+            var options = SelectedOptions;
+            var values = new List<TItem?>(options.Count);
+            for (var index = 0; index < options.Count; index++)
+            {
+                values.Add(options[index].Value);
+            }
+
+            return values;
+        }
+    }
 
     private Expression<Func<TItem?>>? EffectiveValueExpression => ValueExpression ?? Expression;
 
@@ -405,6 +440,7 @@ public partial class Cascader<TItem> : ShadcnEditableValueBase<TItem>
         }
 
         _path = AncestorKeys(selected);
+        _pathVersion++;
         _highlightedKey = selected.Key;
     }
 
@@ -591,6 +627,7 @@ public partial class Cascader<TItem> : ShadcnEditableValueBase<TItem>
 
         path.Add(option.Key);
         _path = path;
+        _pathVersion++;
         _query = string.Empty;
         _searchText = string.Empty;
         _highlightedKey = null;
@@ -606,6 +643,7 @@ public partial class Cascader<TItem> : ShadcnEditableValueBase<TItem>
         }
 
         _path = [.. AncestorKeys(option), option.Key];
+        _pathVersion++;
         _query = string.Empty;
         _searchText = string.Empty;
         _highlightedKey = null;
@@ -621,6 +659,7 @@ public partial class Cascader<TItem> : ShadcnEditableValueBase<TItem>
         }
 
         _path.RemoveAt(_path.Count - 1);
+        _pathVersion++;
         _query = string.Empty;
         _searchText = string.Empty;
         _highlightedKey = null;
@@ -635,6 +674,7 @@ public partial class Cascader<TItem> : ShadcnEditableValueBase<TItem>
         }
 
         _path = _path.Take(depth + 1).ToList();
+        _pathVersion++;
         _query = string.Empty;
         _searchText = string.Empty;
         _highlightedKey = null;
@@ -652,6 +692,7 @@ public partial class Cascader<TItem> : ShadcnEditableValueBase<TItem>
         {
             _selectedKeys.Clear();
             _selectedKeys.Add(option.Key);
+            _selectionVersion++;
             _lastValue = option.Value;
             _hasLastValue = true;
             Value = option.Value;
@@ -664,10 +705,12 @@ public partial class Cascader<TItem> : ShadcnEditableValueBase<TItem>
         if (_selectedKeys.Remove(option.Key))
         {
             // The value was removed from the list above.
+            _selectionVersion++;
         }
         else
         {
             _selectedKeys.Add(option.Key);
+            _selectionVersion++;
         }
 
         await EmitValuesAsync();
@@ -682,6 +725,7 @@ public partial class Cascader<TItem> : ShadcnEditableValueBase<TItem>
 
         if (_selectedKeys.Remove(key))
         {
+            _selectionVersion++;
             await EmitValuesAsync();
         }
     }
@@ -712,6 +756,7 @@ public partial class Cascader<TItem> : ShadcnEditableValueBase<TItem>
         }
 
         _selectedKeys.Clear();
+        _selectionVersion++;
         _highlightedKey = null;
 
         if (Multiple)
@@ -811,6 +856,7 @@ public partial class Cascader<TItem> : ShadcnEditableValueBase<TItem>
     private void AdoptSingleValue(TItem? value)
     {
         _selectedKeys.Clear();
+        _selectionVersion++;
         if (value is null)
         {
             return;
@@ -822,6 +868,7 @@ public partial class Cascader<TItem> : ShadcnEditableValueBase<TItem>
     private void AdoptValues(IReadOnlyList<TItem> values)
     {
         _selectedKeys.Clear();
+        _selectionVersion++;
         foreach (var value in values)
         {
             if (value is not null)
@@ -965,12 +1012,24 @@ public partial class Cascader<TItem> : ShadcnEditableValueBase<TItem>
         get
         {
             EnsureIndex();
+            if (_selectedOptionsCache is not null
+                && ReferenceEquals(_selectedOptionsSource, Options)
+                && _selectedOptionsIndexVersion == _indexVersion
+                && _selectedOptionsSelectionVersion == _selectionVersion)
+            {
+                return _selectedOptionsCache;
+            }
+
             var options = new List<CascaderOption<TItem>>(_selectedKeys.Count);
             foreach (var key in _selectedKeys)
             {
                 options.Add(FindByKey(key) ?? new CascaderOption<TItem> { Id = key, Label = key });
             }
 
+            _selectedOptionsSource = Options;
+            _selectedOptionsIndexVersion = _indexVersion;
+            _selectedOptionsSelectionVersion = _selectionVersion;
+            _selectedOptionsCache = options;
             return options;
         }
     }
@@ -1010,6 +1069,14 @@ public partial class Cascader<TItem> : ShadcnEditableValueBase<TItem>
         get
         {
             EnsureIndex();
+            if (_breadcrumbCache is not null
+                && ReferenceEquals(_breadcrumbSource, Options)
+                && _breadcrumbIndexVersion == _indexVersion
+                && _breadcrumbPathVersion == _pathVersion)
+            {
+                return _breadcrumbCache;
+            }
+
             var options = new List<CascaderOption<TItem>>(_path.Count);
             foreach (var key in _path)
             {
@@ -1019,6 +1086,10 @@ public partial class Cascader<TItem> : ShadcnEditableValueBase<TItem>
                 }
             }
 
+            _breadcrumbSource = Options;
+            _breadcrumbIndexVersion = _indexVersion;
+            _breadcrumbPathVersion = _pathVersion;
+            _breadcrumbCache = options;
             return options;
         }
     }
@@ -1028,27 +1099,63 @@ public partial class Cascader<TItem> : ShadcnEditableValueBase<TItem>
         get
         {
             EnsureIndex();
-            if (string.IsNullOrWhiteSpace(_query))
+            var max = MaxSearchResults;
+            if (ReferenceEquals(_searchCacheOptions, Options)
+                && _searchCacheIndexVersion == _indexVersion
+                && string.Equals(_searchCacheQuery, _query, StringComparison.Ordinal)
+                && _searchCacheMax == max
+                && _searchCache is not null)
             {
-                return [];
+                return _searchCache;
             }
 
-            return _all
-                .Where(option =>
-                    option.Label.Contains(_query, StringComparison.CurrentCultureIgnoreCase) ||
+            if (string.IsNullOrWhiteSpace(_query))
+            {
+                _searchCacheOptions = Options;
+                _searchCacheIndexVersion = _indexVersion;
+                _searchCacheQuery = _query;
+                _searchCacheMax = max;
+                _searchCache = [];
+                return _searchCache;
+            }
+
+            var limit = max > 0 ? max : int.MaxValue;
+            var query = _query;
+            var results = new List<CascaderOption<TItem>>();
+            for (var index = 0; index < _all.Count && results.Count < limit; index++)
+            {
+                var option = _all[index];
+                if (option.Label.Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
                     (!string.IsNullOrEmpty(option.Id) &&
-                     option.Id.Contains(_query, StringComparison.CurrentCultureIgnoreCase)))
-                .Take(MaxSearchResults > 0 ? MaxSearchResults : int.MaxValue)
-                .ToList();
+                     option.Id.Contains(query, StringComparison.CurrentCultureIgnoreCase)))
+                {
+                    results.Add(option);
+                }
+            }
+
+            _searchCacheOptions = Options;
+            _searchCacheIndexVersion = _indexVersion;
+            _searchCacheQuery = query;
+            _searchCacheMax = max;
+            _searchCache = results;
+            return results;
         }
     }
 
     private IReadOnlyList<CascaderOption<TItem>> CurrentRows() =>
         IsSearching ? SearchResults : BuildColumns()[^1].Items;
 
-    private List<CascaderColumn> BuildColumns()
+    private IReadOnlyList<CascaderColumn> BuildColumns()
     {
         EnsureIndex();
+        if (_columnsCache is not null
+            && ReferenceEquals(_columnsOptions, Options)
+            && _columnsIndexVersion == _indexVersion
+            && _columnsPathVersion == _pathVersion)
+        {
+            return _columnsCache;
+        }
+
         var columns = new List<CascaderColumn>();
         IReadOnlyList<CascaderOption<TItem>> items = Options;
         CascaderOption<TItem>? parent = null;
@@ -1063,8 +1170,16 @@ public partial class Cascader<TItem> : ShadcnEditableValueBase<TItem>
                 break;
             }
 
-            var branch = items.FirstOrDefault(
-                option => string.Equals(option.Key, _path[depth], StringComparison.Ordinal));
+            var parentKey = _path[depth];
+            CascaderOption<TItem>? branch = null;
+            for (var index = 0; index < items.Count; index++)
+            {
+                if (string.Equals(items[index].Key, parentKey, StringComparison.Ordinal))
+                {
+                    branch = items[index];
+                    break;
+                }
+            }
 
             if (branch is null)
             {
@@ -1076,6 +1191,10 @@ public partial class Cascader<TItem> : ShadcnEditableValueBase<TItem>
             depth++;
         }
 
+        _columnsOptions = Options;
+        _columnsIndexVersion = _indexVersion;
+        _columnsPathVersion = _pathVersion;
+        _columnsCache = columns;
         return columns;
     }
 
@@ -1096,8 +1215,37 @@ public partial class Cascader<TItem> : ShadcnEditableValueBase<TItem>
         builder.AddContent(4, label[(index + _query.Length)..]);
     };
 
-    private string PathLabel(CascaderOption<TItem> option) =>
-        string.Join(" / ", PathOf(option).Select(entry => entry.Label));
+    private string PathLabel(CascaderOption<TItem> option)
+    {
+        EnsureIndex();
+        if (_pathLabelCache is null
+            || _pathLabelIndexVersion != _indexVersion
+            || !ReferenceEquals(_pathLabelSource, Options))
+        {
+            _pathLabelCache = new Dictionary<string, string>(StringComparer.Ordinal);
+            _pathLabelIndexVersion = _indexVersion;
+            _pathLabelSource = Options;
+        }
+
+        if (_pathLabelCache.TryGetValue(option.Key, out var cached))
+        {
+            return cached;
+        }
+
+        var path = PathOf(option);
+        var labels = new string[path.Count];
+        for (var index = 0; index < path.Count; index++)
+        {
+            labels[index] = path[index].Label;
+        }
+
+        var label = string.Join(" / ", labels);
+        _pathLabelCache[option.Key] = label;
+        return label;
+    }
+
+    private static ICollection<CascaderOption<TItem>> AsVirtualItems(IReadOnlyList<CascaderOption<TItem>> items) =>
+        items as ICollection<CascaderOption<TItem>> ?? items.ToList();
 
     private (IReadOnlyList<CascaderOption<TItem>> Tags, int Remaining) VisibleTags()
     {

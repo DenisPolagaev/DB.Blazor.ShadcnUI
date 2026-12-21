@@ -326,7 +326,10 @@ export function bindGantt(root, dotnet, options = {}) {
 
     event.preventDefault?.();
 
-    const onPointerMove = (moveEvent) => {
+    let moveFrame = 0;
+    let pendingMove = null;
+
+    const applyMove = (moveEvent) => {
       if (!drag) {
         return;
       }
@@ -344,14 +347,61 @@ export function bindGantt(root, dotnet, options = {}) {
       }
 
       autoScroll(root, moveEvent);
+    };
+
+    const flushMove = () => {
+      if (moveFrame && typeof cancelAnimationFrame === "function") {
+        cancelAnimationFrame(moveFrame);
+        moveFrame = 0;
+      }
+
+      const current = pendingMove;
+      pendingMove = null;
+      if (current && drag) {
+        applyMove(current);
+      }
+    };
+
+    const cancelMove = () => {
+      if (moveFrame && typeof cancelAnimationFrame === "function") {
+        cancelAnimationFrame(moveFrame);
+        moveFrame = 0;
+      }
+
+      pendingMove = null;
+    };
+
+    const onPointerMove = (moveEvent) => {
+      if (!drag) {
+        return;
+      }
+
       moveEvent.preventDefault?.();
+      pendingMove = moveEvent;
+      if (typeof requestAnimationFrame !== "function") {
+        flushMove();
+        return;
+      }
+
+      if (!moveFrame) {
+        moveFrame = requestAnimationFrame(() => {
+          moveFrame = 0;
+          const current = pendingMove;
+          pendingMove = null;
+          if (current && drag) {
+            applyMove(current);
+          }
+        });
+      }
     };
 
     const onPointerUp = (upEvent) => {
+      flushMove();
       finish(upEvent);
     };
 
     const onPointerCancel = () => {
+      cancelMove();
       if (drag) {
         announce(root, labels.cancelled ?? "");
       }
@@ -362,6 +412,7 @@ export function bindGantt(root, dotnet, options = {}) {
     window.addEventListener("pointerup", onPointerUp);
     window.addEventListener("pointercancel", onPointerCancel);
     cleanupWindow = () => {
+      cancelMove();
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
       window.removeEventListener("pointercancel", onPointerCancel);

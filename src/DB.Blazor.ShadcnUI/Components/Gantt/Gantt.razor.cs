@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.JSInterop;
 
 namespace DB.Blazor.ShadcnUI.Components;
@@ -42,6 +43,7 @@ public partial class Gantt : ShadcnComponent, IAsyncDisposable
     private readonly List<GanttTask> _tasks = [];
     private List<GanttTask> _loaded = [];
     private IReadOnlyList<GanttTask>? _tasksReference;
+    private Func<GanttLoadArgs, Task<IReadOnlyList<GanttTask>>>? _loadDataSource;
     private DateOnly _anchor = DateOnly.FromDateTime(DateTime.Today);
     private DateOnly? _lastAnchorParameter;
     private GanttView _view = GanttView.Month;
@@ -56,6 +58,37 @@ public partial class Gantt : ShadcnComponent, IAsyncDisposable
     private string? _boundSignature;
     private bool _bound;
     private bool _disposed;
+    private int _tasksVersion;
+    private GanttView _viewOptionsView;
+    private CultureInfo? _viewOptionsCulture;
+    private IReadOnlyList<(GanttView View, string Label, bool Active)>? _viewOptionsCache;
+    private GanttView _headerUnitsView;
+    private DateOnly _headerUnitsAnchor;
+    private CultureInfo? _headerUnitsCulture;
+    private DateOnly _headerUnitsToday;
+    private IReadOnlyList<GanttHeaderUnit>? _headerUnitsCache;
+    private GanttView _headerGroupsView;
+    private DateOnly _headerGroupsAnchor;
+    private CultureInfo? _headerGroupsCulture;
+    private DateOnly _headerGroupsToday;
+    private IReadOnlyList<GanttHeaderGroup>? _headerGroupsCache;
+    private int _rowsVersion = -1;
+    private GanttView _rowsView;
+    private DateOnly _rowsAnchor;
+    private CultureInfo? _rowsCulture;
+    private bool _rowsEditable;
+    private IReadOnlyList<GanttRow>? _rowsCache;
+    private IReadOnlyList<GanttRow>? _dependenciesRows;
+    private double _dependenciesHeight = -1;
+    private bool _dependenciesShow;
+    private IReadOnlyList<GanttDependency>? _dependenciesCache;
+    private readonly KeyedHandlers<GanttTask, MouseEventArgs> _taskClickHandlers = new(ReferenceComparer<GanttTask>.Instance);
+    private readonly KeyedHandlers<GanttView, MouseEventArgs> _viewClickHandlers = new();
+    private Func<GanttTask, MouseEventArgs, Task>? _taskClickDelegate;
+    private Func<GanttView, MouseEventArgs, Task>? _viewClickDelegate;
+    private Func<MouseEventArgs, Task>? _previousClickHandler;
+    private Func<MouseEventArgs, Task>? _todayClickHandler;
+    private Func<MouseEventArgs, Task>? _nextClickHandler;
 
     /// <summary>The JS runtime used by <c>dp-gantt.js</c>.</summary>
     [Inject]
@@ -172,8 +205,24 @@ public partial class Gantt : ShadcnComponent, IAsyncDisposable
 
     private int TotalDays => Math.Max(1, RangeEnd.DayNumber - RangeStart.DayNumber);
 
-    private IReadOnlyList<(GanttView View, string Label, bool Active)> ViewOptions =>
-        ViewOrder.Select(view => (view, view.ToLabel(), view == _view)).ToArray();
+    private IReadOnlyList<(GanttView View, string Label, bool Active)> ViewOptions
+    {
+        get
+        {
+            var culture = ShadcnLocalizer.CurrentCulture;
+            if (_viewOptionsCache is not null
+                && _viewOptionsView == _view
+                && ReferenceEquals(_viewOptionsCulture, culture))
+            {
+                return _viewOptionsCache;
+            }
+
+            _viewOptionsView = _view;
+            _viewOptionsCulture = culture;
+            _viewOptionsCache = ViewOrder.Select(view => (view, view.ToLabel(), view == _view)).ToArray();
+            return _viewOptionsCache;
+        }
+    }
 
     private string? Classes => MergeClass("cn-gantt flex w-full min-w-0 flex-col gap-2");
 
@@ -212,41 +261,61 @@ public partial class Gantt : ShadcnComponent, IAsyncDisposable
         get
         {
             var today = DateOnly.FromDateTime(DateTime.Today);
-            if (_view == GanttView.Day)
+            var culture = EffectiveCulture;
+            if (_headerUnitsCache is not null
+                && _headerUnitsView == _view
+                && _headerUnitsAnchor == _anchor
+                && ReferenceEquals(_headerUnitsCulture, culture)
+                && _headerUnitsToday == today)
             {
-                var weekend = IsWeekend(_anchor);
-                var hours = new List<GanttHeaderUnit>(24);
-                for (var hour = 0; hour < 24; hour++)
-                {
-                    hours.Add(new GanttHeaderUnit(
-                        _anchor,
-                        hour,
-                        string.Empty,
-                        hour.ToString("00", CultureInfo.InvariantCulture),
-                        weekend,
-                        _anchor == today,
-                        true));
-                }
-
-                return hours;
+                return _headerUnitsCache;
             }
 
-            var units = new List<GanttHeaderUnit>(TotalDays);
-            for (var index = 0; index < TotalDays; index++)
-            {
-                var date = RangeStart.AddDays(index);
-                units.Add(new GanttHeaderUnit(
-                    date,
-                    index,
-                    date.ToString("ddd", EffectiveCulture),
-                    date.Day.ToString(EffectiveCulture),
-                    IsWeekend(date),
-                    date == today,
-                    false));
-            }
-
-            return units;
+            _headerUnitsView = _view;
+            _headerUnitsAnchor = _anchor;
+            _headerUnitsCulture = culture;
+            _headerUnitsToday = today;
+            _headerUnitsCache = BuildHeaderUnits(today, culture);
+            return _headerUnitsCache;
         }
+    }
+
+    private IReadOnlyList<GanttHeaderUnit> BuildHeaderUnits(DateOnly today, CultureInfo culture)
+    {
+        if (_view == GanttView.Day)
+        {
+            var weekend = IsWeekend(_anchor);
+            var hours = new List<GanttHeaderUnit>(24);
+            for (var hour = 0; hour < 24; hour++)
+            {
+                hours.Add(new GanttHeaderUnit(
+                    _anchor,
+                    hour,
+                    string.Empty,
+                    hour.ToString("00", CultureInfo.InvariantCulture),
+                    weekend,
+                    _anchor == today,
+                    true));
+            }
+
+            return hours;
+        }
+
+        var units = new List<GanttHeaderUnit>(TotalDays);
+        for (var index = 0; index < TotalDays; index++)
+        {
+            var date = RangeStart.AddDays(index);
+            units.Add(new GanttHeaderUnit(
+                date,
+                index,
+                date.ToString("ddd", culture),
+                date.Day.ToString(culture),
+                IsWeekend(date),
+                date == today,
+                false));
+        }
+
+        return units;
     }
 
     /// <summary>The top header row: months for a week, week chunks for a month.</summary>
@@ -254,44 +323,65 @@ public partial class Gantt : ShadcnComponent, IAsyncDisposable
     {
         get
         {
-            if (_view == GanttView.Day)
+            var today = DateOnly.FromDateTime(DateTime.Today);
+            var culture = EffectiveCulture;
+            if (_headerGroupsCache is not null
+                && _headerGroupsView == _view
+                && _headerGroupsAnchor == _anchor
+                && ReferenceEquals(_headerGroupsCulture, culture)
+                && _headerGroupsToday == today)
             {
-                return [new GanttHeaderGroup(_anchor.ToString("dddd, d MMMM yyyy", EffectiveCulture), 24)];
+                return _headerGroupsCache;
             }
 
-            var units = HeaderUnits;
-            var groups = new List<GanttHeaderGroup>();
-            if (_view == GanttView.Week)
-            {
-                var index = 0;
-                while (index < units.Count)
-                {
-                    var month = units[index].Date;
-                    var span = 1;
-                    while (index + span < units.Count
-                        && units[index + span].Date.Month == month.Month
-                        && units[index + span].Date.Year == month.Year)
-                    {
-                        span++;
-                    }
+            _headerGroupsView = _view;
+            _headerGroupsAnchor = _anchor;
+            _headerGroupsCulture = culture;
+            _headerGroupsToday = today;
+            _headerGroupsCache = BuildHeaderGroups(culture);
+            return _headerGroupsCache;
+        }
+    }
 
-                    groups.Add(new GanttHeaderGroup(month.ToString("MMMM yyyy", EffectiveCulture), span));
-                    index += span;
+    private IReadOnlyList<GanttHeaderGroup> BuildHeaderGroups(CultureInfo culture)
+    {
+        if (_view == GanttView.Day)
+        {
+            return [new GanttHeaderGroup(_anchor.ToString("dddd, d MMMM yyyy", culture), 24)];
+        }
+
+        var units = HeaderUnits;
+        var groups = new List<GanttHeaderGroup>();
+        if (_view == GanttView.Week)
+        {
+            var index = 0;
+            while (index < units.Count)
+            {
+                var month = units[index].Date;
+                var span = 1;
+                while (index + span < units.Count
+                    && units[index + span].Date.Month == month.Month
+                    && units[index + span].Date.Year == month.Year)
+                {
+                    span++;
                 }
 
-                return groups;
-            }
-
-            for (var start = 0; start < units.Count; start += 7)
-            {
-                var last = Math.Min(units.Count - 1, start + 6);
-                groups.Add(new GanttHeaderGroup(
-                    $"{units[start].Date.Day.ToString(EffectiveCulture)}–{units[last].Date.Day.ToString(EffectiveCulture)}",
-                    last - start + 1));
+                groups.Add(new GanttHeaderGroup(month.ToString("MMMM yyyy", culture), span));
+                index += span;
             }
 
             return groups;
         }
+
+        for (var start = 0; start < units.Count; start += 7)
+        {
+            var last = Math.Min(units.Count - 1, start + 6);
+            groups.Add(new GanttHeaderGroup(
+                $"{units[start].Date.Day.ToString(culture)}–{units[last].Date.Day.ToString(culture)}",
+                last - start + 1));
+        }
+
+        return groups;
     }
 
     private double? TodayFraction
@@ -332,6 +422,19 @@ public partial class Gantt : ShadcnComponent, IAsyncDisposable
             _tasksReference = Tasks;
             _tasks.Clear();
             _tasks.AddRange(Tasks);
+            _tasksVersion++;
+        }
+
+        if (!ReferenceEquals(LoadData, _loadDataSource))
+        {
+            var switchedSource = (LoadData is null) != (_loadDataSource is null);
+            _loadDataSource = LoadData;
+            if (switchedSource)
+            {
+                _loadedSignature = null;
+                _tasksVersion++;
+                _taskClickHandlers.Clear();
+            }
         }
 
         if (Anchor != _lastAnchorParameter)
@@ -520,6 +623,31 @@ public partial class Gantt : ShadcnComponent, IAsyncDisposable
         await TaskClicked.InvokeAsync(task);
     }
 
+    private Func<MouseEventArgs, Task> TaskClickHandler(GanttTask task) =>
+        _taskClickHandlers.ForAsync(task, _taskClickDelegate ??= HandleTaskClickAsync);
+
+    private Task HandleTaskClickAsync(GanttTask task, MouseEventArgs args) => ClickTaskAsync(task);
+
+    private Func<MouseEventArgs, Task> ViewClickHandler(GanttView view) =>
+        _viewClickHandlers.ForAsync(view, _viewClickDelegate ??= HandleViewClickAsync);
+
+    private Task HandleViewClickAsync(GanttView view, MouseEventArgs args) => SetViewAsync(view);
+
+    private Func<MouseEventArgs, Task> PreviousClickHandler =>
+        _previousClickHandler ??= HandlePreviousClick;
+
+    private Func<MouseEventArgs, Task> TodayClickHandler =>
+        _todayClickHandler ??= HandleTodayClick;
+
+    private Func<MouseEventArgs, Task> NextClickHandler =>
+        _nextClickHandler ??= HandleNextClick;
+
+    private Task HandlePreviousClick(MouseEventArgs args) => NavigateAsync(-1);
+
+    private Task HandleTodayClick(MouseEventArgs args) => GoToTodayAsync();
+
+    private Task HandleNextClick(MouseEventArgs args) => NavigateAsync(1);
+
     /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -634,6 +762,8 @@ public partial class Gantt : ShadcnComponent, IAsyncDisposable
             }
 
             _loaded = loaded?.ToList() ?? [];
+            _tasksVersion++;
+            _taskClickHandlers.Clear();
         }
         finally
         {
@@ -693,6 +823,8 @@ public partial class Gantt : ShadcnComponent, IAsyncDisposable
         if (index >= 0)
         {
             list[index] = updated;
+            _tasksVersion++;
+            _taskClickHandlers.Clear();
         }
     }
 
@@ -734,6 +866,23 @@ public partial class Gantt : ShadcnComponent, IAsyncDisposable
 
     private IReadOnlyList<GanttRow> BuildRows()
     {
+        var culture = EffectiveCulture;
+        if (_rowsCache is not null
+            && _rowsVersion == _tasksVersion
+            && _rowsView == _view
+            && _rowsAnchor == _anchor
+            && ReferenceEquals(_rowsCulture, culture)
+            && _rowsEditable == Editable)
+        {
+            return _rowsCache;
+        }
+
+        _rowsVersion = _tasksVersion;
+        _rowsView = _view;
+        _rowsAnchor = _anchor;
+        _rowsCulture = culture;
+        _rowsEditable = Editable;
+
         var rows = new List<GanttRow>(CurrentTasks.Count + 4);
         var top = 0d;
         string? currentGroup = null;
@@ -749,7 +898,7 @@ public partial class Gantt : ShadcnComponent, IAsyncDisposable
 
             currentGroup = group;
             var geometry = BarGeometry(task);
-            rows.Add(new GanttRow(
+            var row = new GanttRow(
                 task,
                 group,
                 false,
@@ -757,10 +906,21 @@ public partial class Gantt : ShadcnComponent, IAsyncDisposable
                 TaskRowHeight,
                 geometry?.Left,
                 geometry?.Width,
-                task.IsMilestone));
+                task.IsMilestone)
+            {
+                Meta = TaskMeta(task),
+                Aria = BarAria(task),
+            };
+            row = row with
+            {
+                BarStyleValue = BarStyle(row),
+                BarClassesValue = BarClasses(row),
+            };
+            rows.Add(row);
             top += TaskRowHeight;
         }
 
+        _rowsCache = rows;
         return rows;
     }
 
@@ -889,6 +1049,14 @@ public partial class Gantt : ShadcnComponent, IAsyncDisposable
             return [];
         }
 
+        if (_dependenciesCache is not null
+            && ReferenceEquals(_dependenciesRows, rows)
+            && _dependenciesHeight == height
+            && _dependenciesShow)
+        {
+            return _dependenciesCache;
+        }
+
         var byId = new Dictionary<string, GanttRow>(StringComparer.Ordinal);
         foreach (var row in rows)
         {
@@ -932,6 +1100,10 @@ public partial class Gantt : ShadcnComponent, IAsyncDisposable
             }
         }
 
+        _dependenciesRows = rows;
+        _dependenciesHeight = height;
+        _dependenciesShow = true;
+        _dependenciesCache = edges;
         return edges;
     }
 
@@ -1033,7 +1205,16 @@ public partial class Gantt : ShadcnComponent, IAsyncDisposable
         double Height,
         double? Left,
         double? Width,
-        bool Milestone);
+        bool Milestone)
+    {
+        public string? Meta { get; init; }
+
+        public string? Aria { get; init; }
+
+        public string? BarStyleValue { get; init; }
+
+        public string? BarClassesValue { get; init; }
+    }
 
     private sealed record GanttHeaderUnit(
         DateOnly Date,

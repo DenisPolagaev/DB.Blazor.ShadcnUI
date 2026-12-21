@@ -25,6 +25,50 @@ public partial class Barcode : ShadcnComponent
 {
     private const string ErrorViewBoxWidth = "320";
 
+    // Encoding (especially QR code generation) and SVG string assembly are far more expensive than
+    // a parameter comparison, and a parent re-render passes the same parameters again. The cached
+    // SVG is invalidated whenever any input that affects the markup changes.
+    private RenderKey? _renderKey;
+    private string? _renderedSvg;
+    private IReadOnlyDictionary<string, object>? _additionalSource;
+    private string? _additionalSignature;
+
+    private string RenderedSvg
+    {
+        get
+        {
+            var key = new RenderKey(
+                Value,
+                Type,
+                Width,
+                Height,
+                Foreground,
+                Background,
+                QuietZoneModules,
+                BarHeight,
+                ErrorCorrection,
+                QrVersion,
+                ShowValue,
+                ShowChecksum,
+                FontSize,
+                ValueStyle,
+                TextMarginTop,
+                AriaLabel,
+                Class,
+                Style,
+                ShadcnLocalizer.CurrentCulture.Name,
+                AdditionalAttributesSignature());
+            if (_renderKey == key && _renderedSvg is not null)
+            {
+                return _renderedSvg;
+            }
+
+            _renderedSvg = ToSvg();
+            _renderKey = key;
+            return _renderedSvg;
+        }
+    }
+
     /// <summary>The value to encode.</summary>
     [Parameter]
     public string Value { get; set; } = string.Empty;
@@ -281,6 +325,40 @@ public partial class Barcode : ShadcnComponent
         }
     }
 
+    private string? AdditionalAttributesSignature()
+    {
+        if (AdditionalAttributes is not { Count: > 0 } attributes)
+        {
+            _additionalSource = null;
+            _additionalSignature = null;
+            return null;
+        }
+
+        if (ReferenceEquals(_additionalSource, attributes) && _additionalSignature is not null)
+        {
+            return _additionalSignature;
+        }
+
+        var builder = new StringBuilder(64);
+        foreach (var (key, value) in attributes)
+        {
+            if (value is null || value is Delegate || IsReservedAttribute(key))
+            {
+                continue;
+            }
+
+            builder.Append(key).Append('=')
+                .Append(value is IFormattable formattable
+                    ? formattable.ToString(null, CultureInfo.InvariantCulture)
+                    : value.ToString() ?? string.Empty)
+                .Append('\n');
+        }
+
+        _additionalSource = attributes;
+        _additionalSignature = builder.ToString();
+        return _additionalSignature;
+    }
+
     private void AppendAdditionalAttributes(StringBuilder sb)
     {
         if (AdditionalAttributes is null)
@@ -329,4 +407,26 @@ public partial class Barcode : ShadcnComponent
     private static string Format(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
 
     private static string Escape(string value) => WebUtility.HtmlEncode(value);
+
+    private readonly record struct RenderKey(
+        string? Value,
+        BarcodeType Type,
+        string? Width,
+        string? Height,
+        string? Foreground,
+        string? Background,
+        int QuietZoneModules,
+        double BarHeight,
+        QrErrorCorrection ErrorCorrection,
+        int QrVersion,
+        bool ShowValue,
+        bool ShowChecksum,
+        double FontSize,
+        string? ValueStyle,
+        double TextMarginTop,
+        string? AriaLabel,
+        string? Class,
+        string? Style,
+        string Culture,
+        string? AdditionalSignature);
 }

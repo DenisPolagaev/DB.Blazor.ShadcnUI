@@ -27,7 +27,39 @@ public partial class AiContext : ShadcnPart
 
     private string LabelText => Label ?? ShadcnLocalizer.Get("Context");
 
-    private int UsedTokensValue => UsedTokens ?? Items?.Sum(item => item.Tokens) ?? 0;
+    private IReadOnlyList<AiContextItem>? _sumSource;
+    private int? _sumSourceTokens;
+    private int _sumValue = -1;
+
+    private int UsedTokensValue
+    {
+        get
+        {
+            if (UsedTokens is { } used)
+            {
+                return used;
+            }
+
+            var items = Items;
+            if (ReferenceEquals(_sumSource, items) && _sumSourceTokens == items?.Count && _sumValue >= 0)
+            {
+                return _sumValue;
+            }
+
+            _sumSource = items;
+            _sumSourceTokens = items?.Count;
+            _sumValue = 0;
+            if (items is not null)
+            {
+                foreach (var item in items)
+                {
+                    _sumValue += item.Tokens;
+                }
+            }
+
+            return _sumValue;
+        }
+    }
 
     private int Percent => Limit <= 0
         ? 0

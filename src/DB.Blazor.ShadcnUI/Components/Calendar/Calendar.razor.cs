@@ -70,6 +70,10 @@ public partial class Calendar : ShadcnComponent, IDisposable
     private DateOnly _weeksToday;
     private IReadOnlyList<WeekRow>? _weeks;
     private readonly EditContextValidationWatcher _validationWatcher;
+    private readonly KeyedEventCallbacks<DateOnly, MouseEventArgs> _dayClickCallbacks;
+    private Func<DateOnly, MouseEventArgs, Task>? _selectDayDelegate;
+    private EventCallback<MouseEventArgs>? _previousMonthClick;
+    private EventCallback<MouseEventArgs>? _nextMonthClick;
     private DateOnly? _selected;
     private CalendarRange _range;
     private DateOnly? _displayedMonth;
@@ -106,6 +110,7 @@ public partial class Calendar : ShadcnComponent, IDisposable
     public Calendar()
     {
         _validationWatcher = new EditContextValidationWatcher(() => InvokeAsync(StateHasChanged));
+        _dayClickCallbacks = new KeyedEventCallbacks<DateOnly, MouseEventArgs>(this);
     }
 
     /// <summary>The selection model: <c>single</c> (default), <c>multiple</c> or <c>range</c>.</summary>
@@ -1336,6 +1341,17 @@ public partial class Calendar : ShadcnComponent, IDisposable
             modifiers);
     }
 
+    private EventCallback<MouseEventArgs> DayClickHandler(DateOnly date) =>
+        _dayClickCallbacks.ForAsync(date, _selectDayDelegate ??= SelectDayHandlerAsync);
+
+    private Task SelectDayHandlerAsync(DateOnly date, MouseEventArgs args) => SelectAsync(date);
+
+    private EventCallback<MouseEventArgs> PreviousMonthClick =>
+        _previousMonthClick ??= EventCallback.Factory.Create<MouseEventArgs>(this, _ => PreviousMonthAsync());
+
+    private EventCallback<MouseEventArgs> NextMonthClick =>
+        _nextMonthClick ??= EventCallback.Factory.Create<MouseEventArgs>(this, _ => NextMonthAsync());
+
     private CalendarDayButtonContext DayButtonContext(DayCell day)
     {
         var model = DayModel(day);
@@ -1344,7 +1360,7 @@ public partial class Calendar : ShadcnComponent, IDisposable
             CalendarVariants.DayButton,
             DayText(day.Date),
             day.Disabled || day.Hidden,
-            EventCallback.Factory.Create<MouseEventArgs>(this, _ => SelectAsync(day.Date)),
+            DayClickHandler(day.Date),
             DayAttributes(day));
     }
 

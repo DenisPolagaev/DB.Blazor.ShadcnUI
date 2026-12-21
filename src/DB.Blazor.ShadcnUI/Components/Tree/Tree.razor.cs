@@ -79,6 +79,11 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
     private string? _focusedKey;
     private string? _pendingFocus;
     private IReadOnlyList<TreeRow>? _rows;
+    private IReadOnlyList<TreeRow>? _allFlatRows;
+    private Dictionary<string, TreeRow>? _rowsByKey;
+    private IReadOnlyList<TreeRow>? _flatRowsSource;
+    private List<TreeRow>? _flatRowsCache;
+    private Dictionary<string, TreeRow>? _flatRowsIndex;
     private ElementReference _root;
     private IJSObjectReference? _module;
     private bool _bound;
@@ -355,6 +360,88 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
     {
         _rows = null;
         _visibleRows = null;
+        _allFlatRows = null;
+        _rowsByKey = null;
+        _flatRowsSource = null;
+        _flatRowsCache = null;
+        _flatRowsIndex = null;
+    }
+
+    /// <summary>All rows of the full tree, flattened once per state version.</summary>
+    private IReadOnlyList<TreeRow> AllFlatRows
+    {
+        get
+        {
+            if (_allFlatRows is not null)
+            {
+                return _allFlatRows;
+            }
+
+            var flat = FlattenAll(Rows);
+            _allFlatRows = flat;
+            var index = new Dictionary<string, TreeRow>(flat.Count, StringComparer.Ordinal);
+            foreach (var row in flat)
+            {
+                index.TryAdd(row.Key, row);
+            }
+
+            _rowsByKey = index;
+            return flat;
+        }
+    }
+
+    private TreeRow? RowByKey(string? key)
+    {
+        if (key is null)
+        {
+            return null;
+        }
+
+        _ = AllFlatRows;
+        return _rowsByKey!.TryGetValue(key, out var row) ? row : null;
+    }
+
+    private List<TreeRow> FlatRows(IReadOnlyList<TreeRow> rows)
+    {
+        if (ReferenceEquals(_flatRowsSource, rows) && _flatRowsCache is not null)
+        {
+            return _flatRowsCache;
+        }
+
+        var flat = Flatten(rows);
+        var index = new Dictionary<string, TreeRow>(flat.Count, StringComparer.Ordinal);
+        foreach (var row in flat)
+        {
+            index.TryAdd(row.Key, row);
+        }
+
+        _flatRowsSource = rows;
+        _flatRowsCache = flat;
+        _flatRowsIndex = index;
+        return flat;
+    }
+
+    private TreeRow? FindFlatRow(IReadOnlyList<TreeRow> flat, string? key)
+    {
+        if (key is null)
+        {
+            return null;
+        }
+
+        if (ReferenceEquals(_flatRowsCache, flat) && _flatRowsIndex is not null)
+        {
+            return _flatRowsIndex.TryGetValue(key, out var indexed) ? indexed : null;
+        }
+
+        foreach (var row in flat)
+        {
+            if (string.Equals(row.Key, key, StringComparison.Ordinal))
+            {
+                return row;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>Drops the cached rows after mutating <see cref="Items"/> in place.</summary>
@@ -397,21 +484,22 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
     {
         get
         {
-            var expandable = FlattenAll(Rows).Where(row => row.HasChildren && !row.Item.Disabled).ToList();
-            if (expandable.Count == 0)
+            var found = false;
+            foreach (var row in AllFlatRows)
             {
-                return false;
-            }
+                if (!row.HasChildren || row.Item.Disabled)
+                {
+                    continue;
+                }
 
-            foreach (var row in expandable)
-            {
+                found = true;
                 if (!_expanded.Contains(row.Key))
                 {
                     return false;
                 }
             }
 
-            return true;
+            return found;
         }
     }
 
@@ -419,8 +507,8 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
 
     private RenderFragment RowsFragment(IReadOnlyList<TreeRow> rows) => builder =>
     {
-        var visible = Flatten(rows);
-        _renderedFocusKey = FindRow(visible, _focusedKey) is { Item.Disabled: false } focused
+        var visible = FlatRows(rows);
+        _renderedFocusKey = FindFlatRow(visible, _focusedKey) is { Item.Disabled: false } focused
             ? focused.Key
             : (visible.FirstOrDefault(row => !row.Item.Disabled) ?? visible.FirstOrDefault())?.Key;
         if (Virtualize && visible.Count > 0)
@@ -483,7 +571,7 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
             return;
         }
 
-        var targetRow = FindRow(Rows, targetKey);
+        var targetRow = RowByKey(targetKey);
         for (var cursor = targetRow; cursor is not null; cursor = cursor.Parent)
         {
             if (string.Equals(cursor.Key, draggedKey, StringComparison.Ordinal))
@@ -549,7 +637,7 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
             return;
         }
 
-        var dragged = FindRow(Rows, _draggedKey);
+        var dragged = RowByKey(_draggedKey);
         var position = _dropPosition;
         _draggedKey = null;
         _dropTargetKey = null;
@@ -663,13 +751,20 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
 
             // An initially expanded lazy branch has no children yet: load the first one now and
             // let the next render pick up the following branch if any.
-            var pendingLoad = Flatten(Rows).FirstOrDefault(row =>
-                row.IsExpanded
-                && row.HasChildren
-                && ExpandAsync is not null
-                && !_loadedLazy.Contains(row.Key)
-                && !_loading.Contains(row.Key)
-                && !_lazyErrors.ContainsKey(row.Key));
+            TreeRow? pendingLoad = null;
+            foreach (var row in AllFlatRows)
+            {
+                if (row.IsExpanded
+                    && row.HasChildren
+                    && ExpandAsync is not null
+                    && !_loadedLazy.Contains(row.Key)
+                    && !_loading.Contains(row.Key)
+                    && !_lazyErrors.ContainsKey(row.Key))
+                {
+                    pendingLoad = row;
+                    break;
+                }
+            }
             if (pendingLoad is not null)
             {
                 await EnsureExpandedAsync(pendingLoad);
@@ -716,7 +811,7 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
     /// <summary>Expands or collapses a node, loading its lazy children on the first expansion.</summary>
     public async Task ToggleExpandAsync(TreeItem<TValue> item)
     {
-        var row = FindRow(Rows, KeyOf(item));
+        var row = RowByKey(KeyOf(item));
         if (row is not null)
         {
             await ToggleExpandAsync(row);
@@ -726,7 +821,7 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
     /// <summary>Expands a node (and loads its lazy children when needed).</summary>
     public async Task ExpandNodeAsync(TreeItem<TValue> item)
     {
-        var row = FindRow(Rows, KeyOf(item));
+        var row = RowByKey(KeyOf(item));
         if (row is null || Disabled || row.Item.Disabled || !row.HasChildren)
         {
             return;
@@ -741,7 +836,7 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
     /// <summary>Collapses a node and its descendants.</summary>
     public Task CollapseAsync(TreeItem<TValue> item)
     {
-        var row = FindRow(Rows, KeyOf(item));
+        var row = RowByKey(KeyOf(item));
         if (row is null)
         {
             return Task.CompletedTask;
@@ -847,7 +942,7 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
         }
 
         var expand = !AreAllExpanded;
-        foreach (var row in FlattenAll(Rows))
+        foreach (var row in AllFlatRows)
         {
             if (row.Item.Disabled)
             {
@@ -905,7 +1000,7 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
         // A search renders a filtered projection; checking must still propagate through the full
         // tree so parents and hidden siblings stay consistent.
         var target = !row.IsChecked;
-        var source = FindRow(Rows, row.Key) ?? row;
+        var source = RowByKey(row.Key) ?? row;
         SetBranchChecked(source, target);
         if (AllowCheckParents)
         {
@@ -959,7 +1054,7 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
 
     private void ExpandCheckedBranches()
     {
-        foreach (var row in FlattenAll(Rows))
+        foreach (var row in AllFlatRows)
         {
             if (row.HasChildren && row.IsChecked)
             {
@@ -1003,7 +1098,7 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
     private IReadOnlyList<TValue> SelectedValuesForCurrent()
     {
         var values = new List<TValue>();
-        foreach (var row in FlattenAll(Rows))
+        foreach (var row in AllFlatRows)
         {
             if (_selected.Contains(row.Key))
             {
@@ -1107,13 +1202,13 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
             return;
         }
 
-        var rows = Flatten(VisibleRows);
+        var rows = FlatRows(VisibleRows);
         if (rows.Count == 0)
         {
             return;
         }
 
-        var current = FindRow(rows, _focusedKey)
+        var current = FindFlatRow(rows, _focusedKey)
                       ?? rows.FirstOrDefault(row => !row.Item.Disabled)
                       ?? rows[0];
         var index = rows.IndexOf(current);
@@ -1346,7 +1441,7 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
 
     private string? FindKeyByValue(TValue? value)
     {
-        foreach (var row in FlattenAll(Rows))
+        foreach (var row in AllFlatRows)
         {
             if (EqualityComparer<TValue?>.Default.Equals(row.Item.Value, value))
             {

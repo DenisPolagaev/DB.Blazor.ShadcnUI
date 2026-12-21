@@ -58,6 +58,25 @@ public partial class Spreadsheet : ShadcnComponent
     private int _lastClickRow = -1;
     private int _lastClickColumn = -1;
     private long _lastClickAt;
+    private readonly KeyedHandlers<(int Row, int Column), MouseEventArgs> _cellClickHandlers = new();
+    private readonly KeyedHandlers<(int Row, int Column), MouseEventArgs> _cellDoubleClickHandlers = new();
+    private readonly KeyedHandlers<(int Row, int Column), KeyboardEventArgs> _cellKeyDownHandlers = new();
+    private Func<(int Row, int Column), MouseEventArgs, Task>? _cellClickDelegate;
+    private Func<(int Row, int Column), MouseEventArgs, Task>? _cellDoubleClickDelegate;
+    private Func<(int Row, int Column), KeyboardEventArgs, Task>? _cellKeyDownDelegate;
+    private int _dataVersion;
+    private int _renderCacheVersion = -1;
+    private Dictionary<(int Row, int Column), CellRender>? _cellRenders;
+    private int _baseClassesVersion = -1;
+    private Dictionary<(int Row, int Column), string>? _cellBaseClasses;
+    private string[][]? _cellReferenceGrid;
+    private int _referenceRows = -1;
+    private int _referenceColumns = -1;
+    private string[]? _columnNames;
+    private int _columnNamesCount = -1;
+    private string[]? _columnWidths;
+    private int _columnWidthsSheet = -1;
+    private int _columnWidthsVersion = -1;
 
     /// <summary>The JS runtime used for the optional system clipboard calls.</summary>
     [Inject]
@@ -183,6 +202,7 @@ public partial class Spreadsheet : ShadcnComponent
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
+        InvalidateCellCaches();
         var sheetsChanged = !ReferenceEquals(Sheets, _sheetsReference) ||
                             !ReferenceEquals(Worksheet, _worksheetReference);
         if (!_initialized || sheetsChanged)
@@ -511,6 +531,8 @@ public partial class Spreadsheet : ShadcnComponent
         _activeSheet = index;
         _selection = new SpreadsheetSelection(index, 0, 0);
         _editing = false;
+        _cellReferences.Clear();
+        InvalidateCellCaches();
         _engine?.Invalidate();
         RememberSelection();
         SyncFormulaBar();
@@ -583,6 +605,8 @@ public partial class Spreadsheet : ShadcnComponent
 
     private void RebuildSheets()
     {
+        _cellReferences.Clear();
+        InvalidateCellCaches();
         _sheets.Clear();
         if (Sheets is { Count: > 0 })
         {
@@ -639,6 +663,7 @@ public partial class Spreadsheet : ShadcnComponent
         }
 
         _engine?.Invalidate();
+        InvalidateCellCaches();
         SyncFormulaBar();
     }
 
@@ -1007,6 +1032,7 @@ public partial class Spreadsheet : ShadcnComponent
         cell.Value = value;
         cell.Formula = newFormula;
         _engine?.Invalidate();
+        InvalidateCellCaches();
         if (recordUndo)
         {
             PushUndo(new SpreadsheetEdit(_activeSheet, row, column, oldValue, oldFormula, value, newFormula));
@@ -1061,6 +1087,7 @@ public partial class Spreadsheet : ShadcnComponent
         cell.Value = undo ? edit.OldValue : edit.NewValue;
         cell.Formula = undo ? edit.OldFormula : edit.NewFormula;
         _engine?.Invalidate();
+        InvalidateCellCaches();
         _lastValueParameter = GetCellValue(cell);
         Value = _lastValueParameter;
         SyncFormulaBar();
@@ -1077,6 +1104,7 @@ public partial class Spreadsheet : ShadcnComponent
             }
         }
 
+        InvalidateCellCaches();
         await InvokeAsync(StateHasChanged);
     }
 
@@ -1190,45 +1218,154 @@ public partial class Spreadsheet : ShadcnComponent
         _formulaBarText = cell is null ? string.Empty : BuildEditText(cell);
     }
 
-    private string ColumnWidth(int column) =>
-        column < ActiveSheet.ColumnWidths.Count && ActiveSheet.ColumnWidths[column] > 0
-            ? $"{ActiveSheet.ColumnWidths[column].ToString(CultureInfo.InvariantCulture)}px"
-            : $"{DefaultColumnWidth.ToString(CultureInfo.InvariantCulture)}px";
+    private const string BaseCellClasses =
+        "cn-spreadsheet-cell relative border-e border-b border-border/60 px-2 py-1 text-start align-middle transition-colors motion-reduce:transition-none";
 
-    private string CellClasses(int row, int column, SpreadsheetCell? cell)
+    private const string ReadOnlyCellClasses =
+        "cn-spreadsheet-cell relative border-e border-b border-border/60 px-2 py-1 text-start align-middle transition-colors motion-reduce:transition-none text-muted-foreground";
+
+    private const string SelectedCellSuffix = " bg-primary/10";
+
+    private const string ActiveCellSuffix = " bg-primary/15 ring-2 ring-inset ring-ring outline-none";
+
+    private const string DefaultCellTextClasses = "cn-spreadsheet-cell-value block min-h-5 truncate";
+
+    private const string ErrorCellTextClasses = "cn-spreadsheet-cell-value block min-h-5 truncate text-destructive";
+
+    private readonly record struct CellRender(string Display, bool IsError);
+
+    private void InvalidateCellCaches()
     {
-        var selected = _selection.Contains(row, column);
-        var active = row == _selection.FocusRow && column == _selection.FocusColumn;
-        var classes = new System.Text.StringBuilder(
-            "cn-spreadsheet-cell relative border-e border-b border-border/60 px-2 py-1 text-start align-middle transition-colors motion-reduce:transition-none");
-        if (cell?.Format.Bold == true)
+        _dataVersion++;
+        _cellRenders = null;
+        _cellBaseClasses = null;
+        _columnWidths = null;
+    }
+
+    private string CellReference(int row, int column)
+    {
+        var rows = RowCount;
+        var columns = ColumnCount;
+        if (_cellReferenceGrid is null || _referenceRows != rows || _referenceColumns != columns)
+        {
+            var grid = new string[rows][];
+            for (var rowIndex = 0; rowIndex < rows; rowIndex++)
+            {
+                var references = new string[columns];
+                for (var columnIndex = 0; columnIndex < columns; columnIndex++)
+                {
+                    references[columnIndex] = SpreadsheetReference.ToReference(rowIndex, columnIndex);
+                }
+
+                grid[rowIndex] = references;
+            }
+
+            _cellReferenceGrid = grid;
+            _referenceRows = rows;
+            _referenceColumns = columns;
+        }
+
+        return _cellReferenceGrid[row][column];
+    }
+
+    private string ColumnName(int column)
+    {
+        var count = ColumnCount;
+        if (_columnNames is null || _columnNamesCount != count)
+        {
+            var names = new string[count];
+            for (var index = 0; index < count; index++)
+            {
+                names[index] = SpreadsheetReference.ToColumnName(index);
+            }
+
+            _columnNames = names;
+            _columnNamesCount = count;
+        }
+
+        return _columnNames[column];
+    }
+
+    private string ColumnWidth(int column)
+    {
+        var count = ColumnCount;
+        if (_columnWidths is null
+            || _columnWidthsSheet != _activeSheet
+            || _columnWidthsVersion != _dataVersion
+            || _columnWidths.Length != count)
+        {
+            var widths = new string[count];
+            var sheet = ActiveSheet;
+            var fallback = $"{DefaultColumnWidth.ToString(CultureInfo.InvariantCulture)}px";
+            for (var index = 0; index < count; index++)
+            {
+                widths[index] = index < sheet.ColumnWidths.Count && sheet.ColumnWidths[index] > 0
+                    ? $"{sheet.ColumnWidths[index].ToString(CultureInfo.InvariantCulture)}px"
+                    : fallback;
+            }
+
+            _columnWidths = widths;
+            _columnWidthsSheet = _activeSheet;
+            _columnWidthsVersion = _dataVersion;
+        }
+
+        return _columnWidths[column];
+    }
+
+    private string BaseClassesFor(int row, int column, SpreadsheetCell cell)
+    {
+        if (_cellBaseClasses is null || _baseClassesVersion != _dataVersion)
+        {
+            _cellBaseClasses = new Dictionary<(int Row, int Column), string>();
+            _baseClassesVersion = _dataVersion;
+        }
+
+        if (_cellBaseClasses.TryGetValue((row, column), out var cached))
+        {
+            return cached;
+        }
+
+        var classes = new System.Text.StringBuilder(BaseCellClasses);
+        if (cell.Format.Bold == true)
         {
             classes.Append(" font-semibold");
         }
 
-        classes.Append(cell?.Format.Alignment switch
+        classes.Append(cell.Format.Alignment switch
         {
             SpreadsheetAlignment.Center => " text-center",
             SpreadsheetAlignment.Right => " text-right",
             SpreadsheetAlignment.Left => " text-left",
             _ => " text-left",
         });
-        if (selected)
-        {
-            classes.Append(" bg-primary/10");
-        }
-
-        if (active)
-        {
-            classes.Append(" bg-primary/15 ring-2 ring-inset ring-ring outline-none");
-        }
-
-        if (ReadOnly || cell?.ReadOnly == true)
+        if (ReadOnly || cell.ReadOnly)
         {
             classes.Append(" text-muted-foreground");
         }
 
-        return classes.ToString();
+        var value = classes.ToString();
+        _cellBaseClasses[(row, column)] = value;
+        return value;
+    }
+
+    private string CellClasses(int row, int column, SpreadsheetCell? cell)
+    {
+        var selected = _selection.Contains(row, column);
+        var active = row == _selection.FocusRow && column == _selection.FocusColumn;
+        var baseClasses = cell is null
+            ? ReadOnly ? ReadOnlyCellClasses : BaseCellClasses
+            : BaseClassesFor(row, column, cell);
+        if (!selected && !active)
+        {
+            return baseClasses;
+        }
+
+        if (selected && active)
+        {
+            return string.Concat(baseClasses, SelectedCellSuffix, ActiveCellSuffix);
+        }
+
+        return string.Concat(baseClasses, selected ? SelectedCellSuffix : ActiveCellSuffix);
     }
 
     private string? CellStyle(SpreadsheetCell? cell) =>
@@ -1236,10 +1373,45 @@ public partial class Spreadsheet : ShadcnComponent
             ? null
             : $"background: {cell.Format.Background}";
 
-    private string CellTextClasses(SpreadsheetCell? cell) =>
-        Cx(
-            "cn-spreadsheet-cell-value block min-h-5 truncate",
-            SpreadsheetFormula.IsError(cell is null ? null : GetCellValue(cell)) ? "text-destructive" : null)!;
+    private CellRender GetCellRender(int row, int column, SpreadsheetCell cell)
+    {
+        if (_cellRenders is null || _renderCacheVersion != _dataVersion)
+        {
+            _cellRenders = new Dictionary<(int Row, int Column), CellRender>();
+            _renderCacheVersion = _dataVersion;
+        }
+
+        if (_cellRenders.TryGetValue((row, column), out var cached))
+        {
+            return cached;
+        }
+
+        var value = GetCellValue(cell);
+        var render = new CellRender(FormatDisplay(value, cell.Format), SpreadsheetFormula.IsError(value));
+        _cellRenders[(row, column)] = render;
+        return render;
+    }
+
+    private static string CellTextClasses(bool isError) =>
+        isError ? ErrorCellTextClasses : DefaultCellTextClasses;
+
+    private Func<MouseEventArgs, Task> CellClickHandler(int row, int column) =>
+        _cellClickHandlers.ForAsync((row, column), _cellClickDelegate ??= HandleCellClickAsync);
+
+    private Task HandleCellClickAsync((int Row, int Column) cell, MouseEventArgs args) =>
+        OnCellClickAsync(cell.Row, cell.Column, args);
+
+    private Func<MouseEventArgs, Task> CellDoubleClickHandler(int row, int column) =>
+        _cellDoubleClickHandlers.ForAsync((row, column), _cellDoubleClickDelegate ??= HandleCellDoubleClickAsync);
+
+    private Task HandleCellDoubleClickAsync((int Row, int Column) cell, MouseEventArgs args) =>
+        OnCellDoubleClickAsync(cell.Row, cell.Column, args);
+
+    private Func<KeyboardEventArgs, Task> CellKeyDownHandler(int row, int column) =>
+        _cellKeyDownHandlers.ForAsync((row, column), _cellKeyDownDelegate ??= HandleCellKeyDownAsync);
+
+    private Task HandleCellKeyDownAsync((int Row, int Column) cell, KeyboardEventArgs args) =>
+        OnCellKeyDownAsync(cell.Row, cell.Column, args);
 
     private string ToolbarButtonClasses =>
         "cn-spreadsheet-toolbar-button inline-flex size-7 items-center justify-center rounded-sm border border-transparent text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none";

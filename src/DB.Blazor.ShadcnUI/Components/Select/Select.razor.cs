@@ -1,3 +1,4 @@
+#pragma warning disable CS8714 // TItem can be nullable; null values are filtered before dictionary use.
 using System.Linq.Expressions;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
@@ -39,6 +40,23 @@ public partial class Select<TItem> : ShadcnFloatingFieldRoot, ISelectContext, ID
     private bool _lastFieldInvalid;
     private string? _filter;
     private Exception? _loadError;
+    private int _itemsVersion;
+    private int _providedVersion;
+    private object? _normalizedItemsSource;
+    private IReadOnlyList<TItem>? _normalizedItems;
+    private IReadOnlyList<TItem>? _filteredItemsBase;
+    private string? _filteredItemsText;
+    private Func<TItem?, string?>? _filteredItemsStringifier;
+    private IReadOnlyList<TItem>? _filteredItems;
+    private HashSet<TItem>? _selectedLookup;
+    private object? _selectedLookupSource;
+    private int _selectedLookupCount = -1;
+    private IEqualityComparer<TItem>? _selectedLookupComparer;
+    private (object? Source, int Version, Func<TItem, bool>? Disabled, string? Filter)? _selectableKey;
+    private IReadOnlyList<TItem>? _selectableCache;
+    private IReadOnlyList<TItem>? _positionSource;
+    private Dictionary<TItem, int>? _positions;
+    private int? _nullPosition;
 
     /// <summary>Creates the root and its validation-state watcher.</summary>
     public Select()
@@ -308,8 +326,38 @@ public partial class Select<TItem> : ShadcnFloatingFieldRoot, ISelectContext, ID
 
     /// <summary>True when <paramref name="value"/> is selected (one of the values in multiple mode).</summary>
     public bool IsSelected(TItem? value) => Multiple
-        ? SelectedValues.Any(candidate => ItemComparer.Equals(candidate!, value!))
+        ? SelectedLookup.Contains(value!)
         : ItemComparer.Equals(SelectedValue!, value!);
+
+    private HashSet<TItem> SelectedLookup
+    {
+        get
+        {
+            var current = SelectedValues;
+            var comparer = ItemComparer;
+            if (_selectedLookup is not null
+                && ReferenceEquals(_selectedLookupSource, current)
+                && _selectedLookupCount == current.Count
+                && ReferenceEquals(_selectedLookupComparer, comparer))
+            {
+                return _selectedLookup;
+            }
+
+            var lookup = new HashSet<TItem>(comparer);
+            for (var index = 0; index < current.Count; index++)
+            {
+                lookup.Add(current[index]!);
+            }
+
+            _selectedLookup = lookup;
+            _selectedLookupSource = current;
+            _selectedLookupCount = current.Count;
+            _selectedLookupComparer = comparer;
+            return lookup;
+        }
+    }
+
+    private void InvalidateSelectedLookup() => _selectedLookup = null;
 
     /// <summary>The selected item's content, or the chips of a multiple select; <c>null</c> when nothing is selected.</summary>
     public RenderFragment? SelectedContent
@@ -370,14 +418,49 @@ public partial class Select<TItem> : ShadcnFloatingFieldRoot, ISelectContext, ID
                 return Array.Empty<TItem>();
             }
 
+            IReadOnlyList<TItem> normalized;
+            if (ReferenceEquals(_normalizedItemsSource, items) && _normalizedItems is not null)
+            {
+                normalized = _normalizedItems;
+            }
+            else
+            {
+                _normalizedItemsSource = items;
+                normalized = items as IReadOnlyList<TItem> ?? items.ToArray();
+                _normalizedItems = normalized;
+            }
+
             if (string.IsNullOrWhiteSpace(_filter))
             {
-                return items as IReadOnlyList<TItem> ?? items.ToArray();
+                return normalized;
+            }
+
+            if (ReferenceEquals(_filteredItemsBase, normalized)
+                && string.Equals(_filteredItemsText, _filter, StringComparison.Ordinal)
+                && ReferenceEquals(_filteredItemsStringifier, ToStringFunc)
+                && _filteredItems is not null)
+            {
+                return _filteredItems;
             }
 
             var query = _filter.Trim();
-            return items.Where(item =>
-                (TextOf(item) ?? string.Empty).Contains(query, StringComparison.OrdinalIgnoreCase)).ToArray();
+            var stringifier = ToStringFunc;
+            var filtered = new List<TItem>(normalized.Count);
+            for (var index = 0; index < normalized.Count; index++)
+            {
+                var item = normalized[index];
+                var text = stringifier?.Invoke(item) ?? (item is null ? null : item.ToString());
+                if ((text ?? string.Empty).Contains(query, StringComparison.OrdinalIgnoreCase))
+                {
+                    filtered.Add(item);
+                }
+            }
+
+            _filteredItemsBase = normalized;
+            _filteredItemsText = _filter;
+            _filteredItemsStringifier = stringifier;
+            _filteredItems = filtered;
+            return filtered;
         }
     }
 
@@ -386,20 +469,69 @@ public partial class Select<TItem> : ShadcnFloatingFieldRoot, ISelectContext, ID
     {
         get
         {
+            IReadOnlyList<TItem> source;
+            object sourceToken;
             if (ItemsProvider is not null)
             {
-                return _providedItems.Where(item => !(ItemDisabled?.Invoke(item) ?? false)).ToArray();
+                source = _providedItems;
+                sourceToken = _providedItems;
             }
-
-            if (Items is not null)
+            else if (Items is not null)
             {
-                return EffectiveItems.Where(item => !(ItemDisabled?.Invoke(item) ?? false)).ToArray();
+                source = EffectiveItems;
+                sourceToken = source;
+            }
+            else
+            {
+                source = Array.Empty<TItem>();
+                sourceToken = _items;
             }
 
-            return _items
-                .Where(item => !item.Disabled && item.Value is not null)
-                .Select(item => item.Value!)
-                .ToArray();
+            var key = (
+                (object?)sourceToken,
+                ItemsProvider is not null || Items is not null ? _providedVersion : _itemsVersion,
+                ItemDisabled,
+                Items is null ? _filter : null);
+            if (_selectableKey is not null
+                && _selectableKey.Value.Source == key.Item1
+                && _selectableKey.Value.Version == key.Item2
+                && ReferenceEquals(_selectableKey.Value.Disabled, key.Item3)
+                && string.Equals(_selectableKey.Value.Filter, key.Item4, StringComparison.Ordinal)
+                && _selectableCache is not null)
+            {
+                return _selectableCache;
+            }
+
+            List<TItem> values;
+            if (ItemsProvider is not null || Items is not null)
+            {
+                var disabled = ItemDisabled;
+                values = new List<TItem>(source.Count);
+                for (var index = 0; index < source.Count; index++)
+                {
+                    var item = source[index];
+                    if (!(disabled?.Invoke(item) ?? false))
+                    {
+                        values.Add(item);
+                    }
+                }
+            }
+            else
+            {
+                values = new List<TItem>(_items.Count);
+                for (var index = 0; index < _items.Count; index++)
+                {
+                    var item = _items[index];
+                    if (!item.Disabled && item.Value is not null)
+                    {
+                        values.Add(item.Value!);
+                    }
+                }
+            }
+
+            _selectableKey = key;
+            _selectableCache = values;
+            return values;
         }
     }
 
@@ -407,8 +539,28 @@ public partial class Select<TItem> : ShadcnFloatingFieldRoot, ISelectContext, ID
     public bool ShowSelectAll => Multiple && SelectAll && SelectableValues.Count > 0;
 
     /// <summary>True when every currently loaded/filtered option is selected.</summary>
-    public bool IsAllSelected =>
-        SelectableValues.Count > 0 && SelectableValues.All(value => IsSelected(value));
+    public bool IsAllSelected
+    {
+        get
+        {
+            var candidates = SelectableValues;
+            if (candidates.Count == 0)
+            {
+                return false;
+            }
+
+            var lookup = SelectedLookup;
+            for (var index = 0; index < candidates.Count; index++)
+            {
+                if (!lookup.Contains(candidates[index]!))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+    }
 
     private string? ChipText(TItem value) =>
         FindItem(value)?.TextValue ?? TextOf(value);
@@ -521,27 +673,44 @@ public partial class Select<TItem> : ShadcnFloatingFieldRoot, ISelectContext, ID
     }
 
     /// <summary>The 1-based position of <paramref name="item"/> in the rendered list; 0 when it is absent.</summary>
-    private static int PositionOf(IReadOnlyList<TItem> items, TItem item)
+    private int PositionOf(IReadOnlyList<TItem> items, TItem item)
     {
-        var comparer = EqualityComparer<TItem>.Default;
-        for (var index = 0; index < items.Count; index++)
+        if (!ReferenceEquals(_positionSource, items) || _positions is null || _positions.Count + (_nullPosition is null ? 0 : 1) != items.Count)
         {
-            if (comparer.Equals(items[index], item))
+            var positions = new Dictionary<TItem, int>(items.Count, EqualityComparer<TItem>.Default);
+            _nullPosition = null;
+            for (var index = 0; index < items.Count; index++)
             {
-                return index + 1;
+                if (items[index] is null)
+                {
+                    _nullPosition ??= index + 1;
+                }
+                else
+                {
+                    positions.TryAdd(items[index], index + 1);
+                }
             }
+
+            _positionSource = items;
+            _positions = positions;
         }
 
-        return 0;
+        if (item is null)
+        {
+            return _nullPosition ?? 0;
+        }
+
+        return _positions.TryGetValue(item, out var position) ? position : 0;
     }
 
     private void AddItem(RenderTreeBuilder builder, int sequence, TItem item, int setSize, int position)
     {
+        var text = TextOf(item);
         builder.OpenComponent<SelectItem<TItem>>(sequence);
         builder.AddAttribute(sequence + 1, "Value", item);
-        builder.AddAttribute(sequence + 2, "TextValue", TextOf(item));
+        builder.AddAttribute(sequence + 2, "TextValue", text);
         builder.AddAttribute(sequence + 3, "Disabled", ItemDisabled?.Invoke(item) ?? false);
-        builder.AddAttribute(sequence + 4, "ChildContent", RenderItemContent(item));
+        builder.AddAttribute(sequence + 4, "ChildContent", RenderItemContent(item, text));
         builder.AddAttribute(sequence + 5, nameof(SelectItem<TItem>.AriaSetSize), setSize);
         builder.AddAttribute(sequence + 6, nameof(SelectItem<TItem>.AriaPosInSet), position);
         builder.CloseComponent();
@@ -556,10 +725,10 @@ public partial class Select<TItem> : ShadcnFloatingFieldRoot, ISelectContext, ID
         builder.CloseElement();
     }
 
-    private RenderFragment RenderItemContent(TItem item) =>
+    private RenderFragment RenderItemContent(TItem item, string? text) =>
         ItemTemplate is not null
             ? ItemTemplate(item)
-            : content => content.AddContent(0, TextOf(item));
+            : content => content.AddContent(0, text);
 
     /// <inheritdoc />
     protected override void OnInitialized()
@@ -584,6 +753,7 @@ public partial class Select<TItem> : ShadcnFloatingFieldRoot, ISelectContext, ID
             {
                 _lastValues.Clear();
                 _lastValues.AddRange(current);
+                InvalidateSelectedLookup();
                 Changed?.Invoke();
             }
 
@@ -645,6 +815,7 @@ public partial class Select<TItem> : ShadcnFloatingFieldRoot, ISelectContext, ID
         if (!_items.Contains(item))
         {
             _items.Add(item);
+            _itemsVersion++;
         }
 
         if (!hadPrevious || valueChanged)
@@ -660,7 +831,10 @@ public partial class Select<TItem> : ShadcnFloatingFieldRoot, ISelectContext, ID
     internal void Unregister(SelectItem<TItem> item)
     {
         var removedValue = _itemKeys.Remove(item);
-        _items.Remove(item);
+        if (_items.Remove(item))
+        {
+            _itemsVersion++;
+        }
 
         if (removedValue)
         {
@@ -749,17 +923,20 @@ public partial class Select<TItem> : ShadcnFloatingFieldRoot, ISelectContext, ID
         }
 
         var next = SelectedValues.ToList();
-        if (candidates.All(value => next.Any(candidate => ItemComparer.Equals(candidate!, value))))
+        var selected = new HashSet<TItem>(next!, ItemComparer);
+        var candidateSet = new HashSet<TItem>(candidates!, ItemComparer);
+        if (candidates.All(candidate => selected.Contains(candidate!)))
         {
-            next.RemoveAll(value => candidates.Any(candidate => ItemComparer.Equals(candidate!, value)));
+            next.RemoveAll(value => candidateSet.Contains(value!));
         }
         else
         {
             foreach (var candidate in candidates)
             {
-                if (!next.Any(value => ItemComparer.Equals(value!, candidate)))
+                if (!selected.Contains(candidate!))
                 {
                     next.Add(candidate);
+                    selected.Add(candidate!);
                 }
             }
         }
@@ -797,6 +974,7 @@ public partial class Select<TItem> : ShadcnFloatingFieldRoot, ISelectContext, ID
 
         _lastValues.Clear();
         _lastValues.AddRange(next);
+        InvalidateSelectedLookup();
         Changed?.Invoke();
 
         await ValuesChanged.InvokeAsync(next);
@@ -870,6 +1048,7 @@ public partial class Select<TItem> : ShadcnFloatingFieldRoot, ISelectContext, ID
 
             _providedItems.Clear();
             _providedItems.AddRange(result.Items);
+            _providedVersion++;
             _providedTotalCount = result.TotalCount;
             _isLoading = false;
             _loadError = null;

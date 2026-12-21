@@ -51,6 +51,39 @@ public partial class DataTable<TItem> : ShadcnComponent
     private int? _visibleHideableColumnCount;
     private RenderFragment<DataTableChildRow>? _childRowView;
     private RenderFragment<DataTableRowView>? _rowTemplate;
+    private readonly KeyedHandlers<DataTableLeaf, MouseEventArgs> _rowClickHandlers = new(ReferenceComparer<DataTableLeaf>.Instance);
+    private readonly KeyedHandlers<DataTableLeaf, MouseEventArgs> _rowDoubleClickHandlers = new(ReferenceComparer<DataTableLeaf>.Instance);
+    private readonly KeyedHandlers<DataTableLeaf, KeyboardEventArgs> _rowKeyDownHandlers = new(ReferenceComparer<DataTableLeaf>.Instance);
+    private readonly KeyedHandlers<DataTableLeaf, MouseEventArgs> _selectionCellClickHandlers = new(ReferenceComparer<DataTableLeaf>.Instance);
+    private readonly KeyedHandlers<DataTableLeaf, DragEventArgs> _rowDragStartHandlers = new(ReferenceComparer<DataTableLeaf>.Instance);
+    private readonly KeyedHandlers<DataTableLeaf, DragEventArgs> _rowDropHandlers = new(ReferenceComparer<DataTableLeaf>.Instance);
+    private readonly KeyedHandlers<(DataTableLeaf Leaf, DataTableColumn<TItem> Column), MouseEventArgs> _cellClickHandlers = new(ReferencePairComparer<DataTableLeaf, DataTableColumn<TItem>>.Instance);
+    private readonly KeyedHandlers<(DataTableLeaf Leaf, DataTableColumn<TItem> Column), MouseEventArgs> _cellContextMenuHandlers = new(ReferencePairComparer<DataTableLeaf, DataTableColumn<TItem>>.Instance);
+    private readonly KeyedHandlers<(DataTableLeaf Leaf, DataTableColumn<TItem> Column), MouseEventArgs> _cellDoubleClickHandlers = new(ReferencePairComparer<DataTableLeaf, DataTableColumn<TItem>>.Instance);
+    private readonly KeyedHandlers<(DataTableLeaf Leaf, DataTableColumn<TItem> Column), KeyboardEventArgs> _cellKeyDownHandlers = new(ReferencePairComparer<DataTableLeaf, DataTableColumn<TItem>>.Instance);
+    private readonly KeyedHandlers<(DataTableLeaf Leaf, DataTableColumn<TItem> Column), FocusEventArgs> _cellBlurHandlers = new(ReferencePairComparer<DataTableLeaf, DataTableColumn<TItem>>.Instance);
+    private KeyedEventCallbacks<DataTableLeaf, MouseEventArgs>? _rowExpandCallbacks;
+    private KeyedEventCallbacks<DataTableLeaf, MouseEventArgs>? _rowEditCallbacks;
+    private KeyedEventCallbacks<DataTableLeaf, bool>? _rowSelectedCallbacks;
+    private KeyedEventCallbacks<string, MouseEventArgs>? _groupToggleCallbacks;
+    private KeyedEventCallbacks<DataTableColumn<TItem>, MouseEventArgs>? _sortCallbacks;
+    private Func<DataTableLeaf, MouseEventArgs, Task>? _rowClickDelegate;
+    private Func<DataTableLeaf, MouseEventArgs, Task>? _rowDoubleClickDelegate;
+    private Func<DataTableLeaf, KeyboardEventArgs, Task>? _rowKeyDownDelegate;
+    private Func<DataTableLeaf, MouseEventArgs, Task>? _selectionCellClickDelegate;
+    private Action<DataTableLeaf, DragEventArgs>? _rowDragStartDelegate;
+    private Func<DataTableLeaf, DragEventArgs, Task>? _rowDropDelegate;
+    private Action<DragEventArgs>? _rowDragEndHandler;
+    private Func<(DataTableLeaf Leaf, DataTableColumn<TItem> Column), MouseEventArgs, Task>? _cellClickDelegate;
+    private Func<(DataTableLeaf Leaf, DataTableColumn<TItem> Column), MouseEventArgs, Task>? _cellContextMenuDelegate;
+    private Action<(DataTableLeaf Leaf, DataTableColumn<TItem> Column), MouseEventArgs>? _cellDoubleClickDelegate;
+    private Func<(DataTableLeaf Leaf, DataTableColumn<TItem> Column), KeyboardEventArgs, Task>? _cellKeyDownDelegate;
+    private Func<(DataTableLeaf Leaf, DataTableColumn<TItem> Column), FocusEventArgs, Task>? _cellBlurDelegate;
+    private Func<DataTableLeaf, MouseEventArgs, Task>? _rowExpandDelegate;
+    private Func<DataTableLeaf, MouseEventArgs, Task>? _rowEditDelegate;
+    private Func<DataTableLeaf, bool, Task>? _rowSelectedDelegate;
+    private Action<string, MouseEventArgs>? _groupToggleDelegate;
+    private Func<DataTableColumn<TItem>, MouseEventArgs, Task>? _sortDelegate;
 
     /// <summary>The rows to display.</summary>
     /// <remarks>
@@ -1923,6 +1956,137 @@ public partial class DataTable<TItem> : ShadcnComponent
     /// <summary>The padding that indents a child row at <paramref name="depth"/>.</summary>
     private static string ChildIndentStyle(int depth) =>
         "padding-inline-start: " + (depth * 16).ToString(CultureInfo.InvariantCulture) + "px";
+
+    private Func<MouseEventArgs, Task> RowClickHandler(DataTableLeaf leaf) =>
+        _rowClickHandlers.ForAsync(leaf, _rowClickDelegate ??= HandleRowClickAsync);
+
+    private Task HandleRowClickAsync(DataTableLeaf leaf, MouseEventArgs args) =>
+        OnRowClickAsync(leaf.Item, args);
+
+    private Func<MouseEventArgs, Task> RowDoubleClickHandler(DataTableLeaf leaf) =>
+        _rowDoubleClickHandlers.ForAsync(leaf, _rowDoubleClickDelegate ??= HandleRowDoubleClickAsync);
+
+    private Task HandleRowDoubleClickAsync(DataTableLeaf leaf, MouseEventArgs args) =>
+        OnRowDoubleClickAsync(leaf.Item);
+
+    private Func<KeyboardEventArgs, Task> RowKeyDownHandler(DataTableLeaf leaf) =>
+        _rowKeyDownHandlers.ForAsync(leaf, _rowKeyDownDelegate ??= HandleRowKeyDownAsync);
+
+    private Task HandleRowKeyDownAsync(DataTableLeaf leaf, KeyboardEventArgs args) =>
+        OnRowKeyDownAsync(args, leaf.Item);
+
+    private Func<MouseEventArgs, Task> SelectionCellClickHandler(DataTableLeaf leaf) =>
+        _selectionCellClickHandlers.ForAsync(leaf, _selectionCellClickDelegate ??= HandleSelectionCellClickAsync);
+
+    private Task HandleSelectionCellClickAsync(DataTableLeaf leaf, MouseEventArgs args) =>
+        OnSelectionCellClickAsync(args, leaf);
+
+    private Action<DragEventArgs> RowDragStartHandler(DataTableLeaf leaf) =>
+        _rowDragStartHandlers.ForAction(leaf, _rowDragStartDelegate ??= HandleRowDragStart);
+
+    private void HandleRowDragStart(DataTableLeaf leaf, DragEventArgs args) => OnRowDragStart(leaf);
+
+    private Func<DragEventArgs, Task> RowDropHandler(DataTableLeaf leaf) =>
+        _rowDropHandlers.ForAsync(leaf, _rowDropDelegate ??= HandleRowDropAsync);
+
+    private Task HandleRowDropAsync(DataTableLeaf leaf, DragEventArgs args) => MoveRowAsync(leaf);
+
+    private Action<DragEventArgs> RowDragEndHandler =>
+        _rowDragEndHandler ??= HandleRowDragEnd;
+
+    private void HandleRowDragEnd(DragEventArgs args) => OnRowDragEnd();
+
+    private Func<MouseEventArgs, Task> CellClickHandler(DataTableLeaf leaf, DataTableColumn<TItem> column) =>
+        _cellClickHandlers.ForAsync((leaf, column), _cellClickDelegate ??= HandleCellClickAsync);
+
+    private Task HandleCellClickAsync(
+        (DataTableLeaf Leaf, DataTableColumn<TItem> Column) key,
+        MouseEventArgs args) =>
+        OnCellClickAsync(key.Leaf, key.Column, args);
+
+    private Func<MouseEventArgs, Task> CellContextMenuHandler(DataTableLeaf leaf, DataTableColumn<TItem> column) =>
+        _cellContextMenuHandlers.ForAsync((leaf, column), _cellContextMenuDelegate ??= HandleCellContextMenuAsync);
+
+    private Task HandleCellContextMenuAsync(
+        (DataTableLeaf Leaf, DataTableColumn<TItem> Column) key,
+        MouseEventArgs args) =>
+        OnCellContextMenuAsync(key.Leaf, key.Column, args);
+
+    private Action<MouseEventArgs> CellDoubleClickHandler(DataTableLeaf leaf, DataTableColumn<TItem> column) =>
+        _cellDoubleClickHandlers.ForAction((leaf, column), _cellDoubleClickDelegate ??= HandleCellDoubleClick);
+
+    private void HandleCellDoubleClick(
+        (DataTableLeaf Leaf, DataTableColumn<TItem> Column) key,
+        MouseEventArgs args) =>
+        OnCellDoubleClick(key.Leaf, key.Column);
+
+    private Func<KeyboardEventArgs, Task> CellKeyDownHandler(DataTableLeaf leaf, DataTableColumn<TItem> column) =>
+        _cellKeyDownHandlers.ForAsync((leaf, column), _cellKeyDownDelegate ??= HandleCellKeyDownAsync);
+
+    private Task HandleCellKeyDownAsync(
+        (DataTableLeaf Leaf, DataTableColumn<TItem> Column) key,
+        KeyboardEventArgs args) =>
+        OnCellKeyDownAsync(args, key.Leaf, key.Column);
+
+    private Func<FocusEventArgs, Task> CellBlurHandler(DataTableLeaf leaf, DataTableColumn<TItem> column) =>
+        _cellBlurHandlers.ForAsync((leaf, column), _cellBlurDelegate ??= HandleCellBlurAsync);
+
+    private Task HandleCellBlurAsync(
+        (DataTableLeaf Leaf, DataTableColumn<TItem> Column) key,
+        FocusEventArgs args) =>
+        CommitCellEditAsync(key.Leaf, key.Column);
+
+    private EventCallback<MouseEventArgs> RowExpandHandler(DataTableLeaf leaf) =>
+        (_rowExpandCallbacks ??= new(this, ReferenceComparer<DataTableLeaf>.Instance))
+        .ForAsync(leaf, _rowExpandDelegate ??= HandleRowExpandAsync);
+
+    private Task HandleRowExpandAsync(DataTableLeaf leaf, MouseEventArgs args) => ToggleRowExpandedAsync(leaf);
+
+    private EventCallback<MouseEventArgs> RowEditHandler(DataTableLeaf leaf) =>
+        (_rowEditCallbacks ??= new(this, ReferenceComparer<DataTableLeaf>.Instance))
+        .ForAsync(leaf, _rowEditDelegate ??= HandleRowEditAsync);
+
+    private Task HandleRowEditAsync(DataTableLeaf leaf, MouseEventArgs args) => StartRowEditAsync(leaf.Item);
+
+    private EventCallback<bool> RowSelectedHandler(DataTableLeaf leaf) =>
+        (_rowSelectedCallbacks ??= new(this, ReferenceComparer<DataTableLeaf>.Instance))
+        .ForAsync(leaf, _rowSelectedDelegate ??= HandleRowSelectedAsync);
+
+    private Task HandleRowSelectedAsync(DataTableLeaf leaf, bool selected) =>
+        SetRowSelectedAsync(leaf.Item, selected);
+
+    private EventCallback<MouseEventArgs> GroupToggleHandler(string groupKey) =>
+        (_groupToggleCallbacks ??= new(this))
+        .For(groupKey, _groupToggleDelegate ??= HandleGroupToggle);
+
+    private void HandleGroupToggle(string groupKey, MouseEventArgs args) => ToggleGroup(groupKey);
+
+    private EventCallback<MouseEventArgs> SortHandler(DataTableColumn<TItem> column) =>
+        (_sortCallbacks ??= new(this, ReferenceComparer<DataTableColumn<TItem>>.Instance))
+        .ForAsync(column, _sortDelegate ??= HandleSortAsync);
+
+    private Task HandleSortAsync(DataTableColumn<TItem> column, MouseEventArgs args) =>
+        ToggleSortAsync(column, args);
+
+    internal void ClearCachedHandlers()
+    {
+        _rowClickHandlers.Clear();
+        _rowDoubleClickHandlers.Clear();
+        _rowKeyDownHandlers.Clear();
+        _selectionCellClickHandlers.Clear();
+        _rowDragStartHandlers.Clear();
+        _rowDropHandlers.Clear();
+        _cellClickHandlers.Clear();
+        _cellContextMenuHandlers.Clear();
+        _cellDoubleClickHandlers.Clear();
+        _cellKeyDownHandlers.Clear();
+        _cellBlurHandlers.Clear();
+        _rowExpandCallbacks?.Clear();
+        _rowEditCallbacks?.Clear();
+        _rowSelectedCallbacks?.Clear();
+        _groupToggleCallbacks?.Clear();
+        _sortCallbacks?.Clear();
+    }
 }
 
 /// <summary>

@@ -71,6 +71,7 @@ public partial class DataTable<TItem>
         _visibleHideableColumnCount = null;
         _footerValues.Clear();
         _footerFragments.Clear();
+        ClearCachedHandlers();
     }
 
     /// <summary>The cell class list of <paramref name="column"/>, joined and cached per column.</summary>

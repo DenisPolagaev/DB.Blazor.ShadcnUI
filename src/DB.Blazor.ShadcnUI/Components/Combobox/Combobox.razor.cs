@@ -1,3 +1,4 @@
+#pragma warning disable CS8714 // TItem can be nullable; null values are filtered before dictionary use.
 using System.Globalization;
 using System.Linq.Expressions;
 using Microsoft.AspNetCore.Components;
@@ -39,6 +40,27 @@ public partial class Combobox<TItem> : ShadcnFloatingFieldRoot, IComboboxContext
     private TItem? _highlightedValue;
     private string? _lastSearch;
     private Exception? _loadError;
+    private int _itemsVersion;
+    private int _providedVersion;
+    private object? _normalizedItemsSource;
+    private IReadOnlyList<TItem>? _normalizedItems;
+    private IReadOnlyList<TItem>? _filteredItemsBase;
+    private string? _filteredItemsText;
+    private Func<TItem, string, bool>? _filteredItemsCustom;
+    private Func<TItem?, string?>? _filteredItemsStringifier;
+    private int _filteredItemsVersion = -1;
+    private IReadOnlyList<TItem>? _filteredItems;
+    private HashSet<TItem>? _selectedLookup;
+    private object? _selectedLookupSource;
+    private int _selectedLookupCount = -1;
+    private IEqualityComparer<TItem>? _selectedLookupComparer;
+    private (object? Source, int Version, Func<TItem, bool>? Disabled, string? Filter)? _candidatesKey;
+    private IReadOnlyList<TItem>? _candidatesCache;
+    private Dictionary<TItem, ComboboxItem<TItem>>? _itemLookup;
+    private int _itemLookupVersion = -1;
+    private IReadOnlyList<TItem>? _positionSource;
+    private Dictionary<TItem, int>? _positions;
+    private int? _nullPosition;
 
     /// <summary>Creates the root and its validation-state watcher.</summary>
     public Combobox()
@@ -321,7 +343,32 @@ public partial class Combobox<TItem> : ShadcnFloatingFieldRoot, IComboboxContext
     private bool IsManualMode => FilterMode == ComboboxFilterMode.Manual && !IsServerMode;
 
     /// <summary>The items currently rendered: provider results in server mode, <see cref="Items"/> otherwise.</summary>
-    private IReadOnlyList<TItem> EffectiveItems => IsServerMode ? _providedItems : Items?.ToArray() ?? Array.Empty<TItem>();
+    private IReadOnlyList<TItem> EffectiveItems
+    {
+        get
+        {
+            if (IsServerMode)
+            {
+                return _providedItems;
+            }
+
+            var items = Items;
+            if (items is null)
+            {
+                return Array.Empty<TItem>();
+            }
+
+            if (ReferenceEquals(_normalizedItemsSource, items) && _normalizedItems is not null)
+            {
+                return _normalizedItems;
+            }
+
+            var normalized = items as IReadOnlyList<TItem> ?? items.ToArray();
+            _normalizedItemsSource = items;
+            _normalizedItems = normalized;
+            return normalized;
+        }
+    }
 
     /// <summary>True when no registered item matches the current query.</summary>
     public bool IsEmpty => !IsLoading && !_items.Any(item => Matches(item));
@@ -361,8 +408,38 @@ public partial class Combobox<TItem> : ShadcnFloatingFieldRoot, IComboboxContext
 
     /// <summary>True when the item value is selected.</summary>
     public bool IsSelected(TItem? value) => Multiple
-        ? SelectedValues.Any(candidate => ItemComparer.Equals(candidate!, value!))
+        ? SelectedLookup.Contains(value!)
         : ItemComparer.Equals(SelectedValue!, value!);
+
+    private HashSet<TItem> SelectedLookup
+    {
+        get
+        {
+            var current = SelectedValues;
+            var comparer = ItemComparer;
+            if (_selectedLookup is not null
+                && ReferenceEquals(_selectedLookupSource, current)
+                && _selectedLookupCount == current.Count
+                && ReferenceEquals(_selectedLookupComparer, comparer))
+            {
+                return _selectedLookup;
+            }
+
+            var lookup = new HashSet<TItem>(comparer);
+            for (var index = 0; index < current.Count; index++)
+            {
+                lookup.Add(current[index]!);
+            }
+
+            _selectedLookup = lookup;
+            _selectedLookupSource = current;
+            _selectedLookupCount = current.Count;
+            _selectedLookupComparer = comparer;
+            return lookup;
+        }
+    }
+
+    private void InvalidateSelectedLookup() => _selectedLookup = null;
 
     /// <summary>True when new values may be created from the typed text (multiple, enabled only).</summary>
     public bool CanCreate => Creatable && Multiple && !Disabled;
@@ -396,20 +473,69 @@ public partial class Combobox<TItem> : ShadcnFloatingFieldRoot, IComboboxContext
     {
         get
         {
+            IReadOnlyList<TItem> source;
+            object sourceToken;
+            int version;
             if (IsServerMode)
             {
-                return _providedItems.Where(item => !(ItemDisabled?.Invoke(item) ?? false)).ToArray();
+                source = _providedItems;
+                sourceToken = _providedItems;
+                version = _providedVersion;
             }
-
-            if (Items is not null)
+            else if (Items is not null)
             {
-                return ClientFilteredItems.Where(item => !(ItemDisabled?.Invoke(item) ?? false)).ToArray();
+                source = ClientFilteredItems;
+                sourceToken = source;
+                version = _providedVersion;
+            }
+            else
+            {
+                source = Array.Empty<TItem>();
+                sourceToken = _items;
+                version = _itemsVersion;
             }
 
-            return _items
-                .Where(item => !item.Disabled && Matches(item))
-                .Select(item => item.Value!)
-                .ToArray();
+            var key = ((object?)sourceToken, version, ItemDisabled, Items is null ? _filter : null);
+            if (_candidatesKey is not null
+                && _candidatesKey.Value.Source == key.Item1
+                && _candidatesKey.Value.Version == key.Item2
+                && ReferenceEquals(_candidatesKey.Value.Disabled, key.Item3)
+                && string.Equals(_candidatesKey.Value.Filter, key.Item4, StringComparison.Ordinal)
+                && _candidatesCache is not null)
+            {
+                return _candidatesCache;
+            }
+
+            List<TItem> values;
+            if (IsServerMode || Items is not null)
+            {
+                var disabled = ItemDisabled;
+                values = new List<TItem>(source.Count);
+                for (var index = 0; index < source.Count; index++)
+                {
+                    var item = source[index];
+                    if (!(disabled?.Invoke(item) ?? false))
+                    {
+                        values.Add(item);
+                    }
+                }
+            }
+            else
+            {
+                values = new List<TItem>(_items.Count);
+                for (var index = 0; index < _items.Count; index++)
+                {
+                    var item = _items[index];
+                    if (!item.Disabled && Matches(item))
+                    {
+                        values.Add(item.Value!);
+                    }
+                }
+            }
+
+            _candidatesKey = key;
+            _candidatesCache = values;
+            return values;
         }
     }
 
@@ -417,8 +543,28 @@ public partial class Combobox<TItem> : ShadcnFloatingFieldRoot, IComboboxContext
     public bool ShowSelectAll => Multiple && SelectAll && SelectAllCandidates.Count > 0;
 
     /// <summary>True when every currently loaded/filtered option is selected.</summary>
-    public bool IsAllSelected =>
-        SelectAllCandidates.Count > 0 && SelectAllCandidates.All(value => IsSelected(value));
+    public bool IsAllSelected
+    {
+        get
+        {
+            var candidates = SelectAllCandidates;
+            if (candidates.Count == 0)
+            {
+                return false;
+            }
+
+            var lookup = SelectedLookup;
+            for (var index = 0; index < candidates.Count; index++)
+            {
+                if (!lookup.Contains(candidates[index]!))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+    }
 
     /// <summary>
     /// Toggles every currently loaded/filtered, enabled option of a multiple combobox. When all are
@@ -438,9 +584,11 @@ public partial class Combobox<TItem> : ShadcnFloatingFieldRoot, IComboboxContext
         }
 
         var next = SelectedValues.ToList();
-        if (candidates.All(value => next.Any(candidate => ItemComparer.Equals(candidate!, value))))
+        var selected = new HashSet<TItem>(next!, ItemComparer);
+        var candidateSet = new HashSet<TItem>(candidates!, ItemComparer);
+        if (candidates.All(candidate => selected.Contains(candidate!)))
         {
-            next.RemoveAll(value => candidates.Any(candidate => ItemComparer.Equals(candidate!, value)));
+            next.RemoveAll(value => candidateSet.Contains(value!));
         }
         else
         {
@@ -451,9 +599,10 @@ public partial class Combobox<TItem> : ShadcnFloatingFieldRoot, IComboboxContext
                     break;
                 }
 
-                if (!next.Any(value => ItemComparer.Equals(value!, candidate)))
+                if (!selected.Contains(candidate!))
                 {
                     next.Add(candidate);
+                    selected.Add(candidate!);
                 }
             }
         }
@@ -468,6 +617,7 @@ public partial class Combobox<TItem> : ShadcnFloatingFieldRoot, IComboboxContext
             _uncontrolledValues.AddRange(next);
         }
 
+        InvalidateSelectedLookup();
         Changed?.Invoke();
         await ValuesChanged.InvokeAsync(next);
         EditContextBridge.NotifyFieldChanged(CurrentEditContext, BoundExpression);
@@ -479,46 +629,80 @@ public partial class Combobox<TItem> : ShadcnFloatingFieldRoot, IComboboxContext
     {
         get
         {
-            var items = Items;
-            if (items is null || IsServerMode || IsManualMode)
+            var all = EffectiveItems;
+            if (IsServerMode || IsManualMode || all.Count == 0)
             {
-                return items as IReadOnlyList<TItem> ?? items?.ToArray() ?? Array.Empty<TItem>();
+                return all;
             }
 
             var query = _filter;
             if (string.IsNullOrWhiteSpace(query))
             {
-                return items as IReadOnlyList<TItem> ?? items.ToArray();
+                return all;
             }
 
-            return items.Where(MatchesValue).ToArray();
+            var custom = CustomFilter;
+            var stringifier = ToStringFunc;
+            if (ReferenceEquals(_filteredItemsBase, all)
+                && string.Equals(_filteredItemsText, query, StringComparison.Ordinal)
+                && ReferenceEquals(_filteredItemsCustom, custom)
+                && ReferenceEquals(_filteredItemsStringifier, stringifier)
+                && _filteredItemsVersion == _itemsVersion
+                && _filteredItems is not null)
+            {
+                return _filteredItems;
+            }
+
+            var trimmed = query.Trim();
+            var filtered = new List<TItem>(all.Count);
+            for (var index = 0; index < all.Count; index++)
+            {
+                var item = all[index];
+                var matches = custom is not null
+                    ? custom(item, trimmed)
+                    : (TextOf(item) ?? string.Empty).Contains(trimmed, StringComparison.OrdinalIgnoreCase);
+                if (matches)
+                {
+                    filtered.Add(item);
+                }
+            }
+
+            _filteredItemsBase = all;
+            _filteredItemsText = query;
+            _filteredItemsCustom = custom;
+            _filteredItemsStringifier = stringifier;
+            _filteredItemsVersion = _itemsVersion;
+            _filteredItems = filtered;
+            return filtered;
         }
     }
 
-    private bool MatchesValue(TItem item) =>
-        CustomFilter is not null
-            ? CustomFilter(item, _filter!.Trim())
-            : (TextOf(item) ?? string.Empty).Contains(_filter!.Trim(), StringComparison.OrdinalIgnoreCase);
+    private bool MatchesValue(TItem item)
+    {
+        var query = _filter?.Trim() ?? string.Empty;
+        return CustomFilter is not null
+            ? CustomFilter(item, query)
+            : (TextOf(item) ?? string.Empty).Contains(query, StringComparison.OrdinalIgnoreCase);
+    }
 
     private void BuildItemsContent(RenderTreeBuilder builder)
     {
-        var items = Virtualize && !IsServerMode && Items is not null
-            ? ClientFilteredItems
-            : EffectiveItems;
+        var allItems = EffectiveItems;
+        var visible = IsServerMode || IsManualMode ? allItems : ClientFilteredItems;
         var sequence = 0;
 
-        if (Virtualize && !IsServerMode && Items is not null && items.Count > 0)
+        if (Virtualize && !IsServerMode && Items is not null && visible.Count > 0)
         {
             // The virtualizer hands the template one item at a time, so the total is captured once
             // and the position is looked up per rendered item instead of materializing an index for
             // the whole list on every render.
-            var total = items.Count;
+            var total = visible.Count;
             builder.OpenComponent<Microsoft.AspNetCore.Components.Web.Virtualization.Virtualize<TItem>>(0);
-            builder.AddAttribute(1, "Items", items as ICollection<TItem> ?? items.ToList());
+            builder.AddAttribute(1, "Items", visible as ICollection<TItem> ?? visible.ToList());
             builder.AddAttribute(2, "ItemSize", VirtualizeItemSize);
             builder.AddAttribute(3, "OverscanCount", 3);
             builder.AddAttribute(4, "ChildContent", (RenderFragment<TItem>)(item =>
-                content => AddItem(content, 0, item, total, PositionOf(items, item))));
+                content => AddItem(content, 0, item, total, PositionOf(visible, item))));
             builder.CloseComponent();
         }
         else
@@ -527,22 +711,21 @@ public partial class Combobox<TItem> : ShadcnFloatingFieldRoot, IComboboxContext
             // (ComboboxItem.Visible), so the reported size and position must follow the visible
             // subset: a client filter narrows it, a provider page is it, and a provider that also
             // reports a total gives the real set size.
-            var visible = IsServerMode || IsManualMode ? items : ClientFilteredItems;
             var setSize = IsServerMode ? _providedTotalCount ?? 0 : visible.Count;
 
             // ClientFilteredItems filters Items without reordering it, so the visible subset is a
             // subsequence of the rendered one and one forward cursor yields every position in O(n).
             var cursor = 0;
-            for (var index = 0; index < items.Count; index++)
+            for (var index = 0; index < allItems.Count; index++)
             {
                 var position = 0;
                 if (cursor < visible.Count
-                    && EqualityComparer<TItem>.Default.Equals(visible[cursor], items[index]))
+                    && EqualityComparer<TItem>.Default.Equals(visible[cursor], allItems[index]))
                 {
                     position = ++cursor;
                 }
 
-                AddItem(builder, sequence, items[index], setSize, position);
+                AddItem(builder, sequence, allItems[index], setSize, position);
                 sequence += 10;
             }
         }
@@ -614,58 +797,124 @@ public partial class Combobox<TItem> : ShadcnFloatingFieldRoot, IComboboxContext
 
         _loadError = null;
         _providedItems.Clear();
+        _providedVersion++;
         QueueProviderRequest(SearchValue);
         await InvokeAsync(StateHasChanged);
     }
 
     private void AddItem(RenderTreeBuilder builder, int sequence, TItem item, int setSize, int position)
     {
+        var text = TextOf(item);
         builder.OpenComponent<ComboboxItem<TItem>>(sequence);
         builder.AddAttribute(sequence + 1, "Value", item);
-        builder.AddAttribute(sequence + 2, "Text", TextOf(item));
+        builder.AddAttribute(sequence + 2, "Text", text);
         builder.AddAttribute(sequence + 3, "Disabled", ItemDisabled?.Invoke(item) ?? false);
-        builder.AddAttribute(sequence + 4, "ChildContent", RenderItemContent(item));
+        builder.AddAttribute(sequence + 4, "ChildContent", RenderItemContent(item, text));
         builder.AddAttribute(sequence + 5, nameof(ComboboxItem<TItem>.AriaSetSize), setSize);
         builder.AddAttribute(sequence + 6, nameof(ComboboxItem<TItem>.AriaPosInSet), position);
         builder.CloseComponent();
     }
 
     /// <summary>The 1-based position of <paramref name="item"/> in the rendered list; 0 when it is absent.</summary>
-    private static int PositionOf(IReadOnlyList<TItem> items, TItem item)
+    private int PositionOf(IReadOnlyList<TItem> items, TItem item)
     {
-        var comparer = EqualityComparer<TItem>.Default;
-        for (var index = 0; index < items.Count; index++)
+        if (!ReferenceEquals(_positionSource, items) || _positions is null || _positions.Count + (_nullPosition is null ? 0 : 1) != items.Count)
         {
-            if (comparer.Equals(items[index], item))
+            var positions = new Dictionary<TItem, int>(items.Count, EqualityComparer<TItem>.Default);
+            _nullPosition = null;
+            for (var index = 0; index < items.Count; index++)
             {
-                return index + 1;
+                if (items[index] is null)
+                {
+                    _nullPosition ??= index + 1;
+                }
+                else
+                {
+                    positions.TryAdd(items[index], index + 1);
+                }
             }
+
+            _positionSource = items;
+            _positions = positions;
         }
 
-        return 0;
+        if (item is null)
+        {
+            return _nullPosition ?? 0;
+        }
+
+        return _positions.TryGetValue(item, out var position) ? position : 0;
     }
 
-    private RenderFragment RenderItemContent(TItem item) =>
+    private RenderFragment RenderItemContent(TItem item, string? text) =>
         ItemTemplate is not null
             ? ItemTemplate(item)
-            : content => content.AddContent(0, TextOf(item));
+            : content => content.AddContent(0, text);
 
     /// <summary>True when <paramref name="value"/> is already selected.</summary>
     public bool HasValue(TItem? value) =>
-        value is not null && SelectedValues.Any(candidate => ItemComparer.Equals(candidate!, value));
+        value is not null && SelectedLookup.Contains(value);
 
     /// <summary>True when <paramref name="text"/> is already represented by a selected value.</summary>
-    private bool HasSelectedText(string? text) =>
-        text is not null && SelectedValues.Any(candidate =>
-            string.Equals(TextOf(candidate), text, StringComparison.Ordinal));
+    private bool HasSelectedText(string? text)
+    {
+        if (text is null)
+        {
+            return false;
+        }
+
+        var values = SelectedValues;
+        for (var index = 0; index < values.Count; index++)
+        {
+            if (string.Equals(TextOf(values[index]), text, StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     /// <summary>The label of the selected value, or <c>null</c>.</summary>
-    public string? TextOf(TItem? value) =>
-        value is null
-            ? null
-            : _items.FindLast(item => ItemComparer.Equals(item.Value!, value))?.Label
-              ?? ToStringFunc?.Invoke(value)
-              ?? value.ToString();
+    public string? TextOf(TItem? value)
+    {
+        if (value is null)
+        {
+            return null;
+        }
+
+        if (Items is null && ItemsProvider is null)
+        {
+            EnsureItemLookup();
+            if (_itemLookup!.TryGetValue(value, out var item))
+            {
+                return item.Label;
+            }
+        }
+
+        return ToStringFunc?.Invoke(value) ?? value.ToString();
+    }
+
+    private void EnsureItemLookup()
+    {
+        if (_itemLookup is not null && _itemLookupVersion == _itemsVersion)
+        {
+            return;
+        }
+
+        var lookup = new Dictionary<TItem, ComboboxItem<TItem>>(ItemComparer);
+        for (var index = 0; index < _items.Count; index++)
+        {
+            var item = _items[index];
+            if (item.Value is not null)
+            {
+                lookup[item.Value] = item;
+            }
+        }
+
+        _itemLookup = lookup;
+        _itemLookupVersion = _itemsVersion;
+    }
 
     /// <summary>True when the item matches the current query.</summary>
     public bool Matches(ComboboxItem<TItem> item)
@@ -703,6 +952,7 @@ public partial class Combobox<TItem> : ShadcnFloatingFieldRoot, IComboboxContext
         }
 
         _items.Add(item);
+        _itemsVersion++;
         if (AutoHighlight || _highlightOnOpen)
         {
             if (_highlightedValue is null)
@@ -716,7 +966,13 @@ public partial class Combobox<TItem> : ShadcnFloatingFieldRoot, IComboboxContext
         _ = InvokeAsync(StateHasChanged);
     }
 
-    internal void Unregister(ComboboxItem<TItem> item) => _items.Remove(item);
+    internal void Unregister(ComboboxItem<TItem> item)
+    {
+        if (_items.Remove(item))
+        {
+            _itemsVersion++;
+        }
+    }
 
     /// <summary>Updates the search text and filters the list (locally, manually or through the provider).</summary>
     public async Task SetInputValueAsync(string? value)
@@ -740,6 +996,7 @@ public partial class Combobox<TItem> : ShadcnFloatingFieldRoot, IComboboxContext
             {
                 CancelProviderRequest();
                 _providedItems.Clear();
+                _providedVersion++;
                 _isLoading = false;
                 _loadError = null;
                 _highlightedValue = default;
@@ -818,6 +1075,7 @@ public partial class Combobox<TItem> : ShadcnFloatingFieldRoot, IComboboxContext
 
             _providedItems.Clear();
             _providedItems.AddRange(result.Items);
+            _providedVersion++;
             _providedTotalCount = result.TotalCount;
             _isLoading = false;
             _loadError = null;
@@ -888,6 +1146,7 @@ public partial class Combobox<TItem> : ShadcnFloatingFieldRoot, IComboboxContext
             if (IsServerMode)
             {
                 _providedItems.Clear();
+                _providedVersion++;
                 QueueProviderRequest(null);
             }
         }
@@ -940,6 +1199,7 @@ public partial class Combobox<TItem> : ShadcnFloatingFieldRoot, IComboboxContext
                 _uncontrolledValues.AddRange(next);
             }
 
+            InvalidateSelectedLookup();
             _query = null;
             _filter = null;
             if (InputValueChanged.HasDelegate)
@@ -1013,6 +1273,7 @@ public partial class Combobox<TItem> : ShadcnFloatingFieldRoot, IComboboxContext
             await ValueChanged.InvokeAsync(default);
         }
 
+        InvalidateSelectedLookup();
         EditContextBridge.NotifyFieldChanged(CurrentEditContext, BoundExpression);
 
         _query = null;
@@ -1027,6 +1288,7 @@ public partial class Combobox<TItem> : ShadcnFloatingFieldRoot, IComboboxContext
         {
             CancelProviderRequest();
             _providedItems.Clear();
+            _providedVersion++;
             _isLoading = false;
             if (!Disabled)
             {
@@ -1060,6 +1322,7 @@ public partial class Combobox<TItem> : ShadcnFloatingFieldRoot, IComboboxContext
             _uncontrolledValues.AddRange(next);
         }
 
+        InvalidateSelectedLookup();
         Changed?.Invoke();
         await ValuesChanged.InvokeAsync(next);
         EditContextBridge.NotifyFieldChanged(CurrentEditContext, BoundExpression);
@@ -1227,6 +1490,7 @@ public partial class Combobox<TItem> : ShadcnFloatingFieldRoot, IComboboxContext
             _uncontrolledValues.AddRange(next);
         }
 
+        InvalidateSelectedLookup();
         _query = null;
         _filter = null;
         _highlightedValue = default;
@@ -1318,6 +1582,7 @@ public partial class Combobox<TItem> : ShadcnFloatingFieldRoot, IComboboxContext
             {
                 _lastValues.Clear();
                 _lastValues.AddRange(current);
+                InvalidateSelectedLookup();
                 changed = true;
             }
         }

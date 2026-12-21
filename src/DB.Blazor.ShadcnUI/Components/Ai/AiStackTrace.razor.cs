@@ -21,11 +21,53 @@ public partial class AiStackTrace : ShadcnPart
     [Parameter]
     public bool DefaultOpen { get; set; } = true;
 
-    private IReadOnlyList<AiStackFrame> AppFrames =>
-        Frames?.Where(frame => !frame.IsFramework).ToArray() ?? [];
+    private IReadOnlyList<AiStackFrame>? _splitSource;
+    private IReadOnlyList<AiStackFrame>? _appFrames;
+    private IReadOnlyList<AiStackFrame>? _frameworkFrames;
 
-    private IReadOnlyList<AiStackFrame> FrameworkFrames =>
-        Frames?.Where(frame => frame.IsFramework).ToArray() ?? [];
+    private IReadOnlyList<AiStackFrame> AppFrames
+    {
+        get
+        {
+            EnsureSplit();
+            return _appFrames!;
+        }
+    }
+
+    private IReadOnlyList<AiStackFrame> FrameworkFrames
+    {
+        get
+        {
+            EnsureSplit();
+            return _frameworkFrames!;
+        }
+    }
+
+    private void EnsureSplit()
+    {
+        if (ReferenceEquals(_splitSource, Frames) && _appFrames is not null && _frameworkFrames is not null)
+        {
+            return;
+        }
+
+        _splitSource = Frames;
+        if (Frames is null || Frames.Count == 0)
+        {
+            _appFrames = [];
+            _frameworkFrames = [];
+            return;
+        }
+
+        var app = new List<AiStackFrame>(Frames.Count);
+        var framework = new List<AiStackFrame>();
+        foreach (var frame in Frames)
+        {
+            (frame.IsFramework ? framework : app).Add(frame);
+        }
+
+        _appFrames = app;
+        _frameworkFrames = framework;
+    }
 
     private string Summary => ShadcnLocalizer.Format("Failed: {0}", Error);
 
