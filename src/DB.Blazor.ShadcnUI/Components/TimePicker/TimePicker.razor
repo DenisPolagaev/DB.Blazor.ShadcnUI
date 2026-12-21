@@ -141,9 +141,10 @@
                         @foreach (var option in PeriodOptions)
                         {
                             var selected = SelectedPeriod == option.Value;
-                            <div role="option" tabindex="-1" data-slot="time-picker-option"
+                            <div role="option" tabindex="@(selected ? 0 : -1)" data-slot="time-picker-option"
                                  data-value="@option.Value" aria-selected="@(selected ? "true" : "false")"
-                                 class="@OptionClasses(selected)"
+                                 class="@OptionClasses(selected)" @ref="_periodRefs[option.Value]"
+                                 @onkeydown="args => HandleColumnKeyDownAsync(args, PeriodOptions, SelectedPeriod, SelectPeriodAsync, _periodRefs)"
                                  @onclick="() => SelectPeriodAsync(option.Value)">@option.Label</div>
                         }
                     </div>

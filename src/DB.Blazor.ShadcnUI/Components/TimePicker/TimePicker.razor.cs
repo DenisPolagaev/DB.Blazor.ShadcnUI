@@ -33,6 +33,7 @@ public partial class TimePicker : ShadcnTextInputBase<TimeOnly?>
     private readonly Dictionary<int, ElementReference> _hourRefs = [];
     private readonly Dictionary<int, ElementReference> _minuteRefs = [];
     private readonly Dictionary<int, ElementReference> _secondRefs = [];
+    private readonly Dictionary<int, ElementReference> _periodRefs = [];
     private ElementReference _input;
     private Popover? _popover;
     private string _text = string.Empty;
@@ -332,6 +333,10 @@ public partial class TimePicker : ShadcnTextInputBase<TimeOnly?>
         if (Open != _lastOpen)
         {
             _lastOpen = Open;
+            _editing = false;
+            _text = Format(Value, Use24Hour, ShowSeconds);
+            _draft = Value;
+            _draftActive = Open && ShowTimeOkButton;
             if (Open)
             {
                 _scrollPending = true;
@@ -395,7 +400,7 @@ public partial class TimePicker : ShadcnTextInputBase<TimeOnly?>
 
     private async Task HandleBlurAsync(FocusEventArgs args)
     {
-        if (Disabled || !_editing)
+        if (Disabled || ReadOnly || !_editing)
         {
             return;
         }
@@ -682,7 +687,7 @@ public partial class TimePicker : ShadcnTextInputBase<TimeOnly?>
     /// <summary>Publishes the pending draft when the OK button is pressed.</summary>
     private async Task ConfirmAsync()
     {
-        if (Disabled)
+        if (Disabled || ReadOnly)
         {
             return;
         }
@@ -738,11 +743,22 @@ public partial class TimePicker : ShadcnTextInputBase<TimeOnly?>
         if (open && Disabled)
         {
             Open = false;
+            _lastOpen = false;
+            _editing = false;
+            _text = Format(Value, Use24Hour, ShowSeconds);
+            _draft = Value;
+            _draftActive = false;
             await InvokeAsync(StateHasChanged);
             return;
         }
 
+        if (Open == open)
+        {
+            return;
+        }
+
         Open = open;
+        _lastOpen = open;
         _editing = false;
         _text = Format(Value, Use24Hour, ShowSeconds);
 
@@ -814,6 +830,13 @@ public partial class TimePicker : ShadcnTextInputBase<TimeOnly?>
                 _secondRefs.TryGetValue(second, out var secondRef))
             {
                 await secondRef.FocusAsync();
+            }
+
+            if (!Use24Hour &&
+                SelectedPeriod is { } period &&
+                _periodRefs.TryGetValue(period, out var periodRef))
+            {
+                await periodRef.FocusAsync();
             }
 
             await _input.FocusAsync();

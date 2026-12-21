@@ -39,6 +39,7 @@
                disabled="@Disabled" readonly="@InputReadOnly"
                aria-label="@(AriaLabel ?? ShadcnLocalizer.Get("Date"))"
                aria-describedby="@FieldDescribedBy"
+               aria-required="@(Required ? "true" : null)"
                role="@(Inline ? null : "combobox")"
                aria-haspopup="@(Inline ? null : "dialog")"
                aria-expanded="@(Inline ? null : Open ? "true" : "false")"

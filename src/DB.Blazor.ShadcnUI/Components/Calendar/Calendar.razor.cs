@@ -366,9 +366,9 @@ public partial class Calendar : ShadcnComponent, IDisposable
         if (!ReferenceEquals(SelectedDates, _lastDatesParameter))
         {
             _lastDatesParameter = SelectedDates;
+            _dates.Clear();
             if (SelectedDates is not null)
             {
-                _dates.Clear();
                 _dates.AddRange(SelectedDates);
             }
         }
@@ -482,7 +482,8 @@ public partial class Calendar : ShadcnComponent, IDisposable
             }
 
             var day = FirstDayOf(CurrentMonth);
-            for (var guard = 0; guard < 42 && day < VisibleEnd; guard++, day = day.AddDays(1))
+            var limit = 42 * MonthsCount;
+            for (var guard = 0; guard < limit && day < VisibleEnd; guard++, day = day.AddDays(1))
             {
                 if (IsSelectable(day))
                 {
@@ -802,11 +803,15 @@ public partial class Calendar : ShadcnComponent, IDisposable
 
     private async Task MoveFocusAsync(DateOnly target, int step, bool extend)
     {
-        target = SkipDisabled(target, step);
+        if (!TryResolveFocusTarget(target, step, out target))
+        {
+            return;
+        }
+
         _focusedDate = target;
         InvalidateWeeks();
 
-        if (!IsOnScreen(target))
+        if (!IsOnScreen(target) || (!ShowOutsideDays && !IsVisibleMonth(target)))
         {
             await SetMonthAsync(FirstDayOf(target));
         }
@@ -842,29 +847,52 @@ public partial class Calendar : ShadcnComponent, IDisposable
         }
     }
 
-    private DateOnly SkipDisabled(DateOnly date, int step)
+    /// <summary>
+    /// Resolves the day keyboard navigation should focus. Hidden adjacent-month days only matter for
+    /// rendering, so crossing a month boundary is allowed here; the caller brings the target month
+    /// into view. When the direction has no selectable day before the bounds, the focus stays put
+    /// instead of jumping to an unrelated day.
+    /// </summary>
+    private bool TryResolveFocusTarget(DateOnly target, int step, out DateOnly resolved)
     {
-        if (step == 0 || IsSelectable(date))
+        resolved = target;
+        if (!IsDisabled(target))
         {
-            return date;
+            return true;
         }
 
-        var candidate = date;
+        if (step == 0)
+        {
+            return false;
+        }
+
+        var direction = Math.Sign(step);
+        var candidate = target;
         for (var guard = 0; guard < 366; guard++)
         {
-            if ((step < 0 && candidate == DateOnly.MinValue) || (step > 0 && candidate == DateOnly.MaxValue))
+            if (direction < 0)
             {
-                break;
+                if ((FromDate is { } from && candidate <= from) ||
+                    candidate.DayNumber + step < 0)
+                {
+                    return false;
+                }
+            }
+            else if ((ToDate is { } to && candidate >= to) ||
+                     candidate.DayNumber + step > DateOnly.MaxValue.DayNumber)
+            {
+                return false;
             }
 
             candidate = candidate.AddDays(step);
-            if (IsSelectable(candidate))
+            if (!IsDisabled(candidate))
             {
-                return candidate;
+                resolved = candidate;
+                return true;
             }
         }
 
-        return candidate;
+        return false;
     }
 
     private void HandleFocus(DateOnly date)
@@ -939,7 +967,7 @@ public partial class Calendar : ShadcnComponent, IDisposable
         await MonthChanged.InvokeAsync(first);
     }
 
-    private async Task ChangeMonthAsync(DateOnly month, ChangeEventArgs args)
+    private async Task ChangeMonthAsync(DateOnly month, int displayIndex, ChangeEventArgs args)
     {
         if (!int.TryParse(args.Value?.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var index)
             || index is < 0 or > 11)
@@ -947,10 +975,10 @@ public partial class Calendar : ShadcnComponent, IDisposable
             return;
         }
 
-        await SetMonthAsync(new DateOnly(month.Year, index + 1, 1));
+        await ChangeDisplayedMonthAsync(new DateOnly(month.Year, index + 1, 1), displayIndex);
     }
 
-    private async Task ChangeYearAsync(DateOnly month, ChangeEventArgs args)
+    private async Task ChangeYearAsync(DateOnly month, int displayIndex, ChangeEventArgs args)
     {
         if (!int.TryParse(args.Value?.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var year)
             || year is < 1 or > 9999)
@@ -958,7 +986,23 @@ public partial class Calendar : ShadcnComponent, IDisposable
             return;
         }
 
-        await SetMonthAsync(new DateOnly(year, month.Month, 1));
+        await ChangeDisplayedMonthAsync(new DateOnly(year, month.Month, 1), displayIndex);
+    }
+
+    /// <summary>
+    /// Applies a caption dropdown pick from the column at <paramref name="displayIndex"/>: the
+    /// picked month stays in that column instead of shifting the whole visible window.
+    /// </summary>
+    private Task ChangeDisplayedMonthAsync(DateOnly selectedMonth, int displayIndex)
+    {
+        var offset = Math.Max(0, displayIndex);
+        var totalMonths = ((selectedMonth.Year - 1) * 12) + (selectedMonth.Month - 1);
+        if (offset > 0 && totalMonths < offset)
+        {
+            return Task.CompletedTask;
+        }
+
+        return SetMonthAsync(selectedMonth.AddMonths(-offset));
     }
 
     private IEnumerable<int> YearOptions(DateOnly month)

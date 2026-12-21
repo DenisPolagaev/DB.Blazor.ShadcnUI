@@ -65,6 +65,10 @@ public partial class DateRangePicker : ShadcnTextInputBase<DateRange?>, IDisposa
     [Parameter]
     public int MinuteStep { get; set; } = 1;
 
+    /// <summary>Second grid of the time rows, forwarded to <see cref="TimePicker.SecondStep"/>; below one is treated as one.</summary>
+    [Parameter]
+    public int SecondsStep { get; set; } = 1;
+
     /// <summary>Earliest selectable date/time, inclusive.</summary>
     [Parameter]
     public DateTime? Min { get; set; }
@@ -108,11 +112,79 @@ public partial class DateRangePicker : ShadcnTextInputBase<DateRange?>, IDisposa
     [Parameter]
     public int NumberOfMonths { get; set; } = 2;
 
+    /// <summary>
+    /// Extra day matcher forwarded to <see cref="Calendar.DisabledDays"/>: a day for which this
+    /// returns <c>true</c> cannot be picked. <see cref="ShadcnFieldBase.Disabled"/> and
+    /// <c>ReadOnly</c> still disable every day regardless of this predicate.
+    /// </summary>
+    [Parameter]
+    public Func<DateOnly, bool>? DisabledDays { get; set; }
+
+    /// <summary>
+    /// Renders the calendar (and the optional time rows/footer) in place instead of inside a
+    /// popover. No trigger is rendered and no floating panel is created; the field still works
+    /// as a typable range input above the inline panel.
+    /// </summary>
+    [Parameter]
+    public bool Inline { get; set; }
+
+    /// <summary>
+    /// Overrides how typed range text is parsed. Return the parsed range or <c>null</c> to reject
+    /// the draft. The returned value is still normalized and clamped to <see cref="Min"/>/<see cref="Max"/>.
+    /// </summary>
+    [Parameter]
+    public Func<string, DateRange?>? ParseInput { get; set; }
+
+    /// <summary>
+    /// Customises a day cell: the fragment is appended to the day button content and receives the
+    /// cell's date.
+    /// </summary>
+    [Parameter]
+    public RenderFragment<DateOnly>? DateRender { get; set; }
+
+    /// <summary>Optional content rendered below the calendar/time panel as the popover footer.</summary>
+    [Parameter]
+    public RenderFragment? FooterTemplate { get; set; }
+
+    /// <summary>
+    /// The month the calendar opens on, independent of the selected value. When <c>null</c> the
+    /// calendar anchors on the range start or today.
+    /// </summary>
+    [Parameter]
+    public DateOnly? InitialViewDate { get; set; }
+
+    /// <summary>
+    /// Explicit bounds of the calendar's year dropdown. When set, the calendar caption switches to
+    /// the month/year dropdown so the range is visible and selectable.
+    /// </summary>
+    [Parameter]
+    public CalendarYearRange? YearRange { get; set; }
+
     /// <summary>The culture used for formatting and parsing.</summary>
     private CultureInfo EffectiveCulture => Culture ?? ShadcnLocalizer.CurrentCulture;
 
     /// <summary>The minute step actually applied; a non-positive value falls back to <c>1</c>.</summary>
     private int EffectiveMinuteStep => Math.Clamp(MinuteStep, 1, 60);
+
+    /// <summary>The second step actually applied; a non-positive value falls back to <c>1</c>.</summary>
+    private int EffectiveSecondsStep => Math.Clamp(SecondsStep, 1, 60);
+
+    /// <summary>
+    /// The earliest bound actually applied. An inverted <see cref="Min"/>/<see cref="Max"/> pair is
+    /// swapped so the calendar never receives an empty range.
+    /// </summary>
+    private DateTime? EffectiveMin => Min.HasValue && Max.HasValue && Min.Value > Max.Value ? Max : Min;
+
+    /// <summary>The latest bound actually applied; see <see cref="EffectiveMin"/>.</summary>
+    private DateTime? EffectiveMax => Min.HasValue && Max.HasValue && Min.Value > Max.Value ? Min : Max;
+
+    /// <summary>True when the year dropdown should be shown because <see cref="YearRange"/> is set.</summary>
+    private CalendarCaptionLayout CalendarCaption =>
+        YearRange is null ? CalendarCaptionLayout.Label : CalendarCaptionLayout.Dropdown;
+
+    /// <summary>The calendar day-content fragment, or <c>null</c> to keep the built-in content.</summary>
+    private RenderFragment<CalendarDay>? CalendarDayContent =>
+        DateRender is null ? null : RenderDayContent;
 
     /// <summary>The month count actually rendered.</summary>
     private int EffectiveMonths => Math.Max(1, NumberOfMonths);
@@ -127,13 +199,17 @@ public partial class DateRangePicker : ShadcnTextInputBase<DateRange?>, IDisposa
     private TimeOnly? SelectedEndTime => _endTime;
 
     /// <summary>The first day the calendar allows.</summary>
-    private DateOnly? FromDate => Min is { } min ? DateOnly.FromDateTime(min) : null;
+    private DateOnly? FromDate => EffectiveMin is { } min ? DateOnly.FromDateTime(min) : null;
 
     /// <summary>The last day the calendar allows.</summary>
-    private DateOnly? ToDate => Max is { } max ? DateOnly.FromDateTime(max) : null;
+    private DateOnly? ToDate => EffectiveMax is { } max ? DateOnly.FromDateTime(max) : null;
 
-    /// <summary>All days are non-selectable while the field is read-only (the calendar stays visible).</summary>
-    private Func<DateOnly, bool>? DisabledDays => Disabled || ReadOnly ? AlwaysDisabled : null;
+    /// <summary>
+    /// The effective day matcher: every day is disabled while the field is read-only/disabled,
+    /// otherwise the consumer's <see cref="DisabledDays"/> applies.
+    /// </summary>
+    private Func<DateOnly, bool>? EffectiveDisabledDays =>
+        Disabled || ReadOnly ? AlwaysDisabled : DisabledDays;
 
     /// <summary>The rendered text: the raw draft while editing, the formatted value otherwise.</summary>
     private string? RenderedText => _text ?? FormatRange(Value);
@@ -215,7 +291,9 @@ public partial class DateRangePicker : ShadcnTextInputBase<DateRange?>, IDisposa
         {
             _lastOpen = Open;
             _editing = false;
-            _text = FormatRange(NormalizeRange(Value));
+            var committed = NormalizeRange(Value);
+            AdoptNormalized(committed);
+            _text = FormatRange(committed);
         }
     }
 
@@ -322,6 +400,9 @@ public partial class DateRangePicker : ShadcnTextInputBase<DateRange?>, IDisposa
     private static DateTime AtMidnight(DateTime value) =>
         new(value.Year, value.Month, value.Day, 0, 0, 0, value.Kind);
 
+    /// <summary>Invokes <see cref="DateRender"/> for the calendar's day-content hook.</summary>
+    private RenderFragment RenderDayContent(CalendarDay day) => DateRender!.Invoke(day.Date);
+
     private DateTime Combine(DateOnly date, TimeOnly? time, DateTimeKind kind)
     {
         var clock = time ?? TimeOnly.MinValue;
@@ -421,12 +502,12 @@ public partial class DateRangePicker : ShadcnTextInputBase<DateRange?>, IDisposa
         if (!ShowTime)
         {
             var date = DateOnly.FromDateTime(endpoint);
-            if (Min is { } min && date < DateOnly.FromDateTime(min))
+            if (EffectiveMin is { } min && date < DateOnly.FromDateTime(min))
             {
                 return AtMidnight(min);
             }
 
-            if (Max is { } max && date > DateOnly.FromDateTime(max))
+            if (EffectiveMax is { } max && date > DateOnly.FromDateTime(max))
             {
                 return AtMidnight(max);
             }
@@ -434,12 +515,12 @@ public partial class DateRangePicker : ShadcnTextInputBase<DateRange?>, IDisposa
             return AtMidnight(endpoint);
         }
 
-        if (Min is { } minValue && endpoint < minValue)
+        if (EffectiveMin is { } minValue && endpoint < minValue)
         {
             return minValue;
         }
 
-        if (Max is { } maxValue && endpoint > maxValue)
+        if (EffectiveMax is { } maxValue && endpoint > maxValue)
         {
             return maxValue;
         }
@@ -473,6 +554,17 @@ public partial class DateRangePicker : ShadcnTextInputBase<DateRange?>, IDisposa
     private bool TryParseDraft(string text, out DateRange value)
     {
         value = DateRange.Empty;
+        if (ParseInput is { } parse)
+        {
+            if (parse(text) is { } custom)
+            {
+                value = custom;
+                return true;
+            }
+
+            return false;
+        }
+
         var kind = KindOf(Value);
 
         if (!TrySplit(text, out var left, out var right))
@@ -621,6 +713,10 @@ public partial class DateRangePicker : ShadcnTextInputBase<DateRange?>, IDisposa
         var kind = KindOf(Value);
         var start = Combine(range.From.Value, _startTime ?? TimeOnly.MinValue, kind);
         var end = Combine(range.To.Value, _endTime ?? TimeOnly.MinValue, kind);
+        if (range.From.Value == range.To.Value && end < start)
+        {
+            end = start;
+        }
 
         await SetValueAsync(new DateRange(start, end));
         await ClosePickerAsync();
@@ -634,6 +730,28 @@ public partial class DateRangePicker : ShadcnTextInputBase<DateRange?>, IDisposa
         }
 
         _startTime = time;
+        if (_range.From is { } from && _range.To is { } to && from == to &&
+            _startTime is { } startClock && _endTime is { } endClock && startClock > endClock)
+        {
+            _endTime = startClock;
+        }
+
+        if (_range.To is null)
+        {
+            // A committed start-only range still publishes its time; a pending first click waits
+            // for the second click before changing the bound value.
+            if (_range.From is { } pendingFrom &&
+                Value is { Start: { } committedStart, End: null } &&
+                DateOnly.FromDateTime(committedStart) == pendingFrom)
+            {
+                var kind = KindOf(Value);
+                var startValue = Combine(pendingFrom, _startTime ?? TimeOnly.MinValue, kind);
+                await SetValueAsync(new DateRange(startValue, null));
+            }
+
+            return;
+        }
+
         await PublishTimesAsync();
     }
 
@@ -645,6 +763,12 @@ public partial class DateRangePicker : ShadcnTextInputBase<DateRange?>, IDisposa
         }
 
         _endTime = time;
+        if (_range.From is { } from && _range.To is { } to && from == to &&
+            _startTime is { } start && _endTime is { } end && end < start)
+        {
+            _startTime = end;
+        }
+
         await PublishTimesAsync();
     }
 
@@ -697,6 +821,10 @@ public partial class DateRangePicker : ShadcnTextInputBase<DateRange?>, IDisposa
         {
             Open = false;
             _lastOpen = false;
+            _editing = false;
+            var committedRange = NormalizeRange(Value);
+            AdoptNormalized(committedRange);
+            _text = FormatRange(committedRange);
             await InvokeAsync(StateHasChanged);
             return;
         }
@@ -709,13 +837,15 @@ public partial class DateRangePicker : ShadcnTextInputBase<DateRange?>, IDisposa
         Open = open;
         _lastOpen = open;
         _editing = false;
-        _text = FormatRange(NormalizeRange(Value));
+        var committed = NormalizeRange(Value);
+        AdoptNormalized(committed);
+        _text = FormatRange(committed);
         await OpenChanged.InvokeAsync(open);
     }
 
     private async Task OpenPickerAsync()
     {
-        if (Disabled)
+        if (Disabled || Inline)
         {
             return;
         }

@@ -143,9 +143,55 @@ internal static class DateInputFormat
     }
 
     /// <summary>True when a .NET format string carries a time-of-day segment.</summary>
-    public static bool HasTimeSegment(string format) =>
-        format.IndexOfAny(['H', 'h', 'm', 's', 't', 'f']) >= 0 ||
-        format is "g" or "G" or "o" or "O" or "u" or "U" or "R" or "r";
+    public static bool HasTimeSegment(string format)
+    {
+        if (string.IsNullOrEmpty(format))
+        {
+            return false;
+        }
+
+        if (format.Length == 1)
+        {
+            return format[0] is 'f' or 'F' or 'g' or 'G' or 'o' or 'O' or 'u' or 'U'
+                or 'r' or 'R' or 't' or 'T' or 's' or 'S';
+        }
+
+        var inQuote = false;
+        var quote = '\0';
+        for (var index = 0; index < format.Length; index++)
+        {
+            var character = format[index];
+            if (character == '\\')
+            {
+                index++;
+                continue;
+            }
+
+            if (inQuote)
+            {
+                if (character == quote)
+                {
+                    inQuote = false;
+                }
+
+                continue;
+            }
+
+            if (character is '\'' or '"')
+            {
+                inQuote = true;
+                quote = character;
+                continue;
+            }
+
+            if (character is 'H' or 'h' or 'm' or 's' or 't' or 'f')
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     /// <summary>
     /// True when the text contains a date-like marker: a date separator or a run of at least four

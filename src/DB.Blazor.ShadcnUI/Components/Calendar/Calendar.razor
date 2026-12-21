@@ -40,6 +40,7 @@
         @for (var monthIndex = 0; monthIndex < VisibleMonths.Count; monthIndex++)
         {
             var month = VisibleMonths[monthIndex];
+            var displayIndex = monthIndex;
             <div class="@MonthClasses">
                 <div class="@MonthCaptionClasses">
                     @if (MonthCaption is { } caption)
@@ -62,7 +63,7 @@
                                     }
                                 </span>
                                 <select class="@DropdownClasses" aria-label="@ShadcnLocalizer.Get("Choose the Month")"
-                                        @onchange="@(args => ChangeMonthAsync(month, args))">
+                                        @onchange="@(args => ChangeMonthAsync(month, displayIndex, args))">
                                     @for (var index = 1; index <= 12; index++)
                                     {
                                         <option value="@(index - 1)" selected="@(index == month.Month)">@MonthDropdownLabel(month.Year, index)</option>
@@ -82,7 +83,7 @@
                                     }
                                 </span>
                                 <select class="@DropdownClasses" aria-label="@ShadcnLocalizer.Get("Choose the Year")"
-                                        @onchange="@(args => ChangeYearAsync(month, args))">
+                                        @onchange="@(args => ChangeYearAsync(month, displayIndex, args))">
                                     @foreach (var year in YearOptions(month))
                                     {
                                         <option value="@year" selected="@(year == month.Year)">@YearText(year)</option>

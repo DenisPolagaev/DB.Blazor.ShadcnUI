@@ -167,6 +167,13 @@ public partial class DatePicker : ShadcnTextInputBase<DateTime?>, IDisposable
     public EventCallback<IReadOnlyList<DateOnly>> ValuesChanged { get; set; }
 
     /// <summary>
+    /// Expression for the multiple selection when the picker is used inside an <c>EditForm</c>.
+    /// Used instead of <see cref="ShadcnValueBase{TValue}.ValueExpression"/> while <see cref="Multiple"/> is set.
+    /// </summary>
+    [Parameter]
+    public System.Linq.Expressions.Expression<Func<IReadOnlyList<DateOnly>>>? ValuesExpression { get; set; }
+
+    /// <summary>
     /// Initial selection of an uncontrolled <see cref="Multiple"/> picker; read once, so a later
     /// parent change must go through <see cref="Values"/>.
     /// </summary>
@@ -263,6 +270,10 @@ public partial class DatePicker : ShadcnTextInputBase<DateTime?>, IDisposable
     /// </summary>
     private string? NestedTimeId => EffectiveId is { } id ? string.Concat(id, "-time") : null;
 
+    /// <summary>The expression the form notification uses, matching the active selection mode.</summary>
+    private System.Linq.Expressions.Expression? BoundExpression =>
+        Multiple ? (System.Linq.Expressions.Expression?)ValuesExpression ?? ValueExpression : ValueExpression;
+
     /// <summary>True when the bound field currently has validation messages.</summary>
     private bool IsInvalid
     {
@@ -280,7 +291,7 @@ public partial class DatePicker : ShadcnTextInputBase<DateTime?>, IDisposable
                 }
             }
 
-            return EditContextBridge.IsInvalid(CurrentEditContext, ValueExpression);
+            return EditContextBridge.IsInvalid(CurrentEditContext, BoundExpression);
         }
     }
 
@@ -321,6 +332,7 @@ public partial class DatePicker : ShadcnTextInputBase<DateTime?>, IDisposable
         {
             _lastOpen = Open;
             _editing = false;
+            AdoptValue(Value);
             _text = FormatValue(Value);
         }
 
@@ -343,6 +355,11 @@ public partial class DatePicker : ShadcnTextInputBase<DateTime?>, IDisposable
                 _dates.Clear();
                 _dates.AddRange(Values);
                 _datesView = Values;
+            }
+            else if (Multiple)
+            {
+                _dates.Clear();
+                _datesView = Array.Empty<DateOnly>();
             }
         }
     }
@@ -505,6 +522,7 @@ public partial class DatePicker : ShadcnTextInputBase<DateTime?>, IDisposable
         _datesView = values;
         Values = values;
         await ValuesChanged.InvokeAsync(values);
+        EditContextBridge.NotifyFieldChanged(CurrentEditContext, BoundExpression);
         await InvokeAsync(StateHasChanged);
     }
 
@@ -520,6 +538,7 @@ public partial class DatePicker : ShadcnTextInputBase<DateTime?>, IDisposable
         _datesView = dates;
         Values = dates;
         await ValuesChanged.InvokeAsync(dates);
+        EditContextBridge.NotifyFieldChanged(CurrentEditContext, BoundExpression);
     }
 
     /// <summary>True when the extra attributes already carry <paramref name="name"/>.</summary>
@@ -706,7 +725,7 @@ public partial class DatePicker : ShadcnTextInputBase<DateTime?>, IDisposable
 
         Value = value;
         await ValueChanged.InvokeAsync(value);
-        EditContextBridge.NotifyFieldChanged(CurrentEditContext, ValueExpression);
+        EditContextBridge.NotifyFieldChanged(CurrentEditContext, BoundExpression);
     }
 
     private async Task HandleOpenChangedAsync(bool open)
@@ -715,6 +734,9 @@ public partial class DatePicker : ShadcnTextInputBase<DateTime?>, IDisposable
         {
             Open = false;
             _lastOpen = false;
+            _editing = false;
+            AdoptValue(Value);
+            _text = FormatValue(Value);
             await InvokeAsync(StateHasChanged);
             return;
         }
@@ -727,6 +749,7 @@ public partial class DatePicker : ShadcnTextInputBase<DateTime?>, IDisposable
         Open = open;
         _lastOpen = open;
         _editing = false;
+        AdoptValue(Value);
         _text = FormatValue(Value);
         await OpenChanged.InvokeAsync(open);
     }
