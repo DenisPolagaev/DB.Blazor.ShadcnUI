@@ -410,9 +410,12 @@ export function positionFloating(triggerId, panel, options = {}) {
   panel.style.position = "fixed";
 
   const rect = anchor.getBoundingClientRect();
-  // offsetWidth/offsetHeight are layout sizes: they ignore the enter animation's scale, so the
-  // placement is final on the first frame instead of jumping when the animation ends.
-  const size = { width: panel.offsetWidth, height: panel.offsetHeight };
+  // Read the natural layout height before applying the available-height limit: the panel's
+  // max-height references the variable set below, so once it is set offsetHeight is the
+  // visible (clipped) height rather than what the content wants. The flip decision needs
+  // the natural height, and the final placement needs the clipped one.
+  const naturalHeight = panel.offsetHeight;
+  const width = panel.offsetWidth;
 
   let resolved = side;
   const spaceTop = rect.top;
@@ -420,16 +423,32 @@ export function positionFloating(triggerId, panel, options = {}) {
   const spaceLeft = rect.left;
   const spaceRight = window.innerWidth - rect.right;
   if (avoidCollisions) {
-    if (side === "bottom" && spaceBottom < size.height + sideOffset + padding && spaceTop > spaceBottom) {
+    if (side === "bottom" && spaceBottom < naturalHeight + sideOffset + padding && spaceTop > spaceBottom) {
       resolved = "top";
-    } else if (side === "top" && spaceTop < size.height + sideOffset + padding && spaceBottom > spaceTop) {
+    } else if (side === "top" && spaceTop < naturalHeight + sideOffset + padding && spaceBottom > spaceTop) {
       resolved = "bottom";
-    } else if (side === "right" && spaceRight < size.width + sideOffset + padding && spaceLeft > spaceRight) {
+    } else if (side === "right" && spaceRight < width + sideOffset + padding && spaceLeft > spaceRight) {
       resolved = "left";
-    } else if (side === "left" && spaceLeft < size.width + sideOffset + padding && spaceRight > spaceLeft) {
+    } else if (side === "left" && spaceLeft < width + sideOffset + padding && spaceRight > spaceLeft) {
       resolved = "right";
     }
   }
+
+  // Radix limits a select/popover to the space available on the side it was placed, so a long
+  // list scrolls inside the viewport instead of pushing the panel to the top edge. Cap it
+  // before measuring the final height: a tall list measured uncapped used to clamp `top` to
+  // the top padding and then open as a full-height panel over its trigger.
+  if (options.availableHeightVar) {
+    const availableHeight =
+      resolved === "top"
+        ? Math.max(0, rect.top - sideOffset - padding)
+        : resolved === "bottom"
+          ? Math.max(0, window.innerHeight - rect.bottom - sideOffset - padding)
+          : Math.max(0, window.innerHeight - padding * 2);
+    panel.style.setProperty(options.availableHeightVar, `${availableHeight}px`);
+  }
+
+  const size = { width, height: panel.offsetHeight };
 
   let top;
   let left;
@@ -502,7 +521,13 @@ export function positionFloating(triggerId, panel, options = {}) {
   }
 
   if (options.availableHeightVar) {
-    panel.style.setProperty(options.availableHeightVar, `${Math.max(0, window.innerHeight - top - padding)}px`);
+    const availableHeight =
+      resolved === "top"
+        ? Math.max(0, rect.top - sideOffset - padding)
+        : resolved === "bottom"
+          ? Math.max(0, window.innerHeight - top - padding)
+          : Math.max(0, window.innerHeight - padding * 2);
+    panel.style.setProperty(options.availableHeightVar, `${availableHeight}px`);
   }
 
   if (options.anchorWidthVar) {
