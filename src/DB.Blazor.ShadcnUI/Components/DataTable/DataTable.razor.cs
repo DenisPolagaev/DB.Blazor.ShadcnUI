@@ -23,6 +23,7 @@ public partial class DataTable<TItem> : ShadcnComponent
     private readonly HashSet<string> _selected = new(StringComparer.Ordinal);
     private string? _selectionAnchorId;
     private readonly HashSet<string> _hiddenColumns = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, DataTableColumnPinning> _columnPinning = new(StringComparer.Ordinal);
     private readonly List<DataTableSortDescriptor> _sorting = new();
     private readonly Dictionary<string, string> _columnFilterText = new(StringComparer.Ordinal);
     private readonly Dictionary<string, HashSet<string>> _facetFilters = new(StringComparer.Ordinal);
@@ -34,17 +35,28 @@ public partial class DataTable<TItem> : ShadcnComponent
     private int _page = 1;
     private int _pageSize = 25;
     private int _pageSizeParameter;
+    private int _infinitePages = 1;
+    private string? _nextCursor;
+    private bool? _infiniteHasMoreOverride;
+    private bool _infiniteLoading;
     private string? _dragColumnId;
+    private DataTableDensity _density = DataTableDensity.Default;
+    private DataTableDensity? _densitySnapshot;
     private TableView? _view;
     private IReadOnlyList<DataTableColumn<TItem>>? _columnsSnapshot;
     private IReadOnlySet<string>? _selectedSnapshot;
     private IReadOnlySet<string>? _expandedSnapshot;
     private IReadOnlyList<string>? _columnOrderSnapshot;
+    private IReadOnlyList<DataTableSortDescriptor>? _sortingSnapshot;
+    private IReadOnlyList<DataTableSortDescriptor>? _defaultSortingSnapshot;
     private DataTableState? _stateSnapshot;
     private IReadOnlyList<string>? _stateGrouping;
 
     private ViewKey _viewKey;
     private IReadOnlyList<DataTableColumn<TItem>>? _orderedColumns;
+    private bool _detailSheetOpen;
+    private string? _detailSheetKey;
+    private DataTableLeaf? _detailSheetLeaf;
     private IReadOnlyList<DataTableColumn<TItem>>? _hideableColumns;
     private IReadOnlyList<DataTableColumn<TItem>>? _orderedHideableColumns;
     private int? _visibleHideableColumnCount;
@@ -112,6 +124,16 @@ public partial class DataTable<TItem> : ShadcnComponent
     /// <summary>The rows-per-page options rendered by the footer select.</summary>
     [Parameter]
     public IReadOnlyList<int> PageSizeOptions { get; set; } = new[] { 10, 20, 25, 30, 40, 50 };
+
+    /// <summary>
+    /// Enables the load-more infinite mode: the table renders a "Load more" row instead of the
+    /// pager. In client mode each click appends <see cref="PageSize"/> more rows; in
+    /// <see cref="LoadData"/> mode it sends <see cref="DataTableLoadDataArgs.Append"/> with the
+    /// previous <see cref="DataTableLoadDataArgs.Cursor"/> and the consumer appends the page to
+    /// <see cref="Items"/>. Works with <see cref="Virtualize"/>.
+    /// </summary>
+    [Parameter]
+    public bool InfiniteScroll { get; set; }
 
     /// <summary>
     /// Enables the selection column. Selection additionally requires <see cref="RowId"/>, so the
@@ -186,6 +208,22 @@ public partial class DataTable<TItem> : ShadcnComponent
     [Parameter]
     public string? EmptyText { get; set; }
 
+    /// <summary>Custom empty state rendered in place of <see cref="EmptyText"/> / the empty card.</summary>
+    [Parameter]
+    public RenderFragment? EmptyTemplate { get; set; }
+
+    /// <summary>Custom loading state rendered in place of the default loading row/card while <see cref="IsLoading"/> is on.</summary>
+    [Parameter]
+    public RenderFragment? LoadingTemplate { get; set; }
+
+    /// <summary>
+    /// Renders the command-palette filter button and dialog (search filterable columns, edit a
+    /// filter, clear all). Off by default; the keyboard shortcut Ctrl/Cmd+K and Ctrl/Cmd+Shift+F
+    /// opens the same dialog while enabled.
+    /// </summary>
+    [Parameter]
+    public bool ShowCommandFilter { get; set; }
+
     /// <summary>Controlled selection (<c>@bind-SelectedIds</c>); <c>null</c> keeps it internal.</summary>
     [Parameter]
     public IReadOnlySet<string>? SelectedIds { get; set; }
@@ -237,6 +275,23 @@ public partial class DataTable<TItem> : ShadcnComponent
     /// </summary>
     [Parameter]
     public EventCallback<IReadOnlyList<DataTableSortDescriptor>> SortingChanged { get; set; }
+
+    /// <summary>
+    /// Controlled sorting state (primary key first); <c>null</c> keeps the internal state. Takes
+    /// precedence over <see cref="DefaultSorting"/>; <see cref="State"/> wins over both. The sort
+    /// menu, column header menu and public <see cref="SetSortingAsync"/> report changes through
+    /// <see cref="SortingChanged"/>.
+    /// </summary>
+    [Parameter]
+    public IReadOnlyList<DataTableSortDescriptor>? Sorting { get; set; }
+
+    /// <summary>
+    /// Initial sorting used while <see cref="Sorting"/> and <see cref="State"/> are unset, for
+    /// example <c>new[] { new DataTableSortDescriptor("createdAt", DataTableSortDirection.Descending) }</c>.
+    /// A changed instance seeds the internal sorting again.
+    /// </summary>
+    [Parameter]
+    public IReadOnlyList<DataTableSortDescriptor>? DefaultSorting { get; set; }
 
     /// <summary>
     /// Raised with the active column filters whenever a text/faceted filter changes or resets,
@@ -332,6 +387,19 @@ public partial class DataTable<TItem> : ShadcnComponent
     [Parameter]
     public RenderFragment<TItem>? RowDetail { get; set; }
 
+    /// <summary>
+    /// Whether <see cref="RowDetail"/> expands inline (the default) or opens in a side
+    /// <see cref="Sheet"/>. The sheet shares the row expansion state and <see cref="ExpandedRowIdsChanged"/>.
+    /// </summary>
+    [Parameter]
+    public DataTableRowDetailMode RowDetailMode { get; set; } = DataTableRowDetailMode.Inline;
+
+    private bool HasSheetDetail => RowDetail is not null && RowDetailMode == DataTableRowDetailMode.Sheet;
+
+    private bool HasInlineDetail => RowDetail is not null && RowDetailMode == DataTableRowDetailMode.Inline;
+
+    private bool ShowExpandAllAction => CanExpand && ShowExpandAll && RowDetailMode == DataTableRowDetailMode.Inline;
+
     /// <summary>Whether a row can expand (<c>getRowCanExpand</c>); all rows can when omitted.</summary>
     [Parameter]
     public Func<TItem, bool>? RowCanExpand { get; set; }
@@ -358,6 +426,13 @@ public partial class DataTable<TItem> : ShadcnComponent
     /// <summary>Raised with the complete column-id order after a drag reorder.</summary>
     [Parameter]
     public EventCallback<IReadOnlyList<string>> ColumnOrderChanged { get; set; }
+
+    /// <summary>
+    /// Raised with the complete pinning state after a column is pinned, unpinned or moved to the
+    /// other side (header menu or View menu).
+    /// </summary>
+    [Parameter]
+    public EventCallback<DataTableColumnPinningState> ColumnPinningChanged { get; set; }
 
     /// <summary>
     /// How the toolbar renders column filters: the compact text/faceted controls
@@ -450,6 +525,20 @@ public partial class DataTable<TItem> : ShadcnComponent
     public DataTableDensity Density { get; set; } = DataTableDensity.Default;
 
     /// <summary>
+    /// Raised when <see cref="ShowDensityPicker"/> changes the density, or when
+    /// <see cref="ResetViewAsync"/> restores the declared <see cref="Density"/>.
+    /// </summary>
+    [Parameter]
+    public EventCallback<DataTableDensity> DensityChanged { get; set; }
+
+    /// <summary>
+    /// Renders a density picker (Default / Compact) in the toolbar. Off by default, so a table
+    /// without it keeps the declared <see cref="Density"/>.
+    /// </summary>
+    [Parameter]
+    public bool ShowDensityPicker { get; set; }
+
+    /// <summary>
     /// Renders the toolbar "View" column picker (the visibility checkboxes and the drag order). It
     /// only appears when at least one column is <see cref="DataTableColumn{TItem}.Hideable"/>.
     /// Defaults to <c>true</c>.
@@ -460,6 +549,30 @@ public partial class DataTable<TItem> : ShadcnComponent
     /// <summary>Label of the column-picker button. Defaults to the localized "View", like upstream.</summary>
     [Parameter]
     public string? ColumnPickerLabel { get; set; }
+
+    /// <summary>
+    /// Renders the multi-column <see cref="DataTableSortMenu{TItem}"/> in the toolbar when at least
+    /// one column is sortable. Off by default, so the default shadcn header-menu-only table stays
+    /// unchanged.
+    /// </summary>
+    [Parameter]
+    public bool ShowSortMenu { get; set; }
+
+    /// <summary>
+    /// Keeps the header row visible while the rows scroll. Pair it with <see cref="MaxHeight"/> for
+    /// an internal scroll container, or leave <see cref="MaxHeight"/> unset when an ancestor scrolls.
+    /// Off by default, so a plain table renders exactly as before.
+    /// </summary>
+    [Parameter]
+    public bool StickyHeader { get; set; }
+
+    /// <summary>
+    /// Maximum height of the table's own scroll container, in CSS pixels. A positive value makes the
+    /// wrapper scroll vertically and horizontally, which <see cref="StickyHeader"/> and
+    /// <see cref="Virtualize"/> can use without an external scroll ancestor.
+    /// </summary>
+    [Parameter]
+    public double? MaxHeight { get; set; }
 
     private string EffectiveColumnPickerLabel => ColumnPickerLabel ?? ShadcnLocalizer.Get("View");
 
@@ -473,12 +586,48 @@ public partial class DataTable<TItem> : ShadcnComponent
     [Parameter]
     public RenderFragment? ToolbarContent { get; set; }
 
+    private bool HasInternalScroll => MaxHeight is > 0d;
+
+    private bool HasScrollContainer => HasInternalScroll || StickyHeader;
+
+    private string? ScrollStyle => HasInternalScroll
+        ? "max-height: " + MaxHeight!.Value.ToString(CultureInfo.InvariantCulture) + "px"
+        : null;
+
+    private string? StickyHeaderClass => StickyHeader ? "sticky top-0 z-20 bg-background" : null;
+
     /// <summary>Whether any filter surface renders in the toolbar's leading container.</summary>
     private bool HasToolbarFilters => ShowGlobalFilter || ShowFilterBar || ShowFilterMenu;
 
-    /// <summary>Whether any trailing toolbar action renders (expand all, add row, column picker).</summary>
+    /// <summary>Whether any trailing toolbar action renders (expand all, add row, sort menu, column picker).</summary>
     private bool HasToolbarActions =>
-        (CanExpand && ShowExpandAll) || CanRowEdit || (ShowColumnPicker && HasHideableColumns);
+        ShowExpandAllAction || CanRowEdit || ShowCommandFilter ||
+        (ShowSortMenu && HasSortableColumns) || HasFilteredActions || ShowDensityPicker ||
+        (ShowColumnPicker && HasHideableColumns);
+
+    private int ActiveFilterCount => DataTableFilterRules.ActiveFilterCount(SnapshotColumnFilters());
+
+    private RenderFragment LoadingContent =>
+        LoadingTemplate ?? (builder => builder.AddContent(0, ShadcnLocalizer.Get("Loading")));
+
+    private RenderFragment EmptyContent =>
+        EmptyTemplate ?? (builder => builder.AddContent(0, EffectiveEmptyText));
+
+    private bool HasSortableColumns
+    {
+        get
+        {
+            foreach (var column in Columns)
+            {
+                if (IsSortable(column))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
 
     /// <summary>
     /// Whether the toolbar renders at all. A toolbar with nothing inside it is never emitted, so a
@@ -508,8 +657,11 @@ public partial class DataTable<TItem> : ShadcnComponent
 
     private bool HasHideableColumns => HideableColumns.Count > 0;
 
+    /// <summary>The effective density (the picker updates it without requiring a parent round-trip).</summary>
+    private DataTableDensity EffectiveDensity => _density;
+
     /// <summary>The <c>data-density</c> marker of the table root.</summary>
-    private string DensityName => Density == DataTableDensity.Compact ? "compact" : "default";
+    private string DensityName => EffectiveDensity == DataTableDensity.Compact ? "compact" : "default";
 
     /// <summary>Compact body-cell classes; <c>null</c> at the default density.</summary>
     private static string? DensityCellClass(DataTableDensity density) =>
@@ -665,7 +817,7 @@ public partial class DataTable<TItem> : ShadcnComponent
                 continue;
             }
 
-            switch (column.Pinning)
+            switch (PinningOf(column))
             {
                 case DataTableColumnPinning.Start:
                     pinnedStart.Add(column);
@@ -779,11 +931,68 @@ public partial class DataTable<TItem> : ShadcnComponent
     /// virtualized column window keeps every <c>colspan</c> exactly one rendered table wide.
     /// </summary>
     private int ColumnCount =>
-        RenderedColumns.Count + (CanSelectCheckBox ? 1 : 0) + (CanExpand ? 1 : 0) + (CanRowEdit ? 1 : 0);
+        RenderedColumns.Count + (CanSelectCheckBox ? 1 : 0) + (CanExpand ? 1 : 0) +
+        (CanRowEdit ? 1 : 0) + (CanRowActions ? 1 : 0);
 
     private string PageSizeValue => _pageSize.ToString(CultureInfo.InvariantCulture);
 
     private string PageInfo => ShadcnLocalizer.Format("PageOf", View.Page, View.PageCount);
+
+    private bool EffectiveServerHasMore =>
+        _infiniteHasMoreOverride ??
+        (_nextCursor is not null ||
+         (EffectiveTotalCount is { } total ? Items.Count < total : true));
+
+    private bool HasMoreInfinite =>
+        InfiniteScroll && (IsServerMode ? EffectiveServerHasMore : View.HasMore);
+
+    /// <summary>
+    /// Loads the next infinite-scroll page: in <see cref="LoadData"/> mode it raises one append
+    /// request with the stored cursor; otherwise it reveals the next <see cref="PageSize"/> rows.
+    /// </summary>
+    public async Task LoadMoreAsync()
+    {
+        if (!InfiniteScroll || _infiniteLoading)
+        {
+            return;
+        }
+
+        if (IsServerMode)
+        {
+            _infiniteLoading = true;
+            StateHasChanged();
+            try
+            {
+                var args = CreateLoadDataArgs(append: true, cursor: _nextCursor);
+                await LoadData.InvokeAsync(args);
+                if (args.TotalCount is { } total)
+                {
+                    _loadedTotalCount = total;
+                }
+
+                _nextCursor = args.NextCursor;
+                _infiniteHasMoreOverride = args.HasMore;
+            }
+            finally
+            {
+                _infiniteLoading = false;
+                Invalidate();
+                StateHasChanged();
+            }
+
+            return;
+        }
+
+        if (!View.HasMore)
+        {
+            return;
+        }
+
+        _infinitePages++;
+        Invalidate();
+        StateHasChanged();
+        await Task.CompletedTask;
+    }
 
     /// <inheritdoc />
     protected override void OnParametersSet()
@@ -801,6 +1010,8 @@ public partial class DataTable<TItem> : ShadcnComponent
             ExpandedRowIds,
             PageSize,
             GlobalFilter,
+            Sorting,
+            DefaultSorting,
             ManualPagination,
             ManualSorting,
             ManualFiltering,
@@ -831,7 +1042,30 @@ public partial class DataTable<TItem> : ShadcnComponent
                 }
             }
 
-            _sorting.RemoveAll(descriptor => !ids.Contains(descriptor.ColumnId));
+            foreach (var id in _columnPinning.Keys.Where(id => !ids.Contains(id)).ToList())
+            {
+                _columnPinning.Remove(id);
+            }
+
+            foreach (var column in Columns)
+            {
+                if (!_columnPinning.ContainsKey(column.Id))
+                {
+                    _columnPinning[column.Id] = State?.ColumnPinning is null
+                        ? column.Pinning
+                        : DataTableColumnPinning.None;
+                }
+                else if (State?.ColumnPinning is null && column.Pinning != DataTableColumnPinning.None)
+                {
+                    _columnPinning[column.Id] = column.Pinning;
+                }
+            }
+
+            _sortingSnapshot = null;
+            _defaultSortingSnapshot = null;
+            var normalized = NormalizeSorting(_sorting);
+            _sorting.Clear();
+            _sorting.AddRange(normalized);
             foreach (var column in Columns)
             {
                 if (column.EffectiveFilterKind != DataTableColumnFilterKind.Text)
@@ -863,6 +1097,13 @@ public partial class DataTable<TItem> : ShadcnComponent
 
         NormalizeColumnOrder();
         TrackColumnWindow();
+        UpdateActions();
+
+        if (_densitySnapshot != Density)
+        {
+            _densitySnapshot = Density;
+            _density = Density;
+        }
 
         if (State is null && _pageSizeParameter != PageSize)
         {
@@ -873,6 +1114,25 @@ public partial class DataTable<TItem> : ShadcnComponent
         else
         {
             _pageSizeParameter = PageSize;
+        }
+
+        if (State is null && !ReferenceEquals(_sortingSnapshot, Sorting))
+        {
+            _sortingSnapshot = Sorting;
+            _sorting.Clear();
+            if (Sorting is not null)
+            {
+                _sorting.AddRange(NormalizeSorting(Sorting));
+            }
+        }
+        else if (State is null && Sorting is null && !ReferenceEquals(_defaultSortingSnapshot, DefaultSorting))
+        {
+            _defaultSortingSnapshot = DefaultSorting;
+            if (DefaultSorting is not null)
+            {
+                _sorting.Clear();
+                _sorting.AddRange(NormalizeSorting(DefaultSorting));
+            }
         }
 
         if (State is null && !ReferenceEquals(_selectedSnapshot, SelectedIds))
@@ -941,13 +1201,7 @@ public partial class DataTable<TItem> : ShadcnComponent
         _page = Math.Max(1, state.PageIndex + 1);
 
         _sorting.Clear();
-        foreach (var descriptor in state.Sorting)
-        {
-            if (FindColumn(descriptor.ColumnId) is not null)
-            {
-                _sorting.Add(descriptor);
-            }
-        }
+        _sorting.AddRange(NormalizeSorting(state.Sorting));
 
         _hiddenColumns.Clear();
         foreach (var id in state.HiddenColumns)
@@ -975,6 +1229,8 @@ public partial class DataTable<TItem> : ShadcnComponent
                 _columnWidths[entry.Key] = entry.Value;
             }
         }
+
+        ApplyColumnPinning(state.ColumnPinning);
 
         _filter = state.GlobalFilter ?? string.Empty;
         _stateGrouping = state.Grouping;
@@ -1019,6 +1275,7 @@ public partial class DataTable<TItem> : ShadcnComponent
         PageSize = _pageSize,
         HiddenColumns = _hiddenColumns.OrderBy(id => id, StringComparer.Ordinal).ToList(),
         ColumnOrder = _columnOrder.ToList(),
+        ColumnPinning = SnapshotColumnPinning(),
         ColumnWidths = SnapshotColumnWidths(),
         GlobalFilter = _filter.Length == 0 ? null : _filter,
         Grouping = EffectiveGrouping?.ToList(),
@@ -1131,23 +1388,37 @@ public partial class DataTable<TItem> : ShadcnComponent
             ? leaves.Select(leaf => new DataTableRowRoot(leaf.Key, leaf, Array.Empty<DataTableRowRoot>(), false, string.Empty, 1, 0)).ToList()
             : BuildGroupRoots(leaves, groupColumns, 0, string.Empty);
 
-        var pageCount = ResolvePageCount(roots.Count);
-        var page = Math.Clamp(_page, 1, pageCount);
         IReadOnlyList<DataTableRowRoot> pageRoots;
-        if (ManualPagination || serverMode)
+        bool hasMore = false;
+        int pageCount;
+        int page;
+        if (InfiniteScroll && !ManualPagination && !serverMode)
         {
-            // The consumer already handed over exactly one page of rows.
-            pageRoots = roots;
+            var limit = Math.Max(1, _infinitePages) * _pageSize;
+            pageRoots = roots.Take(limit).ToList();
+            hasMore = roots.Count > pageRoots.Count;
+            pageCount = 1;
+            page = 1;
         }
         else
         {
-            var sliced = new List<DataTableRowRoot>(_pageSize);
-            for (var index = (page - 1) * _pageSize; index < roots.Count && sliced.Count < _pageSize; index++)
+            pageCount = ResolvePageCount(roots.Count);
+            page = Math.Clamp(_page, 1, pageCount);
+            if (ManualPagination || serverMode)
             {
-                sliced.Add(roots[index]);
+                // The consumer already handed over exactly one page of rows.
+                pageRoots = roots;
             }
+            else
+            {
+                var sliced = new List<DataTableRowRoot>(_pageSize);
+                for (var index = (page - 1) * _pageSize; index < roots.Count && sliced.Count < _pageSize; index++)
+                {
+                    sliced.Add(roots[index]);
+                }
 
-            pageRoots = sliced;
+                pageRoots = sliced;
+            }
         }
 
         var displayRows = new List<DataTableRowView>();
@@ -1205,7 +1476,8 @@ public partial class DataTable<TItem> : ShadcnComponent
             selectedTotal > 0 && selectedTotal < filteredRowIds.Count,
             filteredRowIds,
             ordered,
-            CollectPageItems(pageRoots));
+            CollectPageItems(pageRoots),
+            hasMore);
     }
 
     private int ResolvePageCount(int rootCount)
@@ -1315,7 +1587,7 @@ public partial class DataTable<TItem> : ShadcnComponent
 
     private List<TItem> SortItems(List<TItem> items)
     {
-        var descriptors = new List<(Func<TItem, IComparable?> Key, DataTableSortDirection Direction)>();
+        var descriptors = new List<(Func<TItem, IComparable?> Key, DataTableSortDirection Direction, IComparer<IComparable?> Comparer)>();
         foreach (var descriptor in _sorting)
         {
             if (descriptor.Direction == DataTableSortDirection.None)
@@ -1329,7 +1601,10 @@ public partial class DataTable<TItem> : ShadcnComponent
                 continue;
             }
 
-            descriptors.Add((column.SortKey, descriptor.Direction));
+            descriptors.Add((
+                column.SortKey,
+                descriptor.Direction,
+                column.SortComparer ?? DataTableValueComparer.Instance));
         }
 
         if (descriptors.Count == 0)
@@ -1351,11 +1626,11 @@ public partial class DataTable<TItem> : ShadcnComponent
 
         // OrderBy/ThenBy are stable; ThenBy(index) makes that explicit even if a future runtime
         // changed the guarantee (TanStack's sorted row model keeps ties in data order too).
-        var comparer = DataTableValueComparer.Instance;
         IOrderedEnumerable<(TItem Item, IComparable?[] Keys, int Index)>? sorted = null;
         for (var index = 0; index < descriptors.Count; index++)
         {
             var keyIndex = index;
+            var comparer = descriptors[index].Comparer;
             sorted = sorted is null
                 ? descriptors[index].Direction == DataTableSortDirection.Ascending
                     ? indexed.OrderBy(entry => entry.Keys[keyIndex], comparer)
@@ -1371,7 +1646,39 @@ public partial class DataTable<TItem> : ShadcnComponent
             .ToList();
     }
 
-    private bool IsSortable(DataTableColumn<TItem> column) => column.Sortable && column.SortKey is not null;
+    private bool HasHeaderMenu(DataTableColumn<TItem> column) => IsSortable(column) || column.Hideable;
+
+    private bool IsSortable(DataTableColumn<TItem> column) =>
+        column.Sortable &&
+        (column.SortKey is not null || ((IsServerMode || ManualSorting) && column.SortExpression is not null));
+
+    private List<DataTableSortDescriptor> NormalizeSorting(IEnumerable<DataTableSortDescriptor>? descriptors)
+    {
+        var result = new List<DataTableSortDescriptor>();
+        if (descriptors is null)
+        {
+            return result;
+        }
+
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var descriptor in descriptors)
+        {
+            if (descriptor.Direction == DataTableSortDirection.None)
+            {
+                continue;
+            }
+
+            var column = FindColumn(descriptor.ColumnId);
+            if (column is null || !IsSortable(column) || !seen.Add(column.Id))
+            {
+                continue;
+            }
+
+            result.Add(descriptor);
+        }
+
+        return result;
+    }
 
     private bool IsColumnVisible(DataTableColumn<TItem> column) => !_hiddenColumns.Contains(column.Id);
 
@@ -1386,6 +1693,24 @@ public partial class DataTable<TItem> : ShadcnComponent
         }
 
         return null;
+    }
+
+    private int SortPriorityFor(DataTableColumn<TItem> column)
+    {
+        if (_sorting.Count < 2)
+        {
+            return 0;
+        }
+
+        for (var index = 0; index < _sorting.Count; index++)
+        {
+            if (string.Equals(_sorting[index].ColumnId, column.Id, StringComparison.Ordinal))
+            {
+                return index + 1;
+            }
+        }
+
+        return 0;
     }
 
     private string? AriaSortFor(DataTableColumn<TItem> column) =>
@@ -1408,7 +1733,7 @@ public partial class DataTable<TItem> : ShadcnComponent
         column.Cell?.Invoke(item)
         ?? (column.Type is null
             ? NoContent
-            : (RenderFragment)(builder => builder.AddContent(0, DefaultCellText(column, item))));
+            : (RenderFragment)(builder => BuildDefaultCell(builder, column, item)));
 
     private string? GetRowId(TItem item)
     {
@@ -1452,20 +1777,54 @@ public partial class DataTable<TItem> : ShadcnComponent
             return;
         }
 
-        if (_sorting.Count == 1 &&
-            string.Equals(_sorting[0].ColumnId, column.Id, StringComparison.Ordinal) &&
-            _sorting[0].Direction == direction)
+        await SetSortingAsync(new[] { new DataTableSortDescriptor(column.Id, direction) });
+    }
+
+    /// <summary>
+    /// Replaces the complete sorting state. Descriptors for unknown or non-sortable columns,
+    /// duplicates and <see cref="DataTableSortDirection.None"/> entries are ignored. The page
+    /// resets to the first one, <see cref="SortingChanged"/> and <see cref="StateChanged"/> fire and
+    /// the server request (when configured) runs once.
+    /// </summary>
+    /// <param name="descriptors">The new sort descriptors, primary key first.</param>
+    public async Task SetSortingAsync(IReadOnlyList<DataTableSortDescriptor> descriptors)
+    {
+        ArgumentNullException.ThrowIfNull(descriptors);
+        var next = NormalizeSorting(descriptors);
+        if (SortingEquals(_sorting, next))
         {
             return;
         }
 
         _sorting.Clear();
-        _sorting.Add(new DataTableSortDescriptor(column.Id, direction));
+        _sorting.AddRange(next);
         Invalidate();
+        StateHasChanged();
         await ResetPageAsync();
         await SortingChanged.InvokeAsync(SnapshotSorting());
         await RequestLoadDataAsync();
         await RaiseStateChangedAsync();
+    }
+
+    private static bool SortingEquals(
+        IReadOnlyList<DataTableSortDescriptor> left,
+        IReadOnlyList<DataTableSortDescriptor> right)
+    {
+        if (left.Count != right.Count)
+        {
+            return false;
+        }
+
+        for (var index = 0; index < left.Count; index++)
+        {
+            if (left[index].Direction != right[index].Direction ||
+                !string.Equals(left[index].ColumnId, right[index].ColumnId, StringComparison.Ordinal))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private IReadOnlyList<DataTableSortDescriptor> SnapshotSorting() =>
@@ -1475,14 +1834,26 @@ public partial class DataTable<TItem> : ShadcnComponent
 
     private async Task ResetPageAsync()
     {
-        if (_page == 1)
+        var pageChanged = _page != 1;
+        var infiniteChanged = _infinitePages != 1;
+        _page = 1;
+        _infinitePages = 1;
+        if (!pageChanged && !infiniteChanged)
         {
             return;
         }
 
-        _page = 1;
+        if (infiniteChanged)
+        {
+            _nextCursor = null;
+            _infiniteHasMoreOverride = null;
+        }
+
         Invalidate();
-        await PaginationChanged.InvokeAsync(new DataTablePaginationState(0, _pageSize));
+        if (pageChanged)
+        {
+            await PaginationChanged.InvokeAsync(new DataTablePaginationState(0, _pageSize));
+        }
     }
 
     private async Task OnGlobalFilterChangedAsync(string? value)
@@ -1567,6 +1938,10 @@ public partial class DataTable<TItem> : ShadcnComponent
         if (!_expandedRows.Add(key))
         {
             _expandedRows.Remove(key);
+            if (string.Equals(_detailSheetKey, key, StringComparison.Ordinal))
+            {
+                _detailSheetOpen = false;
+            }
         }
 
         Invalidate();
@@ -1634,19 +2009,245 @@ public partial class DataTable<TItem> : ShadcnComponent
         await RaiseStateChangedAsync();
     }
 
-    private string? PinnedPosition(DataTableColumn<TItem> column) => column.Pinning switch
+    private DataTableColumnPinning PinningOf(DataTableColumn<TItem> column) =>
+        _columnPinning.TryGetValue(column.Id, out var pinning) ? pinning : column.Pinning;
+
+    /// <summary>The columns not already pinned to <paramref name="pinning"/> (for the View menu).</summary>
+    private List<DataTableColumn<TItem>> PinCandidates(DataTableColumnPinning pinning)
+    {
+        var columns = new List<DataTableColumn<TItem>>();
+        foreach (var column in OrderedColumns)
+        {
+            if (PinningOf(column) != pinning)
+            {
+                columns.Add(column);
+            }
+        }
+
+        return columns;
+    }
+
+    /// <summary>The currently pinned columns (for the View menu's Unpin submenu).</summary>
+    private List<DataTableColumn<TItem>> PinnedCandidates()
+    {
+        var columns = new List<DataTableColumn<TItem>>();
+        foreach (var column in OrderedColumns)
+        {
+            if (PinningOf(column) != DataTableColumnPinning.None)
+            {
+                columns.Add(column);
+            }
+        }
+
+        return columns;
+    }
+
+    /// <summary>
+    /// Switches between the default and compact density, invalidates the size caches and raises
+    /// <see cref="DensityChanged"/>. The parent may keep <see cref="Density"/> bound or rely on the
+    /// table's internal state.
+    /// </summary>
+    public async Task SetDensityAsync(DataTableDensity density)
+    {
+        if (_density == density)
+        {
+            return;
+        }
+
+        _density = density;
+        _cellClasses = null;
+        _headerClasses = null;
+        Invalidate();
+        StateHasChanged();
+        await DensityChanged.InvokeAsync(density);
+    }
+
+    /// <summary>
+    /// Resets the view layout to the column definitions: visibility follows
+    /// <see cref="DataTableColumn{TItem}.Visible"/>, order returns to the declared order, pinning
+    /// returns to <see cref="DataTableColumn{TItem}.Pinning"/> and resized widths are dropped.
+    /// Filters, sorting, paging and selection are left untouched.
+    /// </summary>
+    public async Task ResetViewAsync()
+    {
+        var visibilityChanged = false;
+        var nextHidden = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var column in Columns)
+        {
+            if (!column.Visible && !_hiddenColumns.Contains(column.Id))
+            {
+                visibilityChanged = true;
+            }
+
+            if (!column.Visible)
+            {
+                nextHidden.Add(column.Id);
+            }
+        }
+
+        if (visibilityChanged || !nextHidden.SetEquals(_hiddenColumns))
+        {
+            _hiddenColumns.Clear();
+            _hiddenColumns.UnionWith(nextHidden);
+            visibilityChanged = true;
+        }
+
+        var orderChanged = _columnOrder.Count > 0;
+        if (orderChanged)
+        {
+            _columnOrder.Clear();
+            _columnOrderSnapshot = null;
+        }
+
+        var widthsChanged = _columnWidths.Count > 0;
+        if (widthsChanged)
+        {
+            _columnWidths.Clear();
+            _cellStyles = null;
+            _headerStyles = null;
+        }
+
+        var densityChanged = _density != Density;
+        if (densityChanged)
+        {
+            _density = Density;
+            _cellClasses = null;
+            _headerClasses = null;
+        }
+
+        var pinningBefore = SnapshotColumnPinning();
+        ApplyColumnPinning(null);
+        var pinningChanged = !PinningEquals(pinningBefore, SnapshotColumnPinning());
+
+        if (!visibilityChanged && !orderChanged && !widthsChanged && !pinningChanged && !densityChanged)
+        {
+            return;
+        }
+
+        Invalidate();
+        StateHasChanged();
+        if (orderChanged)
+        {
+            await ColumnOrderChanged.InvokeAsync(OrderedColumns.Select(column => column.Id).ToList());
+        }
+
+        if (widthsChanged)
+        {
+            await ColumnWidthsChanged.InvokeAsync(SnapshotColumnWidths());
+        }
+
+        if (pinningChanged)
+        {
+            await ColumnPinningChanged.InvokeAsync(SnapshotColumnPinning());
+        }
+
+        if (densityChanged)
+        {
+            await DensityChanged.InvokeAsync(_density);
+        }
+
+        await RaiseStateChangedAsync();
+    }
+
+    private static bool PinningEquals(DataTableColumnPinningState left, DataTableColumnPinningState right) =>
+        left.Start.SequenceEqual(right.Start, StringComparer.Ordinal) &&
+        left.End.SequenceEqual(right.End, StringComparer.Ordinal);
+
+    private string? PinnedPosition(DataTableColumn<TItem> column) => PinningOf(column) switch
     {
         DataTableColumnPinning.Start => "start",
         DataTableColumnPinning.End => "end",
         _ => null,
     };
 
-    private string? PinnedClass(DataTableColumn<TItem> column) => column.Pinning switch
+    private string? PinnedClass(DataTableColumn<TItem> column, bool header = false) => PinningOf(column) switch
     {
-        DataTableColumnPinning.Start => "sticky start-0 z-10 bg-background",
-        DataTableColumnPinning.End => "sticky end-0 z-10 bg-background",
+        DataTableColumnPinning.Start => header ? "sticky start-0 z-30 bg-background" : "sticky start-0 z-10 bg-background",
+        DataTableColumnPinning.End => header ? "sticky end-0 z-30 bg-background" : "sticky end-0 z-10 bg-background",
         _ => null,
     };
+
+    private void ApplyColumnPinning(DataTableColumnPinningState? pinning)
+    {
+        _columnPinning.Clear();
+        if (pinning is null)
+        {
+            foreach (var column in Columns)
+            {
+                _columnPinning[column.Id] = column.Pinning;
+            }
+
+            return;
+        }
+
+        var start = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var id in pinning.Start)
+        {
+            if (FindColumn(id) is not null && start.Add(id))
+            {
+                _columnPinning[id] = DataTableColumnPinning.Start;
+            }
+        }
+
+        var end = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var id in pinning.End)
+        {
+            if (FindColumn(id) is not null && !start.Contains(id) && end.Add(id))
+            {
+                _columnPinning[id] = DataTableColumnPinning.End;
+            }
+        }
+
+        foreach (var column in Columns)
+        {
+            if (!_columnPinning.ContainsKey(column.Id))
+            {
+                _columnPinning[column.Id] = DataTableColumnPinning.None;
+            }
+        }
+    }
+
+    private DataTableColumnPinningState SnapshotColumnPinning()
+    {
+        var start = new List<string>();
+        var end = new List<string>();
+        foreach (var column in OrderedColumns)
+        {
+            switch (PinningOf(column))
+            {
+                case DataTableColumnPinning.Start:
+                    start.Add(column.Id);
+                    break;
+                case DataTableColumnPinning.End:
+                    end.Add(column.Id);
+                    break;
+            }
+        }
+
+        return new DataTableColumnPinningState { Start = start, End = end };
+    }
+
+    /// <summary>
+    /// Pins, unpins or moves a column to the other pinning side. Unknown ids are ignored; a changed
+    /// pinning invalidates the rendered view, raises <see cref="ColumnPinningChanged"/> and
+    /// <see cref="StateChanged"/>.
+    /// </summary>
+    /// <param name="columnId">The id of the column to change.</param>
+    /// <param name="pinning">The new pinning side.</param>
+    public async Task SetColumnPinningAsync(string columnId, DataTableColumnPinning pinning)
+    {
+        var column = FindColumn(columnId);
+        if (column is null || PinningOf(column) == pinning)
+        {
+            return;
+        }
+
+        _columnPinning[column.Id] = pinning;
+        Invalidate();
+        StateHasChanged();
+        await ColumnPinningChanged.InvokeAsync(SnapshotColumnPinning());
+        await RaiseStateChangedAsync();
+    }
 
     private async Task SetRowSelectedAsync(TItem item, bool selected)
     {
@@ -1864,6 +2465,8 @@ public partial class DataTable<TItem> : ShadcnComponent
         object? ExpandedRowIds,
         int PageSize,
         string? GlobalFilter,
+        object? Sorting,
+        object? DefaultSorting,
         bool ManualPagination,
         bool ManualSorting,
         bool ManualFiltering,
@@ -1893,7 +2496,8 @@ public partial class DataTable<TItem> : ShadcnComponent
         bool SomeFilteredSelected,
         IReadOnlyList<string> FilteredRowIds,
         IReadOnlyList<TItem> FilteredItems,
-        IReadOnlyList<TItem> PageItems);
+        IReadOnlyList<TItem> PageItems,
+        bool HasMore);
 
     /// <summary>
     /// The value a default editor renders. A date is converted to the <c>yyyy-MM-dd</c> form a native
@@ -1998,7 +2602,43 @@ public partial class DataTable<TItem> : ShadcnComponent
         (_rowExpandCallbacks ??= new(this, ReferenceComparer<DataTableLeaf>.Instance))
         .ForAsync(leaf, _rowExpandDelegate ??= HandleRowExpandAsync);
 
-    private Task HandleRowExpandAsync(DataTableLeaf leaf, MouseEventArgs args) => ToggleRowExpandedAsync(leaf);
+    private Task HandleRowExpandAsync(DataTableLeaf leaf, MouseEventArgs args)
+    {
+        if (HasSheetDetail)
+        {
+            var key = ExpansionKey(leaf);
+            if (_expandedRows.Contains(key))
+            {
+                _detailSheetOpen = false;
+            }
+            else
+            {
+                _detailSheetKey = key;
+                _detailSheetLeaf = leaf;
+                _detailSheetOpen = true;
+            }
+        }
+
+        return ToggleRowExpandedAsync(leaf);
+    }
+
+    private async Task OnDetailSheetOpenChangedAsync(bool open)
+    {
+        if (_detailSheetOpen == open)
+        {
+            return;
+        }
+
+        _detailSheetOpen = open;
+        if (!open && _detailSheetKey is { } key && _expandedRows.Remove(key))
+        {
+            Invalidate();
+            await ExpandedRowIdsChanged.InvokeAsync(new HashSet<string>(_expandedRows, StringComparer.Ordinal));
+            await RaiseStateChangedAsync();
+        }
+
+        StateHasChanged();
+    }
 
     private EventCallback<MouseEventArgs> RowEditHandler(DataTableLeaf leaf) =>
         (_rowEditCallbacks ??= new(this, ReferenceComparer<DataTableLeaf>.Instance))

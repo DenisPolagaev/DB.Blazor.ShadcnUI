@@ -46,4 +46,26 @@ public sealed class DataTableLoadDataArgs
     /// <c>TotalCount</c> parameter supplies a newer value.
     /// </summary>
     public int? TotalCount { get; set; }
+
+    /// <summary>
+    /// True when the request loads the next page for <c>InfiniteScroll</c> (append mode). The
+    /// handler should append the rows to <c>Items</c>; <see cref="Skip"/> equals the number of
+    /// already loaded rows and <see cref="Cursor"/> carries the previous <see cref="NextCursor"/>.
+    /// </summary>
+    public bool Append { get; init; }
+
+    /// <summary>The opaque cursor the consumer returned as <see cref="NextCursor"/> on the previous request; <c>null</c> for the first page.</summary>
+    public string? Cursor { get; init; }
+
+    /// <summary>
+    /// Opaque cursor for the next <c>InfiniteScroll</c> page. When set, the table sends it back as
+    /// <see cref="Cursor"/> on the next <c>LoadMoreAsync</c> request.
+    /// </summary>
+    public string? NextCursor { get; set; }
+
+    /// <summary>
+    /// Whether more rows exist after this <c>InfiniteScroll</c> page. When omitted the table falls
+    /// back to <see cref="NextCursor"/> or <see cref="TotalCount"/> vs the loaded item count.
+    /// </summary>
+    public bool? HasMore { get; set; }
 }

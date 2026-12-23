@@ -13,6 +13,7 @@
 <div data-slot="data-table" data-density="@DensityName" class="@Classes" style="@Style" @ref="_rootElement" @attributes="AdditionalAttributes"
      data-responsive="@(Responsive ? "true" : null)"
      data-responsive-breakpoint="@(Responsive ? EffectiveResponsiveBreakpoint.ToString(CultureInfo.InvariantCulture) : null)"
+     data-sticky-header="@(StickyHeader ? "true" : null)"
      data-columns-virtualized="@(IsColumnWindowed ? "true" : null)"
      data-column-window-start="@ColumnWindowStartMarker"
      data-column-window-size="@ColumnWindowSizeMarker"
@@ -23,7 +24,7 @@
     @if (ShowSelectionBar && _selected.Count > 0)
     {
         <DataTableSelectionBar SelectedCount="@_selected.Count" OnClear="ClearSelectionAsync"
-                               ChildContent="@SelectionBarContent" />
+                               ChildContent="@EffectiveSelectionBarContent" />
     }
     @if (ShowToolbar && HasToolbarContent)
     {
@@ -64,7 +65,56 @@
             @if (HasToolbarActions)
             {
                 <div class="flex items-center gap-2">
-                    @if (CanExpand && ShowExpandAll)
+                    @if (ShowCommandFilter)
+                    {
+                        <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="h-8 border-dashed"
+                                data-command-filter-trigger
+                                aria-label="@ShadcnLocalizer.Get("Filter")"
+                                OnClick="@(_ => ToggleCommandFilterAsync())">
+                            <SearchIcon Class="size-4" />
+                            @ShadcnLocalizer.Get("Filter")
+                            @if (ActiveFilterCount is > 0 and var activeFilters)
+                            {
+                                <Badge Variant="BadgeVariant.Secondary" Class="ml-1 rounded-sm px-1 font-normal">@activeFilters</Badge>
+                            }
+                        </Button>
+                    }
+                    @if (ShowSortMenu && HasSortableColumns)
+                    {
+                        <DataTableSortMenu TItem="TItem" Columns="Columns"
+                                           Selected="SnapshotSorting()"
+                                           SelectedChanged="SetSortingAsync" />
+                    }
+                    @if (HasFilteredActions)
+                    {
+                        var filteredContext = CreateFilteredContext();
+                        <DropdownMenu>
+                            <DropdownMenuTrigger>
+                                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="h-8 border-dashed"
+                                        data-filtered-actions-trigger>
+                                    @ShadcnLocalizer.Get("Actions")
+                                    <ChevronDownIcon Class="ml-1 size-4" />
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent Align="end">
+                                @foreach (var action in _filteredActions)
+                                {
+                                    var current = action;
+                                    <DropdownMenuItem @key="current.Id"
+                                                      Variant="@(current.Destructive ? DropdownMenuItemVariant.Destructive : DropdownMenuItemVariant.Default)"
+                                                      Disabled="@(current.IsEnabled is not null && !current.IsEnabled(filteredContext))"
+                                                      OnClick="@(() => InvokeActionAsync(current, filteredContext))">
+                                        @if (current.Icon is not null)
+                                        {
+                                            @current.Icon
+                                        }
+                                        @current.Label
+                                    </DropdownMenuItem>
+                                }
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    }
+                    @if (ShowExpandAllAction)
                     {
                         <Button Variant="ButtonVariant.Outline" data-slot="data-table-expand-all"
                                 aria-pressed="@(AreAllRowsExpanded ? "true" : "false")"
@@ -80,6 +130,36 @@
                                 OnClick="@(_ => AddRowAsync())">
                             @ShadcnLocalizer.Get("Add row")
                         </Button>
+                    }
+                    @if (ShowDensityPicker)
+                    {
+                        <DropdownMenu>
+                            <DropdownMenuTrigger>
+                                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="h-8 border-dashed"
+                                        data-density-picker-trigger aria-label="@ShadcnLocalizer.Get("Density")">
+                                    @ShadcnLocalizer.Get("Density")
+                                    <ChevronDownIcon Class="ml-1 size-4" />
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent Align="end">
+                                <DropdownMenuItem OnClick="@(() => SetDensityAsync(DataTableDensity.Default))"
+                                                  data-density-option="default">
+                                    @if (EffectiveDensity == DataTableDensity.Default)
+                                    {
+                                        <CheckIcon Class="size-4" />
+                                    }
+                                    @ShadcnLocalizer.Get("Default")
+                                </DropdownMenuItem>
+                                <DropdownMenuItem OnClick="@(() => SetDensityAsync(DataTableDensity.Compact))"
+                                                  data-density-option="compact">
+                                    @if (EffectiveDensity == DataTableDensity.Compact)
+                                    {
+                                        <CheckIcon Class="size-4" />
+                                    }
+                                    @ShadcnLocalizer.Get("Compact")
+                                </DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
                     }
                     @if (ShowColumnPicker && HasHideableColumns)
                     {
@@ -110,6 +190,64 @@
                                                                   @ondragend="@(_ => OnColumnDragEnd())">@column.Header</DropdownMenuCheckboxItem>
                                     }
                                 </DropdownMenuGroup>
+                                @{
+                                    var pinStartCandidates = PinCandidates(DataTableColumnPinning.Start);
+                                    var pinEndCandidates = PinCandidates(DataTableColumnPinning.End);
+                                    var unpinCandidates = PinnedCandidates();
+                                }
+                                @if (pinStartCandidates.Count > 0 || pinEndCandidates.Count > 0 || unpinCandidates.Count > 0)
+                                {
+                                    <DropdownMenuSeparator />
+                                    @if (pinStartCandidates.Count > 0)
+                                    {
+                                        <DropdownMenuSub>
+                                            <DropdownMenuSubTrigger>@ShadcnLocalizer.Get("Pin to start")</DropdownMenuSubTrigger>
+                                            <DropdownMenuSubContent>
+                                                @foreach (var column in pinStartCandidates)
+                                                {
+                                                    <DropdownMenuItem @key="column.Id"
+                                                                      OnClick="@(() => SetColumnPinningAsync(column.Id, DataTableColumnPinning.Start))">
+                                                        @column.Header
+                                                    </DropdownMenuItem>
+                                                }
+                                            </DropdownMenuSubContent>
+                                        </DropdownMenuSub>
+                                    }
+                                    @if (pinEndCandidates.Count > 0)
+                                    {
+                                        <DropdownMenuSub>
+                                            <DropdownMenuSubTrigger>@ShadcnLocalizer.Get("Pin to end")</DropdownMenuSubTrigger>
+                                            <DropdownMenuSubContent>
+                                                @foreach (var column in pinEndCandidates)
+                                                {
+                                                    <DropdownMenuItem @key="column.Id"
+                                                                      OnClick="@(() => SetColumnPinningAsync(column.Id, DataTableColumnPinning.End))">
+                                                        @column.Header
+                                                    </DropdownMenuItem>
+                                                }
+                                            </DropdownMenuSubContent>
+                                        </DropdownMenuSub>
+                                    }
+                                    @if (unpinCandidates.Count > 0)
+                                    {
+                                        <DropdownMenuSub>
+                                            <DropdownMenuSubTrigger>@ShadcnLocalizer.Get("Unpin column")</DropdownMenuSubTrigger>
+                                            <DropdownMenuSubContent>
+                                                @foreach (var column in unpinCandidates)
+                                                {
+                                                    <DropdownMenuItem @key="column.Id"
+                                                                      OnClick="@(() => SetColumnPinningAsync(column.Id, DataTableColumnPinning.None))">
+                                                        @column.Header
+                                                    </DropdownMenuItem>
+                                                }
+                                            </DropdownMenuSubContent>
+                                        </DropdownMenuSub>
+                                    }
+                                }
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem OnClick="@(() => ResetViewAsync())" data-view-reset>
+                                    @ShadcnLocalizer.Get("Reset view")
+                                </DropdownMenuItem>
                             </DropdownMenuContent>
                         </DropdownMenu>
                     }
@@ -148,8 +286,11 @@
         </div>
     }
 
-    <div data-slot="@(Responsive ? "data-table-table-wrapper" : null)" class="overflow-hidden rounded-md border">
-        <Table>
+    <div data-slot="@(Responsive ? "data-table-table-wrapper" : null)"
+         data-table-scroll="@(HasScrollContainer ? "true" : null)"
+         class="@Cx("rounded-md border", HasInternalScroll ? "overflow-auto" : StickyHeader ? "overflow-visible" : "overflow-hidden")"
+         style="@ScrollStyle">
+        <Table ContainerClass="@(HasScrollContainer ? "overflow-visible" : null)">
             @if (!string.IsNullOrWhiteSpace(Caption))
             {
                 <TableCaption>@Caption</TableCaption>
@@ -173,6 +314,10 @@
                     {
                         <col class="w-10" />
                     }
+                    @if (CanRowActions)
+                    {
+                        <col class="w-10" />
+                    }
                 </colgroup>
             }
             @if (ShowHeader)
@@ -181,13 +326,13 @@
                 <TableRow>
                     @if (CanExpand)
                     {
-                        <TableHead scope="col" Class="w-8">
+                        <TableHead scope="col" Class="@Cx("w-8", StickyHeaderClass)">
                             <span class="sr-only">@ShadcnLocalizer.Get("Expand")</span>
                         </TableHead>
                     }
                     @if (CanSelectCheckBox)
                     {
-                        <TableHead scope="col" Class="w-8">
+                        <TableHead scope="col" Class="@Cx("w-8", StickyHeaderClass)">
                             <Checkbox Checked="@View.AllPageSelected" Indeterminate="@(View.SomePageSelected && !View.AllPageSelected)"
                                       CheckedChanged="@(_ => TogglePageSelectionAsync())"
                                       aria-label="@ShadcnLocalizer.Get("SelectAll")" />
@@ -196,7 +341,7 @@
                     @foreach (var column in RenderedColumns)
                     {
                         <TableHead @key="column.Id" scope="col"
-                                   Class="@Cx(HeaderClasses(column), ShowResizeHandle(column) && column.Pinning == DataTableColumnPinning.None ? "relative" : null)"
+                                   Class="@Cx(HeaderClasses(column), ShowResizeHandle(column) && PinningOf(column) == DataTableColumnPinning.None ? "relative" : null, StickyHeaderClass)"
                                    style="@HeaderStyle(column)"
                                    aria-sort="@AriaSortFor(column)" data-column-id="@column.Id"
                                    data-pinned="@PinnedPosition(column)">
@@ -231,7 +376,14 @@
                     }
                     @if (CanRowEdit)
                     {
-                        <TableHead scope="col" Class="w-10">
+                        <TableHead scope="col" Class="@Cx("w-10", StickyHeaderClass)">
+                            <span class="sr-only">@ShadcnLocalizer.Get("Row actions")</span>
+                        </TableHead>
+                    }
+                    @if (CanRowActions)
+                    {
+                        <TableHead scope="col" Class="@Cx("w-10 sticky end-0 z-30 bg-background", StickyHeaderClass)"
+                                   data-pinned="end" data-slot="data-table-row-actions-header">
                             <span class="sr-only">@ShadcnLocalizer.Get("Row actions")</span>
                         </TableHead>
                     }
@@ -243,14 +395,14 @@
                 {
                     <TableRow data-slot="data-table-loading">
                         <TableCell Class="h-24 text-center text-muted-foreground" colspan="@ColumnCount">
-                            @ShadcnLocalizer.Get("Loading")
+                            @LoadingContent
                         </TableCell>
                     </TableRow>
                 }
                 else if (View.DisplayRows.Count == 0)
                 {
                     <TableRow>
-                        <TableCell Class="h-24 text-center" colspan="@ColumnCount">@EffectiveEmptyText</TableCell>
+                        <TableCell Class="h-24 text-center" colspan="@ColumnCount">@EmptyContent</TableCell>
                     </TableRow>
                 }
                 @if (Virtualize)
@@ -276,6 +428,25 @@
                     <TableRow data-state="editing" data-slot="data-table-create-row">
                         <TableCell colspan="@ColumnCount" Class="bg-muted/40">
                             @RowEditForm(CurrentRowEdit!.Item)
+                        </TableCell>
+                    </TableRow>
+                }
+                @if (InfiniteScroll && (HasMoreInfinite || _infiniteLoading))
+                {
+                    <TableRow data-slot="data-table-load-more-row">
+                        <TableCell colspan="@ColumnCount" Class="h-12 text-center">
+                            @if (_infiniteLoading)
+                            {
+                                <span class="text-sm text-muted-foreground" aria-live="polite">@ShadcnLocalizer.Get("Loading more…")</span>
+                            }
+                            else
+                            {
+                                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm"
+                                        data-slot="data-table-load-more"
+                                        OnClick="@(_ => LoadMoreAsync())">
+                                    @ShadcnLocalizer.Get("Load more")
+                                </Button>
+                            }
                         </TableCell>
                     </TableRow>
                 }
@@ -316,6 +487,11 @@
                             {
                                 <TableCell data-slot="data-table-footer-cell" />
                             }
+                            @if (CanRowActions)
+                            {
+                                <TableCell data-slot="data-table-footer-cell" Class="sticky end-0 z-10 bg-background"
+                                           data-pinned="end" />
+                            }
                         }
                     </TableRow>
                 </TableFooter>
@@ -330,13 +506,13 @@
             @if (IsLoading)
             {
                 <div data-slot="data-table-card-loading" class="rounded-md border p-3 text-sm text-muted-foreground">
-                    @ShadcnLocalizer.Get("Loading")
+                    @LoadingContent
                 </div>
             }
             else if (View.DisplayRows.Count == 0)
             {
                 <div data-slot="data-table-card-empty" class="rounded-md border p-3 text-sm text-muted-foreground">
-                    @EffectiveEmptyText
+                    @EmptyContent
                 </div>
             }
             else
@@ -355,7 +531,7 @@
         </div>
     }
 
-    @if (ShowPagination)
+    @if (ShowPagination && !InfiniteScroll)
     {
         <div data-slot="data-table-pagination" class="flex items-center justify-end space-x-2 py-4">
             <div class="flex-1 text-sm text-muted-foreground" aria-live="polite">
@@ -397,6 +573,35 @@
             </div>
         </div>
     }
+    @if (HasSheetDetail)
+    {
+        <Sheet Open="_detailSheetOpen" OpenChanged="OnDetailSheetOpenChangedAsync">
+            <SheetContent Side="SheetSide.Right" DataSlot="sheet-content" Class="w-full sm:max-w-lg">
+                <SheetHeader>
+                    <SheetTitle>@ShadcnLocalizer.Get("Details")</SheetTitle>
+                </SheetHeader>
+                <div class="px-4 pb-4" data-slot="data-table-detail-content">
+                    @if (_detailSheetLeaf is not null)
+                    {
+                        @RowDetail!(_detailSheetLeaf.Item)
+                    }
+                </div>
+            </SheetContent>
+        </Sheet>
+    }
+    @if (ShowCommandFilter)
+    {
+        <DataTableCommandFilter TItem="TItem" Columns="OrderedColumns"
+                                Selected="SnapshotColumnFilters()"
+                                SelectedChanged="OnFilterBarChangedAsync"
+                                FacetOptions="FacetOptions"
+                                FacetCount="FacetCount"
+                                Mode="FilterMode"
+                                ConditionMode="FilterConditionMode"
+                                Open="_commandFilterOpen"
+                                OpenChanged="OnCommandFilterOpenChangedAsync" />
+    }
+    <div data-slot="data-table-live-region" role="status" aria-live="polite" aria-atomic="true" class="sr-only">@_announcementText</div>
 </div>
 
 @code {
@@ -426,7 +631,7 @@
         }
         else
         {
-            <Input Type="@(column.Type == DataTableColumnType.Number ? "number" : column.Type == DataTableColumnType.Date ? "date" : "text")"
+            <Input Type="@(IsNumericCellType(column.Type) ? "number" : column.Type is DataTableColumnType.Date or DataTableColumnType.Timestamp ? "date" : "text")"
                    Value="@RowEditInputValue(column)"
                    ValueChanged="@(value => OnRowEditValueChangedAsync(column.Id, value))"
                    data-row-edit-column="@column.Id"
@@ -471,29 +676,133 @@
         }
     </text>;
 
-    private RenderFragment HeaderCellContent(DataTableColumn<TItem> column) => @<text>
-        @if (IsSortable(column))
+    private RenderFragment<int> BulkActionsFragment => _ => @<text>
+        @foreach (var action in _bulkActions)
         {
+            var current = action;
+            var context = CreateBulkContext();
+            <Button Variant="@(current.Destructive ? ButtonVariant.Destructive : ButtonVariant.Outline)"
+                    Size="ButtonSize.Sm"
+                    Disabled="@(current.IsEnabled is not null && !current.IsEnabled(context))"
+                    data-bulk-action="@current.Id"
+                    OnClick="@(() => InvokeActionAsync(current, context))">
+                @if (current.Icon is not null)
+                {
+                    @current.Icon
+                }
+                @current.Label
+            </Button>
+        }
+    </text>;
+
+    private RenderFragment RowActionsContent(TItem item) => @<text>
+        @if (RowActions is not null)
+        {
+            @RowActions(item)
+        }
+        else if (_rowActions.Count > 0)
+        {
+            var rowContext = CreateRowContext(item);
+            <DropdownMenu>
+                <DropdownMenuTrigger>
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs"
+                            aria-label="@ShadcnLocalizer.Get("Open menu")"
+                            data-row-actions-trigger>
+                        <MoreHorizontalIcon />
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent Align="end">
+                    @foreach (var action in _rowActions)
+                    {
+                        var current = action;
+                        <DropdownMenuItem @key="current.Id"
+                                          Variant="@(current.Destructive ? DropdownMenuItemVariant.Destructive : DropdownMenuItemVariant.Default)"
+                                          Disabled="@(current.IsEnabled is not null && !current.IsEnabled(rowContext))"
+                                          OnClick="@(() => InvokeActionAsync(current, rowContext))">
+                            @if (current.Icon is not null)
+                            {
+                                @current.Icon
+                            }
+                            @current.Label
+                        </DropdownMenuItem>
+                    }
+                </DropdownMenuContent>
+            </DropdownMenu>
+        }
+    </text>;
+
+    private RenderFragment HeaderCellContent(DataTableColumn<TItem> column) => @<text>
+        @if (HasHeaderMenu(column))
+        {
+            var sortable = IsSortable(column);
+            var pinning = PinningOf(column);
+            var hasPinActions = pinning != DataTableColumnPinning.Start ||
+                                pinning != DataTableColumnPinning.End ||
+                                pinning != DataTableColumnPinning.None ||
+                                column.Resizable;
+            var hasSeparator = sortable && (hasPinActions || column.Hideable);
             <div class="flex items-center gap-2">
                 <DropdownMenu>
                     <DropdownMenuTrigger>
-                        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="-ml-3 h-8 data-[state=open]:bg-accent">
+                        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="-ml-3 data-[state=open]:bg-accent">
                             <span>@HeaderContent(column)</span>
-                            @SortIcon(column)
+                            @if (sortable)
+                            {
+                                @SortIcon(column)
+                                @if (SortPriorityFor(column) is > 0 and var priority)
+                                {
+                                    <span class="ml-1 text-xs text-muted-foreground" data-sort-priority="@priority"
+                                          title="@ShadcnLocalizer.Format("Sort priority {0}", priority)">@priority</span>
+                                }
+                            }
                         </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent Align="start">
-                        <DropdownMenuItem OnClick="@(() => SetSortAsync(column, DataTableSortDirection.Ascending))">
-                            <ArrowDownIcon Class="size-4 rotate-180" />
-                            @ShadcnLocalizer.Get("Asc")
-                        </DropdownMenuItem>
-                        <DropdownMenuItem OnClick="@(() => SetSortAsync(column, DataTableSortDirection.Descending))">
-                            <ArrowDownIcon Class="size-4" />
-                            @ShadcnLocalizer.Get("Desc")
-                        </DropdownMenuItem>
-                        @if (column.Hideable)
+                        @if (sortable)
+                        {
+                            <DropdownMenuItem OnClick="@(() => SetSortAsync(column, DataTableSortDirection.Ascending))">
+                                <ArrowDownIcon Class="size-4 rotate-180" />
+                                @ShadcnLocalizer.Get("Asc")
+                            </DropdownMenuItem>
+                            <DropdownMenuItem OnClick="@(() => SetSortAsync(column, DataTableSortDirection.Descending))">
+                                <ArrowDownIcon Class="size-4" />
+                                @ShadcnLocalizer.Get("Desc")
+                            </DropdownMenuItem>
+                        }
+                        @if (hasSeparator)
                         {
                             <DropdownMenuSeparator />
+                        }
+                        @if (pinning != DataTableColumnPinning.Start)
+                        {
+                            <DropdownMenuItem OnClick="@(() => SetColumnPinningAsync(column.Id, DataTableColumnPinning.Start))">
+                                @ShadcnLocalizer.Get("Pin to start")
+                            </DropdownMenuItem>
+                        }
+                        @if (pinning != DataTableColumnPinning.End)
+                        {
+                            <DropdownMenuItem OnClick="@(() => SetColumnPinningAsync(column.Id, DataTableColumnPinning.End))">
+                                @ShadcnLocalizer.Get("Pin to end")
+                            </DropdownMenuItem>
+                        }
+                        @if (pinning != DataTableColumnPinning.None)
+                        {
+                            <DropdownMenuItem OnClick="@(() => SetColumnPinningAsync(column.Id, DataTableColumnPinning.None))">
+                                @ShadcnLocalizer.Get("Unpin")
+                            </DropdownMenuItem>
+                        }
+                        @if (column.Resizable)
+                        {
+                            <DropdownMenuItem OnClick="@(() => AutosizeColumnAsync(column.Id))">
+                                @ShadcnLocalizer.Get("Autosize column")
+                            </DropdownMenuItem>
+                        }
+                        @if (column.Hideable)
+                        {
+                            @if (sortable || hasPinActions)
+                            {
+                                <DropdownMenuSeparator />
+                            }
                             <DropdownMenuItem OnClick="@(() => SetColumnVisibleAsync(column, false))">
                                 @ShadcnLocalizer.Get("Hide")
                             </DropdownMenuItem>
@@ -601,7 +910,7 @@
             }
             @if (ChildRowTemplate is not null)
             {
-                <TableCell colspan="@(RenderedColumns.Count + (CanRowEdit ? 1 : 0))">
+                <TableCell colspan="@(RenderedColumns.Count + (CanRowEdit ? 1 : 0) + (CanRowActions ? 1 : 0))">
                     @ChildRowTemplate(row.Item)
                 </TableCell>
             }
@@ -619,6 +928,13 @@
                 @if (CanRowEdit)
                 {
                     <TableCell />
+                }
+                @if (CanRowActions)
+                {
+                    <TableCell Class="text-right sticky end-0 z-10 bg-background"
+                               data-pinned="end" data-slot="data-table-row-actions">
+                        @RowActionsContent(row.Item)
+                    </TableCell>
                 }
             }
         </TableRow>
@@ -706,6 +1022,11 @@
                 @if (CanRowEdit)
                 {
                     <TableCell data-slot="data-table-footer-cell" />
+                }
+                @if (CanRowActions)
+                {
+                    <TableCell data-slot="data-table-footer-cell" Class="sticky end-0 z-10 bg-background"
+                               data-pinned="end" />
                 }
             </TableRow>
         }
@@ -818,11 +1139,18 @@
                                     OnClick="@RowEditHandler(leaf)">@ShadcnLocalizer.Get("Edit")</Button>
                         </TableCell>
                     }
+                    @if (CanRowActions)
+                    {
+                        <TableCell Class="text-right sticky end-0 z-10 bg-background"
+                                   data-pinned="end" data-slot="data-table-row-actions">
+                            @RowActionsContent(item)
+                        </TableCell>
+                    }
                 </TableRow>
-                @if (CanExpand && expandable && expanded && RowDetail is not null)
+                @if (CanExpand && expandable && expanded && HasInlineDetail)
                 {
                     <TableRow @key="@("detail:" + leaf.Key)" data-state="expanded">
-                        <TableCell colspan="@ColumnCount" Class="bg-muted/50">@RowDetail(item)</TableCell>
+                        <TableCell colspan="@ColumnCount" Class="bg-muted/50">@RowDetail!(item)</TableCell>
                     </TableRow>
                 }
                 @if (CanExpand && expandable && expanded)

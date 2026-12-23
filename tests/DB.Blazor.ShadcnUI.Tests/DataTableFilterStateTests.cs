@@ -318,9 +318,10 @@ public class DataTableFilterStateTests : BunitContext
 
         Section().QuerySelector("button[aria-label='Go to next page']")!.Click();
         Assert.Contains("Page 2 of 4", Section().TextContent);
+        cut.WaitForAssertion(() => Assert.Contains("Page 2, 3 rows per page.", Section().TextContent));
 
-        Section().QuerySelector("[data-testid='state-save']")!.Click();
-        Assert.Contains("Saved page 2", Section().TextContent);
+        cut.Find("[data-testid='state-save']").Click();
+        cut.WaitForAssertion(() => Assert.Contains("Saved page 2", Section().TextContent));
 
         Section().QuerySelector("button[aria-label='Go to next page']")!.Click();
         Assert.Contains("Page 3 of 4", Section().TextContent);

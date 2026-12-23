@@ -24,6 +24,8 @@ public static class Cn
 
     private static readonly ConcurrentDictionary<(string? Base, string? Class), string?> MergeCache = new();
 
+    private static readonly ConcurrentDictionary<string, string?> BaseMergeCache = new(StringComparer.Ordinal);
+
     /// <summary>Joins the non-empty values with a single space (clsx semantics).</summary>
     /// <remarks>
     /// The single-value case returns the trimmed input directly (and <see cref="string.Trim()"/>
@@ -100,6 +102,11 @@ public static class Cn
             return null;
         }
 
+        if (className is null)
+        {
+            return MergeBase(baseClasses);
+        }
+
         if (MergeCache.TryGetValue((baseClasses, className), out var cached))
         {
             return cached;
@@ -112,6 +119,28 @@ public static class Cn
 
         var merged = TwMerge.Merge(Join(baseClasses, className));
         MergeCache[(baseClasses, className)] = merged;
+        return merged;
+    }
+
+    private static string? MergeBase(string? baseClasses)
+    {
+        if (baseClasses is null)
+        {
+            return null;
+        }
+
+        if (BaseMergeCache.TryGetValue(baseClasses, out var cached))
+        {
+            return cached;
+        }
+
+        if (BaseMergeCache.Count >= MergeCacheLimit)
+        {
+            BaseMergeCache.Clear();
+        }
+
+        var merged = TwMerge.Merge(Join(baseClasses, null));
+        BaseMergeCache[baseClasses] = merged;
         return merged;
     }
 }

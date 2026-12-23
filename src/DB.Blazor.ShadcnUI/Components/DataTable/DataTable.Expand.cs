@@ -129,6 +129,7 @@ public partial class DataTable<TItem>
         }
 
         _expandedRows.Clear();
+        _detailSheetOpen = false;
         Invalidate();
         StateHasChanged();
         await ExpandedRowIdsChanged.InvokeAsync(SnapshotExpandedRows());

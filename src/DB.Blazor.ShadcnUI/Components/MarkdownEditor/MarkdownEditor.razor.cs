@@ -125,6 +125,13 @@ public partial class MarkdownEditor : ShadcnComponent, IDisposable
     public MarkdownEditorViewMode EffectiveViewMode =>
         PreviewOnly ? MarkdownEditorViewMode.Preview : ShowPreview ? _view : MarkdownEditorViewMode.Edit;
 
+    private string ViewModeValue => EffectiveViewMode switch
+    {
+        MarkdownEditorViewMode.Preview => "preview",
+        MarkdownEditorViewMode.Split => "split",
+        _ => "edit",
+    };
+
     private bool CanEdit =>
         !Disabled && !ReadOnly && !PreviewOnly && EffectiveViewMode != MarkdownEditorViewMode.Preview;
 

@@ -299,7 +299,7 @@ public partial class DataTable<TItem>
         var pinnedEnd = new List<DataTableColumn<TItem>>();
         foreach (var column in visible)
         {
-            switch (column.Pinning)
+            switch (PinningOf(column))
             {
                 case DataTableColumnPinning.Start:
                     pinnedStart.Add(column);

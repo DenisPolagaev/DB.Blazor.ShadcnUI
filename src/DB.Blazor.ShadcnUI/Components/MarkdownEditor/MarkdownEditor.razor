@@ -6,7 +6,7 @@
    and a .NET caller); `dp-markdown-editor.js` only reads/restores the textarea selection and applies
    one replace through execCommand, so native undo survives. The textarea content is rendered from
    `_renderText`, which is deliberately not updated after a user edit. *@
-<div data-slot="markdown-editor" data-view="@EffectiveViewMode.ToString().ToLowerInvariant()"
+<div data-slot="markdown-editor" data-view="@ViewModeValue"
      data-disabled="@(Disabled ? "true" : null)" data-readonly="@(ReadOnly ? "true" : null)"
      data-preview-only="@(PreviewOnly ? "true" : null)"
      data-invalid="@(IsInvalid ? "true" : null)" aria-invalid="@(IsInvalid ? "true" : null)"

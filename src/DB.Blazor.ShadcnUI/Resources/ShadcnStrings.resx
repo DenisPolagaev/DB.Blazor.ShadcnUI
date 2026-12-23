@@ -151,6 +151,9 @@
   <data name="FilterTable" xml:space="preserve">
     <value>Filter table</value>
   </data>
+  <data name="Filter" xml:space="preserve">
+    <value>Filter</value>
+  </data>
   <data name="FilterLabel" xml:space="preserve">
     <value>Filter:</value>
   </data>
@@ -165,6 +168,117 @@
   </data>
   <data name="Hide" xml:space="preserve">
     <value>Hide</value>
+  </data>
+  <data name="Sort" xml:space="preserve">
+    <value>Sort</value>
+  </data>
+  <data name="Sort ascending" xml:space="preserve">
+    <value>Sort ascending</value>
+  </data>
+  <data name="Sort descending" xml:space="preserve">
+    <value>Sort descending</value>
+  </data>
+  <data name="Move sort up" xml:space="preserve">
+    <value>Move sort up</value>
+  </data>
+  <data name="Move sort down" xml:space="preserve">
+    <value>Move sort down</value>
+  </data>
+  <data name="Remove sort" xml:space="preserve">
+    <value>Remove sort</value>
+  </data>
+  <data name="Clear sort" xml:space="preserve">
+    <value>Clear sort</value>
+  </data>
+  <data name="Add sort" xml:space="preserve">
+    <value>Add sort</value>
+  </data>
+  <data name="No sort applied" xml:space="preserve">
+    <value>No sort applied</value>
+  </data>
+  <data name="Sort priority {0}" xml:space="preserve">
+    <value>Sort priority {0}</value>
+  </data>
+  <data name="Pin to start" xml:space="preserve">
+    <value>Pin to start</value>
+  </data>
+  <data name="Pin to end" xml:space="preserve">
+    <value>Pin to end</value>
+  </data>
+  <data name="Unpin" xml:space="preserve">
+    <value>Unpin</value>
+  </data>
+  <data name="Pin columns" xml:space="preserve">
+    <value>Pin columns</value>
+  </data>
+  <data name="Unpin column" xml:space="preserve">
+    <value>Unpin column</value>
+  </data>
+  <data name="Reset view" xml:space="preserve">
+    <value>Reset view</value>
+  </data>
+  <data name="Autosize column" xml:space="preserve">
+    <value>Autosize column</value>
+  </data>
+  <data name="Autosize columns" xml:space="preserve">
+    <value>Autosize columns</value>
+  </data>
+  <data name="Density" xml:space="preserve">
+    <value>Density</value>
+  </data>
+  <data name="Compact" xml:space="preserve">
+    <value>Compact</value>
+  </data>
+  <data name="Filter table description" xml:space="preserve">
+    <value>Search and edit the table filters</value>
+  </data>
+  <data name="Search filters…" xml:space="preserve">
+    <value>Search filters…</value>
+  </data>
+  <data name="Filter columns" xml:space="preserve">
+    <value>Filter columns</value>
+  </data>
+  <data name="{0} conditions" xml:space="preserve">
+    <value>{0} conditions</value>
+  </data>
+  <data name="Active filters" xml:space="preserve">
+    <value>Active filters</value>
+  </data>
+  <data name="Clear all" xml:space="preserve">
+    <value>Clear all</value>
+  </data>
+  <data name="ResultsPage" xml:space="preserve">
+    <value>{0} results, page {1} of {2}</value>
+  </data>
+  <data name="Load more" xml:space="preserve">
+    <value>Load more</value>
+  </data>
+  <data name="Loading more…" xml:space="preserve">
+    <value>Loading more…</value>
+  </data>
+  <data name="Details" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="Open menu" xml:space="preserve">
+    <value>Open menu</value>
+  </data>
+  <data name="Min" xml:space="preserve">
+    <value>Min</value>
+  </data>
+  <data name="Max" xml:space="preserve">
+    <value>Max</value>
+  </data>
+  <data name="To" xml:space="preserve">
+    <value>To</value>
+  </data>
+  <data name="Minimum {0}" xml:space="preserve">
+    <value>Minimum {0}</value>
+  </data>
+  <data name="Maximum {0}" xml:space="preserve">
+    <value>Maximum {0}</value>
+  </data>
+  <data name="Range {0}" xml:space="preserve">
+    <value>Range {0}</value>
   </data>
   <data name="SelectAll" xml:space="preserve">
     <value>Select all</value>

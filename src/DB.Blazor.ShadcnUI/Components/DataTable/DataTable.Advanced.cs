@@ -211,9 +211,8 @@ public partial class DataTable<TItem>
     /// <see cref="DataTableColumn{TItem}.Cell"/>. The raw value comes from the export/sort/search/
     /// filter accessors, in that order (the same source the footer and export use).
     /// </summary>
-    private static string DefaultCellText(DataTableColumn<TItem> column, TItem item)
+    private static string DefaultCellText(DataTableColumn<TItem> column, object? raw)
     {
-        var raw = AggregateSource(column, item);
         if (raw is null)
         {
             return string.Empty;
@@ -221,9 +220,13 @@ public partial class DataTable<TItem>
 
         return column.Type switch
         {
-            DataTableColumnType.Number or DataTableColumnType.Date when raw is IFormattable formattable =>
+            DataTableColumnType.Number or DataTableColumnType.Date or DataTableColumnType.Bar
+                or DataTableColumnType.Heatmap or DataTableColumnType.Gauge or DataTableColumnType.Star
+                or DataTableColumnType.Timestamp when raw is IFormattable formattable =>
                 formattable.ToString(column.Format, ShadcnLocalizer.CurrentCulture),
-            DataTableColumnType.Number or DataTableColumnType.Date => raw.ToString() ?? string.Empty,
+            DataTableColumnType.Number or DataTableColumnType.Date or DataTableColumnType.Bar
+                or DataTableColumnType.Heatmap or DataTableColumnType.Gauge or DataTableColumnType.Star
+                or DataTableColumnType.Timestamp => raw.ToString() ?? string.Empty,
             DataTableColumnType.Boolean => IsTrue(raw) ? "true" : "false",
             DataTableColumnType.Select => LookupLabel(column, raw),
             _ => raw.ToString() ?? string.Empty,

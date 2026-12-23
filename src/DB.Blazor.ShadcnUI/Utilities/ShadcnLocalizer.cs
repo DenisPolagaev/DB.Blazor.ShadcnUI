@@ -31,6 +31,8 @@ public static class ShadcnLocalizer
 
     private static readonly AsyncLocal<CultureInfo?> AmbientCulture = new();
 
+    private static readonly CultureInfo EnglishCulture = CultureInfo.GetCultureInfo("en");
+
     /// <summary>The culture used by every component; <c>null</c> means English.</summary>
     /// <remarks>
     /// The value is ambient (<see cref="AsyncLocal{T}"/>), not process-global: two Blazor Server
@@ -59,7 +61,7 @@ public static class ShadcnLocalizer
     /// hosts that never set either still get English.
     /// </remarks>
     public static CultureInfo CurrentCulture =>
-        Culture ?? CultureInfo.DefaultThreadCurrentUICulture ?? CultureInfo.GetCultureInfo("en");
+        Culture ?? CultureInfo.DefaultThreadCurrentUICulture ?? EnglishCulture;
 
     /// <summary>Uses the ambient UI culture for every subsequent render.</summary>
     public static void UseCurrentCulture() => Culture = CultureInfo.CurrentUICulture;
@@ -82,7 +84,19 @@ public static class ShadcnLocalizer
         return Resources.GetString(key, culture) ?? key;
     }
 
-    /// <summary>Formats the translation of <paramref name="key"/> with the current culture.</summary>
+    /// <summary>Formats the translation of <paramref name="key"/> with one argument.</summary>
+    public static string Format(string key, object? arg0) =>
+        string.Format(CurrentCulture, Get(key), arg0);
+
+    /// <summary>Formats the translation of <paramref name="key"/> with two arguments.</summary>
+    public static string Format(string key, object? arg0, object? arg1) =>
+        string.Format(CurrentCulture, Get(key), arg0, arg1);
+
+    /// <summary>Formats the translation of <paramref name="key"/> with three arguments.</summary>
+    public static string Format(string key, object? arg0, object? arg1, object? arg2) =>
+        string.Format(CurrentCulture, Get(key), arg0, arg1, arg2);
+
+    /// <summary>Formats the translation of <paramref name="key"/> with any number of arguments.</summary>
     public static string Format(string key, params object?[] arguments) =>
         string.Format(CurrentCulture, Get(key), arguments);
 

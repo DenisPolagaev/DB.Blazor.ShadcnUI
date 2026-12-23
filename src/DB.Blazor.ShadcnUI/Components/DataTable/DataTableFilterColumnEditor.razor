@@ -134,3 +134,58 @@ else if (state.HasFacetedFilter)
         </CommandList>
     </DB.Blazor.ShadcnUI.Components.Command>
 }
+else if (state.HasNumberRangeFilter)
+{
+    <div class="space-y-2" data-range-filter="@Column.Id" data-range-kind="number">
+        <div class="flex items-center gap-2">
+            <Input Type="number"
+                   Value="@state.NumberRangeMin"
+                   ValueChanged="@(value => state.SetNumberRangeAsync(value, state.NumberRangeMax))"
+                   Placeholder="@ShadcnLocalizer.Get("Min")"
+                   Class="w-full"
+                   min="@Column.Min"
+                   max="@Column.Max"
+                   step="@Column.Step"
+                   data-range-min="@Column.Id"
+                   aria-label="@ShadcnLocalizer.Format("Minimum {0}", Column.Header)" />
+            <span class="text-muted-foreground">–</span>
+            <Input Type="number"
+                   Value="@state.NumberRangeMax"
+                   ValueChanged="@(value => state.SetNumberRangeAsync(state.NumberRangeMin, value))"
+                   Placeholder="@ShadcnLocalizer.Get("Max")"
+                   Class="w-full"
+                   min="@Column.Min"
+                   max="@Column.Max"
+                   step="@Column.Step"
+                   data-range-max="@Column.Id"
+                   aria-label="@ShadcnLocalizer.Format("Maximum {0}", Column.Header)" />
+            @if (!string.IsNullOrEmpty(Column.Unit))
+            {
+                <span class="text-xs text-muted-foreground">@Column.Unit</span>
+            }
+        </div>
+        @if (Column.Min is { } min && Column.Max is { } max && max > min)
+        {
+            <Slider Values="@state.NumberRangeSliderValues"
+                    ValuesChanged="@(values => state.SetNumberRangeValuesAsync(values))"
+                    Min="min"
+                    Max="max"
+                    Step="@(Column.Step ?? 1d)"
+                    data-range-slider="@Column.Id"
+                    aria-label="@ShadcnLocalizer.Format("Range {0}", Column.Header)" />
+        }
+    </div>
+}
+else if (state.HasDateRangeFilter)
+{
+    <div data-range-filter="@Column.Id" data-range-kind="date">
+        <DateRangePicker Value="@state.DateRangeValue"
+                         ValueChanged="@(range => state.SetDateRangeAsync(range))"
+                         Min="@Column.MinDate"
+                         Max="@Column.MaxDate"
+                         NumberOfMonths="1"
+                         Class="w-full"
+                         DataSlot="data-table-date-range"
+                         aria-label="@ShadcnLocalizer.Format("Range {0}", Column.Header)" />
+    </div>
+}

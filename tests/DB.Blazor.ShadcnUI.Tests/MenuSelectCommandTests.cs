@@ -144,6 +144,21 @@ public class MenuSelectCommandTests : BunitContext
     }
 
     [Fact]
+    public async Task DropdownMenu_SubmenuStaysOpenWhenClickedAfterHoverAndHasATriggerId()
+    {
+        var cut = RenderDropdownMenu();
+        cut.Find("[data-slot='dropdown-menu-trigger']").Click();
+        var trigger = cut.Find("[data-slot='dropdown-menu-sub-trigger']");
+        Assert.Equal(cut.FindComponent<DropdownMenuSub>().Instance.TriggerId, trigger.GetAttribute("id"));
+
+        await trigger.TriggerEventAsync("onpointerenter", new PointerEventArgs());
+        await trigger.ClickAsync();
+
+        Assert.Equal("open", cut.Find("[data-slot='dropdown-menu-sub-content']").GetAttribute("data-state"));
+        Assert.Equal("true", trigger.GetAttribute("aria-expanded"));
+    }
+
+    [Fact]
     public async Task ContextMenu_OpensAtThePointerWithTheOffset()
     {
         var cut = Render<ContextMenu>(parameters => parameters

@@ -26,6 +26,8 @@ public partial class Chart
     [Parameter]
     public ChartScale YAxisScale { get; set; } = ChartScale.Linear;
 
+    private string YAxisScaleValue => YAxisScale == ChartScale.Log ? "log" : "linear";
+
     /// <summary>Allows the mouse wheel to zoom the chart between <see cref="MinZoom"/> and <see cref="MaxZoom"/>.</summary>
     [Parameter]
     public bool EnableZoom { get; set; }

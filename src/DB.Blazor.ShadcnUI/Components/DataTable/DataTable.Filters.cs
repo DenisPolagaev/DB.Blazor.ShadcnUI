@@ -83,7 +83,7 @@ public partial class DataTable<TItem>
             return cached;
         }
 
-        var classes = Cx(column.Class, PinnedClass(column), DensityCellClass(Density));
+        var classes = Cx(column.Class, PinnedClass(column), DensityCellClass(EffectiveDensity));
         _cellClasses[column.Id] = classes;
         return classes;
     }
@@ -97,7 +97,7 @@ public partial class DataTable<TItem>
             return cached;
         }
 
-        var classes = Cx(column.HeaderClass, PinnedClass(column), DensityHeaderClass(Density));
+        var classes = Cx(column.HeaderClass, PinnedClass(column, header: true), DensityHeaderClass(EffectiveDensity));
         _headerClasses[column.Id] = classes;
         return classes;
     }

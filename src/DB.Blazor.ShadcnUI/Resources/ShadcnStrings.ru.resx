@@ -151,6 +151,9 @@
   <data name="FilterTable" xml:space="preserve">
     <value>Фильтр таблицы</value>
   </data>
+  <data name="Filter" xml:space="preserve">
+    <value>Фильтр</value>
+  </data>
   <data name="FilterLabel" xml:space="preserve">
     <value>Фильтр:</value>
   </data>
@@ -165,6 +168,117 @@
   </data>
   <data name="Hide" xml:space="preserve">
     <value>Скрыть</value>
+  </data>
+  <data name="Sort" xml:space="preserve">
+    <value>Сортировка</value>
+  </data>
+  <data name="Sort ascending" xml:space="preserve">
+    <value>По возрастанию</value>
+  </data>
+  <data name="Sort descending" xml:space="preserve">
+    <value>По убыванию</value>
+  </data>
+  <data name="Move sort up" xml:space="preserve">
+    <value>Переместить сортировку выше</value>
+  </data>
+  <data name="Move sort down" xml:space="preserve">
+    <value>Переместить сортировку ниже</value>
+  </data>
+  <data name="Remove sort" xml:space="preserve">
+    <value>Удалить сортировку</value>
+  </data>
+  <data name="Clear sort" xml:space="preserve">
+    <value>Сбросить сортировку</value>
+  </data>
+  <data name="Add sort" xml:space="preserve">
+    <value>Добавить сортировку</value>
+  </data>
+  <data name="No sort applied" xml:space="preserve">
+    <value>Сортировка не выбрана</value>
+  </data>
+  <data name="Sort priority {0}" xml:space="preserve">
+    <value>Приоритет сортировки {0}</value>
+  </data>
+  <data name="Pin to start" xml:space="preserve">
+    <value>Закрепить в начале</value>
+  </data>
+  <data name="Pin to end" xml:space="preserve">
+    <value>Закрепить в конце</value>
+  </data>
+  <data name="Unpin" xml:space="preserve">
+    <value>Открепить</value>
+  </data>
+  <data name="Pin columns" xml:space="preserve">
+    <value>Закрепление колонок</value>
+  </data>
+  <data name="Unpin column" xml:space="preserve">
+    <value>Открепить колонку</value>
+  </data>
+  <data name="Reset view" xml:space="preserve">
+    <value>Сбросить вид</value>
+  </data>
+  <data name="Autosize column" xml:space="preserve">
+    <value>Автоширина колонки</value>
+  </data>
+  <data name="Autosize columns" xml:space="preserve">
+    <value>Автоширина колонок</value>
+  </data>
+  <data name="Density" xml:space="preserve">
+    <value>Плотность</value>
+  </data>
+  <data name="Compact" xml:space="preserve">
+    <value>Компактная</value>
+  </data>
+  <data name="Filter table description" xml:space="preserve">
+    <value>Поиск и изменение фильтров таблицы</value>
+  </data>
+  <data name="Search filters…" xml:space="preserve">
+    <value>Поиск фильтров…</value>
+  </data>
+  <data name="Filter columns" xml:space="preserve">
+    <value>Колонки фильтра</value>
+  </data>
+  <data name="{0} conditions" xml:space="preserve">
+    <value>Условий: {0}</value>
+  </data>
+  <data name="Active filters" xml:space="preserve">
+    <value>Активные фильтры</value>
+  </data>
+  <data name="Clear all" xml:space="preserve">
+    <value>Очистить всё</value>
+  </data>
+  <data name="ResultsPage" xml:space="preserve">
+    <value>Результатов: {0}, страница {1} из {2}</value>
+  </data>
+  <data name="Load more" xml:space="preserve">
+    <value>Загрузить ещё</value>
+  </data>
+  <data name="Loading more…" xml:space="preserve">
+    <value>Загрузка…</value>
+  </data>
+  <data name="Details" xml:space="preserve">
+    <value>Подробности</value>
+  </data>
+  <data name="Open menu" xml:space="preserve">
+    <value>Открыть меню</value>
+  </data>
+  <data name="Min" xml:space="preserve">
+    <value>Мин</value>
+  </data>
+  <data name="Max" xml:space="preserve">
+    <value>Макс</value>
+  </data>
+  <data name="To" xml:space="preserve">
+    <value>По</value>
+  </data>
+  <data name="Minimum {0}" xml:space="preserve">
+    <value>Минимум {0}</value>
+  </data>
+  <data name="Maximum {0}" xml:space="preserve">
+    <value>Максимум {0}</value>
+  </data>
+  <data name="Range {0}" xml:space="preserve">
+    <value>Диапазон {0}</value>
   </data>
   <data name="SelectAll" xml:space="preserve">
     <value>Выбрать все</value>

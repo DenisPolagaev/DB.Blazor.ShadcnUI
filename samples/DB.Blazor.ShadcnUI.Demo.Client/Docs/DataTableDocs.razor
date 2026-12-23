@@ -11,9 +11,6 @@
                 <DataTable TItem="PaymentRow" Items="_payments" Columns="_columns" RowId="payment => payment.Id"
                            @bind-SelectedIds="_selectedIds" FilterPlaceholder="Filter emails..."
                            PageSize="5" Class="w-full" />
-                <p class="text-sm text-muted-foreground">
-                    @_selectedIds.Count of @_payments.Count row(s) selected.
-                </p>
             </div>
         </Preview>
         <Examples>

@@ -117,6 +117,68 @@
                     </PopoverContent>
                 </Popover>
             }
+            else if (state.HasNumberRangeFilter)
+            {
+                <Popover>
+                    <PopoverTrigger>
+                        <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="h-8 border-dashed"
+                                data-range-column="@column.Id"
+                                aria-label="@ShadcnLocalizer.Format("Filter {0}", column.Header)">
+                            <PlusIcon />
+                            @column.Header
+                            @if (state.NumberRangeSummary is { Length: > 0 } rangeSummary)
+                            {
+                                <Separator Orientation="ShadcnOrientation.Vertical" Class="mx-2 h-4" />
+                                <Badge Variant="BadgeVariant.Secondary" Class="rounded-sm px-1 font-normal">
+                                    @rangeSummary
+                                    @if (!string.IsNullOrEmpty(column.Unit))
+                                    {
+                                        <span class="ml-0.5">@column.Unit</span>
+                                    }
+                                </Badge>
+                            }
+                        </Button>
+                    </PopoverTrigger>
+                    <PopoverContent Class="w-[280px] p-3" Align="start">
+                        <DataTableFilterColumnEditor @key="column.Id" TItem="TItem" Column="column"
+                                                     Selected="Selected"
+                                                     SelectedChanged="SelectedChanged"
+                                                     FacetOptions="FacetOptions"
+                                                     FacetCount="FacetCount"
+                                                     Mode="Mode"
+                                                     ConditionMode="ConditionMode" />
+                    </PopoverContent>
+                </Popover>
+            }
+            else if (state.HasDateRangeFilter)
+            {
+                <Popover>
+                    <PopoverTrigger>
+                        <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="h-8 border-dashed"
+                                data-range-column="@column.Id"
+                                aria-label="@ShadcnLocalizer.Format("Filter {0}", column.Header)">
+                            <PlusIcon />
+                            @column.Header
+                            @if (state.DateRangeSummary is { Length: > 0 } dateSummary)
+                            {
+                                <Separator Orientation="ShadcnOrientation.Vertical" Class="mx-2 h-4" />
+                                <Badge Variant="BadgeVariant.Secondary" Class="rounded-sm px-1 font-normal">
+                                    @dateSummary
+                                </Badge>
+                            }
+                        </Button>
+                    </PopoverTrigger>
+                    <PopoverContent Class="w-auto p-3" Align="start">
+                        <DataTableFilterColumnEditor @key="column.Id" TItem="TItem" Column="column"
+                                                     Selected="Selected"
+                                                     SelectedChanged="SelectedChanged"
+                                                     FacetOptions="FacetOptions"
+                                                     FacetCount="FacetCount"
+                                                     Mode="Mode"
+                                                     ConditionMode="ConditionMode" />
+                    </PopoverContent>
+                </Popover>
+            }
         }
         @if (HasFilters)
         {

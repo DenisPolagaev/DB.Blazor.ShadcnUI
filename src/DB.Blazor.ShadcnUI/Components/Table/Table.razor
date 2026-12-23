@@ -1,6 +1,6 @@
 @namespace DB.Blazor.ShadcnUI.Components
 @inherits ShadcnPart
 
-<div data-slot="table-container" class="cn-table-container">
+<div data-slot="table-container" class="@ContainerClasses" style="@ContainerStyle">
     <table data-slot="table" class="@Classes" style="@Style" @attributes="AdditionalAttributes">@ChildContent</table>
 </div>

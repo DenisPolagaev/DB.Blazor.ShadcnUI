@@ -59,6 +59,10 @@ public static class DataTableQuery
     /// <param name="source">The query to shape; it is not modified.</param>
     /// <param name="args">The request raised by the table.</param>
     /// <param name="columns">The table's column definitions, which supply the expressions.</param>
+    /// <param name="tieBreaker">
+    /// Optional row identity expression (for example a primary key) appended as a final
+    /// <c>ThenBy</c> so <c>Skip</c>/<c>Take</c> paging stays deterministic when the sort keys tie.
+    /// </param>
     /// <returns>A new query with the request applied.</returns>
     /// <remarks>
     /// A <see cref="DataTableLoadDataArgs.Skip"/> of zero or less is ignored; a
@@ -68,14 +72,15 @@ public static class DataTableQuery
     public static IQueryable<T> Apply<T>(
         IQueryable<T> source,
         DataTableLoadDataArgs args,
-        IReadOnlyList<DataTableColumn<T>> columns)
+        IReadOnlyList<DataTableColumn<T>> columns,
+        System.Linq.Expressions.Expression<Func<T, object?>>? tieBreaker = null)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(args);
         ArgumentNullException.ThrowIfNull(columns);
 
         var query = Filter(source, args, columns);
-        query = Sort(query, args, columns);
+        query = Sort(query, args, columns, tieBreaker);
 
         if (args.Skip > 0)
         {
@@ -170,12 +175,18 @@ public static class DataTableQuery
     /// <param name="source">The query to sort; it is not modified.</param>
     /// <param name="args">The request whose <see cref="DataTableLoadDataArgs.Sorts"/> are applied.</param>
     /// <param name="columns">The table's column definitions.</param>
+    /// <param name="tieBreaker">
+    /// Optional row identity expression appended as a final <c>ThenBy</c> (or the primary
+    /// <c>OrderBy</c> when no sort descriptor applies), keeping <c>Skip</c>/<c>Take</c> stable for
+    /// tied rows.
+    /// </param>
     /// <returns>The sorted query, or <paramref name="source"/> when no descriptor applies.</returns>
     /// <exception cref="ArgumentNullException">A required argument is <c>null</c>.</exception>
     public static IQueryable<T> Sort<T>(
         IQueryable<T> source,
         DataTableLoadDataArgs args,
-        IReadOnlyList<DataTableColumn<T>> columns)
+        IReadOnlyList<DataTableColumn<T>> columns,
+        System.Linq.Expressions.Expression<Func<T, object?>>? tieBreaker = null)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(args);
@@ -194,29 +205,38 @@ public static class DataTableQuery
                 continue;
             }
 
-            var body = StripBoxing(column.SortExpression.Body);
-            var lambda = Expression.Lambda(body, column.SortExpression.Parameters);
-            var methodName = ordered is null
-                ? descriptor.Direction == DataTableSortDirection.Ascending ? "OrderBy" : "OrderByDescending"
-                : descriptor.Direction == DataTableSortDirection.Ascending ? "ThenBy" : "ThenByDescending";
-            var call = Expression.Call(
-                typeof(Queryable),
-                methodName,
-                new[] { typeof(T), body.Type },
-                ordered?.Expression ?? query.Expression,
-                Expression.Quote(lambda));
+            ordered = AppendOrder(ordered, query, column.SortExpression,
+                descriptor.Direction == DataTableSortDirection.Descending);
+        }
 
-            if (ordered is null)
-            {
-                ordered = (IOrderedQueryable<T>)query.Provider.CreateQuery<T>(call);
-            }
-            else
-            {
-                ordered = (IOrderedQueryable<T>)ordered.Provider.CreateQuery<T>(call);
-            }
+        if (tieBreaker is not null)
+        {
+            ordered = AppendOrder(ordered, query, tieBreaker, descending: false);
         }
 
         return ordered ?? query;
+    }
+
+    private static IOrderedQueryable<T> AppendOrder<T>(
+        IOrderedQueryable<T>? ordered,
+        IQueryable<T> source,
+        System.Linq.Expressions.Expression<Func<T, object?>> expression,
+        bool descending)
+    {
+        var body = StripBoxing(expression.Body);
+        var lambda = System.Linq.Expressions.Expression.Lambda(body, expression.Parameters);
+        var methodName = ordered is null
+            ? descending ? "OrderByDescending" : "OrderBy"
+            : descending ? "ThenByDescending" : "ThenBy";
+        var call = System.Linq.Expressions.Expression.Call(
+            typeof(Queryable),
+            methodName,
+            new[] { typeof(T), body.Type },
+            ordered?.Expression ?? source.Expression,
+            System.Linq.Expressions.Expression.Quote(lambda));
+        return ordered is null
+            ? (IOrderedQueryable<T>)source.Provider.CreateQuery<T>(call)
+            : (IOrderedQueryable<T>)ordered.Provider.CreateQuery<T>(call);
     }
 
     private static Dictionary<string, DataTableColumn<T>> IndexColumns<T>(

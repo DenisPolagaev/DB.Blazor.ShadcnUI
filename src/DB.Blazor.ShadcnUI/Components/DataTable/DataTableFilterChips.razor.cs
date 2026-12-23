@@ -171,9 +171,13 @@ public partial class DataTableFilterChips<TItem> : ShadcnComponent
             : columnId;
 
     private static DataTableFilterOperator DefaultOperator(DataTableColumn<TItem>? column) =>
-        column?.EffectiveFilterKind == DataTableColumnFilterKind.Faceted
-            ? DataTableFilterOperator.In
-            : DataTableFilterOperator.Contains;
+        column?.EffectiveFilterKind switch
+        {
+            DataTableColumnFilterKind.Faceted => DataTableFilterOperator.In,
+            DataTableColumnFilterKind.NumberRange or DataTableColumnFilterKind.DateRange =>
+                DataTableFilterOperator.GreaterThanOrEquals,
+            _ => DataTableFilterOperator.Contains,
+        };
 
     /// <summary>The short text of one advanced condition.</summary>
     private string ConditionSummary(DataTableFilterCondition condition, DataTableFilterOperator defaultOperator)

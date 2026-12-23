@@ -51,10 +51,15 @@ public partial class DataTable<TItem>
         ?? column.FilterText?.Invoke(item);
 
     /// <summary>The <c>data-aggregate</c> marker of a footer cell (<c>sum</c>, <c>count</c>, …).</summary>
-    private static string? AggregateName(DataTableColumn<TItem> column) =>
-        column.Aggregate == DataTableAggregate.None
-            ? null
-            : column.Aggregate.ToString().ToLowerInvariant();
+    private static string? AggregateName(DataTableColumn<TItem> column) => column.Aggregate switch
+    {
+        DataTableAggregate.Sum => "sum",
+        DataTableAggregate.Average => "average",
+        DataTableAggregate.Count => "count",
+        DataTableAggregate.Min => "min",
+        DataTableAggregate.Max => "max",
+        _ => null,
+    };
 
     /// <summary>
     /// The footer cell content: the optional <see cref="DataTableColumn{TItem}.AggregateLabel"/>

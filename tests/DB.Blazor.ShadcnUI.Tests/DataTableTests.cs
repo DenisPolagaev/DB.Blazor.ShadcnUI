@@ -103,7 +103,7 @@ public class DataTableTests : BunitContext
         var items = cut.FindAll("[data-slot='dropdown-menu-content'] [data-slot='dropdown-menu-item']")
             .Select(item => item.TextContent.Trim())
             .ToArray();
-        Assert.Equal(new[] { "Asc", "Desc", "Hide" }, items);
+        Assert.Equal(new[] { "Asc", "Desc", "Pin to start", "Pin to end", "Autosize column", "Hide" }, items);
         await cut.FindAll("[data-slot='dropdown-menu-content'] [data-slot='dropdown-menu-item']")
             .First(item => item.TextContent.Trim() == "Asc")
             .ClickAsync();
@@ -149,7 +149,7 @@ public class DataTableTests : BunitContext
 
         cut.Find("th[data-column-id='email'] [data-slot='dropdown-menu-trigger']").Click();
         Assert.Equal(
-            new[] { "Asc", "Desc" },
+            new[] { "Asc", "Desc", "Pin to start", "Pin to end", "Autosize column" },
             cut.FindAll("[data-slot='dropdown-menu-content'] [data-slot='dropdown-menu-item']")
                 .Select(item => item.TextContent.Trim())
                 .ToArray());

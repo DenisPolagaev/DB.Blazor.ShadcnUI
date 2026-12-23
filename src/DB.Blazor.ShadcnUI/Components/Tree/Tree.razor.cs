@@ -503,6 +503,13 @@ public partial class Tree<TValue> : ShadcnComponent, IAsyncDisposable
         }
     }
 
+    private string SelectionModeValue => SelectionMode switch
+    {
+        TreeSelectionMode.Multiple => "multiple",
+        TreeSelectionMode.None => "none",
+        _ => "single",
+    };
+
     private string? Classes => MergeClass("cn-tree flex w-full flex-col gap-0.5 text-sm outline-none");
 
     private RenderFragment RowsFragment(IReadOnlyList<TreeRow> rows) => builder =>

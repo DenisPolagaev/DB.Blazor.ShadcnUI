@@ -95,6 +95,8 @@ public partial class DataTable<TItem>
         }
 
         _lastLoadState = state;
+        _nextCursor = null;
+        _infiniteHasMoreOverride = null;
         var args = CreateLoadDataArgs();
         await LoadData.InvokeAsync(args);
 
@@ -103,18 +105,22 @@ public partial class DataTable<TItem>
             _loadedTotalCount = total;
         }
 
+        _nextCursor = args.NextCursor;
+        _infiniteHasMoreOverride = args.HasMore;
         Invalidate();
         StateHasChanged();
     }
 
-    private DataTableLoadDataArgs CreateLoadDataArgs() => new()
+    private DataTableLoadDataArgs CreateLoadDataArgs(bool append = false, string? cursor = null) => new()
     {
-        Skip = Math.Max(0, (_page - 1) * _pageSize),
+        Skip = append ? Items.Count : Math.Max(0, (_page - 1) * _pageSize),
         Top = _pageSize,
         Sorts = SnapshotSorting(),
         Filters = SnapshotActiveColumnFilters(),
         GlobalFilter = _filter.Length == 0 ? null : _filter,
         TotalCount = EffectiveTotalCount,
+        Append = append,
+        Cursor = cursor,
     };
 
     /// <summary>

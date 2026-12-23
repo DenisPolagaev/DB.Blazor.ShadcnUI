@@ -1,0 +1,273 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@typeparam TItem
+@inherits ShadcnComponent
+
+@*
+    The command-palette filter surface (Dice UI's DataTableCommandFilterMenu): a dialog with a
+    filterable-column list, active-filter shortcuts and the shared column filter editor. It is
+    controlled through Open/OpenChanged and Selected/SelectedChanged, so it works inside DataTable
+    and standalone.
+*@
+<CommandDialog Open="Open" OpenChanged="OpenChanged"
+               Title="@ShadcnLocalizer.Get("Filter table")"
+               Description="@ShadcnLocalizer.Get("Filter table description")">
+    @if (SelectedColumn is null)
+    {
+        <CommandInput Value="@_search" ValueChanged="OnSearchChanged"
+                      Placeholder="@ShadcnLocalizer.Get("Search filters…")" />
+        <CommandList>
+            <CommandEmpty>@ShadcnLocalizer.Get("No results found.")</CommandEmpty>
+            @if (ActiveFilters.Count > 0)
+            {
+                <CommandGroup Heading="@ShadcnLocalizer.Get("Active filters")">
+                    @foreach (var filter in ActiveFilters)
+                    {
+                        <CommandItem @key="filter.ColumnId" Value="@filter.Title"
+                                     data-command-filter-active="@filter.ColumnId"
+                                     OnSelect="@(() => SelectColumn(filter.ColumnId))">
+                            <span>@filter.Title</span>
+                            <span class="ml-auto text-xs text-muted-foreground">@filter.Summary</span>
+                        </CommandItem>
+                    }
+                    <CommandItem Value="@ShadcnLocalizer.Get("Clear all")"
+                                 data-command-filter-clear
+                                 OnSelect="ClearAllAsync">
+                        @ShadcnLocalizer.Get("Clear all")
+                    </CommandItem>
+                </CommandGroup>
+            }
+            <CommandGroup Heading="@ShadcnLocalizer.Get("Filter columns")">
+                @foreach (var column in MatchingColumns)
+                {
+                    <CommandItem @key="column.Id" Value="@column.Header"
+                                 data-command-filter-column="@column.Id"
+                                 OnSelect="@(() => SelectColumn(column.Id))">
+                        <span>@column.Header</span>
+                        @if (ActiveCountFor(column) is > 0 and var count)
+                        {
+                            <Badge Variant="BadgeVariant.Secondary" Class="ml-auto rounded-sm px-1 font-normal">
+                                @count
+                            </Badge>
+                        }
+                    </CommandItem>
+                }
+            </CommandGroup>
+        </CommandList>
+    }
+    else
+    {
+        <div class="flex items-center gap-2 border-b p-2" data-command-filter-editor="@SelectedColumn.Id">
+            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" OnClick="BackAsync">
+                <ChevronLeftIcon Class="size-4" />
+                @ShadcnLocalizer.Get("Back")
+            </Button>
+            <span class="font-medium">@SelectedColumn.Header</span>
+        </div>
+        <div class="p-3">
+            <DataTableFilterColumnEditor TItem="TItem" Column="SelectedColumn"
+                                         Selected="Selected"
+                                         SelectedChanged="SelectedChanged"
+                                         FacetOptions="FacetOptions"
+                                         FacetCount="FacetCount"
+                                         Mode="Mode"
+                                         ConditionMode="ConditionMode" />
+        </div>
+    }
+</CommandDialog>
+
+@code {
+    private string? _selectedColumnId;
+    private string _search = string.Empty;
+    private bool _wasOpen;
+
+    /// <summary>The candidate columns, in display order.</summary>
+    [Parameter]
+    public IReadOnlyList<DataTableColumn<TItem>> Columns { get; set; } = Array.Empty<DataTableColumn<TItem>>();
+
+    /// <summary>The active filters, controlled by the consumer.</summary>
+    [Parameter]
+    public IReadOnlyList<DataTableColumnFilter> Selected { get; set; } = Array.Empty<DataTableColumnFilter>();
+
+    /// <summary>Raised with the complete filter state after an edit or Clear all.</summary>
+    [Parameter]
+    public EventCallback<IReadOnlyList<DataTableColumnFilter>> SelectedChanged { get; set; }
+
+    /// <summary>Controlled open state of the palette dialog.</summary>
+    [Parameter]
+    public bool Open { get; set; }
+
+    /// <summary>Open-state callback.</summary>
+    [Parameter]
+    public EventCallback<bool> OpenChanged { get; set; }
+
+    /// <summary>Facet option source, forwarded to the shared editor.</summary>
+    [Parameter]
+    public Func<DataTableColumn<TItem>, IReadOnlyList<DataTableFacetOption>>? FacetOptions { get; set; }
+
+    /// <summary>Facet count source, forwarded to the shared editor.</summary>
+    [Parameter]
+    public Func<DataTableColumn<TItem>, string, int>? FacetCount { get; set; }
+
+    /// <summary>The editor shape; defaults to <see cref="DataTableFilterMode.Simple"/>.</summary>
+    [Parameter]
+    public DataTableFilterMode Mode { get; set; } = DataTableFilterMode.Simple;
+
+    /// <summary>How many advanced condition rows the editor offers.</summary>
+    [Parameter]
+    public DataTableFilterMode ConditionMode { get; set; } = DataTableFilterMode.Advanced;
+
+    private IReadOnlyList<DataTableColumn<TItem>> FilterableColumns =>
+        DataTableFilterRules<TItem>.Filterable(Columns, Mode);
+
+    private DataTableColumn<TItem>? SelectedColumn
+    {
+        get
+        {
+            if (_selectedColumnId is null)
+            {
+                return null;
+            }
+
+            foreach (var column in FilterableColumns)
+            {
+                if (string.Equals(column.Id, _selectedColumnId, StringComparison.Ordinal))
+                {
+                    return column;
+                }
+            }
+
+            return null;
+        }
+    }
+
+    private IReadOnlyList<DataTableColumn<TItem>> MatchingColumns
+    {
+        get
+        {
+            var term = _search.Trim();
+            if (term.Length == 0)
+            {
+                return FilterableColumns;
+            }
+
+            var matches = new List<DataTableColumn<TItem>>();
+            foreach (var column in FilterableColumns)
+            {
+                if (column.Header.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                    column.Id.Contains(term, StringComparison.OrdinalIgnoreCase))
+                {
+                    matches.Add(column);
+                }
+            }
+
+            return matches;
+        }
+    }
+
+    private sealed record ActiveFilterRow(string ColumnId, string Title, string Summary);
+
+    private IReadOnlyList<ActiveFilterRow> ActiveFilters
+    {
+        get
+        {
+            var rows = new List<ActiveFilterRow>();
+            foreach (var filter in Selected)
+            {
+                if (!DataTableFilterRules.IsActive(filter))
+                {
+                    continue;
+                }
+
+                var column = FindColumn(filter.ColumnId);
+                var title = column?.Header ?? filter.ColumnId;
+                var conditions = 0;
+                foreach (var condition in filter.Conditions)
+                {
+                    if (condition.IsActive)
+                    {
+                        conditions++;
+                    }
+                }
+
+                var summary = conditions > 1
+                    ? ShadcnLocalizer.Format("{0} conditions", conditions)
+                    : "1";
+                rows.Add(new ActiveFilterRow(filter.ColumnId, title, summary));
+            }
+
+            return rows;
+        }
+    }
+
+    private DataTableColumn<TItem>? FindColumn(string id)
+    {
+        foreach (var column in Columns)
+        {
+            if (string.Equals(column.Id, id, StringComparison.Ordinal))
+            {
+                return column;
+            }
+        }
+
+        return null;
+    }
+
+    private int ActiveCountFor(DataTableColumn<TItem> column)
+    {
+        foreach (var filter in Selected)
+        {
+            if (!string.Equals(filter.ColumnId, column.Id, StringComparison.Ordinal) ||
+                !DataTableFilterRules.IsActive(filter))
+            {
+                continue;
+            }
+
+            var count = 0;
+            if (filter.Conditions.Count > 0)
+            {
+                foreach (var condition in filter.Conditions)
+                {
+                    if (condition.IsActive)
+                    {
+                        count++;
+                    }
+                }
+            }
+            else
+            {
+                count = Math.Max(1, filter.Values.Count);
+            }
+
+            return count;
+        }
+
+        return 0;
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (!Open && _wasOpen)
+        {
+            _selectedColumnId = null;
+            _search = string.Empty;
+        }
+
+        _wasOpen = Open;
+    }
+
+    private void OnSearchChanged(string? value) => _search = value ?? string.Empty;
+
+    private void SelectColumn(string columnId) => _selectedColumnId = columnId;
+
+    private Task BackAsync()
+    {
+        _selectedColumnId = null;
+        return Task.CompletedTask;
+    }
+
+    private async Task ClearAllAsync()
+    {
+        _selectedColumnId = null;
+        await SelectedChanged.InvokeAsync(Array.Empty<DataTableColumnFilter>());
+    }
+}

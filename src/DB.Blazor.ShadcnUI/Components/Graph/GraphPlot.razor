@@ -58,7 +58,7 @@
         }
 
         <span class="sr-only">
-            @ShadcnLocalizer.Format("GraphPlotSpoken", Variant.ToString().ToLowerInvariant(), Values.Count, Format(_min), Format(_max))
+            @ShadcnLocalizer.Format("GraphPlotSpoken", Variant == GraphPlotVariant.Line ? "line" : "area", Values.Count, Format(_min), Format(_max))
         </span>
     </div>
 </Graph>

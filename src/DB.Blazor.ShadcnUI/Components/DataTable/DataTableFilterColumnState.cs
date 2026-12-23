@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Components;
 
 namespace DB.Blazor.ShadcnUI.Components;
@@ -83,7 +84,16 @@ internal static class DataTableFilterRules<TItem>
     public static bool IsFilterable(DataTableColumn<TItem> column, DataTableFilterMode mode) =>
         mode == DataTableFilterMode.Advanced
             ? HasAdvancedFilterControl(column)
-            : HasTextFilter(column) || HasFacetedFilter(column);
+            : HasTextFilter(column) || HasFacetedFilter(column) || HasNumberRangeFilter(column) ||
+              HasDateRangeFilter(column);
+
+    /// <summary>Whether the column renders the compact numeric range control.</summary>
+    public static bool HasNumberRangeFilter(DataTableColumn<TItem> column) =>
+        column.EffectiveFilterKind == DataTableColumnFilterKind.NumberRange;
+
+    /// <summary>Whether the column renders the compact date range control.</summary>
+    public static bool HasDateRangeFilter(DataTableColumn<TItem> column) =>
+        column.EffectiveFilterKind == DataTableColumnFilterKind.DateRange;
 
     /// <summary>Whether the column renders the compact text input.</summary>
     /// <param name="column">The column to test.</param>
@@ -224,6 +234,165 @@ internal sealed class DataTableFilterColumnState<TItem>
     /// <summary>Whether the column uses the compact facet list.</summary>
     public bool HasFacetedFilter => DataTableFilterRules<TItem>.HasFacetedFilter(Column);
 
+    /// <summary>Whether the column uses the compact numeric range control.</summary>
+    public bool HasNumberRangeFilter => DataTableFilterRules<TItem>.HasNumberRangeFilter(Column);
+
+    /// <summary>Whether the column uses the compact date range control.</summary>
+    public bool HasDateRangeFilter => DataTableFilterRules<TItem>.HasDateRangeFilter(Column);
+
+    /// <summary>The current lower numeric bound as invariant text.</summary>
+    public string NumberRangeMin => RangeCondition(DataTableFilterOperator.GreaterThanOrEquals)?.Value ?? string.Empty;
+
+    /// <summary>The current upper numeric bound as invariant text.</summary>
+    public string NumberRangeMax => RangeCondition(DataTableFilterOperator.LessThanOrEquals)?.Value ?? string.Empty;
+
+    /// <summary>The short trigger summary of the numeric range ("10 – 50").</summary>
+    public string NumberRangeSummary
+    {
+        get
+        {
+            var min = NumberRangeMin;
+            var max = NumberRangeMax;
+            if (min.Length == 0 && max.Length == 0)
+            {
+                return string.Empty;
+            }
+
+            return (min.Length == 0 ? "…" : min) + " – " + (max.Length == 0 ? "…" : max);
+        }
+    }
+
+    /// <summary>The current date range, or <see langword="null"/> when no bound is set.</summary>
+    public DateRange? DateRangeValue
+    {
+        get
+        {
+            var start = ParseRangeDate(RangeCondition(DataTableFilterOperator.GreaterThanOrEquals)?.Value);
+            var end = ParseRangeDate(RangeCondition(DataTableFilterOperator.LessThanOrEquals)?.Value);
+            return start is null && end is null ? null : new DateRange(start, end);
+        }
+    }
+
+    /// <summary>The short trigger summary of the date range.</summary>
+    public string DateRangeSummary
+    {
+        get
+        {
+            var range = DateRangeValue;
+            if (range is null)
+            {
+                return string.Empty;
+            }
+
+            var start = range.Start?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "…";
+            var end = range.End?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "…";
+            return start + " – " + end;
+        }
+    }
+
+    /// <summary>The slider values of a bounded number range (falls back to the column bounds).</summary>
+    public IReadOnlyList<double> NumberRangeSliderValues
+    {
+        get
+        {
+            var min = Column.Min ?? 0d;
+            var max = Column.Max ?? 100d;
+            var currentMin = double.TryParse(NumberRangeMin, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsedMin)
+                ? parsedMin
+                : min;
+            var currentMax = double.TryParse(NumberRangeMax, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsedMax)
+                ? parsedMax
+                : max;
+            return new[] { currentMin, currentMax };
+        }
+    }
+
+    /// <summary>Writes the two numeric bounds; blanks keep that side unbounded and both blank clear the filter.</summary>
+    public async Task SetNumberRangeAsync(string? min, string? max)
+    {
+        var conditions = new List<DataTableFilterCondition>(2);
+        if (!string.IsNullOrWhiteSpace(min))
+        {
+            conditions.Add(new DataTableFilterCondition(Column.Id, DataTableFilterOperator.GreaterThanOrEquals, min.Trim()));
+        }
+
+        if (!string.IsNullOrWhiteSpace(max))
+        {
+            conditions.Add(new DataTableFilterCondition(Column.Id, DataTableFilterOperator.LessThanOrEquals, max.Trim()));
+        }
+
+        await ApplyRangeConditionsAsync(conditions);
+    }
+
+    /// <summary>Writes the two values of the two-thumb slider as numeric bounds.</summary>
+    public Task SetNumberRangeValuesAsync(IReadOnlyList<double> values)
+    {
+        if (values.Count < 2)
+        {
+            return Task.CompletedTask;
+        }
+
+        var lower = Math.Min(values[0], values[1]);
+        var upper = Math.Max(values[0], values[1]);
+        return SetNumberRangeAsync(
+            lower.ToString(CultureInfo.InvariantCulture),
+            upper.ToString(CultureInfo.InvariantCulture));
+    }
+
+    /// <summary>Writes a date range as ISO date bounds; a null/empty range clears the filter.</summary>
+    public async Task SetDateRangeAsync(DateRange? range)
+    {
+        var conditions = new List<DataTableFilterCondition>(2);
+        if (range?.Start is { } start)
+        {
+            conditions.Add(new DataTableFilterCondition(Column.Id, DataTableFilterOperator.GreaterThanOrEquals,
+                start.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)));
+        }
+
+        if (range?.End is { } end)
+        {
+            conditions.Add(new DataTableFilterCondition(Column.Id, DataTableFilterOperator.LessThanOrEquals,
+                end.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)));
+        }
+
+        await ApplyRangeConditionsAsync(conditions);
+    }
+
+    private DataTableFilterCondition? RangeCondition(DataTableFilterOperator op)
+    {
+        var filter = Filter;
+        if (filter is null)
+        {
+            return null;
+        }
+
+        foreach (var condition in filter.Conditions)
+        {
+            if ((condition.Operator ?? DefaultOperator) == op && !string.IsNullOrWhiteSpace(condition.Value))
+            {
+                return condition;
+            }
+        }
+
+        return null;
+    }
+
+    private static DateTime? ParseRangeDate(string? value) =>
+        DateTime.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
+            ? date.Date
+            : null;
+
+    private async Task ApplyRangeConditionsAsync(IReadOnlyList<DataTableFilterCondition> conditions)
+    {
+        if (conditions.Count == 0)
+        {
+            await ClearAsync();
+            return;
+        }
+
+        await ApplyConditionsAsync(conditions.ToList(), DataTableFilterLogicalOperator.And);
+    }
+
     /// <summary>How many condition rows the advanced editor shows.</summary>
     public int ConditionCount => ConditionMode == DataTableFilterMode.Advanced ? 2 : 1;
 
@@ -331,9 +500,13 @@ internal sealed class DataTableFilterColumnState<TItem>
     {
         get
         {
-            var fallback = Column.EffectiveFilterKind == DataTableColumnFilterKind.Faceted
-                ? DataTableFilterOperator.In
-                : DataTableFilterOperator.Contains;
+            var fallback = Column.EffectiveFilterKind switch
+            {
+                DataTableColumnFilterKind.Faceted => DataTableFilterOperator.In,
+                DataTableColumnFilterKind.NumberRange or DataTableColumnFilterKind.DateRange =>
+                    DataTableFilterOperator.GreaterThanOrEquals,
+                _ => DataTableFilterOperator.Contains,
+            };
             if (Column.FilterOperators is { Count: > 0 } allowed && !allowed.Contains(fallback))
             {
                 return allowed[0];
@@ -351,6 +524,16 @@ internal sealed class DataTableFilterColumnState<TItem>
             if (Column.FilterOperators is { Count: > 0 })
             {
                 return Column.FilterOperators;
+            }
+
+            if (Column.EffectiveFilterKind is DataTableColumnFilterKind.NumberRange or DataTableColumnFilterKind.DateRange)
+            {
+                var range = new List<DataTableFilterOperator>(ComparisonOperators)
+                {
+                    DataTableFilterOperator.IsNull,
+                    DataTableFilterOperator.IsNotNull,
+                };
+                return range;
             }
 
             var defaults = new List<DataTableFilterOperator>(

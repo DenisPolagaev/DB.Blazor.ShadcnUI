@@ -101,6 +101,8 @@ function applyWidth(root, columnId, width) {
     cell.style.setProperty("--data-table-column-width", pixels);
     cell.style.width = pixels;
   }
+
+  syncPinnedOffsets(root);
 }
 
 function notify(dotnet, columnId, width) {
@@ -274,6 +276,266 @@ export function unbindColumnResize(root) {
   bindings.delete(root);
 }
 
+
+/**
+ * Measures the natural width of one column: the widest content of its header/body cells plus
+ * their horizontal padding and borders. Returns 0 when the column has no rendered cells.
+ */
+export function measureColumnWidth(root, columnId) {
+  if (!root || !columnId || typeof root.querySelectorAll !== "function") {
+    return 0;
+  }
+
+  const cells = [];
+  for (const cell of root.querySelectorAll("th[data-column-id], td[data-column-id]")) {
+    if (cell.getAttribute("data-column-id") === columnId) {
+      cells.push(cell);
+    }
+  }
+
+  if (cells.length === 0) {
+    return 0;
+  }
+
+  // Measure clones in an off-screen auto-layout table: the cell's own rendered width cannot
+  // constrain the clone, so repeated autosize reads the natural content width instead of
+  // compounding the width it just applied.
+  if (typeof document === "undefined" || typeof document.createElement !== "function" ||
+      !document.body || typeof document.body.appendChild !== "function") {
+    return 0;
+  }
+
+  const measurer = document.createElement("table");
+  measurer.setAttribute("aria-hidden", "true");
+  measurer.style.cssText =
+    "position:fixed;left:-10000px;top:-10000px;visibility:hidden;pointer-events:none;" +
+    "width:auto;max-width:none;table-layout:auto;";
+  const body = document.createElement("tbody");
+  measurer.appendChild(body);
+  document.body.appendChild(measurer);
+
+  let max = 0;
+  try {
+    for (const source of cells) {
+      const clone = source.cloneNode(true);
+      clone.removeAttribute("id");
+      clone.removeAttribute("data-pinned");
+      clone.style.width = "auto";
+      clone.style.minWidth = "0";
+      clone.style.maxWidth = "none";
+      clone.style.whiteSpace = "nowrap";
+      for (const handle of clone.querySelectorAll('[data-slot="data-table-resize-handle"]')) {
+        handle.remove();
+      }
+
+      const row = document.createElement("tr");
+      row.appendChild(clone);
+      body.appendChild(row);
+      const width = clone.getBoundingClientRect?.().width ?? 0;
+      max = Math.max(max, Number.isFinite(width) ? width : 0);
+      body.removeChild(row);
+    }
+  } finally {
+    measurer.remove();
+  }
+
+  return Math.ceil(max);
+}
+
+/**
+ * Applies cumulative sticky offsets to start/end pinned cells. The first pinned cell sticks at 0,
+ * each following pinned cell sticks after the measured widths of the pinned cells before it; body
+ * and footer cells reuse the offsets derived from the header row so every row lines up.
+ */
+export function syncPinnedOffsets(root) {
+  if (!root || typeof root.querySelectorAll !== "function") {
+    return;
+  }
+
+  const headerRow = root.querySelector('[data-slot="table-header"] tr');
+  const sampleRow = headerRow ?? root.querySelector('[data-slot="table-body"] tr');
+  if (!sampleRow) {
+    return;
+  }
+
+  const start = new Map();
+  const end = new Map();
+  const sampleCells = Array.from(sampleRow.querySelectorAll("th[data-pinned], td[data-pinned]"));
+  let startOffset = 0;
+  for (const cell of sampleCells) {
+    if (cell.getAttribute("data-pinned") !== "start") {
+      continue;
+    }
+
+    const id = cell.getAttribute("data-column-id");
+    const width = cell.getBoundingClientRect?.().width ?? 0;
+    if (id) {
+      start.set(id, startOffset);
+    }
+
+    startOffset += Number.isFinite(width) && width > 0 ? width : 0;
+  }
+
+  let endOffset = 0;
+  for (let index = sampleCells.length - 1; index >= 0; index -= 1) {
+    const cell = sampleCells[index];
+    if (cell.getAttribute("data-pinned") !== "end") {
+      continue;
+    }
+
+    const id = cell.getAttribute("data-column-id");
+    const width = cell.getBoundingClientRect?.().width ?? 0;
+    if (id) {
+      end.set(id, endOffset);
+    }
+
+    endOffset += Number.isFinite(width) && width > 0 ? width : 0;
+  }
+
+  const cells = root.querySelectorAll("th[data-column-id], td[data-column-id]");
+  for (const cell of cells) {
+    const id = cell.getAttribute("data-column-id");
+    if (start.has(id)) {
+      cell.style.insetInlineStart = `${Math.round(start.get(id))}px`;
+      cell.style.removeProperty("inset-inline-end");
+    } else if (end.has(id)) {
+      cell.style.insetInlineEnd = `${Math.round(end.get(id))}px`;
+      cell.style.removeProperty("inset-inline-start");
+    } else {
+      cell.style.removeProperty("inset-inline-start");
+      cell.style.removeProperty("inset-inline-end");
+    }
+  }
+}
+
+const announceTimers = new WeakMap();
+
+/**
+ * Debounces the screen-reader announcement: replaces any pending timer for this table and, after
+ * `delay` milliseconds, writes `text` into the table's polite live region without a .NET round trip.
+ */
+export function announce(root, text, delay = 500) {
+  if (!root || typeof root.querySelector !== "function") {
+    return;
+  }
+
+  const previous = announceTimers.get(root);
+  if (previous) {
+    clearTimeout(previous);
+  }
+
+  const wait = Number.isFinite(delay) && delay >= 0 ? delay : 0;
+  const timer = setTimeout(() => {
+    announceTimers.delete(root);
+    const region = root.querySelector('[data-slot="data-table-live-region"]');
+    if (region) {
+      region.textContent = typeof text === "string" ? text : "";
+    }
+  }, wait);
+  announceTimers.set(root, timer);
+}
+
+const shortcutBindings = new WeakMap();
+
+function shortcutNotify(dotnet, action) {
+  if (!dotnet || typeof dotnet.invokeMethodAsync !== "function") {
+    return;
+  }
+
+  try {
+    const result = dotnet.invokeMethodAsync("OnShortcutAsync", action);
+    if (result && typeof result.catch === "function") {
+      result.catch(() => {});
+    }
+  } catch {
+    /* a disconnected circuit must not break keyboard navigation */
+  }
+}
+
+function isEditableTarget(target) {
+  if (!target) {
+    return false;
+  }
+
+  const tag = target.tagName;
+  return target.isContentEditable === true || tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+}
+
+/**
+ * Binds the table's global keyboard shortcuts: Ctrl/Cmd+K and Ctrl/Cmd+Shift+F toggle the filter
+ * palette when enabled, Escape clears the row selection while focus is inside the table, and
+ * Delete/Backspace removes a focused filter chip.
+ */
+export function bindShortcuts(root, dotnet, options = {}) {
+  unbindShortcuts(root);
+  if (!root || typeof document === "undefined" || typeof document.addEventListener !== "function") {
+    return;
+  }
+
+  const commandFilter = options.commandFilter === true;
+
+  const onKeyDown = (event) => {
+    const key = typeof event.key === "string" ? event.key.toLowerCase() : "";
+    const modifier = event.ctrlKey || event.metaKey;
+    if (commandFilter && modifier && !event.altKey &&
+        ((key === "k" && !event.shiftKey) || (key === "f" && event.shiftKey))) {
+      event.preventDefault();
+      shortcutNotify(dotnet, "command-filter");
+      return;
+    }
+
+    const target = event.target;
+    if (!target || !root.contains(target)) {
+      return;
+    }
+
+    if (event.key === "Escape") {
+      const active = typeof document.activeElement === "object" ? document.activeElement : null;
+      if (isEditableTarget(active)) {
+        return;
+      }
+
+      if (active && typeof active.closest === "function" &&
+          active.closest('[data-slot="dropdown-menu-content"],[data-slot="popover-content"],[data-slot="dialog-content"],[data-slot="sheet-content"],[data-slot="drawer-content"]')) {
+        return;
+      }
+
+      shortcutNotify(dotnet, "clear-selection");
+      return;
+    }
+
+    if ((event.key === "Delete" || event.key === "Backspace") && !isEditableTarget(target)) {
+      const chip = typeof target.closest === "function" ? target.closest("[data-filter-chip]") : null;
+      if (chip) {
+        event.preventDefault();
+        chip.click?.();
+      }
+    }
+  };
+
+  document.addEventListener("keydown", onKeyDown);
+  shortcutBindings.set(root, { onKeyDown });
+}
+
+/** Removes the global keyboard listeners bound to a table root. */
+export function unbindShortcuts(root) {
+  const timer = root ? announceTimers.get(root) : null;
+  if (timer) {
+    clearTimeout(timer);
+    announceTimers.delete(root);
+  }
+
+  const binding = root ? shortcutBindings.get(root) : null;
+  if (!binding) {
+    return;
+  }
+
+  if (typeof document !== "undefined" && typeof document.removeEventListener === "function") {
+    document.removeEventListener("keydown", binding.onKeyDown);
+  }
+
+  shortcutBindings.delete(root);
+}
 
 /**
  * Scrolls a DataTable row into view, optionally moving keyboard focus into it.

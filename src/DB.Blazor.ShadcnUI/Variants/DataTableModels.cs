@@ -314,6 +314,20 @@ public enum DataTableColumnFilterKind
 
     /// <summary>A multi-select filter over the column's distinct facet values.</summary>
     Faceted,
+
+    /// <summary>
+    /// A compact minimum/maximum filter. The toolbar renders a range control (a two-thumb
+    /// <see cref="Slider"/> when <see cref="DataTableColumn{TItem}.Min"/> and
+    /// <see cref="DataTableColumn{TItem}.Max"/> are set, plus numeric inputs) and reports the
+    /// bounds as the existing advanced conditions <c>&gt;=</c> and <c>&lt;=</c>.
+    /// </summary>
+    NumberRange,
+
+    /// <summary>
+    /// A compact start/end date filter built on <see cref="DateRangePicker"/>; the bounds are
+    /// reported as the existing advanced conditions <c>&gt;=</c> and <c>&lt;=</c>.
+    /// </summary>
+    DateRange,
 }
 
 /// <summary>
@@ -345,6 +359,27 @@ public enum DataTableColumnType
     /// is a select.
     /// </summary>
     Select,
+
+    /// <summary>Renders the value in a compact secondary badge.</summary>
+    Badge,
+
+    /// <summary>Renders the value as inline code (monospace, muted background).</summary>
+    Code,
+
+    /// <summary>Renders a 0–<see cref="DataTableColumn{TItem}.Max"/> numeric value as a horizontal bar.</summary>
+    Bar,
+
+    /// <summary>Renders a numeric value as a heatmap cell tinted by its value within Min–Max.</summary>
+    Heatmap,
+
+    /// <summary>Renders a numeric value as a compact bar plus its formatted value.</summary>
+    Gauge,
+
+    /// <summary>Renders a 0–5 numeric value as filled/empty stars.</summary>
+    Star,
+
+    /// <summary>Renders a date/time as a semantic <c>time</c> element with an ISO <c>datetime</c> and formatted text.</summary>
+    Timestamp,
 }
 
 /// <summary>
@@ -394,6 +429,29 @@ public enum DataTableColumnPinning
 
     /// <summary>The column is pinned to the inline end of the table.</summary>
     End,
+}
+
+/// <summary>
+/// The controlled column-pinning state (TanStack's <c>columnPinning</c>): the column ids pinned to
+/// the inline start and to the inline end. Unknown ids are ignored when applied.
+/// </summary>
+public sealed record DataTableColumnPinningState
+{
+    /// <summary>Column ids pinned to the inline start, in their desired order.</summary>
+    public IReadOnlyList<string> Start { get; init; } = Array.Empty<string>();
+
+    /// <summary>Column ids pinned to the inline end, in their desired order.</summary>
+    public IReadOnlyList<string> End { get; init; } = Array.Empty<string>();
+}
+
+/// <summary>How a <c>DataTable&lt;TItem&gt;</c> presents <see cref="DataTable{TItem}.RowDetail"/>.</summary>
+public enum DataTableRowDetailMode
+{
+    /// <summary>The detail row expands inline below the row (the default).</summary>
+    Inline,
+
+    /// <summary>The detail opens in a <see cref="Sheet"/> side panel; the inline detail row is not rendered.</summary>
+    Sheet,
 }
 
 /// <summary>
@@ -468,6 +526,13 @@ public sealed class DataTableColumn<TItem>
     /// <see cref="Sortable"/> is true.
     /// </summary>
     public Func<TItem, IComparable?>? SortKey { get; init; }
+
+    /// <summary>
+    /// Optional comparer for this column's <see cref="SortKey"/> values; <c>null</c> uses the
+    /// table's default <see cref="DataTableValueComparer"/> (case-insensitive text, numeric across
+    /// numeric types, nulls first ascending).
+    /// </summary>
+    public IComparer<IComparable?>? SortComparer { get; init; }
 
     /// <summary>
     /// Optional expression-tree sort accessor used by <see cref="DataTableQuery"/>. Unlike
@@ -565,6 +630,11 @@ public sealed class DataTableColumn<TItem>
                 null => DataTableColumnFilterKind.None,
                 DataTableColumnType.Boolean or DataTableColumnType.Select when FacetKey is not null =>
                     DataTableColumnFilterKind.Faceted,
+                DataTableColumnType.Number or DataTableColumnType.Bar or DataTableColumnType.Heatmap
+                    or DataTableColumnType.Gauge or DataTableColumnType.Star when Min is not null && Max is not null =>
+                    DataTableColumnFilterKind.NumberRange,
+                DataTableColumnType.Date or DataTableColumnType.Timestamp when MinDate is not null || MaxDate is not null =>
+                    DataTableColumnFilterKind.DateRange,
                 _ => DataTableColumnFilterKind.Text,
             };
 
@@ -587,6 +657,24 @@ public sealed class DataTableColumn<TItem>
     /// <summary>Placeholder of this column's text filter input ("Filter emails...").</summary>
     public string? FilterPlaceholder { get; init; }
 
+    /// <summary>Lower bound of a <see cref="DataTableColumnFilterKind.NumberRange"/> filter/renderer.</summary>
+    public double? Min { get; init; }
+
+    /// <summary>Upper bound of a <see cref="DataTableColumnFilterKind.NumberRange"/> filter/renderer.</summary>
+    public double? Max { get; init; }
+
+    /// <summary>Step of a numeric range <see cref="Slider"/>; <c>null</c> uses the slider's default.</summary>
+    public double? Step { get; init; }
+
+    /// <summary>Optional unit suffix shown by a numeric range filter (for example <c>hr</c> or <c>$</c>).</summary>
+    public string? Unit { get; init; }
+
+    /// <summary>Earliest date of a <see cref="DataTableColumnFilterKind.DateRange"/> filter.</summary>
+    public DateTime? MinDate { get; init; }
+
+    /// <summary>Latest date of a <see cref="DataTableColumnFilterKind.DateRange"/> filter.</summary>
+    public DateTime? MaxDate { get; init; }
+
     /// <summary>Whether the header renders the shadcn sort menu. Defaults to <c>true</c>.</summary>
     public bool Sortable { get; init; } = true;
 
@@ -597,6 +685,7 @@ public sealed class DataTableColumn<TItem>
     public bool Visible { get; init; } = true;
 
     /// <summary>Where the column is pinned; start columns render first and end columns last.</summary>
+    /// <remarks>Initial pinning when no <see cref="DataTableState.ColumnPinning"/> is supplied.</remarks>
     public DataTableColumnPinning Pinning { get; init; } = DataTableColumnPinning.None;
 
     /// <summary>
@@ -779,7 +868,8 @@ public sealed class DataTableRowEdit<TItem>
 /// as before — the individual parameters seed the internal state.
 /// </para>
 /// <para>
-/// Column ids in <see cref="Sorting"/>, <see cref="ColumnFilters"/>, <see cref="HiddenColumns"/> and
+/// Column ids in <see cref="Sorting"/>, <see cref="ColumnFilters"/>, <see cref="HiddenColumns"/>,
+/// <see cref="ColumnPinning"/> and
 /// <see cref="ColumnOrder"/> that do not match a column are ignored, so a persisted state survives a
 /// table whose columns changed. <see cref="ColumnFilters"/> keeps the operators and the advanced
 /// condition groups, which is what makes an advanced filter restore exactly.
@@ -809,6 +899,12 @@ public sealed record DataTableState
 
     /// <summary>The column ids in display order; ids missing from the table are ignored.</summary>
     public IReadOnlyList<string> ColumnOrder { get; init; } = Array.Empty<string>();
+
+    /// <summary>
+    /// The pinned columns; <c>null</c> keeps the static <see cref="DataTableColumn{TItem}.Pinning"/>
+    /// values. A supplied state is authoritative: columns not listed are unpinned.
+    /// </summary>
+    public DataTableColumnPinningState? ColumnPinning { get; init; }
 
     /// <summary>The effective column widths in pixels, keyed by column id.</summary>
     public IReadOnlyDictionary<string, double> ColumnWidths { get; init; } =

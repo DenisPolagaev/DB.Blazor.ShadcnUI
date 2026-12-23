@@ -196,6 +196,40 @@ public partial class DataTable<TItem> : IAsyncDisposable
     }
 
     /// <summary>
+    /// Measures the natural content width of a column in the browser and commits it through
+    /// <see cref="SetColumnWidthAsync"/>. A no-op when the column is unknown, not resizable or the
+    /// module is unavailable (prerender / a disconnected circuit).
+    /// </summary>
+    /// <param name="columnId">The id of the column to autosize.</param>
+    public async Task AutosizeColumnAsync(string columnId)
+    {
+        var column = FindColumn(columnId);
+        if (column is null || !column.Resizable)
+        {
+            return;
+        }
+
+        try
+        {
+            _resizeModule ??= await ShadcnJs.ImportAsync(Js, ResizeModulePath);
+            if (_resizeModule is null)
+            {
+                return;
+            }
+
+            var width = await _resizeModule.InvokeAsync<double>("measureColumnWidth", _rootElement, columnId);
+            if (double.IsFinite(width) && width > 0d)
+            {
+                await SetColumnWidthAsync(columnId, Math.Ceiling(width));
+            }
+        }
+        catch (Exception exception) when (IsInteropFailure(exception))
+        {
+            // Prerendering or a disconnected circuit has no layout to measure; next render retries.
+        }
+    }
+
+    /// <summary>
     /// Called by <c>dp-datatable.js</c> when a pointer or keyboard resize ends. Public because the
     /// interop call targets it by name.
     /// </summary>
@@ -229,22 +263,20 @@ public partial class DataTable<TItem> : IAsyncDisposable
         await PublishColumnWindowAsync();
 
         var signature = ResizeSignature();
-        if (string.Equals(signature, _boundResizeSignature, StringComparison.Ordinal))
+        if (!string.Equals(signature, _boundResizeSignature, StringComparison.Ordinal))
         {
-            return;
+            if (!EnableColumnResize)
+            {
+                await UnbindColumnResizeAsync();
+                _boundResizeSignature = signature;
+            }
+            else if (await BindColumnResizeAsync())
+            {
+                _boundResizeSignature = signature;
+            }
         }
 
-        if (!EnableColumnResize)
-        {
-            await UnbindColumnResizeAsync();
-            _boundResizeSignature = signature;
-            return;
-        }
-
-        if (await BindColumnResizeAsync())
-        {
-            _boundResizeSignature = signature;
-        }
+        await AfterRenderShortcutsAsync();
     }
 
     private string ResizeSignature()
@@ -319,6 +351,7 @@ public partial class DataTable<TItem> : IAsyncDisposable
         }
 
         _disposed = true;
+        await UnbindShortcutsAsync();
         await UnbindColumnResizeAsync();
         _resizeReference?.Dispose();
         GC.SuppressFinalize(this);

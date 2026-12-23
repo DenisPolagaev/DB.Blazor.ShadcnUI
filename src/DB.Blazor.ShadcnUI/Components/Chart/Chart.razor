@@ -4,7 +4,7 @@
 <div @ref="_root" data-slot="chart-root" class="@RootClasses"
      style="@StyleWith(Animated ? $"--chart-animation-duration: {Math.Max(0, AnimationDurationMs)}ms" : null)"
      dir="@(IsRtl ? "rtl" : Dir)" data-rtl="@(IsRtl ? "true" : null)"
-     data-animated="@(Animated ? "true" : null)" data-scale="@YAxisScale.ToString().ToLowerInvariant()"
+     data-animated="@(Animated ? "true" : null)" data-scale="@YAxisScaleValue"
      data-loading="@(IsLoadingData ? "true" : null)" data-load-error="@(LoadErrorMessage is null ? null : "true")"
      @onmouseenter="Engage" @onmouseleave="Deactivate" @onwheel="HandleChartWheelAsync" @onwheel:preventDefault="@EnableZoom"
      @attributes="AdditionalAttributes">

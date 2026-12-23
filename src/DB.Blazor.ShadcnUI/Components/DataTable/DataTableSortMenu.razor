@@ -1,0 +1,233 @@
+@namespace DB.Blazor.ShadcnUI.Components
+@typeparam TItem
+@inherits ShadcnComponent
+
+@*
+    The multi-column sort menu: active descriptors (priority, direction, move up/down, remove),
+    the sortable columns that can be appended, and Clear sort. It is controlled through Selected
+    and SelectedChanged, so it works both inside DataTable and standalone.
+*@
+@{
+    var active = ActiveRows();
+    var available = AvailableColumns(active);
+    var label = Label ?? ShadcnLocalizer.Get("Sort");
+}
+<div data-slot="data-table-sort-menu" class="@Classes">
+    <Popover>
+        <PopoverTrigger>
+            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm" Class="h-8 border-dashed"
+                    aria-label="@label" data-sort-menu-trigger>
+                <ArrowUpDownIcon Class="size-4" />
+                @label
+                @if (active.Count > 0)
+                {
+                    <Badge Variant="BadgeVariant.Secondary" Class="ml-1 rounded-sm px-1 font-normal">
+                        @active.Count
+                    </Badge>
+                }
+            </Button>
+        </PopoverTrigger>
+        <PopoverContent Class="w-[300px] space-y-2 p-2" Align="start">
+            @if (active.Count > 0)
+            {
+                <div class="space-y-1" data-sort-menu-active>
+                    @for (var index = 0; index < active.Count; index++)
+                    {
+                        var row = active[index];
+                        var position = index;
+                        var ascending = row.Direction != DataTableSortDirection.Descending;
+                        <div @key="row.Column.Id" class="flex items-center gap-1 rounded-sm px-1 py-0.5 hover:bg-accent"
+                             data-sort-descriptor="@row.Column.Id">
+                            <Badge Variant="BadgeVariant.Secondary" Class="size-5 justify-center rounded-sm p-0 text-xs">
+                                @(position + 1)
+                            </Badge>
+                            <span class="min-w-0 flex-1 truncate text-sm">@row.Column.Header</span>
+                            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs"
+                                    aria-label="@ShadcnLocalizer.Get(ascending ? "Sort descending" : "Sort ascending")"
+                                    OnClick="@(() => ToggleDirectionAsync(position))">
+                                <ArrowDownIcon Class="@(ascending ? "size-4 rotate-180" : "size-4")" />
+                            </Button>
+                            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs"
+                                    Disabled="@(position == 0)"
+                                    aria-label="@ShadcnLocalizer.Get("Move sort up")"
+                                    OnClick="@(() => MoveAsync(position, -1))">
+                                <ChevronUpIcon Class="size-4" />
+                            </Button>
+                            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs"
+                                    Disabled="@(position == active.Count - 1)"
+                                    aria-label="@ShadcnLocalizer.Get("Move sort down")"
+                                    OnClick="@(() => MoveAsync(position, 1))">
+                                <ChevronDownIcon Class="size-4" />
+                            </Button>
+                            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs"
+                                    aria-label="@ShadcnLocalizer.Get("Remove sort")"
+                                    OnClick="@(() => RemoveAsync(position))">
+                                <XIcon Class="size-4" />
+                            </Button>
+                        </div>
+                    }
+                </div>
+                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="w-full justify-center"
+                        OnClick="ClearAsync" aria-label="@ShadcnLocalizer.Get("Clear sort")">
+                    @ShadcnLocalizer.Get("Clear sort")
+                </Button>
+            }
+            else
+            {
+                <p class="px-1 py-2 text-sm text-muted-foreground">@ShadcnLocalizer.Get("No sort applied")</p>
+            }
+            @if (available.Count > 0)
+            {
+                <Separator />
+                <div class="space-y-1">
+                    <p class="px-1 text-xs font-medium text-muted-foreground">@ShadcnLocalizer.Get("Add sort")</p>
+                    @foreach (var column in available)
+                    {
+                        <Button @key="column.Id" Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm"
+                                Class="w-full justify-start" data-sort-add="@column.Id"
+                                OnClick="@(() => AddAsync(column))">
+                            <PlusIcon Class="size-4" />
+                            @column.Header
+                        </Button>
+                    }
+                </div>
+            }
+        </PopoverContent>
+    </Popover>
+</div>
+
+@code {
+    /// <summary>The candidate columns, in display order.</summary>
+    [Parameter]
+    public IReadOnlyList<DataTableColumn<TItem>> Columns { get; set; } = Array.Empty<DataTableColumn<TItem>>();
+
+    /// <summary>The active sort descriptors, primary key first.</summary>
+    [Parameter]
+    public IReadOnlyList<DataTableSortDescriptor> Selected { get; set; } = Array.Empty<DataTableSortDescriptor>();
+
+    /// <summary>Raised with the complete new sort descriptor list.</summary>
+    [Parameter]
+    public EventCallback<IReadOnlyList<DataTableSortDescriptor>> SelectedChanged { get; set; }
+
+    /// <summary>Label of the trigger; defaults to the localized "Sort".</summary>
+    [Parameter]
+    public string? Label { get; set; }
+
+    private string? Classes => MergeClass("inline-flex");
+
+    private sealed record ActiveRow(DataTableColumn<TItem> Column, DataTableSortDirection Direction);
+
+    private DataTableColumn<TItem>? FindColumn(string id)
+    {
+        foreach (var column in Columns)
+        {
+            if (string.Equals(column.Id, id, StringComparison.Ordinal))
+            {
+                return column;
+            }
+        }
+
+        return null;
+    }
+
+    private static bool IsSortable(DataTableColumn<TItem> column) =>
+        column.Sortable && (column.SortKey is not null || column.SortExpression is not null);
+
+    private List<ActiveRow> ActiveRows()
+    {
+        var rows = new List<ActiveRow>(Selected.Count);
+        foreach (var descriptor in Selected)
+        {
+            if (descriptor.Direction == DataTableSortDirection.None)
+            {
+                continue;
+            }
+
+            var column = FindColumn(descriptor.ColumnId);
+            if (column is null || !IsSortable(column))
+            {
+                continue;
+            }
+
+            rows.Add(new ActiveRow(column, descriptor.Direction));
+        }
+
+        return rows;
+    }
+
+    private List<DataTableColumn<TItem>> AvailableColumns(IReadOnlyList<ActiveRow> active)
+    {
+        var used = new HashSet<string>(active.Select(row => row.Column.Id), StringComparer.Ordinal);
+        var columns = new List<DataTableColumn<TItem>>();
+        foreach (var column in Columns)
+        {
+            if (IsSortable(column) && !used.Contains(column.Id))
+            {
+                columns.Add(column);
+            }
+        }
+
+        return columns;
+    }
+
+    private static IReadOnlyList<DataTableSortDescriptor> ToDescriptors(IEnumerable<ActiveRow> rows) =>
+        rows.Select(row => new DataTableSortDescriptor(row.Column.Id, row.Direction)).ToList();
+
+    private async Task ToggleDirectionAsync(int index)
+    {
+        var rows = ActiveRows();
+        if (index < 0 || index >= rows.Count)
+        {
+            return;
+        }
+
+        var current = rows[index];
+        rows[index] = current with
+        {
+            Direction = current.Direction == DataTableSortDirection.Descending
+                ? DataTableSortDirection.Ascending
+                : DataTableSortDirection.Descending,
+        };
+        await SelectedChanged.InvokeAsync(ToDescriptors(rows));
+    }
+
+    private async Task MoveAsync(int index, int delta)
+    {
+        var rows = ActiveRows();
+        var target = index + delta;
+        if (index < 0 || index >= rows.Count || target < 0 || target >= rows.Count)
+        {
+            return;
+        }
+
+        (rows[index], rows[target]) = (rows[target], rows[index]);
+        await SelectedChanged.InvokeAsync(ToDescriptors(rows));
+    }
+
+    private async Task RemoveAsync(int index)
+    {
+        var rows = ActiveRows();
+        if (index < 0 || index >= rows.Count)
+        {
+            return;
+        }
+
+        rows.RemoveAt(index);
+        await SelectedChanged.InvokeAsync(ToDescriptors(rows));
+    }
+
+    private async Task AddAsync(DataTableColumn<TItem> column)
+    {
+        if (!IsSortable(column) || Selected.Any(descriptor => string.Equals(descriptor.ColumnId, column.Id, StringComparison.Ordinal)))
+        {
+            return;
+        }
+
+        var rows = ActiveRows();
+        rows.Add(new ActiveRow(column, DataTableSortDirection.Ascending));
+        await SelectedChanged.InvokeAsync(ToDescriptors(rows));
+    }
+
+    private async Task ClearAsync() =>
+        await SelectedChanged.InvokeAsync(Array.Empty<DataTableSortDescriptor>());
+}

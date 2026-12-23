@@ -18,6 +18,10 @@ namespace DB.Blazor.ShadcnUI;
 public abstract class ShadcnComponent : ComponentBase
 {
     private string? _generatedId;
+    private string? _mergedBase;
+    private string? _mergedClass;
+    private string? _mergedResult;
+    private bool _hasMerged;
 
     /// <summary>
     /// The nearest <see cref="DirectionProvider"/> direction. Portalled panels copy it
@@ -69,54 +73,220 @@ public abstract class ShadcnComponent : ComponentBase
     }
 
     /// <summary>Three-value overload: avoids the <c>params</c> array.</summary>
-    protected static string? Cx(string? first, string? second, string? third) =>
-        Cx(Cx(first, second), third);
+    protected static string? Cx(string? first, string? second, string? third)
+    {
+        var left = Cx(first, second);
+        var right = Cx(third);
+        if (left is null)
+        {
+            return right;
+        }
+
+        return right is null ? left : string.Concat(left, " ", right);
+    }
+
+    /// <summary>Four-value overload: avoids the <c>params</c> array.</summary>
+    protected static string? Cx(string? first, string? second, string? third, string? fourth) =>
+        Cx(Cx(first, second, third), fourth);
 
     /// <summary>Merges the component's shadcn class list with the consumer's <see cref="Class"/>.</summary>
     /// <remarks>
     /// Called from the <c>Classes</c> property of every component on every render; the join and the
-    /// tailwind-merge pass are memoized in <see cref="Cn.Merge(string?, string?)"/>, so a repeat
-    /// render costs a dictionary probe and allocates nothing.
+    /// tailwind-merge pass are memoized in <see cref="Cn.Merge(string?, string?)"/>. A repeat render
+    /// with the same inputs (the common case) is answered from the last result on this instance,
+    /// avoiding even the shared cache probe.
     /// </remarks>
-    protected string? MergeClass(string? baseClasses) => Cn.Merge(baseClasses, Class);
+    protected string? MergeClass(string? baseClasses)
+    {
+        if (_hasMerged &&
+            ReferenceEquals(_mergedBase, baseClasses) &&
+            ReferenceEquals(_mergedClass, Class))
+        {
+            return _mergedResult;
+        }
 
-    /// <summary>Joins the consumer's <see cref="Style"/> with component-computed declarations.</summary>
+        var merged = Cn.Merge(baseClasses, Class);
+        _mergedBase = baseClasses;
+        _mergedClass = Class;
+        _mergedResult = merged;
+        _hasMerged = true;
+        return merged;
+    }
+
+    /// <summary>Joins the consumer's <see cref="Style"/> with one component-computed declaration.</summary>
+    protected string? StyleWith(string? value) => CombineStyles(Style, value);
+
+    /// <summary>Joins the consumer's <see cref="Style"/> with two component-computed declarations.</summary>
+    protected string? StyleWith(string? first, string? second) => CombineStyles(Style, first, second);
+
+    /// <summary>Joins the consumer's <see cref="Style"/> with three component-computed declarations.</summary>
+    protected string? StyleWith(string? first, string? second, string? third) =>
+        CombineStyles(Style, first, second, third);
+
+    /// <summary>Joins the consumer's <see cref="Style"/> with four component-computed declarations.</summary>
+    protected string? StyleWith(string? first, string? second, string? third, string? fourth) =>
+        CombineStyles(Style, first, second, third, fourth);
+
+    /// <summary>Joins the consumer's <see cref="Style"/> with any number of component-computed declarations.</summary>
     /// <remarks>
-    /// Runs on every render, so it appends straight into a <see cref="System.Text.StringBuilder"/>
-    /// (the previous version materialized a list and re-trimmed it with LINQ).
+    /// The fixed-arity overloads above cover every built-in call site without allocating a
+    /// <c>params</c> array; this fallback still keeps the trimmed <c>;</c>-separated contract.
     /// </remarks>
-    protected string? StyleWith(params string?[] values)
+    protected string? StyleWith(params string?[] values) => CombineStyles(Style, values);
+
+    private static string? CombineStyles(string? style, string? value) =>
+        Join2(NormalizeStyle(style), NormalizeStyle(value));
+
+    private static string? CombineStyles(string? style, string? first, string? second) =>
+        Join3(NormalizeStyle(style), NormalizeStyle(first), NormalizeStyle(second));
+
+    private static string? CombineStyles(string? style, string? first, string? second, string? third) =>
+        Join4(NormalizeStyle(style), NormalizeStyle(first), NormalizeStyle(second), NormalizeStyle(third));
+
+    private static string? CombineStyles(string? style, string? first, string? second, string? third, string? fourth) =>
+        Join5(
+            NormalizeStyle(style),
+            NormalizeStyle(first),
+            NormalizeStyle(second),
+            NormalizeStyle(third),
+            NormalizeStyle(fourth));
+
+    private static string? Join2(string? first, string? second)
+    {
+        if (first is null)
+        {
+            return second;
+        }
+
+        return second is null ? first : string.Concat(first, "; ", second);
+    }
+
+    private static string? Join3(string? first, string? second, string? third)
+    {
+        if (first is null)
+        {
+            return Join2(second, third);
+        }
+
+        if (second is null)
+        {
+            return Join2(first, third);
+        }
+
+        if (third is null)
+        {
+            return string.Concat(first, "; ", second);
+        }
+
+        var builder = new StringBuilder(first.Length + second.Length + third.Length + 4);
+        builder.Append(first).Append("; ").Append(second).Append("; ").Append(third);
+        return builder.ToString();
+    }
+
+    private static string? Join4(string? first, string? second, string? third, string? fourth)
+    {
+        if (first is null)
+        {
+            return Join3(second, third, fourth);
+        }
+
+        if (second is null)
+        {
+            return Join3(first, third, fourth);
+        }
+
+        if (third is null)
+        {
+            return Join3(first, second, fourth);
+        }
+
+        if (fourth is null)
+        {
+            return Join3(first, second, third);
+        }
+
+        var builder = new StringBuilder(first.Length + second.Length + third.Length + fourth.Length + 6);
+        builder.Append(first).Append("; ").Append(second).Append("; ").Append(third).Append("; ").Append(fourth);
+        return builder.ToString();
+    }
+
+    private static string? Join5(string? first, string? second, string? third, string? fourth, string? fifth)
+    {
+        if (first is null)
+        {
+            return Join4(second, third, fourth, fifth);
+        }
+
+        if (second is null)
+        {
+            return Join4(first, third, fourth, fifth);
+        }
+
+        if (third is null)
+        {
+            return Join4(first, second, fourth, fifth);
+        }
+
+        if (fourth is null)
+        {
+            return Join4(first, second, third, fifth);
+        }
+
+        if (fifth is null)
+        {
+            return Join4(first, second, third, fourth);
+        }
+
+        var builder = new StringBuilder(
+            first.Length + second.Length + third.Length + fourth.Length + fifth.Length + 8);
+        builder.Append(first).Append("; ").Append(second).Append("; ").Append(third).Append("; ")
+            .Append(fourth).Append("; ").Append(fifth);
+        return builder.ToString();
+    }
+
+    private static string? CombineStyles(string? style, string?[] values)
     {
         StringBuilder? builder = null;
-        Append(ref builder, Style);
+        AppendNormalized(ref builder, style);
         foreach (var value in values)
         {
-            Append(ref builder, value);
+            AppendNormalized(ref builder, value);
         }
 
         return builder?.ToString();
+    }
 
-        static void Append(ref StringBuilder? builder, string? value)
+    private static string? NormalizeStyle(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
         {
-            if (string.IsNullOrWhiteSpace(value))
-            {
-                return;
-            }
-
-            var trimmed = value.AsSpan().Trim().TrimEnd(" ;");
-            if (trimmed.IsEmpty)
-            {
-                return;
-            }
-
-            builder ??= new StringBuilder(trimmed.Length);
-            if (builder.Length > 0)
-            {
-                builder.Append("; ");
-            }
-
-            builder.Append(trimmed);
+            return null;
         }
+
+        var trimmed = value.AsSpan().Trim().TrimEnd(" ;");
+        if (trimmed.IsEmpty)
+        {
+            return null;
+        }
+
+        return trimmed.Length == value.Length ? value : trimmed.ToString();
+    }
+
+    private static void AppendNormalized(ref StringBuilder? builder, string? value)
+    {
+        var normalized = NormalizeStyle(value);
+        if (normalized is null)
+        {
+            return;
+        }
+
+        builder ??= new StringBuilder(normalized.Length + 16);
+        if (builder.Length > 0)
+        {
+            builder.Append("; ");
+        }
+
+        builder.Append(normalized);
     }
 }
 

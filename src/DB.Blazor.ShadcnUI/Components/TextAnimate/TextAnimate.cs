@@ -127,7 +127,10 @@ public sealed class TextAnimate : ShadcnComponent, IDisposable
     /// <summary>The reveal segments of the current render.</summary>
     public IReadOnlyList<string> Segments => _segments;
 
-    private string TagName => Tags.Contains(As) ? As.ToLowerInvariant() : "p";
+    private string? _tagSource;
+    private string _tagName = "p";
+
+    private string TagName => _tagName;
 
     private bool IsInline => string.Equals(TagName, "span", StringComparison.Ordinal);
 
@@ -219,6 +222,12 @@ public sealed class TextAnimate : ShadcnComponent, IDisposable
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
+        if (!string.Equals(_tagSource, As, StringComparison.Ordinal))
+        {
+            _tagSource = As;
+            _tagName = Tags.Contains(As) ? As.ToLowerInvariant() : "p";
+        }
+
         var signature = Signature;
         if (string.Equals(signature, _signature, StringComparison.Ordinal))
         {
