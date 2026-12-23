@@ -29,8 +29,8 @@ public enum DataTableSelectionMode
 
     /// <summary>
     /// The leading checkbox column and its select-all header checkbox. The header selects or clears
-    /// every row matching the current filters (not only the current page), and a shift-click selects
-    /// a range. Row clicks do not change the selection.
+    /// the rows of the current page (the shadcn tasks table's <c>toggleAllPageRowsSelected</c>), and
+    /// a shift-click selects a range. Row clicks do not change the selection.
     /// </summary>
     CheckBox,
 }

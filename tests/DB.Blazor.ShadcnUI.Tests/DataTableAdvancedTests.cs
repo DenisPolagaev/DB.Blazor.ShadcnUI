@@ -7,10 +7,10 @@ using Xunit;
 namespace DB.Blazor.ShadcnUI.Tests;
 
 /// <summary>
-/// Pins the DataTable deep behaviour: shift/range selection, select-all over the filtered
-/// rows across pages, typed-column formatting/editors/filters, load/save settings, responsive cards
-/// and the documented limited column-virtualization mode. Everything here is opt-in; the default
-/// table keeps the existing assertions in <see cref="DataTableTests"/>.
+/// Pins the DataTable deep behaviour: shift/range selection, select-all over the current page,
+/// typed-column formatting/editors/filters, load/save settings, responsive cards and the
+/// documented limited column-virtualization mode. Everything here is opt-in; the default table
+/// keeps the existing assertions in <see cref="DataTableTests"/>.
 /// </summary>
 public class DataTableAdvancedTests : BunitContext
 {
@@ -193,7 +193,7 @@ public class DataTableAdvancedTests : BunitContext
     }
 
     [Fact]
-    public void DataTable_SelectAllCoversEveryFilteredRowAcrossPages()
+    public void DataTable_SelectAllCoversOnlyTheCurrentPage()
     {
         IReadOnlySet<string>? selection = null;
         var cut = RenderTable(parameters => parameters
@@ -204,23 +204,30 @@ public class DataTableAdvancedTests : BunitContext
         cut.Find("input[data-slot='input']").Input("success");
         Assert.Equal(2, cut.FindAll("tbody [data-slot='table-row']").Count);
 
-        // Three rows match the filter, but only two are on the first page.
+        // Three rows match the filter, but only two are on the first page: the header checkbox
+        // selects the page rows, like shadcn's toggleAllPageRowsSelected.
         cut.Find("button[aria-label='Select all']").Click();
 
         Assert.NotNull(selection);
-        Assert.Equal(3, selection!.Count);
+        Assert.Equal(2, selection!.Count);
         Assert.Contains("1", selection);
         Assert.Contains("2", selection);
-        Assert.Contains("4", selection);
-        Assert.Contains("3 of 3 row(s) selected.", cut.Find("[data-slot='data-table-pagination']").TextContent);
+        Assert.DoesNotContain("4", selection);
+        Assert.Contains("2 of 3 row(s) selected.", cut.Find("[data-slot='data-table-pagination']").TextContent);
         Assert.Equal("true", cut.Find("button[aria-label='Select all']").GetAttribute("aria-checked"));
 
-        // Page two still knows that all filtered rows are selected.
+        // The next page starts unchecked and can add its rows.
         cut.Find("button[aria-label='Go to next page']").Click();
-        Assert.Equal("true", cut.Find("button[aria-label='Select all']").GetAttribute("aria-checked"));
+        Assert.Equal("false", cut.Find("button[aria-label='Select all']").GetAttribute("aria-checked"));
 
         cut.Find("button[aria-label='Select all']").Click();
-        Assert.Empty(selection!);
+        Assert.Equal(3, selection!.Count);
+        Assert.Contains("4", selection);
+        Assert.Contains("3 of 3 row(s) selected.", cut.Find("[data-slot='data-table-pagination']").TextContent);
+
+        cut.Find("button[aria-label='Select all']").Click();
+        Assert.Equal(2, selection!.Count);
+        Assert.DoesNotContain("4", selection);
     }
 
     [Fact]
@@ -238,6 +245,9 @@ public class DataTableAdvancedTests : BunitContext
         cut.Find("button[aria-label='Go to next page']").Click();
 
         Assert.Contains(selectedId, selection!);
+        Assert.Equal("false", cut.Find("button[aria-label='Select all']").GetAttribute("aria-checked"));
+
+        cut.Find("button[aria-label='Go to previous page']").Click();
         Assert.Equal("mixed", cut.Find("button[aria-label='Select all']").GetAttribute("aria-checked"));
     }
 
@@ -321,7 +331,7 @@ public class DataTableAdvancedTests : BunitContext
     }
 
     [Fact]
-    public void DataTable_SaveSettingsReceivesSortAndFilterChanges()
+    public async Task DataTable_SaveSettingsReceivesSortAndFilterChanges()
     {
         var saved = new List<DataTableState>();
         var cut = RenderTable(parameters => parameters
@@ -331,7 +341,7 @@ public class DataTableAdvancedTests : BunitContext
                 return Task.CompletedTask;
             }));
 
-        cut.Find("button[aria-label='Sort by Email']").Click();
+        await DataTableTestHelpers.SortAscending(cut, "email");
         Assert.NotEmpty(saved);
         Assert.Equal("email", Assert.Single(saved[^1].Sorting).ColumnId);
 

@@ -519,7 +519,7 @@ public class DataTableFilterStateTests : BunitContext
     }
 
     [Fact]
-    public void StateChanged_RaisesOnSort()
+    public async Task StateChanged_RaisesOnSort()
     {
         var states = new List<DataTableState>();
         var cut = Render<DataTable<Person>>(parameters => parameters
@@ -530,7 +530,7 @@ public class DataTableFilterStateTests : BunitContext
             .Add(table => table.ShowPagination, false)
             .Add(table => table.StateChanged, state => states.Add(state)));
 
-        cut.Find("button[aria-label='Sort by Name']").Click();
+        await DataTableTestHelpers.SortAscending(cut, "name");
 
         var descriptor = Assert.Single(states[^1].Sorting);
         Assert.Equal("name", descriptor.ColumnId);
@@ -574,10 +574,8 @@ public class DataTableFilterStateTests : BunitContext
             .Add(table => table.EnableColumnReorder, true)
             .Add(table => table.StateChanged, state => states.Add(state)));
 
-        cut.Find("[data-slot='dropdown-menu-trigger']").Click();
-        cut.FindAll("[data-slot='dropdown-menu-checkbox-item']")
-            .First(item => item.TextContent.Contains("city"))
-            .Click();
+        cut.Find("[data-slot='data-table-toolbar'] [data-slot='dropdown-menu-trigger']").Click();
+        cut.Find("[data-column-picker-item='city']").Click();
 
         Assert.Contains("city", states[^1].HiddenColumns);
 
@@ -629,7 +627,7 @@ public class DataTableFilterStateTests : BunitContext
     }
 
     [Fact]
-    public void State_RoundTripsThroughGetState()
+    public async Task State_RoundTripsThroughGetState()
     {
         var cut = Render<DataTable<Person>>(parameters => parameters
             .Add(table => table.Items, People)
@@ -637,12 +635,12 @@ public class DataTableFilterStateTests : BunitContext
             .Add(table => table.Selectable, false)
             .Add(table => table.ShowToolbar, false));
 
-        cut.Find("button[aria-label='Sort by Name']").Click();
+        await DataTableTestHelpers.SortAscending(cut, "name");
 
         var state = cut.Instance.GetState();
 
         Assert.Equal("name", Assert.Single(state.Sorting).ColumnId);
-        Assert.Equal(10, state.PageSize);
+        Assert.Equal(25, state.PageSize);
         Assert.Equal(0, state.PageIndex);
 
         var restored = Render<DataTable<Person>>(parameters => parameters

@@ -101,13 +101,12 @@
                                     {
                                         <DropdownMenuCheckboxItem @key="column.Id" Checked="@IsColumnVisible(column)"
                                                                   CheckedChanged="@(visible => SetColumnVisibleAsync(column, visible))"
-                                                                  Class="capitalize"
                                                                   draggable="true"
                                                                   data-column-picker-item="@column.Id"
                                                                   @ondragstart="@(_ => OnColumnDragStart(column))"
                                                                   @ondragover:preventDefault
                                                                   @ondrop="@(_ => MoveColumnAsync(column))"
-                                                                  @ondragend="@(_ => OnColumnDragEnd())">@column.Id</DropdownMenuCheckboxItem>
+                                                                  @ondragend="@(_ => OnColumnDragEnd())">@column.Header</DropdownMenuCheckboxItem>
                                     }
                                 </DropdownMenuGroup>
                             </DropdownMenuContent>
@@ -188,7 +187,7 @@
                     @if (CanSelectCheckBox)
                     {
                         <TableHead scope="col" Class="w-8">
-                            <Checkbox Checked="@View.AllFilteredSelected" Indeterminate="@(View.SomeFilteredSelected && !View.AllFilteredSelected)"
+                            <Checkbox Checked="@View.AllPageSelected" Indeterminate="@(View.SomePageSelected && !View.AllPageSelected)"
                                       CheckedChanged="@(_ => TogglePageSelectionAsync())"
                                       aria-label="@ShadcnLocalizer.Get("SelectAll")" />
                         </TableHead>
@@ -474,16 +473,52 @@
     private RenderFragment HeaderCellContent(DataTableColumn<TItem> column) => @<text>
         @if (IsSortable(column))
         {
-            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="-ml-2"
-                    aria-label="@SortLabel(column)" OnClick="@SortHandler(column)">
-                @HeaderContent(column)
-                <ArrowUpDownIcon Class="ml-2 size-4" />
-                <ChevronDownIcon Class="@SortIndicatorClass(column)" />
-            </Button>
+            <div class="flex items-center gap-2">
+                <DropdownMenu>
+                    <DropdownMenuTrigger>
+                        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Sm" Class="-ml-3 h-8 data-[state=open]:bg-accent">
+                            <span>@HeaderContent(column)</span>
+                            @SortIcon(column)
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent Align="start">
+                        <DropdownMenuItem OnClick="@(() => SetSortAsync(column, DataTableSortDirection.Ascending))">
+                            <ArrowDownIcon Class="size-4 rotate-180" />
+                            @ShadcnLocalizer.Get("Asc")
+                        </DropdownMenuItem>
+                        <DropdownMenuItem OnClick="@(() => SetSortAsync(column, DataTableSortDirection.Descending))">
+                            <ArrowDownIcon Class="size-4" />
+                            @ShadcnLocalizer.Get("Desc")
+                        </DropdownMenuItem>
+                        @if (column.Hideable)
+                        {
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem OnClick="@(() => SetColumnVisibleAsync(column, false))">
+                                @ShadcnLocalizer.Get("Hide")
+                            </DropdownMenuItem>
+                        }
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            </div>
         }
         else
         {
-            @HeaderContent(column)
+            <div>@HeaderContent(column)</div>
+        }
+    </text>;
+
+    private RenderFragment SortIcon(DataTableColumn<TItem> column) => @<text>
+        @if (SortDirectionFor(column) == DataTableSortDirection.Descending)
+        {
+            <ArrowDownIcon Class="ml-2 size-4" />
+        }
+        else if (SortDirectionFor(column) == DataTableSortDirection.Ascending)
+        {
+            <ArrowDownIcon Class="ml-2 size-4 rotate-180" />
+        }
+        else
+        {
+            <ArrowUpDownIcon Class="ml-2 size-4" />
         }
     </text>;
 

@@ -128,7 +128,7 @@ public class DataTableDensityPickerTests : BunitContext
     public void DataTable_ColumnPickerShowsTheCounter()
     {
         var cut = RenderTable();
-        cut.Find("[data-slot='dropdown-menu-trigger']").Click();
+        cut.Find("[data-slot='data-table-toolbar'] [data-slot='dropdown-menu-trigger']").Click();
 
         var counter = cut.Find("[data-slot='data-table-column-picker-count']");
         Assert.Equal("Showing 4 of 4", counter.TextContent.Trim());
@@ -138,13 +138,11 @@ public class DataTableDensityPickerTests : BunitContext
     public void DataTable_ColumnPickerCounterFollowsVisibility()
     {
         var cut = RenderTable();
-        cut.Find("[data-slot='dropdown-menu-trigger']").Click();
+        cut.Find("[data-slot='data-table-toolbar'] [data-slot='dropdown-menu-trigger']").Click();
 
-        cut.FindAll("[data-slot='dropdown-menu-checkbox-item']")
-            .First(item => item.TextContent.Contains("amount"))
-            .Click();
+        cut.Find("[data-column-picker-item='amount']").Click();
 
-        cut.Find("[data-slot='dropdown-menu-trigger']").Click();
+        cut.Find("[data-slot='data-table-toolbar'] [data-slot='dropdown-menu-trigger']").Click();
         Assert.Equal("Showing 3 of 4", cut.Find("[data-slot='data-table-column-picker-count']").TextContent.Trim());
         Assert.Empty(cut.FindAll("th[data-column-id='amount']"));
     }
@@ -156,7 +154,7 @@ public class DataTableDensityPickerTests : BunitContext
         var cut = RenderTable(parameters => parameters
             .Add(table => table.ColumnOrderChanged, value => order = value));
 
-        cut.Find("[data-slot='dropdown-menu-trigger']").Click();
+        cut.Find("[data-slot='data-table-toolbar'] [data-slot='dropdown-menu-trigger']").Click();
         var source = cut.Find("[data-column-picker-item='amount']");
         Assert.Equal("true", source.GetAttribute("draggable"));
 
@@ -185,10 +183,10 @@ public class DataTableDensityPickerTests : BunitContext
     public void DataTable_ColumnPickerCanBeHiddenAndRelabelled()
     {
         var hidden = RenderTable(parameters => parameters.Add(table => table.ShowColumnPicker, false));
-        Assert.Empty(hidden.FindAll("[data-slot='dropdown-menu-trigger']"));
+        Assert.Empty(hidden.FindAll("[data-slot='data-table-toolbar'] [data-slot='dropdown-menu-trigger']"));
 
         var labelled = RenderTable(parameters => parameters.Add(table => table.ColumnPickerLabel, "Columns"));
-        Assert.Contains("Columns", labelled.Find("[data-slot='dropdown-menu-trigger']").TextContent);
+        Assert.Contains("Columns", labelled.Find("[data-slot='data-table-toolbar'] [data-slot='dropdown-menu-trigger']").TextContent);
     }
 
     [Fact]
@@ -202,7 +200,7 @@ public class DataTableDensityPickerTests : BunitContext
             new[] { "email", "status", "amount", "reference" },
             cut.Instance.GetState().ColumnOrder.ToArray());
 
-        cut.Find("[data-slot='dropdown-menu-trigger']").Click();
+        cut.Find("[data-slot='data-table-toolbar'] [data-slot='dropdown-menu-trigger']").Click();
         Assert.Equal(4, cut.FindAll("[data-column-picker-item]").Count);
         Assert.Equal(
             new[] { "email", "status", "amount", "reference" },

@@ -3,7 +3,7 @@ import { firstPreviewBody, openDocs } from "./helpers";
 
 /**
  * The Data Table gaps that the demo's first preview exposes on top of the plain table:
- * the toolbar filter, multi-column sorting (shift-click), the column-visibility menu and the
+ * the toolbar filter, the shadcn column-header sort menu, the column-visibility menu and the
  * pagination/selection footer. Faceted filters, pinning, grouping, expansion and drag reordering
  * are parameter-gated (the tasks example does not render them by default), so their contract is
  * pinned by the bUnit suite in `tests/DB.Blazor.ShadcnUI.Tests/DataTableTests.cs`.
@@ -30,38 +30,42 @@ test.describe("data table gaps", () => {
     await expect(pagination).toContainText("Page 1 of 1");
   });
 
-  test("shift-click keeps the previous sort as a secondary descriptor", async ({ page }) => {
+  test("column header menu chooses Asc and Desc for one column", async ({ page }) => {
     const table = firstPreviewBody(page).locator("[data-slot='data-table']").first();
     const heads = table.locator("[data-slot='table-head']");
     const emailHead = heads.filter({ hasText: "Email" });
     const amountHead = heads.filter({ hasText: "Amount" });
+    const menuItems = table.locator(
+      "[data-slot='dropdown-menu-content'] [data-slot='dropdown-menu-item']",
+    );
 
-    await table.locator("button[aria-label='Sort by Email']").click();
+    await emailHead.locator("[data-slot='dropdown-menu-trigger']").click();
+    await menuItems.filter({ hasText: "Asc" }).click();
     await expect(emailHead).toHaveAttribute("aria-sort", "ascending");
 
-    await table.locator("button[aria-label='Sort by Amount']").click({ modifiers: ["Shift"] });
-    await expect(emailHead).toHaveAttribute("aria-sort", "ascending");
-    await expect(amountHead).toHaveAttribute("aria-sort", "ascending");
-
-    // A plain click replaces the sorted state instead of appending to it; it also cycles the
-    // clicked column (asc -> desc), which is the only descriptor left afterwards.
-    await table.locator("button[aria-label='Sort by Amount']").click();
+    // Choosing Desc on another column replaces the previous sort, like shadcn's
+    // DataTableColumnHeader (no shift-click multi-sort).
+    await amountHead.locator("[data-slot='dropdown-menu-trigger']").click();
+    await menuItems.filter({ hasText: "Desc" }).click();
     await expect(emailHead).not.toHaveAttribute("aria-sort", "ascending");
     await expect(amountHead).toHaveAttribute("aria-sort", "descending");
   });
 
-  test("select-all reports the filtered total and stays checked across pages", async ({ page }) => {
+  test("select-all selects only the current page", async ({ page }) => {
     const table = firstPreviewBody(page).locator("[data-slot='data-table']").first();
     const pagination = table.locator("[data-slot='data-table-pagination']");
 
     await expect(pagination).toContainText("0 of 10 row(s) selected.");
     await table.locator("button[aria-label='Select all']").click();
-    // The header checkbox selects the whole filtered result, not only the page.
-    await expect(pagination).toContainText("10 of 10 row(s) selected.");
+    // The first preview has 5 rows per page, so the header selects those 5 rows only.
+    await expect(pagination).toContainText("5 of 10 row(s) selected.");
 
     await table.locator("button[aria-label='Go to next page']").click();
-    await expect(table.locator("button[aria-label='Select all']")).toHaveAttribute("aria-checked", "true");
+    await expect(table.locator("button[aria-label='Select all']")).toHaveAttribute("aria-checked", "false");
     await expect(pagination).toContainText("Page 2 of 2");
+    await expect(pagination).toContainText("5 of 10 row(s) selected.");
+
+    await table.locator("button[aria-label='Select all']").click();
     await expect(pagination).toContainText("10 of 10 row(s) selected.");
   });
 
@@ -74,10 +78,10 @@ test.describe("data table gaps", () => {
     await expect(firstRowCells.first()).toBeVisible();
     const before = await firstRowCells.count();
 
-    await table.locator("[data-slot='dropdown-menu-trigger']").first().click();
+    await table.locator("[data-slot='data-table-toolbar'] [data-slot='dropdown-menu-trigger']").click();
     await expect(checkboxItems).toHaveCount(3);
 
-    await checkboxItems.filter({ hasText: "email" }).click();
+    await checkboxItems.filter({ hasText: "Email" }).click();
     await expect(table.locator("[data-slot='table-head']").filter({ hasText: "Email" })).toHaveCount(0);
     await expect(firstRowCells).toHaveCount(before - 1);
   });

@@ -14,10 +14,10 @@ public enum DataTableSortDirection
     /// <summary>No sorting; rows keep the order of <c>DataTable&lt;TItem&gt;.Items</c>.</summary>
     None,
 
-    /// <summary>Ascending (the first click on a sortable header).</summary>
+    /// <summary>Ascending (the Asc item of the column header menu).</summary>
     Ascending,
 
-    /// <summary>Descending (the second click on a sortable header).</summary>
+    /// <summary>Descending (the Desc item of the column header menu).</summary>
     Descending,
 }
 
@@ -446,12 +446,15 @@ public sealed class DataTableColumn<TItem>
 {
     /// <summary>
     /// Stable column id (TanStack's <c>id</c>). It keys the header/row cells, the column-visibility
-    /// items, the filter state and the sort state, so it must be unique. Also used as the
-    /// visibility dropdown label, like upstream, where the item text is <c>column.id</c>.
+    /// items, the filter state and the sort state, so it must be unique. The visibility dropdown
+    /// labels the column with <see cref="Header"/>, not this id.
     /// </summary>
     public required string Id { get; init; }
 
-    /// <summary>Plain-text header (<c>header: "Email"</c>). Also feeds the sort button's aria-label.</summary>
+    /// <summary>
+    /// Plain-text header (<c>header: "Email"</c>). Also labels the column in the visibility dropdown
+    /// and feeds the sort button's <c>aria-label</c>.
+    /// </summary>
     public required string Header { get; init; }
 
     /// <summary>Optional custom header content; replaces <see cref="Header"/> inside the header cell.</summary>
@@ -584,7 +587,7 @@ public sealed class DataTableColumn<TItem>
     /// <summary>Placeholder of this column's text filter input ("Filter emails...").</summary>
     public string? FilterPlaceholder { get; init; }
 
-    /// <summary>Whether the header renders the sort control. Defaults to <c>true</c>.</summary>
+    /// <summary>Whether the header renders the shadcn sort menu. Defaults to <c>true</c>.</summary>
     public bool Sortable { get; init; } = true;
 
     /// <summary>Whether the "View" dropdown offers the column. Defaults to <c>true</c>.</summary>
@@ -799,7 +802,7 @@ public sealed record DataTableState
     public int PageIndex { get; init; }
 
     /// <summary>Rows per page. Values below one are clamped to one.</summary>
-    public int PageSize { get; init; } = 10;
+    public int PageSize { get; init; } = 25;
 
     /// <summary>The ids of the hidden columns.</summary>
     public IReadOnlyList<string> HiddenColumns { get; init; } = Array.Empty<string>();

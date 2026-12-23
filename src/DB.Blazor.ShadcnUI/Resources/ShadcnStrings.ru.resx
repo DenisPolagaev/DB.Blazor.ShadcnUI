@@ -157,6 +157,15 @@
   <data name="SortBy" xml:space="preserve">
     <value>Сортировать по {0}</value>
   </data>
+  <data name="Asc" xml:space="preserve">
+    <value>По возрастанию</value>
+  </data>
+  <data name="Desc" xml:space="preserve">
+    <value>По убыванию</value>
+  </data>
+  <data name="Hide" xml:space="preserve">
+    <value>Скрыть</value>
+  </data>
   <data name="SelectAll" xml:space="preserve">
     <value>Выбрать все</value>
   </data>

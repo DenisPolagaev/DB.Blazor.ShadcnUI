@@ -123,10 +123,13 @@ test.describe("navigation and layout", () => {
     const firstEmail = () => body.locator("[data-slot='table-body'] [data-slot='table-row']").first().textContent();
     const before = await firstEmail();
 
-    const emailHeader = body.locator("[data-slot='table-head']").filter({ hasText: "Email" }).locator("button").first();
-    await emailHeader.click();
+    const emailHead = body.locator("[data-slot='table-head']").filter({ hasText: "Email" });
+    await emailHead.locator("[data-slot='dropdown-menu-trigger']").click();
+    await body.locator("[data-slot='dropdown-menu-content'] [data-slot='dropdown-menu-item']")
+      .filter({ hasText: "Asc" })
+      .click();
     await expect.poll(firstEmail).not.toBe(before);
-    await expect(body.locator("[data-slot='table-head']").filter({ hasText: "Email" })).toHaveAttribute("aria-sort", /ascending|descending/);
+    await expect(emailHead).toHaveAttribute("aria-sort", /ascending|descending/);
   });
 
   test("resizable handle drags the panels", async ({ page }) => {

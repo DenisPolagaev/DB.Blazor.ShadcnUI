@@ -89,39 +89,83 @@ public class DataTableTests : BunitContext
     }
 
     [Fact]
-    public void DataTable_HeaderSortCyclesAscendingDescendingThenNone()
+    public async Task DataTable_ColumnHeaderMenuSortsAscendingDescendingAndHidesTheColumn()
     {
         var cut = Render<DataTable<Payment>>(parameters => parameters
             .Add(table => table.Items, Payments)
             .Add(table => table.Columns, CreateColumns()));
 
-        // Only columns with a SortKey get the button; Status has none.
-        Assert.Empty(cut.FindAll("button[aria-label='Sort by Status']"));
+        // Only columns with a SortKey get the shadcn column-header menu; Status has none.
+        Assert.Empty(cut.FindAll("th[data-column-id='status'] [data-slot='dropdown-menu-trigger']"));
+        Assert.NotNull(cut.Find("th[data-column-id='email'] [data-slot='dropdown-menu-trigger']"));
 
-        cut.Find("button[aria-label='Sort by Email']").Click();
+        cut.Find("th[data-column-id='email'] [data-slot='dropdown-menu-trigger']").Click();
+        var items = cut.FindAll("[data-slot='dropdown-menu-content'] [data-slot='dropdown-menu-item']")
+            .Select(item => item.TextContent.Trim())
+            .ToArray();
+        Assert.Equal(new[] { "Asc", "Desc", "Hide" }, items);
+        await cut.FindAll("[data-slot='dropdown-menu-content'] [data-slot='dropdown-menu-item']")
+            .First(item => item.TextContent.Trim() == "Asc")
+            .ClickAsync();
+
         Assert.Equal("ascending", cut.FindAll("[data-slot='table-head']")[1].GetAttribute("aria-sort"));
         Assert.Equal("abe45@example.com", cut.FindAll("tbody [data-slot='table-cell']")[1].TextContent.Trim());
+        Assert.Contains("rotate-180", cut.Find("th[data-column-id='email'] [data-slot='dropdown-menu-trigger'] svg").GetAttribute("class") ?? string.Empty);
 
-        cut.Find("button[aria-label='Sort by Email']").Click();
+        await DataTableTestHelpers.SortDescending(cut, "email");
         Assert.Equal("descending", cut.FindAll("[data-slot='table-head']")[1].GetAttribute("aria-sort"));
         Assert.Equal("silas22@example.com", cut.FindAll("tbody [data-slot='table-cell']")[1].TextContent.Trim());
+        Assert.DoesNotContain("rotate-180", cut.Find("th[data-column-id='email'] [data-slot='dropdown-menu-trigger'] svg").GetAttribute("class") ?? string.Empty);
 
-        cut.Find("button[aria-label='Sort by Email']").Click();
-        Assert.Equal("none", cut.FindAll("[data-slot='table-head']")[1].GetAttribute("aria-sort"));
-        Assert.Equal("ken99@example.com", cut.FindAll("tbody [data-slot='table-cell']")[1].TextContent.Trim());
+        // Choosing a direction without clearing keeps the sort (shadcn's DataTableColumnHeader has
+        // no "no sort" item).
+        await DataTableTestHelpers.SortDescending(cut, "email");
+        Assert.Equal("descending", cut.FindAll("[data-slot='table-head']")[1].GetAttribute("aria-sort"));
+
+        // The Hide item hides the column, like column.toggleVisibility(false).
+        await DataTableTestHelpers.HideColumn(cut, "email");
+        Assert.Empty(cut.FindAll("th[data-column-id='email']"));
+        Assert.Equal(new[] { "status", "amount" }, cut.FindAll("th[data-column-id]").Select(head => head.GetAttribute("data-column-id")).ToArray());
     }
 
     [Fact]
-    public void DataTable_SortsNumericColumnsNumerically()
+    public void DataTable_ColumnHeaderMenuOmitsHideForNonHideableColumns()
+    {
+        var columns = new[]
+        {
+            new DataTableColumn<Payment>
+            {
+                Id = "email",
+                Header = "Email",
+                Hideable = false,
+                Cell = payment => builder => builder.AddContent(0, payment.Email),
+                SortKey = payment => payment.Email,
+            },
+        };
+        var cut = Render<DataTable<Payment>>(parameters => parameters
+            .Add(table => table.Items, Payments)
+            .Add(table => table.Columns, columns)
+            .Add(table => table.ShowToolbar, false));
+
+        cut.Find("th[data-column-id='email'] [data-slot='dropdown-menu-trigger']").Click();
+        Assert.Equal(
+            new[] { "Asc", "Desc" },
+            cut.FindAll("[data-slot='dropdown-menu-content'] [data-slot='dropdown-menu-item']")
+                .Select(item => item.TextContent.Trim())
+                .ToArray());
+    }
+
+    [Fact]
+    public async Task DataTable_SortsNumericColumnsNumerically()
     {
         var cut = Render<DataTable<Payment>>(parameters => parameters
             .Add(table => table.Items, Payments)
             .Add(table => table.Columns, CreateColumns()));
 
-        cut.Find("button[aria-label='Sort by Amount']").Click();
+        await DataTableTestHelpers.SortAscending(cut, "amount");
         Assert.Equal("242", cut.FindAll("tbody [data-slot='table-cell']")[2].TextContent.Trim());
 
-        cut.Find("button[aria-label='Sort by Amount']").Click();
+        await DataTableTestHelpers.SortDescending(cut, "amount");
         Assert.Equal("874", cut.FindAll("tbody [data-slot='table-cell']")[2].TextContent.Trim());
     }
 
@@ -244,7 +288,7 @@ public class DataTableTests : BunitContext
     }
 
     [Fact]
-    public void DataTable_SelectAllCoversTheFilteredRowsAcrossPages()
+    public void DataTable_SelectAllCoversTheCurrentPage()
     {
         IReadOnlySet<string>? selection = null;
         var cut = Render<DataTable<Payment>>(parameters => parameters
@@ -254,16 +298,32 @@ public class DataTableTests : BunitContext
             .Add(table => table.PageSize, 2)
             .Add(table => table.SelectedIdsChanged, ids => selection = ids));
 
-        // The header checkbox selects the whole filtered result, not only the page.
+        // The header checkbox selects the rows of the current page only, like shadcn's
+        // toggleAllPageRowsSelected.
         cut.Find("button[aria-label='Select all']").Click();
-        Assert.Equal(5, selection!.Count);
+        Assert.Equal(2, selection!.Count);
+        Assert.Contains("1", selection);
+        Assert.Contains("2", selection);
+        Assert.Contains("2 of 5 row(s) selected.", cut.Find("[data-slot='data-table-pagination']").TextContent);
 
         cut.Find("button[aria-label='Go to next page']").Click();
-        Assert.Equal("true", cut.Find("button[aria-label='Select all']").GetAttribute("aria-checked"));
-        Assert.Contains("5 of 5 row(s) selected.", cut.Find("[data-slot='data-table-pagination']").TextContent);
+        Assert.Equal("false", cut.Find("button[aria-label='Select all']").GetAttribute("aria-checked"));
+        Assert.Contains("2 of 5 row(s) selected.", cut.Find("[data-slot='data-table-pagination']").TextContent);
 
         cut.Find("button[aria-label='Select all']").Click();
-        Assert.Empty(selection!);
+        Assert.Equal(4, selection!.Count);
+        Assert.Contains("3", selection);
+        Assert.Contains("4", selection);
+        Assert.Equal("true", cut.Find("button[aria-label='Select all']").GetAttribute("aria-checked"));
+
+        // Clearing the header again only clears the page it belongs to.
+        cut.Find("button[aria-label='Select all']").Click();
+        Assert.Equal(2, selection!.Count);
+        Assert.Contains("1", selection);
+        Assert.Contains("2", selection);
+
+        cut.Find("button[aria-label='Go to previous page']").Click();
+        Assert.Equal("true", cut.Find("button[aria-label='Select all']").GetAttribute("aria-checked"));
     }
 
     [Fact]
@@ -273,12 +333,12 @@ public class DataTableTests : BunitContext
             .Add(table => table.Items, Payments)
             .Add(table => table.Columns, CreateColumns()));
 
-        cut.Find("[data-slot='dropdown-menu-trigger']").Click();
+        cut.Find("[data-slot='data-table-toolbar'] [data-slot='dropdown-menu-trigger']").Click();
 
         var items = cut.FindAll("[data-slot='dropdown-menu-checkbox-item']");
         Assert.Equal(2, items.Count);
-        Assert.Equal("email", items[0].TextContent.Trim());
-        Assert.Equal("amount", items[1].TextContent.Trim());
+        Assert.Equal("Email", items[0].TextContent.Trim());
+        Assert.Equal("Amount", items[1].TextContent.Trim());
 
         items[0].Click();
 
@@ -369,7 +429,7 @@ public class DataTableTests : BunitContext
     }
 
     [Fact]
-    public void DataTable_ShiftClickBuildsAnOrderedMultiColumnSortState()
+    public async Task DataTable_HeaderMenuSortReplacesThePreviousColumn()
     {
         var sortings = new List<IReadOnlyList<DataTableSortDescriptor>>();
         var cut = Render<DataTable<Payment>>(parameters => parameters
@@ -377,40 +437,20 @@ public class DataTableTests : BunitContext
             .Add(table => table.Columns, CreateSortableColumns())
             .Add(table => table.SortingChanged, descriptors => sortings.Add(descriptors)));
 
-        cut.Find("button[aria-label='Sort by Status']").Click();
-        cut.Find("button[aria-label='Sort by Amount']").TriggerEvent("onclick", new MouseEventArgs { ShiftKey = true });
-
-        Assert.Equal(2, sortings[^1].Count);
+        await DataTableTestHelpers.SortAscending(cut, "status");
+        Assert.Single(sortings[^1]);
         Assert.Equal("status", sortings[^1][0].ColumnId);
         Assert.Equal(DataTableSortDirection.Ascending, sortings[^1][0].Direction);
-        Assert.Equal("amount", sortings[^1][1].ColumnId);
-        Assert.Equal(DataTableSortDirection.Ascending, sortings[^1][1].Direction);
+
+        await DataTableTestHelpers.SortDescending(cut, "amount");
+        var descriptor = Assert.Single(sortings[^1]);
+        Assert.Equal("amount", descriptor.ColumnId);
+        Assert.Equal(DataTableSortDirection.Descending, descriptor.Direction);
 
         var heads = cut.FindAll("[data-slot='table-head']");
-        Assert.Equal("ascending", heads[0].GetAttribute("aria-sort"));
-        Assert.Equal("ascending", heads[2].GetAttribute("aria-sort"));
-
-        // failed 721, processing 837, then the three successes ascending by amount.
-        var amountCells = cut.FindAll("tbody [data-slot='table-row']")
-            .Select(row => row.QuerySelectorAll("[data-slot='table-cell']")[2].TextContent.Trim())
-            .ToList();
-        Assert.Equal(new[] { "721", "837", "242", "316", "874" }, amountCells);
-
-        // The same shift-click cycles the secondary descriptor without losing the primary one.
-        cut.Find("button[aria-label='Sort by Amount']").TriggerEvent("onclick", new MouseEventArgs { ShiftKey = true });
-        Assert.Equal(DataTableSortDirection.Descending, sortings[^1][1].Direction);
-        amountCells = cut.FindAll("tbody [data-slot='table-row']")
-            .Select(row => row.QuerySelectorAll("[data-slot='table-cell']")[2].TextContent.Trim())
-            .ToList();
-        Assert.Equal(new[] { "721", "837", "874", "316", "242" }, amountCells);
-
-        // A plain click replaces the whole sorted state, like TanStack's default single sort.
-        cut.Find("button[aria-label='Sort by Email']").Click();
-        Assert.Single(sortings[^1]);
-        Assert.Equal("email", sortings[^1][0].ColumnId);
-        Assert.Null(cut.FindAll("[data-slot='table-head']")[0].GetAttribute("aria-sort"));
-        Assert.Null(cut.FindAll("[data-slot='table-head']")[2].GetAttribute("aria-sort"));
-        Assert.Equal("Abe45@example.com", cut.FindAll("tbody [data-slot='table-cell']")[1].TextContent.Trim());
+        Assert.Null(heads[0].GetAttribute("aria-sort"));
+        Assert.Equal("descending", heads[2].GetAttribute("aria-sort"));
+        Assert.Equal("874", cut.FindAll("tbody [data-slot='table-cell']")[2].TextContent.Trim());
     }
 
     [Fact]
@@ -434,10 +474,13 @@ public class DataTableTests : BunitContext
         input = cut.Find("input[aria-label='Filter Email']");
         input.Input(string.Empty);
         Assert.Equal(5, cut.FindAll("tbody [data-slot='table-row']").Count);
-        Assert.NotNull(cut.Find("button[aria-label='Reset filters']"));
+        Assert.Empty(cut.FindAll("button[aria-label='Reset filters']"));
 
+        input = cut.Find("input[aria-label='Filter Email']");
+        input.Input("ken");
         cut.Find("button[aria-label='Reset filters']").Click();
         Assert.Empty(filters[^1]);
+        Assert.Equal(5, cut.FindAll("tbody [data-slot='table-row']").Count);
         Assert.Empty(cut.FindAll("button[aria-label='Reset filters']"));
     }
 
@@ -534,7 +577,7 @@ public class DataTableTests : BunitContext
 
         Assert.Empty(disabledCut.FindAll("[data-slot='popover-trigger']"));
         Assert.Empty(disabledCut.FindAll("input[aria-label='Filter Email']"));
-        Assert.Empty(disabledCut.FindAll("button[aria-label='Sort by Email']"));
+        Assert.Empty(disabledCut.FindAll("th[data-column-id='email'] [data-slot='dropdown-menu-trigger']"));
         Assert.Empty(disabledCut.FindAll("[data-slot='dropdown-menu-trigger']"));
         Assert.Empty(disabledCut.FindAll("[data-slot='dropdown-menu-checkbox-item']"));
     }
@@ -565,10 +608,8 @@ public class DataTableTests : BunitContext
         cut = Render<DataTable<Payment>>(parameters => parameters
             .Add(table => table.Items, Payments)
             .Add(table => table.Columns, columns));
-        cut.Find("[data-slot='dropdown-menu-trigger']").Click();
-        cut.FindAll("[data-slot='dropdown-menu-checkbox-item']")
-            .First(item => item.TextContent.Contains("amount"))
-            .Click();
+        cut.Find("[data-slot='data-table-toolbar'] [data-slot='dropdown-menu-trigger']").Click();
+        cut.Find("[data-column-picker-item='amount']").Click();
         heads = cut.FindAll("[data-slot='table-head']");
         Assert.Equal(new[] { "Email", "Status" }, heads.Select(head => head.TextContent.Trim()).ToArray());
     }
@@ -760,7 +801,7 @@ public class DataTableTests : BunitContext
     }
 
     [Fact]
-    public void DataTable_ManualSortingKeepsTheItemsOrderAndReportsDescriptors()
+    public async Task DataTable_ManualSortingKeepsTheItemsOrderAndReportsDescriptors()
     {
         var sortings = new List<IReadOnlyList<DataTableSortDescriptor>>();
         var cut = Render<DataTable<Payment>>(parameters => parameters
@@ -771,7 +812,7 @@ public class DataTableTests : BunitContext
             .Add(table => table.ShowPagination, false)
             .Add(table => table.SortingChanged, descriptors => sortings.Add(descriptors)));
 
-        cut.Find("button[aria-label='Sort by Email']").Click();
+        await DataTableTestHelpers.SortAscending(cut, "email");
 
         Assert.Equal("ken99@example.com", cut.FindAll("tbody [data-slot='table-cell']")[1].TextContent.Trim());
         Assert.Single(sortings[^1]);

@@ -102,7 +102,7 @@ public class DataTableLoadDataTests : BunitContext
     }
 
     [Fact]
-    public void LoadData_FiresOnSortWithTypedDescriptors()
+    public async Task LoadData_FiresOnSortWithTypedDescriptors()
     {
         var calls = new List<DataTableLoadDataArgs>();
 
@@ -115,14 +115,14 @@ public class DataTableLoadDataTests : BunitContext
 
         Assert.Single(calls);
 
-        cut.Find("button[aria-label='Sort by Name']").Click();
+        await DataTableTestHelpers.SortAscending(cut, "name");
 
         Assert.Equal(2, calls.Count);
         var ascending = Assert.Single(calls[^1].Sorts);
         Assert.Equal("name", ascending.ColumnId);
         Assert.Equal(DataTableSortDirection.Ascending, ascending.Direction);
 
-        cut.Find("button[aria-label='Sort by Name']").Click();
+        await DataTableTestHelpers.SortDescending(cut, "name");
 
         Assert.Equal(3, calls.Count);
         var descending = Assert.Single(calls[^1].Sorts);
@@ -265,7 +265,7 @@ public class DataTableLoadDataTests : BunitContext
     }
 
     [Fact]
-    public void LoadData_ArgsCarryTheCompleteTypedState()
+    public async Task LoadData_ArgsCarryTheCompleteTypedState()
     {
         var calls = new List<DataTableLoadDataArgs>();
 
@@ -278,7 +278,7 @@ public class DataTableLoadDataTests : BunitContext
 
         cut.Find("input[aria-label='Filter table']").Input("a");
         cut.Find("input[aria-label='Filter Name']").Input("al");
-        cut.Find("button[aria-label='Sort by Name']").Click();
+        await DataTableTestHelpers.SortAscending(cut, "name");
 
         var request = calls[^1];
         Assert.Equal("a", request.GlobalFilter);
@@ -329,7 +329,7 @@ public class DataTableLoadDataTests : BunitContext
     }
 
     [Fact]
-    public void LoadData_RendersTheSuppliedPageWithoutLocalFilteringSortingOrPaging()
+    public async Task LoadData_RendersTheSuppliedPageWithoutLocalFilteringSortingOrPaging()
     {
         var page = new[] { People[2], People[0], People[1] };
         var calls = new List<DataTableLoadDataArgs>();
@@ -342,7 +342,7 @@ public class DataTableLoadDataTests : BunitContext
             .Add(table => table.LoadData, args => calls.Add(args)));
 
         cut.Find("input[aria-label='Filter table']").Input("zzz");
-        cut.Find("button[aria-label='Sort by Age']").Click();
+        await DataTableTestHelpers.SortAscending(cut, "age");
 
         var rows = cut.FindAll("tbody [data-slot='table-row']");
         Assert.Equal(3, rows.Count);

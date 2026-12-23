@@ -128,7 +128,7 @@ public class DataTableModesTests : BunitContext
             .Add(table => table.ShowFilterMenu, false));
 
         Assert.NotNull(cut.Find("[data-slot='data-table-toolbar']"));
-        Assert.NotNull(cut.Find("[data-slot='dropdown-menu-trigger']"));
+        Assert.NotNull(cut.Find("[data-slot='data-table-toolbar'] [data-slot='dropdown-menu-trigger']"));
         Assert.Empty(cut.FindAll("[data-slot='data-table-filter-bar']"));
     }
 

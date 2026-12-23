@@ -79,7 +79,7 @@ public partial class DataTableFilterBar<TItem> : ShadcnComponent
 
     private string? Classes => MergeClass("flex flex-1 items-center gap-2 flex-wrap");
 
-    private bool HasFilters => Selected.Count > 0;
+    private bool HasFilters => DataTableFilterRules.ActiveFilterCount(Selected) > 0;
 
     private IReadOnlyList<DataTableColumn<TItem>> FilterColumns =>
         DataTableFilterRules<TItem>.Filterable(Columns, Mode);

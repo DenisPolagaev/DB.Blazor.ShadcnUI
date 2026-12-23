@@ -81,7 +81,7 @@ test.describe("data table row editing, child rows and density", () => {
       .evaluate((element) => Number.parseFloat(getComputedStyle(element).paddingTop));
     expect(cellPadding).toBeLessThanOrEqual(4);
 
-    await section.locator("[data-slot='dropdown-menu-trigger']").dispatchEvent("click");
+    await section.locator("[data-slot='data-table-toolbar'] [data-slot='dropdown-menu-trigger']").dispatchEvent("click");
     const counter = section.locator("[data-slot='data-table-column-picker-count']");
     await expect(counter).toHaveText("Showing 4 of 4");
 

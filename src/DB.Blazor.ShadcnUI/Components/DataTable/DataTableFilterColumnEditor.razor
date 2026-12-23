@@ -109,7 +109,7 @@ else if (state.HasFacetedFilter)
                         </div>
                         @if (option.Icon is not null)
                         {
-                            @option.Icon
+                            <span class="text-muted-foreground [&_svg]:size-4">@option.Icon</span>
                         }
                         <span>@option.DisplayLabel</span>
                         @if (count > 0)

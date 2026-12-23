@@ -500,10 +500,8 @@ public class DataTableFooterExportTests : BunitContext
             .Add(table => table.Columns, Columns())
             .Add(table => table.ShowToolbar, true));
 
-        cut.Find("[data-slot='dropdown-menu-trigger']").Click();
-        cut.FindAll("[data-slot='dropdown-menu-checkbox-item']")
-            .First(item => item.TextContent.Contains("region"))
-            .Click();
+        cut.Find("[data-slot='data-table-toolbar'] [data-slot='dropdown-menu-trigger']").Click();
+        cut.Find("[data-column-picker-item='region']").Click();
 
         var csv = await cut.Instance.ExportToCsvAsync(cancellationToken: Xunit.TestContext.Current.CancellationToken);
 

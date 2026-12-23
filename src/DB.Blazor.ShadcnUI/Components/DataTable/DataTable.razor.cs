@@ -9,7 +9,7 @@ namespace DB.Blazor.ShadcnUI.Components;
 /// replacement for the <c>@tanstack/react-table</c> table the upstream Data Table guide builds.
 /// </summary>
 /// <remarks>
-/// Sorting (single and multi-column), global filtering, column filters (text, faceted, operators and
+/// Sorting (header menu Asc/Desc, multi-column sorting state), global filtering, column filters (text, faceted, operators and
 /// two-condition advanced groups), pagination, row selection, column visibility, column pinning,
 /// drag reordering, grouping, row expansion, the manual (server-side) modes and the persistable
 /// <see cref="DataTableState"/> all live here. Upstream has no data-table registry
@@ -32,9 +32,8 @@ public partial class DataTable<TItem> : ShadcnComponent
 
     private string _filter = string.Empty;
     private int _page = 1;
-    private int _pageSize = 10;
+    private int _pageSize = 25;
     private int _pageSizeParameter;
-    private string? _lastSortColumnId;
     private string? _dragColumnId;
     private TableView? _view;
     private IReadOnlyList<DataTableColumn<TItem>>? _columnsSnapshot;
@@ -66,7 +65,6 @@ public partial class DataTable<TItem> : ShadcnComponent
     private KeyedEventCallbacks<DataTableLeaf, MouseEventArgs>? _rowEditCallbacks;
     private KeyedEventCallbacks<DataTableLeaf, bool>? _rowSelectedCallbacks;
     private KeyedEventCallbacks<string, MouseEventArgs>? _groupToggleCallbacks;
-    private KeyedEventCallbacks<DataTableColumn<TItem>, MouseEventArgs>? _sortCallbacks;
     private Func<DataTableLeaf, MouseEventArgs, Task>? _rowClickDelegate;
     private Func<DataTableLeaf, MouseEventArgs, Task>? _rowDoubleClickDelegate;
     private Func<DataTableLeaf, KeyboardEventArgs, Task>? _rowKeyDownDelegate;
@@ -83,7 +81,6 @@ public partial class DataTable<TItem> : ShadcnComponent
     private Func<DataTableLeaf, MouseEventArgs, Task>? _rowEditDelegate;
     private Func<DataTableLeaf, bool, Task>? _rowSelectedDelegate;
     private Action<string, MouseEventArgs>? _groupToggleDelegate;
-    private Func<DataTableColumn<TItem>, MouseEventArgs, Task>? _sortDelegate;
 
     /// <summary>The rows to display.</summary>
     /// <remarks>
@@ -108,13 +105,13 @@ public partial class DataTable<TItem> : ShadcnComponent
     [Parameter]
     public string? FilterPlaceholder { get; set; }
 
-    /// <summary>Rows per page. Defaults to <c>10</c>, like TanStack's pagination defaults.</summary>
+    /// <summary>Rows per page. Defaults to <c>25</c>, like the shadcn/ui tasks Data Table example.</summary>
     [Parameter]
-    public int PageSize { get; set; } = 10;
+    public int PageSize { get; set; } = 25;
 
     /// <summary>The rows-per-page options rendered by the footer select.</summary>
     [Parameter]
-    public IReadOnlyList<int> PageSizeOptions { get; set; } = new[] { 10, 20, 30, 40, 50 };
+    public IReadOnlyList<int> PageSizeOptions { get; set; } = new[] { 10, 20, 25, 30, 40, 50 };
 
     /// <summary>
     /// Enables the selection column. Selection additionally requires <see cref="RowId"/>, so the
@@ -135,8 +132,8 @@ public partial class DataTable<TItem> : ShadcnComponent
     /// In <see cref="DataTableSelectionMode.Multiple"/> and
     /// <see cref="DataTableSelectionMode.CheckBox"/> a shift-click selects the range between the
     /// last clicked row and the clicked row (in the current filtered/sorted order). The checkbox
-    /// header selects or clears every row matching the current filters, not only the current page;
-    /// selected ids stay selected while paging and filtering.
+    /// header selects or clears the rows of the current page (TanStack's
+    /// <c>toggleAllPageRowsSelected</c>); selected ids stay selected while paging and filtering.
     /// </remarks>
     [Parameter]
     public DataTableSelectionMode SelectionMode { get; set; } = DataTableSelectionMode.CheckBox;
@@ -235,8 +232,8 @@ public partial class DataTable<TItem> : ShadcnComponent
     public EventCallback<string?> GlobalFilterChanged { get; set; }
 
     /// <summary>
-    /// Raised with the ordered sort descriptors whenever a header toggles sorting, including in
-    /// <see cref="ManualSorting"/> mode.
+    /// Raised with the ordered sort descriptors whenever a header menu sets a sort direction,
+    /// including in <see cref="ManualSorting"/> mode.
     /// </summary>
     [Parameter]
     public EventCallback<IReadOnlyList<DataTableSortDescriptor>> SortingChanged { get; set; }
@@ -1369,46 +1366,26 @@ public partial class DataTable<TItem> : ShadcnComponent
 
     private bool IsColumnVisible(DataTableColumn<TItem> column) => !_hiddenColumns.Contains(column.Id);
 
-    private static string SortLabel(DataTableColumn<TItem> column) =>
-        ShadcnLocalizer.Format("SortBy", column.Header);
-
-    private string? AriaSortFor(DataTableColumn<TItem> column)
+    private DataTableSortDirection? SortDirectionFor(DataTableColumn<TItem> column)
     {
         foreach (var descriptor in _sorting)
         {
             if (string.Equals(descriptor.ColumnId, column.Id, StringComparison.Ordinal))
             {
-                return descriptor.Direction switch
-                {
-                    DataTableSortDirection.Ascending => "ascending",
-                    DataTableSortDirection.Descending => "descending",
-                    _ => "none",
-                };
+                return descriptor.Direction;
             }
         }
 
-        return string.Equals(_lastSortColumnId, column.Id, StringComparison.Ordinal) ? "none" : null;
+        return null;
     }
 
-    private string SortIndicatorClass(DataTableColumn<TItem> column)
-    {
-        foreach (var descriptor in _sorting)
+    private string? AriaSortFor(DataTableColumn<TItem> column) =>
+        SortDirectionFor(column) switch
         {
-            if (!string.Equals(descriptor.ColumnId, column.Id, StringComparison.Ordinal))
-            {
-                continue;
-            }
-
-            return descriptor.Direction switch
-            {
-                DataTableSortDirection.Ascending => "ml-1 size-4 rotate-180",
-                DataTableSortDirection.Descending => "ml-1 size-4",
-                _ => "ml-1 size-4 opacity-40",
-            };
-        }
-
-        return "ml-1 size-4 opacity-40";
-    }
+            DataTableSortDirection.Ascending => "ascending",
+            DataTableSortDirection.Descending => "descending",
+            _ => null,
+        };
 
     private static readonly RenderFragment NoContent = _ => { };
 
@@ -1454,54 +1431,27 @@ public partial class DataTable<TItem> : ShadcnComponent
         return null;
     }
 
-    private async Task ToggleSortAsync(DataTableColumn<TItem> column, MouseEventArgs? args)
+    /// <summary>
+    /// Applies the Asc/Desc menu item of the shadcn <c>DataTableColumnHeader</c>: the column replaces
+    /// the whole sorting state with one descriptor in the chosen direction (TanStack's
+    /// <c>toggleSorting(false)</c>/<c>toggleSorting(true)</c>).
+    /// </summary>
+    private async Task SetSortAsync(DataTableColumn<TItem> column, DataTableSortDirection direction)
     {
-        if (!IsSortable(column))
+        if (!IsSortable(column) || direction == DataTableSortDirection.None)
         {
             return;
         }
 
-        // TanStack's default `isMultiSortEvent` is shift-click: a plain click replaces the whole
-        // sorting state, shift-click appends (or cycles) one descriptor.
-        var multi = args?.ShiftKey == true;
-        var index = _sorting.FindIndex(descriptor => string.Equals(descriptor.ColumnId, column.Id, StringComparison.Ordinal));
-        if (index >= 0)
+        if (_sorting.Count == 1 &&
+            string.Equals(_sorting[0].ColumnId, column.Id, StringComparison.Ordinal) &&
+            _sorting[0].Direction == direction)
         {
-            var next = _sorting[index].Direction switch
-            {
-                DataTableSortDirection.None => DataTableSortDirection.Ascending,
-                DataTableSortDirection.Ascending => DataTableSortDirection.Descending,
-                _ => DataTableSortDirection.None,
-            };
-
-            if (next == DataTableSortDirection.None)
-            {
-                _sorting.RemoveAt(index);
-                if (!multi)
-                {
-                    _sorting.Clear();
-                }
-            }
-            else
-            {
-                _sorting[index] = new DataTableSortDescriptor(column.Id, next);
-                if (!multi)
-                {
-                    _sorting.RemoveAll(descriptor => !string.Equals(descriptor.ColumnId, column.Id, StringComparison.Ordinal));
-                }
-            }
-        }
-        else
-        {
-            if (!multi)
-            {
-                _sorting.Clear();
-            }
-
-            _sorting.Add(new DataTableSortDescriptor(column.Id, DataTableSortDirection.Ascending));
+            return;
         }
 
-        _lastSortColumnId = column.Id;
+        _sorting.Clear();
+        _sorting.Add(new DataTableSortDescriptor(column.Id, direction));
         Invalidate();
         await ResetPageAsync();
         await SortingChanged.InvokeAsync(SnapshotSorting());
@@ -1838,20 +1788,19 @@ public partial class DataTable<TItem> : ShadcnComponent
     }
 
     /// <summary>
-    /// The header checkbox: selects or deselects every row matching the current filters (not only
-    /// the rows of the current page). In <see cref="LoadData"/> mode the known rows are the current
-    /// server page, so that is the scope the header can select.
+    /// The header checkbox: selects or clears the rows of the current page (TanStack's
+    /// <c>toggleAllPageRowsSelected</c>). Rows selected on other pages keep their state.
     /// </summary>
     private async Task TogglePageSelectionAsync()
     {
         var view = View;
-        if (view.FilteredRowIds.Count == 0)
+        if (view.PageRowIds.Count == 0)
         {
             return;
         }
 
-        var selectAll = !view.AllFilteredSelected;
-        foreach (var id in view.FilteredRowIds)
+        var selectAll = !view.AllPageSelected;
+        foreach (var id in view.PageRowIds)
         {
             if (selectAll)
             {
@@ -2061,13 +2010,6 @@ public partial class DataTable<TItem> : ShadcnComponent
 
     private void HandleGroupToggle(string groupKey, MouseEventArgs args) => ToggleGroup(groupKey);
 
-    private EventCallback<MouseEventArgs> SortHandler(DataTableColumn<TItem> column) =>
-        (_sortCallbacks ??= new(this, ReferenceComparer<DataTableColumn<TItem>>.Instance))
-        .ForAsync(column, _sortDelegate ??= HandleSortAsync);
-
-    private Task HandleSortAsync(DataTableColumn<TItem> column, MouseEventArgs args) =>
-        ToggleSortAsync(column, args);
-
     internal void ClearCachedHandlers()
     {
         _rowClickHandlers.Clear();
@@ -2085,7 +2027,6 @@ public partial class DataTable<TItem> : ShadcnComponent
         _rowEditCallbacks?.Clear();
         _rowSelectedCallbacks?.Clear();
         _groupToggleCallbacks?.Clear();
-        _sortCallbacks?.Clear();
     }
 }
 

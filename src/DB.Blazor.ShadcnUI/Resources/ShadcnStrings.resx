@@ -157,6 +157,15 @@
   <data name="SortBy" xml:space="preserve">
     <value>Sort by {0}</value>
   </data>
+  <data name="Asc" xml:space="preserve">
+    <value>Asc</value>
+  </data>
+  <data name="Desc" xml:space="preserve">
+    <value>Desc</value>
+  </data>
+  <data name="Hide" xml:space="preserve">
+    <value>Hide</value>
+  </data>
   <data name="SelectAll" xml:space="preserve">
     <value>Select all</value>
   </data>
