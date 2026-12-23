@@ -465,6 +465,14 @@ public partial class DataTable<TItem> : ShadcnComponent
 
     private string? Classes => MergeClass("w-full");
 
+    /// <summary>
+    /// Optional custom controls rendered at the start of the toolbar (for example page-specific
+    /// filters that have no column representation). The toolbar is rendered even when every
+    /// built-in filter surface and action is off as long as this fragment is supplied.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ToolbarContent { get; set; }
+
     /// <summary>Whether any filter surface renders in the toolbar's leading container.</summary>
     private bool HasToolbarFilters => ShowGlobalFilter || ShowFilterBar || ShowFilterMenu;
 
@@ -476,7 +484,8 @@ public partial class DataTable<TItem> : ShadcnComponent
     /// Whether the toolbar renders at all. A toolbar with nothing inside it is never emitted, so a
     /// table with every filter surface off and no action does not reserve an empty row.
     /// </summary>
-    private bool HasToolbarContent => HasToolbarFilters || HasToolbarActions;
+    private bool HasToolbarContent =>
+        HasToolbarFilters || ToolbarContent is not null || HasToolbarActions;
 
     private TableView View => _view ??= BuildView();
 
