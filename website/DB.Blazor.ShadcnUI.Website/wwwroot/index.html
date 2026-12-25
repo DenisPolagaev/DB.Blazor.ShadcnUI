@@ -71,7 +71,7 @@
 
                 loading = true;
                 observer?.disconnect();
-                import("./dp-shiki-highlighter.js").catch(() => {
+                import("./shiki/dp-shiki-highlighter.js").catch(() => {
                     loading = false;
                 });
             };

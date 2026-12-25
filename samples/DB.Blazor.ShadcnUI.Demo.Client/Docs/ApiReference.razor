@@ -20,22 +20,13 @@
 
         @for (var index = 0; index < Types.Count; index++)
         {
-            var api = ComponentApi.For(Types[index]);
             if (index == 0)
             {
-                @RenderType(api)
+                @RenderType(ComponentApi.For(Types[0]))
             }
             else
             {
-                <details class="docs-api-part" id="@AnchorOf(api.DisplayName)">
-                    <summary class="docs-api-part-summary">
-                        <span class="docs-api-part-name">@api.DisplayName</span>
-                        <span class="docs-api-part-meta">@MemberLabel(api)</span>
-                    </summary>
-                    <div class="docs-api-part-body">
-                        @RenderType(api, showTitle: false)
-                    </div>
-                </details>
+                <ApiPart Type="@Types[index]" Render="@(api => RenderType(api, showTitle: false))" />
             }
         }
 
@@ -303,32 +294,6 @@
             builder.CloseElement();
             builder.CloseElement();
         };
-
-    private static string MemberLabel(ApiType api)
-    {
-        var parts = new List<string>();
-        if (api.Parameters.Count > 0)
-        {
-            parts.Add(api.Parameters.Count == 1 ? "1 parameter" : $"{api.Parameters.Count} parameters");
-        }
-
-        if (api.Events.Count > 0)
-        {
-            parts.Add(api.Events.Count == 1 ? "1 event" : $"{api.Events.Count} events");
-        }
-
-        if (api.Properties.Count > 0)
-        {
-            parts.Add(api.Properties.Count == 1 ? "1 property" : $"{api.Properties.Count} properties");
-        }
-
-        if (api.Methods.Count > 0)
-        {
-            parts.Add(api.Methods.Count == 1 ? "1 method" : $"{api.Methods.Count} methods");
-        }
-
-        return parts.Count == 0 ? "no public members" : string.Join(" · ", parts);
-    }
 
     private static string AnchorOf(string name) =>
         "api-" + name.Replace("<", "-", StringComparison.Ordinal)

@@ -321,6 +321,22 @@ public partial class DataTable<TItem>
             }
         }
 
+        foreach (var row in View.PinnedTopRows)
+        {
+            if (EqualityComparer<TItem>.Default.Equals(row.Leaf.Item, item))
+            {
+                return row.Leaf;
+            }
+        }
+
+        foreach (var row in View.PinnedBottomRows)
+        {
+            if (EqualityComparer<TItem>.Default.Equals(row.Leaf.Item, item))
+            {
+                return row.Leaf;
+            }
+        }
+
         return null;
     }
 }

@@ -1041,18 +1041,27 @@
         "_content/DB.Blazor.ShadcnUI/presets/theme-nova.css"
       ],
       "files": [
+        "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTable.Actions.cs",
         "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTable.Advanced.cs",
+        "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTable.Cells.cs",
         "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTable.Columns.cs",
+        "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTable.Detail.cs",
         "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTable.Expand.cs",
         "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTable.Export.cs",
         "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTable.Filters.cs",
         "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTable.Footer.cs",
+        "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTable.Grid.cs",
         "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTable.Interactions.cs",
         "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTable.LoadData.cs",
         "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTable.RowEdit.cs",
+        "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTable.RowPinning.cs",
+        "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTable.Shortcuts.cs",
         "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTable.Spans.cs",
+        "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTable.TypedRowEdit.cs",
         "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTable.razor",
         "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTable.razor.cs",
+        "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTableCommandFilter.razor",
+        "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTableCommandFilter.razor.cs",
         "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTableFilterBar.razor",
         "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTableFilterBar.razor.cs",
         "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTableFilterChips.razor",
@@ -1065,7 +1074,9 @@
         "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTableQuery.cs",
         "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTableSelectionBar.razor",
         "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTableSelectionBar.razor.cs",
-        "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTableSelectionMode.cs"
+        "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTableSelectionMode.cs",
+        "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTableSortMenu.razor",
+        "src/DB.Blazor.ShadcnUI/Components/DataTable/DataTableSortMenu.razor.cs"
       ]
     },
     {

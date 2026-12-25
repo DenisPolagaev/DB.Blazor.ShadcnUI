@@ -743,3 +743,66 @@ html[data-accent-kind="gradient"] .graph-title-ink {
 [data-slot="pivot-table"][data-density="compact"] .cn-table-cell {
   padding: 0.25rem 0.5rem;
 }
+
+/* DataTable grid interactions: cell-range selection, fill preview, pinned rows and the split
+   master-detail panel. The JS only toggles data attributes, so these are the single style source. */
+[data-slot="data-table"] td[data-grid-cell] {
+  position: relative;
+}
+
+[data-slot="data-table"][data-range-selecting="true"] td[data-grid-cell] {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+[data-slot="data-table"] td[data-range-selected] {
+  background-color: color-mix(in oklab, var(--primary) 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 55%, transparent);
+}
+
+[data-slot="data-table"] td[data-range-anchor] {
+  box-shadow: inset 0 0 0 2px var(--primary);
+}
+
+[data-slot="data-table"] td[data-fill-target] {
+  background-color: color-mix(in oklab, var(--primary) 8%, transparent);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+[data-slot="data-table"] tr[data-active-row="true"] > td {
+  background-color: color-mix(in oklab, var(--muted) 70%, transparent);
+}
+
+[data-slot="data-table"] tr[data-pinned-row="top"] > td {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background-color: var(--background);
+  box-shadow: inset 0 -1px 0 var(--border);
+}
+
+[data-slot="data-table"][data-sticky-header="true"] tr[data-pinned-row="top"] > td {
+  top: 2.5rem;
+}
+
+[data-slot="data-table"][data-density="compact"] tr[data-pinned-row="top"] > td {
+  top: 2rem;
+}
+
+[data-slot="data-table"] tr[data-pinned-row="bottom"] > td {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  background-color: var(--background);
+  box-shadow: inset 0 1px 0 var(--border);
+}
+
+[data-slot="data-table"] [data-slot="data-table-detail-panel"] {
+  background-color: var(--background);
+}
+
+[data-slot="data-table"] [data-slot="data-table-detail-resizer"]:hover,
+[data-slot="data-table"] [data-slot="data-table-detail-resizer"]:focus-visible {
+  background-color: color-mix(in oklab, var(--primary) 18%, transparent);
+  outline: none;
+}

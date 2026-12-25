@@ -54,8 +54,8 @@
              Link="wwwroot/docs.css" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../samples/DB.Blazor.ShadcnUI.Demo/wwwroot/dp-create.js"
              Link="wwwroot/dp-create.js" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="../../samples/DB.Blazor.ShadcnUI.Demo/wwwroot/dp-shiki-highlighter.js"
-             Link="wwwroot/dp-shiki-highlighter.js" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../samples/DB.Blazor.ShadcnUI.Demo/wwwroot/shiki/**/*"
+             Link="wwwroot/shiki/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../samples/DB.Blazor.ShadcnUI.Demo/wwwroot/dp-typeset.js"
              Link="wwwroot/dp-typeset.js" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../samples/DB.Blazor.ShadcnUI.Demo/wwwroot/placeholder.svg"

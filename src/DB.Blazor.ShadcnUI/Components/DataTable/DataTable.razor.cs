@@ -394,9 +394,9 @@ public partial class DataTable<TItem> : ShadcnComponent
     [Parameter]
     public DataTableRowDetailMode RowDetailMode { get; set; } = DataTableRowDetailMode.Inline;
 
-    private bool HasSheetDetail => RowDetail is not null && RowDetailMode == DataTableRowDetailMode.Sheet;
+    private bool HasSheetDetail => HasRowDetail && RowDetailMode == DataTableRowDetailMode.Sheet;
 
-    private bool HasInlineDetail => RowDetail is not null && RowDetailMode == DataTableRowDetailMode.Inline;
+    private bool HasInlineDetail => HasRowDetail && RowDetailMode == DataTableRowDetailMode.Inline;
 
     private bool ShowExpandAllAction => CanExpand && ShowExpandAll && RowDetailMode == DataTableRowDetailMode.Inline;
 
@@ -651,9 +651,10 @@ public partial class DataTable<TItem> : ShadcnComponent
     /// <summary>Whether a row click can activate the row (select it or raise <see cref="RowClick"/>).</summary>
     private bool IsRowClickable =>
         RowClick.HasDelegate ||
-        (CanSelect && SelectionMode is DataTableSelectionMode.Single or DataTableSelectionMode.Multiple);
+        (CanSelect && SelectionMode is DataTableSelectionMode.Single or DataTableSelectionMode.Multiple) ||
+        (HasSplitDetail && RowId is not null);
 
-    private bool CanExpand => RowDetail is not null || LoadChildData is not null;
+    private bool CanExpand => HasRowDetail || LoadChildData is not null;
 
     private bool HasHideableColumns => HideableColumns.Count > 0;
 
@@ -1174,7 +1175,10 @@ public partial class DataTable<TItem> : ShadcnComponent
             Invalidate();
         }
 
+        SyncPinnedRowParameters();
+        SyncDetailPanelWidth();
         TrackChildDataSource();
+        TrackDetailDataSource();
         ApplyExpandAllParameter();
     }
 
@@ -1257,6 +1261,26 @@ public partial class DataTable<TItem> : ShadcnComponent
             _expandedRows.UnionWith(expandedParameter);
         }
 
+        _pinnedRows.Clear();
+        if (state.PinnedRowIds is { } pinned)
+        {
+            _pinnedRows.UnionWith(pinned);
+        }
+        else if (PinnedRowIds is { } pinnedParameter)
+        {
+            _pinnedRows.UnionWith(pinnedParameter);
+        }
+
+        _pinnedBottomRows.Clear();
+        if (state.PinnedBottomRowIds is { } pinnedBottom)
+        {
+            _pinnedBottomRows.UnionWith(pinnedBottom);
+        }
+        else if (PinnedBottomRowIds is { } pinnedBottomParameter)
+        {
+            _pinnedBottomRows.UnionWith(pinnedBottomParameter);
+        }
+
         NormalizeColumnOrder();
         Invalidate();
     }
@@ -1281,6 +1305,8 @@ public partial class DataTable<TItem> : ShadcnComponent
         Grouping = EffectiveGrouping?.ToList(),
         ExpandedRowIds = _expandedRows.OrderBy(id => id, StringComparer.Ordinal).ToList(),
         SelectedIds = _selected.OrderBy(id => id, StringComparer.Ordinal).ToList(),
+        PinnedRowIds = _pinnedRows.OrderBy(id => id, StringComparer.Ordinal).ToList(),
+        PinnedBottomRowIds = _pinnedBottomRows.OrderBy(id => id, StringComparer.Ordinal).ToList(),
     };
 
     /// <summary>
@@ -1383,10 +1409,22 @@ public partial class DataTable<TItem> : ShadcnComponent
             leaves.Add(new DataTableLeaf(item, rowId, RowKey(rowId, index)));
         }
 
+        var consumedPinned = new HashSet<string>(StringComparer.Ordinal);
+        var pinnedTopRows = BuildPinnedRows(_pinnedRows, leaves, consumedPinned, exclude: null);
+        var pinnedBottomRows = BuildPinnedRows(_pinnedBottomRows, leaves, consumedPinned, exclude: _pinnedRows);
+        var normalLeaves = new List<DataTableLeaf>(leaves.Count);
+        foreach (var leaf in leaves)
+        {
+            if (leaf.RowId is null || !consumedPinned.Contains(leaf.RowId))
+            {
+                normalLeaves.Add(leaf);
+            }
+        }
+
         var groupColumns = GroupColumns;
         var roots = groupColumns.Count == 0
-            ? leaves.Select(leaf => new DataTableRowRoot(leaf.Key, leaf, Array.Empty<DataTableRowRoot>(), false, string.Empty, 1, 0)).ToList()
-            : BuildGroupRoots(leaves, groupColumns, 0, string.Empty);
+            ? normalLeaves.Select(leaf => new DataTableRowRoot(leaf.Key, leaf, Array.Empty<DataTableRowRoot>(), false, string.Empty, 1, 0)).ToList()
+            : BuildGroupRoots(normalLeaves, groupColumns, 0, string.Empty);
 
         IReadOnlyList<DataTableRowRoot> pageRoots;
         bool hasMore = false;
@@ -1477,7 +1515,9 @@ public partial class DataTable<TItem> : ShadcnComponent
             filteredRowIds,
             ordered,
             CollectPageItems(pageRoots),
-            hasMore);
+            hasMore,
+            pinnedTopRows,
+            pinnedBottomRows);
     }
 
     private int ResolvePageCount(int rootCount)
@@ -1935,7 +1975,30 @@ public partial class DataTable<TItem> : ShadcnComponent
     private async Task ToggleRowExpandedAsync(DataTableLeaf leaf)
     {
         var key = ExpansionKey(leaf);
-        if (!_expandedRows.Add(key))
+        if (HasSplitDetail)
+        {
+            if (_expandedRows.Contains(key))
+            {
+                if (_expandedRows.Remove(key))
+                {
+                    Invalidate();
+                    await ExpandedRowIdsChanged.InvokeAsync(new HashSet<string>(_expandedRows, StringComparer.Ordinal));
+                    await RaiseStateChangedAsync();
+                }
+            }
+            else
+            {
+                await SetSplitDetailAsync(leaf);
+            }
+
+            return;
+        }
+
+        if (_expandedRows.Add(key))
+        {
+            EnsureDetailLoaded(leaf);
+        }
+        else
         {
             _expandedRows.Remove(key);
             if (string.Equals(_detailSheetKey, key, StringComparison.Ordinal))
@@ -2269,9 +2332,18 @@ public partial class DataTable<TItem> : ShadcnComponent
     }
 
     /// <summary>Applies the click selection for the current mode, then raises <see cref="RowClick"/>.</summary>
-    private async Task OnRowClickAsync(TItem item, MouseEventArgs? args = null)
+    private async Task OnRowClickAsync(TItem item, MouseEventArgs? args = null, DataTableLeaf? leaf = null)
     {
         await SelectRowFromClickAsync(item, args);
+        if (HasSplitDetail)
+        {
+            leaf ??= FindLeaf(item);
+            if (leaf is not null)
+            {
+                await SetSplitDetailAsync(leaf);
+            }
+        }
+
         if (RowClick.HasDelegate)
         {
             await RowClick.InvokeAsync(item);
@@ -2356,7 +2428,7 @@ public partial class DataTable<TItem> : ShadcnComponent
             string.Equals(args.Key, " ", StringComparison.Ordinal) ||
             string.Equals(args.Key, "Space", StringComparison.Ordinal))
         {
-            await OnRowClickAsync(item);
+            await OnRowClickAsync(item, args: null, FindLeaf(item));
         }
     }
 
@@ -2497,7 +2569,9 @@ public partial class DataTable<TItem> : ShadcnComponent
         IReadOnlyList<string> FilteredRowIds,
         IReadOnlyList<TItem> FilteredItems,
         IReadOnlyList<TItem> PageItems,
-        bool HasMore);
+        bool HasMore,
+        IReadOnlyList<DataTableItemRow> PinnedTopRows,
+        IReadOnlyList<DataTableItemRow> PinnedBottomRows);
 
     /// <summary>
     /// The value a default editor renders. A date is converted to the <c>yyyy-MM-dd</c> form a native
@@ -2523,7 +2597,7 @@ public partial class DataTable<TItem> : ShadcnComponent
         _rowClickHandlers.ForAsync(leaf, _rowClickDelegate ??= HandleRowClickAsync);
 
     private Task HandleRowClickAsync(DataTableLeaf leaf, MouseEventArgs args) =>
-        OnRowClickAsync(leaf.Item, args);
+        OnRowClickAsync(leaf.Item, args, leaf);
 
     private Func<MouseEventArgs, Task> RowDoubleClickHandler(DataTableLeaf leaf) =>
         _rowDoubleClickHandlers.ForAsync(leaf, _rowDoubleClickDelegate ??= HandleRowDoubleClickAsync);

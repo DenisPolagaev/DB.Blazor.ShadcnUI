@@ -17,6 +17,8 @@
      data-columns-virtualized="@(IsColumnWindowed ? "true" : null)"
      data-column-window-start="@ColumnWindowStartMarker"
      data-column-window-size="@ColumnWindowSizeMarker"
+     data-detail-split="@(HasSplitDetail ? "true" : null)"
+     data-cell-range="@(EnableCellRangeSelection ? "true" : null)"
      tabindex="@(IsColumnWindowed ? "0" : null)"
      @onwheel="OnColumnWindowWheelAsync"
      @onkeydown="OnColumnWindowKeyDownAsync"
@@ -286,9 +288,11 @@
         </div>
     }
 
+    <div data-slot="@(HasSplitDetail ? "data-table-split" : null)"
+         class="@(HasSplitDetail ? "flex flex-col gap-4 lg:flex-row lg:items-start" : null)">
     <div data-slot="@(Responsive ? "data-table-table-wrapper" : null)"
          data-table-scroll="@(HasScrollContainer ? "true" : null)"
-         class="@Cx("rounded-md border", HasInternalScroll ? "overflow-auto" : StickyHeader ? "overflow-visible" : "overflow-hidden")"
+         class="@Cx("rounded-md border", HasInternalScroll ? "overflow-auto" : StickyHeader ? "overflow-visible" : "overflow-hidden", HasSplitDetail ? "min-w-0 flex-1" : null)"
          style="@ScrollStyle">
         <Table ContainerClass="@(HasScrollContainer ? "overflow-visible" : null)">
             @if (!string.IsNullOrWhiteSpace(Caption))
@@ -399,11 +403,18 @@
                         </TableCell>
                     </TableRow>
                 }
-                else if (View.DisplayRows.Count == 0)
+                else if (View.DisplayRows.Count == 0 && View.PinnedTopRows.Count == 0 && View.PinnedBottomRows.Count == 0)
                 {
                     <TableRow>
                         <TableCell Class="h-24 text-center" colspan="@ColumnCount">@EmptyContent</TableCell>
                     </TableRow>
+                }
+                @if (View.PinnedTopRows.Count > 0)
+                {
+                    @foreach (var pinnedRow in View.PinnedTopRows)
+                    {
+                        @RowTemplate(pinnedRow)
+                    }
                 }
                 @if (Virtualize)
                 {
@@ -430,6 +441,13 @@
                             @RowEditForm(CurrentRowEdit!.Item)
                         </TableCell>
                     </TableRow>
+                }
+                @if (View.PinnedBottomRows.Count > 0)
+                {
+                    @foreach (var pinnedRow in View.PinnedBottomRows)
+                    {
+                        @RowTemplate(pinnedRow)
+                    }
                 }
                 @if (InfiniteScroll && (HasMoreInfinite || _infiniteLoading))
                 {
@@ -497,6 +515,47 @@
                 </TableFooter>
             }
         </Table>
+    </div>
+
+    @if (HasSplitDetail)
+    {
+        var activeDetail = ActiveDetailLeaf;
+        <aside id="@DetailPanelElementId" data-slot="data-table-detail-panel"
+               class="relative min-w-0 rounded-md border bg-background lg:shrink-0"
+               style="@DetailPanelStyle"
+               aria-label="@EffectiveDetailPanelTitle">
+            <div class="flex items-center justify-between gap-2 border-b px-3 py-2">
+                <h2 class="text-sm font-medium">@EffectiveDetailPanelTitle</h2>
+                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs"
+                        aria-label="@ShadcnLocalizer.Get("Close")"
+                        data-slot="data-table-detail-close"
+                        OnClick="@(_ => CollapseDetailAsync())">
+                    <XIcon />
+                </Button>
+            </div>
+            <div class="p-3" data-slot="data-table-detail-content">
+                @if (activeDetail is not null)
+                {
+                    @DetailView(activeDetail)
+                }
+                else
+                {
+                    <p class="text-sm text-muted-foreground">Select a row to view details.</p>
+                }
+            </div>
+            @if (DetailPanelResizable)
+            {
+                <span data-slot="data-table-detail-resizer" role="separator" aria-orientation="vertical"
+                      tabindex="0" aria-label="@ShadcnLocalizer.Format("Resize {0}", EffectiveDetailPanelTitle)"
+                      data-min-width="@DetailPanelMinWidth.ToString(CultureInfo.InvariantCulture)"
+                      data-max-width="@DetailPanelMaxWidth.ToString(CultureInfo.InvariantCulture)"
+                      class="absolute inset-y-0 start-0 z-10 flex w-2 -translate-x-1/2 cursor-col-resize select-none items-center justify-center"
+                      style="touch-action: none;">
+                    <span class="h-8 w-px bg-border"></span>
+                </span>
+            }
+        </aside>
+    }
     </div>
 
     @if (Responsive)
@@ -576,14 +635,14 @@
     @if (HasSheetDetail)
     {
         <Sheet Open="_detailSheetOpen" OpenChanged="OnDetailSheetOpenChangedAsync">
-            <SheetContent Side="SheetSide.Right" DataSlot="sheet-content" Class="w-full sm:max-w-lg">
+            <SheetContent Side="SheetSide.Right" DataSlot="sheet-content" Class="w-full sm:max-w-lg" id="@DetailSheetElementId">
                 <SheetHeader>
                     <SheetTitle>@ShadcnLocalizer.Get("Details")</SheetTitle>
                 </SheetHeader>
                 <div class="px-4 pb-4" data-slot="data-table-detail-content">
                     @if (_detailSheetLeaf is not null)
                     {
-                        @RowDetail!(_detailSheetLeaf.Item)
+                        @DetailView(_detailSheetLeaf)
                     }
                 </div>
             </SheetContent>
@@ -832,6 +891,46 @@
         }
     </text>;
 
+    /// <summary>
+    /// The detail content of one row for the inline, sheet and split modes: the async loader's
+    /// cached fragment, the loading/error templates, or the synchronous <see cref="RowDetail"/>.
+    /// </summary>
+    private RenderFragment DetailView(DataTableLeaf leaf) => @<text>
+        @if (LoadRowDetail is not null)
+        {
+            var key = ExpansionKey(leaf);
+            if (_detailErrors.TryGetValue(key, out var error))
+            {
+                if (RowDetailErrorTemplate is not null)
+                {
+                    @RowDetailErrorTemplate(leaf.Item)
+                }
+                else
+                {
+                    <p class="text-sm text-destructive" data-slot="data-table-detail-error">@error</p>
+                }
+            }
+            else if (_detailContent.TryGetValue(key, out var content))
+            {
+                @content(leaf.Item)
+            }
+            else if (RowDetailLoadingTemplate is not null)
+            {
+                @RowDetailLoadingTemplate(leaf.Item)
+            }
+            else
+            {
+                <p class="text-sm text-muted-foreground" data-slot="data-table-detail-loading">
+                    @ShadcnLocalizer.Get("SpinnerLoading")
+                </p>
+            }
+        }
+        else if (RowDetail is not null)
+        {
+            @RowDetail(leaf.Item)
+        }
+    </text>;
+
     /// <summary>The form of the open row-edit session: a custom template or one input per visible column.</summary>
     private RenderFragment RowEditForm(TItem item) => @<div data-slot="data-table-row-edit-form"
                                                 data-row-id="@(item is null ? null : RowId?.Invoke(item))"
@@ -1048,6 +1147,9 @@
                 <TableRow @key="leaf.Key" data-state="@(isSelected ? "selected" : null)"
                           data-expanded="@(expanded ? "true" : null)"
                           data-row-id="@leaf.RowId"
+                          data-row-key="@(leaf.RowId ?? leaf.Key)"
+                          data-pinned-row="@PinnedRowMarker(leaf)"
+                          data-active-row="@(HasSplitDetail && expanded ? "true" : null)"
                           data-table-row="@(CanReorderRows ? "true" : null)"
                           data-dragging="@(IsRowDragging(leaf) ? "true" : null)"
                           Class="@(IsRowClickable ? "cursor-pointer" : null)"
@@ -1068,6 +1170,7 @@
                                 <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconXs"
                                         aria-label="@(expanded ? ShadcnLocalizer.Get("Collapse row") : ShadcnLocalizer.Get("Expand row"))"
                                         aria-expanded="@(expanded ? "true" : "false")"
+                                        aria-controls="@(HasRowDetail ? DetailTargetId(leaf) : null)"
                                         OnClick="@RowExpandHandler(leaf)">
                                     <ChevronRightIcon Class="@(expanded ? "size-4 rotate-90" : "size-4")" />
                                 </Button>
@@ -1103,6 +1206,8 @@
                             <TableCell @key="column.Id" Class="@CellClasses(column)"
                                        style="@CellStyle(column)"
                                        data-column-id="@column.Id"
+                                       data-grid-cell="@(EnableCellRangeSelection ? "true" : null)"
+                                       data-cell-value="@(EnableCellRangeSelection ? CellClipboardValue(column, item) : null)"
                                        colspan="@(span.ColSpan > 1 ? span.ColSpan : null)"
                                        rowspan="@(span.RowSpan > 1 ? span.RowSpan : null)"
                                        data-pinned="@PinnedPosition(column)"
@@ -1149,8 +1254,9 @@
                 </TableRow>
                 @if (CanExpand && expandable && expanded && HasInlineDetail)
                 {
-                    <TableRow @key="@("detail:" + leaf.Key)" data-state="expanded">
-                        <TableCell colspan="@ColumnCount" Class="bg-muted/50">@RowDetail!(item)</TableCell>
+                    <TableRow @key="@("detail:" + leaf.Key)" data-state="expanded"
+                              data-detail-row="true" id="@DetailRowElementId(leaf)">
+                        <TableCell colspan="@ColumnCount" Class="bg-muted/50">@DetailView(leaf)</TableCell>
                     </TableRow>
                 }
                 @if (CanExpand && expandable && expanded)

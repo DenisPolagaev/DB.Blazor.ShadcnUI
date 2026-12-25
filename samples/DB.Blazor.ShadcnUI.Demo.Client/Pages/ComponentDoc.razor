@@ -1,72 +1,15 @@
 @namespace DB.Blazor.ShadcnUI.Demo.Client.Pages
 @using DB.Blazor.ShadcnUI.Demo.Client.Docs
+@using Microsoft.AspNetCore.Components
 
 @page "/docs/components/{Slug}"
 
 <PageTitle>@(DocCatalog.Find(Slug)?.Name ?? "Not found") — shadcn/ui for Blazor</PageTitle>
 
-<PrimitiveDocs Slug="@Slug" />
-<DirectionDocs Slug="@Slug" />
-<ToastDocs Slug="@Slug" />
-<FormDocs Slug="@Slug" />
-<ComboboxDocs Slug="@Slug" />
-<DataDocs Slug="@Slug" />
-<OverlayDocs Slug="@Slug" />
-<SidebarDocs Slug="@Slug" />
-<LayoutDocs Slug="@Slug" />
-<TypographyDocs Slug="@Slug" />
-<AiDocs Slug="@Slug" />
-<AiFamilyDocs Slug="@Slug" />
-<DataTableDocs Slug="@Slug" />
-<CalendarDocs Slug="@Slug" />
-<MediaDocs Slug="@Slug" />
-<ChartDocs Slug="@Slug" />
-<CodeBlockDocs Slug="@Slug" />
-<NavigationMenuDocs Slug="@Slug" /><P0NumberFieldDocs Slug="@Slug" />
-<P0RatingDocs Slug="@Slug" />
-<P0PhoneInputDocs Slug="@Slug" />
-<P0TimePickerDocs Slug="@Slug" />
-<P0FileUploadDocs Slug="@Slug" />
-<P0BarcodeDocs Slug="@Slug" />
-<P0StepperDocs Slug="@Slug" />
-<P0ColorPickerDocs Slug="@Slug" />
-<P0TreeDocs Slug="@Slug" />
-<P0SortableDocs Slug="@Slug" />
-<P0ScrollSpyDocs Slug="@Slug" />
-<P0ActionBarDocs Slug="@Slug" />
-<P1LiveRegionDocs Slug="@Slug" />
-<P1RelativeTimeDocs Slug="@Slug" />
-<P1TimelineDocs Slug="@Slug" />
-<P1CropperDocs Slug="@Slug" />
-<P1SignaturePadDocs Slug="@Slug" />
-<P1DatePickerDocs Slug="@Slug" />
-<P1RichTextEditorDocs Slug="@Slug" />
-<P1PdfDocumentDocs Slug="@Slug" />
-<P1EventCalendarDocs Slug="@Slug" />
-<P1KanbanDocs Slug="@Slug" />
-<P1MediaPlayerDocs Slug="@Slug" />
-<P1LiveWaveformDocs Slug="@Slug" />
-<P1VoiceInputDocs Slug="@Slug" />
-<P1VoicePickerDocs Slug="@Slug" />
-<P1EmojiPickerDocs Slug="@Slug" />
-<P1TourDocs Slug="@Slug" />
-<P1PromptInputDocs Slug="@Slug" />
-<P1MarkdownDocs Slug="@Slug" />
-<P1ThemeServiceDocs Slug="@Slug" />
-<P2PivotTableDocs Slug="@Slug" />
-<P2DockDocs Slug="@Slug" />
-<P2TextAnimateDocs Slug="@Slug" />
-<P2QueryBuilderDocs Slug="@Slug" />
-<P2MentionDocs Slug="@Slug" />
-<P2MarkdownEditorDocs Slug="@Slug" />
-<P2DurationPickerDocs Slug="@Slug" />
-<P3ContributionGraphDocs Slug="@Slug" />
-<P3ResponseStreamDocs Slug="@Slug" />
-<P3TranscriptViewerDocs Slug="@Slug" />
-<P3SpreadsheetDocs Slug="@Slug" />
-<P3VirtualKeyboardDocs Slug="@Slug" />
-<IconsDocs Slug="@Slug" />
-<ValidationDocs Slug="@Slug" />
+@if (DocType is { } docType)
+{
+    <DynamicComponent Type="@docType" Parameters="@(new Dictionary<string, object> { ["Slug"] = Slug })" />
+}
 
 @* Every component page ends with the generated API Reference: parameters, events and the
    component's own design notes, read from the shipped assembly. *@
@@ -86,4 +29,6 @@
 @code {
     /// <summary>The component slug from the route.</summary>
     [Parameter] public string Slug { get; set; } = string.Empty;
+
+    private Type? DocType => ComponentDocRoutes.TypeFor(Slug);
 }

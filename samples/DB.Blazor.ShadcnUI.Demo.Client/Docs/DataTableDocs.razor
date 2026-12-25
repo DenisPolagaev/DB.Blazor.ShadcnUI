@@ -196,6 +196,51 @@
                     Compact density tightens every cell; the picker counts the visible columns and reorders them by drag.
                 </p>
             </DocExample>
+
+            <h3 class="docs-example-title">Master-Detail Split and Async Detail</h3>
+            <DocExample Page="DataTableDocs" Title="Master-Detail Split and Async Detail" BodyClass="docs-preview-body docs-preview-block">
+                <div class="flex w-full flex-col gap-3" data-testid="split-demo">
+                    <DataTable @ref="_splitTable" TItem="PaymentRow" Items="_payments" Columns="_basicColumns"
+                               RowId="payment => payment.Id" SelectionMode="DataTableSelectionMode.Single"
+                               RowDetailMode="DataTableRowDetailMode.Split"
+                               LoadRowDetail="LoadPaymentDetailAsync"
+                               RowDetailLoadingTemplate="_detailLoadingTemplate"
+                               DetailPanelTitle="Payment details" DetailPanelWidth="300"
+                               PageSize="5" ShowToolbar="false" ShowPagination="false" Class="w-full" />
+                    <p class="text-sm text-muted-foreground" data-testid="split-status">@_splitStatus</p>
+                </div>
+            </DocExample>
+
+            <h3 class="docs-example-title">Grid: Range, Clipboard, Fill, Undo and Row Pinning</h3>
+            <DocExample Page="DataTableDocs" Title="Grid: Range, Clipboard, Fill, Undo and Row Pinning" BodyClass="docs-preview-body docs-preview-block">
+                <div class="flex w-full flex-col gap-3" data-testid="grid-demo">
+                    <DataTable @ref="_gridTable" TItem="PaymentRow" Items="_gridPayments" Columns="_gridColumns"
+                               RowId="payment => payment.Id"
+                               PinnedRowIds="_pinnedRowIds" PinnedRowIdsChanged="OnPinnedRowsChanged"
+                               OnCellEdit="OnGridCellEdit"
+                               CellsPasted="OnGridCellsPasted" CellsFilled="OnGridCellsFilled"
+                               EnableCellRangeSelection="true" EnableUndoRedo="true"
+                               SelectionMode="DataTableSelectionMode.None"
+                               RowDetailMode="DataTableRowDetailMode.Split"
+                               LoadRowDetail="LoadPaymentDetailAsync"
+                               RowDetailLoadingTemplate="_detailLoadingTemplate"
+                               DetailPanelTitle="Payment details" DetailPanelWidth="280"
+                               PageSize="5" ShowToolbar="false" ShowPagination="false" Class="w-full" />
+                    <div class="flex flex-wrap items-center gap-2">
+                        <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm"
+                                OnClick="PinFirstGridRowAsync" data-testid="grid-pin-first">Pin first row</Button>
+                        <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm"
+                                OnClick="UnpinGridRowsAsync" data-testid="grid-unpin">Unpin rows</Button>
+                        <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm"
+                                OnClick="CopyGridSelectionAsync" data-testid="grid-copy">Copy selection</Button>
+                        <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm"
+                                OnClick="UndoGridAsync" data-testid="grid-undo">Undo</Button>
+                        <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm"
+                                OnClick="RedoGridAsync" data-testid="grid-redo">Redo</Button>
+                        <span class="text-sm text-muted-foreground" data-testid="grid-status">@_gridStatus</span>
+                    </div>
+                </div>
+            </DocExample>
         </Examples>
     </DocPage>
 }
@@ -223,6 +268,30 @@
     private string _rowEditStatus = "No edits yet.";
     private string _childStatus = "No child rows loaded.";
     private int _childLoads;
+    private DataTable<PaymentRow>? _splitTable;
+    private string _splitStatus = "Click a row to load its details.";
+    private DataTable<PaymentRow>? _gridTable;
+    private readonly List<PaymentRow> _gridPayments = [];
+    private IReadOnlyList<DataTableColumn<PaymentRow>> _gridColumns = [];
+    private IReadOnlySet<string> _pinnedRowIds = new HashSet<string>();
+    private string _gridStatus = "Select cells to copy/fill, double-click to edit.";
+    private int _detailLoads;
+    private int _gridEditCount;
+
+    private readonly RenderFragment<PaymentRow> _detailLoadingTemplate = payment =>
+        @<p class="text-sm text-muted-foreground" data-testid="split-detail-loading">Loading details…</p>;
+
+    private readonly RenderFragment<PaymentRow> _detailTemplate = payment => @<div class="space-y-2" data-testid="split-detail">
+        <p class="text-sm font-medium">@payment.Email</p>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
+            <dt class="text-muted-foreground">Id</dt>
+            <dd class="font-mono text-xs">@payment.Id</dd>
+            <dt class="text-muted-foreground">Status</dt>
+            <dd>@payment.Status</dd>
+            <dt class="text-muted-foreground">Amount</dt>
+            <dd>@payment.Amount.ToString("C", CultureInfo.GetCultureInfo("en-US"))</dd>
+        </dl>
+    </div>;
 
     private readonly RenderFragment<PaymentRow> _childTemplate = child => @<span
         class="text-xs text-muted-foreground" data-testid="child-summary">
@@ -263,7 +332,9 @@
     {
         _operatorColumns = CreateOperatorColumns();
         _rowEditColumns = CreateRowEditColumns();
+        _gridColumns = CreateGridColumns();
         _editablePayments.AddRange(_payments.Take(5));
+        _gridPayments.AddRange(_payments.Take(5));
 
         _columns =
         [
@@ -675,6 +746,159 @@
         "amount" => payment with { Amount = int.TryParse(value, out var amount) ? amount : payment.Amount },
         _ => payment,
     };
+
+    /// <summary>The grid example's editable columns with export values for clipboard copy/paste and fill.</summary>
+    private static IReadOnlyList<DataTableColumn<PaymentRow>> CreateGridColumns() =>
+    [
+        new DataTableColumn<PaymentRow>
+        {
+            Id = "status",
+            Header = "Status",
+            Cell = payment => @<Badge Variant="@StatusVariant(payment.Status)">@payment.Status</Badge>,
+            ExportValue = payment => payment.Status,
+            SearchText = payment => payment.Status,
+        },
+        new DataTableColumn<PaymentRow>
+        {
+            Id = "email",
+            Header = "Email",
+            Cell = payment => @<span class="lowercase">@payment.Email</span>,
+            ExportValue = payment => payment.Email,
+            SearchText = payment => payment.Email,
+            Editable = true,
+            CellEditor = payment => @<Input Value="@payment.Email" Class="h-8" aria-label="Edit grid email" />,
+            Width = 220,
+            MinWidth = 120,
+        },
+        new DataTableColumn<PaymentRow>
+        {
+            Id = "amount",
+            Header = "Amount",
+            HeaderClass = "text-right",
+            Class = "text-right",
+            Cell = payment => @<div class="font-medium">@payment.Amount.ToString("C", CultureInfo.GetCultureInfo("en-US"))</div>,
+            ExportValue = payment => payment.Amount,
+            SearchText = payment => payment.Amount.ToString(CultureInfo.InvariantCulture),
+            Editable = true,
+            CellEditor = payment => @<Input Value="@payment.Amount.ToString(CultureInfo.InvariantCulture)" Class="h-8" aria-label="Edit grid amount" />,
+            Width = 140,
+        },
+    ];
+
+    /// <summary>Simulates a detail request: the split panel shows the loading template, then the detail.</summary>
+    private async Task<RenderFragment<PaymentRow>> LoadPaymentDetailAsync(PaymentRow payment)
+    {
+        await Task.Delay(120);
+        _detailLoads++;
+        _splitStatus = $"Loaded details of {payment.Email} (call {_detailLoads}).";
+        await InvokeAsync(StateHasChanged);
+        return _detailTemplate;
+    }
+
+    private Task PinFirstGridRowAsync() => _gridTable is null
+        ? Task.CompletedTask
+        : _gridTable.PinRowAsync("m5gr84i9", DataTableRowPosition.Top);
+
+    private void UnpinGridRowsAsync()
+    {
+        _pinnedRowIds = new HashSet<string>();
+        _gridStatus = "Unpinned rows.";
+        StateHasChanged();
+    }
+
+    private void OnPinnedRowsChanged(IReadOnlySet<string> ids)
+    {
+        _pinnedRowIds = ids;
+        _gridStatus = ids.Count == 0 ? "No pinned rows." : "Pinned rows: " + string.Join(", ", ids);
+        StateHasChanged();
+    }
+
+    private void OnGridCellEdit(DataTableCellEdit<PaymentRow> edit)
+    {
+        if (edit.Value is null)
+        {
+            return;
+        }
+
+        ApplyGridCell(edit.Item.Id, edit.ColumnId, edit.Value);
+        _gridEditCount++;
+        _gridStatus = $"Edited {edit.ColumnId} to {edit.Value}.";
+        StateHasChanged();
+    }
+
+    private void OnGridCellsPasted(DataTableCellsPasteEventArgs args)
+    {
+        foreach (var cell in args.Cells)
+        {
+            ApplyGridCell(cell.RowKey, cell.ColumnId, cell.Value);
+        }
+
+        _gridStatus = $"Pasted {args.Cells.Count} cell(s) at {args.StartColumnId}.";
+        StateHasChanged();
+    }
+
+    private void OnGridCellsFilled(DataTableCellsFillEventArgs args)
+    {
+        foreach (var cell in args.Cells)
+        {
+            ApplyGridCell(cell.RowKey, cell.ColumnId, cell.Value);
+        }
+
+        _gridStatus = $"Filled {args.Cells.Count} cell(s).";
+        StateHasChanged();
+    }
+
+    private void ApplyGridCell(string rowKey, string columnId, string value)
+    {
+        var index = _gridPayments.FindIndex(payment => string.Equals(payment.Id, rowKey, StringComparison.Ordinal));
+        if (index < 0)
+        {
+            return;
+        }
+
+        var current = _gridPayments[index];
+        _gridPayments[index] = columnId switch
+        {
+            "status" => current with { Status = value },
+            "email" => current with { Email = value },
+            "amount" => current with { Amount = int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var amount) ? amount : current.Amount },
+            _ => current,
+        };
+    }
+
+    private async Task CopyGridSelectionAsync()
+    {
+        if (_gridTable is null)
+        {
+            return;
+        }
+
+        var copied = await _gridTable.CopySelectionAsync();
+        _gridStatus = copied ? "Copied the selected cells." : "Select cells first.";
+        StateHasChanged();
+    }
+
+    private async Task UndoGridAsync()
+    {
+        if (_gridTable is null)
+        {
+            return;
+        }
+
+        await _gridTable.UndoAsync();
+        _gridStatus = "Undo.";
+    }
+
+    private async Task RedoGridAsync()
+    {
+        if (_gridTable is null)
+        {
+            return;
+        }
+
+        await _gridTable.RedoAsync();
+        _gridStatus = "Redo.";
+    }
 
     private static PaymentRow CreateDraftRow() =>
         new("new-" + Guid.NewGuid().ToString("N")[..6], 0, "pending", string.Empty);

@@ -102,8 +102,11 @@
         // the status bar and "open in new tab".
         event.preventDefault();
         if (entry.details) {
-          // Opening the <details> before scrolling makes the target measurable.
-          entry.element.open = true;
+          // Opening the <details> before scrolling makes the target measurable. Click its summary
+          // so the lazy API part renders its table body too.
+          if (!entry.element.open) {
+            entry.element.querySelector("summary")?.click();
+          }
         }
         entry.element.scrollIntoView({ behavior: "smooth", block: "start" });
         history.replaceState(null, "", `#${entry.id}`);

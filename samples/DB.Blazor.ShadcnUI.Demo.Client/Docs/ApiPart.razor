@@ -1,0 +1,49 @@
+@namespace DB.Blazor.ShadcnUI.Demo.Client.Docs
+
+@* One collapsed API part. The reflection table is built and rendered only when the part is first
+   opened, so a component page with six parts does not pay for five hidden tables on first paint. *@
+
+<details class="docs-api-part" id="@Anchor" @onclick="OnSummaryClick">
+    <summary class="docs-api-part-summary">
+        <span class="docs-api-part-name">@DisplayName</span>
+        @if (_api is not null)
+        {
+            <span class="docs-api-part-meta">@ComponentApi.MemberLabel(_api)</span>
+        }
+    </summary>
+    @if (_api is not null)
+    {
+        <div class="docs-api-part-body">
+            @Render(_api)
+        </div>
+    }
+</details>
+
+@code {
+    [Parameter, EditorRequired] public Type Type { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Func<ApiType, RenderFragment> Render { get; set; } = default!;
+
+    private ApiType? _api;
+
+    private string DisplayName => ComponentApi.FriendlyName(Type);
+
+    private string Anchor
+    {
+        get
+        {
+            var name = DisplayName;
+            return "api-" + name
+                .Replace("<", "-", StringComparison.Ordinal)
+                .Replace(">", string.Empty, StringComparison.Ordinal)
+                .Replace(",", string.Empty, StringComparison.Ordinal)
+                .Replace(" ", string.Empty, StringComparison.Ordinal)
+                .ToLowerInvariant();
+        }
+    }
+
+    private void OnSummaryClick()
+    {
+        _api ??= ComponentApi.For(Type);
+    }
+}

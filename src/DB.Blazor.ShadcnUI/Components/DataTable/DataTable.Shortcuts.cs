@@ -65,11 +65,20 @@ public partial class DataTable<TItem>
         {
             await ClearSelectionAsync();
         }
+        else if (string.Equals(action, "undo", StringComparison.Ordinal) && EnableUndoRedo)
+        {
+            await UndoAsync();
+        }
+        else if (string.Equals(action, "redo", StringComparison.Ordinal) && EnableUndoRedo)
+        {
+            await RedoAsync();
+        }
     }
 
     private async Task AfterRenderShortcutsAsync()
     {
-        var signature = (ShowCommandFilter ? 1 : 0) | (ShowFilterChips ? 2 : 0) | (CanSelect ? 4 : 0);
+        var signature = (ShowCommandFilter ? 1 : 0) | (ShowFilterChips ? 2 : 0) | (CanSelect ? 4 : 0) |
+                        (EnableUndoRedo ? 8 : 0);
         var pinnedSignature = PinnedOffsetsSignature();
         var needsShortcutBind = !_shortcutsBound || _boundShortcutsSignature != signature;
         var needsPinnedSync = !string.Equals(_boundPinnedSignature, pinnedSignature, StringComparison.Ordinal);
@@ -93,7 +102,7 @@ public partial class DataTable<TItem>
                         "bindShortcuts",
                         _rootElement,
                         _resizeReference,
-                        new { commandFilter = ShowCommandFilter });
+                        new { commandFilter = ShowCommandFilter, undoRedo = EnableUndoRedo });
                     _shortcutsBound = true;
                     _boundShortcutsSignature = signature;
                 }

@@ -5227,6 +5227,51 @@ public static class ExampleCode
         </p>
         """,
 
+        ["DataTableDocs|Master-Detail Split and Async Detail"] =
+            """
+        <div class="flex w-full flex-col gap-3" data-testid="split-demo">
+            <DataTable @ref="_splitTable" TItem="PaymentRow" Items="_payments" Columns="_basicColumns"
+                       RowId="payment => payment.Id" SelectionMode="DataTableSelectionMode.Single"
+                       RowDetailMode="DataTableRowDetailMode.Split"
+                       LoadRowDetail="LoadPaymentDetailAsync"
+                       RowDetailLoadingTemplate="_detailLoadingTemplate"
+                       DetailPanelTitle="Payment details" DetailPanelWidth="300"
+                       PageSize="5" ShowToolbar="false" ShowPagination="false" Class="w-full" />
+            <p class="text-sm text-muted-foreground" data-testid="split-status">@_splitStatus</p>
+        </div>
+        """,
+
+        ["DataTableDocs|Grid: Range, Clipboard, Fill, Undo and Row Pinning"] =
+            """
+        <div class="flex w-full flex-col gap-3" data-testid="grid-demo">
+            <DataTable @ref="_gridTable" TItem="PaymentRow" Items="_gridPayments" Columns="_gridColumns"
+                       RowId="payment => payment.Id"
+                       PinnedRowIds="_pinnedRowIds" PinnedRowIdsChanged="OnPinnedRowsChanged"
+                       OnCellEdit="OnGridCellEdit"
+                       CellsPasted="OnGridCellsPasted" CellsFilled="OnGridCellsFilled"
+                       EnableCellRangeSelection="true" EnableUndoRedo="true"
+                       SelectionMode="DataTableSelectionMode.None"
+                       RowDetailMode="DataTableRowDetailMode.Split"
+                       LoadRowDetail="LoadPaymentDetailAsync"
+                       RowDetailLoadingTemplate="_detailLoadingTemplate"
+                       DetailPanelTitle="Payment details" DetailPanelWidth="280"
+                       PageSize="5" ShowToolbar="false" ShowPagination="false" Class="w-full" />
+            <div class="flex flex-wrap items-center gap-2">
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm"
+                        OnClick="PinFirstGridRowAsync" data-testid="grid-pin-first">Pin first row</Button>
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm"
+                        OnClick="UnpinGridRowsAsync" data-testid="grid-unpin">Unpin rows</Button>
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm"
+                        OnClick="CopyGridSelectionAsync" data-testid="grid-copy">Copy selection</Button>
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm"
+                        OnClick="UndoGridAsync" data-testid="grid-undo">Undo</Button>
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Sm"
+                        OnClick="RedoGridAsync" data-testid="grid-redo">Redo</Button>
+                <span class="text-sm text-muted-foreground" data-testid="grid-status">@_gridStatus</span>
+            </div>
+        </div>
+        """,
+
         ["FormDocs|Basic"] =
             """
         <Input Type="email" Placeholder="Email" Class="w-full max-w-sm" />

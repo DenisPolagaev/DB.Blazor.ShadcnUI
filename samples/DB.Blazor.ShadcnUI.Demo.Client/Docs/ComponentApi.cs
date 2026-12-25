@@ -401,6 +401,33 @@ public static class ComponentApi
     private static XElement? RemarksOf(string member) =>
         Documentation.Value.TryGetValue(member, out var element) ? element.Element("remarks") : null;
 
+    /// <summary>One-line summary of the public members of <paramref name="api"/>.</summary>
+    public static string MemberLabel(ApiType api)
+    {
+        var parts = new List<string>();
+        if (api.Parameters.Count > 0)
+        {
+            parts.Add(api.Parameters.Count == 1 ? "1 parameter" : $"{api.Parameters.Count} parameters");
+        }
+
+        if (api.Events.Count > 0)
+        {
+            parts.Add(api.Events.Count == 1 ? "1 event" : $"{api.Events.Count} events");
+        }
+
+        if (api.Properties.Count > 0)
+        {
+            parts.Add(api.Properties.Count == 1 ? "1 property" : $"{api.Properties.Count} properties");
+        }
+
+        if (api.Methods.Count > 0)
+        {
+            parts.Add(api.Methods.Count == 1 ? "1 method" : $"{api.Methods.Count} methods");
+        }
+
+        return parts.Count == 0 ? "no public members" : string.Join(" · ", parts);
+    }
+
     private static IReadOnlyDictionary<string, XElement> LoadDocumentation()
     {
         try

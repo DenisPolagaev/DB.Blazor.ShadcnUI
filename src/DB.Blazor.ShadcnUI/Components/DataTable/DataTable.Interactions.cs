@@ -260,6 +260,7 @@ public partial class DataTable<TItem> : IAsyncDisposable
         await AfterRenderSettingsAsync(firstRender);
         await AfterRenderLoadDataAsync();
         AfterRenderChildren();
+        AfterRenderDetails();
         await PublishColumnWindowAsync();
 
         var signature = ResizeSignature();
@@ -276,6 +277,8 @@ public partial class DataTable<TItem> : IAsyncDisposable
             }
         }
 
+        await SyncDetailResizeAsync();
+        await SyncCellRangeAsync();
         await AfterRenderShortcutsAsync();
     }
 
@@ -353,6 +356,8 @@ public partial class DataTable<TItem> : IAsyncDisposable
         _disposed = true;
         await UnbindShortcutsAsync();
         await UnbindColumnResizeAsync();
+        await UnbindDetailResizeAsync();
+        await UnbindCellRangeAsync();
         _resizeReference?.Dispose();
         GC.SuppressFinalize(this);
     }
@@ -478,10 +483,12 @@ public partial class DataTable<TItem> : IAsyncDisposable
             return;
         }
 
+        var previousValue = CellClipboardValue(column, leaf.Item);
         var value = _editingValue;
         _editingRowKey = null;
         _editingColumnId = null;
         _editingValue = null;
+        RecordCellEdit(column, leaf, previousValue, value);
         await OnCellEdit.InvokeAsync(new DataTableCellEdit<TItem>(leaf.Item, column.Id, value));
         Invalidate();
     }

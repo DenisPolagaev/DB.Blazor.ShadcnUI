@@ -452,7 +452,57 @@ public enum DataTableRowDetailMode
 
     /// <summary>The detail opens in a <see cref="Sheet"/> side panel; the inline detail row is not rendered.</summary>
     Sheet,
+
+    /// <summary>
+    /// The detail opens in a side panel next to the master table (master-detail split view) with a
+    /// draggable divider. Only one row's detail is shown at a time; clicking a row switches it.
+    /// </summary>
+    Split,
 }
+
+/// <summary>Where a pinned (frozen) DataTable row is rendered.</summary>
+public enum DataTableRowPosition
+{
+    /// <summary>The row is not pinned.</summary>
+    None,
+
+    /// <summary>The row is pinned to the top of the table.</summary>
+    Top,
+
+    /// <summary>The row is pinned to the bottom of the table.</summary>
+    Bottom,
+}
+
+/// <summary>One cell update reported by a DataTable paste or fill gesture.</summary>
+/// <param name="RowKey">The row key (<c>RowId</c> when set, otherwise the row's generated key).</param>
+/// <param name="ColumnId">The target column id.</param>
+/// <param name="Value">The cell value as plain text.</param>
+public sealed record DataTableCellValue(string RowKey, string ColumnId, string Value);
+
+/// <summary>The payload of <c>DataTable.CellsPasted</c>: the anchor cell plus the pasted cells.</summary>
+/// <param name="StartRowKey">The row key of the cell where the paste started.</param>
+/// <param name="StartColumnId">The column id of the cell where the paste started.</param>
+/// <param name="Cells">The cell updates resolved against the rendered rows/columns.</param>
+public sealed record DataTableCellsPasteEventArgs(
+    string StartRowKey,
+    string StartColumnId,
+    IReadOnlyList<DataTableCellValue> Cells);
+
+/// <summary>The payload of <c>DataTable.CellsFilled</c>: the fill handle gesture resolved to cell updates.</summary>
+/// <param name="StartRowKey">The row key of the selection's anchor cell.</param>
+/// <param name="StartColumnId">The column id of the selection's anchor cell.</param>
+/// <param name="Cells">The cell updates the fill target produced.</param>
+public sealed record DataTableCellsFillEventArgs(
+    string StartRowKey,
+    string StartColumnId,
+    IReadOnlyList<DataTableCellValue> Cells);
+
+/// <summary>One entry of the DataTable undo/redo history.</summary>
+/// <param name="Item">The row item the edit applied to.</param>
+/// <param name="ColumnId">The edited column id.</param>
+/// <param name="OldValue">The previous value as text.</param>
+/// <param name="NewValue">The value the edit wrote.</param>
+public sealed record DataTableHistoryEntry<TItem>(TItem Item, string ColumnId, string OldValue, string NewValue);
 
 /// <summary>
 /// The aggregate a <c>DataTable&lt;TItem&gt;</c> footer cell shows for a column. The value is
@@ -921,4 +971,10 @@ public sealed record DataTableState
 
     /// <summary>The selected row ids; <c>null</c> keeps the <c>SelectedIds</c> parameter.</summary>
     public IReadOnlyList<string>? SelectedIds { get; init; }
+
+    /// <summary>The row ids pinned to the top of the table; <c>null</c> keeps the <c>PinnedRowIds</c> parameter.</summary>
+    public IReadOnlyList<string>? PinnedRowIds { get; init; }
+
+    /// <summary>The row ids pinned to the bottom of the table; <c>null</c> keeps the <c>PinnedBottomRowIds</c> parameter.</summary>
+    public IReadOnlyList<string>? PinnedBottomRowIds { get; init; }
 }
